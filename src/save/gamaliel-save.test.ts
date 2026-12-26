@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode, encode } from './codec';
-import { withHeart } from './heart-migration';
+import { withHeart, withQueue } from './heart-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, alarm, alarmReadout, depthOf, frontWalls, fullShellHold, heartOf, initialState, returnReport, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
@@ -89,8 +89,8 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
 
   it('keeps all the rest exactly: the hive, its bees and honey, and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    // What version 43 takes out of the buildings, the orders and the counts is its own (`heart-save.test.ts`).
-    const was = withHeart(before) as Record<string, any>;
+    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`).
+    const was = withQueue(withHeart(before)) as Record<string, any>;
     for (const field of Object.keys(before)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual(Object.keys(before).sort());
   });

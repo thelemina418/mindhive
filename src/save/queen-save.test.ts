@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { importBuilt } from './built-import';
-import { withHeart } from './heart-migration';
+import { withHeart, withQueue } from './heart-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, bees, depthOf, fullShellHold, heartOf, initialState, NO_QUEEN, permits, returnReport, shellById, vowReadout, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
@@ -128,8 +128,8 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
   it('keeps all the rest exactly: the hive and all real time', () => {
     // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
-    // What version 43 takes out of the buildings, the orders and the counts is its own (`heart-save.test.ts`).
-    const was = withHeart(before) as Record<string, any>;
+    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`).
+    const was = withQueue(withHeart(before)) as Record<string, any>;
     for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'scout'), 'mark'].sort());
   });

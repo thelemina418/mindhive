@@ -13,7 +13,7 @@ import { withPowers } from './queen-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { withDemonRules } from './gamaliel-migration';
-import { withHeart } from './heart-migration';
+import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withRaids } from './wax-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
@@ -38,7 +38,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 43;
+export const SAVE_VERSION = 44;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -138,6 +138,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
   // 43 takes the buildings off the map, into the Heart (ADR 0036; #520).
   42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
+  // 44 makes the training queue a list of the next bees, in place of a rank of the castes (#521).
+  43: (blob) => ({ ...blob, version: 44, state: withQueue(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

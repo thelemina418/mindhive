@@ -1,7 +1,7 @@
 /**
  * Each building's row in the panel (spec 09, The panel): its level, its
  * caste, what the caste makes in all, what the next level gains and costs,
- * what is wanted of the caste and its place in the training queue. What a
+ * what is wanted of the caste. What a
  * row says the caste makes is what a second makes, read through the rules
  * `play` steps: now, with the bees there are; and with the next level, once
  * the bees wanted that it has room for are trained from the workers to spare
@@ -74,11 +74,9 @@ export interface LeverReadout {
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
-  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae out of the training queue, no more than the front has work for. Null for the Heart. */
+  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae, no more than the front has work for. Null for the Heart. */
   readonly wanted: number | null;
   readonly all: number | null;
-  /** Its caste's place in the training queue, from 0; null out of it. */
-  readonly place: number | null;
 }
 
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
@@ -119,7 +117,6 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
     const after = workingNow(raised);
     const trained = caste === 'workers' ? null : caste;
     const staff = trained === null ? all.workers : staffOf(raised, trained, after);
-    const at = trained === null ? -1 : state.orders.queue.indexOf(trained);
     return {
       kind,
       planet: planetOf(kind),
@@ -141,8 +138,7 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       affordable: mayRaise(state, kind),
       want: trained === null ? null : state.orders.wants[trained],
       wanted: trained === null ? null : wantedOf(state.orders, reads, trained),
-      all: trained === null ? null : wantedOf({ ...state.orders, wants: ALL }, reads, trained),
-      place: at < 0 ? null : at,
+      all: trained === null ? null : wantedOf({ wants: ALL }, reads, trained),
     };
   });
 }

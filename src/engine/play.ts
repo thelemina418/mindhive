@@ -88,7 +88,7 @@ function playMs(state: GameState, ms: number): GameState {
   // Regnum's cells are ground the hive began on, so her alarm counts from them.
   const began = regnumReach(shell, state.regnum);
   let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
-  let classes: Classes = { trained: state.hive.trained, training: state.hive.training };
+  let classes: Classes = { trained: state.hive.trained, training: state.hive.training, queue: orders.queue };
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
   const changes: HandChange[] = [...state.hive.changes];
   let honey = state.honey;
@@ -295,7 +295,9 @@ function playMs(state: GameState, ms: number): GameState {
   }
   writeBack(cells, worked);
   // A beeline done takes an aim of `beeline` back to the aim it was drawn over (`unlined`), which acted from the second its last cell was taken.
-  const newOrders = beeline === orders.beeline ? orders : unlined(orders);
+  const { queue, ...castes } = classes;
+  const lined = beeline === orders.beeline ? orders : unlined(orders);
+  const newOrders = queue === orders.queue ? lined : { ...lined, queue };
   const out: GameState = {
     ...state,
     ladder,
@@ -307,7 +309,7 @@ function playMs(state: GameState, ms: number): GameState {
     woken,
     wax,
     husks,
-    hive: { brood, ...classes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
+    hive: { brood, ...castes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
   };
   return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);
 }

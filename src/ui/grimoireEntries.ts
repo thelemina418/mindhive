@@ -118,7 +118,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   'Training queue': {
     title: 'Training queue',
-    body: ['The order in which castes are given free workers. The first in it is filled to what is wanted of it before the next is given any. Castes not in it come after, and share evenly. A caste whose building is not yet raised is passed over and keeps its place. Set it with the arrows on each building’s row, in tending.'],
+    body: [
+      'The next bees to train, first at the left. In tending, press a caste’s sign to add one at the end, and press one in the queue to take it out.',
+      'The next workers free are theirs. Each bee trained leaves the queue, and once it is empty every caste with room is trained alike. One whose building has no room is passed over and keeps its place.',
+    ],
   },
   Nursery: {
     title: 'Nursery',

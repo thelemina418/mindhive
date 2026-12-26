@@ -30,7 +30,7 @@ function standing(): GameState {
   const at = s.clock!;
   const tended = acted(
     bought({ ...s, ladder }, ['nursery', 'armoury', 'lodge'], at),
-    { type: 'setQueue', queue: ['nurses', 'soldiers'], at },
+    { type: 'setQueue', queue: ['chandlers', 'soldiers', 'chandlers'], at },
     { type: 'setWant', caste: 'soldiers', want: 3, at },
     { type: 'setAim', aim: 'heart', at },
   );
@@ -145,9 +145,9 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.history).toEqual(s.history);
     expect(b.intentions).toEqual(s.intentions);
     expect(b.deeds).toEqual(s.deeds);
-    // What is wanted and the training queue are kept (spec 09, The training queue); the beeline is cleared, and the aim goes back to the one it was drawn over.
+    // What is wanted and what is left of the training queue are kept (spec 09, The training queue), here two chandlers no building trains; the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['nurses', 'soldiers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all' }, aim: 'heart', beeline: null });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['chandlers', 'chandlers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all' }, aim: 'heart', beeline: null });
   });
 });
 

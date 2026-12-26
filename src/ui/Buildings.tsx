@@ -9,7 +9,7 @@
  *   Its caste      how many there are and of what room, and the caste's name.
  *                  Pressed, it opens the caste's settings under the row, one
  *                  caste's at a time: the number wanted (`All`, or a number
- *                  behind it), its place in the training queue, for the
+ *                  behind it), for the
  *                  builders their priority (which of the hive's cells they
  *                  raise first, three choices, the one set filled, as the
  *                  aim's are), and the next level in full. What is set and is not the default shows
@@ -19,10 +19,6 @@
  *                  its price in honey. It is what the panel is for, so it is
  *                  the largest thing on the row and the one thing filled.
  *
- * The place in the queue is one line of steps, the arrow up from out of it to
- * first: up adds the caste at the queue's end, then moves it up; down moves
- * it down, and from last takes it out.
- *
  * What a row says comes from `leverReadout`, so the gain it promises is the
  * gain made. Every control asks `permits`. While a focus session
  * or a breather runs the controls are gone and their room kept (ADR 0025,
@@ -30,19 +26,19 @@
  * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
  * they are.
  */
-import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber } from '../engine/num';
 import { figure, figures, signed } from './figures';
 import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
-import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
+import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { Chevron, Upgrade } from './Upgrade';
 import { nextWords } from './nextWords';
 import { useRows } from './PanelRows';
 import { Rising } from './Rising';
 import { sender } from './send';
-import { capitalise, levelWords, turn } from './words';
+import { capitalise, levelWords } from './words';
 
 export interface BuildingsProps {
   state: GameState;
@@ -99,7 +95,7 @@ export function nextLine(r: LeverReadout): string {
 export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 ? `takes ${figure(takes)} honey/s` : null);
 
 /** How many chandlers or melissae `All` is, where the front has work for fewer than there is room for; null where all is the room. */
-export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now, as the front has work for. Queue them to fill the room`);
+export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now, as the front has work for. Set a number to have more`);
 
 /** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings, once opened. */
 function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
@@ -141,9 +137,8 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
         />
       </div>
       {trained !== null && open && (
-        <div class="caste-set" role="group" aria-label={`${capitalise(trained)}, how many and when`}>
+        <div class="caste-set" role="group" aria-label={`${capitalise(trained)}, how many`}>
           <Wanted s={s} r={r} caste={trained} send={send} />
-          <Queue s={s} caste={trained} place={r.place} send={send} />
           {trained === 'builders' && <PriorityRow s={s} send={send} />}
           <p class="caste-notes">
             <span>Training: {nextWords(s, r.kind as Exclude<BuildingKind, 'heart'>)}</span>
@@ -157,15 +152,14 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
   );
 }
 
-/** How many of a caste there are and of what room, its name under them, and what has been set of it where that is not the default: the number wanted, and its place in the training queue. In tending it opens the caste's settings. */
+/** How many of a caste there are and of what room, its name under them, and what has been set of it where that is not the default: the number wanted, and where the builders are sent. In tending it opens the caste's settings. */
 function Staff({ s, r, caste, open, toggle }: { s: GameState; r: LeverReadout; caste: TrainedCaste; open: boolean; toggle: () => void }) {
   const ring = useRows();
-  const place = r.place === null ? null : turn(r.place + 1);
   const wanted = r.want === 'all' ? null : `${fmt(D(r.want!))} wanted`;
   const { priority } = s.orders;
   const sent = caste === 'builders' && priority !== DEFAULT_ORDERS.priority ? SENT[priority] : null;
-  const set = [place, wanted, sent].filter((x) => x !== null);
-  const reads = `${capitalise(caste)} · ${fmt(D(r.bees))} · room ${fmt(D(r.room!))} · wanted ${r.want === 'all' ? 'All' : fmt(D(r.want!))}${r.place === null ? '' : ` · ${turn(r.place + 1)} in the training queue`}${sent === null ? '' : ` · ${sent}`}`;
+  const set = [wanted, sent].filter((x) => x !== null);
+  const reads = `${capitalise(caste)} · ${fmt(D(r.bees))} · room ${fmt(D(r.room!))} · wanted ${r.want === 'all' ? 'All' : fmt(D(r.want!))}${sent === null ? '' : ` · ${sent}`}`;
   const inner = (
     <>
       <Count caste={caste} n={r.bees} of={r.room!} />
@@ -209,39 +203,6 @@ const Count = (c: CountProps) => (
 
 /** What stands under the count: the caste's name, or the room where the count's line has none. */
 const Under = (c: CountProps) => (long(c) ? <span class="caste-room">of {fmt(D(c.of))}</span> : <span class="caste-word">{c.caste}</span>);
-
-/** A caste's place in the training queue, and the steps up and down it (spec 09, The training queue). */
-function Queue({ s, caste, place, send }: { s: GameState; caste: TrainedCaste; place: number | null; send: (intent: Intent) => void }) {
-  const { queue } = s.orders;
-  const last = queue.length - 1;
-  const set = (to: number | null): Intent => ({ type: 'setQueue', queue: queuedAt(queue, caste, to) });
-  const up = place === null ? { label: `Add the ${caste} to the training queue`, to: set(queue.length) } : { label: `Move the ${caste} up the training queue`, to: set(Math.max(0, place - 1)) };
-  const down = place === null || place === last ? { label: `Take the ${caste} out of the training queue`, to: set(null) } : { label: `Move the ${caste} down the training queue`, to: set(place + 1) };
-  const word = place === null ? null : turn(place + 1);
-  const step = (at: { label: string; to: Intent }, arrow: string) =>
-    inSession(s) ? (
-      <StandIn>{arrow}</StandIn>
-    ) : (
-      <button type="button" aria-label={at.label} disabled={permits(s, at.to) !== true} onClick={() => send(at.to)}>
-        {arrow}
-      </button>
-    );
-  return (
-    <MarkRow
-      class="queue"
-      reads={`Training queue · ${caste} · ${word ?? 'not in it'}`}
-      mark={null}
-      name="Training queue"
-      bar={<span class="place">{word ?? 'not in it'}</span>}
-      steps={
-        <>
-          {step(up, '↑')}
-          {step(down, '↓')}
-        </>
-      }
-    />
-  );
-}
 
 /** The workers against the ground's places: every bee not trained, so there is nothing to set. The name says how many crowd. */
 function Workers({ s, r }: { s: GameState; r: LeverReadout }) {

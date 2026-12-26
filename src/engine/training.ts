@@ -1,9 +1,10 @@
 /**
  * Training (spec 09, Bees): every bee hatches a worker, and each building
  * but the Heart trains workers into its caste, one at a time, up to what is
- * wanted of it. The training queue says which caste is filled first; those
- * not in it share evenly after it. Two in five bees stay workers. The orders
- * that set them, with their legality, are here too. Pure.
+ * wanted of it. The training queue is a list of the next bees, played once:
+ * each entry has the next worker free, and the rest are shared evenly. Two
+ * in five bees stay workers. The orders that set them, with their legality,
+ * are here too. Pure.
  */
 import { trainerOf, workingNow, type Workings } from './levers';
 import { TUNING } from './tuning';
@@ -41,15 +42,14 @@ export const bees = (state: Pick<GameState, 'hive'>): Bees => castesOf(state.hiv
  * its building's room. All the chandlers, or all the melissae, are no more
  * than the front has work for (`work`, from `frontWork`): past them a
  * chandler mostly waits at a wall that stands and a melissa crowds, a bee
- * kept from the soldiers and builders for little or nothing. Not so a caste
- * in the training queue: the player has asked for it by name, and all of it
- * is all there is room for (#514).
+ * kept from the soldiers and builders for little or nothing. A number set,
+ * or a bee in the training queue, is asked for by name, and only the room
+ * bounds it (#514, #521).
  */
-export function wantedOf({ wants, queue }: Trainers['orders'], { works, work }: Pick<Trainers, 'works' | 'work'>, caste: TrainedCaste): number {
+export function wantedOf({ wants }: Pick<Orders, 'wants'>, { works, work }: Pick<Trainers, 'works' | 'work'>, caste: TrainedCaste): number {
   const { room } = works[trainerOf(caste)];
   const want = wants[caste];
-  if (want !== 'all') return Math.min(want, room);
-  return queue.includes(caste) ? room : Math.min(work[caste] ?? Infinity, room);
+  return want === 'all' ? Math.min(work[caste] ?? Infinity, room) : Math.min(want, room);
 }
 
 /** The workers training may take from a hive of `total` bees with `workers` workers: those past the two in five that stay (`levers.workers`), at least one. */
@@ -57,20 +57,24 @@ export const spareWorkers = (total: number, workers: number): number => Math.max
 
 /** What training reads besides the bees: the orders, the buildings as they work, and how many of a caste the front has work for (`frontWork`), where it says. */
 export interface Trainers {
-  readonly orders: Pick<Orders, 'wants' | 'queue'>;
+  readonly orders: Pick<Orders, 'wants'>;
   readonly works: Workings;
   readonly work: Partial<ByCaste>;
 }
 
-/** The castes that may be trained now, given how many there are of each: short of what is wanted, and first in the queue; with none of the queue short, every caste short outside it. */
-export function trainable(trained: ByCaste, { orders, works, work }: Trainers): readonly TrainedCaste[] {
-  const short = (c: TrainedCaste): boolean => trained[c] < wantedOf(orders, { works, work }, c);
-  const first = orders.queue.find(short);
-  return first === undefined ? TRAINED.filter(short) : [first];
+/** The castes short of what is wanted of them, given how many there are of each: they share the workers the training queue leaves. */
+export const trainable = (trained: ByCaste, { orders, works, work }: Trainers): readonly TrainedCaste[] => TRAINED.filter((c) => trained[c] < wantedOf(orders, { works, work }, c));
+
+/** The hive's trained castes, the next bee of each, and the training queue, which training takes from. */
+export interface Classes extends Pick<HiveLife, 'trained' | 'training'> {
+  readonly queue: Orders['queue'];
 }
 
-/** The hive's trained castes and the next bee of each. */
-export type Classes = Pick<HiveLife, 'trained' | 'training'>;
+/** Whether each entry of the queue may be trained: its building has room for it, past those there are and the entries before it. One that may not is passed over, and keeps its place. */
+export function mayTrain({ trained, queue }: Pick<Classes, 'trained' | 'queue'>, works: Workings): readonly boolean[] {
+  const asked = { ...trained };
+  return queue.map((c) => asked[c] < works[trainerOf(c)].room && ++asked[c] > 0);
+}
 
 /** Bees of one caste given out together, at the least: under it the last few are given one at a time. */
 const BULK = 16;
@@ -101,16 +105,23 @@ function inBulk(open: readonly TrainedCaste[], trained: ByCaste, training: ByCas
 
 /**
  * One second of training (spec 09, Bees), with `spare` workers free to take.
- * Each building whose caste may be trained (`trainable`) is a second further
- * with its next bee; a bee ready takes a free worker, the caste furthest
- * behind what is wanted of it first, by share, ties in `TRAINED`'s order.
- * With no worker free the bee waits, ready, and one no longer wanted is let
- * go. The very same object when nothing moved.
+ * Each building whose caste is in the queue or short of what is wanted is a
+ * second further with its next bee. The queue comes first: each entry with
+ * room claims a free worker, in order, and has it once its bee is ready,
+ * which takes the entry out. The workers no entry claims go to the bees
+ * ready of the castes short, the one furthest behind what is wanted of it
+ * first, by share, ties in `TRAINED`'s order. So the queue never stops a
+ * building that has workers of its own to take. With no worker free the bee
+ * waits, ready, and one no longer wanted is let go. The very same object
+ * when nothing moved.
  */
 export function trainedOn(classes: Classes, spare: number, trainers: Trainers): Classes {
-  const open = trainable(classes.trained, trainers);
-  if (open.length === 0 && TRAINED.every((c) => classes.training[c] === 0)) return classes;
   const { works, orders } = trainers;
+  const may = mayTrain(classes, works);
+  const asked = new Set(classes.queue.filter((_, i) => may[i]));
+  const short = trainable(classes.trained, trainers);
+  const open = TRAINED.filter((c) => asked.has(c) || short.includes(c));
+  if (open.length === 0 && TRAINED.every((c) => classes.training[c] === 0)) return classes;
   const want = Object.fromEntries(TRAINED.map((c) => [c, wantedOf(orders, trainers, c)])) as unknown as ByCaste;
   const wanted = (c: TrainedCaste): number => want[c];
   const trained = { ...classes.trained };
@@ -119,6 +130,14 @@ export function trainedOn(classes: Classes, spare: number, trainers: Trainers): 
   // A bee ready and waiting is not trained further; else the part of a second left over goes to the bee after.
   for (const c of open) training[c] = training[c] >= 1 - 1e-9 ? Math.max(1, step(c)) : training[c] + step(c);
   let left = spare;
+  const queue = classes.queue.filter((c, i) => {
+    if (!may[i] || left === 0) return true;
+    left--;
+    if (training[c] < 1 - 1e-9) return true;
+    trained[c]++;
+    training[c] = Math.max(0, training[c] - 1);
+    return false;
+  });
   // Most of a great hive's bees at once, so the seconds of a hive of a billion take no longer than a small one's.
   for (;;) {
     const given = inBulk(trainable(trained, trainers), trained, training, wanted, left);
@@ -138,8 +157,10 @@ export function trainedOn(classes: Classes, spare: number, trainers: Trainers): 
     training[next] = Math.max(0, training[next] - 1);
     left--;
   }
-  for (const c of TRAINED) if (trained[c] >= wanted(c)) training[c] = 0;
-  return { trained, training };
+  // Of a caste with all that is wanted, only an entry's bee is kept: one the room still takes.
+  const kept = mayTrain({ trained, queue }, works);
+  for (const c of TRAINED) if (trained[c] >= wanted(c) && !queue.some((q, i) => q === c && kept[i])) training[c] = 0;
+  return { trained, training, queue: queue.length === classes.queue.length ? classes.queue : queue };
 }
 
 /** Whether `setWant` would change something: a trained caste, all its room or a whole number up to it, and not the one set. */
@@ -154,15 +175,9 @@ export function setWant(state: GameState, caste: TrainedCaste, want: Want): Game
   return { ...state, orders, hive: { ...state.hive, trained: { ...state.hive.trained, [caste]: want } } };
 }
 
-/** Whether `queue` may be the training queue: trained castes, none twice, and not the one set. */
+/** Whether `queue` may be the training queue: trained castes, as many as it holds (`levers.queue`), and not the one set. */
 export const mayQueue = (state: GameState, queue: readonly TrainedCaste[]): boolean =>
-  queue.every((c) => TRAINED.includes(c)) && new Set(queue).size === queue.length && queue.join() !== state.orders.queue.join();
+  queue.length <= TUNING.levers.queue && queue.every((c) => TRAINED.includes(c)) && queue.join() !== state.orders.queue.join();
 
 /** `state` with the training queue set. */
 export const setQueue = (state: GameState, queue: readonly TrainedCaste[]): GameState => ({ ...state, orders: { ...state.orders, queue: [...queue] } });
-
-/** `queue` with `caste` moved to place `to`, from 0: past its end it goes last, and null takes it out. How a building's row sets its place. */
-export function queuedAt(queue: readonly TrainedCaste[], caste: TrainedCaste, to: number | null): readonly TrainedCaste[] {
-  const rest = queue.filter((c) => c !== caste);
-  return to === null ? rest : [...rest.slice(0, Math.max(0, to)), caste, ...rest.slice(Math.max(0, to))];
-}

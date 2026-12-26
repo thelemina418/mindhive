@@ -26,7 +26,6 @@ const set = (app: Playing, caste: string): Element => {
 };
 const level = (app: Playing, kind: BuildingKind) => textOf(entry(app, kind).querySelector('.level'));
 const gains = (app: Playing, kind: BuildingKind) => textOf(entry(app, kind).querySelector('.makes'));
-const place = (app: Playing, caste: string) => set(app, caste).querySelector('.queue')?.getAttribute('aria-label');
 const raise = (app: Playing, kind: BuildingKind) => entry(app, kind).querySelector<HTMLButtonElement>('button.lever-price');
 const slider = (app: Playing, caste: string) => set(app, caste).querySelector<HTMLInputElement>('input[type="range"]');
 
@@ -185,42 +184,6 @@ describe('the numbers wanted (spec 09, Bees)', () => {
   });
 });
 
-describe('the training queue in a caste’s settings (spec 09, The training queue)', () => {
-  const queue = (app: Playing) => app.host.state.value.orders.queue;
-
-  it('starts empty, and the arrow up adds a caste at its end, then moves it up', () => {
-    const app = playing(working());
-    expect([place(app, 'nurses'), place(app, 'soldiers')]).toEqual(['Training queue · nurses · not in it', 'Training queue · soldiers · not in it']);
-    set(app, 'nurses');
-    app.click(app.button('Add the nurses to the training queue'));
-    set(app, 'soldiers');
-    app.click(app.button('Add the soldiers to the training queue'));
-    expect(queue(app)).toEqual(['nurses', 'soldiers']);
-    expect([place(app, 'nurses'), place(app, 'soldiers')]).toEqual(['Training queue · nurses · 1st', 'Training queue · soldiers · 2nd']);
-    // And at rest, after the caste's name.
-    expect(textOf(staff(app, 'soldiers').querySelector('.of-caste'))).toBe('soldiers2nd');
-    expect(staff(app, 'soldiers').getAttribute('aria-label')).toContain(' · 2nd in the training queue');
-    app.click(app.button('Move the soldiers up the training queue'));
-    expect(queue(app)).toEqual(['soldiers', 'nurses']);
-    // First already: no further up.
-    expect(app.button('Move the soldiers up the training queue')!.disabled).toBe(true);
-  });
-
-  it('moves a caste down with the arrow down, and from last takes it out', () => {
-    const app = playing({ ...working(), orders: { ...working().orders, queue: ['nurses', 'builders'] } });
-    set(app, 'nurses');
-    app.click(app.button('Move the nurses down the training queue'));
-    expect(queue(app)).toEqual(['builders', 'nurses']);
-    app.click(app.button('Take the nurses out of the training queue'));
-    expect(queue(app)).toEqual(['builders']);
-    expect(app.button('Take the nurses out of the training queue')!.disabled).toBe(true);
-  });
-
-  it('gives the Heart no place: it trains no caste', () => {
-    expect(entry(playing(working()), 'heart').querySelector('.queue, button.staff')).toBeNull();
-  });
-});
-
 describe('a caste’s settings (#500)', () => {
   it('open under their building by its caste’s count, one caste’s at a time, and close the same way', () => {
     const app = playing(working());
@@ -234,7 +197,7 @@ describe('a caste’s settings (#500)', () => {
     expect(open()).toEqual([]);
   });
 
-  it('stay open into a session, their controls gone and their room kept', () => {
+  it('stay open into a session, their controls gone', () => {
     const app = playing(working());
     set(app, 'soldiers');
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
@@ -242,18 +205,15 @@ describe('a caste’s settings (#500)', () => {
     const at = entry(app, 'armoury').querySelector('.caste-set')!;
     expect(at.querySelectorAll('button, input')).toHaveLength(0);
     expect(at.querySelector('.bar .tick')).not.toBeNull();
-    expect([...at.querySelectorAll('.stand-in')].map((el) => el.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
   });
 });
 
 describe('the Buildings group in a session, and on lost ground', () => {
   it('has no control in a session, its numbers live', () => {
-    const state = { ...working(), orders: { ...working().orders, queue: ['soldiers' as const] } };
-    const app = inFocus(state);
+    const app = inFocus(working());
     expect(group(app).querySelectorAll('button, input, select')).toHaveLength(0);
     expect([...group(app).querySelectorAll('.lever')]).toHaveLength(4);
     expect(textOf(entry(app, 'armoury').querySelector('.lever-price'))).toMatch(/\d/);
-    expect(staff(app, 'soldiers').getAttribute('aria-label')).toContain('1st in the training queue');
     const had = bees(app.host.state.value).soldiers;
     app.pass(5 * MIN);
     expect(bees(app.host.state.value).soldiers).toBeGreaterThan(had);

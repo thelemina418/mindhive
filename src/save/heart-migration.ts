@@ -1,6 +1,6 @@
 /**
- * Version 43 of the save (ADR 0036; #520): a building is the Heart's and
- * stands on no cell. Apart from `migrations.ts` for its length. What doesn't
+ * Versions 43 and 44 of the save. At 43 (ADR 0036; #520) a building is the
+ * Heart's and stands on no cell. At 44 (#521) the training queue is a list of the next bees. Apart from `migrations.ts` for its length. What doesn't
  * fit is passed on for the shape check to reject.
  */
 import { reheld, type Holds } from './reheld';
@@ -46,3 +46,10 @@ export function withHeart(state: unknown): unknown {
     report: started(state.report),
   };
 }
+
+/**
+ * A version 43 state at version 44. Its training queue ranked the castes,
+ * which says nothing of how many bees are to come next, so the list that
+ * takes its place starts empty.
+ */
+export const withQueue = (state: unknown): unknown => (isPlain(state) && isPlain(state.orders) ? { ...state, orders: { ...state.orders, queue: [] } } : state);
