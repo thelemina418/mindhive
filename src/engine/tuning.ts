@@ -277,10 +277,10 @@ export const TUNING = {
   /** Her classes of ground (spec 09, The two arms): the percentage of strike and of magic a cell of each turns away. */
   classes: {
     plain: { strike: 0, magic: 0 },
-    stone: { strike: 90, magic: 0 },
-    veiled: { strike: 0, magic: 90 },
-    bulwark: { strike: 97, magic: 25 },
-    shrouded: { strike: 25, magic: 97 },
+    stone: { strike: 0, magic: 90 },
+    veiled: { strike: 90, magic: 0 },
+    bulwark: { strike: 25, magic: 97 },
+    shrouded: { strike: 97, magic: 25 },
     guarded: { strike: 50, magic: 50 },
   } as Readonly<Record<CellClass, Ratings>>,
   /** Crowding (spec 09, Bees; Honey): a bee past the places does `does` of what one in them does; workers crowd the `richest` richest cells. */

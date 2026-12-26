@@ -29,7 +29,7 @@ export const corner = (i: number, k: number) => {
 
 export const f2 = (n: number) => n.toFixed(2);
 
-/** Where a cell's number is written, the same on every cell: below its middle. */
+/** Where a cell's number is written when a mark has its middle: below it. */
 export const NUMBER_Y = 3.7;
 
 /* ---------- A sigil: strokes in a 100-unit box, drawn `size` map units across. ---------- */
@@ -173,13 +173,13 @@ const CORNER_K = 0.84;
 const CORNER_IN = 0.38;
 
 /** Corner `i` of the cell as a small rhombus: its point, a way along each side, and as far in toward the middle. */
-function cornerFill(i: number): string {
+export function cornerFill(i: number): string {
   const [at, next, last] = [corner(i, CORNER_K), corner(i + 1, CORNER_K), corner(i + 5, CORNER_K)];
   const toward = (to: { x: number; y: number }) => `${f2(at.x + (to.x - at.x) * CORNER_IN)},${f2(at.y + (to.y - at.y) * CORNER_IN)}`;
   return `${f2(at.x)},${f2(at.y)} ${toward(next)} ${toward({ x: 0, y: 0 })} ${toward(last)}`;
 }
 
-/** What lies on a deposit's cell (#505): under every other mark, whoever holds it, so a deposit reads the same with a comb or a building on it. */
+/** What lies on a deposit's cell (#505): under every mark but a struck cell's rings, whoever holds it, so a deposit reads the same with a comb or a building on it. */
 export function Corners({ yield: y }: { yield: Yield }) {
   return (
     <>

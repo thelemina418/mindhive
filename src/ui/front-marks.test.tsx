@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
+import { CellMarks } from './CellMarks';
+import { NUMBER_Y } from './mapArt';
+import { readMap } from './mapReading';
 import { initialState, type GameState } from '../engine/engine';
+import { DEMON_SIGILS } from './demonArt';
 import { acted } from '../engine/cadence.test-helper';
 import { broodOf, trained } from '../engine/ground.test-helper';
 
@@ -68,10 +72,16 @@ describe('the strike on the map (#341, #367)', () => {
       ['5,1', 'bael', ''],
       ['6,-1', 'buer', ''],
     ]);
-    // A solid block, two brackets, a cross in a dotted ring: no two drawn alike.
-    const drawn = (kind: string) => [...root.querySelectorAll(`svg.map [data-demon="${kind}"] > *`)].map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`).join(' ');
-    expect(new Set(['malphas', 'bael', 'buer'].map(drawn)).size).toBe(3);
-    expect(drawn('malphas')).toBe('polygon.block');
-    expect(drawn('buer')).toBe('path.cross circle.dotted');
+    // Each its own sigil (#516), every stroke of it: no two drawn alike.
+    for (const kind of ['malphas', 'bael', 'buer'] as const) expect([...root.querySelectorAll(`svg.map [data-demon="${kind}"] path`)].map((e) => e.getAttribute('d')), kind).toEqual(DEMON_SIGILS[kind].strokes);
+    expect(new Set(Object.values(DEMON_SIGILS).map(({ strokes }) => strokes.join(' '))).size).toBe(10);
+  });
+
+  it('draws a struck demon’s rings close under the edge of its cell, and its time below the sigil (#516)', () => {
+    const c = readMap(initialState(3)).cells.get('4,0')!;
+    const root = document.createElement('div');
+    render(<svg><CellMarks cell={{ ...c, struck: { hold: 0.5, rings: 2 }, falls: 95 }} yield={1} heart={null} rising={false} picked={false} /></svg>, root);
+    expect(root.querySelectorAll('.rings.over .ring-mark.lit')).toHaveLength(2);
+    expect(root.querySelector('text.falls.under')!.getAttribute('y')).toBe(String(NUMBER_Y));
   });
 });

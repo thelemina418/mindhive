@@ -28,16 +28,16 @@ export const hasMagic = (shell: Shell): boolean => shell.place >= shellById('gam
  * turn strike.
  */
 export const DEMON_CLASS: Readonly<Record<DemonKind, CellClass>> = {
-  malphas: 'stone',
-  bael: 'bulwark',
-  vepar: 'bulwark',
-  amdusias: 'bulwark',
-  focalor: 'bulwark',
-  buer: 'shrouded',
-  valefor: 'shrouded',
-  halphas: 'shrouded',
-  raum: 'shrouded',
-  vinea: 'shrouded',
+  malphas: 'veiled',
+  bael: 'shrouded',
+  vepar: 'shrouded',
+  amdusias: 'shrouded',
+  focalor: 'shrouded',
+  buer: 'bulwark',
+  valefor: 'bulwark',
+  halphas: 'bulwark',
+  raum: 'bulwark',
+  vinea: 'bulwark',
 };
 
 /** `key`'s class on `shell`: Plain wherever magic is not met; her heart's and a demon's by rule, any other cell's as her formation has it. */

@@ -309,28 +309,29 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | Alarm | Ticks round her sigil in her heart, the steps reached inked heavy |
 | Her ground | Her hue, darker with depth; her heart her darkest, her sigil on it |
 | Plain ground (#482) | Bare |
-| Stone | Fine courses of brick |
-| Veiled | A fine veil of dots |
-| Bulwark | Heavy brick, a band of dots at its foot |
-| Shrouded | Heavy dots, a band of brick at its foot |
-| Guarded | Brick above, dots below |
+| Stone | Courses of brick: it turns magic, for soldiers to break (#516) |
+| Veiled | A mist of dots: it turns strike, for melissae to lift |
+| Bulwark | Scales, each with a ridge: it turns nearly all magic, mostly soldiers' |
+| Shrouded | Scales, each with an eye: it turns nearly all strike, mostly melissae's |
+| Guarded | Bare scales: half of each |
 | Her heart, taken | Her sigil in ink on the hive's honey |
 | A deposit | The corners of its cell filled in, small rhombs just inside its edge: three for ×4, all six for ×8, the same under a comb or a building (#505). Plain ground carries none |
-| Malphas | A solid block in the middle |
-| Bael | Two brackets: a narrow gate |
-| Buer | A cross in a dotted ring |
-| Vepar | A crescent |
-| Amdusias | Two chevrons rising |
-| Valefor | A deposit's hexagon struck through |
-| Focalor | A six-armed star |
-| Halphas | A husk's dart in a ring |
-| Raum | A wedge pressed down on a bar |
-| Vinea | Three walls, the middle one broken |
-| A reaching demon asleep | Its mark faint; in full ink awake |
+| Malphas | A horned tower with a rune in its door |
+| Bael | Two horned heads and a gate between them |
+| Buer | A wheel of five hooked legs |
+| Vepar | A barbed trident with a hooked tail |
+| Amdusias | A horn, its notes barbed on both sides |
+| Valefor | Claws closed on a deposit's hexagon |
+| Focalor | Torn wings on a falling spear |
+| Halphas | A bird of four blades |
+| Raum | A crow's head, its beak through a bar |
+| Vinea | A serpent through three broken walls |
+| A reaching demon asleep | Its sigil faint; in full ink awake |
+| A reliquary | All six corners of its cell filled in pale and a casket in the middle, filled while it pays royal jelly, in outline once it pays honey (#516) |
 | A demon's husk | As hers, flying from the demon's cell |
 | A stopped building | The building's mark, faint |
-| A struck cell | A line round its edge: the hold left. One to three darts: how fast it falls against its whole hold, none lit where it won't (#505) |
-| Magic on a cell | Its darts, the two arms together; on a cell deeper than the front with no soldier beside it |
+| A struck cell | A line round its edge: the hold left. Three hexagons inside it, lit in honey from the outside in: how fast it falls against its whole hold, none lit where it won't (#505, #516) |
+| Magic on a cell | Its rings, the two arms together; on a cell deeper than the front with no soldier beside it |
 | A cell worn open | A line in honey all the way round, its class gone |
 | A bee | Paint with an ink outline. Worker a dot, builder a diamond, soldier a dart pointing where it strikes, nurse a square, chandler a taper, melissa a crescent. Small for one, small and ringed for five, large for ten, large in a broken ring for fifty, large and ringed for a hundred; past that a bead on the ring for each nought more, a broken ring half of the whole one |
 | Soldiers striking | A line of darts along the edge they strike across, on the hive's side of it, pointing in; one line an edge |
@@ -345,9 +346,9 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 
 **The Three Numbers Rule.** Nothing is written over a cell but a number, and three numbers are drawn and no others: the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against the edge's places, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than it has places for; the time to her next raid, at the foot of her heart, when she sends raids, in her hue with a husk's dart before it so it is never read as her heart's own time to fall (#418). `src/ui/map-numbers.test.tsx` guards it.
 
-**The Channel Rule.** One reading, one mark, one place. Every cell keeps the same places: a deposit in its corners, its own mark in the middle (a building, a demon, a heart, the beeline's pennant, the darts of a struck cell), its number below the middle, its level at its foot, clear of its walls, walls on its sides. A cell of hers has one place more, the ground itself: her class is its grain (#482). Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of the widest time written in her cell. A cell's level is counted like change, a dot for one, a pill for five, a hexagon for ten, a ringed one for fifty, and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.
+**The Channel Rule.** One reading, one mark, one place. Every cell keeps the same places: a deposit in its corners, its own mark in the middle (a building, a demon, a heart, the beeline's pennant), or the rings of a struck cell with its time inside them, its number below a mark that has the middle, its level at its foot, clear of its walls, walls on its sides. A cell of hers has one place more, the ground itself: her class is its grain (#482). Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of the widest time written in her cell. A cell's level is counted like change, a dot for one, a pill for five, a hexagon for ten, a ringed one for fifty, and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.
 
-**The Contest Rule.** A wall is wax, and the hive's: on each of its cells of the front, one side inked thick for each full wall, the walls one line mitred round the corners where they meet (one path, `Walls` in `src/ui/frontArt.tsx`), one being laid thin with its wax inked along it, a wall it could hold dotted. Every cell her next raid would strike carries her bite, in outline where a wall stands the husk, filled where none does and the cell would fall. A cell of hers the hive strikes carries the hold left as a line round its edge, from the top corner clockwise, and one to three darts in its middle for how fast it falls against the whole of its hold, the strike and the magic together (#505): from full, three within 3 minutes, two within 10, one slower, none lit where it won't fall. Where a demon or a comb stands in the middle the darts are a small row at its head. While it falls the time left is written in it. A cell worn open that the hive does not touch yet is ringed whole in honey, with no class. A cell short of its hold that nothing strikes draws the line alone. Nothing strikes the hive's ground across an edge: her husks do. The mark for a struck cell that won't fall (`Struck, holding`, no dart lit) is drawn and explained, though no play reached it in the review (#372); whether it can occur is a rule of play, left as it is.
+**The Contest Rule.** A wall is wax, and the hive's: on each of its cells of the front, one side inked thick for each full wall, the walls one line mitred round the corners where they meet (one path, `Walls` in `src/ui/frontArt.tsx`), one being laid thin with its wax inked along it, a wall it could hold dotted. Every cell her next raid would strike carries her bite, in outline where a wall stands the husk, filled where none does and the cell would fall. A cell of hers the hive strikes carries the hold left as a line round its edge, from the top corner clockwise, and three hexagons inside it, one in another, lit in honey from the outside in for how fast it falls against the whole of its hold, the strike and the magic together (#505, #516): from full, three within 3 minutes, two within 10, one slower, none lit where it won't fall. Where a demon or another mark stands in the middle the rings draw close under its edge. While it falls the time left is written in its middle, or below that mark. A cell worn open that the hive does not touch yet is ringed whole in honey, with no class. A cell short of its hold that nothing strikes draws the line alone. Nothing strikes the hive's ground across an edge: her husks do. The mark for a struck cell that won't fall (`Struck, holding`, no ring lit) is drawn and explained, though no play reached it in the review (#372); whether it can occur is a rule of play, left as it is.
 
 **The Tier Rule.** Bees are counted like change: a mark for each one, five, ten, fifty, a hundred and on up in fives and tens without end, of a caste at a post, at most five sizes to a count, so a billion bees draw as few marks as a thousand (#476), three to a row like dice pips where the cell has room, a row holding several tiers. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room leaves out its small change, a tier at a time from the ones, before it is drawn under 0.85 of its size, so a bee keeps about one size however many share its cell (#418); only a count too large even for its largest marks is drawn smaller, every mark of it by the same amount, so no mark covers another (`src/ui/stacks.ts`). A line may stand two ranks of tens deep. The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow. Every other bee on the map is paint, so shape alone tells caste there; off the map the same marks take their caste's hue (the Side Rule; #412). A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.
 

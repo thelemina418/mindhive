@@ -8,7 +8,7 @@ import { D } from '../engine/num';
 import { Marks } from './GrimoireMarks';
 import { inspection, inspectorLines } from './inspect';
 import { planetInspection } from './inspectPlanet';
-import { dartsOf, readMap, spoken } from './mapReading';
+import { ringsOf, readMap, spoken } from './mapReading';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
 import { PlannedPlanet } from './PlannedPlanet';
 import { cellsOf, rowsOn } from './pointing';
@@ -28,7 +28,7 @@ const planned = (state: GameState, hours: number): string => {
 
 const GAMALIEL = shellById('gamaliel');
 const HEART = heartOf(GAMALIEL);
-/** Ground on Gamaliel up to her Stone above and her Veiled ground below. */
+/** Ground on Gamaliel up to her Veiled above and her Stone ground below. */
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3', '1,3', '0,4', '4,-3', '4,-4'];
 
 /** Gamaliel with her rim held, the Shrine at level 2 and the bees of both arms, set by hand. */
@@ -118,18 +118,18 @@ describe('her classes of ground on the map', () => {
     for (const [key, c] of Object.entries(s.map.cells)) expect(cell(app, key).getAttribute('data-class'), key).toBe(c.side === 'shell' ? classOf(GAMALIEL, key) : null);
   });
 
-  it('are said in a cell’s name and on its card: `Stone · turns 90% of strike, none of magic`', () => {
+  it('are said in a cell’s name and on its card: `Veiled · turns 90% of strike, none of magic`', () => {
     const s = armed();
-    expect(inspection(s, '7,-5').ground).toBe('Stone · turns 90% of strike, none of magic');
-    expect(inspection(s, '3,5').ground).toBe('Veiled · turns none of strike, 90% of magic');
+    expect(inspection(s, '7,-5').ground).toBe('Veiled · turns 90% of strike, none of magic');
+    expect(inspection(s, '3,5').ground).toBe('Stone · turns none of strike, 90% of magic');
     expect(inspection(s, HEART).ground).toBe('Guarded · turns 50% of both');
     expect(inspection(s, '0,0').ground).toBeUndefined();
-    expect(spoken(s, readMap(s), '7,-5')).toContain(' · stone, turns 90% of strike, none of magic');
+    expect(spoken(s, readMap(s), '7,-5')).toContain(' · veiled, turns 90% of strike, none of magic');
     const lilith = opened('lilith');
     expect(inspection(lilith, heartOf(shellById('lilith'))).ground).toBeUndefined();
     const app = playing(s);
     app.click(cell(app, '7,-5'));
-    expect(textOf(app.root.querySelector('.inspector-ground'))).toBe('Stone · turns 90% of strike, none of magic');
+    expect(textOf(app.root.querySelector('.inspector-ground'))).toBe('Veiled · turns 90% of strike, none of magic');
   });
 
   it('are explained in the Grimoire once met: a mark and what it turns for each class, and on the Shrine’s page the crescent, magic’s dashes and a cell worn open', () => {
@@ -145,30 +145,30 @@ describe('her classes of ground on the map', () => {
     expect([...pageOf('Class', s).querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain'))).toEqual(CLASSES.filter((c) => c !== 'plain'));
     // No two classes are drawn alike.
     expect(new Set([...pageOf('Class', s).querySelectorAll('.entry-mark svg')].map((g) => g.innerHTML)).size).toBe(CLASSES.length);
-    for (const mark of ['.building.shrine', '.bee.melissa', '.traces .darts', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
+    for (const mark of ['.building.shrine', '.bee.melissa', '.traces .rings', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
   });
 });
 
 describe('magic on a cell of hers', () => {
-  it('counts with the strike toward its fall, in the darts it lights', () => {
+  it('counts with the strike toward its fall, in the rings it lights', () => {
     const s = armed();
     const map = readMap(s);
     const both = strikePlanOf(s).front.find((c) => c.strike > 0 && c.magic > 0)!;
     const c = map.cells.get(both.key)!;
     expect([c.strike, c.magic]).toEqual([both.strike, both.magic]);
-    expect(c.struck!.darts).toBe(dartsOf(fullShellHold(shellOf(s), both.key).toNumber(), both.strike + both.magic - both.recovery));
+    expect(c.struck!.rings).toBe(ringsOf(fullShellHold(shellOf(s), both.key).toNumber(), both.strike + both.magic - both.recovery));
     const app = playing(s);
-    expect(cell(app, both.key).querySelectorAll('.dart-mark.lit')).toHaveLength(c.struck!.darts!);
+    expect(cell(app, both.key).querySelectorAll('.ring-mark.lit')).toHaveLength(c.struck!.rings!);
     expect(cell(app, both.key).getAttribute('data-magic')).toBe('true');
   });
 
-  it('alone lights darts with no soldier beside the cell: a cell past the front is worked on, not struck', () => {
+  it('alone lights rings with no soldier beside the cell: a cell past the front is worked on, not struck', () => {
     const s = armed({ melissae: 60 });
     const [only] = Object.keys(magics(s));
     const app = playing(s);
     expect(cell(app, only!).hasAttribute('data-struck')).toBe(false);
     expect(app.root.querySelector(`svg.map .bee.soldier[data-strikes="${only}"]`)).toBeNull();
-    expect(cell(app, only!).querySelector('.darts')).not.toBeNull();
+    expect(cell(app, only!).querySelector('.rings')).not.toBeNull();
     expect(spoken(s, readMap(s), only!)).toMatch(/worked on, (holding|falls in .+) · melissae working magic on it 8 of 8/);
   });
 

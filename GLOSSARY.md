@@ -265,7 +265,7 @@ The percentage of strike, or of magic, that a cell of the shell's turns away.
 _Avoid_: Resistance, armour, defence, ward
 
 **Class**:
-The name of a cell's two ratings: Plain turns neither, Stone turns strike, Veiled turns magic, Bulwark turns nearly all strike and some magic, Shrouded nearly all magic and some strike, Guarded half of both. Part of a shell's layout.
+The name of a cell's two ratings: Plain turns neither, Stone turns magic, Veiled turns strike, Bulwark turns nearly all magic and some strike, Shrouded nearly all strike and some magic, Guarded half of both. Part of a shell's layout.
 _Avoid_: Element, type, caste (that is a bee's)
 
 **Open**:

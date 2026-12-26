@@ -81,7 +81,7 @@ export interface CellReading {
   readonly ground: CellClass | null;
   /** Whether it is a cell of hers worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
-  /** A cell of hers struck, worked on, or short of its hold: the hold left, and its darts. */
+  /** A cell of hers struck, worked on, or short of its hold: the hold left, and its rings. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
   readonly strike: number;
@@ -143,11 +143,11 @@ function buildingAt(state: GameState, key: string): CellReading['building'] {
   return kind === null ? null : { kind, level: state.buildings[kind].level, stopped: stopped(state, kind) };
 }
 
-/** The most seconds a cell takes to fall from its full hold, for each dart after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
-const DART_WITHIN: readonly number[] = [600, 180];
+/** The most seconds a cell takes to fall from its full hold, for each ring after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
+const RING_WITHIN: readonly number[] = [600, 180];
 
-/** The darts lit on a cell of `full` hold losing `net` a second, her recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
-export const dartsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + DART_WITHIN.filter((s) => full / net <= s).length);
+/** The rings lit on a cell of `full` hold losing `net` a second, her recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
+export const ringsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + RING_WITHIN.filter((s) => full / net <= s).length);
 
 /** A hold counts as full within this share: recovery tops it up by sums. */
 const WHOLE = 0.999;
@@ -219,7 +219,7 @@ export function readMap(state: GameState, still = false): MapReading {
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       ground: held || open || !hasMagic(shell) ? null : classOf(shell, key),
       open,
-      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, darts: c && wears > 0 ? dartsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
+      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, rings: c && wears > 0 ? ringsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
       strike,
       magic,
       melissae: c?.melissae ?? 0,
