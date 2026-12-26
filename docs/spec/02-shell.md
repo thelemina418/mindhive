@@ -201,7 +201,7 @@ How many bees work in full at one spot, what a bee past them does, how a cell's 
 
 In this order, replacing **The simulation**'s five steps where they differ, all from the state the second began with:
 
-1. **Honey, hatching, training.** Workers lay wax first where the front wants it (**Push back**); the rest take the places of held cells with no building, the richest first (yield × the comb's × the cell's level's honey), then the nearest the Heart, then by cell key, and those left crowd the seven richest. Each makes honey at its cell's yield, × 1.16 a level of the cell, × the Heart's levels, a crowding one a quarter of it. The brood grows by the hatching rate: the hive's own, plus what each nurse adds. Every bee hatches a worker. Then the buildings train (spec 09, Bees).
+1. **Honey, hatching, training.** Workers lay wax first where the front wants it (**Push back**); the rest take the places of the held cells, the richest first (yield × the comb's × the cell's level's honey), then the nearest the Heart, then by cell key, and those left crowd the seven richest. Each makes honey at its cell's yield, × 1.16 a level of the cell, × the Heart's levels, a crowding one a quarter of it. The brood grows by the hatching rate: the hive's own, plus what each nurse adds. Every bee hatches a worker. Then the buildings train (spec 09, Bees).
 2. **Build up.** Builders raise the six lowest held cells, a cell of their priority counted four levels lower than it is, each doing its Lodge's work a second: two in full on each, the rest crowding all six evenly (spec 09, Cells).
 3. **Strike.** Soldiers strike across **edges**: from a held cell into a cell of hers beside it, 4 in full across each edge and any more at a quarter, each taking `strike` hold a second, × 1.16 a level of the held cell it stands on, × the Armoury's levels.
    - Soldiers take the front's cells in the aim's order (spec 04). A cell's edges fill from the held cell of the highest level. A cell is struck only if the soldiers given it beat its recovery; otherwise they go to the next.
@@ -217,7 +217,7 @@ In this order, replacing **The simulation**'s five steps where they differ, all 
 
 - **On Propylaia the shell presses nothing**: she sends no husks, as a value in her table, not a rule of hers.
 - **Alarm.** One number for the shell: a step for each cell the hive has come nearer her heart, along the ground, than it began. It falls again only when she takes that ground back.
-- **Husks** fly 2 seconds for each cell of the way. A cell taken back is hers at half its full hold, and a building on it stops (spec 09, Lost ground).
+- **Husks** fly 2 seconds for each cell of the way. A cell taken back is hers at half its full hold.
 - **Wax stays on a cell** when the front moves on. Nothing strikes it there.
 
 Gone with #479: one husk at a time at the weakest cell, walls of 100 wax, scaffolds, walls to keep, and wax laid by workers.
@@ -266,7 +266,7 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not pla
 | A'arab Zaraq | ♀ | **Valefor** | the held deposit nearest to it gives half its honey |
 | Thagirion | ☉ | **Focalor** | as above |
 | Golachab | ♂ | **Halphas** | as above |
-| Gha'agsheblah | ♃ | **Raum** | the hive's building nearest to it works three levels lower *(#483; until then one)* |
+| Gha'agsheblah | ♃ | **Raum** | the building the hive has raised highest works three levels lower *(#520; the one nearest to it before)* |
 | Satariel | ♄ | **Vinea** | the hive's cells within two of it hold one wall fewer |
 
 - **Three shapes**, the rule for these and for any demon after them:
@@ -277,7 +277,7 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not pla
 - **Reaching demons wake as Halphas does**: Valefor and Raum sleep, and are shown asleep, until the hive's front comes within three cells; then each acts on the nearest of its thing anywhere in the hive, by cells, ties by key, chosen again whenever ground or buildings change. **Vepar has no waking range** and never sleeps (#483).
 - **Vepar** sends with her raids; its husk takes what hers take.
 - **Valefor** halves the honey the deposit's workers make, after its comb and yield. A poor deposit held nearer to it than a good one takes the theft in the good one's place.
-- **Raum.** It never lowers a building below level 1. A building moved forward takes its blow in another's place.
+- **Raum.** It never lowers a building below level 1. It throws down the one raised highest, wherever Raum stands (#520).
 - **Vinea.** Wax past the walls a cell now holds stays on it, and none is laid there until it is short again; a cell never holds fewer than one wall (#479).
 - **Limits.** No demon hides a number or a mark (readouts equal play). Every demon is ended by taking its cell and nothing else. None of these ten costs the hive a bee; a later one might, designed with care, though the hive loses none today.
 - **Stacking.** Two demons of one kind don't stack where they overlap or pick the same thing; different kinds do.
@@ -308,7 +308,7 @@ What #454 built, exactly (`src/engine/demons.ts`, `demon-rules.ts`, `demon-reado
 - **Amdusias** adds `demons.amdusias` (2) steps to her alarm while one stands within `demons.rouses` (3) of the hive's ground (`rousedBy`; #483); they go when it is taken.
 - **Valefor** halves the worth of the held deposit (a held cell of yield above 1) nearest it (`robbedBy`, in `harvestOrder`).
 - **Focalor** makes the level of each of the hive's cells within two of it count × `demons.focalor` (0.5) wherever the level gives something: a level of 5 works as 2.5. The builders raise it from the level it has (`countedOn` in `cell-levels.ts`).
-- **Raum** lowers the acting level of the building on a held cell nearest it by `demons.raum` (3, #483) (`thrownBy`, in `workings`), never below 1 (#475). Room and prices read the levels raised and free.
+- **Raum** lowers the acting level of the building raised highest by `demons.raum` (3, #483) (`thrownBy`, in `workings`), never below 1 (#475). Room and prices read the levels raised and free.
 - **Vinea** lowers what a cell within two of it can hold by `demons.vinea` (1), never below one (`wallsHeld`). No first fill stands one yet.
 - **On the map**: a mark a kind in the cell's middle (`Demon` in `src/ui/frontArt.tsx`, `DESIGN.md`), a reaching one drawn faint while it sleeps (`data-asleep`); a Halphas's or Vepar's husk drawn from its cell.
 - **The Inspector** heads a demon's cell with its name and writes `demon` and, for a reaching one, `awake` or `asleep · wakes within 3` (nothing for Vepar, which never sleeps), then its rule on a line of its own, wrapped where it must be and never cut (#471): `Halphas · demon · Golachab’s · depth 16 · asleep · wakes within 3 · husks at the front’s cell nearest it, every 2× her heart’s`; a cell beside a Buer says `a Buer beside it`.
@@ -330,7 +330,7 @@ Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, sto
 
 ### Propylaia as played
 
-Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. Her cells hold a fifth more since #520 (1,190), for what one level of the Heart's cell then gave the whole hive. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
 | Value | Propylaia |
 |---|---|
@@ -345,7 +345,7 @@ Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the 
 
 ### Lilith as played
 
-Her numbers began as her prototype's round 6, set by play (ADR 0019), and were set again on spec 09's rules by #480, for the author to judge by play (#481). They replace **The simulation**'s table for her. Where a row is not given, Propylaia's holds. Spec 06 has her time, her elites and her deposits.
+Her numbers began as her prototype's round 6, set by play (ADR 0019), and were set again on spec 09's rules by #480, for the author to judge by play (#481). Her cells hold a fifth more since #520 (1,190), for what one level of the Heart's cell then gave the whole hive. They replace **The simulation**'s table for her. Where a row is not given, Propylaia's holds. Spec 06 has her time, her elites and her deposits.
 
 | Value | Lilith |
 |---|---|
@@ -365,7 +365,7 @@ Drawn by the redraw (#365); `DESIGN.md` holds each mark. What the glance gives (
 - A held cell's level, in marks at its foot counted like change (#476).
 - Soldiers that strike, in a line at the edge they strike across (#384). On each edge struck by fewer soldiers than it has places for, the two counts; on each struck cell, two lines along its hexagon: the hold left, and the strike against the most its edges can carry, with a tick where her recovery stands. Past the tick the cell is falling, and its time left is written in it.
 - A demon's kind, on her ground, from the first tending: a mark a kind (`DESIGN.md`), a reaching one faint while it sleeps.
-- Builders at the cell or building they build up; nurses at their nursery.
+- Builders at the cell they build up; nurses and melissae at the Heart.
 - On each of the hive's cells of the front, its walls: a side inked thick for each that stands full, thin with its wax inked along it for one being laid, dotted for each more it could hold, and her bite on each cell her next raid strikes, filled where the cell would fall (#479). A husk in flight on its dotted path, and a ring round the cell it is going to. Her alarm as ticks round her sigil, with the time to her next raid under it; the count of the hive's bees and honey is the panel's.
 - The Inspector gives, for a held cell, its level, its workers against its places and those crowding; for a cell of hers, its hold, what it recovers now and why (mending beside it), and each edge into it.
 
@@ -423,7 +423,7 @@ What #344 built, exactly: **Push back** above, **Lilith as played**, her formati
 - **Each second**, after the strike, takes and recovery: the layers lay wax (they are posted before any worker harvests, and `honeyRate` leaves them out), then the hive raises scaffolds, then her husks move. A husk is sent at the alarm as it stands when `next` reaches 0, aimed at the front's first cell by wax, and flies `max(1, round(fly × distance))` seconds. On arrival it strikes its cell if still on the front, else the front's first by wax.
 - **Scaffolds**: each cell of the front, least wax first, whose walls are full and fewer than it keeps, gets its next scaffold if the honey in hand covers it, at most one a cell a second. One the honey doesn't cover waits; a cheaper one after it may still be raised (as the prototype).
 - **A cell just taken** gets `ceil(takes at the alarm after the take ÷ 100)` walls, at most the cap, full and scaffolded, given.
-- **A cell lost** keeps its level (`levels`). A building on it stops (#475). `cellsLost` and `buildingsLost` count it.
+- **A cell lost** keeps its level (`levels`). `cellsLost` counts it.
 - **The hive's starting ground** on a shell that sends husks: each cell but the Heart starts with 3 full walls, as the prototype's did.
 - **The walls to keep** (`orders.keep`, a `Want`): `'all'` (every wall a cell can hold, to begin with) or a whole number from 0, set by `setKeep` in tending.
 
@@ -452,10 +452,10 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
 - **Hue means side.** Warm is the hive's: `honey` for its cells, `paint` for its bees and its Heart. Each shell is drawn in her own cold hue, with her own **sigil**, an original drawing (`src/ui/sigils.ts`); only one shell is on the map at a time. Every hued thing also differs in shape, and the Inspector names the side in words.
 - **The hive's ground** is flat honey, the same on every cell, the sheet showing in the seams between cells. A cell's level is counted like change at its foot, without end (#476): a dot for one, a pill for five, a hexagon for ten, a ringed hexagon for fifty. A level too long for its cell is drawn a little smaller, then leaves out its ones. A level being built is an empty ring after them, filled clockwise as far as its work has come.
 - **The shell's ground** is her hue, darker the deeper it lies, where she holds harder. A cell that turns strike or magic shows its class in the grain of its ground, under every mark: brick, mist or scales (#482, #516).
-- **A deposit** fills in the corners of its cell: three for ×4, all six for ×8, on either side's ground, and the same with a comb or a building on it (#505).
+- **A deposit** fills in the corners of its cell: three for ×4, all six for ×8, on either side's ground, and the same with a comb on it (#505).
 - **The Heart** is the one painted cell, a ring and a dot. **Her heart** is her darkest cell and carries her sigil, filling it, visible from the first second; her alarm and her next raid are the line's over the map (#518). Once taken, her sigil lies in ink on the hive's honey.
 - **A demon** carries its kind in the middle of its cell, a mark a kind (`DESIGN.md`; #454); a reaching one asleep is drawn faint.
-- **A building** is its planet's symbol in ink in the middle of its cell (nursery ♀, lodge ♃, armoury ♂, chandlery ♄, shrine ☽; #497; a comb is three cells), with bars under it for its level, a long bar for each five (#475). **A stopped building** is the same mark drawn faint, on her ground. One function draws both (`Building` in `src/ui/mapArt.tsx`). **The rally marker** is a pennant on its staff (#383), in thinner dashed line while the aim is not `rally`.
+- **A building** has no cell and no mark on the map (#520). Its planet's symbol (`Sign` in `src/ui/mapArt.tsx`; #497) swells from the Heart as it is raised. A comb is three cells, with bars under it for its level, a long bar for each five. **The rally marker** is a pennant on its staff (#383), in thinner dashed line while the aim is not `rally`.
 - **Bees.** Each post's bees are counted like change: for each caste, a mark for each one, five, ten, fifty, a hundred and on up in fives and tens without end (#476), at most five sizes to a count, so a post draws no more marks for a billion bees than for a thousand, three to a row like dice pips where the cell has room, in the middle of the cell or to the right of a mark that stands there. A worker is a dot, a builder a diamond, a soldier a dart pointing where it strikes, a nurse a square; a ten is larger than a one; from fifty a mark is ringed, with a bead on the ring for each nought past a hundred, and a broken ring is half of a whole one. **Soldiers that strike stand at the edge they strike across** (#384), on the hive's side of it and pointing in, one line an edge; every other bee keeps the middle. All are paint in an ink outline (honey over the painted Heart). A stack too large for its room is drawn smaller, every mark by the same amount, so none covers another; one that would fall under half size leaves out its small change, and the Inspector gives the exact counts (`stack` in `src/ui/marks.ts`). Every mark has a post from `posts(state)` and keeps its identity: when its post changes, it travels there along held ground at about one cell a second, by the shortest path through the hive. When coins change (ten ones become a ten), the new mark appears where a removed mark of its caste stood; a mark with no such place appears at the Heart and travels out. A mark never re-appears elsewhere, never jumps, and never travels over the shell's ground. At its post it moves only on a beat (Motion, below).
 - **The contest.** A wall is wax and the hive's (ADR 0023): each of its cells of the front inks one side thick for each full wall, counted clockwise from the top, one being laid thin with its wax so far inked along it, and a wall it could hold dotted; each cell her next raid strikes carries her bite, a notch in her hue, in outline where the cell stands and filled where it falls (#479). A husk is a dart in her hue on a dotted path, with a ring in her hue round the cell it flies at. A cell of hers the hive strikes carries two readings from the first second it is struck (#505):
 
@@ -525,7 +525,6 @@ Alarm       4 · 3 husks every 258 s · each takes 70 wax
 | Kind of cell | Heading, and its note | Under it | Lead and its bar | Facts (at most four) | Second line |
 | --- | --- | --- | --- | --- | --- |
 | A held cell | `Cell`, or `Deposit ×8` · `level 2` | `the hive’s · depth 3`, and on the front `on the front`, and `her next raid strikes it`, or `falls to her next raid` where its wax is short (#479) | `To level 3` · `120 / 600`, with `2 builders · 2/s` beside the label | `Workers 4/4, 20 crowding` `Honey 0.48/s`, and on the front of a shell that sends husks `Walls 3/3` | none |
-| A building | its name (`Armoury`) · its level (`level 12 + 3`) | as a held cell's, with `stopped` on ground she took | `Cell level 2 → 3` · `120 / 600` | as a held cell's | `Trains` · `soldiers · 7 of 14 · next in 0:12`, or why none comes: `no room for more`, `no more wanted`, `after the chandlers`, `waits for a worker`, `none while stopped` (#475, #503) |
 | The Heart | `Heart`, and its level once raised | `the hive’s · depth 0`, and `cell level 2` once its cell has one | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Nurses 2` | `Queen powers` · `Fecund 2`, once any is held |
 | Her plain cell | `Cell` | `Lilith’s · depth 5`, and `a Buer beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
 | A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |

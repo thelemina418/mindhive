@@ -79,7 +79,6 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 | Royal jelly, Achievement | `Royal jelly · +18 · bounty` | as before |
 | Bees | `Bees · +12 · 24 · trained 2 builders, 3 soldiers` | bees hatched, the total now, and the workers trained into each caste (#475) |
 | Cells | `Cells · +5 · levels raised` | levels builders added to held cells (#477 renamed it) |
-| Buildings stopped | `Buildings stopped · 1 · armoury` | buildings whose cell she took (#475) |
 | Wax laid | `Wax laid · 2 086 · 779 honey · 15% of the honey made` | whole wax laid, the honey it took, and its share of the honey made (left out when none was made). |
 | Her raids | `Her raids · 10 · 17 husks struck, 17 died on the wax` | the raids sent, the husks of them that struck a cell of the front, and those whose cell had the wax (#479) |
 | Distance | `Lilith · 7 cells to her heart · was 9` | as before |

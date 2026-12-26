@@ -3,16 +3,16 @@
  * change on the map, under 600 ms and never looping. A cell changing side
  * (`taken` by the hive: it turns honey from the striking edge across;
  * `retaken` by the shell: it drains to her hue from the side her husk
- * came), a building raised, moved or lost, a comb raised a level (its workers
+ * came), a building raised (its sign, at the Heart), a comb raised a level (its workers
  * going into it, spec 04, Combs), and a shell's heart falling. Each is
  * found by comparing the map with the last frame's, and lasts `FLOURISH_MS`
  * of wall time. What stood at the first frame, or on other ground (another shell's, or a fresh start on the same one; #471),
  * stands already. Pure: the map keeps the last answer. Under reduced motion
  * the CSS draws none of them, so each change is an instant swap.
  */
-import { BUILDING_KINDS, byKey, combsHeld, distance, heartOf, neighbours, levelIn, shellOf, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
+import { BUILDING_KINDS, byKey, combsHeld, distance, HEART, heartOf, neighbours, levelIn, shellOf, type BuildingKind, type Buildings, type Combs, type GameState, type Side } from '../engine/engine';
 
-export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'lost' | 'comb' | 'heart';
+export type FlourishKind = 'taken' | 'retaken' | 'raised' | 'comb' | 'heart';
 
 export interface Flourish {
   readonly id: number;
@@ -86,10 +86,7 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     if (key === heartOf(shell) && cell.side === 'hive') add(key, 'heart');
   }
   for (const kind of BUILDING_KINDS) {
-    const [was, is] = [last.buildings[kind], state.buildings[kind]];
-    if (was.cell !== null && was.cell !== is.cell) add(was.cell, 'lost', -1, kind);
-    // The Heart keeps its own mark whatever its level.
-    if (kind !== 'heart' && is.cell !== null && (was.cell !== is.cell || is.level > was.level)) add(is.cell, 'raised', -1, kind);
+    if (state.buildings[kind].level > last.buildings[kind].level) add(HEART, 'raised', -1, kind);
   }
   for (const [key, level] of Object.entries(combsHeld(state))) if (level > (last.combs[key] ?? 0)) add(key, 'comb');
   if (!changed && running.length === last.running.length) return last;

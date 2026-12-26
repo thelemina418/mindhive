@@ -48,7 +48,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Cell: {
     title: 'Cell',
-    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, without end, which builders raise at no cost in honey. Each level strengthens whatever happens there by ${Math.round((TUNING.cells.gives - 1) * 100)}%: honey made on it, the strike of soldiers on it, wax laid on it. Under a building it strengthens that building’s caste by ${Math.round((TUNING.levers.own - 1) * 100)}% too. Ground she takes back keeps half its levels.`],
+    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, without end, which builders raise at no cost in honey. Each level strengthens whatever happens there by ${Math.round((TUNING.cells.gives - 1) * 100)}%: honey made on it, the strike of soldiers on it, wax laid on it. The Heart’s own cell strengthens every caste’s work by ${Math.round((TUNING.levers.own - 1) * 100)}% a level, the melissae’s by ${Math.round((TUNING.levers.planets.Moon!.heart - 1) * 100)}%. Ground she takes back keeps half its levels.`],
   },
   Places: {
     title: 'Places',
@@ -106,7 +106,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Building',
     body: [
       'What a planet’s caste works from, one of each. In tending, honey raises it a level at once, without end: more room, faster training, and stronger work, as each level of its cell also gives.',
-      'It first stands on the free cell nearest the Heart. Any but the Heart moves to a free held cell at no cost. On a cell the shell takes it stops, its bees idle, until retaken or moved.',
+      'The buildings are the Heart’s own. They take none of the hive’s ground, and no husk reaches them.',
     ],
   },
   Training: {
@@ -118,17 +118,17 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   'Training queue': {
     title: 'Training queue',
-    body: ['The order in which castes are given free workers. The first in it is filled to what is wanted of it before the next is given any. Castes not in it come after, and share evenly. A caste whose building is stopped or not yet raised is passed over and keeps its place. Set it with the arrows on each building’s row, in tending.'],
+    body: ['The order in which castes are given free workers. The first in it is filled to what is wanted of it before the next is given any. Castes not in it come after, and share evenly. A caste whose building is not yet raised is passed over and keeps its place. Set it with the arrows on each building’s row, in tending.'],
   },
   Nursery: {
     title: 'Nursery',
-    body: ['♀’s building. It trains nurses, who add to the hatching wherever the nursery stands.'],
+    body: ['♀’s building. It trains nurses, who add to the hatching from the Heart.'],
   },
   Lodge: {
     title: 'Lodge',
     body: [
       '♃’s building. It trains builders, who raise the levels of the hive’s cells at no cost in honey. The hive has none without it.',
-      `Builders raise the ${word(TUNING.builders.cells)} lowest cells held. Their priority, set under the Lodge’s row, says which kind comes first: a deposit, a cell of the front, or one under a building counts ${word(TUNING.builders.ahead)} levels lower than it is.`,
+      `Builders raise the ${word(TUNING.builders.cells)} lowest cells held. Their priority, set under the Lodge’s row, says which kind comes first: a deposit, a cell of the front, or the Heart’s own counts ${word(TUNING.builders.ahead)} levels lower than it is.`,
     ],
   },
   Armoury: {
@@ -146,7 +146,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Shrine: {
     title: 'Shrine',
     body: [
-      '☽’s building. It trains melissae, who work magic from the Shrine on any cell of hers up to two deep. Magic wears a cell’s hold as strike does.',
+      '☽’s building. It trains melissae, who work magic from the Heart on any cell of hers up to two deep. Magic wears a cell’s hold as strike does.',
       `They follow the aim, ${word(TUNING.places.melissae)} places to a cell, and the cells the hive touches come first. A deeper cell worn to nothing stays open: the hive takes it as soon as it touches it.`,
       `All of them is ${word(TUNING.magic.all)} for each cell of her front.`,
     ],
@@ -186,7 +186,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Husk: {
     title: 'Husk',
     body: [
-      'A bee of the shell’s. It flies to one cell of the front and strikes it once. Where a wall stands it takes the wall’s wax and dies. Where none does the cell is hers again at half its hold, its wax gone and half its levels lost; a building there stops until the cell is retaken.',
+      'A bee of the shell’s. It flies to one cell of the front and strikes it once. Where a wall stands it takes the wall’s wax and dies. Where none does the cell is hers again at half its hold, its wax gone and half its levels lost.',
     ],
   },
   Shell: {
@@ -214,7 +214,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey. ${standsOn('valefor')}`] },
   Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half. ${standsOn('focalor')}`] },
   Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take. ${standsOn('halphas')}`] },
-  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the hive’s building nearest it works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
+  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the building the hive has raised highest works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
   Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one. ${standsOn('vinea')}`] },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
   Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },

@@ -3,8 +3,8 @@
  * happening. A bee mark at work moves in a slow wave (`work.ts`); a trace
  * grows or shrinks along the hexagon; a pencil ring is drawn on in under
  * 200 ms; a cell that changes side turns to its new ground from the edge
- * the change came across; a building rises or is lost and her heart falls
- * in one short mark each (`flourish.ts`). Only the bees at work loop, and
+ * the change came across; a building raised shows its sign at the Heart and her heart
+ * falls, in one short mark each (`flourish.ts`). Only the bees at work loop, and
  * only while the hive plays; nothing flashes. Under
  * reduced motion each is an instant swap and every mark is still.
  * Imported after map-bees.css.
@@ -170,12 +170,17 @@
   }
 }
 
-.fl-lost {
-  animation: lost 540ms ease-out both;
+/* A building raised: the Heart shows its sign for a moment in place of the sun. */
+.fl-raised {
+  animation: raised 540ms ease-in both;
 }
 
-.map .building[data-rising] {
-  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+.fl-ground {
+  fill: var(--paint);
+}
+
+.fl-sign {
+  animation: sign-swell 540ms ease-out both;
 }
 
 .fl-ring {
@@ -206,17 +211,24 @@
   }
 }
 
-@keyframes lost {
-  to {
-    transform: scale(1.5);
+@keyframes raised {
+  0%,
+  65% {
+    opacity: 1;
+  }
+
+  100% {
     opacity: 0;
   }
 }
 
-@keyframes rise {
+@keyframes sign-swell {
   from {
-    transform: scale(0.3);
-    opacity: 0.2;
+    transform: scale(0.8);
+  }
+
+  to {
+    transform: scale(1.6);
   }
 }
 
@@ -244,7 +256,6 @@
     display: none;
   }
 
-  .map .building[data-rising],
   .map :is(.pointed, .linked) .pencil ellipse,
   .map .pointed .pencil .tail,
   .map .tick-ring circle {

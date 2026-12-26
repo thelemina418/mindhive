@@ -27,9 +27,10 @@
  * gain made. Every control asks `permits`. While a focus session
  * or a breather runs the controls are gone and their room kept (ADR 0025,
  * Focus keeps the panel; #386), and the numbers stay live. An entry names
- * itself to the pointing (`useRows`), so pointing at it rings its cell.
+ * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
+ * they are.
  */
-import { DEFAULT_ORDERS, freeCell, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, queuedAt, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber } from '../engine/num';
 import { figure, figures, signed } from './figures';
@@ -37,6 +38,7 @@ import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, StandIn, Steps, Tag } from './MarkRow';
 import { Chevron, Upgrade } from './Upgrade';
+import { nextWords } from './nextWords';
 import { useRows } from './PanelRows';
 import { Rising } from './Rising';
 import { sender } from './send';
@@ -67,8 +69,7 @@ export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
 }
 
 /** What a building's caste makes now, as its row reads it: `strike 5.4/s`; or why it makes nothing. */
-export function nowLine({ makes, unit, now, next, staff, stopped, kind, idle }: LeverReadout): string {
-  if (stopped) return 'she holds its cell';
+export function nowLine({ makes, unit, now, next, staff, kind, idle }: LeverReadout): string {
   if (idle !== null) return idle === 'full' ? 'every wall stands' : 'no cell to wall yet';
   if (kind === 'armoury' && staff > 0 && next === 0) return 'her front holds';
   return `${makes} ${figure(now)}/${unit}`;
@@ -86,9 +87,9 @@ export function gainLine({ now, next, unit, room, nextRoom }: LeverReadout): str
  * and the room the level adds: `strike 7.05/s with 6 soldiers, room +3`.
  */
 export function nextLine(r: LeverReadout): string {
-  const { makes, unit, now, next, staff, bees: there, caste, kind, idle, room, nextRoom, stopped } = r;
+  const { makes, unit, now, next, staff, bees: there, caste, kind, idle, room, nextRoom } = r;
   const adds = room === null || nextRoom === null ? '' : `room +${fmt(D(nextRoom - room))}`;
-  if (stopped || idle !== null) return adds || 'one level more';
+  if (idle !== null) return adds || 'one level more';
   if (kind === 'armoury' && staff > 0 && next === 0) return `her front holds against ${fmt(D(staff))}, ${adds}`;
   const manned = staff > there ? ` with ${fmt(D(staff))} ${caste}` : '';
   return `${makes} ${figures(now, next)[1]}/${unit}${manned}${adds && `, ${adds}`}`;
@@ -105,11 +106,9 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
   const ring = useRows();
   const name = capitalise(r.kind);
   const raise: Intent = { type: 'raise', building: r.kind };
-  // Its first level stands on a cell of the hive's: with none free, honey is not what it waits for.
-  const homeless = s.buildings[r.kind].cell === null && freeCell(s) === null;
   const trained = r.caste === 'workers' ? null : r.caste;
   return (
-    <li class="lever" data-building={r.kind} data-stopped={r.stopped || undefined} {...ring(`building:${r.kind}`)}>
+    <li class="lever" data-building={r.kind} {...ring(`building:${r.kind}`)}>
       <div class="lever-row">
         <span class="mark">
           <KindMark kind={r.kind} />
@@ -127,7 +126,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
         {trained === null ? <Workers s={s} r={r} /> : <Staff s={s} r={r} caste={trained} open={open} toggle={toggle} />}
         <Upgrade
           s={s}
-          gain={homeless ? 'no free cell' : gainLine(r)}
+          gain={gainLine(r)}
           price={
             <>
               <HoneyMark />
@@ -136,7 +135,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
           }
           paid="honey"
           saved={share(toNumber(s.honey.div(r.price)), 1)}
-          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${homeless ? 'no free cell to stand on' : nextLine(r)}`}
+          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${nextLine(r)}`}
           intent={raise}
           send={send}
         />
@@ -147,6 +146,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
           <Queue s={s} caste={trained} place={r.place} send={send} />
           {trained === 'builders' && <PriorityRow s={s} send={send} />}
           <p class="caste-notes">
+            <span>Training: {nextWords(s, r.kind as Exclude<BuildingKind, 'heart'>)}</span>
             <span>Next level: {nextLine(r)}</span>
             {takesLine(r) !== null && <span>{takesLine(r)}</span>}
             {allLine(r) !== null && <span>{allLine(r)}</span>}
@@ -260,10 +260,10 @@ function Workers({ s, r }: { s: GameState; r: LeverReadout }) {
 }
 
 /** Each priority in a word, on its choice; the readout names it in full. */
-const PRIORITY_WORD: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'front', buildings: 'buildings' };
+const PRIORITY_WORD: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'front', heart: 'the Heart' };
 
 /** Where the builders go first, on their building's row while it is not the default. */
-const SENT: Readonly<Record<Priority, string>> = { deposits: 'to deposits', front: 'to the front', buildings: 'to buildings' };
+const SENT: Readonly<Record<Priority, string>> = { deposits: 'to deposits', front: 'to the front', heart: 'to the Heart' };
 
 /** The builders' priority, in their settings: three choices in one row, the one set filled, drawn as the aim's (`Front.tsx`). Pointing at one rings the cells it would have them raise. */
 function PriorityRow({ s, send }: { s: GameState; send: (intent: Intent) => void }) {

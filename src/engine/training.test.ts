@@ -101,12 +101,9 @@ describe('the training queue (spec 09, The training queue)', () => {
     expect(castes(play(more, 40))).toEqual({ nurses: 2, builders: 0, soldiers: 4, chandlers: 0, melissae: 0 });
   });
 
-  it('passes over a caste whose building is not raised or is stopped', () => {
+  it('passes over a caste whose building is not raised', () => {
     const s = trainers(60, { queue: ['soldiers', 'nurses'] });
-    const cell = s.buildings.armoury.cell!;
-    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
-    expect(castes(play(lost, 20))).toMatchObject({ nurses: 1, soldiers: 0 });
-    expect(castes(play({ ...s, buildings: { ...s.buildings, armoury: { level: 0, cell: null } } }, 20))).toMatchObject({ nurses: 1, soldiers: 0 });
+    expect(castes(play({ ...s, buildings: { ...s.buildings, armoury: { level: 0 } } }, 20))).toMatchObject({ nurses: 1, soldiers: 0 });
   });
 
   it('empty, shares the workers free evenly between the buildings that want bees', () => {
@@ -151,7 +148,7 @@ describe('the next bee a building trains (#503)', () => {
     expect(nextTrained(s, 'nursery')).toEqual({ waits: 'wanted' });
     expect(nextTrained(s, 'armoury')).toEqual({ waits: 'queue', after: 'builders' });
     expect(nextTrained(trainers(40, {}, { soldiers: 5 }), 'armoury')).toEqual({ waits: 'room' });
-    expect(nextTrained(s, 'chandlery')).toEqual({ waits: 'stopped' });
+    expect(nextTrained(s, 'chandlery')).toEqual({ waits: 'room' });
     // Ten bees, four of whom stay workers, six trained already: the bee is ready and no worker is to spare.
     const short = play(trainers(10, { wants: { ...NONE, nurses: 5 } }, { nurses: 5, soldiers: 1 }), 25);
     expect(spareWorkers(bees(short).total, bees(short).workers)).toBe(0);

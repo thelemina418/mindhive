@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
-import { raised, trained } from '../engine/ground.test-helper';
+import { advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
+import { raised } from '../engine/ground.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { inspection, inspectorLines } from './inspect';
 
@@ -81,35 +81,11 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Alarm')).toBeUndefined();
   });
 
-  it('makes a building its cell’s heading with its level, and says what it trains', () => {
-    const s = trained(raised(lilith(), { nursery: 2 }), { nurses: 3 });
-    const { cell } = s.buildings.nursery;
-    const lines = inspectorLines(s, cell!);
-    expect(lines[0]).toBe('Nursery · level 2 · the hive’s · depth 1 · on the front');
-    expect(lines[1]).toMatch(/^Cell level 0 → 1 · \d+ \/ 300/);
-    const { room, every } = workingNow(s).nursery;
-    expect(rowOf(lines, 'Trains')).toBe(`Trains · nurses · 3 of ${room} · next in 0:${Math.ceil(every)}`);
-    // The clock runs with the hive, a second at a time and between steps.
-    const read = (at: GameState) => rowOf(inspectorLines(at, cell!), 'Trains');
-    expect(read(advance(s, 5, 'focus'))).toBe(`Trains · nurses · 3 of ${room} · next in 0:${String(Math.ceil(every) - 5).padStart(2, '0')}`);
-  });
-
-  it('writes the free levels its planet gives beside those raised', () => {
-    const s = { ...raised(lilith(), { armoury: 12 }), planetTime: { Mars: 3 * 3600 } };
-    expect(inspection(s, s.buildings.armoury.cell!).note).toBe(`level 12 + ${workingNow(s).armoury.free}`);
-  });
-
-  it('says a building is stopped on a cell she took', () => {
-    const s = raised(lilith(), { armoury: 2 });
-    const cell = s.buildings.armoury.cell!;
-    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
-    expect(inspectorLines(lost, cell)[0]).toBe('Armoury · level 2 · Lilith’s · depth 1 · stopped');
-    expect(rowOf(inspectorLines(lost, cell), 'Trains')).toMatch(/^Trains · soldiers · 0 of \d+ · none while stopped$/);
-  });
-
   it('heads the Heart with its level once raised', () => {
     expect(inspection(lilith(), HEART).note).toBeNull();
     expect(inspection(raised(lilith(), { heart: 3 }), HEART).note).toBe('level 3');
+    const practised = { ...raised(lilith(), { heart: 12 }), planetTime: { Sun: 3 * 3600 } };
+    expect(inspection(practised, HEART).note).toBe(`level 12 + ${workingNow(practised).heart.free}`);
   });
 
   it('shows at most four facts on any cell of a new game, struck or not', () => {

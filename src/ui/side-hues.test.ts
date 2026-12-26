@@ -28,6 +28,13 @@ const hueAngle = (hex: string): number => {
   return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
 };
 
+describe('A flourish', () => {
+  it('has the ink of a mark, though it is drawn in no cell', () => {
+    const map = readFileSync(join(import.meta.dirname, 'map.css'), 'utf8');
+    expect(map).toMatch(/\.map \.flourishes \{\s*--mark: var\(--on-honey\);/);
+  });
+});
+
 describe('the side hues (ADR 0024; #366)', () => {
   it('the hive’s two are warm: honey and paint, between red and yellow', () => {
     for (const sheet of SHEETS)

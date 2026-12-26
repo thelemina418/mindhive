@@ -27,7 +27,7 @@ const planned = (state: GameState, hours: number): string => {
 /** The two arms on screen (spec 09, The two arms; #482): the Shrine's row, her classes of ground, magic on a cell and a cell worn open. */
 
 const GAMALIEL = shellById('gamaliel');
-const HEART = heartOf(GAMALIEL);
+const HER_HEART = heartOf(GAMALIEL);
 /** Ground on Gamaliel up to her Veiled above and her Stone ground below. */
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3', '1,3', '0,4', '4,-3', '4,-4'];
 
@@ -122,7 +122,7 @@ describe('her classes of ground on the map', () => {
     const s = armed();
     expect(inspection(s, '7,-5').ground).toBe('Veiled · turns 90% of strike, none of magic');
     expect(inspection(s, '3,5').ground).toBe('Stone · turns none of strike, 90% of magic');
-    expect(inspection(s, HEART).ground).toBe('Guarded · turns 50% of both');
+    expect(inspection(s, HER_HEART).ground).toBe('Guarded · turns 50% of both');
     expect(inspection(s, '0,0').ground).toBeUndefined();
     expect(spoken(s, readMap(s), '7,-5')).toContain(' · veiled, turns 90% of strike, none of magic');
     const lilith = opened('lilith');
@@ -145,7 +145,7 @@ describe('her classes of ground on the map', () => {
     expect([...pageOf('Class', s).querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain'))).toEqual(CLASSES.filter((c) => c !== 'plain'));
     // No two classes are drawn alike.
     expect(new Set([...pageOf('Class', s).querySelectorAll('.entry-mark svg')].map((g) => g.innerHTML)).size).toBe(CLASSES.length);
-    for (const mark of ['.building.shrine', '.bee.melissa', '.traces .rings', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
+    for (const mark of ['.bee.melissa', '.traces .rings', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
   });
 });
 
@@ -182,18 +182,16 @@ describe('magic on a cell of hers', () => {
     expect(inspection(s, both.key).facts.length).toBeLessThanOrEqual(4);
   });
 
-  it('is what the melissae’s row points at, from the Shrine where they stand and work', () => {
+  it('is what the melissae’s row points at, and the Shrine’s row at the Heart, where they stand and work', () => {
     const s = armed();
     expect(cellsOf(s, 'melissae')).toEqual(Object.keys(magics(s)).sort());
     expect(cellsOf(s, 'soldiers')).toEqual(Object.keys(strikes(s)).sort());
-    const shrine = s.buildings.shrine.cell!;
-    expect(cellsOf(s, 'building:shrine')).toEqual([shrine]);
+    expect(cellsOf(s, 'building:shrine')).toEqual(['0,0']);
     expect(rowsOn(s, Object.keys(magics(s))[0]!)).toContain('melissae');
-    expect(readMap(s).posts.get(shrine)!.melissa).toBe(12);
+    expect(readMap(s).posts.get('0,0')!.melissa).toBe(12);
     const focus = acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
     const melissa = { caste: 'melissa', edge: null, path: [] };
-    expect(motionOf(workOf(focus), { ...melissa, post: shrine })).toBe('swell');
-    expect(motionOf(workOf(focus), { ...melissa, post: '0,0' })).toBeNull();
+    expect(motionOf(workOf(focus), { ...melissa, post: '0,0' })).toBe('swell');
     expect(workOf(s)).toBeNull();
   });
 });

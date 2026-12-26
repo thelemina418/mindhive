@@ -6,11 +6,11 @@
  */
 import { D, ZERO, type Num } from './num';
 import type { Planet } from './planets';
-import { HEART, layOut, type ShellMap } from './map';
+import { layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_CASTES, NO_KINDS, type Buildings, type CellLevels, type Combs, type CellWax, type HerHusks, type HiveLife, type Orders } from './hive-state';
+import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type HerHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -106,7 +106,7 @@ export interface GameState {
   readonly husks: HerHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
-  /** The hive's buildings (spec 09, Buildings): each kind's level and cell. Kept beside the map, not on its cells, so the layout stays the deposit roll's. */
+  /** The hive's buildings (spec 09, Buildings): each kind's level. */
   readonly buildings: Buildings;
   /** Each held deposit's comb level (spec 04, Combs): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
@@ -133,8 +133,8 @@ export interface Deeds {
 /** Her husks at an attempt's start: the first raid due after her `every` seconds, none in flight. */
 export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.raids?.every ?? 0, flying: [], demons: {} });
 
-/** A new attempt's buildings: the Heart stands from the start, at no level, and none of the others has been raised. */
-export const NO_BUILDINGS: Buildings = { heart: { level: 0, cell: HEART }, nursery: { level: 0, cell: null }, lodge: { level: 0, cell: null }, armoury: { level: 0, cell: null }, chandlery: { level: 0, cell: null }, shrine: { level: 0, cell: null } };
+/** A new attempt's buildings: none raised yet. */
+export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'wax' | 'husks' | 'hive';
@@ -167,7 +167,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(i
   regnum: [],
   woken: [],
   levels: {},
-  hive: { brood, trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], buildingsLost: NO_KINDS, tally: NO_TALLY, reliquaries: [] },
+  hive: { brood, trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], tally: NO_TALLY, reliquaries: [] },
   };
 };
 

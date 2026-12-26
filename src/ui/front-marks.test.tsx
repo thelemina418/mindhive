@@ -80,7 +80,7 @@ describe('the strike on the map (#341, #367)', () => {
   it('draws a struck demon’s rings close under the edge of its cell, and its time below the sigil (#516)', () => {
     const c = readMap(initialState(3)).cells.get('4,0')!;
     const root = document.createElement('div');
-    render(<svg><CellMarks cell={{ ...c, struck: { hold: 0.5, rings: 2 }, falls: 95 }} yield={1} heart={null} rising={false} picked={false} /></svg>, root);
+    render(<svg><CellMarks cell={{ ...c, struck: { hold: 0.5, rings: 2 }, falls: 95 }} yield={1} heart={null} picked={false} /></svg>, root);
     expect(root.querySelectorAll('.rings.over .ring-mark.lit')).toHaveLength(2);
     expect(root.querySelector('text.falls.under')!.getAttribute('y')).toBe(String(NUMBER_Y));
   });

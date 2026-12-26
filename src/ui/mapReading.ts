@@ -8,8 +8,6 @@ import {
   aimInEffect,
   alarm,
   buildersNow,
-  buildingOn,
-  stopped,
   combOf,
   reliquaryAt,
   distance,
@@ -33,7 +31,6 @@ import {
   hasMagic,
   isOpen,
   TUNING,
-  type BuildingKind,
   type CellClass,
   type DemonKind,
   type GameState,
@@ -64,8 +61,6 @@ export interface CellReading {
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
   readonly demonAsleep: boolean;
-  /** The building on the cell but the Heart, and whether it is stopped: she holds its cell (spec 09, Lost ground). */
-  readonly building: { readonly kind: BuildingKind; readonly level: number; readonly stopped: boolean } | null;
   /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs); null at level 0. */
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
@@ -136,12 +131,6 @@ export interface BeelineReading {
 /** Whether an edge's count is written: soldiers strike across it, and fewer than its places. */
 export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.places;
 
-/** The building on `key` but the Heart, as the map draws it. */
-function buildingAt(state: GameState, key: string): CellReading['building'] {
-  const kind = buildingOn(state.buildings, key);
-  return kind === null ? null : { kind, level: state.buildings[kind].level, stopped: stopped(state, kind) };
-}
-
 /** The most seconds a cell takes to fall from its full hold, for each ring after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
 const RING_WITHIN: readonly number[] = [600, 180];
 
@@ -210,7 +199,6 @@ export function readMap(state: GameState, still = false): MapReading {
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
-      building: buildingAt(state, key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
       pennant: end === key,
@@ -276,7 +264,6 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground)}`);
   if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
-  if (c.building) out.push(`${c.building.kind}, level ${c.building.level}${c.building.stopped ? ', stopped' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);

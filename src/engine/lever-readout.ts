@@ -8,9 +8,9 @@
  * (`staff`), so a first level reads what it is raised for and not nothing.
  * Pure.
  */
-import { buildingsHere, freeCell, mayRaise, withLevel } from './buildings';
+import { buildingsHere, mayRaise, withLevel } from './buildings';
 import { buildersNow, hatchingNow, honeyRate, strikePlanOf, waxNow } from './hive';
-import { leverOf, levelPrice, planetOf, stopped, workingNow, type Workings } from './levers';
+import { leverOf, levelPrice, planetOf, workingNow, type Workings } from './levers';
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
 import type { Planet } from './planets';
@@ -57,8 +57,6 @@ export interface LeverReadout {
   /** The planet's free levels, whether or not the first level is raised yet, and whether the session running counts them half again. */
   readonly free: number;
   readonly own: boolean;
-  /** Whether it stands on a cell she took. */
-  readonly stopped: boolean;
   readonly bees: number;
   readonly room: number | null;
   readonly nextRoom: number | null;
@@ -84,7 +82,7 @@ export interface LeverReadout {
 }
 
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
-export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind, freeCell(state)) });
+export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind) });
 
 /** How many chandlers and melissae the front has work for now. */
 export const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total);
@@ -129,7 +127,6 @@ export function leverReadout(state: GameState): readonly LeverReadout[] {
       level,
       free: levelOf(state, planetOf(kind)),
       own,
-      stopped: stopped(state, kind),
       bees: all[caste],
       room: trained === null ? null : room,
       nextRoom: trained === null ? null : after[kind].room,

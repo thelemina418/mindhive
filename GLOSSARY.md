@@ -15,7 +15,7 @@ The hive's fixed starting cell, where bees hatch.
 _Avoid_: Queen, core, base
 
 **Cell**:
-One hex of the map. Each cell is the hive's or a shell's. A cell the hive holds has a level, from 0 without end, which builders raise: it strengthens whatever happens on the cell, workers' honey, soldiers' strike, wax, or the work of a building's bees. A cell the shell takes back keeps half its levels.
+One hex of the map. Each cell is the hive's or a shell's. A cell the hive holds has a level, from 0 without end, which builders raise: it strengthens whatever happens on the cell, workers' honey, soldiers' strike, wax. The Heart's own cell strengthens every caste's work too. A cell the shell takes back keeps half its levels.
 _Avoid_: Tile, slot, hex
 
 **Depth**:
@@ -55,7 +55,7 @@ _Avoid_: Forager, gatherer, drone (a male bee)
 _Avoid_: Engineer, constructor, architect, drone (a male bee)
 
 **Priority**:
-The order that says which cells the builders raise first: deposits, the front, or under the buildings. One for the whole hive, under the buildings in a new game; the player never sends builders to a single cell.
+The order that says which cells the builders raise first: deposits, the front, or the Heart. One for the whole hive, the Heart in a new game; the player never sends builders to a single cell.
 _Avoid_: Build-up order (what it replaced), queue, focus
 
 **Room**:
@@ -107,12 +107,8 @@ A chain of the shell's cells the player draws in tending, each beside the one be
 _Avoid_: Rally marker (what it replaced), direction (an avoided word for aim), path (that is the Tree's), route (a cut word), waypoint, target, pin
 
 **Building**:
-What trains a planet's caste and strengthens its work: the Heart, the Nursery, the Lodge, the Armoury, the Chandlery, the Shrine and the Dance floor, one of each. All but the Heart stand on a held cell, which then holds no workers, and may be moved in tending. Raised for honey, level by level, without end. It is not an actor: bees act, buildings strengthen.
+What trains a planet's caste and strengthens its work: the Heart, the Nursery, the Lodge, the Armoury, the Chandlery, the Shrine and the Dance floor, one of each. They are the Heart's: none stands on a cell of the map or can be lost to her (ADR 0036). Raised for honey, level by level, without end. It is not an actor: bees act, buildings strengthen.
 _Avoid_: Tower, structure, module, glyph
-
-**Stopped**:
-A building whose cell the shell took: it trains nothing and its bees do no work, though it keeps its level and they are kept. It works again when the hive retakes the cell or the player moves it.
-_Avoid_: Site (what it replaced), lost, idle, disabled
 
 **Free level**:
 A level a planet's practice adds to its building in every hive, never bought: `12 + 3` works as 15 and is priced as 12. Half again in a session of that planet's own habit.
@@ -143,16 +139,12 @@ _Avoid_: Barracks, arsenal, garrison, war camp
 _Avoid_: Wax works, fort, candle maker, wax building
 
 **Shrine**:
-☽'s building, which trains melissae. They work from it, so its cell's level strengthens them in full.
+☽'s building, which trains melissae. They work from the Heart, whose cell's level strengthens them in full.
 _Avoid_: Temple, altar, mage tower, sanctum (a cut word)
 
 **Dance floor**:
 ☿'s building, which trains scouts. In design docs the dance floor is also the name of the game's look (ADR 0024); in copy it is only ever the building.
 _Avoid_: Scout lodge, watchtower, lookout
-
-**Placement**:
-The player moving a building to another free held cell, in tending and nowhere else, at no cost. A building raised for the first time stands by itself on the free cell nearest the Heart.
-_Avoid_: Build, deploy (a cut word), drag
 
 **Wax**:
 What chandlers lay on the hive's cells of the front, in walls, against the shell's husks. It costs honey as it is laid, dearer as her alarm rises. Wax is the hive's only answer to push back.
@@ -229,7 +221,7 @@ The demon that steals: the held deposit nearest to it gives half its honey, for 
 _Avoid_: Thief, leech, tax
 
 **Raum**:
-The demon that throws down: the hive's building nearest to it works three levels lower, for as long as it stands awake. It sleeps until the hive's front comes within three cells. First met on Gha'agsheblah.
+The demon that throws down: the building the hive has raised highest works three levels lower, for as long as it stands awake. It sleeps until the hive's front comes within three cells. First met on Gha'agsheblah.
 _Avoid_: Wrecker, saboteur, siege
 
 **Vinea**:
@@ -487,7 +479,7 @@ A player-set daily target of focus time for a habit, tracked in the Almanac. It 
 _Avoid_: Daily goal, quota, streak
 
 **Tending**:
-The time between focus sessions, when the hive is frozen and the player decides: what to raise, which bees are wanted, the orders, abilities, and where a building stands.
+The time between focus sessions, when the hive is frozen and the player decides: what to raise, which bees are wanted, the orders, and abilities.
 _Avoid_: Upgrade mode, shop, edit mode, build phase
 
 **Return report**:

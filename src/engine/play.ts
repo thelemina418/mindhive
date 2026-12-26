@@ -18,7 +18,7 @@
 import { add, D, max, sub, ZERO, type Num } from './num';
 import { harvestOrder, harvestRate, hatchRate, magicPerMelissa, strikePerSoldier } from './hive';
 import { practiceOf, workings, type Workings } from './levers';
-import { atWork, castesOf, spareWorkers, trainedOn, wholeBees, type Classes } from './training';
+import { castesOf, spareWorkers, trainedOn, wholeBees, type Classes } from './training';
 import { builderPosts, builtUp, priorityCells, type BuilderPost } from './builders';
 import { countedOn, type Counted } from './cell-levels';
 import { counting } from './tally';
@@ -87,7 +87,7 @@ function playMs(state: GameState, ms: number): GameState {
   const pace = huskPace(state);
   // Regnum's cells are ground the hive began on, so her alarm counts from them.
   const began = regnumReach(shell, state.regnum);
-  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt, buildingsLost } = state.hive;
+  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let classes: Classes = { trained: state.hive.trained, training: state.hive.training };
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
   const changes: HandChange[] = [...state.hive.changes];
@@ -99,7 +99,7 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
   let woken = wokenOn(shell, cells, state.woken);
-  // Each building as it works on the ground now, a stopped one doing nothing.
+  // Each building as it works on the ground now.
   const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, state.queen);
   let works = read();
   let wax: CellWax = state.wax;
@@ -116,7 +116,7 @@ function playMs(state: GameState, ms: number): GameState {
   let chandlers = 0;
   // What holds until a cell's level rises: what each cell counts as, and the harvest order.
   let counted: Counted = countedOn(shell, cells, levels);
-  let order = harvestOrder(shell, cells, buildings, harvest, counted, state.combs, woken);
+  let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken);
   // What holds until ground changes hands: the front, the cells worked, and the cells of the builders' priority.
   let front: string[] = [];
   let worked: ShellCell[] = [];
@@ -147,7 +147,7 @@ function playMs(state: GameState, ms: number): GameState {
   };
   // What the castes do, read again when a bee is trained or a building changes how it works.
   const cast = (): void => {
-    const at = atWork(classes.trained, works);
+    const at = classes.trained;
     hatch = hatchRate(at.nurses * works.nursery.each, state.queen, state.vows, hatching);
     posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each);
     if (planned.soldiers !== at.soldiers || planned.melissae !== at.melissae) plan = null;
@@ -158,7 +158,7 @@ function playMs(state: GameState, ms: number): GameState {
   const relevel = (): void => {
     works = read();
     counted = countedOn(shell, cells, levels);
-    order = harvestOrder(shell, cells, buildings, harvest, counted, state.combs, woken);
+    order = harvestOrder(shell, cells, harvest, counted, state.combs, woken);
     plan = null;
     sight = null;
     workers = -1;
@@ -168,7 +168,7 @@ function playMs(state: GameState, ms: number): GameState {
     woken = wokenOn(shell, cells, woken);
     front = frontOf(shell, cells);
     worked = shellCells(shell, cells, magicPerMelissa(read()) > 0 ? [...front, ...deepOf(shell, cells, front)] : front, state.vows, expansion);
-    first = priorityCells(shell, cells, buildings, orders.priority);
+    first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
     open = front.filter((key) => onKey.get(key)!.hold <= 0);
     relevel();
@@ -283,9 +283,9 @@ function playMs(state: GameState, ms: number): GameState {
           continue;
         }
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
-        // Too little wax: hers again at part of its full hold, its wax gone and half its levels, and a building on it stops.
+        // Too little wax: hers again at part of its full hold, its wax gone and half its levels.
         writeBack(cells, worked);
-        ({ wax, levels, buildingsLost } = takenBack(shell, cells, key, raids.back, { wax, levels, buildingsLost }, buildings));
+        ({ wax, levels } = takenBack(shell, cells, key, raids.back, { wax, levels }));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });
@@ -307,7 +307,7 @@ function playMs(state: GameState, ms: number): GameState {
     woken,
     wax,
     husks,
-    hive: { brood, ...classes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), buildingsLost, tally: { ...t }, reliquaries: taking },
+    hive: { brood, ...classes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
   };
   return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);
 }

@@ -7,21 +7,19 @@
  */
 import { levelIn, workedOn } from './cell-levels';
 import { byKey, hiveFrontOf } from './front';
-import { depthOf, type Cell } from './map';
+import { depthOf, HEART, type Cell } from './map';
 import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
-import { PRIORITIES, type Buildings, type CellLevels, type GameState, type OrderReadout, type Priority } from './state';
+import { PRIORITIES, type CellLevels, type GameState, type OrderReadout, type Priority } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** The held cells the priority names: the deposits, the cells of the front, or the cells the buildings stand on, the Heart's among them. */
-export function priorityCells(shell: Shell, cells: Cells, buildings: Buildings, priority: Priority): ReadonlySet<string> {
+/** The held cells the priority names: the deposits, the cells of the front, or the Heart. */
+export function priorityCells(shell: Shell, cells: Cells, priority: Priority): ReadonlySet<string> {
   if (priority === 'front') return new Set(hiveFrontOf(shell, cells));
-  const held = Object.keys(cells).filter((k) => cells[k]!.side === 'hive');
-  if (priority === 'deposits') return new Set(held.filter((k) => cells[k]!.yield > 1));
-  const stood = new Set(Object.values(buildings).map((b) => b.cell));
-  return new Set(held.filter((k) => stood.has(k)));
+  if (priority === 'heart') return new Set([HEART]);
+  return new Set(Object.keys(cells).filter((k) => cells[k]!.side === 'hive' && cells[k]!.yield > 1));
 }
 
 /** Builders at work on a cell: how many, those crowding among them, and the work they do there a second. */
@@ -70,8 +68,8 @@ export function builtUp(levels: CellLevels, posts: readonly BuilderPost[]): { le
   return { levels: out, risen };
 }
 
-/** The priority as it reads: `deposits`, `the front`, `under the buildings`. */
-const PRIORITY_WORDS: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'the front', buildings: 'under the buildings' };
+/** The priority as it reads: `deposits`, `the front`, `the Heart`. */
+const PRIORITY_WORDS: Readonly<Record<Priority, string>> = { deposits: 'deposits', front: 'the front', heart: 'the Heart' };
 
 /** Whether `setPriority` would change something: a priority, and not the one set. */
 export const mayPrioritise = (state: Pick<GameState, 'orders'>, priority: Priority): boolean => PRIORITIES.includes(priority) && priority !== state.orders.priority;

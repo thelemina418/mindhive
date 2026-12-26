@@ -15,21 +15,20 @@ const STEP_MS = 1000;
 
 /**
  * The next bee of a building's caste: the seconds of play to it and the
- * seconds each takes; or what it waits for: a building she stopped, more
+ * seconds each takes; or what it waits for: more
  * room, more of the caste wanted, a caste before it in the training queue,
  * or a worker to spare.
  */
 export type NextTrained =
   | { readonly seconds: number; readonly each: number }
-  | { readonly waits: 'stopped' | 'room' | 'wanted' | 'worker' }
+  | { readonly waits: 'room' | 'wanted' | 'worker' }
   | { readonly waits: 'queue'; readonly after: TrainedCaste };
 
 /** The next bee `kind` trains. */
 export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart'>): NextTrained {
   const caste = leverOf(kind).caste as TrainedCaste;
   const works = workingNow(state);
-  const { stands, room, every } = works[kind];
-  if (!stands) return { waits: 'stopped' };
+  const { room, every } = works[kind];
   const { trained, training, carry } = state.hive;
   const trainers = { orders: state.orders, works, work: workNow(state) };
   if (trained[caste] >= wantedOf(state.orders, trainers, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };

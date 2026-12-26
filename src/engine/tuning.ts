@@ -34,13 +34,13 @@ export interface Played {
   readonly prices?: number;
 }
 
-/** A planet's lever (GLOSSARY.md, Lever; spec 09, The shape): its building and caste, what one bee of the caste does a second before any level (`each`), and what a level of the building (`work`) and of the cell under it (`under`) multiply that by. */
+/** A planet's lever (GLOSSARY.md, Lever; spec 09, The shape): its building and caste, what one bee of the caste does a second before any level (`each`), and what a level of the building (`work`) and of the Heart's cell (`heart`) multiply that by. */
 export interface Lever {
   readonly building: BuildingKind;
   readonly caste: Caste;
   readonly each: number;
   readonly work: number;
-  readonly under: number;
+  readonly heart: number;
 }
 
 /** What a class of her cells turns away (GLOSSARY.md, Rating), in percent of the strike and of the magic. */
@@ -74,12 +74,12 @@ export const TUNING = {
     own: 1.5,
     workers: 0.4,
     planets: {
-      Sun: { building: 'heart', caste: 'workers', each: 0.1, work: 1.155, under: 1.07 },
-      Venus: { building: 'nursery', caste: 'nurses', each: 0.00012, work: 1.08, under: 1.07 },
-      Jupiter: { building: 'lodge', caste: 'builders', each: 1, work: 1.08, under: 1.07 },
-      Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, under: 1.07 },
-      Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, under: 1.07 },
-      Moon: { building: 'shrine', caste: 'melissae', each: 0.9, work: 1.08, under: 1.16 },
+      Sun: { building: 'heart', caste: 'workers', each: 0.1, work: 1.155, heart: 1.07 },
+      Venus: { building: 'nursery', caste: 'nurses', each: 0.00012, work: 1.08, heart: 1.07 },
+      Jupiter: { building: 'lodge', caste: 'builders', each: 1, work: 1.08, heart: 1.07 },
+      Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, heart: 1.07 },
+      Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, heart: 1.07 },
+      Moon: { building: 'shrine', caste: 'melissae', each: 0.9, work: 1.08, heart: 1.16 },
       Mercury: null,
     } as Readonly<Record<Planet, Lever | null>>,
   },
@@ -129,9 +129,9 @@ export const TUNING = {
    * Shells whose numbers are set by play (ADR 0019; spec 02, Propylaia as
    * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
-   * 990 × 1.055 a depth, under Lilith's at every depth, her heart ×1.5 and
+   * 1,190 × 1.055 a depth, under Lilith's at every depth, her heart ×1.5 and
    * her Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
-   * the four buildings together do (#477). An attempt on her starts with 36 bees and the honey for all four
+   * the four buildings together do (#477; #520). An attempt on her starts with 36 bees and the honey for all four
    * first levels, or for two of one. She rolls no deposit but her two fixed
    * ones, and sends no raids. Lilith (#480) holds 3,500 × 1.2 a depth, her
    * heart ×1.25: beyond an armoury with no Queen power, and steep enough that
@@ -146,11 +146,10 @@ export const TUNING = {
    * deposits. Her raids come each 120 s at every alarm, a husk more a step,
    * and each takes five times what Lilith's do, against wax laid at three
    * times the rate; two Vepars add a husk each. An attempt on her starts with
-   * the honey for a building on each of its first three cells and a second
-   * level of one of them.
+   * the honey for three buildings and a second level of one of them.
    */
   played: {
-    propylaia: { holds: { base: 990, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
+    propylaia: { holds: { base: 1190, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, raids: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
     gamaliel: { holds: { base: 4500, growth: 1.3, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, raids: { every: 120, quicken: 1, more: 1, fly: 2, takes: 280, harder: 1.18, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
@@ -288,8 +287,8 @@ export const TUNING = {
   /**
    * A held cell's levels (spec 09, Cells), without end: its first takes
    * `work` builder-seconds and each after `dearer` × the last; each
-   * multiplies whatever happens on the cell by `gives` (under a building, its
-   * caste's work by the lever's `under` instead); and a cell she takes keeps
+   * multiplies whatever happens on the cell by `gives` (the Heart's cell
+   * every caste's work too, by its lever's `heart`); and a cell she takes keeps
    * `kept` of them, rounded down.
    */
   cells: { gives: 1.16, work: 300, dearer: 1.55, kept: 0.5 },

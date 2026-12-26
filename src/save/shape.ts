@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -121,7 +121,6 @@ const hiveFits = (hive: unknown): boolean =>
   isCount(hive.cellsLost) &&
   isStepOrNever(hive.fellAt, hive.played as number) &&
   changesFit(hive.changes, hive.played as number) &&
-  byKindFits(hive.buildingsLost) &&
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
   hive.reliquaries.every(isCount);
@@ -146,7 +145,6 @@ const startFits = (from: unknown): boolean =>
   isCount(from.deposits['8']) &&
   isNum(from.honey) &&
   isNum(from.jelly) &&
-  byKindFits(from.buildingsLost) &&
   tallyFits(from.tally);
 
 /** Whether `report` is null or a report whose start, when kept, fits (`startFits`). */
@@ -207,18 +205,9 @@ const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): b
 /** Whether `counts` is a whole count for each trained caste. */
 const byCasteFits = (counts: unknown): boolean => isPlain(counts) && TRAINED.every((c) => isCount(counts[c]));
 
-/** Whether `counts` is a whole count for each kind of building. */
-const byKindFits = (counts: unknown): boolean => isPlain(counts) && BUILDING_KINDS.every((k) => isCount(counts[k]));
-
-/** Whether `buildings` are the hive's, each at a whole level: the Heart on its cell, any other on a cell of `cells` once raised and nowhere before, no two on one. A cell she took keeps its building. */
-const buildingsFit = (buildings: unknown, cells: Readonly<Record<string, unknown>>): boolean => {
-  if (!isPlain(buildings)) return false;
-  const all = BUILDING_KINDS.map((k) => buildings[k]);
-  if (!all.every((b) => isPlain(b) && isCount(b.level))) return false;
-  const stand = (all as Plain[]).map((b, i) => (i === 0 ? b.cell === HEART : b.level === 0 ? b.cell === null : typeof b.cell === 'string' && b.cell !== HEART && isPlain(cells[b.cell])));
-  const on = (all as Plain[]).map((b) => b.cell).filter((c) => c !== null);
-  return stand.every(Boolean) && new Set(on).size === on.length;
-};
+/** Whether `buildings` are the hive's, each at a whole level. */
+const buildingsFit = (buildings: unknown): boolean =>
+  isPlain(buildings) && BUILDING_KINDS.map((k) => buildings[k]).every((b) => isPlain(b) && isCount(b.level));
 
 /** Whether `combs` are each on a cell of `cells` (on either side's ground: a cell lost keeps its comb) at a whole level (spec 04, Combs). */
 const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boolean => isPlain(combs) && Object.entries(combs).every(([key, level]) => isPlain(cells[key]) && isCount(level));
@@ -288,7 +277,7 @@ export function isGameState(state: unknown): state is GameState {
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&
     ordersFit(s.orders, s.map.cells) &&
-    buildingsFit(s.buildings, s.map.cells) &&
+    buildingsFit(s.buildings) &&
     levelsFit(s.levels, s.map.cells) &&
     waxFits(s.wax, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&

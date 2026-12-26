@@ -9,10 +9,9 @@ import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
 import { magicIn, strikePlan, struckIn, type StrikePlan } from './strike';
-import { queenGives, stopped, workingNow, type Workings } from './levers';
+import { queenGives, workingNow, type Workings } from './levers';
 import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
-import { atWork, bees } from './training';
-import { workerPlaces } from './places';
+import { bees } from './training';
 import { combHoney, combIn } from './comb-levels';
 import { cellGives, countedOn, type Counted } from './cell-levels';
 import { builderPosts, priorityCells, type BuilderPost } from './builders';
@@ -22,11 +21,11 @@ import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { regnumReach } from './regnum';
 import { vowBrood } from './vows';
-import type { Buildings, Combs, GameState, Queen, Vows } from './state';
+import type { Combs, GameState, Queen, Vows } from './state';
 
 export type { Bees } from './training';
 
-/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), melissae at the Shrine, and (at the Heart only) the nurses. */
+/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses and the melissae. */
 export interface Post {
   readonly workers: number;
   readonly chandlers: number;
@@ -41,11 +40,8 @@ export { bees };
 /** Each soldier's strike per second, before what its cell's level gives: its lever's, × Triplex's. */
 export const strikePerSoldier = (state: DeedsOf, works: Workings): number => works.armoury.each * achievementFactor(state, 'strike');
 
-/** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised or stopped. */
-export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 && works.shrine.stands ? works.shrine.each : 0);
-
-/** The bees of each trained caste at work now: none of one whose building is stopped. */
-const working = (state: GameState, works: Workings) => atWork(state.hive.trained, works);
+/** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised. */
+export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 ? works.shrine.each : 0);
 
 /** The two arms now (`strikePlan`): the hive's soldiers on the front, at the levels of its ground and the strike their armoury gives them, its melissae up to two deep, and her recovery as the vows and Apertum leave it. */
 export function strikePlanOf(state: GameState): StrikePlan {
@@ -54,7 +50,7 @@ export function strikePlanOf(state: GameState): StrikePlan {
   const cells = state.map.cells;
   const vows = state.vows;
   const expansion = achievementFactor(state, 'expansion');
-  return strikePlan(shell, cells, working(state, works), {
+  return strikePlan(shell, cells, state.hive.trained, {
     counted: countedOn(shell, cells, state.levels),
     aim: state.orders.aim,
     beeline: beelineInEffect(state)?.cells ?? null,
@@ -89,35 +85,30 @@ export interface Worked {
  * most first, then the nearest the Heart, then by key. A cell is worth its
  * yield × what its level gives (`counted`), × the achievements on
  * the harvest (`honey.harvest`, Iterum's), and a deposit × Opus's too (`honey.deposits`); the yield
- * itself never changes. Its places are `workerPlaces`'s. A
+ * itself never changes. Its places are
+ * `places.workers`. A
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs). The deposit an awake Valefor robs is worth ×
  * `demons.valefor` (spec 02, The shells' demons).
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, buildings: Buildings, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   const robbed = robbedBy(shell, cells, woken);
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
-    // A building takes its cell from the workers.
-    const places = workerPlaces(buildings, key);
-    if (places === 0) continue;
     const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) : honey.harvest;
-    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places, depth: depthOf(shell, key) });
+    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: TUNING.places.workers, depth: depthOf(shell, key) });
   }
   return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, places }) => ({ key, worth, places }));
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, state.buildings, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken);
+export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken);
 
 /** The brood's growth per second (spec 09, Bees): `brood.hatch` × `queen`'s power on the hatching, plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
 export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
 
 /** What the nurses at work add to the hatching now, a second, before the hive's own factors. */
-export function nursedNow(state: GameState): number {
-  const works = workingNow(state);
-  return working(state, works).nurses * works.nursery.each;
-}
+export const nursedNow = (state: GameState): number => state.hive.trained.nurses * workingNow(state).nursery.each;
 
 /** The brood's growth per second now, `nursed` of it the nurses' (as they work now unless given), under the vows the attempt is bound to. */
 export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, state.queen, state.vows, achievementFactor(state, 'hatching'));
@@ -168,8 +159,8 @@ function shared(n: number, weights: readonly number[]): number[] {
  * Each cell's posted bees, whole: chandlers on the cells they lay wax on
  * (`layingNow`), those with none to lay at the Heart; workers in their
  * places and crowding the richest cells (`workersOn`); builders on the cells they raise, those crowding
- * among them (`builderPosts`), any of a stopped lodge at the Heart; nurses at
- * the Heart; melissae at the Shrine; soldiers on the held cells they strike across each edge from,
+ * among them (`builderPosts`); nurses and melissae at
+ * the Heart; soldiers on the held cells they strike across each edge from,
  * and soldiers with nothing to strike at the Heart. Cells with no one posted
  * are left out.
  */
@@ -189,10 +180,8 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   const idle = builders - building.reduce((n, p) => n + p.builders, 0);
   if (idle > 0) out[HEART] = { ...post(HEART), builders: post(HEART).builders + idle };
   if (nurses > 0) out[HEART] = { ...post(HEART), nurses };
-  // Melissae work from the Shrine and never stand on the front; those of a stopped one wait at the Heart.
-  const { cell: shrine } = state.buildings.shrine;
-  const from = shrine !== null && !stopped(state, 'shrine') ? shrine : HEART;
-  if (melissae > 0) out[from] = { ...post(from), melissae };
+  // Melissae work from the Heart and never stand on the front.
+  if (melissae > 0) out[HEART] = { ...post(HEART), melissae };
   const plan = strikePlanOf(state);
   let striking = 0;
   for (const c of plan.front) {
@@ -212,7 +201,7 @@ export function buildersNow(state: GameState): BuilderPost[] {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const works = workingNow(state);
-  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.buildings, state.orders.priority), working(state, works).builders, works.lodge.each);
+  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each);
 }
 
 /** Her alarm now, or null where none of her raids come (`raidsOf`). */
@@ -227,7 +216,7 @@ export function layingNow(state: GameState): Laying[] {
   const works = workingNow(state);
   const takes = huskTakes(shell.raids!, now);
   const thinned = thinnedBy(shell, cells);
-  return layingOn(shell, struckable(shell, cells), state.wax, working(state, works).chandlers, {
+  return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers, {
     takes,
     most: (key) => wallsHeld(thinned, key) * takes,
     counted: countedOn(shell, cells, state.levels),

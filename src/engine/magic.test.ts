@@ -1,6 +1,6 @@
 /** The two arms (spec 09, The two arms; ADR 0035; #482): her classes of ground, magic up to two deep, cells worn open ahead of the hive, and where soldiers and melissae go. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, aimReadout, buildingsHere, classOf, CLASSES, defeatsOf, DEMON_CLASS, demonsOf, depthOf, fallen, fullShellHold, hasMagic, heartOf, isOpen, leverReadout, magics, mapCells, neighbours, NO_QUEEN, ratingsOf, returnReport, SHELLS, shellAt, shellById, strikePlanOf, strikes, TUNING, workingNow, type CellClass, type GameState, type Orders } from './engine';
+import { advance, advanceTo, aimReadout, buildingsHere, classOf, CLASSES, defeatsOf, DEMON_CLASS, demonsOf, depthOf, fallen, fullShellHold, hasMagic, HEART, heartOf, isOpen, leverReadout, magics, mapCells, neighbours, NO_QUEEN, ratingsOf, returnReport, SHELLS, shellAt, shellById, strikePlanOf, strikes, TUNING, workingNow, type CellClass, type GameState, type Orders } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, crafted, raised, trained } from './ground.test-helper';
 import { FORMATIONS } from './formations';
@@ -149,22 +149,14 @@ describe('magic', () => {
     expect(onHer(s).some(([key]) => deep.includes(key as string))).toBe(true);
   });
 
-  it('grows ×1.08 a level of the Shrine and ×1.16 a level of its cell, in full', () => {
+  it('grows ×1.08 a level of the Shrine and ×1.16 a level of the Heart’s cell, in full', () => {
     const s = hive({ melissae: 8 });
     const { magic } = each(s);
     expect(magic).toBeCloseTo(9 * 0.9 * 1.08, 9);
     expect(each(raised(s, { shrine: 1 })).magic / magic).toBeCloseTo(1.08, 9);
-    const cell = s.buildings.shrine.cell!;
-    expect(each({ ...s, levels: { ...s.levels, [cell]: { level: 3, work: 0 } } }).magic / magic).toBeCloseTo(1.16 ** 3, 9);
+    expect(each({ ...s, levels: { ...s.levels, [HEART]: { level: 3, work: 0 } } }).magic / magic).toBeCloseTo(1.16 ** 3, 9);
   });
 
-  it('stops with the Shrine’s ground, its melissae kept', () => {
-    const s = hive({ melissae: 8 });
-    const cell = s.buildings.shrine.cell!;
-    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const, hold: D(500) } } } };
-    expect(magics(lost)).toEqual({});
-    expect(advance(lost, 60, 'focus').hive.trained.melissae).toBe(8);
-  });
 });
 
 describe('a cell worn open ahead (spec 09, The two arms)', () => {

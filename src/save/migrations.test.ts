@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
-import { envelopeSeed, SAVE_VERSION } from './migrations';
+import { envelopeSeed } from './envelope-seed';
+import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, shortestBeeline, type GameState } from '../engine/engine';
 import { acted, focusing } from '../engine/cadence.test-helper';

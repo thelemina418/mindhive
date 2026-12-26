@@ -2,6 +2,7 @@ import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, 
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
+import { envelopeSeed } from './envelope-seed';
 import { withCells } from './cells-migration';
 import { withCombs } from './combs-migration';
 import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
@@ -12,6 +13,7 @@ import { withPowers } from './queen-migration';
 import { withScout } from './scout-migration';
 import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { withDemonRules } from './gamaliel-migration';
+import { withHeart } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withRaids } from './wax-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
@@ -36,7 +38,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 42;
+export const SAVE_VERSION = 43;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -134,6 +136,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
   // 42 brings Gamaliel's own holds and raids, and a Vepar that sends with her raids (spec 09, Demons; #483).
   41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
+  // 43 takes the buildings off the map, into the Heart (ADR 0036; #520).
+  42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -383,18 +387,4 @@ function withReportCounts(state: unknown): unknown {
     hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },
     session: { ...state.session, from: null },
   };
-}
-
-/**
- * A seed for a save that has no map, derived from its envelope's `savedAt`
- * and `revision` (FNV-1a over both), so laying one out stays pure: the same
- * save always gets the same Lilith.
- */
-export function envelopeSeed(savedAt: unknown, revision: unknown): number {
-  let h = 0x811c9dc5;
-  for (const ch of `${String(savedAt)}:${String(revision)}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h;
 }

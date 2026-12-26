@@ -229,10 +229,10 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first: the first level of the Heart and of the three buildings her first ground has cells for, 120 each, then each's second, 420. Their running sums: 120 to 480, then 900 to 2 160.
+    // Cheapest first: the first level of each of the five buildings, 120 each, then each's second, 420. Their running sums: 120 to 600, then 1 020 to 2 700.
     const fresh = advanceTo(initialState(0, 'lilith'), 0);
     expect(couldAfford(fresh)).toBe(4); // 540 honey
-    const sums = [120, 240, 360, 480, 900, 1320, 1740, 2160];
+    const sums = [120, 240, 360, 480, 600, 1020, 1440, 1860, 2280, 2700];
     sums.forEach((honey, i) => {
       expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
       expect(couldAfford({ ...fresh, honey: D(honey - 1) })).toBe(i);

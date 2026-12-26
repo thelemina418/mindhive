@@ -4,15 +4,14 @@
  * ground it had is drawn back over it and drawn off from the striking edge
  * across, so the cell turns honey that way, and one ring in honey goes out
  * from it. A cell lost: the honey it had is drawn off from the side her husk
- * came, so it drains to her hue, with no ring. A building lost: its mark
- * swells and fades. Her heart falling: a ring widens from it as her sigil
- * sinks. A comb raised a level: its workers, five dots from round the
- * cell, go into it and are gone. A building raised rises on its cell (`Building`'s `rising`), so it
- * draws no overlay. Under reduced motion map-motion.css draws none of them.
+ * came, so it drains to her hue, with no ring. A building raised a level: its
+ * planet's symbol swells from the Heart, over its sun, and fades. Her heart
+ * falling: a ring widens from it as her sigil sinks. A comb raised a level: its workers, five dots from round the
+ * cell, go into it and are gone. Under reduced motion map-motion.css draws none of them.
  */
 import { R } from './geometry';
 import type { Flourish } from './flourish';
-import { Building, hex, Sigil } from './mapArt';
+import { hex, Sigil, Sign } from './mapArt';
 
 /** The id of the clip a cell's ground is drawn inside: one cell's hexagon round its centre (`CellClip`, once a map). */
 export const CELL_CLIP = 'cell-clip';
@@ -46,11 +45,15 @@ export function FlourishMark({ f, at, sigil, was }: { f: Flourish; at: string; s
       </g>
     );
   }
-  if (f.kind === 'lost' && f.building) {
+  if (f.kind === 'raised' && f.building) {
     return (
-      <g transform={at} class="fl" data-flourish="lost">
-        <g class="fl-lost">
-          <Building kind={f.building} ghost />
+      <g transform={at} class="fl" data-flourish="raised">
+        {/* The Heart's own ground under the sign, so it stands for the sun while it shows. */}
+        <g class="fl-raised">
+          <polygon class="fl-ground" points={hex(0.92)} />
+          <g class="fl-sign building">
+            <Sign kind={f.building} />
+          </g>
         </g>
       </g>
     );

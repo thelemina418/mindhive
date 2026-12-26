@@ -48,7 +48,7 @@ export function motionOf(work: Work | null, m: { readonly caste: string; readonl
   if (m.caste === 'worker') return work.made.has(m.post) ? 'swell' : null;
   if (m.caste === 'nurse') return work.hatching ? 'swell' : null;
   // One with no Shrine at work waits at the Heart, still.
-  if (m.caste === 'melissa') return work.magic && m.post !== HEART ? 'swell' : null;
+  if (m.caste === 'melissa') return work.magic ? 'swell' : null;
   return null;
 }
 

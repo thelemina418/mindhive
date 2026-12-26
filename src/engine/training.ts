@@ -36,9 +36,6 @@ export function castesOf(hive: Pick<HiveLife, 'brood' | 'trained'>): Bees {
 /** The hive's bees now. */
 export const bees = (state: Pick<GameState, 'hive'>): Bees => castesOf(state.hive);
 
-/** The bees of each trained caste at work: none of one whose building is stopped, though they are kept (spec 09, Lost ground). */
-export const atWork = (trained: ByCaste, works: Workings): ByCaste => Object.fromEntries(TRAINED.map((c) => [c, works[trainerOf(c)].stands ? trained[c] : 0])) as unknown as ByCaste;
-
 /**
  * How many of `caste` are wanted now: the number set, or all, and never past
  * its building's room. All the chandlers, or all the melissae, are no more
@@ -65,9 +62,9 @@ export interface Trainers {
   readonly work: Partial<ByCaste>;
 }
 
-/** The castes that may be trained now, given how many there are of each: short of what is wanted, their building standing, and first in the queue; with none of the queue short, every caste short outside it. */
+/** The castes that may be trained now, given how many there are of each: short of what is wanted, and first in the queue; with none of the queue short, every caste short outside it. */
 export function trainable(trained: ByCaste, { orders, works, work }: Trainers): readonly TrainedCaste[] {
-  const short = (c: TrainedCaste): boolean => works[trainerOf(c)].stands && trained[c] < wantedOf(orders, { works, work }, c);
+  const short = (c: TrainedCaste): boolean => trained[c] < wantedOf(orders, { works, work }, c);
   const first = orders.queue.find(short);
   return first === undefined ? TRAINED.filter(short) : [first];
 }

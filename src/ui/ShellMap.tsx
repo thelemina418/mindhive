@@ -14,10 +14,8 @@
  * cells) and the bee marks (`marks.ts`). Nothing is written over a cell but
  * two numbers: the time left in a falling cell, and soldiers striking against
  * an edge's places.
- * Clicking a cell selects it for the Inspector (or ends a building's move,
- * `onCell`): a full ink outline. In tending a drag that starts on a building
- * carries it to the cell it is let go on (`carries`, `onCarry`); one
- * that starts on the hive's ground beside hers draws the beeline through
+ * Clicking a cell selects it for the Inspector (`onCell`): a full ink
+ * outline. In tending a drag that starts on the hive's ground beside hers draws the beeline through
  * her cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
  * anywhere else pans. Pointing at a cell with a mouse previews it
  * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
@@ -100,10 +98,6 @@ export interface ShellMapProps {
   viewport: Signal<Viewport>;
   /** What is pointed at, by the mouse or by keyboard focus: UI state, never saved. Never set by a touch. */
   pointing: Pointing;
-  /** Whether a drag that starts on cell `key` carries what is on it, instead of panning. None carried when not given. */
-  carries?: (key: string) => boolean;
-  /** What a carry does once let go on another cell. */
-  onCarry?: (from: string, to: string) => void;
   /** A drag that draws the beeline (`Trace`), and the beeline it is drawing, drawn as it goes. Neither when not given. */
   trace?: Trace;
   tracing?: Tracing | null;
@@ -111,7 +105,7 @@ export interface ShellMapProps {
   tickCell?: Signal<string | null>;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, carries, onCarry, trace, tracing = null, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -131,7 +125,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const look = lookOf(shell);
   const heart = heartOf(shell);
   const frame = frameOf(shell);
-  const nav = navigationFor(viewport, frame, carries && onCarry ? { carries, onCarry, ...(trace ? { trace } : {}) } : null);
+  const nav = navigationFor(viewport, frame, trace ?? null);
   // Another shell's ground (a new attempt) opens fitted.
   const fittedFor = useRef(shell.id);
   useEffect(() => {
@@ -146,7 +140,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
   // Her heart is her darkest; the rest of her ground darkens with depth.
   const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
-  const rising = new Set(flourishes?.running.filter((f) => f.kind === 'raised').map((f) => f.key));
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
   const changed = !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
@@ -244,7 +237,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
                 heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil } : null}
                 hatching={p.key === HEART ? (hatchNow?.hatching ?? null) : null}
                 paused={state.session.paused}
-                rising={rising.has(p.key)}
                 picked={selected.value === p.key}
               />
             </g>

@@ -1,6 +1,6 @@
 /** The levers (spec 09, Buildings; The panel): what a level gives, the free ones of a planet's practice, and that what a row promises is what the next second makes. */
 import { describe, expect, it } from 'vitest';
-import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, leverOf, leverReadout, magics, initialState, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type ByCaste, type GameState, type Planet } from './engine';
+import { advance, bees, BUILDING_KINDS, cellWork, buildersNow, buildingOf, hatchingNow, HEART, leverOf, leverReadout, magics, initialState, strikes, TRAINED, trainerOf, TUNING, workingNow, type BuildingKind, type ByCaste, type GameState, type Planet } from './engine';
 import { PLANETS } from './planets';
 import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
@@ -100,12 +100,12 @@ describe('a level (spec 09, Starting numbers)', () => {
     expect(workingNow(habited()).lodge.room).toBe(0);
   });
 
-  it('a building’s cell strengthens its caste ×1.07 a cell level, the Heart’s with the rest', () => {
+  it('the Heart’s cell strengthens every caste ×1.07 a cell level, and no other cell does (ADR 0036)', () => {
     const s = hive();
     for (const kind of ['nursery', 'lodge', 'armoury'] as const) {
-      const cell = s.buildings[kind].cell!;
-      const on = { ...s, levels: { ...s.levels, [cell]: { level: 2, work: 0 } } };
-      expect(workingNow(on)[kind].each / workingNow(s)[kind].each, kind).toBeCloseTo(1.07 ** 2, 9);
+      const at = (cell: string) => workingNow({ ...s, levels: { ...s.levels, [cell]: { level: 2, work: 0 } } })[kind].each / workingNow({ ...s, levels: { ...s.levels, [cell]: { level: 0, work: 0 } } })[kind].each;
+      expect(at(HEART), kind).toBeCloseTo(1.07 ** 2, 9);
+      expect(at('0,1'), kind).toBe(1);
     }
   });
 });
