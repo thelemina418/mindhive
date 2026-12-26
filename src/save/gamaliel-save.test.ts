@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode, encode } from './codec';
+import { withHeart } from './heart-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, alarm, alarmReadout, depthOf, frontWalls, fullShellHold, heartOf, initialState, returnReport, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
@@ -32,7 +33,7 @@ const wasFull = (key: string): number => 1000 * 1.06 ** depthOf(GAMALIEL, key) *
 describe('version 42 of the save: the demons on the new rules, and Gamaliel’s own numbers (spec 09, Demons; #483)', () => {
   it('is a real version 41 save, on Gamaliel in a breather', () => {
     expect(JSON.parse(TEXT).version).toBe(41);
-    expect(SAVE_VERSION).toBe(42);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(42);
     expect([before.ladder.shell, before.session.mode]).toEqual(['gamaliel', 'breather']);
     expect(Object.keys(before.husks.demons)).toEqual(['11,-1', '9,4']);
   });
@@ -88,7 +89,9 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
 
   it('keeps all the rest exactly: the hive, its bees and honey, and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    // What version 43 takes out of the buildings, the orders and the counts is its own (`heart-save.test.ts`).
+    const was = withHeart(before) as Record<string, any>;
+    for (const field of Object.keys(before)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual(Object.keys(before).sort());
   });
 

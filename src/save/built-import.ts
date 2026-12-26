@@ -5,7 +5,7 @@
  */
 import { attempt, carriedDeedsOn, carriedOn, initialState, isPlanet, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
-import { envelopeSeed } from './migrations';
+import { envelopeSeed } from './envelope-seed';
 import { habitsFit, isPlain, type Plain } from './shape';
 
 /** The game as built's final save version: the only one imported. */

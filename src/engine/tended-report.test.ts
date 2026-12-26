@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, bees, returnReport, type GameState, type ReportLine, type ReportLineKind } from './engine';
 import { D, fmt, sub } from './num';
 import { acted, habited } from './cadence.test-helper';
-import { kinds } from './report';
 import { armed, army, raised, trained } from './ground.test-helper';
 import { saved } from './saved.test-helper';
 
@@ -99,14 +98,5 @@ describe('readouts equal play (#348)', () => {
     expect(levelsSum(s)).toBe(levelsSum(end));
     expect(value('levels')!.value).toBe(`+${levelsSum(end) - levelsSum(start) + taken}`);
     expect(value('bees')!.value).toBe(`+${bees(end).total - from(end).bees}`);
-    // Each building on a cell she took is stopped, and the line names it.
-    const stopped = value('buildingsLost');
-    expect(stopped === undefined).toBe(end.hive.buildingsLost.lodge + end.hive.buildingsLost.armoury === 0);
-  });
-});
-
-describe('the kinds a line names (#348)', () => {
-  it('writes a kind counted more than once with its count', () => {
-    expect(kinds({ heart: 0, nursery: 1, lodge: 0, armoury: 2, chandlery: 0, shrine: 0 })).toBe('nursery · armoury ×2');
   });
 });

@@ -112,7 +112,7 @@ describe('Valefor (reaching)', () => {
     const s = initialState(5, 'golachab');
     const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
     const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
-    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, s.buildings, { harvest: 1, deposits: 1 }, () => 0, {}, []).find((w) => w.key === '4,2')!.worth;
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, { harvest: 1, deposits: 1 }, () => 0, {}, []).find((w) => w.key === '4,2')!.worth;
     expect(at(twice)).toBeCloseTo(at(once), 6);
     expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
   });
@@ -120,20 +120,19 @@ describe('Valefor (reaching)', () => {
 
 describe('Raum (reaching)', () => {
   const raum = first('ghagsheblah', 'raum');
-  const built = (s: GameState): GameState => ({ ...s, buildings: { ...s.buildings, nursery: { level: 5, cell: '1,0' }, lodge: { level: 1, cell: '0,1' } } });
+  const built = (s: GameState): GameState => ({ ...s, buildings: { ...s.buildings, nursery: { level: 5 }, lodge: { level: 1 } } });
 
-  it('once awake, the hive\'s building nearest it works three levels lower (#483), never below 1, its room kept', () => {
+  it('once awake, the hive\'s highest building works three levels lower (#483), never below 1, its room kept', () => {
     const asleep = built(near('ghagsheblah', raum, 4));
     const awake = built(near('ghagsheblah', raum, 3));
     expect(workingNow(asleep).nursery).toMatchObject({ level: 5, acts: 5 });
     expect(workingNow(awake).nursery).toMatchObject({ level: 5, acts: 2, room: workingNow(asleep).nursery.room });
     expect(workingNow(awake).nursery.each).toBeCloseTo(workingNow(asleep).nursery.each / 1.08 ** 3, 12);
     expect(workingNow(awake).lodge.acts).toBe(1);
-    expect(demonReading(awake, raum)?.picks).toBe('1,0');
-    const lodgeNearer: GameState = { ...awake, buildings: { ...awake.buildings, lodge: { level: 1, cell: '1,0' }, nursery: { level: 2, cell: '1,-1' } } };
-    expect(demonReading(lodgeNearer, raum)?.picks).toBe('1,0');
-    expect(workingNow(lodgeNearer).lodge.acts).toBe(1);
-    expect(workingNow(lodgeNearer).nursery.acts).toBe(2);
+    expect(demonReading(awake, raum)?.picks).toBe(HEART);
+    const lodgeHigher: GameState = { ...awake, buildings: { ...awake.buildings, lodge: { level: 7 } } };
+    expect(workingNow(lodgeHigher).lodge.acts).toBe(4);
+    expect(workingNow(lodgeHigher).nursery.acts).toBe(5);
   });
 });
 

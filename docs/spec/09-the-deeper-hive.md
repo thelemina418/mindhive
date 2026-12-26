@@ -36,7 +36,7 @@ Marks used below:
 - **Training.** Each building but the Heart trains workers into its caste, one at a time, during sessions and breathers. A building's **room** is the most of its caste it can train and keep.
 - **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Of chandlers and melissae out of the training queue, `All` is what the front has work for; in the queue it is the room, as the player has asked for them *(#514)*. Leaving `All` for a number sends no bee back. Lowering the number in tending turns bees back into workers at once.
 - **The training queue.** The player may put any of the castes in an order. Free workers go to the first in the queue until it has all that is wanted of it, then to the second, and so on. Castes not in the queue come after it and share evenly: the next worker goes to the one furthest behind what is wanted of it. An empty queue, the start, shares evenly among all. *Agreed by the author on 2026-12-24, in place of the `First` switch he played.*
-  - A caste whose building is stopped or not yet raised is passed over, and keeps its place.
+  - A caste whose building is not yet raised is passed over, and keeps its place.
   - When a raised building makes room for more of a caste further up, that caste is filled again first.
   - The queue is set in tending, and the swarm keeps it, as it keeps every order.
 - **Two in five bees stay workers.** Training waits rather than take the hive below that share.
@@ -44,7 +44,7 @@ Marks used below:
 
 | Caste | Works | Places |
 |---|---|---|
-| Worker | a held cell with no building | 4 a cell |
+| Worker | a held cell | 4 a cell |
 | Builder | a held cell | 2 a cell |
 | Soldier | an edge of the front | 4 an edge |
 | Melissa | a cell of hers, up to two deep | 8 a cell |
@@ -58,12 +58,11 @@ The caste mix, the soldiers' share, bees moved by hand between castes, harrying 
 
 *Played.*
 
-- **One of each kind**, each standing on a held cell that is not a deposit and holds no workers there. The Heart is ☉'s building: it never moves, it is raised as the rest are, and workers may still work its cell.
-- **Raised for honey, at once, in tending**, from its row in the panel, without end. The first level stands it on the free held cell nearest the Heart, ties by the higher cell level, then by key. The player may move it to any free held cell, in any tending, at no cost.
+- **One of each kind, and they are the Heart's** *(#520, ADR 0036; each stood on a held cell before)*. None stands on the map, takes a cell from the workers, or can be lost. The Heart is ☉'s building, raised as the rest are.
+- **Raised for honey, at once, in tending**, from its row in the panel, without end.
 - **A level** gives its caste more room, trains it faster, and strengthens each bee's work a little. Room is the most of it: bees stay the scarce thing.
 - **Free levels.** A planet's level is free levels on its building, in every hive, once it has been raised to level 1. `12 + 3` works as 15 and is priced as 12. During a focus session of that planet's habit they count half again (ADR 0022); room does not, so no bee is trained for room that goes when the session ends.
-- **The cell under it.** The level of a building's cell strengthens its caste, by 7% a level, wherever the bees work. **The Shrine's counts in full** (16%), since melissae work from it and never stand on the front's cells.
-- **Lost ground.** A building on a cell she takes stops: it trains nothing and its bees do no work, though they are kept. It works again, at its level, when the hive retakes the cell or the player moves it.
+- **The Heart's cell.** Its level strengthens every caste, by 7% a level, wherever the bees work. **The melissae's work it strengthens in full** (16%), since they never stand on the front's cells.
 
 **No building rises during a session** *(agreed)*. What changes while the player works is ground, cell levels, bees, honey and pollen.
 
@@ -73,8 +72,8 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 
 *Played.*
 
-- **A held cell's level rises without end**, raised by builders. Each level strengthens whatever happens on the cell by 16%: workers' honey there, soldiers' strike from it, wax laid on it, and a building's bees as above. Warmth goes: distance from the Heart changes nothing.
-- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `Under the buildings`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. A new game starts on `Under the buildings` *(the author's setting in every hive, and for the plain player the fastest of the three on Lilith; #480)*. The player never sends them to a single cell.
+- **A held cell's level rises without end**, raised by builders. Each level strengthens whatever happens on the cell by 16%: workers' honey there, soldiers' strike from it, wax laid on it. The Heart's own cell strengthens every caste as well, as above. Warmth goes: distance from the Heart changes nothing.
+- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `The Heart`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. A new game starts on `The Heart` *(#520; `Under the buildings` before it, the author's setting in every hive)*. The player never sends them to a single cell.
 - **Combs** stay as spec 04 has them, with these numbers: a level asks 5 bees, × 2.6 for each it has, and multiplies the deposit's honey by 1.3. They add no room.
 
 ## Honey
@@ -127,7 +126,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 |---|---|---|
 | Heart | **Rich ground**: deposits give half as much again | **Open meadow**: every cell that is no deposit gives three times the honey |
 | Nursery | **Brood song**: bees hatch a third again as fast | **Quick studies**: every building has room for a third more bees, and only a quarter of the hive must stay workers |
-| Lodge | **Foundations**: each level under a building strengthens its bees by 1.5% more | **Scaffolding**: a cell the hive takes starts as high as the best of the hive's beside it |
+| Lodge | **Foundations**: each level of the Heart's cell strengthens every caste by 1.5% more | **Scaffolding**: a cell the hive takes starts as high as the best of the hive's beside it |
 | Armoury | **Spearhead**: soldiers strike twice as hard at the first cell of their aim | **Rams**: strike ratings count half |
 | Chandlery | **Thick wax**: cells hold twice the wax, and a husk takes a quarter less | **Burning wax**: a husk that dies on wax burns an eighth off the hold of every cell of hers beside it |
 | Shrine | **Choir**: melissae past the first eight at a cell do half the work, not a quarter | **Unveiling**: where melissae work, strike ratings count for nothing |
@@ -191,7 +190,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 | Valefor | Bulwark | unchanged |
 | Focalor | Shrouded | the hive's cells within two of it count half their levels. *Proposed* (warmth is gone) |
 | Halphas | Bulwark | unchanged |
-| Raum | Bulwark | the hive's building nearest to it works three levels lower, never below one. *Proposed* (one level is little now) |
+| Raum | Bulwark | the building the hive has raised highest works three levels lower, never below one *(#520; the one nearest to it until then)* |
 | Vinea | Bulwark | the hive's cells within two of it hold one wall fewer. *Proposed*, the same rule on the new wall |
 
 ## What lasts
@@ -209,7 +208,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 
 ## The panel
 
-- **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim, the beeline, and where a building stands.
+- **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim and the beeline.
 - **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, the next level's price, which leads *(#503)*, and what it gains; and its ability offers.
 - **What is seldom set is one step off**: the exact number wanted, behind `All`, and the caste's place in the training queue (`1st`, `2nd`, or none), added at the end, moved up or down, or taken out. So is the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`1st`, `25 wanted`, `to the front`).
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
@@ -243,7 +242,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A building's level: training | one bee in 20 s, ÷ 1.2 a level |
 | A building's level: each bee's work | × 1.08 (the Heart's × 1.155) |
 | Crowding | a quarter |
-| Cell's level | × 1.16 there; × 1.07 under a building |
+| Cell's level | × 1.16 there; the Heart's, × 1.07 to every caste's work (× 1.16 to the melissae's) |
 | Pollen a scout brings | 0.0003/s × what the cell holds (3, × 1.08 a depth) |
 | Yields | ×8 on 5% of cells, ×4 on 13% |
 
@@ -287,11 +286,10 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 
 *Proposed.* The pace runner's player, each a rule a person follows without searching:
 
-- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders under the buildings, as a new game has them.
+- `All` of every caste, nurses alone in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
-- Leaves buildings where they first stood, moving one only when its cell is lost.
 
 **Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played her in the app. The one ticket that re-derives them runs last, and replaces #435. ADR 0005's method stands: her shells move, not the hive.
 
@@ -515,6 +513,29 @@ From the author's play of Gamaliel. `sigils.ts`, `ShellHeart` in `mapArt.tsx`.
 
 - **Her sigil fills her heart**, larger and heavier than any demon's. Every shell's sigil was drawn again on the motif it had, with the demons' sharp points.
 - **The ring of alarm ticks and the countdown are gone from it.** The line over the map says both, and the panel and the Inspector still do. The heart's accessible name keeps them. The map writes two numbers where it wrote three.
+
+### #520: the buildings are the Heart's
+
+From the author's play of Gamaliel; [ADR 0036](../adr/0036-the-buildings-are-the-hearts.md). It replaces what the entries above say of a building's cell, moving and stopping.
+
+- **State**: a building is a level alone. `moveBuilding`, `freeCell`, `stopped` and the count of buildings lost are gone, and so are the `Move` on a card, the drag that carried a building, and the report's line.
+- **A bee's next** (`next in 0:12`) was on a building's card on the map. It is the first line of the caste's settings.
+- **On the map** a building shows once, as it is raised: its sign swells in the Heart, in place of the sun, and is gone.
+- **Pointing at a building's row** rings the Heart.
+- **`TUNING.played.propylaia`**: her cells hold 1,190 where they held 990, × 1.055 a depth as before. A player that tends took her in 1:06 at 990, under her target of 1:10 to 1:45, and takes her in 1:16 now, as before this ticket.
+- **Save version 43**: every building keeps its level and leaves its cell. Builders sent under the buildings go to the Heart. On Propylaia each cell keeps its share of her new hold.
+- **The plain player's times**, from a new attempt with 45 royal jelly, a new practice, and 25-minute sessions but where said:
+
+  | Shell | before | now |
+  |---|---|---|
+  | Lilith | 1:55 | 1:31 |
+  | Lilith, 50 minutes | 1:55 | 1:54 |
+  | Gamaliel | 4:14, 7 cells lost | 3:47, none |
+  | Gamaliel, 50 minutes | 5:09, 21 lost | 4:14, 3 lost |
+  | Gamaliel, 15 minutes | 3:41, 4 lost | 3:27, none |
+  | Gamaliel, 60 hours of ☽ | 3:43, 45 lost | 3:11, 17 lost |
+
+- **Lilith and Gamaliel keep their holds.** Lilith at 4,500 was tried, for her old time back: an hour with one armoury then never came as far as her raids.
 
 ## Order of building
 

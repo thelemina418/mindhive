@@ -45,7 +45,7 @@ export function Sigil({ strokes, size, width, cls }: { strokes: readonly string[
   );
 }
 
-/* ---------- Buildings: each its planet's symbol in ink, bars under it for its level; one she has stopped drawn faint. ---------- */
+/* ---------- Buildings: each its planet's symbol in ink. They stand on no cell; the map draws one only as it is raised, at the Heart. ---------- */
 
 /** Each building's mark, its planet's symbol (ADR 0033) as lines round (0, 0), about 8 map units tall, and what of it is filled. A new lever's building is a row here. */
 const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
@@ -63,7 +63,7 @@ const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
   shrine: { lines: 'M-2.25 -3.6A3.85 3.85 0 1 1 -2.25 3.6A4.35 4.35 0 0 0 -2.25 -3.6Z' },
 };
 
-/** A building's mark alone, round the origin: on the map, before its row in the panel, on the Inspector's plate and in the bar of all the castes. The stylesheet it stands under inks it. */
+/** A building's mark alone, round the origin: before its row in the panel, in the bar of all the castes, and on the map as it is raised. The stylesheet it stands under inks it. */
 export function Sign({ kind }: { kind: BuildingKind }) {
   const { lines, dot } = SIGNS[kind];
   return (
@@ -74,11 +74,7 @@ export function Sign({ kind }: { kind: BuildingKind }) {
   );
 }
 
-/** Where a building's sign stands in its cell, and its bars under it. */
-const SIGN_Y = -2.75;
-const SIGN_BARS_Y = 2.3;
-
-/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells of honey, its level in bars under it as a building's. ---------- */
+/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells of honey, its level in bars under it. ---------- */
 
 /** The comb's three cells' centres. */
 const COMB_CELLS: readonly (readonly [number, number])[] = [
@@ -96,8 +92,8 @@ const BARS_Y = 1.75;
 /** The most a row of bars spans: past it the bars draw closer and shorter together. */
 const BARS_WIDE = 12.5;
 
-/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. A building's or a comb's. Never the marks at a cell's foot, which are the cell's own. */
-function Bars({ level, y = BARS_Y }: { level: number; y?: number }) {
+/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. Never the marks at a cell's foot, which are the cell's own. */
+function Bars({ level }: { level: number }) {
   const bars = [...Array.from({ length: Math.floor(level / 5) }, () => 3.2), ...Array.from({ length: level % 5 }, () => 1.3)];
   const gap = 0.6;
   const wide = bars.reduce((n, b) => n + b, 0) + gap * (bars.length - 1);
@@ -108,33 +104,8 @@ function Bars({ level, y = BARS_Y }: { level: number; y?: number }) {
       {bars.map((b, i) => {
         const at = x;
         x += (b + gap) * k;
-        return <line key={i} x1={f2(at)} y1={y} x2={f2(at + b * k)} y2={y} />;
+        return <line key={i} x1={f2(at)} y1={BARS_Y} x2={f2(at + b * k)} y2={BARS_Y} />;
       })}
-    </g>
-  );
-}
-
-/**
- * A building on its cell: its planet's symbol in ink line, its level in bars
- * under it. One she has stopped, on a cell she took, is the same mark
- * drawn faint, with no bars: it keeps its level for the hive's return.
- * `data-building` names the kind, `data-stopped` one stopped, and while it
- * rises `data-rising` names it too. A `ghost` (a flourish's, the
- * Grimoire's) carries no data attributes.
- */
-export function Building({ kind, level = 1, stopped = false, rising = false, ghost = false }: { kind: BuildingKind; level?: number; stopped?: boolean; rising?: boolean; ghost?: boolean }) {
-  const named = !ghost;
-  return (
-    <g
-      class={stopped ? `building lost ${kind}` : `building ${kind}`}
-      data-building={named ? kind : undefined}
-      data-stopped={(named && stopped) || undefined}
-      data-rising={named && rising ? kind : undefined}
-    >
-      <g transform={`translate(0 ${SIGN_Y})`}>
-        <Sign kind={kind} />
-      </g>
-      {!stopped && <Bars level={level} y={SIGN_BARS_Y} />}
     </g>
   );
 }
@@ -142,8 +113,8 @@ export function Building({ kind, level = 1, stopped = false, rising = false, gho
 /**
  * A deposit's comb on its cell (spec 04, Combs): three cells of
  * honeycomb in ink line, each holding honey, and its level in bars under
- * it, as a building's. The cell's corners say what the deposit yields. On ground she has taken back it is drawn faint,
- * as a stopped building is (`.lost`), with no bars: it keeps its level for the hive's return.
+ * it. The cell's corners say what the deposit yields. On ground she has taken back it is drawn faint
+ * (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.
  */

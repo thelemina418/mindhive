@@ -7,13 +7,9 @@
  * about the cell, one lead with a bar, a line of short facts. At the
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of hers, with the pennant before it, which draws the shortest
- * beeline to it (spec 04, The beeline), `Clear beeline` on the beeline's last,
- * and on a building's cell `Move` (spec 09, Buildings). A comb is raised from
- * its row in the panel, as everything bought is (spec 09, The panel). `Move` arms a pick: the next click on a cell that would
- * take it moves the building there (`clickCell`), and a click anywhere else
- * cancels it (`cancelPick`), as Esc does (`disarmOnEscape`). Every action
- * asks `permits`: `Move` is drawn disabled when no cell would take the
- * building. During focus and breathers it shows the card alone. A planet
+ * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last. A comb is raised from
+ * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
+ * `permits`. During focus and breathers it shows the card alone. A planet
  * clicked in the planet row has a card in the same grammar, its symbol on the
  * plate (spec 07). It is always on the hive screen, at one fixed size
  * whatever it shows (The No-Shift Rule); with nothing selected it is blank.
@@ -23,8 +19,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { buildingOn, isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, stopped, waitsFor, type Action, type BuildingKind, type GameState, type Intent } from '../engine/engine';
-import { mayMoveNow, moveTo } from './carrying';
+import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
 import { planetInspection } from './inspectPlanet';
@@ -38,45 +33,14 @@ export interface InspectorProps {
   cell: string | null;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** The building `Move` has armed to move, or null: UI state, never saved. */
-  moving: Signal<BuildingKind | null>;
 }
 
-/**
- * A click on the map's cell `key`: with a move armed, the building moves
- * there when it may, and the Inspector follows it; any other click spends the
- * pick and inspects the cell, or, on the cell already inspected, clears the
- * Inspector.
- */
-export function clickCell(state: GameState, key: string, moving: Signal<BuildingKind | null>, selected: Signal<string | null>, dispatch: (action: Action) => void, now: () => number): void {
-  const building = moving.value;
-  moving.value = null;
-  if (building !== null) sender(state, dispatch, now)(moveTo(building, key));
-  selected.value = building === null && selected.value === key ? null : key;
+/** A click on the map's cell `key`: inspects it, or, on the cell already inspected, clears the Inspector. */
+export function clickCell(key: string, selected: Signal<string | null>): void {
+  selected.value = selected.value === key ? null : key;
 }
 
-/** Esc cancels an armed move: a listener on `doc` while one is. Returns its removal. */
-export function disarmOnEscape(doc: Document, moving: Signal<BuildingKind | null>): () => void {
-  const off = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') moving.value = null;
-  };
-  doc.addEventListener('keydown', off);
-  return () => doc.removeEventListener('keydown', off);
-}
-
-/**
- * Cancels an armed pick on any click off the map's cells: a capture-phase
- * listener on `doc` while one is armed. Returns its removal.
- */
-export function cancelPick(doc: Document, moving: Signal<BuildingKind | null>): () => void {
-  const off = (e: Event) => {
-    if (!(e.target instanceof Element && e.target.closest('svg.map [data-cell]'))) moving.value = null;
-  };
-  doc.addEventListener('click', off, true);
-  return () => doc.removeEventListener('click', off, true);
-}
-
-export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorProps) {
+export function Inspector({ state: s, cell, dispatch, now }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
   // A planet clicked in the planet row (spec 07): its readout.
@@ -92,21 +56,15 @@ export function Inspector({ state: s, cell, dispatch, now, moving }: InspectorPr
   const end = beelineInEffect(s)?.cells.at(-1) === cell;
   const beeline: Intent = { type: 'setBeeline', beeline: end ? null : shortestBeeline(s, cell) };
   const send = sender(s, dispatch, now);
-  const building = buildingOn(s.buildings, cell);
   const look = lookOf(shellOf(s));
   const side = sideOf(s, cell);
-  const mark: Mark = building !== null && side !== 'heart' ? { side, building, stopped: stopped(s, building) } : side === 'shell' ? { side, sigil: look.sigil } : { side };
+  const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
   const actions = tending && (
     <div class="inspector-actions">
       <button type="button" disabled={(!end && beeline.beeline === null) || permits(s, beeline) !== true} onClick={() => send(beeline)}>
         <Pennant />
         {end ? 'Clear beeline' : 'Beeline'}
       </button>
-      {building !== null && (
-        <button type="button" aria-pressed={moving.value === building} disabled={!mayMoveNow(s, building)} onClick={() => (moving.value = building)}>
-          Move
-        </button>
-      )}
     </div>
   );
   return (

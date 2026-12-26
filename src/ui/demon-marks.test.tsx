@@ -83,7 +83,7 @@ describe('the shells\' demons in the Inspector', () => {
     expect(vepar.under.join(' ')).not.toMatch(/awake|asleep/);
     expect(ruleOf('gamaliel', 'bael').rule).toBe('only the first soldier at each edge strikes in full');
     expect(ruleOf('samael', 'amdusias').rule).toBe('her alarm +2 while it stands within 3 of the hive’s ground');
-    expect(ruleOf('ghagsheblah', 'raum').rule).toBe('the hive’s building nearest it works 3 levels lower');
+    expect(ruleOf('ghagsheblah', 'raum').rule).toBe('the hive’s highest building works 3 levels lower');
   });
 
   it('says why a cell of the front is passed over: what every place taken would wear is less than it recovers (#483)', () => {

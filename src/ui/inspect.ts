@@ -1,7 +1,7 @@
 /**
  * The Inspector's card for a cell (spec 02, Ledger and Inspector; ADR 0025,
  * The Inspector is a card; #382). Its heading is what is particular about the
- * cell (`Malphas`, `Deposit ×8`, `Armoury`, `Heart`, or `Cell`), with a
+ * cell (`Malphas`, `Deposit ×8`, `Heart`, or `Cell`), with a
  * short note beside it (`level 2`); under it, small, whose it is, its depth
  * and a short fact where there is one; one lead line with a bar (her cell's
  * hold, a held cell's work toward its next level, the Heart's hatching); at
@@ -10,10 +10,9 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, nextTrained, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, TUNING, workingNow, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 import { classLine } from './classWords';
-import { timer } from './format';
 import { capitalise, levelWords } from './words';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -81,28 +80,22 @@ const DEMON_LINES: Readonly<Record<Exclude<DemonKind, 'malphas'>, string>> = {
   valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
   focalor: `the levels of the hive’s cells within ${TUNING.demons.near} count ×${TUNING.demons.focalor}`,
   halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× her heart’s`,
-  raum: `the hive’s building nearest it works ${TUNING.demons.raum} levels lower`,
+  raum: `the hive’s highest building works ${TUNING.demons.raum} levels lower`,
   vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };
 
-/** A building's level as its card's note: `level 12 + 3`. */
-const buildingNote = (state: GameState, kind: BuildingKind): string => `level ${levelWords(workingNow(state)[kind])}`;
-
 /**
  * What is particular about a cell, and its note: one of the two hearts
- * (`Heart` with its level once raised, `Lilith’s heart`), a building with its
- * level (`Armoury`, `level 12 + 3`), a demon by its name (`Malphas`), a
- * deposit (`Deposit ×8`), or `Cell`; a held cell that is
- * no building has its level as its note. Never `Ground`, nor her name for a
+ * (`Heart` with its level once raised, `level 12 + 3`, `Lilith’s heart`), a demon by its name (`Malphas`), a
+ * deposit (`Deposit ×8`), or `Cell`; a held cell has
+ * its level as its note. Never `Ground`, nor her name for a
  * kind of cell.
  */
 function titled(state: GameState, key: string): { title: string; note: string | null } {
   const shell = shellOf(state);
   const cell = state.map.cells[key];
-  if (key === HEART) return { title: 'Heart', note: state.buildings.heart.level > 0 ? buildingNote(state, 'heart') : null };
+  if (key === HEART) return { title: 'Heart', note: state.buildings.heart.level > 0 ? `level ${levelWords(workingNow(state).heart)}` : null };
   if (key === heartOf(shell)) return { title: `${shell.name}’s heart`, note: null };
-  const kind = buildingOn(state.buildings, key);
-  if (kind !== null) return { title: capitalise(kind), note: buildingNote(state, kind) };
   const demon = demonAt(shell, state.map.cells, key);
   const note = cell?.side === 'hive' ? `level ${levelIn(state.levels, key)}` : null;
   if (demon !== null) return { title: capitalise(demon), note };
@@ -126,8 +119,7 @@ export function cellLine(state: GameState, key: string): string {
 
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
- * left unsaid, each a few words: a deposit under a demon, `stopped` on a
- * building whose cell she took, the level of the Heart's cell, `demon`, a reaching one awake or asleep,
+ * left unsaid, each a few words: a deposit under a demon, the level of the Heart's cell, `demon`, a reaching one awake or asleep,
  * a Buer beside it, `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
  * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
@@ -139,8 +131,6 @@ function under(state: GameState, key: string, title: string): string[] {
   const out = [...(herHeart ? [] : [whose(state, key)]), `depth ${depthOf(shell, key)}`];
   const y = cell?.yield ?? 1;
   if (y > 1 && !title.startsWith('Deposit')) out.push(`deposit ×${y}`);
-  const building = buildingOn(state.buildings, key);
-  if (building !== null && stopped(state, building)) out.push('stopped');
   // The Heart's card leads with the hatching, so its cell's level is said here.
   if (key === HEART && levelIn(state.levels, key) > 0) out.push(`cell level ${levelIn(state.levels, key)}`);
   const demon = demonAt(shell, state.map.cells, key);
@@ -168,8 +158,7 @@ function under(state: GameState, key: string, title: string): string[] {
 
 /**
  * A held cell's lead: the work toward its next level, the builders on it and
- * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`, `Cell level 2
- * → 3` under a building, which has a level of its own.
+ * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`.
  */
 function levelLead(state: GameState, key: string): Lead {
   const level = levelIn(state.levels, key);
@@ -177,7 +166,7 @@ function levelLead(state: GameState, key: string): Lead {
   const need = cellWork(level);
   const at = buildersNow(state).find((b) => b.key === key);
   return {
-    label: buildingOn(state.buildings, key) === null ? `To level ${level + 1}` : `Cell level ${level} → ${level + 1}`,
+    label: `To level ${level + 1}`,
     beside: at === undefined ? null : `${count(at.builders, 'builder')} · ${perSecond(at.rate)}`,
     value: `${fmt(D(Math.floor(work)))} / ${fmt(D(Math.ceil(need)))}`,
     fill: Math.min(1, work / need),
@@ -205,12 +194,12 @@ const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(p
  * them, the honey they make, and on the front of a
  * shell that sends husks its walls, those standing full of what a cell holds
  * (#344; its wax is the map's to draw): `Workers 4/4, 12
- * crowding`, `Honey 0.48/s`, `Walls 3/3`. At the nursery, its nurses, and at the shrine, its melissae.
+ * crowding`, `Honey 0.48/s`, `Walls 3/3`. At the Heart, its nurses and its melissae.
  */
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
-  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(state.buildings, key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  out.push({ label: 'Workers', value: against(post?.workers ?? 0, TUNING.places.workers) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   if (post?.melissae) out.push({ label: 'Melissae', value: fmt(D(post.melissae)) });
   const w = frontWalls(state).find((f) => f.key === key);
@@ -255,27 +244,8 @@ function herFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** Below this many seconds a bee, a building's training is read as a rate: a clock would only flicker. */
-const STEADY = 4;
-
-/** The next bee a building trains, in words (#503): `next in 0:12`; `one every 2 s` where they come too quickly to count down; or why none is coming. */
-function nextWords(state: GameState, kind: Exclude<BuildingKind, 'heart'>): string {
-  const next = nextTrained(state, kind);
-  if ('seconds' in next) return next.each < STEADY ? `one every ${fmt(D(Math.max(0.1, next.each)))} s` : `next in ${timer(next.seconds)}`;
-  if (next.waits === 'queue') return `after the ${next.after}`;
-  return { stopped: 'none while stopped', room: 'no room for more', wanted: 'no more wanted', worker: 'waits for a worker' }[next.waits];
-}
-
-/** What a building's caste is, as its card's second line says it: `nurses · 7 of 14 · next in 0:12`, and `none while stopped` on a cell she took. */
-function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Row {
-  const { caste } = leverOf(kind);
-  const { room } = workingNow(state)[kind];
-  return { label: 'Trains', value: `${caste} · ${fmt(D(bees(state)[caste]))} of ${fmt(D(room))} · ${nextWords(state, kind)}` };
-}
-
 /**
- * The second line, where it is the point of the cell: what a building trains
- * (`Trains` · `nurses · 7 of 14 · next in 0:12`); on a held deposit its comb (spec 04,
+ * The second line, where it is the point of the cell: on a held deposit its comb (spec 04,
  * Combs: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
  * 06, The Inspector: `Queen powers` · `hatching ×3`); on her heart her alarm,
  * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
@@ -285,8 +255,6 @@ function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Ro
  * edges 4 of 4 · 2 of 4`, and `8 of 8` alone on a deeper cell). Null elsewhere.
  */
 function second(state: GameState, key: string): Row | null {
-  const kind = buildingOn(state.buildings, key);
-  if (kind !== null && kind !== 'heart') return trainedLine(state, kind);
   if (heldDeposit(state, key)) return { label: 'Comb', value: combLine(state, key).replace(/^Comb · /, '') };
   if (key === HEART) {
     const powers = powersHeld(state);

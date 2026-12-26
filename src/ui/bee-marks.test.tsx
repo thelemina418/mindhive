@@ -101,8 +101,8 @@ describe('bees on the map (spec 02, Bees)', () => {
 
   it('marks each cell that is falling with the seconds it has left', () => {
     // 500 bees on a new game's ground (by hand: the brood no play reaches), its soldiers all the front can use. Each of
-    // her front cells recovers 0.0025 × 1 102 = 2.75/s; every edge gets its 4, each striking 1.08 (#341).
-    // 1,1, the lead, is struck across two edges, 8.64/s, against 2.75/s; the rest across one or two, 4.32 or 8.64/s:
+    // her front cells recovers 0.0025 × 1 325 = 3.31/s; every edge gets its 4, each striking 1.08 (#341).
+    // 1,1, the lead, is struck across two edges, 8.64/s, against 3.31/s; the rest across one or two, 4.32 or 8.64/s:
     // each past her recovery, so each is falling.
     const s = withBees(500);
     const { root } = draw(s);
@@ -112,8 +112,8 @@ describe('bees on the map (spec 02, Bees)', () => {
       const c = plan.front.find((f) => f.key === key)!;
       expect(falling(key), key).toBe(String(fallsIn(propylaiaHold(2), c.strike, c.recovery)));
     }
-    // 1,1: (1 102 − 2.75) ÷ (8.64 − 2.75) = 186.8, so 187 s.
-    expect(falling('1,1')).toBe('187');
+    // 1,1: (1 325 − 3.31) ÷ (8.64 − 3.31) = 247.9, so 248 s.
+    expect(falling('1,1')).toBe('248');
     expect(falling(HEART)).toBeNull();
   });
 

@@ -8,7 +8,7 @@
 import { fallTimer } from './format';
 import { Demon } from './demonArt';
 import { BeelineEnd, Bite, Opened, Picked, Reliquary, Traces, Walls } from './frontArt';
-import { Building, Comb, Corners, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
+import { Comb, Corners, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
@@ -18,7 +18,6 @@ export interface CellMarksProps {
   yield: Yield;
   /** The hive's Heart, her heart with her sigil's strokes, or neither. */
   heart: 'hive' | { readonly sigil: readonly string[] } | null;
-  rising: boolean;
   picked: boolean;
   /** At the Heart, the next bee growing and the last to hatch (`NextBee.tsx`); null elsewhere, or while none hatches. */
   hatching?: Hatching | null;
@@ -26,11 +25,9 @@ export interface CellMarksProps {
   paused?: boolean;
 }
 
-export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching = null, paused = false }: CellMarksProps) {
-  // A building on a deposit stands in its comb's place.
-  const comb = c.comb !== null && !c.building ? c.comb : null;
+export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, paused = false }: CellMarksProps) {
   // A mark of the cell's own has its middle: the rings of a struck cell draw round it, and its number stands below.
-  const middle = heart !== null || c.demon !== null || c.reliquary !== null || c.building !== null || comb !== null || c.pennant;
+  const middle = heart !== null || c.demon !== null || c.reliquary !== null || c.comb !== null || c.pennant;
   const ringed = c.struck !== null && c.struck.rings !== null;
   return (
     <>
@@ -44,9 +41,8 @@ export function CellMarks({ cell: c, yield: y, heart, rising, picked, hatching =
       {c.bite !== null && <Bite edge={c.bite} falls={!c.walls?.stands} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} ringed={ringed} />}
-      {c.reliquary !== null && !c.building && <Reliquary pays={c.reliquary} />}
-      {c.building && <Building {...c.building} rising={rising} />}
-      {comb !== null && <Comb level={comb} lost={c.side !== 'hive'} />}
+      {c.reliquary !== null && <Reliquary pays={c.reliquary} />}
+      {c.comb !== null && <Comb level={c.comb} lost={c.side !== 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.falls !== null && (
         <text class={middle ? 'number falls under' : 'number falls'} y={middle ? NUMBER_Y : 0} aria-hidden="true">

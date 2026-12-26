@@ -28,7 +28,7 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, workerPlaces, type BuildingKind, type GameState, type Aim, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, HEART, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, TUNING, type Aim, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
@@ -88,14 +88,14 @@ const raisesFirst = (state: GameState, priority: Priority): string[] => builders
 
 const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
 
-/** The cell the building `kind` stands on, or none before it is raised. */
-const standing = (state: GameState, kind: string): string[] => BUILDING_KINDS.filter((k) => k === kind).flatMap((k) => state.buildings[k].cell ?? []);
+/** The Heart, whose the building `kind` is and whose level strengthens its caste; none before it is raised, but for the Heart itself. */
+const raised = (state: GameState, kind: string): string[] => (BUILDING_KINDS.some((k) => k === kind && (k === 'heart' || state.buildings[k].level > 0)) ? [HEART] : []);
 
 /** The cells the panel's row `row` acts on now, each once, by key. */
 export function cellsOf(state: GameState, row: Row): string[] {
   const cells = state.map.cells;
   const found = ((): string[] => {
-    if (row.startsWith('building:')) return standing(state, row.slice(9));
+    if (row.startsWith('building:')) return raised(state, row.slice(9));
     if (row.startsWith('deposits:')) return Object.keys(cells).filter((key) => heldDeposit(state, key) && cells[key]!.yield === Number(row.slice(9)));
     if (row.startsWith('deposit:')) return [row.slice(8)];
     if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
@@ -109,10 +109,10 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return [...counts(state)].filter(([, c]) => c.worker > 0).map(([key]) => key);
       case 'room': {
         const at = counts(state);
-        return Object.keys(cells).filter((key) => cells[key]!.side === 'hive' && (at.get(key)?.worker ?? 0) < workerPlaces(state.buildings, key));
+        return Object.keys(cells).filter((key) => cells[key]!.side === 'hive' && (at.get(key)?.worker ?? 0) < TUNING.places.workers);
       }
       case 'nurses':
-        return standing(state, 'nursery');
+        return raised(state, 'nursery');
       case 'builders':
       case 'priority':
         return raisesFirst(state, state.orders.priority);

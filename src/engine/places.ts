@@ -7,11 +7,10 @@
  */
 import { edgePlaces } from './demons';
 import { frontOf } from './front';
-import { buildingOn } from './levers';
 import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
-import type { Buildings, GameState } from './state';
+import type { GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -38,9 +37,6 @@ export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder'>): number =>
   return frontOf(shell, cells).reduce((n, key) => n + neighbours(shell, key).filter((b) => cells[b]?.side === 'hive').length * edgePlaces(shell, cells, key), 0);
 };
 
-/** The workers' places on the held cell `key`: `places.workers`, and none on a building's cell. */
-export const workerPlaces = (buildings: Buildings, key: string): number => (buildingOn(buildings, key) !== null ? 0 : TUNING.places.workers);
-
-/** The workers' places on all the hive's ground now. */
-export const groundPlaces = (state: Pick<GameState, 'map' | 'buildings'>): number =>
-  Object.entries(state.map.cells).reduce((n, [key, cell]) => (cell.side === 'hive' ? n + workerPlaces(state.buildings, key) : n), 0);
+/** The workers' places on all the hive's ground now: `places.workers` on each held cell. */
+export const groundPlaces = (state: Pick<GameState, 'map'>): number =>
+  Object.values(state.map.cells).reduce((n, cell) => (cell.side === 'hive' ? n + TUNING.places.workers : n), 0);

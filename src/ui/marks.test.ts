@@ -63,11 +63,11 @@ describe('bees counted like change (spec 02, Bees)', () => {
     }
   });
 
-  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 267 workers are two hundreds', () => {
-    // 802 workers on three held cells (the armoury stands on the fourth): 4 in the places of each, 790 crowding, evenly.
+  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 201 workers are two hundreds', () => {
+    // 802 workers on four held cells: 4 in the places of each, 786 crowding, evenly.
     const s = trained(game(942), { soldiers: 140 });
     const sw = settle(null, s, 0);
-    expect(counts(s).get(HEART)!.worker).toBe(268);
+    expect(counts(s).get(HEART)!.worker).toBe(201);
     const workers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker');
     expect(workers.map((m) => m.tier)).toEqual([100, 100]);
   });
@@ -110,13 +110,11 @@ describe('bees counted like change (spec 02, Bees)', () => {
     expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
   });
 
-  it('stands a cell’s bees beside a stopped building or the beeline’s pennant as beside a building', () => {
+  it('stands a cell’s bees beside the beeline’s pennant', () => {
     const s = initialState(3, 'lilith');
     const post = [...counts(s)].find(([k, c]) => k !== HEART && c.worker + c.builder + c.soldier > 0)![0];
     const plain = settle(null, s, 0).marks.filter((m) => m.post === post);
-    const beside = settle(null, { ...s, buildings: { ...s.buildings, armoury: { level: 1, cell: post } } }, 0).marks.filter((m) => m.post === post);
     expect(Math.min(...plain.map((m) => m.slot.x))).toBeLessThan(2.6);
-    for (const m of beside) expect(m.slot.x).toBeGreaterThan(2.6);
     for (const m of settle(null, { ...s, orders: { ...s.orders, beeline: { cells: [post], was: 'wide' } } }, 0).marks.filter((m) => m.post === post)) expect(m.slot.x).toBeGreaterThan(2.6);
   });
 
@@ -128,7 +126,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
     for (const w of stack('0,0', { ...NO_BEES, worker: 999, builder: 999, soldier: 999, nurse: 999 }, false)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
-  it('stands beside the mark in the middle of a cell that has one (a building, the Heart): to its right, two to a row, clear of the mark', () => {
+  it('stands beside the mark in the middle of a cell that has one (the Heart, the pennant): to its right, two to a row, clear of the mark', () => {
     const beside = stack('0,0', { ...NO_BEES, soldier: 4, builder: 2 }, true);
     expect(beside).toHaveLength(6);
     for (const w of beside) expect(w.slot.x).toBeGreaterThan(2.6);

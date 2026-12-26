@@ -22,8 +22,8 @@ describe('the plain player raises buildings (spec 09, The plain player)', () => 
   });
 
   it('breaks a tie by the armoury first, then the shrine, then the chandlery, then the panel’s order', () => {
-    // Every first level is 120: 600 would buy the five, but the first ground has room for three beside the Heart.
-    expect(buyLevels(tending(600)).bought).toEqual(['armoury', 'chandlery', 'heart', 'nursery']);
+    // Every first level is 120: 600 buys the five.
+    expect(buyLevels(tending(600)).bought).toEqual(['armoury', 'chandlery', 'heart', 'nursery', 'lodge']);
     // From Gamaliel on there is a shrine.
     expect(buyLevels({ ...advanceTo(crafted({}, 0, 'gamaliel'), 0), honey: D(600) }).bought.slice(0, 3)).toEqual(['armoury', 'shrine', 'chandlery']);
     // On Propylaia, who sends no raids, there is no chandlery.

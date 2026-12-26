@@ -17,7 +17,7 @@ import { paid } from './ladder';
 import { planetLevel } from './levels';
 import { PLANET_SYMBOL, type Planet } from './planets';
 import { shellById } from './shells';
-import { BUILDING_KINDS, TRAINED, type ByKind, type Defeat, type GameState, type ReportStart } from './state';
+import { TRAINED, type Defeat, type GameState, type ReportStart } from './state';
 
 /** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held (spec 03, Made exact: the return report). */
 export type ReportLineKind =
@@ -34,7 +34,6 @@ export type ReportLineKind =
   | 'completion'
   | 'bees'
   | 'levels'
-  | 'buildingsLost'
   | 'wax'
   | 'raids'
   | 'heart'
@@ -77,7 +76,6 @@ export function reportStart(state: GameState): ReportStart {
     bees: bees(state).total,
     toHeart: toHeart(state),
     played: state.hive.played,
-    buildingsLost: state.hive.buildingsLost,
     jelly: state.jelly,
     tally: state.hive.tally,
   };
@@ -91,7 +89,7 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
 /**
  * The return report's lines, in order, for the report in `state` (none
  * without one): `<Shell> falls` first when the shell fell during it, the header,
- * then each readout that changed (ground, deposits, buildings stopped,
+ * then each readout that changed (ground, deposits,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * reliquaries taken and what they paid, her completion's royal jelly, bees,
@@ -186,7 +184,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
  * and the workers trained into each caste, the cell levels raised, the
- * buildings stopped on ground she took, the wax laid (with the honey it took
+ * wax laid (with the honey it took
  * and its share of the `made`), and her raids, with their husks and those
  * that died on the wax.
  */
@@ -199,9 +197,6 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => (n === 1 ? `1 ${c.slice(0, -1)}` : `${n} ${c}`)).join(', ')}` : null)));
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
-  const razed = since(now.buildingsLost, from.buildingsLost);
-  const stopped = BUILDING_KINDS.reduce((n, k) => n + razed[k], 0);
-  if (stopped > 0) out.push(line('buildingsLost', 'Buildings stopped', `${stopped}`, kinds(razed)));
   const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
   const waxHoney = sub(t.waxHoney, was.waxHoney);
   const share = made.gt(0) ? `${Math.round(waxHoney.div(made).toNumber() * 100)}% of the honey made` : null;
@@ -242,15 +237,6 @@ function earnedLines(state: GameState, defeats: readonly Defeat[]): ReportLine[]
     .filter((a) => !before.has(a.id))
     .map((a) => line('achievement', 'Achievement', a.name, a.effect));
 }
-
-/** Each kind's count now less its count at the start. */
-export const since = (now: ByKind, from: ByKind): ByKind => Object.fromEntries(BUILDING_KINDS.map((k) => [k, now[k] - from[k]])) as Record<keyof ByKind, number>;
-
-/** The kinds counted, in the panel's order, a count after a kind counted more than once: `nursery · armoury ×2`. */
-export const kinds = (counts: ByKind): string =>
-  BUILDING_KINDS.filter((k) => counts[k] > 0)
-    .map((k) => (counts[k] === 1 ? k : `${k} ×${counts[k]}`))
-    .join(' · ');
 
 /** A whole change with its sign: `+9`, `-2`. */
 const signed = (n: number): string => (n > 0 ? `+${n}` : `${n}`);

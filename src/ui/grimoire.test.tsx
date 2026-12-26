@@ -97,9 +97,9 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Buildings');
     expect(onPage(root)).toEqual(['Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury']);
     for (const article of root.querySelectorAll('.grimoire-entry')) expect(article.querySelector('.entry-words p')?.textContent?.length, article.getAttribute('aria-label')!).toBeGreaterThan(0);
-    // The marks of each entry that has them, under their caption: the lodge's bars, and a building stopped.
-    expect(root.querySelector('[aria-label="Lodge"] .entry-marks h5')?.textContent).toBe('On the map');
-    expect(root.querySelector('[aria-label="Building"] .building.lost:not(.comb)')).not.toBeNull();
+    // The marks of each entry that has them, under their caption: a building's sign as it is raised.
+    expect(root.querySelector('[aria-label="Building"] .entry-marks h5')?.textContent).toBe('On the map');
+    expect(root.querySelector('[aria-label="Building"] .building .sign')).not.toBeNull();
     expect(buttonNamed(root, 'Buildings')?.getAttribute('aria-current')).toBe('page');
     expect(buttonNamed(root, 'The Opening')?.hasAttribute('aria-current')).toBe(false);
   });
@@ -250,7 +250,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],
-    ['a building stopped', '.building.lost:not(.comb)', 'Building'],
+    ['a building raised', '.building .sign', 'Building'],
     ['a struck cell', '.traces .rings', 'Front'],
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
@@ -266,7 +266,6 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['her heart taken', '.shell-heart.fallen', 'Shell'],
-    ...(['nursery', 'lodge', 'armoury', 'chandlery'] as const).map((kind) => [`the ${kind}`, `.building.${kind}:not(.lost)`, kind[0]!.toUpperCase() + kind.slice(1)] as const),
     ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
     ['a comb on her ground', '.building.comb.lost', 'Comb'],
   ];
@@ -279,9 +278,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Caste').querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Worker', 'Builder', 'Soldier']);
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100', 'bee worker t500', 'bee worker t1000', 'bee worker t10000', 'bee worker t1000000']);
     expect([...on('Bee').querySelectorAll('.beads')].map((b) => b.getAttribute('data-beads'))).toEqual(['1', '1', '2', '4']);
-    // A building's level is bars, with no top: a short one each, a long one each five, here at 3, 5 and 12.
-    expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['3', '5', '12']);
-    // A comb's level is bars too, with no top: levels 1 to 3 drawn.
+    // A comb's level is bars, with no top: levels 1 to 3 drawn.
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
     expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(2 * (3 + 6));
@@ -304,7 +301,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     for (const selector of ['.walls', '.bite', '.husk', '.bee.nurse', '.corner', '.beeline-end', '.shell-heart.fallen'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
-    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.lost:not(.comb)', 'Building']] as const)
+    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building .sign', 'Building']] as const)
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([page]);
     // A page of something the map does not draw has no marks, and no caption for them.
     expect(pages.find((p) => p.page === 'Honey')!.el.innerHTML).toBe('');

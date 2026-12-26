@@ -52,10 +52,8 @@ export type Action =
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The beeline (spec 04, The beeline): a chain of her cells, each beside the one before, the first beside the hive's ground, or null to clear it. */
   | { readonly type: 'setBeeline'; readonly beeline: readonly string[] | null; readonly at: number }
-  /** A building raised a level for honey, at once (spec 09, Buildings): its first stands it on the free held cell nearest the Heart. */
+  /** A building raised a level for honey, at once (spec 09, Buildings). */
   | { readonly type: 'raise'; readonly building: BuildingKind; readonly at: number }
-  /** A building moved to another free held cell, at no cost. */
-  | { readonly type: 'moveBuilding'; readonly building: BuildingKind; readonly to: string; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
   /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the marked shell. */

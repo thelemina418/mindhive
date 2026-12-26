@@ -1,14 +1,13 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable, type Intent } from '../engine/engine';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HekateTable, type Intent } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, disarmOnEscape, Inspector } from './Inspector';
+import { clickCell, Inspector } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { traceOver, tracesFrom, type Tracing } from './tracing';
-import { carryFrom } from './carrying';
 import { FIT, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
@@ -86,8 +85,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const entry = useSignal<Page | null>(null);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
-  // The building a `Move` has armed to move, while the next click on the map waits: UI state, never saved.
-  const moving = useSignal<BuildingKind | null>(null);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
@@ -100,7 +97,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = moving.value = null;
+    selected.value = tickCell.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -108,9 +105,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The last cell worth naming that changed hands (ADR 0025): UI state, never saved. The line's ticks are read from the save.
   const happened = useRef<Happenings | null>(null);
   const happenings = (happened.current = happen(happened.current, s, wall()));
-  const pickArmed = moving.value !== null;
-  useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
-  useEffect(() => (pickArmed ? disarmOnEscape(document, moving) : undefined), [pickArmed, moving]);
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
@@ -200,7 +194,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <TreePage state={s} dispatch={dispatch} now={now} />
             ) : (
               <>
-            {/* In tending a drag carries a building to any cell that would take it (spec 09, Buildings), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
+            {/* In tending a drag draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
               selected={selected}
@@ -208,14 +202,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               viewport={viewport}
               pointing={pointing}
               tickCell={tickCell}
-              onCell={(key) => clickCell(s, key, moving, selected, dispatch, now)}
-              carries={(key) => carryFrom(s, key) !== null}
-              onCarry={(from, to) => {
-                const move = carryFrom(s, from)?.(to);
-                if (move === undefined || permits(s, move) !== true) return;
-                send(move);
-                selected.value = to;
-              }}
+              onCell={(key) => clickCell(key, selected)}
               tracing={tracing.value}
               trace={{
                 starts: (key) => tracesFrom(s, key),
@@ -236,7 +223,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} />}
             <PlanetRow state={s} selected={selected} />
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />

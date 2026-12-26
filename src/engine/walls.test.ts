@@ -1,13 +1,12 @@
 /**
  * The hive's wax against her raids (spec 09, Push back; #479): her alarm,
- * the chandlers' laying and what it costs, the Chandlery's row, the wall a
- * cell just taken starts with, and a building stopping when she takes its
- * cell (Lost ground).
+ * the chandlers' laying and what it costs, the Chandlery's row, and the wall a
+ * cell just taken starts with.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, freeCell, frontWalls, hatchingNow, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, stopped, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
+import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, frontWalls, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, army, raised, trained } from './ground.test-helper';
+import { alsoHeld, army, raised } from './ground.test-helper';
 import { onFront, waxIn } from './laying.test-helper';
 import { D } from './num';
 
@@ -217,44 +216,3 @@ function frontCellNearest(s: GameState): string {
   const front = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell' && hiveFront(s).some((h) => distance(LILITH, h, k) === 1));
   return front.sort((a, b) => distance(LILITH, a, HER_HEART) - distance(LILITH, b, HER_HEART) || (a < b ? -1 : 1))[0]!;
 }
-
-describe('a building on a cell she takes (spec 09, Lost ground)', () => {
-  /** The hive on Lilith's front with a nursery at level 2, and 5 nurses in it, on the bare cell her next raid strikes first. */
-  const exposed = (): { s: GameState; key: string } => {
-    const s0 = onFront();
-    const [key] = byWax(LILITH, s0.map.cells, s0.wax);
-    const nursed = trained(s0, { nurses: 5 });
-    const at = { ...nursed, buildings: { ...nursed.buildings, nursery: { level: 2, cell: key! } } };
-    // Every other cell walled past any husk, so only this one falls.
-    const wax = Object.fromEntries(byWax(LILITH, s0.map.cells, {}).filter((k) => k !== key).map((k) => [k, 1e6]));
-    return { s: acted({ ...at, wax }, { type: 'setWant', caste: 'nurses', want: 5, at: 0 }), key: key! };
-  };
-  const arrives = (key: string): number => LILITH.raids!.every + 2 * distance(LILITH, HER_HEART, key) - 1;
-
-  it('stops, keeping its level, its cell and its bees, which add nothing', () => {
-    const { s, key } = exposed();
-    const before = played(s, arrives(key) - 1);
-    expect(stopped(before, 'nursery')).toBe(false);
-    expect(hatchingNow(before)).toBeGreaterThan(hatchingNow(before, 0));
-    const lost = played(s, arrives(key));
-    expect(lost.map.cells[key]!.side).toBe('shell');
-    expect(stopped(lost, 'nursery')).toBe(true);
-    expect(lost.buildings.nursery).toEqual({ level: 2, cell: key });
-    expect(lost.hive.trained.nurses).toBe(5);
-    expect(hatchingNow(lost)).toBe(hatchingNow(lost, 0));
-    expect(lost.hive.buildingsLost.nursery).toBe(1);
-  });
-
-  it('works again at its level when the hive retakes the cell, or in tending when it is moved', () => {
-    const { s, key } = exposed();
-    const lost = played(s, arrives(key));
-    const lined = acted(army(lost, 4), { type: 'setBeeline', beeline: [key], at: 0 });
-    const back = played({ ...lined, map: { ...lined.map, cells: { ...lined.map.cells, [key]: { ...lined.map.cells[key]!, hold: D(0.01) } } } }, 1);
-    expect(back.map.cells[key]!.side).toBe('hive');
-    expect(stopped(back, 'nursery')).toBe(false);
-    expect(back.buildings.nursery).toEqual({ level: 2, cell: key });
-    const moved = acted(lost, { type: 'moveBuilding', building: 'nursery', to: freeCell(lost)!, at: 0 });
-    expect(stopped(moved, 'nursery')).toBe(false);
-    expect(hatchingNow(moved)).toBeGreaterThan(hatchingNow(moved, 0));
-  });
-});

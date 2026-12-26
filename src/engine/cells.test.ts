@@ -5,14 +5,14 @@ import { acted, focusing, habited } from './cadence.test-helper';
 import { alsoHeld, army, LILITH, raised, trained } from './ground.test-helper';
 import { D } from './num';
 
-/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge stands on 0,1, at level 1: each does 1.08 a second. The deposits first, of which it holds none, so the level alone orders the cells. */
+/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge is at level 1: each does 1.08 a second. The deposits first, of which it holds none, so the level alone orders the cells. */
 function court(extra: readonly string[] = [], levels: GameState['levels'] = {}, builders = 2): GameState {
   const s = advanceTo(initialState(5), 0);
   const many = trained({ ...s, hive: { ...s.hive, brood: 40 } }, { builders });
   const wanted = acted(raised(many, { lodge: 6 }), { type: 'setWant', caste: 'builders', want: builders, at: 0 });
   const cells = { ...s.map.cells };
   for (const k of extra) cells[k] = { ...cells[k]!, side: 'hive', hold: D(100), yield: 1 };
-  return { ...wanted, orders: { ...wanted.orders, priority: 'deposits' }, map: { ...s.map, cells }, buildings: { ...wanted.buildings, lodge: { level: 1, cell: '0,1' } }, levels };
+  return { ...wanted, orders: { ...wanted.orders, priority: 'deposits' }, map: { ...s.map, cells }, buildings: { ...wanted.buildings, lodge: { level: 1 } }, levels };
 }
 
 /** `state` played through an untimed focus session from `from` to `to` seconds, ended, and its report closed. */
@@ -67,12 +67,11 @@ describe('a cell’s level (spec 09, Cells)', () => {
   it('strengthens what happens there by 16%: the honey made on it, the strike from it', () => {
     const s = court();
     const high = { ...s, levels: { '1,0': at(6) } };
-    // Forty bees, 38 workers over the 12 places of three cells: the crowd leans to the higher cell, so its places are read alone.
-    const few = (t: GameState): GameState => ({ ...t, hive: { ...t.hive, brood: 14 } });
+    // Forty bees crowd the four cells, more on the higher: sixteen workers, one to each place, read its places alone.
+    const few = (t: GameState): GameState => ({ ...t, hive: { ...t.hive, brood: 18 } });
     expect(cellHoneyRate(few(high), '1,0').toNumber() / cellHoneyRate(few(s), '1,0').toNumber()).toBeCloseTo(1.16 ** 6, 9);
     expect(honeyRate(high).toNumber()).toBeGreaterThan(honeyRate(s).toNumber());
-    // The armoury stands on 1,-1, so 1,0's level strengthens the strike from it alone.
-    const struck = (t: GameState): number[] => Object.values(strikes({ ...army(t, 4), buildings: { ...army(t, 4).buildings, armoury: { level: 1, cell: '1,-1' } } }));
+    const struck = (t: GameState): number[] => Object.values(strikes({ ...army(t, 4), buildings: { ...army(t, 4).buildings, armoury: { level: 1 } } }));
     expect(struck(high)[0]! / struck(s)[0]!).toBeCloseTo(1.16 ** 6, 9);
   });
 
@@ -121,8 +120,8 @@ describe('where the builders go (spec 09, Cells)', () => {
     expect(first(ground(9), 'deposits')).toBe('0,0');
     // 1,-1 is on the front too, and counts as 0.
     expect(first(ground(7), 'front')).toBe('1,-1');
-    // The Heart stands on its cell, so it counts as 0.
-    expect(first(ground(7), 'buildings')).toBe('0,0');
+    // The Heart's own cell counts as 0.
+    expect(first(ground(7), 'heart')).toBe('0,0');
   });
 
   it('is nowhere with no builders, and never more than six cells however many there are', () => {
@@ -134,13 +133,13 @@ describe('where the builders go (spec 09, Cells)', () => {
 });
 
 describe('the builders’ priority (spec 09, Cells)', () => {
-  it('is an order, the buildings in a new game (#480), set in tending and read in words', () => {
+  it('is an order, the Heart in a new game (#480, #520), set in tending and read in words', () => {
     const s = habited();
-    expect(s.orders.priority).toBe('buildings');
-    expect(priorityReadout(s)).toEqual({ name: 'Priority', value: 'under the buildings', effect: null });
+    expect(s.orders.priority).toBe('heart');
+    expect(priorityReadout(s)).toEqual({ name: 'Priority', value: 'the Heart', effect: null });
     const front = acted(s, { type: 'setPriority', priority: 'front', at: 0 });
     expect(priorityReadout(front).value).toBe('the front');
-    expect(priorityReadout(acted(front, { type: 'setPriority', priority: 'buildings', at: 0 })).value).toBe('under the buildings');
+    expect(priorityReadout(acted(front, { type: 'setPriority', priority: 'heart', at: 0 })).value).toBe('the Heart');
     expect(permits(front, { type: 'setPriority', priority: 'front' })).toEqual({ refused: true });
     expect(permits(focusing(25), { type: 'setPriority', priority: 'front' })).toEqual({ waits: 'focus' });
   });

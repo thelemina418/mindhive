@@ -4,7 +4,6 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { trained } from '../engine/ground.test-helper';
 import { advanceTo, HEART, initialState, shellById, type GameState } from '../engine/engine';
 import { lookOf } from './sigils';
 
@@ -127,13 +126,5 @@ describe('the tending panel by keyboard (#368)', () => {
   it('names every control a keyboard reaches', () => {
     const root = draw(seen('lilith'));
     for (const c of root.querySelectorAll('.column .panel :is(button, input)')) expect(c.getAttribute('aria-label') ?? text(c.closest('label') ?? c), c.outerHTML).toBeTruthy();
-  });
-});
-
-describe('a building’s card in the Inspector (spec 09, Buildings)', () => {
-  it('heads its cell with the building and its level, and says what it trains', () => {
-    const root = draw(trained(seen(), { nurses: 2 }), trained(seen(), { nurses: 2 }).buildings.nursery.cell);
-    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 1');
-    expect(text(root.querySelector('.inspector .inspector-more'))).toMatch(/^Trainsnurses · 2 of \d+ · next in 0:\d\d$/);
   });
 });

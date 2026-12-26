@@ -1,6 +1,6 @@
 /** The map's flourishes (philosophy, Look: motion in three layers; #307): one short mark for each change on the map. */
 import { describe, expect, it } from 'vitest';
-import { heartOf, initialState, shellOf, type Cell, type GameState } from '../engine/engine';
+import { HEART, heartOf, initialState, shellOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { edgeTo, flourish, FLOURISH_MS } from './flourish';
 
@@ -16,9 +16,9 @@ const kinds = (f: ReturnType<typeof flourish>) => f.running.map((x) => [x.key, x
 
 describe('flourishes (#307)', () => {
   it('draws none for what stood at the first frame, and none while nothing changes', () => {
-    const first = flourish(null, game({}, { lodge: { level: 1, cell: '1,0' } }), 0);
+    const first = flourish(null, game({}, { lodge: { level: 1 } }), 0);
     expect(first.running).toEqual([]);
-    expect(flourish(first, game({}, { lodge: { level: 1, cell: '1,0' } }), 100).running).toEqual([]);
+    expect(flourish(first, game({}, { lodge: { level: 1 } }), 100).running).toEqual([]);
   });
 
   it('marks a cell taken by the hive across the edge it was taken from, and one the shell retakes', () => {
@@ -43,14 +43,15 @@ describe('flourishes (#307)', () => {
     expect(flourish(raised, { ...game(), combs: {} }, 20).running).toHaveLength(1);
   });
 
-  it('marks a building raised and one lost', () => {
+  it('marks a building raised a level at the Heart, each level', () => {
     const first = flourish(null, game(), 0);
-    const raised = flourish(first, game({}, { nursery: { level: 1, cell: '1,0' } }), 10);
-    expect(raised.running.map((f) => [f.key, f.kind, f.building])).toEqual([['1,0', 'raised', 'nursery']]);
-    const lost = flourish(raised, game(), 20);
-    expect(lost.running.map((f) => [f.key, f.kind, f.building])).toEqual([
-      ['1,0', 'raised', 'nursery'],
-      ['1,0', 'lost', 'nursery'],
+    const raised = flourish(first, game({}, { nursery: { level: 1 } }), 10);
+    expect(raised.running.map((f) => [f.key, f.kind, f.building])).toEqual([[HEART, 'raised', 'nursery']]);
+    const both = flourish(raised, game({}, { nursery: { level: 2 }, heart: { level: 1 } }), 20);
+    expect(both.running.map((f) => [f.key, f.kind, f.building])).toEqual([
+      [HEART, 'raised', 'nursery'],
+      [HEART, 'raised', 'heart'],
+      [HEART, 'raised', 'nursery'],
     ]);
   });
 

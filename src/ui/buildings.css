@@ -28,11 +28,6 @@
   fill: currentColor;
 }
 
-/* One she has stopped, faint as on the map. */
-.lever[data-stopped] .lever-row .sign-mark {
-  opacity: 0.45;
-}
-
 /* A comb's map mark, in the ink of what it stands on. */
 .kind-mark {
   flex: none;
@@ -161,10 +156,6 @@ button:disabled .honey-mark polygon {
   font-size: 0.75rem;
   line-height: 1rem;
   font-variant-numeric: tabular-nums lining-nums;
-}
-
-.lever[data-stopped] .lever-row .makes {
-  color: var(--ink);
 }
 
 /* How many of the caste, and what is set of it: read at rest, and pressed to set more. A control without a box, so it does not vie with the button beside it; its chevron says it opens. */

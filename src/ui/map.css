@@ -12,9 +12,7 @@
  * map-bees.css's; motion is map-motion.css's.
  */
 .map.panning,
-.map.panning .cell,
-.map.carrying,
-.map.carrying .cell {
+.map.panning .cell {
   cursor: grabbing;
 }
 
@@ -35,6 +33,11 @@
   fill: transparent;
   stroke: none;
   pointer-events: all;
+}
+
+/* A flourish is drawn over the cells, in none of them: its ink is the ink on honey. */
+.map .flourishes {
+  --mark: var(--on-honey);
 }
 
 .map .front-marks,
@@ -202,7 +205,7 @@
   stroke: var(--on-her);
 }
 
-/* A building: its planet's symbol in ink line, its level in bars under it. One stopped, on a cell she took: the same mark drawn faint, as a demon asleep is, in the mark colour of its ground. */
+/* A comb: three cells in ink line, its level in bars under it. On a cell she took: the same mark drawn faint, as a demon asleep is, in the mark colour of its ground. A building's sign, drawn as it is raised, takes the same ink. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
   stroke: var(--mark);
@@ -211,7 +214,7 @@
   stroke-linejoin: round;
 }
 
-/* The planet's symbol, a step heavier than the bars: the first thing read on its cell. */
+/* The planet's symbol, a step heavier. */
 :is(.map, .map-key) .building .sign path {
   stroke-width: 0.86;
 }

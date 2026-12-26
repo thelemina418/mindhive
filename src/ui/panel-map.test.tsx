@@ -165,10 +165,10 @@ describe('a selected cell rings its rows (#369)', () => {
 
   it('by a click on the map, while the Inspector says what the cell is', async () => {
     const { root, host } = draw();
-    cell(root, '1,0').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    cell(root, '0,0').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await settle();
-    expect(ringed(root)).toEqual(rowsOn(host.state.value, '1,0'));
-    expect(root.querySelector('.inspector')!.textContent).toContain('Nursery');
+    expect(ringed(root).sort()).toEqual([...rowsOn(host.state.value, '0,0')].sort());
+    expect(root.querySelector('.inspector')!.textContent).toContain('Heart');
   });
 
   it('a planet selected in the planet row rings none', async () => {

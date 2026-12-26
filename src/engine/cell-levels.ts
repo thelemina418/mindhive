@@ -2,8 +2,8 @@
  * A cell's level (spec 09, Cells): how high each held cell is, what a level
  * gives and what the next one takes. A level has no top, and strengthens
  * whatever happens on the cell: the honey workers make there, the strike of
- * the soldiers on it, the wax laid on it. Under a building it strengthens
- * the building's caste too (`levers.ts`). Where the builders raise is
+ * the soldiers on it, the wax laid on it. The Heart's own strengthens
+ * every caste's work too (`levers.ts`). Where the builders raise is
  * `builders.ts`'s. Pure.
  */
 import { halvedBy } from './demon-rules';

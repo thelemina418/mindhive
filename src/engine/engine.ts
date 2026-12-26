@@ -16,7 +16,7 @@ import { setAim } from './orders';
 import { setPriority } from './builders';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
-import { moveBuilding, raise } from './buildings';
+import { raise } from './buildings';
 import { raiseComb } from './combs';
 export { alarm, alarmTop, alarmReadout, frontWalls, showsWalls, type AlarmReadout, type AlarmStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
@@ -38,12 +38,12 @@ export { aimReadout } from './orders';
 export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
 export { CLASSES, classOf, DEMON_CLASS, hasMagic, ratingsOf } from './classes';
 export type { CellClass } from './formation';
-export { buildingsHere, freeCell, mayMove, mayRaise, mayStand } from './buildings';
-export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, queenGives, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
+export { buildingsHere, mayRaise } from './buildings';
+export { buildingOf, leverOf, levelPrice, planetOf, queenGives, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
 export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
-export { atWork, castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
-export { edgesOf, frontPlaces, groundPlaces, workerPlaces, worksAs } from './places';
+export { castesOf, mayQueue, mayWant, queuedAt, spareWorkers, trainable, wantedOf, wholeBees } from './training';
+export { edgesOf, frontPlaces, groundPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
 export { nextTrained, type NextTrained } from './next-trained';
 export { combAsksOn, combLine, combOf, combsHeld, heldDeposit, mayRaiseComb } from './combs';
@@ -156,8 +156,6 @@ export function apply(state: GameState, action: Action): GameState {
       return setBeeline(state, action.beeline);
     case 'raise':
       return raise(state, action.building);
-    case 'moveBuilding':
-      return moveBuilding(state, action.building, action.to);
     case 'raiseComb':
       return raiseComb(state, action.cell);
     case 'swarm':

@@ -4,7 +4,7 @@
  * on her own ground, Amdusias near which her alarm stands higher; on
  * the hive's ground near it, Focalor that halves its cells' levels and Vinea that leaves
  * them a wall fewer; reaching, Vepar that joins every raid, Halphas that sends husks of its own, Valefor
- * that steals a deposit's honey and Raum that throws a building down. A
+ * that steals a deposit's honey and Raum that throws the hive's highest building down. A
  * reaching demon but Vepar sleeps until the hive's front comes within
  * `demons.wakes`, and once woken stays awake for the rest of the attempt
  * (`woken`, kept by `play`), and picks the nearest
@@ -17,7 +17,7 @@ import { byKey, hiveFrontOf } from './front';
 import { demonAt, demonsOf, type DemonKind } from './demons';
 import { TUNING } from './tuning';
 import type { Shell } from './shells';
-import type { Buildings } from './state';
+import { BUILDING_KINDS, type BuildingKind, type Buildings } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -98,12 +98,10 @@ export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<
   return new Set(valefors.map((v) => nearestTo(shell, v, deposits)).filter((k) => k !== undefined));
 }
 
-/** The cells of the buildings awake Raums throw down: each the raised building on a held cell nearest to one, working `demons.raum` levels lower (`workings`). */
-export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings, woken: Woken): ReadonlySet<string> {
-  const raums = awake(shell, cells, 'raum', woken);
-  if (raums.length === 0) return new Set();
-  const standingOn = Object.values(buildings).flatMap(({ level, cell }) => (level > 0 && cell !== null && cells[cell]?.side === 'hive' ? [cell] : []));
-  return new Set(raums.map((r) => nearestTo(shell, r, standingOn)).filter((k) => k !== undefined));
+/** The building an awake Raum throws down: the hive's highest, the first in the panel's order on a tie, working `demons.raum` levels lower (`workings`); null with none awake or none raised. Two don't stack. */
+export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings, woken: Woken): BuildingKind | null {
+  if (awake(shell, cells, 'raum', woken).length === 0) return null;
+  return BUILDING_KINDS.reduce<BuildingKind | null>((top, k) => (buildings[k].level > (top === null ? 0 : buildings[top].level) ? k : top), null);
 }
 
 /** The steps a standing Amdusias adds to her alarm in `cells` (spec 09, Demons): `demons.amdusias` while one stands within `demons.rouses` of the hive's ground, once however many do. */

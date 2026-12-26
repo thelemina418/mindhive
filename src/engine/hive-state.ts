@@ -27,23 +27,16 @@ export type BuildingKind = 'heart' | 'nursery' | 'lodge' | 'armoury' | 'chandler
 /** The kinds, in the order the panel and the report list them. */
 export const BUILDING_KINDS: readonly BuildingKind[] = ['heart', 'nursery', 'lodge', 'armoury', 'chandlery', 'shrine'];
 
-/** A building: the levels raised for honey (0 before the first; the planet's free levels are not counted here) and the cell it stands on, null before the first level. */
+/** A building: the levels raised for honey (0 before the first; the planet's free levels are not counted here). It is the Heart's, and stands on no cell of the map (ADR 0036). */
 export interface Building {
   readonly level: number;
-  readonly cell: string | null;
 }
 
-/** The hive's buildings, one of each kind (spec 09, Buildings). One on a cell she took keeps its cell and its level, and is stopped. */
+/** The hive's buildings, one of each kind (spec 09, Buildings). */
 export type Buildings = Readonly<Record<BuildingKind, Building>>;
 
 /** Each held deposit's comb level (spec 04, Combs), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
 export type Combs = Readonly<Record<string, number>>;
-
-/** A count for each kind of building. */
-export type ByKind = Readonly<Record<BuildingKind, number>>;
-
-/** None of any kind. */
-export const NO_KINDS: ByKind = { heart: 0, nursery: 0, lodge: 0, armoury: 0, chandlery: 0, shrine: 0 };
 
 /** The aim (GLOSSARY.md, Aim; ADR 0025): which of her cells soldiers strike, and melissae work on, first. `beeline` is the beeline's next cell (spec 04, The beeline). */
 export type Aim = 'wide' | 'deposits' | 'heart' | 'beeline';
@@ -62,11 +55,11 @@ export interface Beeline {
   readonly was: Exclude<Aim, 'beeline'>;
 }
 
-/** The builders' priority (GLOSSARY.md, Priority; spec 09, Cells): which of the hive's cells they raise first, its deposits, those of the front, or those under the buildings. */
-export type Priority = 'deposits' | 'front' | 'buildings';
+/** The builders' priority (GLOSSARY.md, Priority; spec 09, Cells): which of the hive's cells they raise first: its deposits, those of the front, or the Heart's own, which strengthens every building. */
+export type Priority = 'deposits' | 'front' | 'heart';
 
 /** The priorities, in the order the panel offers them. */
-export const PRIORITIES: readonly Priority[] = ['deposits', 'front', 'buildings'];
+export const PRIORITIES: readonly Priority[] = ['deposits', 'front', 'heart'];
 
 /** What is wanted of a caste: a number, or `all` there is room for. */
 export type Want = number | 'all';
@@ -93,8 +86,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders under the buildings first (#480: the fastest of the four). */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'buildings' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders on the Heart first. */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'heart' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
@@ -137,8 +130,7 @@ export type CellLevels = Readonly<Record<string, CellLevel>>;
  * `fellAt` is the step the shell fell at (null while it stands), for the return
  * report. `changes` keeps the latest cells that changed hands, each the step
  * it happened at and which way (`CHANGES_KEPT` of them), for the ticks on the
- * session's line: saved, so a reload keeps them. `buildingsLost` counts
- * the buildings stopped with their ground, by kind, for the return report.
+ * session's line: saved, so a reload keeps them.
  * `tally` counts what the hive did by itself, for the return report
  * (`tally.ts`).
  */
@@ -154,7 +146,6 @@ export interface HiveLife {
   readonly cellsLost: number;
   readonly fellAt: number | null;
   readonly changes: readonly HandChange[];
-  readonly buildingsLost: ByKind;
   readonly tally: Tally;
   /** The reliquaries this attempt has taken, by their place in her list (`reliquariesOf`): each pays once an attempt. */
   readonly reliquaries: readonly number[];
@@ -174,8 +165,8 @@ export const CHANGES_KEPT = 240;
  * The hive as it stood when a focus session began or a breather was taken:
  * what the return report compares the hive's end with (`returnReport`).
  * Ground held, the cells ever taken and lost, the deposits held by yield,
- * honey, whole bees, cells to the shell's heart, the step played, the
- * buildings stopped so far by kind, royal jelly, and the hive's tally.
+ * honey, whole bees, cells to the shell's heart, the step played, royal
+ * jelly, and the hive's tally.
  */
 export interface ReportStart {
   readonly ground: number;
@@ -186,7 +177,6 @@ export interface ReportStart {
   readonly bees: number;
   readonly toHeart: number;
   readonly played: number;
-  readonly buildingsLost: ByKind;
   readonly jelly: Num;
   readonly tally: Tally;
 }

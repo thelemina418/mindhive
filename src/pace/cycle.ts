@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, bestComb, depositReadout, freeCell, isSession, leverReadout, stopped, TRAINED, trainerOf, type Action, type BuildingKind, type GameState } from '../engine/engine';
+import { apply, bestComb, depositReadout, isSession, leverReadout, type Action, type BuildingKind, type GameState } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -58,22 +58,12 @@ export const QUEUE = ['nurses'] as const;
 export function tend(state: GameState, at: number): GameState {
   state = drawBeeline(state, at);
   if (state.orders.queue.join() !== QUEUE.join()) state = act(state, { type: 'setQueue', queue: QUEUE, at });
-  return moveLost(state, at);
+  return state;
 }
 
 /** The combs the plain player raises, once its honey is spent (`buyLevels`): one after another, while one gains honey now (`combFor`). */
 export function raiseCombs(state: GameState, at: number): GameState {
   for (let cell = combFor(state); cell !== null; cell = combFor(state)) state = act(state, { type: 'raiseComb', cell, at });
-  return state;
-}
-
-/** `state` with each building that stands on a cell she took moved to where a new one would stand (`freeCell`), as far as there is ground for it. */
-export function moveLost(state: GameState, at: number): GameState {
-  for (const caste of TRAINED) {
-    const building = trainerOf(caste);
-    const to = freeCell(state);
-    if (to !== null && stopped(state, building)) state = act(state, { type: 'moveBuilding', building, to, at });
-  }
   return state;
 }
 

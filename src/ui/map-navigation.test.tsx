@@ -5,7 +5,6 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { heartOf, initialState, mapCells, shellOf, type Action, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { raised } from '../engine/ground.test-helper';
 import { centre } from './geometry';
 
 /** The App for `state`, its Opening seen, with every action it dispatches recorded. */
@@ -89,42 +88,6 @@ describe('a click or a drag on the map (#298)', () => {
     expect(inspector(root)).toBeNull();
     expect(view(root)[0]).toBeLessThan(before[0]!);
     expect(dispatched).toEqual([]);
-  });
-});
-
-describe('a drag that carries a building (spec 09, Buildings)', () => {
-  /** A press on `from`, dragged and let go over `to`: the browser's hit test is stubbed, as happy-dom lays nothing out. */
-  function carry(from: Element, to: Element) {
-    const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(to);
-    press(from, 40);
-    hit.mockRestore();
-  }
-  /** A lodge standing on 1,0, with 0,1 held and free. */
-  const built = () => {
-    const s = raised(tending(), { lodge: 1 });
-    return { ...s, buildings: { ...s.buildings, lodge: { level: 1, cell: '1,0' } } };
-  };
-
-  it('moves it in tending to the cell it is let go on, and pans nothing', async () => {
-    const { root, dispatched } = draw(built());
-    const before = view(root);
-    carry(root.querySelector('[data-cell="1,0"] .hit')!, root.querySelector('[data-cell="0,1"] .hit')!);
-    await settle();
-    expect(dispatched).toEqual([{ type: 'moveBuilding', building: 'lodge', to: '0,1', at: 0 }]);
-    expect(view(root)).toEqual(before);
-  });
-
-  it('pans as any drag does from a cell with nothing on it, and in focus', async () => {
-    for (const [state, from, to] of [[tending(), '9,0', '8,0'], [acted(built(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 }), '1,0', '0,1']] as const) {
-      const { root, dispatched } = draw(state);
-      await wheel(root, -100);
-      const before = view(root);
-      carry(root.querySelector(`[data-cell="${from}"] .hit`)!, root.querySelector(`[data-cell="${to}"] .hit`)!);
-      await settle();
-      expect(dispatched).toEqual([]);
-      expect(view(root)[0]).toBeLessThan(before[0]!);
-      document.body.innerHTML = '';
-    }
   });
 });
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
-import { advanceTo, bees, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
+import { bees, buildingsHere, leverReadout, TRAINED, type BuildingKind, type GameState } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { broodOf, raised, trained } from '../engine/ground.test-helper';
 import { gainLine, nextLine, nowLine } from './Buildings';
@@ -73,19 +73,17 @@ describe('the Buildings group (spec 09, The panel)', () => {
     expect(level(app, 'nursery')).toBe('2');
     expect(gains(app, 'nursery')).toMatch(/^hatching [\d.]+\/h$/);
     set(app, 'nurses');
-    expect(textOf(entry(app, 'nursery').querySelector('.caste-notes'))).toMatch(/^Next level: hatching [\d.]+\/h with \d+ nurses, room \+3$/);
+    expect(textOf(entry(app, 'nursery').querySelector('.caste-notes'))).toMatch(/^Training: next in 0:\d\dNext level: hatching [\d.]+\/h with \d+ nurses, room \+3$/);
     expect(staff(app, 'soldiers').getAttribute('aria-label')).toMatch(/^Soldiers · 4 · room \d+ · wanted All$/);
   });
 
-  it('raises a building at once with its button, its honey paid, and stands the first level on the map', () => {
+  it('raises a building at once with its button, its honey paid, and shows its sign at the Heart', () => {
     const app = playing(rich());
     expect(level(app, 'armoury')).toBe('0');
     const price = toNumber(leverReadout(app.host.state.value).find((r) => r.kind === 'armoury')!.price);
     app.click(raise(app, 'armoury'));
     expect(level(app, 'armoury')).toBe('1');
-    const { cell } = app.host.state.value.buildings.armoury;
-    expect(cell).not.toBeNull();
-    expect(app.root.querySelector(`svg.map [data-cell="${cell}"] [data-building="armoury"]`)).not.toBeNull();
+    expect(app.root.querySelector('svg.map [data-flourish="raised"] [data-sign="armoury"]')).not.toBeNull();
     expect(toNumber(app.host.state.value.honey)).toBeCloseTo(1e6 - price, 0);
     // As often as the honey covers: there is no top level.
     for (let i = 0; i < 6; i++) app.click(raise(app, 'armoury'));
@@ -113,14 +111,6 @@ describe('the Buildings group (spec 09, The panel)', () => {
     }
   });
 
-  it('says a first level waits for a cell to stand on where the hive has none free, not for honey', () => {
-    const lilith = { ...opened('lilith'), honey: D(1e6) };
-    const app = playing(lilith);
-    const kinds = buildingsHere(lilith).filter((k) => k !== 'heart');
-    for (const kind of kinds.slice(0, -1)) app.click(raise(app, kind));
-    const last = raise(app, kinds.at(-1)!)!;
-    expect([last.disabled, textOf(last.querySelector('.gain')), last.getAttribute('aria-label')?.endsWith('no free cell to stand on')]).toEqual([true, 'no free cell', true]);
-  });
 
   it('writes a level raised and the free levels its planet gives apart, `12 + 3`, and half again in a session of that planet’s own', () => {
     const state = { ...raised(rich(), { armoury: 12 }), planetTime: { ...rich().planetTime, Mars: 3 * 3600 } };
@@ -183,7 +173,7 @@ describe('the numbers wanted (spec 09, Bees)', () => {
   it('gives the workers no number wanted: they are every bee not trained, and past the places those crowding are counted', () => {
     const app = playing(working());
     expect(staff(app, 'workers').matches('button')).toBe(false);
-    expect(staff(app, 'workers').getAttribute('aria-label')).toMatch(/^Workers · 32 · 4 places · 28 crowding$/);
+    expect(staff(app, 'workers').getAttribute('aria-label')).toMatch(/^Workers · 32 · 16 places · 16 crowding$/);
   });
 
   it('draws a caste with no room, its building not raised, at rest: 0 of 0 and nothing to set', () => {
@@ -270,16 +260,6 @@ describe('the Buildings group in a session, and on lost ground', () => {
     expect(staff(app, 'soldiers').getAttribute('aria-label')).toContain(`Soldiers · ${bees(app.host.state.value).soldiers} · `);
   });
 
-  it('says a building is stopped while she holds its cell, its level and its bees kept', () => {
-    const s = advanceTo(working(), 0);
-    const cell = s.buildings.armoury.cell!;
-    const app = playing({ ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' } } } });
-    expect(entry(app, 'armoury').hasAttribute('data-stopped')).toBe(true);
-    expect(gains(app, 'armoury')).toBe('she holds its cell');
-    expect(level(app, 'armoury')).toBe('2');
-    expect(bees(app.host.state.value).soldiers).toBe(4);
-    expect(entry(app, 'nursery').hasAttribute('data-stopped')).toBe(false);
-  });
 });
 
 describe('places and the builders’ priority in the panel (spec 09, Cells)', () => {
@@ -288,7 +268,7 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     expect(staff(few, 'workers').getAttribute('aria-label')).toBe('Workers · 12 · 16 places');
     expect(textOf(staff(few, 'workers').querySelector('.count'))).toBe('12 / 16');
     const many = playing(working());
-    expect(textOf(staff(many, 'workers').querySelector('.count'))).toBe('32 / 4');
+    expect(textOf(staff(many, 'workers').querySelector('.count'))).toBe('32 / 16');
     // Two numbers too long for one line beside a building's name: the places stand under the count.
     const crowd = playing({ ...opened(), hive: { ...opened().hive, brood: 123456 } });
     expect([textOf(staff(crowd, 'workers').querySelector('.count')), textOf(staff(crowd, 'workers').querySelector('.of-caste'))]).toEqual(['123 456', 'of 16']);
@@ -300,8 +280,8 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
     const atRest = () => textOf(staff(app, 'builders').querySelector('.of-caste'));
     const pressed = () => [...choice().querySelectorAll('button')].map((b) => [textOf(b), b.getAttribute('aria-pressed')]);
     expect(atRest()).toBe('builders');
-    expect(choice().getAttribute('aria-label')).toBe('Priority · under the buildings');
-    expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['buildings', 'true']]);
+    expect(choice().getAttribute('aria-label')).toBe('Priority · the Heart');
+    expect(pressed()).toEqual([['deposits', 'false'], ['front', 'false'], ['the Heart', 'true']]);
     for (const [i, priority, word] of [[1, 'front', 'to the front'], [0, 'deposits', 'to deposits']] as const) {
       choice().querySelectorAll('button')[i]!.click();
       app.pass(16);
@@ -310,7 +290,7 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
       expect(staff(app, 'builders').getAttribute('aria-label')).toContain(` · ${word}`);
     }
     expect(choice().getAttribute('aria-label')).toBe('Priority · deposits');
-    expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['buildings', 'false']]);
+    expect(pressed()).toEqual([['deposits', 'true'], ['front', 'false'], ['the Heart', 'false']]);
   });
 
   it('reads the priority in a session as the one word set', () => {

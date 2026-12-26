@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, combOf, freeCell, stopped, type GameState } from '../engine/engine';
+import { advanceTo, combOf, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { alsoHeld, crafted, raised } from '../engine/ground.test-helper';
+import { crafted } from '../engine/ground.test-helper';
 import { honeyRate } from '../engine/hive';
 import { D, toNumber } from '../engine/num';
 import { combFor, raiseCombs, tend } from './cycle';
@@ -14,24 +14,6 @@ describe('the plain player’s tending (spec 09, The plain player)', () => {
     expect(tend(t, 0)).toBe(t);
     // A queue set otherwise is set back.
     expect(tend(acted(t, { type: 'setQueue', queue: ['soldiers', 'nurses'], at: 0 }), 0).orders.queue).toEqual(['nurses']);
-  });
-
-  it('moves a building only when its cell is lost, to where a new one would stand', () => {
-    const s = tend(raised(alsoHeld(habited(), '2,0', '1,1'), { armoury: 2, lodge: 1 }), 0);
-    expect(tend(s, 0)).toBe(s);
-    const cell = s.buildings.armoury.cell!;
-    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, [cell]: { ...s.map.cells[cell]!, side: 'shell' as const } } } };
-    const to = freeCell(lost)!;
-    const t = tend(lost, 0);
-    expect(t.buildings).toEqual({ ...s.buildings, armoury: { level: 2, cell: to } });
-    expect(stopped(t, 'armoury')).toBe(false);
-  });
-
-  it('leaves a lost building where it is with no ground to move it to', () => {
-    const s = tend(raised(crafted({ '0,1': { yield: 4 }, '1,-1': { yield: 4 } }, 0), { armoury: 1 }), 0);
-    const lost = { ...s, map: { ...s.map, cells: { ...s.map.cells, '1,0': { ...s.map.cells['1,0']!, side: 'shell' as const } } } };
-    expect(freeCell(lost)).toBeNull();
-    expect(tend(lost, 0)).toBe(lost);
   });
 });
 
