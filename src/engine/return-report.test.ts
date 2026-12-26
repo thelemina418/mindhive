@@ -44,15 +44,15 @@ describe('the return report (spec 03, The return report)', () => {
     const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
-      { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+10 taken · 4 lost' },
-      { kind: 'lostToHusks', name: 'Lost to her husks', value: '4', detail: '1,1 ×2 · 2,-1 · 2,0' },
-      { kind: 'honey', name: 'Honey', value: '+10\u2009015', detail: 'made' },
+      { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+12 taken · 6 lost' },
+      { kind: 'lostToHusks', name: 'Lost to her husks', value: '6', detail: '1,1 ×3 · 0,2 ×2 · 2,0' },
+      { kind: 'honey', name: 'Honey', value: '+10\u2009106', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 36 → 46; the lodge, the armoury and the chandlery fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '46 · trained 3 builders, 5 soldiers, 5 chandlers' },
-      { kind: 'levels', name: 'Cells', value: '+28', detail: 'levels raised' },
-      { kind: 'wax', name: 'Wax laid', value: '3\u2009969', detail: '6\u2009767 honey · 68% of the honey made' },
+      { kind: 'levels', name: 'Cells', value: '+29', detail: 'levels raised' },
+      { kind: 'wax', name: 'Wax laid', value: '4\u2009187', detail: '7\u2009036 honey · 70% of the honey made' },
       // A raid every 90 s, of more husks as her alarm rises: each takes a wall, and five chandlers with no Queen power fall behind them for an hour untended.
-      { kind: 'raids', name: 'Her raids', value: '28', detail: '67 husks struck, 63 died on the wax' },
+      { kind: 'raids', name: 'Her raids', value: '29', detail: '71 husks struck, 65 died on the wax' },
       { kind: 'heart', name: 'Lilith', value: '14 cells to her heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },

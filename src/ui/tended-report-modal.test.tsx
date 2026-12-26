@@ -20,9 +20,9 @@ describe('the return report of the tended hive, drawn (#348)', () => {
     document.body.append(root);
     render(<Reports state={s} dispatch={() => {}} now={() => 60 * MIN} />, root);
     const lines = [...root.querySelectorAll('.report-line')].map((p) => p.textContent);
-    expect(lines).toContain('Her raids · 28 · 67 husks struck, 63 died on the wax');
-    expect(lines).toContain('Wax laid · 3\u2009969 · 6\u2009767 honey · 68% of the honey made');
-    expect(lines).toContain('Cells · +28 · levels raised');
-    expect(root.querySelector('.report-line[data-kind="raids"] .value')?.textContent).toBe('28');
+    expect(lines).toContain('Her raids · 29 · 71 husks struck, 65 died on the wax');
+    expect(lines).toContain('Wax laid · 4\u2009187 · 7\u2009036 honey · 70% of the honey made');
+    expect(lines).toContain('Cells · +29 · levels raised');
+    expect(root.querySelector('.report-line[data-kind="raids"] .value')?.textContent).toBe('29');
   });
 });

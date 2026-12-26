@@ -109,19 +109,30 @@ describe('a new game (#305)', () => {
     for (const seed of [0, 1, 2, 3, 4, 5]) expect(initialState(seed).map.cells['3,-2']!.yield).toBe(4);
   });
 
-  it('pays her bounty when she falls, opens Lilith, and swarms by itself to Lilith, the highest open', () => {
+  it('pays her bounty when she falls, opens Lilith, and waits there for the first swarm, by hand to Lilith (#503)', () => {
     const down = fell(unmarked(lastCell('propylaia')));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
     expect(goal(down)).toBe('Swarm');
     expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
     expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
-    const b = fell(lastCell('propylaia'));
+    const waits = fell(lastCell('propylaia'));
+    expect(waits.ladder.shell).toBe('propylaia');
+    expect(waits.mark).toBe('highest');
+    expect(goal(waits)).toBe('Swarm');
+    // Waiting is not staying for her completion: her last cell pays her bounty and no more.
+    expect(waits.jelly.toNumber()).toBe(15);
+    expect(waits.ladder.completions).toEqual([]);
+    const b = acted(waits, { type: 'swarm', at: AT });
     expect(b.ladder.shell).toBe('lilith');
     expect(shells(b)).toEqual(['Propylaia · 1 · 4', 'Lilith · 0 · 30']);
     expect(goal(b)).toBe("Take Lilith's heart");
     // The whole loop in the first session or two: her bounty buys the first Queen powers.
     expect(permits(b, { type: 'buyPower', power: 'Venus' })).toBe(true);
+    // Taken again, she falls as any shell does: the hive swarms on by itself.
+    const again = fell({ ...lastCell('propylaia'), ladder: b.ladder.shell === 'lilith' ? { ...b.ladder, shell: 'propylaia' } : b.ladder });
+    expect(again.ladder.defeats).toHaveLength(2);
+    expect(again.ladder.shell).toBe('lilith');
   });
 });
 

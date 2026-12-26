@@ -134,6 +134,6 @@ describe('a building’s card in the Inspector (spec 09, Buildings)', () => {
   it('heads its cell with the building and its level, and says what it trains', () => {
     const root = draw(trained(seen(), { nurses: 2 }), trained(seen(), { nurses: 2 }).buildings.nursery.cell);
     expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 1');
-    expect(text(root.querySelector('.inspector .inspector-more'))).toMatch(/^Trainsnurses · 2 of \d+ · one in \d+ s$/);
+    expect(text(root.querySelector('.inspector .inspector-more'))).toMatch(/^Trainsnurses · 2 of \d+ · next in 0:\d\d$/);
   });
 });

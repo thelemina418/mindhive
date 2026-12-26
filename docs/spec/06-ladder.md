@@ -239,7 +239,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 - **The bivouac is retired.** No screen stands between attempts. What it held moves into tending: Queen powers are bought there, and the **Tree** is a panel of tending (it keeps its look and readout, **The Tree** above), where the player marks the next shell, takes its vows and re-attunes habits.
 - **Queen powers in any tending** (supersedes ADR 0010). Each acts at once (#480).
 - **Marking.** The player marks the next shell on the Tree: any open shell, the current one included (a fresh start on it), or none. Unless the player has marked another or none, the marked shell is the highest open shell, so a shell's first defeat marks the shell it opens. The mark is kept from one attempt to the next only when it was set by hand; otherwise it follows the highest open shell.
-- **The swarm.** When a heart falls with a shell marked, the hive swarms by itself at that moment, mid-session or mid-breather, and plays the rest of it on the marked shell. By hand, Swarm stays at the foot of the tending panel, flies straight to the marked shell (with none marked it asks for one), and is confirmed once when the current shell still stands. What it clears and keeps is unchanged.
+- **The swarm.** When a heart falls with a shell marked, the hive swarms by itself at that moment, mid-session or mid-breather, and plays the rest of it on the marked shell. The game's first, from Propylaia, is by hand, so the player sees what it does (#503; spec 09). By hand, Swarm stays at the foot of the tending panel, flies straight to the marked shell (with none marked it asks for one), and is confirmed once when the current shell still stands. What it clears and keeps is unchanged.
 - **Vows** are taken and set aside on the Tree while the shell marked is one already beaten, and bound at the swarm until the next (#480). Changing them mid-attempt changes only the next attempt's.
 - **Re-attuning** is done on the Tree in any tending and takes effect at the swarm (ADR 0028).
 - **Completion.** With no shell marked when a heart falls, the hive stays and plays on: her husks stop, since her heart is gone, and the hive goes on taking her cells. Taking every cell of a fallen shell is her **completion**. A shell's first completion pays royal jelly; a later one pays nothing. After a completion the Goal reads `Swarm`.
@@ -265,7 +265,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 
 ### The plain player
 
-The plain player (spec 04, **Made exact: the plain player (#352)**) keeps its rules, with these changes. It never sets the mark, so it always swarms by itself to the highest open shell and never completes a shell. It takes no vow. It buys the cheapest Queen power whenever the jelly covers one, in any tending, before its honey purchases. It takes reliquaries only where its aim brings it, and never turns aside for one; the re-derivation counts what it gets.
+The plain player (spec 04, **Made exact: the plain player (#352)**) keeps its rules, with these changes. It never sets the mark, so it always swarms to the highest open shell, by itself but for the first swarm of all (#503), and never completes a shell. It takes no vow. It buys the cheapest Queen power whenever the jelly covers one, in any tending, before its honey purchases. It takes reliquaries only where its aim brings it, and never turns aside for one; the re-derivation counts what it gets.
 
 ### Pace
 

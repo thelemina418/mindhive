@@ -69,6 +69,27 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
     expect(layingNow(high)[0]!.rate).toBeCloseTo(3 * each * 1.16 ** 5, 9);
   });
 
+  it('finishes a wall before the next is begun, so chandlers do not fly between cells every second (#503)', () => {
+    const s = { ...onFront(3), honey: D(1e9), wax: {} };
+    // Where the three chandlers lay, second by second, over half an hour before her raids come.
+    const at: string[] = [];
+    let now: GameState = { ...s, husks: { ...s.husks, next: 1e9 } };
+    const wall = takes(now);
+    for (let t = 0; t < 1800; t++) {
+      const laying = layingNow(now);
+      at.push(laying.map((l) => l.key).join());
+      now = advance(now, 1, 'focus');
+    }
+    const moves = at.filter((k, i) => i > 0 && k !== at[i - 1]).length;
+    const laid = Object.values(now.wax).reduce((n, w) => n + w, 0);
+    expect(laid).toBeGreaterThan(3 * wall);
+    // One move a wall laid, at the most, and the one to the wall begun last.
+    expect(moves).toBeLessThanOrEqual(Math.floor(laid / wall + 1e-9) + 1);
+    // And no cell is given its second wall before every cell has its first.
+    const walls = byWax(LILITH, now.map.cells, now.wax).map((k) => Math.floor((now.wax[k] ?? 0) / wall + 1e-9));
+    expect(Math.max(...walls) - Math.min(...walls)).toBeLessThanOrEqual(1);
+  });
+
   it('is paid in honey as it is laid, dearer with her alarm: what the readout says is what the next second takes', () => {
     const s = onFront(6);
     const { laid, cost } = waxNow(s);

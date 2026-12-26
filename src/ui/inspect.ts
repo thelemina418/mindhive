@@ -10,9 +10,10 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildingOn, buildersNow, leverOf, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, nextTrained, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, stopped, strikePlanOf, strikes, TUNING, workerPlaces, workingNow, type BuildingKind, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond } from '../engine/num';
 import { classLine } from './classWords';
+import { timer } from './format';
 import { capitalise, levelWords } from './words';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
@@ -248,16 +249,27 @@ function herFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** What a building's caste is, as its card's second line says it: `nurses · 7 of 14 · one in 14 s`, and `none while stopped` on a cell she took. */
+/** Below this many seconds a bee, a building's training is read as a rate: a clock would only flicker. */
+const STEADY = 4;
+
+/** The next bee a building trains, in words (#503): `next in 0:12`; `one every 2 s` where they come too quickly to count down; or why none is coming. */
+function nextWords(state: GameState, kind: Exclude<BuildingKind, 'heart'>): string {
+  const next = nextTrained(state, kind);
+  if ('seconds' in next) return next.each < STEADY ? `one every ${fmt(D(Math.max(0.1, next.each)))} s` : `next in ${timer(next.seconds)}`;
+  if (next.waits === 'queue') return `after the ${next.after}`;
+  return { stopped: 'none while stopped', room: 'no room for more', wanted: 'no more wanted', worker: 'waits for a worker' }[next.waits];
+}
+
+/** What a building's caste is, as its card's second line says it: `nurses · 7 of 14 · next in 0:12`, and `none while stopped` on a cell she took. */
 function trainedLine(state: GameState, kind: Exclude<BuildingKind, 'heart'>): Row {
   const { caste } = leverOf(kind);
-  const { room, every } = workingNow(state)[kind];
-  return { label: 'Trains', value: `${caste} · ${fmt(D(bees(state)[caste]))} of ${fmt(D(room))} · ${stopped(state, kind) ? 'none while stopped' : `one in ${Math.max(1, Math.round(every))} s`}` };
+  const { room } = workingNow(state)[kind];
+  return { label: 'Trains', value: `${caste} · ${fmt(D(bees(state)[caste]))} of ${fmt(D(room))} · ${nextWords(state, kind)}` };
 }
 
 /**
  * The second line, where it is the point of the cell: what a building trains
- * (`Trains` · `nurses · 7 of 14 · one in 14 s`); on a held deposit its comb (spec 04,
+ * (`Trains` · `nurses · 7 of 14 · next in 0:12`); on a held deposit its comb (spec 04,
  * Combs: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
  * 06, The Inspector: `Queen powers` · `hatching ×3`); on her heart her alarm,
  * on a shell that sends husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck

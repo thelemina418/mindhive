@@ -29,7 +29,7 @@ import { shellOf } from './shells';
 import { scattered } from './beeline';
 import { complete, defeat } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
-import { afterFall } from './after-fall';
+import { afterFall, awaitsFirstSwarm } from './after-fall';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
@@ -188,7 +188,7 @@ function playMs(state: GameState, ms: number): GameState {
     const bees = castesOf({ brood, trained: classes.trained });
     plan ??= aimed(planned);
     const struck = plan;
-    const laying = raids === null ? [] : layingOn(shell, edge, wax, chandlers, { most, counted, each: works.chandlery.each * votum });
+    const laying = raids === null ? [] : layingOn(shell, edge, wax, chandlers, { takes, most, counted, each: works.chandlery.each * votum });
     const price = waxPrice(alarm);
     // 1. Workers make honey; bees hatch, each a worker; buildings train.
     if (bees.workers !== workers) {
@@ -260,7 +260,7 @@ function playMs(state: GameState, ms: number): GameState {
         break;
       }
       // Her last cell taken, her heart gone: her completion (spec 06, Between shells).
-      if (cells[heart]!.side === 'hive' && !Object.values(cells).some((c) => c.side === 'shell')) {
+      if (cells[heart]!.side === 'hive' && !awaitsFirstSwarm(state) && !Object.values(cells).some((c) => c.side === 'shell')) {
         const done = complete({ ...state, ladder, jelly });
         ({ ladder, jelly } = done);
         t.completionJelly += done.paid;

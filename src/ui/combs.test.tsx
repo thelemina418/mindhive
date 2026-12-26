@@ -74,7 +74,7 @@ describe('a comb on screen (spec 04, Combs)', () => {
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
     expect(raise(app.root)).toBeUndefined();
-    expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toMatch(/^[+−][\d.]+\/s5 workers the next level$|^too few5 workers the next level$/);
+    expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toMatch(/^5(?:[+−][\d.]+\/s|too few) workers the next level$/);
   });
 
   it('names its level among the cell’s marks, for a screen reader', () => {

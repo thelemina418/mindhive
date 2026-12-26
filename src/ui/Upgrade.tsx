@@ -1,7 +1,7 @@
 /**
  * The panel's upgrade button (#500): what the panel is for, so the one thing
- * in it filled. Two lines in one box, the same size in every row: what the
- * next level gains, and its price. Filled with honey while it can be paid
+ * in it filled. Two lines in one box, the same size in every row: its price,
+ * which leads (#503), and under it what the next level gains. Filled with honey while it can be paid
  * (outlined alone where it would lose for now, as a comb can);
  * else dashed, with a line of honey along its foot as far as the honey saved
  * reaches. While a session runs it is read, not pressed: its box kept, the
@@ -31,8 +31,8 @@ export interface UpgradeProps {
 export function Upgrade({ s, gain, price, paid, saved, loses = false, label, intent, send }: UpgradeProps) {
   const inner = (
     <>
-      <b class="gain">{gain}</b>
-      <span class="price">{price}</span>
+      <b class="price">{price}</b>
+      <span class="gain">{gain}</span>
       {saved !== undefined && <i class="saved" style={{ width: `${(100 * saved).toFixed(1)}%` }} />}
     </>
   );

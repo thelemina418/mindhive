@@ -524,7 +524,7 @@ Alarm       4 · 3 husks every 258 s · each takes 70 wax
 | Kind of cell | Heading, and its note | Under it | Lead and its bar | Facts (at most four) | Second line |
 | --- | --- | --- | --- | --- | --- |
 | A held cell | `Cell`, or `Deposit ×8` · `level 2` | `the hive’s · depth 3`, and on the front `on the front`, and `her next raid strikes it`, or `falls to her next raid` where its wax is short (#479) | `To level 3` · `120 / 600`, with `2 builders · 2/s` beside the label | `Workers 4/4, 20 crowding` `Honey 0.48/s`, and on the front of a shell that sends husks `Walls 3/3` | none |
-| A building | its name (`Armoury`) · its level (`level 12 + 3`) | as a held cell's, with `stopped` on ground she took | `Cell level 2 → 3` · `120 / 600` | as a held cell's | `Trains` · `soldiers · 7 of 14 · one in 14 s`, or `none while stopped` (#475) |
+| A building | its name (`Armoury`) · its level (`level 12 + 3`) | as a held cell's, with `stopped` on ground she took | `Cell level 2 → 3` · `120 / 600` | as a held cell's | `Trains` · `soldiers · 7 of 14 · next in 0:12`, or why none comes: `no room for more`, `no more wanted`, `after the chandlers`, `waits for a worker`, `none while stopped` (#475, #503) |
 | The Heart | `Heart`, and its level once raised | `the hive’s · depth 0`, and `cell level 2` once its cell has one | `Hatching` · `12/h`, the bar the part of the next bee hatched | `Workers 4/4` `Honey 0.40/s` `Nurses 2` | `Queen powers` · `Fecund 2`, once any is held |
 | Her plain cell | `Cell` | `Lilith’s · depth 5`, and `a Buer beside it` | `Hold` · `2 211 / 3 417` | `recovers 6.8/s` | none |
 | A deposit of hers | `Deposit ×4` | as her plain cell's | `Hold` | `recovers` | none |
