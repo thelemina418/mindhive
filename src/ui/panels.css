@@ -75,14 +75,6 @@
   fill: var(--honey);
 }
 
-/* The front's word, beside the Front group's caption: ink, where the caption is soft. */
-.front-word {
-  /* Its longest word's width, so the word changing moves nothing (The No-Shift Rule). */
-  min-width: 7.5rem;
-  text-align: right;
-  color: var(--ink);
-}
-
 .levers {
   margin: 0;
   padding: 0;
@@ -137,7 +129,7 @@
   white-space: nowrap;
 }
 
-/* Swarm at the foot of the panel, the royal jelly at its left and the Swarm line before it; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
+/* Swarm at the foot of the panel, the Swarm line before it; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
 .swarm-row {
   display: flex;
   align-items: center;
@@ -146,28 +138,6 @@
   margin: 0;
   padding: calc(var(--air) - 0.125rem) 0;
   border-top: 1px solid var(--rule);
-}
-
-.swarm-row .ledger {
-  margin-right: auto;
-}
-
-.swarm-row .ledger {
-  display: block;
-  color: var(--soft);
-}
-
-.swarm-row .ledger .name {
-  font-size: inherit;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.swarm-row .ledger .value {
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .swarm-row .readout {

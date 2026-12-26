@@ -23,7 +23,9 @@ import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
+import { Jelly } from './Swarm';
 import { TreePage } from './Tree';
+import { Watch } from './Watch';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
@@ -61,12 +63,14 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * never reaches, the Inspector's one fixed block (Hekate's lines in it while
  * it is blank, #346) and the planet row once a planet has a level (spec
  * 07); at the right the tending panel in its three groups (`Column`). The
- * caste breakdown is the panel's Bees group, the front's word heads its Front
- * group, and Royal jelly stands with Swarm at its foot. The honesty and
+ * caste breakdown is the panel's Bees group, the front's word and her alarm
+ * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
+ * beside the bees (#504). The honesty and
  * return reports, while owed, are a modal over the whole screen on every
  * screen (#324). The Almanac holds the save controls and the Settings, and
- * the Grimoire comes with it, and from the first defeat the Tree, where the next attempt is
- * planned in any tending (spec 06, Between shells; ADR 0027). In focus and a breather the hive is on screen, the map where it
+ * the Grimoire comes with it. From the first defeat the Tree, where the next attempt is
+ * planned in any tending (spec 06, Between shells; ADR 0027), is the hive screen's other view:
+ * it takes the map's place, with the panel kept beside it (#504). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
  * #386), the screen's one clock is the session's control's, and the
  * session's line along the map's foot fills. The mix of castes is a small bar
@@ -113,6 +117,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The Tree from the first defeat, where the next attempt is planned (spec 06, Between shells).
   const tree = showsSwarm(s);
   const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
+  const onHive = screen === 'hive' || screen === 'tree';
   const ledger = ledgerLines(s);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
@@ -122,7 +127,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const inspected = pointedCell(pointing) ?? selected.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
-    <div class="screen" data-frame={screen === 'hive' || undefined}>
+    <div class="screen" data-frame={onHive || undefined}>
       <header class="top">
         <div class="standing">
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
@@ -150,6 +155,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                 <MixStrip state={s} />
               </span>
             </p>
+            <Jelly state={s} />
           </div>
           <p class="goal">
             <span class="name">Goal</span>
@@ -158,14 +164,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           </p>
           {almanac && (
             <nav class="views" aria-label="Screens">
-              <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
+              {/* The Tree is a view of this one, beside the map (`Watch.tsx`; #504). */}
+              <button type="button" aria-pressed={onHive} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
-              {tree && (
-                <button type="button" aria-pressed={screen === 'tree'} onClick={() => (view.value = 'tree')}>
-                  Tree
-                </button>
-              )}
               <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
                 Almanac
               </button>
@@ -182,8 +184,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <>
           <Grimoire state={s} section={grimoireSection} entry={entry} dispatch={dispatch} now={now} />
         </>
-      ) : screen === 'tree' ? (
-        <TreePage state={s} dispatch={dispatch} now={now} />
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
@@ -193,8 +193,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         </section>
       ) : (
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
-        <div class="frame">
+        <div class="frame" data-view={screen}>
           <main class="hive">
+            <Watch state={s} view={view} tree={tree} />
+            {screen === 'tree' ? (
+              <TreePage state={s} dispatch={dispatch} now={now} />
+            ) : (
+              <>
             {/* In tending a drag carries a building to any cell that would take it (spec 09, Buildings), or draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
@@ -225,14 +230,18 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             />
             {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. */}
             <SessionLine state={s} tickCell={tickCell} />
+              </>
+            )}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
+          {screen === 'hive' && (
           <div class="map-foot">
             {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
             <PlanetRow state={s} selected={selected} />
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
+          )}
           <Column state={s} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}

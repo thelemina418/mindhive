@@ -27,7 +27,7 @@ export function prepare(seed: number): void {
  * Samples the map once a frame for `ms` of wall time, through its data
  * attributes: each bee mark (`.bee[data-mark]`: `data-mark`, `data-at`, and
  * where it is drawn, `data-x` and `data-y`) and each struck cell
- * (`[data-struck]`, and the trace of the strike along its hexagon, `.trace.strike`).
+ * (`[data-struck]`, and its darts, `.darts`).
  */
 export function record(ms: number): Promise<Frame[]> {
   const frames: Frame[] = [];
@@ -40,7 +40,7 @@ export function record(ms: number): Promise<Frame[]> {
       x: Number(c.getAttribute('data-x')),
       y: Number(c.getAttribute('data-y')),
     })),
-    struck: [...document.querySelectorAll('svg.map [data-cell][data-struck]')].map((g) => ({ cell: g.getAttribute('data-cell')!, notches: g.querySelectorAll('.trace.strike').length })),
+    struck: [...document.querySelectorAll('svg.map [data-cell][data-struck]')].map((g) => ({ cell: g.getAttribute('data-cell')!, notches: g.querySelectorAll('.darts').length })),
   });
   return new Promise((done) => {
     const tick = (at: number) => {

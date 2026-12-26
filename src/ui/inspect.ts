@@ -331,7 +331,7 @@ export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2
  * The top strip's ledger and what left it for the panel (#368): the honey and
  * its rate, the bee count and its hatching rate (#407: per minute, null while
  * none hatches or the shell has fallen, `nextBee`), royal jelly once shown
- * (null before), and the front's word.
+ * (null before), and the front's word (over the map, `Watch`).
  */
 export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
   const next = nextBee(state);

@@ -16,7 +16,7 @@ export function failureLine(f: Failure): string {
     const drawn = `drawn ${f.units} map units from where it was (one cell is ${CELL.toFixed(2)})`;
     return f.cells > 1 ? `${when}: mark ${f.dot} jumped ${plural(f.cells, 'cell')}, ${f.from.at} → ${f.to.at}, ${drawn}` : `${when}: mark ${f.dot} at ${f.to.at} was ${drawn}`;
   }
-  return `${when}: cell ${f.cell} is struck (since frame ${f.firstStruck}) but drew no trace of the strike, in ${plural(f.frames, 'frame')}`;
+  return `${when}: cell ${f.cell} is struck (since frame ${f.firstStruck}) but drew no darts, in ${plural(f.frames, 'frame')}`;
 }
 
 /** The report for a recording of `minutes` of play at `speed` from `seed` on `shell` (named unless Lilith), with nurses trained if `standing` says so (an armoury stands in every run), and whether it passed. */
@@ -24,7 +24,7 @@ export function report(checked: Checked, { minutes, speed, seed, shell = 'lilith
   const on = `${shell === 'lilith' ? '' : ` on ${shell}`}${standing === 'nurse' ? ' with nurses trained' : ''}`;
   const head = `measure: recorded ${plural(minutes, 'minute')} of play at ×${speed} from seed ${seed}${on} (the game played ${(checked.played / 60_000).toFixed(1)}): ${plural(checked.frames, 'frame')} over ${seconds(checked.ms)}, ${plural(checked.dots, 'bee mark')}, ${plural(checked.struck, 'cell')} struck.`;
   const { failures } = checked;
-  if (!failures.length) return { ok: true, text: `${head}\nmeasure: passed. No bee mark moved more than one cell between frames; every struck cell drew the strike’s trace from its first frame.` };
+  if (!failures.length) return { ok: true, text: `${head}\nmeasure: passed. No bee mark moved more than one cell between frames; every struck cell drew its darts from its first frame.` };
   const lines = failures.slice(0, SHOWN).map((f) => `  ${failureLine(f)}`);
   if (failures.length > SHOWN) lines.push(`  … and ${failures.length - SHOWN} more`);
   return { ok: false, text: [head, `measure: FAILED, ${plural(failures.length, 'failure')}:`, ...lines].join('\n') };

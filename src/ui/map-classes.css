@@ -1,15 +1,8 @@
 /*
  * What the two arms draw on her ground (spec 09, The two arms; DESIGN.md,
- * the map): her classes of ground, magic's part of a cell's inner trace, and
- * a cell worn open. No planet's hue
+ * the map): her classes of ground, and a cell worn open. No planet's hue
  * is here: on the map hue means side. Imported after map.css.
  */
-
-/* Magic's part of the inner trace, after the strike's: the same honey, in dashes. */
-:is(.map, .map-key) .traces .magic {
-  stroke: var(--honey);
-  stroke-width: 0.78;
-}
 
 /* A cell of hers worn open: honey all the way round, where her hold was. */
 :is(.map, .map-key) .opened {

@@ -8021,3 +8021,5 @@ Propylaia and Lilith move by Bael alone. First ground on Gamaliel comes at 0:06:
 **Built (#503)**: the price leads each upgrade button; a building's card counts down to its next bee (`one in 14 s` was the time each takes, and read as a stopped clock) or says why none comes; chandlers finish a wall before moving on; the game's first swarm is by hand.
 
 **Which of the plain player's times moved**: its first tending on Lilith comes after the session Propylaia falls in, not in it, so Lilith begins up to a session later. On Lilith alone, over ten session lengths from 15 to 50 minutes, she falls at 3:39 on average where she fell at 3:37. No pin is re-recorded (#490).
+
+**Built (#504, #505)**: royal jelly in the header; the Tree as the hive screen's other view; the front and her alarm on one line over the map; a deposit in its cell's corners; a struck cell's wear as one to three darts against its whole hold. The author chose the deposit and the struck cell from drawn options. Nothing in the simulation moves, so no time does.

@@ -94,7 +94,7 @@ describe('nothing but the three numbers is text on the map (#367)', () => {
     // Her next raid's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
     expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
     // Every mark of the state is there, wordless.
-    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="nursery"]', '[data-building="lodge"][data-stopped]', '[data-beeline-end]', '[data-beeline]', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
+    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="nursery"]', '[data-building="lodge"][data-stopped]', '[data-beeline-end]', '[data-beeline]', '[data-alarm]', '.pip', '.corner']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
   });
 

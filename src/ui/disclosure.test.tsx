@@ -121,18 +121,21 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
     // Outside the map: the honey and the bee count (the top strip's), the Goal, Begin focus, then the panel's groups under
-    // their captions with their controls (#368, #477): Bees, Honey, Buildings, and Front with the front's word. Nothing else.
+    // their captions with their controls (#368, #477): Bees, Honey, Buildings, and Front; and over the map the front's word (#504). Nothing else.
     // 36 bees, every one a worker, on four held cells of 4 places: 20 crowd them. The 540 honey a new game starts with
     // covers every building's first level, or two levels of one.
     // Along the map's foot, the session's line (#370): empty, and with no plan yet, ruled for no length.
     const line = root.querySelector('.session-line')!;
     expect([line.getAttribute('data-mode'), line.textContent]).toEqual(['tending', 'Session']);
+    const watch = root.querySelector('.watch')!;
+    expect(watch.textContent).toBe('Holding');
+    watch.remove();
     map.remove();
     root.querySelector('.map-tools')?.remove();
     line.remove();
     // The groups are rows of marks and bars (ADR 0025): each row as its name reads it, and each control by its name.
     const groups = ['Bees', 'Honey', 'Buildings', 'Front'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
-    expect(groups.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Honey', 'Buildings', 'Front · Holding']);
+    expect(groups.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     expect(groups[0]!.querySelector('.mix')?.getAttribute('aria-label')).toBe('Bees · 36 · workers 36');
     // The honey whole, and a row for the one yield Propylaia's ground has, no deposit of it held: no comb, so no control.
     expect(groups[1]!.querySelector('.honey-bar')?.getAttribute('aria-label')).toBe('Honey · 2.1/s · kept 2.1/s · with every place taken 1.6/s · 20 crowding');

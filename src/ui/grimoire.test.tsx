@@ -248,12 +248,12 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a husk', '.husk .dart', 'Husk'],
     ['her alarm', '.alarm', 'Raid'],
     ['the time to her next raid', '.number.due', 'Raid'],
-    ['a deposit', '.drop', 'Deposit'],
+    ['a deposit', '.corner', 'Deposit'],
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],
     ['a building stopped', '.building.lost:not(.comb)', 'Building'],
-    ['a struck cell', '.traces .trace.strike', 'Front'],
+    ['a struck cell', '.traces .darts', 'Front'],
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
     ['a builder', '.bee.builder', 'Caste'],
@@ -283,12 +283,10 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Bee').querySelectorAll('.beads')].map((b) => b.getAttribute('data-beads'))).toEqual(['1', '1', '2', '4']);
     // A building's level is bars, with no top: a short one each, a long one each five, here at 3, 5 and 12.
     expect([...on('Lodge').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['3', '5', '12']);
-    // A comb's level is bars too, with no top: levels 1 to 3 drawn, then level 1 on each deposit.
-    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3', '1', '1']);
-    // Its cells filled with the deposit's honey, two on ×4 and three on ×8, and no drops of the deposit's own.
-    expect([...on('Comb').querySelectorAll('.building[data-full]')].map((b) => b.querySelectorAll('.full').length)).toEqual([2, 2, 2, 2, 3, 2]);
+    // A comb's level is bars too, with no top: levels 1 to 3 drawn.
+    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
-    expect(on('Deposit').querySelectorAll('.drop')).toHaveLength(2 + 3);
+    expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(2 * (3 + 6));
     expect(on('Raid').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);
     // Her ground by depth, and each named shell's own sigil in her own hue, on her page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
@@ -306,7 +304,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // A new game on Propylaia: no wax, no husks, no nurse, deposit or beeline yet.
     const fresh = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
     const pages = drawn(fresh);
-    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.drop', '.beeline-end', '.shell-heart.fallen'])
+    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.corner', '.beeline-end', '.shell-heart.fallen'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
     for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.lost:not(.comb)', 'Building']] as const)

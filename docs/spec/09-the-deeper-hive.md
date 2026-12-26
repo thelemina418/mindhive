@@ -454,6 +454,16 @@ The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of a
 - **The game's first swarm is by hand** (`after-fall.ts`, `awaitsFirstSwarm`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarms by itself as before.
 - **A building's card counts down to its next bee**, or says why none is coming (`next-trained.ts`; spec 02, The Inspector).
 
+### #504 and #505: the header, the Tree and the map's marks
+
+From the author's play of Lilith, each picked from drawn options. `src/ui/Watch.tsx`, `mapArt.tsx` (`Corners`), `frontArt.tsx` (`Traces`), `mapReading.ts` (`dartsOf`).
+
+- **The royal jelly is in the header**, after the honey and the bees, on every screen. The Swarm row no longer says it, nor does the Tree.
+- **The Tree is a view of the hive screen**, not a screen of its own: `Map` and `Tree` stand at the left over the map, and the panel stays beside either.
+- **The front and her alarm are read at a glance**, at the right of the same line: `Advancing · 2 falling · next 0:21` and `Alarm 9 · 4 husks in 3:29`. The panel's Alarm row keeps what each husk takes.
+- **A deposit fills its cell's corners**, three for ×4 and all six for ×8, on either side's ground and under a comb. The two or three small hexagons at a cell's head are gone.
+- **A struck cell says how fast it falls against its whole hold**: the line round it is the hold left, and one to three darts are the net wear, from full in 3 minutes or less, in 10 or less, or slower. The second line, its tick for her recovery and magic's dashes are gone; the Inspector still gives every number.
+
 ### #483: the demons on the new rules, and Gamaliel's numbers
 
 **Demons** above, and Gamaliel's table. `demon-rules.ts` (which demons are awake, what each does), `husks.ts` (`flown`), `classes.ts` (`DEMON_CLASS`), `formations.ts` (her sites and regions), `inspect.ts`, `grimoireEntries.ts`, `src/save/gamaliel-migration.ts`.

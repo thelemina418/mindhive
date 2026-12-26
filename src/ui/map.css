@@ -97,12 +97,16 @@
   fill: var(--on-her);
 }
 
-/* A deposit's drops: small hexagons in outline at the head of the cell. */
-:is(.map, .map-key) .drop {
-  fill: none;
-  stroke: var(--mark);
-  stroke-width: 0.3;
+/* A deposit's filled corners (#505): the sheet's pale on the hive's honey, honey on her ground, each in an ink line. */
+:is(.map, .map-key, .deposit-mark) .corner {
+  fill: var(--on-her);
+  stroke: var(--on-honey);
+  stroke-width: 0.35;
   stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .shell .corner {
+  fill: var(--honey);
 }
 
 /* A held cell's level at its foot: a dot, a pill, a hexagon and a ringed one for one, five, ten and fifty; the level being built a ring, filled as far as its work has landed. */
@@ -217,13 +221,22 @@
   stroke: var(--on-her);
 }
 
-:is(.map, .map-key) .traces .strike {
-  stroke: var(--honey);
+/* The darts of a struck cell: thin until lit, and lit in the hive's honey. */
+:is(.map, .map-key) .darts .dart-mark {
+  stroke: var(--on-her);
+  stroke-width: 0.45;
+  stroke-opacity: 0.35;
+  stroke-linecap: round;
 }
 
-:is(.map, .map-key) .traces .recovery {
-  stroke: var(--on-her);
-  stroke-width: 2.1;
+:is(.map, .map-key) .darts .dart-mark.lit {
+  stroke: var(--honey);
+  stroke-width: 1.05;
+  stroke-opacity: 1;
+}
+
+:is(.map, .map-key) .darts.over .dart-mark.lit {
+  stroke-width: 0.85;
 }
 
 /* Her demons: a mark a kind (`Demon` in frontArt.tsx); a reaching one asleep is faint. */

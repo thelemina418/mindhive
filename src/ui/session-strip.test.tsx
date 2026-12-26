@@ -72,7 +72,7 @@ describe('the map through tending, focus and a breather (#370)', () => {
     const tending = mapPlaces(app.root);
     expect(tending.cells.length).toBeGreaterThan(10);
     expect(tending.bees.length).toBeGreaterThan(0);
-    expect(tending.room).toEqual(['svg.map', 'div.map-tools', 'div.session-line']);
+    expect(tending.room).toEqual(['div.watch', 'svg.map', 'div.map-tools', 'div.session-line']);
     // Each mode is entered with no time played, so any difference is the mode's own.
     app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
     expect(panelMode(app.root)).toBe('focus');

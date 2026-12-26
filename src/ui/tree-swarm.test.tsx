@@ -41,8 +41,6 @@ describe('the Swarm row on the Tree (#471)', () => {
     const page = opened(onGamaliel());
     const row = () => page.root.querySelector('.tree-group[aria-label="Shells"] > .shell-tree + .swarm-row')!;
     expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
-    // The jelly leads the page, and is not said again in the row.
-    expect(page.root.querySelectorAll('[data-slot="jelly"]')).toHaveLength(1);
     await page.click('Lilith', '.tree');
     await page.click('Mark Lilith', '.tree-readout');
     expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Lilith when Gamaliel falls');

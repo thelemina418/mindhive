@@ -1,10 +1,10 @@
 /**
  * The drawing of what stands on one cell (ADR 0024; `DESIGN.md`,
- * the map), each round the cell's centre: a deposit's drops, a cell's level (the one being built a ring that fills),
+ * the map), each round the cell's centre: a deposit's corners, a cell's level (the one being built a ring that fills),
  * a building's mark with its bars, the hearts, and the
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.
- * Every cell keeps the same places: drops at its head, its own mark in the
+ * Every cell keeps the same places: a deposit in its corners, its own mark in the
  * middle, its number below that, its level at its foot.
  */
 import { type BuildingKind, type Yield } from '../engine/engine';
@@ -78,9 +78,9 @@ export function Sign({ kind }: { kind: BuildingKind }) {
 const SIGN_Y = -2.75;
 const SIGN_BARS_Y = 2.3;
 
-/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells holding the deposit's honey, its level in bars under it as a building's. ---------- */
+/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells of honey, its level in bars under it as a building's. ---------- */
 
-/** The comb's three cells' centres: the bottom two first, so a ×4 deposit fills those and a ×8 all three (`fullOn`). */
+/** The comb's three cells' centres. */
 const COMB_CELLS: readonly (readonly [number, number])[] = [
   [-1.4, 0.85],
   [1.4, 0.85],
@@ -88,13 +88,6 @@ const COMB_CELLS: readonly (readonly [number, number])[] = [
 ];
 /** A comb cell's outline path. */
 const combCell = ([x, y]: readonly [number, number]): string => `M${hexAt(x, y, 1.5).split(' ').join('L')}Z`;
-
-/**
- * How many of a comb's cells a deposit under it fills: as many as its drops,
- * two for ×4 and three for ×8. A comb on a deposit draws its yield in its
- * own cells, and the cell draws no drops of its own: the two marks are one.
- */
-export const fullOn = (y: Yield): number => DROPS[y];
 
 /** Where a comb stands in its cell, and its bars under it. */
 const MARK_Y = -1.9;
@@ -148,22 +141,21 @@ export function Building({ kind, level = 1, stopped = false, rising = false, gho
 
 /**
  * A deposit's comb on its cell (spec 04, Combs): three cells of
- * honeycomb in ink line, `full` of them holding the deposit's honey
- * (`fullOn`) in place of its drops, and its level in bars under it, as a
- * building's. On ground she has taken back it is drawn faint,
+ * honeycomb in ink line, each holding honey, and its level in bars under
+ * it, as a building's. The cell's corners say what the deposit yields. On ground she has taken back it is drawn faint,
  * as a stopped building is (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.
  */
-export function Comb({ level, full, lost = false, ghost = false }: { level: number; full: number; lost?: boolean; ghost?: boolean }) {
+export function Comb({ level, lost = false, ghost = false }: { level: number; lost?: boolean; ghost?: boolean }) {
   return (
-    <g class={lost ? 'building comb lost' : 'building comb'} data-comb={ghost ? undefined : level} data-full={full > 0 ? full : undefined}>
+    <g class={lost ? 'building comb lost' : 'building comb'} data-comb={ghost ? undefined : level}>
       <g transform={`translate(0 ${MARK_Y})`}>
         {COMB_CELLS.map((at, i) => (
           <g key={i}>
             <path d={combCell(at)} />
-            {/* Full: honey in the cell, inside its wall, so the comb keeps its shape. */}
-            {i < full && <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />}
+            {/* Honey in the cell, inside its wall, so the comb keeps its shape. */}
+            <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />
           </g>
         ))}
       </g>
@@ -172,16 +164,27 @@ export function Comb({ level, full, lost = false, ghost = false }: { level: numb
   );
 }
 
-/* ---------- A deposit's yield: drops at the head of the cell, two for ×4 and three for ×8 (one for ×1, in the key alone: plain ground carries none). ---------- */
+/* ---------- A deposit: the corners of its cell filled in, three for ×4 and all six for ×8 (none for ×1: plain ground carries none). ---------- */
 
-const DROPS: Readonly<Record<Yield, number>> = { 1: 0, 4: 2, 8: 3 };
-const DROPS_Y = -4.7;
+/** The corners a yield fills, clockwise from the upper right: every other one from the top for ×4. */
+const FILLED: Readonly<Record<Yield, readonly number[]>> = { 1: [], 4: [5, 1, 3], 8: [0, 1, 2, 3, 4, 5] };
+/** How far out a corner's point stands, and how far in along each side of it the fill runs. */
+const CORNER_K = 0.84;
+const CORNER_IN = 0.38;
 
-export function Drops({ yield: y, n = DROPS[y] }: { yield: Yield; n?: number }) {
+/** Corner `i` of the cell as a small rhombus: its point, a way along each side, and as far in toward the middle. */
+function cornerFill(i: number): string {
+  const [at, next, last] = [corner(i, CORNER_K), corner(i + 1, CORNER_K), corner(i + 5, CORNER_K)];
+  const toward = (to: { x: number; y: number }) => `${f2(at.x + (to.x - at.x) * CORNER_IN)},${f2(at.y + (to.y - at.y) * CORNER_IN)}`;
+  return `${f2(at.x)},${f2(at.y)} ${toward(next)} ${toward({ x: 0, y: 0 })} ${toward(last)}`;
+}
+
+/** What lies on a deposit's cell (#505): under every other mark, whoever holds it, so a deposit reads the same with a comb or a building on it. */
+export function Corners({ yield: y }: { yield: Yield }) {
   return (
     <>
-      {Array.from({ length: n }, (_, i) => (
-        <polygon key={i} class="drop" points={hexAt((i - (n - 1) / 2) * 1.9, DROPS_Y, 0.78)} />
+      {FILLED[y].map((i) => (
+        <polygon key={i} class="corner" points={cornerFill(i)} />
       ))}
     </>
   );

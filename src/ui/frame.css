@@ -33,7 +33,56 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 1rem 0;
+  padding: 0.5rem 1rem 0;
+}
+
+/* The line over the map (`Watch.tsx`, #504): the hive's two views at its left, the front and her alarm at its right, one height whatever it holds. */
+.watch {
+  flex: none;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.watch .choice {
+  flex: none;
+}
+
+.watch .choice button {
+  height: 1.875rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.watch .stands {
+  margin-left: auto;
+  display: flex;
+  gap: 0 1.5rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.watch .stands p {
+  margin: 0;
+}
+
+/* A narrow window: the front over her alarm, always two lines where she has one, so a cell beginning to fall moves nothing. */
+@media (max-width: 61.99rem) {
+  .watch .stands {
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+}
+
+.watch .stands b {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 /* The map fills the room the layout gives it, opened fitted (philosophy, Look). A drag pans it and the wheel zooms it, so the page never scrolls or selects text under one. */

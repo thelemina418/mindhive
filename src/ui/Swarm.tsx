@@ -5,13 +5,13 @@
  * never surprises the player once the ladder is shown. The row, and Swarm
  * by hand, come once any shell has fallen (`showsSwarm`), Swarm drawn
  * disabled while a report is owed or no shell is marked; while a focus session or a breather runs it is gone, its room
- * kept (ADR 0025, Focus keeps the panel; #386). The royal jelly held stands
- * at its left (`Royal jelly · 12`; it left the top strip, #368), once any
- * has been (`showsJelly`). From a fallen shell it swarms at once. From one
+ * kept (ADR 0025, Focus keeps the panel; #386). From a fallen shell it
+ * swarms at once. From one
  * still standing it asks once, in one line in its place naming where it
  * flies (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
  * never saved. The same row stands on the Tree, under the marked shell's
- * readout (#471), where the jelly already leads the page (`onTree`).
+ * readout (#471), where the panel is not beside it (`onTree`). The royal
+ * jelly is in the top strip's ledger (`Jelly`, #504).
  */
 import { useSignal } from '@preact/signals';
 import { permits, showsJelly, showsSwarm, swarmAsks, swarmLine, type Action, type GameState } from '../engine/engine';
@@ -23,19 +23,23 @@ export interface SwarmProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** On the Tree: the row without the jelly, which leads that page. */
+  /** On the Tree: drawn there only where the panel, which has the row too, is not beside it (a phone). */
   onTree?: boolean;
 }
 
-/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): beside Swarm, and over the Tree, where it is spent. */
+/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): the last of the top strip's ledger (#504), under a caption that says `Jelly`. */
 export function Jelly({ state }: { state: GameState }) {
   if (!showsJelly(state)) return null;
   return (
-    <span class="ledger" data-slot="jelly">
-      <span class="name">Royal jelly</span>
-      <span class="dot"> · </span>
-      <span class="value">{fmt(state.jelly)}</span>
-    </span>
+    <p class="ledger" data-slot="jelly">
+      <span class="name">
+        <span class="visually-hidden">Royal </span>jelly
+      </span>
+      <span class="sep"> · </span>
+      <span class="value">
+        <span class="figure">{fmt(state.jelly)}</span>
+      </span>
+    </p>
   );
 }
 
@@ -48,7 +52,7 @@ export function Swarm({ state: s, dispatch, now, onTree = false }: SwarmProps) {
   if (!showsSwarm(s)) return null;
   if (asking.value && may && ask !== null) {
     return (
-      <p class="swarm-row swarm-ask">
+      <p class="swarm-row swarm-ask" data-tree={onTree || undefined}>
         <span class="readout">{ask}</span>
         <button type="button" onClick={() => ((asking.value = false), send({ type: 'swarm' }))}>
           Swarm
@@ -60,8 +64,7 @@ export function Swarm({ state: s, dispatch, now, onTree = false }: SwarmProps) {
     );
   }
   return (
-    <p class="swarm-row">
-      {!onTree && <Jelly state={s} />}
+    <p class="swarm-row" data-tree={onTree || undefined}>
       <span class="readout swarm-line">{swarmLine(s)}</span>
       {inSession(s) ? (
         <StandIn class="swarm">Swarm</StandIn>

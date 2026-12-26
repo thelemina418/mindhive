@@ -22,10 +22,10 @@ const COUNT_R = 2.4;
 
 /**
  * Where an edge's count is written: just inside her cell, since the edge
- * itself is the soldiers', who line it (ADR 0025). Her cell keeps its drops
- * at its head and its number below its middle, so across a slanted edge,
- * which enters by one or the other, the count stands toward her cell's
- * side, clear of both.
+ * itself is the soldiers', who line it (ADR 0025). Her cell keeps its
+ * number below its middle and a small row of darts at its head, so across a
+ * slanted edge, which enters by one or the other, the count stands toward
+ * her cell's side, clear of both.
  */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];
