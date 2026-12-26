@@ -246,8 +246,6 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a cell her next raid strikes', '.bite:not(.falls)', 'Raid'],
     ['a cell that falls to her next raid', '.bite.falls', 'Raid'],
     ['a husk', '.husk .dart', 'Husk'],
-    ['her alarm', '.alarm', 'Raid'],
-    ['the time to her next raid', '.number.due', 'Raid'],
     ['a deposit', '.corner', 'Deposit'],
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
@@ -287,7 +285,6 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
     expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(2 * (3 + 6));
-    expect(on('Raid').querySelectorAll('.alarm .tick.reached').length).toBeGreaterThan(0);
     // Her ground by depth, and each named shell's own sigil in her own hue, on her page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
     expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();
@@ -295,16 +292,16 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect(on('Propylaia').innerHTML).toContain('#5063ca');
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
-    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's three numbers.
-    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge], [data-due]')).toHaveLength(0);
-    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['0:42', '2/4', '2:40']);
+    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's two numbers.
+    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge]')).toHaveLength(0);
+    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['2/4', '2:40']);
   });
 
   it('explains a mark only once its thing is disclosed', () => {
     // A new game on Propylaia: no wax, no husks, no nurse, deposit or beeline yet.
     const fresh = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
     const pages = drawn(fresh);
-    for (const selector of ['.walls', '.bite', '.husk', '.alarm', '.number.due', '.bee.nurse', '.corner', '.beeline-end', '.shell-heart.fallen'])
+    for (const selector of ['.walls', '.bite', '.husk', '.bee.nurse', '.corner', '.beeline-end', '.shell-heart.fallen'])
       expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
     // What the first screen shows is explained from the start.
     for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building.lost:not(.comb)', 'Building']] as const)

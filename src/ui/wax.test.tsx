@@ -141,13 +141,6 @@ describe('push back on the map (spec 09, Push back)', () => {
     expect(text(walls)).toBe('');
     // The Heart and the cells beside it are never struck: they have no walls.
     for (const key of ['0,0', '1,0']) expect(mapMark(app.root, `[data-cell="${key}"] .walls`), key).toBeNull();
-    // Her heart carries her alarm in ticks, and the time to her next raid.
-    const { alarm: steps } = alarmReadout(app.host.state.value)!;
-    const alarm = mapMark(app.root, '[data-alarm]');
-    expect(alarm?.getAttribute('data-alarm')).toBe(String(steps));
-    expect(alarm!.querySelectorAll('.tick')).toHaveLength(Number(alarm!.getAttribute('data-of')));
-    expect(alarm!.querySelectorAll('.tick.reached')).toHaveLength(steps);
-    expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
   });
 
   it('marks every cell her next raid strikes, with nothing selected, and fills the mark where no wall stands', () => {
@@ -182,8 +175,8 @@ describe('push back on the map (spec 09, Push back)', () => {
       // No word is written for it.
       expect(text(husk)).toBe('');
     }
-    // The time to the one after it is the map's to show in focus too, in her heart; the session's line counts the cells lost, and her alarm stays in the panel.
-    expect(text(mapMark(app.root, '.number.due'))).toMatch(/^\d:\d\d$/);
+    // The time to the one after it is over the map in focus too; the session's line counts the cells lost, and her alarm stays in the panel.
+    expect(text(app.root.querySelector('.watch [data-slot="alarm"]'))).toMatch(/ in \d+:\d\d$/);
     expect([...app.root.querySelectorAll('.session-line .changes .change')].map((l) => text(l))).toEqual(['0 gained', '0 lost']);
     expect(app.root.querySelector('.column .panel .alarm-row')).not.toBeNull();
   });

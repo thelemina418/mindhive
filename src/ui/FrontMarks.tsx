@@ -3,12 +3,11 @@
  * on an edge of the front struck across with places free, the soldiers
  * striking against its places, on a disc of the sheet just inside her cell; her
  * husks in flight, each a dart in her hue on a dotted path from her heart,
- * and a ring in her hue round the cell it flies at; and in her heart the
- * time to her next raid. Two of the map's three numbers are written here.
+ * and a ring in her hue round the cell it flies at. The count is one of the
+ * map's two numbers.
  * Each carries data attributes for tests and the measure script.
  */
 import { heartOf, type Shell } from '../engine/engine';
-import { timer } from './format';
 import { centreOf, R } from './geometry';
 import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
@@ -87,24 +86,6 @@ export function EdgeCount({ x, y, soldiers, places, edge }: { x: number; y: numb
   );
 }
 
-/** The time to her next raid, written at the foot of her heart at (`x`, `y`) in her hue, a husk's dart before it (#418): told from the time her heart has left to fall, written above it in the mark colour as on every struck cell. `named` off for the Grimoire's figure. */
-export function Due({ x, y, due, named = true }: { x: number; y: number; due: number; named?: boolean }) {
-  const [at, foot] = [x + DUE_SHIFT, y + DUE_Y];
-  return (
-    <g class="due" data-due={named ? due : undefined}>
-      <polygon class="due-dart" points="-0.9,-1 1.3,0 -0.9,1" transform={`translate(${f2(at - DUE_DART)} ${f2(foot)})`} />
-      <text class="number due" x={f2(at)} y={f2(foot)}>
-        {timer(due)}
-      </text>
-    </g>
-  );
-}
-
-/** Where her next raid's time stands under her heart's middle, how far right of it, and how far left of the time its dart stands. */
-const DUE_Y = 6.5;
-const DUE_SHIFT = 1.2;
-const DUE_DART = 3.6;
-
 /** The marks across cells of `map`'s reading, on `shell`'s ground. An edge of `arrowed` (`from>to`) has an arrow drawn across it, which takes its count's place: the count is the Inspector's while it reads that cell. */
 export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shell: Shell; arrowed?: readonly string[] }) {
   const heart = centreOf(heartOf(shell));
@@ -117,7 +98,6 @@ export function FrontMarks({ map, shell, arrowed = [] }: { map: MapReading; shel
         const p = edgePoint(e.from, e.to);
         return <EdgeCount key={`${e.from}>${e.to}`} x={p.x} y={p.y} soldiers={e.soldiers} places={e.places} edge={`${e.from}>${e.to}`} />;
       })}
-      {map.alarm && <Due x={heart.x} y={heart.y} due={map.alarm.due} />}
     </g>
   );
 }

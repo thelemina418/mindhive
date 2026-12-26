@@ -341,33 +341,27 @@ export function HiveHeart() {
 /** Where her sigil stands in her heart, and how large. */
 const SIGIL_Y = -1.5;
 const SIGIL = R * 0.62;
-
-/** Her alarm (spec 02, Push back) as her heart draws it: the steps reached of those it can reach. */
-export interface Alarm {
-  readonly steps: number;
-  readonly of: number;
-}
+/** Her sigil while she holds it: the largest mark on her ground, larger and heavier than any demon's (#518); a step smaller inside a struck cell's rings. */
+const SIGIL_WHOLE = { size: 12.8, width: 0.95 };
+const SIGIL_RINGED = { size: 10.6, width: 0.85 };
 
 /**
- * A shell's heart: her sigil on it; once taken, the sigil in ink on the
- * hive's honey. Round the sigil, her alarm in ticks, one a step it can
- * reach, those reached inked heavy (`data-alarm`); none on a shell that
- * sends no raids.
+ * A shell's heart: her sigil, filling it; once taken, the sigil small in ink
+ * on the hive's honey, leaving room for what the hive's cells carry. Her
+ * alarm and her next raid are the line's over the map and the panel's, not
+ * her heart's (#518).
  */
-export function ShellHeart({ strokes, fallen, alarm = null }: { strokes: readonly string[]; fallen: boolean; alarm?: Alarm | null }) {
+export function ShellHeart({ strokes, fallen, ringed = false }: { strokes: readonly string[]; fallen: boolean; ringed?: boolean }) {
+  if (!fallen)
+    return (
+      <g class="shell-heart">
+        <Sigil strokes={strokes} {...(ringed ? SIGIL_RINGED : SIGIL_WHOLE)} />
+      </g>
+    );
   return (
-    <g class={fallen ? 'shell-heart fallen' : 'shell-heart'}>
+    <g class="shell-heart fallen">
       <g transform={`translate(0 ${SIGIL_Y})`}>
         <Sigil strokes={strokes} size={SIGIL} width={0.42} />
-        {alarm && !fallen && alarm.of > 0 && (
-          <g class="alarm" data-alarm={alarm.steps} data-of={alarm.of}>
-            {Array.from({ length: alarm.of }, (_, i) => {
-              const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / alarm.of;
-              const [c, s] = [Math.cos(a), Math.sin(a)];
-              return <line key={i} class={i < alarm.steps ? 'tick reached' : 'tick'} x1={f2(4.35 * c)} y1={f2(4.35 * s)} x2={f2(5.6 * c)} y2={f2(5.6 * s)} />;
-            })}
-          </g>
-        )}
       </g>
     </g>
   );

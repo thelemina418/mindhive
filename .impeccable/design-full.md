@@ -185,14 +185,14 @@ The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark
 
 Colour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.
 
-The map is read at a glance during a focus session, so it writes almost nothing: three numbers, and every other reading a mark with its own shape. Every motion on it is something happening: the soldiers striking an edge lean across it in a slow wave, a builder bobs where work lands, a worker swells and settles as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.
+The map is read at a glance during a focus session, so it writes almost nothing: two numbers, and every other reading a mark with its own shape. Every motion on it is something happening: the soldiers striking an edge lean across it in a slow wave, a builder bobs where work lands, a worker swells and settles as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.
 
 Copy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.
 
 **Key Characteristics:**
 - One sheet, light by default, dark by choice; the same drawing on both.
 - Hue means side: honey and paint for the hive, one cold hue for the shell on the map.
-- Every reading on the map is a mark with its own shape; three numbers are written and no others.
+- Every reading on the map is a mark with its own shape; two numbers are written and no others.
 - Rules divide and captions name; the panel is rows of marks and bars; the one boxed region is the Inspector's card.
 - A control's state differs by more than colour: outline, fill, ring.
 - Nothing shifts, nothing moves without a cause, and nothing floats over the map.
@@ -249,7 +249,7 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 - **Body** (400, 0.9375rem, line-height 1.35): instructions, the Grimoire's words (measure held to about 34rem), control labels at 500.
 - **Readout** (400, 0.875rem; its number 600, its effect 0.8125rem in soft ink): every `name · number · effect` line in the reports and on the Tree. In the panel a row is 0.8125rem, its name 500, its count 600 with what it is of at 0.6875rem in soft ink; in the Inspector's card a fact is its label in soft ink and its value at 600.
 - **Caption** (500, 0.6875rem, tracking 0.14em, capitals, soft ink): a group's name, a ledger slot's name, a table's column heads.
-- **On the map** (600, 2.75 map units; an edge's count 2.5, the time to her next raid 2.3): the three numbers.
+- **On the map** (600, 2.75 map units; an edge's count 2.5): the two numbers.
 
 ### Named Rules
 
@@ -306,8 +306,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | A wall being laid | That side thin, with the wax laid so far inked along it |
 | A cell her next raid would strike | Her bite: a notch in her hue cut into a side that faces her, in outline where a wall stands the husk, filled where none does and the cell would fall |
 | A husk | A dart in her hue on a dotted path, and a ring in her hue round the cell it flies at |
-| Alarm | Ticks round her sigil in her heart, the steps reached inked heavy |
-| Her ground | Her hue, darker with depth; her heart her darkest, her sigil on it |
+| Her ground | Her hue, darker with depth; her heart her darkest, her sigil filling it, larger and heavier than any demon's (#518) |
 | Plain ground (#482) | Bare |
 | Stone | Courses of brick: it turns magic, for soldiers to break (#516) |
 | Veiled | A mist of dots: it turns strike, for melissae to lift |
@@ -344,7 +343,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | Selected | A full ink outline, cased in the sheet's ground |
 | Focused by keyboard | A heavy straight outline set off from the cell, outside the selected one |
 
-**The Three Numbers Rule.** Nothing is written over a cell but a number, and three numbers are drawn and no others: the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against the edge's places, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than it has places for; the time to her next raid, at the foot of her heart, when she sends raids, in her hue with a husk's dart before it so it is never read as her heart's own time to fall (#418). `src/ui/map-numbers.test.tsx` guards it.
+**The Two Numbers Rule.** Nothing is written over a cell but a number, and two numbers are drawn and no others: the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against the edge's places, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than it has places for. The time to her next raid is the line's over the map, not her heart's (#518). `src/ui/map-numbers.test.tsx` guards it.
 
 **The Channel Rule.** One reading, one mark, one place. Every cell keeps the same places: a deposit in its corners, its own mark in the middle (a building, a demon, a heart, the beeline's pennant), or the rings of a struck cell with its time inside them, its number below a mark that has the middle, its level at its foot, clear of its walls, walls on its sides. A cell of hers has one place more, the ground itself: her class is its grain (#482). Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of the widest time written in her cell. A cell's level is counted like change, a dot for one, a pill for five, a hexagon for ten, a ringed one for fifty, and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.
 

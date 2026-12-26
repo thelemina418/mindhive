@@ -12,8 +12,8 @@
  * each cell reads is worked out once a frame (`mapReading.ts`) and drawn by
  * `CellMarks` (what stands on a cell), `FrontMarks` (what lies across
  * cells) and the bee marks (`marks.ts`). Nothing is written over a cell but
- * three numbers: the time left in a falling cell, soldiers striking against
- * an edge's places, and the time to her next husk.
+ * two numbers: the time left in a falling cell, and soldiers striking against
+ * an edge's places.
  * Clicking a cell selects it for the Inspector (or ends a building's move,
  * `onCell`): a full ink outline. In tending a drag that starts on a building
  * carries it to the cell it is let go on (`carries`, `onCarry`); one
@@ -241,7 +241,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               <CellMarks
                 cell={c}
                 yield={cell.yield}
-                heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil, alarm: reading.alarm } : null}
+                heart={p.key === HEART ? 'hive' : p.key === heart ? { sigil: look.sigil } : null}
                 hatching={p.key === HEART ? (hatchNow?.hatching ?? null) : null}
                 paused={state.session.paused}
                 rising={rising.has(p.key)}

@@ -509,6 +509,13 @@ From the author's play of Gamaliel. The marks are `DESIGN.md`'s. `demonArt.tsx`,
 - **A reliquary is drawn as a deposit is**, by its corners, with a casket in the middle.
 - **Each demon has a sigil**, an original drawing, about twice the size of the mark it had.
 
+### #518: her heart
+
+From the author's play of Gamaliel. `sigils.ts`, `ShellHeart` in `mapArt.tsx`.
+
+- **Her sigil fills her heart**, larger and heavier than any demon's. Every shell's sigil was drawn again on the motif it had, with the demons' sharp points.
+- **The ring of alarm ticks and the countdown are gone from it.** The line over the map says both, and the panel and the Inspector still do. The heart's accessible name keeps them. The map writes two numbers where it wrote three.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

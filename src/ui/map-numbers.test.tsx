@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 /**
  * The map's words (ADR 0024; `DESIGN.md`, the map; #367):
- * nothing is written over a cell except a number, and three numbers are
+ * nothing is written over a cell except a number, and two numbers are
  * drawn and no others: the time left in a struck cell that is falling,
- * soldiers striking against the places of an edge that is not full, and the
- * time to her next husk in her heart. Every other reading is a mark, and each cell's accessible name
+ * and soldiers striking against the places of an edge that is not full. Every other reading is a mark, and each cell's accessible name
  * still says them all.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -32,10 +31,9 @@ function draw(state: GameState) {
   return root;
 }
 
-/** The three numbers, each by its class and the form it is written in. */
+/** The two numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
   ['falls', /^(\d{1,2}:\d\d|\d+h)$/],
-  ['due', /^\d+:\d\d$/],
   ['edge', /^\d+\/\d+$/],
 ];
 
@@ -69,7 +67,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('nothing but the three numbers is text on the map (#367)', () => {
+describe('nothing but the two numbers is text on the map (#367)', () => {
   it('on Propylaia from the first tending: the time left where a cell is falling', () => {
     const drawn = texts(draw(withBrood(initialState(3), 12)));
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
@@ -88,13 +86,11 @@ describe('nothing but the three numbers is text on the map (#367)', () => {
     const root = draw(lilithMidAttempt());
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    expect(new Set(drawn)).toEqual(new Set(['falls', 'due', 'edge']));
-    expect(drawn.filter((t) => t === 'due')).toHaveLength(1);
-    expect(root.querySelector('svg.map .number.due')!.textContent).toBe('0:42');
-    // Her next raid's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
-    expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
+    expect(new Set(drawn)).toEqual(new Set(['falls', 'edge']));
+    // Her alarm and her next raid are the line's over the map, not her heart's (#518).
+    expect(root.querySelector('svg.map .due, svg.map .alarm')).toBeNull();
     // Every mark of the state is there, wordless.
-    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="nursery"]', '[data-building="lodge"][data-stopped]', '[data-beeline-end]', '[data-beeline]', '[data-alarm]', '.pip', '.corner']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
+    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="nursery"]', '[data-building="lodge"][data-stopped]', '[data-beeline-end]', '[data-beeline]', '.pip', '.corner']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
   });
 

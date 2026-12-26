@@ -19,83 +19,80 @@ export interface ShellLook {
   readonly sigil: readonly string[];
 }
 
-/** A small ring at (`x`, `y`), radius `r`, as path data. */
-const ring = (x: number, y: number, r: number) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0`;
-
 /**
  * Propylaia's (#305; redrawn in #311 to read at a glance): the blue of the
  * dance floor's drawings (#366), well off Lilith's violet, the next shell a
  * player meets. Her sigil is the open
- * door made a maw: a doorframe whose lintel ends in one thorn, a curved
- * fang hanging from the lintel and one rising from the sill to meet it, and
- * the door's leaf hanging askew beside the frame.
+ * door made a maw: a horned gate, two fangs hanging from its lintel and two
+ * rising from its sill to meet them. Every shell's was drawn again in #518,
+ * each on the motif it had, sharp enough to stand over her demons'.
  */
 const PROPYLAIA: ShellLook = {
   hue: '#5063ca',
-  sigil: ['M-48,-46 L-38,-34 L8,-34', 'M-38,-34 L-38,46 L8,46 L8,-34', 'M-34,-34 Q-32,-6 -18,8 Q-20,-14 -10,-34', 'M-14,46 Q-14,22 0,10 Q-2,30 6,46', 'M18,-26 L42,-12 L44,38 L20,32 Z'],
+  sigil: ['M-36,46 L-36,-26 L-46,-40 L-18,-34 L0,-50 L18,-34 L46,-40 L36,-26 L36,46', 'M-36,-22 L36,-22', 'M-26,-22 L-14,10 L-2,-22', 'M2,-22 L14,10 L26,-22', 'M-26,46 L-13,20 L0,46 L13,20 L26,46'],
 };
 
 const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
   propylaia: PROPYLAIA,
-  // A slit eye that never closes, under a scowling brow; hanging from it a barbed spine ending in a hook.
+  // A slit eye that never closes, under horned brows; hanging from it a barbed spine ending in a hook.
   lilith: {
     hue: '#a74696',
-    sigil: ['M-34,-40 L-6,-27', 'M34,-40 L6,-27', 'M-27,-10 Q0,-33 27,-10 Q0,13 -27,-10 Z', 'M0,-21 Q4.5,-10 0,1 Q-4.5,-10 0,-21 Z', 'M0,1 L0,40', 'M-8,25 L0,18 L8,25', 'M0,40 Q0,49 -8,49 Q-15,49 -15,42'],
+    sigil: ['M-50,-8 Q0,-46 50,-8 Q0,28 -50,-8 Z', 'M0,-26 L7,-8 L0,10 L-7,-8 Z', 'M-46,-26 L-30,-50 L-8,-34', 'M46,-26 L30,-50 L8,-34', 'M0,10 L0,40 Q-2,52 -18,46 L-20,34', 'M-14,30 L0,20 L14,30'],
   },
-  // A bowl turned over, two arches, spilling three drips.
+  // A bowl turned over, its rim torn to teeth, spilling three drips, the long one a spear.
   gamaliel: {
     hue: '#1a6fb2',
-    sigil: ['M-34,12 Q0,-50 34,12', 'M-18,12 Q0,-20 18,12', 'M-34,12 L34,12', 'M-24,22 L-24,32', 'M0,22 L0,44', 'M24,22 L24,32'],
+    sigil: ['M-50,8 Q-44,-46 0,-50 Q44,-46 50,8 L36,-2 L24,12 L12,0 L0,14 L-12,0 L-24,12 L-36,-2 Z', 'M-24,-12 Q0,-40 24,-12', 'M0,14 L0,50', 'M-9,36 L0,50 L9,36', 'M-24,12 L-24,34', 'M24,12 L24,34'],
   },
-  // A forked staff with a slanting bar and a barb at each tine.
+  // A barbed staff forked in three, a serpent of a bar slanting across it.
   samael: {
     hue: '#047970',
-    sigil: ['M0,-8 L0,46', 'M0,-8 L-22,-42', 'M0,-8 L22,-42', 'M-22,-42 L-13,-40', 'M22,-42 L13,-40', 'M-20,20 L20,8', 'M-8,46 L8,46'],
+    sigil: ['M0,50 L0,-2 L-28,-46 L-42,-22', 'M0,-2 L28,-46 L42,-22', 'M0,-2 L0,-44', 'M-9,-34 L0,-46 L9,-34', 'M-36,30 L-26,16 L26,4 L36,-10', 'M-14,50 L0,36 L14,50'],
   },
-  // Three chevrons falling down a slanting bar.
+  // Three ravens falling along a spear.
   'aarab-zaraq': {
     hue: '#257a4b',
-    sigil: ['M-38,34 L38,-34', 'M-34,-26 L-22,-14 L-10,-26', 'M-12,-4 L0,8 L12,-4', 'M10,18 L22,30 L34,18'],
+    sigil: ['M-44,44 L44,-44', 'M28,-48 L44,-44 L48,-28', 'M-46,-34 L-36,-10 L-22,-22 L-10,-46', 'M-26,2 L-14,24 L0,14 L22,-4 L4,-2', 'M4,34 L20,50 L30,34 L48,10'],
   },
-  // A ring broken open, a bar through it, two short spikes on the bar.
+  // A ring broken open round a slit eye, a bar through it and a ray flung out of the break.
   thagirion: {
     hue: '#616c80',
-    sigil: ['M26,-26 A36,36 0 1 0 35,8', 'M-46,0 L46,0', 'M-12,-10 L-12,10', 'M12,-10 L12,10'],
+    sigil: ['M28,-36 A46,46 0 1 0 44,14', 'M-50,0 L-22,0 M22,0 L50,0', 'M-22,0 Q0,-26 22,0 Q0,26 -22,0 Z', 'M0,-13 L0,13', 'M34,-16 L50,-34', 'M-12,-28 L0,-40 L12,-28', 'M-12,28 L0,40 L12,28'],
   },
-  // A zigzag column between two brackets.
+  // A bolt between two barbed jaws.
   golachab: {
     hue: '#8954b2',
-    sigil: ['M0,42 L-10,22 L10,4 L-10,-14 L8,-30 L0,-44', 'M-28,-36 L-38,-36 L-38,36 L-28,36', 'M28,-36 L38,-36 L38,36 L28,36'],
+    sigil: ['M8,-50 L-14,-18 L12,-4 L-12,16 L6,50', 'M-22,-48 L-46,-34 L-34,0 L-46,34 L-22,48', 'M22,-48 L46,-34 L34,0 L46,34 L22,48'],
   },
-  // A cup under a bar, two teeth rising inside it.
+  // A cup with horns under its lid, fangs rising inside it and one hanging to meet them.
   ghagsheblah: {
     hue: '#6e56d7',
-    sigil: ['M-42,-34 L42,-34', 'M-30,-20 L-30,10 Q-30,32 0,32 Q30,32 30,10 L30,-20', 'M-18,24 L-11,2 L-4,24', 'M4,24 L11,2 L18,24'],
+    sigil: ['M-44,-38 L44,-38', 'M-44,-38 L-34,-50 M44,-38 L34,-50', 'M-37,-26 L-37,6 Q-34,44 0,48 Q34,44 37,6 L37,-26', 'M-25,32 L-15,-10 L-4,38', 'M25,32 L15,-10 L4,38', 'M-10,-38 L0,-12 L10,-38'],
   },
-  // A spiral that breaks into dashes as it unwinds.
+  // A hooked spiral that breaks into shards as it unwinds.
   choronzon: {
     hue: '#037687',
-    sigil: ['M0,0 Q10,-10 16,0 Q20,16 0,22 Q-26,22 -27,0 Q-27,-32 6,-34', 'M17,-31 L25,-26', 'M31,-18 L35,-10', 'M38,0 L38,8', 'M36,18 L32,26'],
+    sigil: ['M0,4 Q10,-10 18,2 Q20,24 -4,26 Q-36,20 -34,-10 Q-26,-48 14,-44', 'M2,-34 L14,-44 L4,-52', 'M26,-44 L40,-32', 'M44,-20 L32,-10 L48,-4', 'M47,10 L41,26', 'M34,36 L20,46'],
   },
-  // A veil: an arch over three bars, one longer, on a ground line.
+  // A veil: a pointed arch over three bars, an eye closed across them.
   satariel: {
     hue: '#437186',
-    sigil: ['M-34,22 L-34,-8 Q0,-48 34,-8 L34,22', 'M-16,-4 L-16,36', 'M0,-14 L0,44', 'M16,-4 L16,36', 'M-42,36 L-26,36', 'M26,36 L42,36'],
+    sigil: ['M-38,42 L-38,-12 L-24,-38 L0,-50 L24,-38 L38,-12 L38,42', 'M-19,-18 L-19,44', 'M0,-32 L0,50', 'M19,-18 L19,44', 'M-32,4 Q0,32 32,4'],
   },
-  // Two horns over a single point and a bar.
+  // Two horns over a falling shard and an open pit.
   ghagiel: {
     hue: '#864bd3',
-    sigil: ['M-6,10 Q-30,2 -26,-40', 'M6,10 Q30,2 26,-40', ring(0, 24, 4), 'M-20,40 L20,40'],
+    sigil: ['M-8,12 Q-48,0 -36,-50 Q-30,-22 -6,-12', 'M8,12 Q48,0 36,-50 Q30,-22 6,-12', 'M0,-2 L11,18 L0,36 L-11,18 Z', 'M-34,34 L-34,48 L34,48 L34,34'],
   },
-  // Two rings yoked, one spike falling from the yoke, crossed once.
+  // Two crowned rings yoked, one spear falling from the yoke, crossed once.
   thaumiel: {
     hue: '#4a7274',
-    sigil: [ring(-20, -18, 12), ring(20, -18, 12), 'M-8,-18 L8,-18', 'M0,-18 L0,44', 'M-10,30 L10,30'],
+    sigil: ['M-40,-14 a15,15 0 1 0 30,0 a15,15 0 1 0 -30,0', 'M10,-14 a15,15 0 1 0 30,0 a15,15 0 1 0 -30,0', 'M-40,-32 L-38,-50 L-25,-38 L-12,-50 L-10,-32', 'M40,-32 L38,-50 L25,-38 L12,-50 L10,-32', 'M-10,-14 L10,-14', 'M0,-14 L0,50', 'M-10,34 L0,50 L10,34', 'M-24,16 L24,16'],
   },
 };
 
 /** Every numbered shell's (#311): a cold ash violet, a tally stave, the shells past the names only counted: three notches cut across it on a slant, on a foot. */
-const NUMBERED: ShellLook = { hue: '#706783', sigil: ['M0,-46 L0,46', 'M-16,-32 L16,-22', 'M-16,-10 L16,0', 'M-16,12 L16,22', 'M-24,40 L24,40'] };
+const NUMBERED: ShellLook = { hue: '#706783', sigil: ['M0,-50 L0,50', 'M-28,-22 L-28,-38 L28,-22 L28,-32', 'M-28,4 L-28,-12 L28,4 L28,-6', 'M-28,30 L-28,14 L28,30 L28,20', 'M-18,50 L0,38 L18,50'] };
 
 /** Every look, the named shells in ladder order from Propylaia, then the numbered shells' (for the side hues’ test and the Grimoire). */
 export const LOOKS: readonly (readonly [string, ShellLook])[] = [...Object.entries(NAMED), ['numbered', NUMBERED]];
