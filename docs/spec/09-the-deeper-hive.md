@@ -34,7 +34,7 @@ Marks used below:
 
 - **Every bee hatches a worker.** Bees hatch at the hive's own rate plus what its nurses add. Nothing limits hatching.
 - **Training.** Each building but the Heart trains workers into its caste, one at a time, during sessions and breathers. A building's **room** is the most of its caste it can train and keep.
-- **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Lowering the number in tending turns bees back into workers at once.
+- **What is wanted.** For each caste the player sets a number, or `All` (the room, as it grows; this is the start). Of chandlers and melissae out of the training queue, `All` is what the front has work for; in the queue it is the room, as the player has asked for them *(#514)*. Leaving `All` for a number sends no bee back. Lowering the number in tending turns bees back into workers at once.
 - **The training queue.** The player may put any of the castes in an order. Free workers go to the first in the queue until it has all that is wanted of it, then to the second, and so on. Castes not in the queue come after it and share evenly: the next worker goes to the one furthest behind what is wanted of it. An empty queue, the start, shares evenly among all. *Agreed by the author on 2026-12-24, in place of the `First` switch he played.*
   - A caste whose building is stopped or not yet raised is passed over, and keeps its place.
   - When a raised building makes room for more of a caste further up, that caste is filled again first.
@@ -415,7 +415,7 @@ What the build settled:
 - **One order for both arms.** The aim ranks her cells by what the soldiers' and the melissae's places would wear together, past her ratings. Soldiers take the front's cells in it, each they beat alone. Melissae take the front's in it, then the deeper ones, each they beat with the strike already there. Under the beeline melissae work ahead along it.
 - **What is left goes to one cell**: the first of the front that the soldiers and melissae left over beat together, crowding it. Where there is none, melissae go to the first deeper cell they beat, and the rest wait. So where a region bars the road, soldiers can crowd a Stone cell at a tenth of their strike.
 - **A cell worn open** heals nothing, takes no bee, and is the hive's the second it touches it. It draws no class, since nothing is left to wear.
-- **`All` of the melissae is two for each cell of the front**, not all their room, for the reason the chandlers' is: a Shrine with thirty free levels trained nearly every bee, and Gamaliel took 5:24 where a hive with no practice took 3:20. A number set by hand goes to the room.
+- **`All` of the melissae is two for each cell of the front**, or a sixteenth of the hive's bees where that is more *(#514)*, not all their room, for the reason the chandlers' is: a Shrine with thirty free levels trained nearly every bee, and Gamaliel took 5:24 where a hive with no practice took 3:20. A number set by hand goes to the room.
 - **Her regions on Gamaliel**: Plain by the Heart, under the inner arch and at the head of the long drip; the upper arch Stone and the lower Veiled, so either arm opens a way; then the long drip Veiled across both its lanes and Bulwark before her heart (Stone until #483), so neither arm walks it alone. **Her heart is Guarded from here on**, on every shell. The shells after her are Plain but for it until #489.
 - **The marks** are `DESIGN.md`'s: a class is the grain of her ground, brick turning strike and dots turning magic. The Grimoire's `Class` page draws all six.
 - **The Inspector** writes the class and what it turns on a line of its own (`Stone · turns 90% of strike, none of magic`), strike and magic as what gets through, and the melissae at a cell against its places.
@@ -493,6 +493,10 @@ From the author's play of Gamaliel. `session-view.ts` (`sessionTicks`, `reportRu
 - **A mark on the session's line is placed by its own step**, so it stands still from the moment it drops. After a swarm in the middle of a session the line keeps the fallen shell's marks and her fall, then the new shell's; the return report's first half keeps its changes for it (`FirstHalf.changes`, absent from an older save).
 - **The return report draws the line whole** under its header, and plays the session back along it in a second.
 - **The Honey group says how many workers the ground has room for**, and rings the cells with room.
+
+### #514: all the melissae, at her last ground
+
+From the author's play of Gamaliel, who stood before her heart with 2,487 bees, melissae first in the queue, and 4 of them wanted. `training.ts` (`wantedOf`), `husks.ts` (`frontWork`), `TUNING.magic.share`. The rule is above, in **Bees** and #482. On that hive her heart falls 26 minutes on, where it stood; the plain player takes her 16 to 47 minutes sooner, by the length of its sessions.
 
 ## Order of building
 

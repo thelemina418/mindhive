@@ -199,7 +199,7 @@ function playMs(state: GameState, ms: number): GameState {
     t.made = add(t.made, rate);
     brood += hatch;
     t.hatched += wholeBees(brood) - bees.total;
-    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers), { orders, works, work: frontWork(edge, front) });
+    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers), { orders, works, work: frontWork(edge, front, bees.total) });
     const joined = now.trained !== classes.trained && TRAINED.some((c) => now.trained[c] !== classes.trained[c]);
     if (joined) t.trained = Object.fromEntries(TRAINED.map((c) => [c, t.trained[c] + now.trained[c] - classes.trained[c]])) as unknown as ByCaste;
     // 2. Builders raise cells.

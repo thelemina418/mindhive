@@ -32,7 +32,7 @@ export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart
   if (!stands) return { waits: 'stopped' };
   const { trained, training, carry } = state.hive;
   const trainers = { orders: state.orders, works, work: workNow(state) };
-  if (trained[caste] >= wantedOf(state.orders.wants, trainers, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };
+  if (trained[caste] >= wantedOf(state.orders, trainers, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };
   const open = trainable(trained, trainers);
   if (!open.includes(caste)) return { waits: 'queue', after: open[0]! };
   const { total, workers } = bees(state);

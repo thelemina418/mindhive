@@ -117,7 +117,7 @@ describe('the Chandlery’s row (spec 09, Push back, Wax)', () => {
     const wide = raised(walled(1), { chandlery: 9 });
     const { all, room } = leverReadout(wide).find((r) => r.kind === 'chandlery')!;
     expect(all!).toBeLessThan(room!);
-    expect(settings(play(wide))).toContain(`All is ${all} now: the front has work for no more`);
+    expect(settings(play(wide))).toContain(`All is ${all} now, as the front has work for. Queue them to fill the room`);
     document.body.innerHTML = '';
     // With no more room than that, all is the room, as every other caste's.
     expect(settings(play(walled(1)))).not.toContain('All is');

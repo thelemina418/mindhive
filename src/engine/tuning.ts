@@ -272,8 +272,8 @@ export const TUNING = {
   honey: { start: 160 },
   /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it and melissae at a cell of hers. */
   places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8 },
-  /** Magic (spec 09, The two arms): how many cells deep into her ground melissae work, from the hive's, and `All` the melissae, so many for each cell of her front: more would mostly crowd, and take the soldiers' and builders' share of the bees. */
-  magic: { deep: 2, all: 2 },
+  /** Magic (spec 09, The two arms): how many cells deep into her ground melissae work, from the hive's, and `All` the melissae, so many for each cell of her front, or this share of the hive's bees where that is more: past both they would mostly crowd, and take the soldiers' and builders' share. */
+  magic: { deep: 2, all: 2, share: 1 / 16 },
   /** Her classes of ground (spec 09, The two arms): the percentage of strike and of magic a cell of each turns away. */
   classes: {
     plain: { strike: 0, magic: 0 },
