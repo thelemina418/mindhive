@@ -169,10 +169,10 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
-    // Lilith's 30 jelly and three of Gamaliel's reliquaries' 6 each: a first level of each of the six powers on offer, at 5 each (in its own order), then two at 8.
-    expect(gamaliel!.reliquaries).toBe(18);
-    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus', 'Sun']);
-    expect(report.state.queen).toEqual({ Venus: 2, Sun: 2, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
+    // Lilith's 30 jelly: a first level of each of the six powers on offer, at 5 each (in its own order). None of Gamaliel's reliquaries is reached in the hour.
+    expect(gamaliel!.reliquaries).toBe(0);
+    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn']);
+    expect(report.state.queen).toEqual({ Venus: 1, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {

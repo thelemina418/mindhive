@@ -1,6 +1,6 @@
 /**
  * A shell's numbers changed under an attempt on her, as migrations bring it
- * (#480, #482): her cells keep the share of their full hold they had, and her
+ * (#480, #482, #483): her cells keep the share of their full hold they had, and her
  * next raid comes no later than her raids come now. What doesn't fit is
  * passed on for the shape check to reject.
  */
@@ -19,7 +19,7 @@ export interface Holds {
 type Cells = GameState['map']['cells'];
 
 /** `id`'s shell on the ground the save's map was laid out on, with its cells decoded; null for an attempt on another shell, or a state that doesn't fit. */
-function attemptOn(state: Plain, id: ShellId): { shell: Shell; cells: Cells } | null {
+export function attemptOn(state: Plain, id: ShellId): { shell: Shell; cells: Cells } | null {
   if (!isPlain(state.ladder) || state.ladder.shell !== id) return null;
   if (!isPlain(state.map) || !isPlain(state.map.cells) || !Object.values(state.map.cells).every(isPlain) || state.map.cells[HEART] === undefined) return null;
   const cells = decode(state.map.cells) as Cells;
@@ -27,12 +27,12 @@ function attemptOn(state: Plain, id: ShellId): { shell: Shell; cells: Cells } | 
   return Object.keys(cells).every((key) => shell.formation.cells.includes(key)) ? { shell, cells } : null;
 }
 
-/** The map of an attempt on `id`, whose cells held `was` in full before: her cells at the share of their full hold they had, on her holds now. One already at its full hold now was laid out by an older migration, and keeps it. */
-export function reheld(state: Plain, id: ShellId, was: Holds): unknown {
+/** The map of an attempt on `id`, whose cells held `was` in full before: her cells at the share of their full hold they had, on her holds now, or on `to`, those of the version a migration brings it to where a later one changes them again. One already at its full hold now was laid out by an older migration, and keeps it. */
+export function reheld(state: Plain, id: ShellId, was: Holds, to?: Holds): unknown {
   const on = attemptOn(state, id);
   if (on === null || !isPlain(state.map) || !isPlain(state.map.cells)) return state.map;
   const { shell, cells } = on;
-  const { holds } = shell;
+  const holds = to ?? shell.holds;
   const again = Object.fromEntries(
     Object.entries(state.map.cells).map(([key, cell]) => {
       const { side, hold } = cells[key]!;

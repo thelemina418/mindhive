@@ -74,14 +74,14 @@ const against = (n: number, places: number, of = '/'): string => (n <= places ? 
 
 /** What each demon but a Malphas does (spec 02, Demons), written whole: no number hidden. A Malphas's hold is its shell's (`malphasHolds`). */
 const DEMON_LINES: Readonly<Record<Exclude<DemonKind, 'malphas'>, string>> = {
-  bael: `${TUNING.demons.bael} places an edge`,
+  bael: 'only the first soldier at each edge strikes in full',
   buer: `her cells beside it recover ×${TUNING.demons.buer}`,
-  vepar: 'in a breather, husks at the front’s cell nearest it',
-  amdusias: `a cell of hers taken within ${TUNING.demons.near} of it: alarm +${TUNING.demons.amdusias}`,
+  vepar: 'a husk of its own with every raid, at the front’s cell nearest it',
+  amdusias: `her alarm +${TUNING.demons.amdusias} while it stands within ${TUNING.demons.rouses} of the hive’s ground`,
   valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
   focalor: `the levels of the hive’s cells within ${TUNING.demons.near} count ×${TUNING.demons.focalor}`,
   halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× her heart’s`,
-  raum: `the hive’s building nearest it ${TUNING.demons.raum} level lower`,
+  raum: `the hive’s building nearest it works ${TUNING.demons.raum} levels lower`,
   vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };
 
@@ -146,7 +146,7 @@ function under(state: GameState, key: string, title: string): string[] {
   const demon = demonAt(shell, state.map.cells, key);
   if (demon !== null) out.unshift('demon');
   const reading = demon === null ? null : demonReading(state, key);
-  if (reading?.sleeps) out.push(reading.awake ? 'awake' : demon === 'vepar' ? 'asleep outside a breather' : `asleep · wakes within ${TUNING.demons.wakes}`);
+  if (reading?.sleeps) out.push(reading.awake ? 'awake' : `asleep · wakes within ${TUNING.demons.wakes}`);
   if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
   // A comb the second line doesn't read: on her ground, kept for the hive's return.
   if (combOf(state, key) > 0 && cell?.side !== 'hive') out.push(`comb level ${combOf(state, key)}`);
@@ -231,7 +231,10 @@ function clock(seconds: number): string {
  * A cell of hers' facts: the strike and the magic on it and when it falls,
  * and what it recovers now (#341): `Strike 21/s`, `Magic 7.2/s`, `falls in
  * 4:10` or `won’t fall`, `recovers 6.8/s`. One worn open says so alone: it
- * neither recovers nor is worked on.
+ * neither recovers nor is worked on. One of the front that no bee is sent to
+ * while others are at work says why (#483): `passed over · every place taken
+ * wears 3.1/s`, less than it recovers, or `waits · every place taken wears
+ * 9.4/s`, when too few bees are left to take them.
  */
 function herFacts(state: GameState, key: string): Row[] {
   const recovers: Row = { label: 'recovers', value: perSecond(shellRecoveryOn(state, key)) };
@@ -246,6 +249,9 @@ function herFacts(state: GameState, key: string): Row[] {
     out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
   }
   out.push(recovers);
+  const { front, deep } = strikePlanOf(state);
+  const here = front.find((c) => c.key === key);
+  if (out.length === 1 && here !== undefined && [...front, ...deep].some((c) => c.strike + c.magic > 0)) out.push({ label: here.full > here.recovery ? 'waits' : 'passed over', value: `every place taken wears ${perSecond(here.full)}` });
   return out;
 }
 

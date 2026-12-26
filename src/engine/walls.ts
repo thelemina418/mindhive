@@ -5,8 +5,8 @@
  * bound for it. Shown only on a shell that sends raids. The rules are
  * `husks.ts`'s. Pure.
  */
-import { thinnedBy, wallsHeld } from './demon-rules';
-import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, struckable, wallsIn, waxOn, waxPrice } from './husks';
+import { raidOn, sendersOf, thinnedBy, wallsHeld } from './demon-rules';
+import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, wallsIn, waxOn, waxPrice } from './husks';
 import { shellOf } from './shells';
 import { huskPace } from './rates';
 import { regnumReach } from './regnum';
@@ -51,14 +51,16 @@ export interface AlarmReadout extends AlarmStep {
   readonly due: number;
 }
 
-/** Her alarm now, with what its next step brings; null on a shell that sends no raids. */
+/** Her alarm now, with what its next step brings, each Vepar's husk counted among a raid's; null on a shell that sends no raids. */
 export function alarmReadout(state: GameState): AlarmReadout | null {
   const { raids } = shellOf(state);
   if (raids === null) return null;
   const a = alarm(state);
   // Each husk of a raid strikes a different cell, so no more come than there are cells to strike.
-  const cells = Math.max(1, struckable(shellOf(state), state.map.cells).length);
-  const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: Math.min(cells, raidSize(raids, n)), takes: huskTakes(raids, n), price: waxPrice(n) });
+  const order = byWax(shellOf(state), state.map.cells, state.wax);
+  const vepars = sendersOf(shellOf(state), state.map.cells, state.woken);
+  const size = (n: number): number => Math.max(1, raidOn(order, raidSize(raids, n), vepars).length);
+  const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: size(n), takes: huskTakes(raids, n), price: waxPrice(n) });
   return { alarm: a, ...step(a), next: step(a + 1), due: Math.max(0, state.husks.next) / huskPace(state) };
 }
 
@@ -69,13 +71,14 @@ export function frontWalls(state: GameState): FrontWalls[] {
   if (raids === null) return [];
   const a = alarm(state);
   const takes = huskTakes(raids, a);
-  const size = raidSize(raids, a);
   const thinned = thinnedBy(shell, state.map.cells);
-  return byWax(shell, state.map.cells, state.wax).map((key, i) => {
+  const order = byWax(shell, state.map.cells, state.wax);
+  const struck = new Set(raidOn(order, raidSize(raids, a), sendersOf(shell, state.map.cells, state.woken)).map((h) => h.target));
+  return order.map((key) => {
     const wax = waxOn(state.wax, key);
     const holds = wallsHeld(thinned, key);
     const full = wallsIn(wax, takes, holds);
     const part = full >= holds ? 0 : wax / takes - full;
-    return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: stands(wax, takes), next: i < size };
+    return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: stands(wax, takes), next: struck.has(key) };
   });
 }

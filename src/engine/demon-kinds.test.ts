@@ -5,7 +5,7 @@
  * finds its demon on her list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
+import { advance, alarm, alarmOf, alarmReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
 import { countedOn } from './cell-levels';
 import { harvestOrder } from './hive';
@@ -120,14 +120,14 @@ describe('Valefor (reaching)', () => {
 
 describe('Raum (reaching)', () => {
   const raum = first('ghagsheblah', 'raum');
-  const built = (s: GameState): GameState => ({ ...s, buildings: { ...s.buildings, nursery: { level: 2, cell: '1,0' }, lodge: { level: 1, cell: '0,1' } } });
+  const built = (s: GameState): GameState => ({ ...s, buildings: { ...s.buildings, nursery: { level: 5, cell: '1,0' }, lodge: { level: 1, cell: '0,1' } } });
 
-  it('once awake, the hive\'s building nearest it works one level lower, never below 1, its room kept', () => {
+  it('once awake, the hive\'s building nearest it works three levels lower (#483), never below 1, its room kept', () => {
     const asleep = built(near('ghagsheblah', raum, 4));
     const awake = built(near('ghagsheblah', raum, 3));
-    expect(workingNow(asleep).nursery).toMatchObject({ level: 2, acts: 2 });
-    expect(workingNow(awake).nursery).toMatchObject({ level: 2, acts: 1, room: workingNow(asleep).nursery.room });
-    expect(workingNow(awake).nursery.each).toBeCloseTo(workingNow(asleep).nursery.each / 1.08, 12);
+    expect(workingNow(asleep).nursery).toMatchObject({ level: 5, acts: 5 });
+    expect(workingNow(awake).nursery).toMatchObject({ level: 5, acts: 2, room: workingNow(asleep).nursery.room });
+    expect(workingNow(awake).nursery.each).toBeCloseTo(workingNow(asleep).nursery.each / 1.08 ** 3, 12);
     expect(workingNow(awake).lodge.acts).toBe(1);
     expect(demonReading(awake, raum)?.picks).toBe('1,0');
     const lodgeNearer: GameState = { ...awake, buildings: { ...awake.buildings, lodge: { level: 1, cell: '1,0' }, nursery: { level: 2, cell: '1,-1' } } };
@@ -141,16 +141,26 @@ describe('Amdusias (on her own ground)', () => {
   const amdusias = first('samael', 'amdusias');
   const shell = shellById('samael');
 
-  it('taking a cell of hers within two of it raises her alarm one step more, ended by taking it', () => {
-    const way = pathTo('samael', amdusias);
-    const s = near('samael', amdusias, 1);
-    const p = way.at(-1)!;
+  /** Her alarm by the ground alone: the cells the hive has come nearer her heart than it began. */
+  const byGround = (s: GameState): number => {
     const heart = heartOf(shell);
-    // A cell beside the last held one, within two of Amdusias, no nearer her heart: only Amdusias moves her alarm.
-    const side = neighbours(shell, p).find((n) => s.map.cells[n]!.side === 'shell' && n !== amdusias && distance(shell, n, amdusias) <= 2 && distance(shell, n, heart) >= distance(shell, p, heart))!;
-    expect(alarm(alsoHeld(s, side)) - alarm(s)).toBe(1);
-    const taken = alsoHeld(s, amdusias);
-    expect(alarm(alsoHeld(taken, side)) - alarm(taken)).toBe(0);
+    const to = (keys: string[]) => Math.min(...keys.map((k) => distance(shell, k, heart)));
+    const held = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive');
+    return to(held.filter((k) => depthOf(shell, k) <= 1)) - to(held);
+  };
+
+  it('raises her alarm two steps while it stands within three of the hive’s ground, however much is held near it, and none once taken (#483)', () => {
+    const [far, by, beside] = [near('samael', amdusias, 4), near('samael', amdusias, 3), near('samael', amdusias, 1)];
+    expect([far, by, beside].map((s) => alarm(s) - byGround(s))).toEqual([0, 2, 2]);
+    const taken = alsoHeld(beside, amdusias);
+    expect(alarm(taken) - byGround(taken)).toBe(0);
+  });
+
+  it('two of them raise it no further than one (stacking)', () => {
+    const s = near('samael', amdusias, 1);
+    const other = neighbours(shell, amdusias).find((k) => s.map.cells[k]!.side === 'shell')!;
+    const two = { ...shell, formation: { ...shell.formation, demons: [{ cell: amdusias, kind: 'amdusias' as const }, { cell: other, kind: 'amdusias' as const }], filled: 2 } };
+    expect(alarmOf(two, s.map.cells, {})).toBe(alarm(s));
   });
 });
 
@@ -177,13 +187,37 @@ describe('Halphas and Vepar (reaching): husks of their own', () => {
     expect(advance(due(taken, halphas), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
   });
 
-  it('a Vepar sends at the front\'s cell nearest it in a breather, however far it stands, and never outside one', () => {
-    // None strikes the Heart nor the cells beside it: the hive holds ground past them.
-    const s = alsoHeld(initialState(5, 'gamaliel'), '2,0', '2,-1', '1,1', '0,2', '2,-2');
-    expect(demonReading(s, vepar)?.awake).toBe(false);
-    expect(advance(due(s, vepar), 1, 'focus').husks.flying.filter((h) => h.from !== undefined)).toEqual([]);
-    const sent = advance(due(breathing(s), vepar), 1, 'breather');
-    expect(sent.husks.flying.filter((h) => h.from === vepar).map((h) => h.target)).toEqual([nearestFront(s, vepar)]);
+  /** Ground on Gamaliel past the cells beside the Heart, which nothing strikes. */
+  const rim = (): GameState => alsoHeld(initialState(5, 'gamaliel'), '2,-1', '1,1', '0,2', '2,-2', '1,2', '3,-2');
+
+  it('a Vepar sends one husk with every raid, at the front\'s cell nearest it, however far it stands, in focus and in a breather alike (#483)', () => {
+    for (const mode of ['focus', 'breather'] as const) {
+      const s0 = mode === 'focus' ? rim() : breathing(rim());
+      // Her raid goes at the least wax first: the Vepar's cell is waxed, so the raid leaves it to the Vepar.
+      const target = nearestFront(s0, vepar);
+      const s = { ...s0, wax: { [target]: 1e6 } };
+      expect(demonReading(s, vepar)).toMatchObject({ sleeps: false, awake: true, picks: target });
+      const none = advance({ ...s, husks: { ...s.husks, next: 60 } }, 1, mode);
+      expect(none.husks.flying, mode).toEqual([]);
+      const sent = advance({ ...s, husks: { ...s.husks, next: 1 } }, 1, mode);
+      expect(sent.husks.flying.filter((h) => h.from === vepar).map((h) => h.target), mode).toEqual([target]);
+      // It keeps no clock of its own, and the readouts count its husk and bite its cell.
+      expect(sent.husks.demons).toEqual({});
+      expect(sent.husks.flying).toHaveLength(alarmReadout(s)!.size);
+      expect(frontWalls(s).filter((w) => w.next).map((w) => w.key).sort()).toEqual(sent.husks.flying.map((h) => h.target).sort());
+    }
+  });
+
+  it('a Vepar sends none where the raid strikes its cell already, and none once taken (#483)', () => {
+    const s = rim();
+    const target = nearestFront(s, vepar);
+    // Every other cell waxed: the raid's one husk goes at the Vepar's cell.
+    const wax = Object.fromEntries(hiveFront(s).filter((k) => k !== target).map((k) => [k, 1e6]));
+    const sent = advance({ ...s, wax, husks: { ...s.husks, next: 1 } }, 1, 'focus');
+    expect(sent.husks.flying.filter((h) => h.target === target)).toHaveLength(1);
+    expect(sent.husks.flying.find((h) => h.target === target)!.from).toBeUndefined();
+    const taken = alsoHeld({ ...s, wax: { [target]: 1e6 } }, vepar);
+    expect(advance({ ...taken, husks: { ...taken.husks, next: 1 } }, 1, 'focus').husks.flying.some((h) => h.from === vepar)).toBe(false);
   });
 });
 

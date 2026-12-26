@@ -60,7 +60,7 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
   /**
    * The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, her heart in the drop at the end of the long middle one, two cells wide.
    * Her regions (#482): the rim beside the Heart, the hollow and the head of the middle drip Plain; the arch above Stone and the arch below Veiled, so either arm opens a way out of the rim;
-   * then the long drip Veiled across both its lanes, and Stone across both before her heart, so neither arm walks it alone.
+   * then the long drip Veiled across both its lanes, and Bulwark across both before her heart, so neither arm walks it alone (#483).
    */
   gamaliel: {
     ...drawn([
@@ -84,9 +84,9 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. . s s . . . s s s s s',
       ' . o o . o o o s s',
       '. o o . o o . o o',
-      ' o o . o o . . o o v v v s s s',
-      'H o . o o . . o o v v v s s @ s',
-      ' o o . o o . . o o . . . . s s',
+      ' o o . o o . . o o v v v b b b',
+      'H o . o o . . o o v v v b b @ b',
+      ' o o . o o . . o o . . . . b b',
       '. o o . o o . o o',
       ' . o o . o o o v v',
       '. . v v . . . v v v v v',
@@ -94,8 +94,8 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. . . . . v v v v',
     ]),
     // Her demon sites, a draft for the author (#454): the first Aeon's 6, then the 12 after them.
-    demons: sites({ '7,-5': 'malphas', '3,5': 'buer', '9,0': 'bael', '11,-1': 'vepar', '12,0': 'buer', '9,4': 'vepar',
-      '6,3': 'malphas', '9,-3': 'bael', '4,-1': 'buer', '10,-6': 'buer', '11,-4': 'malphas', '4,6': 'bael', '13,-4': 'vepar', '6,5': 'buer', '3,-3': 'malphas', '1,3': 'bael', '4,1': 'vepar', '8,-1': 'malphas' }),
+    demons: sites({ '7,-5': 'malphas', '6,5': 'buer', '13,-4': 'vepar', '12,-1': 'buer', '12,0': 'vepar', '13,0': 'bael',
+      '6,3': 'malphas', '9,-3': 'bael', '4,-1': 'buer', '10,-6': 'buer', '11,-4': 'malphas', '4,6': 'bael', '9,4': 'vepar', '3,5': 'buer', '3,-3': 'malphas', '1,3': 'bael', '4,1': 'vepar', '8,-1': 'malphas' }),
     filled: 6,
   },
   /** The forked staff: a thick shaft crossed by a slanting bar, forking into two tines two cells wide, each ending in a barb; her heart in the upper barb, the lower tine a dead end. */

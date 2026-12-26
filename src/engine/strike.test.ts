@@ -110,14 +110,14 @@ describe('the aim and the beeline (spec 04, Orders; The beeline)', () => {
 });
 
 describe('demons (spec 02, Demons)', () => {
-  it('leaves only 2 places at each edge into a Bael, and counts that in the front’s places', () => {
+  it('leaves one place at each edge into a Bael, the rest there crowding (#483), and counts that in the front’s places', () => {
     // Held by hand: 4,1 and 4,2, beside the Bael 5,1 and the plain 5,2.
     const s = alsoHeld(propylaia(12, 4), '4,1', '4,2');
     const places = Object.fromEntries(strikePlanOf(s).front.map((c) => [c.key, c.edges.map((e) => e.places)]));
-    expect(places['5,1']).toEqual([2, 2]);
+    expect(places['5,1']).toEqual([1, 1]);
     expect(places['5,2']).toEqual([4]);
     expect(frontPlaces(s)).toBe(strikePlanOf(s).places);
-    expect(frontPlaces(s)).toBe(4 * 7 + 2 * 2 + 4 * 4);
+    expect(frontPlaces(s)).toBe(4 * 7 + 2 * 1 + 4 * 4);
   });
 
   it('doubles the recovery of her cells beside a Buer while it stands, never its own', () => {

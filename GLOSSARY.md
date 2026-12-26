@@ -189,7 +189,7 @@ A rival hive the hive attacks, each named for a qliphah and averse to a sphere, 
 _Avoid_: Enemy hive, rival hive, boss, level, stage
 
 **Demon**:
-A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on her own ground (its cell or her cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). The vow Legion stands more of them on a shell. It was called an elite.
+A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on her own ground (its cell or her cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). From Gamaliel on each kind has a class of its own. The vow Legion stands more of them on a shell. It was called an elite.
 _Avoid_: Elite (its old name), boss, miniboss, guardian, special cell, spirit, champion (that is the hive's)
 
 **Demon site**:

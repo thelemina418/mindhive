@@ -109,7 +109,7 @@ export interface Husk {
   readonly from?: string;
 }
 
-/** Her husks (spec 09, Push back): the seconds before her heart sends its next raid, those in flight, and the seconds before each demon sending husks of its own sends its next, by its cell (spec 02, The shells' demons). A shell that sends none keeps none. */
+/** Her husks (spec 09, Push back): the seconds before her heart sends its next raid, those in flight, and the seconds before each Halphas sends its next, by its cell (spec 02, The shells' demons; a Vepar sends with her raids). A shell that sends none keeps none. */
 export interface HerHusks {
   readonly next: number;
   readonly flying: readonly Husk[];

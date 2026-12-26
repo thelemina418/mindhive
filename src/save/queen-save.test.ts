@@ -73,7 +73,7 @@ const changed = (change: (state: Record<string, any>) => void): string => {
 describe('version 41 of the save: a Queen power a lever, and the shell marked (spec 09, What lasts; #480)', () => {
   it('is a real version 40 save holding every power, a bound vow and a scouted shell', () => {
     expect(JSON.parse(TEXT).version).toBe(40);
-    expect(SAVE_VERSION).toBe(41);
+    expect(SAVE_VERSION).toBeGreaterThan(40);
     expect(before.queen).toEqual({ fecund: 3, viaticum: 1, quickening: 2 });
     expect(before.jelly).toEqual(D(11));
     expect([before.vows, before.nextVows, before.scout]).toEqual([{ adamant: 1, vigil: 1 }, { adamant: 1 }, 'lilith']);
@@ -124,9 +124,10 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     expect(vowReadout(s)?.shell).toBe('Lilith');
   });
 
-  it('keeps all the rest exactly: the hive, its ground and all real time', () => {
+  it('keeps all the rest exactly: the hive and all real time', () => {
+    // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'grimoire'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(before[field]);
     expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'scout'), 'mark'].sort());
   });
 

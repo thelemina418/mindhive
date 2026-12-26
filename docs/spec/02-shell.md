@@ -3,7 +3,7 @@
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: The map; Formations, with every named formation; the Inspector and Drawing it, but for the marks of what is cut; from Demons, the sites, the three shapes, waking and stacking; Propylaia's and Lilith's target times.
-> - **Still to be replaced by spec 09**: Push back (#479), what six of the demons do. The numbers in Propylaia as played (#477) and Lilith as played (#480) are the ones in the game; the runs told after them are older.
+> - **Replaced by spec 09**: Push back (#479); what Bael, Vepar, Amdusias, Focalor, Raum and Vinea do, and each demon's class (#483: spec 09, **Demons**). The numbers in Propylaia as played (#477) and Lilith as played (#480) are the ones in the game; the runs told after them are older.
 > - **Taken out by #476**: warmth, the top level of a cell, and room on the ground. Cells' levels, places and crowding are spec 09's **Bees** and **Cells**.
 > - **Taken out by #475**: the castes' mix, their room and the build-up of buildings. Castes, training and buildings are spec 09's **Bees** and **Buildings**.
 > - **Taken out by #474**: champions and harrying, with their rules here.
@@ -261,12 +261,12 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not pla
 
 | Shell | Planet | Demon | What it does |
 |---|---|---|---|
-| Gamaliel | ☽ | **Vepar** | during a breather it sends husks of its own at the hive's cell of the front nearest to it, however far it stands |
-| Samael | ☿ | **Amdusias** | taking a cell of hers within two of it raises her alarm one step more |
+| Gamaliel | ☽ | **Vepar** | sends a husk of its own with every raid, at the hive's cell of the front nearest to it, however far it stands *(#483; until then, during a breather)* |
+| Samael | ☿ | **Amdusias** | while it stands within three of the hive's ground, her alarm is two steps higher *(#483)* |
 | A'arab Zaraq | ♀ | **Valefor** | the held deposit nearest to it gives half its honey |
 | Thagirion | ☉ | **Focalor** | as above |
 | Golachab | ♂ | **Halphas** | as above |
-| Gha'agsheblah | ♃ | **Raum** | the hive's building nearest to it counts one level lower |
+| Gha'agsheblah | ♃ | **Raum** | the hive's building nearest to it works three levels lower *(#483; until then one)* |
 | Satariel | ♄ | **Vinea** | the hive's cells within two of it hold one wall fewer |
 
 - **Three shapes**, the rule for these and for any demon after them:
@@ -274,8 +274,8 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not pla
   - **On the hive's ground near it**: it acts on the hive's cells within two of it, which the front can't avoid as it closes in. Focalor, Vinea.
   - **Reaching**: it picks the nearest of something the hive has, wherever that is. Halphas, Valefor, Raum, Vepar.
 - **The test** (the author's): a demon that only punishes what the player chose to place near it fits none of the three, since what the player places is free to stand elsewhere and the demons are not, and with ground to spare the player places nothing there. Valefor, Raum and Vepar were first drawn as areas and redone as reaching for it.
-- **Reaching demons wake as Halphas does**: Valefor and Raum sleep, and are shown asleep, until the hive's front comes within three cells; then each acts on the nearest of its thing anywhere in the hive, by cells, ties by key, chosen again whenever ground or buildings change. **Vepar has no waking range**: it is awake in every breather and asleep outside one.
-- **Vepar** sends as her heart does during a breather (*proposed*: at her heart's cadence); its husks take what hers take. A breather is a bounded window.
+- **Reaching demons wake as Halphas does**: Valefor and Raum sleep, and are shown asleep, until the hive's front comes within three cells; then each acts on the nearest of its thing anywhere in the hive, by cells, ties by key, chosen again whenever ground or buildings change. **Vepar has no waking range** and never sleeps (#483).
+- **Vepar** sends with her raids; its husk takes what hers take.
 - **Valefor** halves the honey the deposit's workers make, after its comb and yield. A poor deposit held nearer to it than a good one takes the theft in the good one's place.
 - **Raum.** It never lowers a building below level 1. A building moved forward takes its blow in another's place.
 - **Vinea.** Wax past the walls a cell now holds stays on it, and none is laid there until it is short again; a cell never holds fewer than one wall (#479).
@@ -289,29 +289,29 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not pla
 
 What #454 built, exactly (`src/engine/demons.ts`, `demon-rules.ts`, `demon-readouts.ts`; `TUNING.demons`).
 
-- **Renamed all the way down.** `elite`, `stout` and `mending` are cut words (`src/words.test.ts`); `TUNING.elites` is `TUNING.demons` (`malphas` 1.5, `bael` 2, `buer` 2), `elitesOf` `demonsOf`, `mendingOf` `buerOf`, and the Grimoire's Elite entry is its Demon entry, renamed in a save by version 33 (`src/save/demons-migration.ts`).
+- **Renamed all the way down.** `elite`, `stout` and `mending` are cut words (`src/words.test.ts`); `TUNING.elites` is `TUNING.demons` (`malphas` 1.5, `bael` 2, 1 since #483, `buer` 2), `elitesOf` `demonsOf`, `mendingOf` `buerOf`, and the Grimoire's Elite entry is its Demon entry, renamed in a save by version 33 (`src/save/demons-migration.ts`).
 - **Demon sites.** A formation carries `demons`, an ordered list of `{ cell, kind }`, and `filled`, how many of them the first Aeon fills (all of them when absent). `demonsOf(shell)` is the first fill; nothing else of the list stands until Legion or a later Aeon (#457, #451) reads further down it. `flaw` refuses a site off her ground, on her heart, beside the Heart or listed twice. Propylaia's and Lilith's lists are their demons as played, and nothing more: their longer lists wait, with Choronzon's and the supernal shells'.
 - **The draft from Gamaliel to Gha'agsheblah**, awaiting the author's approval on #454. The first Aeon fills one cell in fifteen, rounded (Lilith's 4 on 58): 6 on Gamaliel, 5 on Samael and A'arab Zaraq, 6 on Thagirion, 8 on Golachab, 7 on Gha'agsheblah. Each list is the first fill and twelve more. A first fill holds only kinds met by then (her own and those of the shells before her); past it, Vinea too. Drawn by `npx tsx scripts/formations-sheet.ts <dir>`: each site ringed and numbered, the first fill solid, the rest dashed.
 
 | Shell | Filled | The first Aeon's fill | The twelve after it |
 | --- | --- | --- | --- |
-| Gamaliel | 6 of 18 | Malphas `7,-5`, Buer `3,5`, Bael `9,0`, Vepar `11,-1`, Buer `12,0`, Vepar `9,4` | Malphas `6,3`, Bael `9,-3`, Buer `4,-1`, Buer `10,-6`, Malphas `11,-4`, Bael `4,6`, Vepar `13,-4`, Buer `6,5`, Malphas `3,-3`, Bael `1,3`, Vepar `4,1`, Malphas `8,-1` |
+| Gamaliel *(moved by #483 to suit her regions)* | 6 of 18 | Malphas `7,-5`, Buer `6,5`, Vepar `13,-4`, Buer `12,-1`, Vepar `12,0`, Bael `13,0` | Malphas `6,3`, Bael `9,-3`, Buer `4,-1`, Buer `10,-6`, Malphas `11,-4`, Bael `4,6`, Vepar `9,4`, Buer `3,5`, Malphas `3,-3`, Bael `1,3`, Vepar `4,1`, Malphas `8,-1` |
 | Samael | 5 of 17 | Amdusias `12,-1`, Vepar `12,5`, Buer `7,-1`, Bael `14,-3`, Malphas `17,-6` | Malphas `11,-5`, Buer `1,5`, Bael `4,1`, Amdusias `9,1`, Vepar `11,2`, Malphas `6,-2`, Buer `2,2`, Buer `3,3`, Bael `13,6`, Malphas `9,-1`, Bael `9,-3`, Amdusias `5,2` |
 | A'arab Zaraq | 5 of 17 | Valefor `9,1`, Malphas `8,-2`, Vepar `2,3`, Amdusias `14,-4`, Bael `17,-5` | Valefor `15,-1`, Buer `5,-1`, Bael `10,-3`, Amdusias `11,0`, Malphas `3,4`, Buer `12,-4`, Vepar `7,2`, Bael `3,0`, Malphas `13,0`, Amdusias `5,2`, Valefor `17,-3`, Buer `11,-2` |
 | Thagirion | 6 of 18 | Focalor `7,5`, Malphas `3,3`, Valefor `4,6`, Bael `10,4`, Amdusias `12,0`, Buer `10,0` | Focalor `16,0`, Vepar `9,-6`, Malphas `6,-4`, Buer `5,1`, Bael `6,-1`, Malphas `14,-1`, Valefor `11,-2`, Bael `2,5`, Buer `8,6`, Vepar `12,2`, Amdusias `2,1`, Buer `10,-5` |
 | Golachab | 8 of 20 | Halphas `12,-4`, Malphas `5,-3`, Focalor `6,2`, Bael `9,-1`, Amdusias `13,1`, Valefor `5,4`, Buer `13,3`, Vepar `10,6` | Halphas `8,-6`, Malphas `12,0`, Buer `16,-7`, Bael `4,-1`, Amdusias `8,1`, Halphas `15,2`, Valefor `12,-6`, Buer `4,6`, Focalor `11,-2`, Bael `18,-6`, Buer `5,0`, Vinea `7,7` |
 | Gha'agsheblah | 7 of 19 | Raum `15,0`, Malphas `6,0`, Focalor `10,1`, Halphas `12,5`, Valefor `6,7`, Bael `12,3`, Buer `8,4` | Raum `3,6`, Vepar `0,4`, Amdusias `9,-1`, Buer `3,1`, Bael `13,-1`, Raum `9,8`, Amdusias `11,7`, Vinea `1,8`, Halphas `7,8`, Buer `-1,7`, Vepar `12,1`, Bael `4,-1` |
 
-- **Distances** are along the ground (`distance`), as every rule's are: Amdusias's, Focalor's and Vinea's two cells, a reaching demon's three, and which cell is nearest it, ties by key.
-- **Waking is kept for the attempt.** A Halphas, Valefor or Raum wakes the first time one of the hive's cells is within `demons.wakes` (3) of it, and stays awake for the rest of the attempt though the front fall back (`woken`, an attempt field `play` adds to, `wokenOn` in `demon-rules.ts`; save v35, a save before it keeping none woken; the review of #459, which replaced #454's reading that it slept again). A Vepar is awake in a breather and asleep outside one.
-- **Halphas and Vepar** each keep their own spell (`HerHusks.demons`, by cell, save v33): a Halphas `demons.halphas` (2) × her heart's spell at her alarm, a Vepar `demons.vepar` (1) ×, both on her clock, each starting a full spell when it wakes and dropped while asleep. A husk flies from the demon's cell (`Husk.from`), 2 s a cell along the ground, takes what hers take, and strikes as hers do; if its cell has left the front it strikes the front's cell nearest the demon. Two of a kind picking one cell send as one, the first by key. Her husks stop with her heart, and theirs with them.
-- **Amdusias** counts the hive's cells within two of it (never its first ground) as cells nearer her heart (`rousedBy`, in her alarm's steps); they go when it is taken.
+- **Distances** are along the ground (`distance`), as every rule's are: Focalor's and Vinea's two cells, Amdusias's three, a sleeper's three to wake, and which cell is nearest it, ties by key.
+- **Waking is kept for the attempt.** A Halphas, Valefor or Raum wakes the first time one of the hive's cells is within `demons.wakes` (3) of it, and stays awake for the rest of the attempt though the front fall back (`woken`, an attempt field `play` adds to, `wokenOn` in `demon-rules.ts`; save v35, a save before it keeping none woken; the review of #459, which replaced #454's reading that it slept again). A Vepar never sleeps (#483).
+- **A Halphas** keeps its own spell (`HerHusks.demons`, by cell, save v33): `demons.halphas` (2) × her heart's spell at her alarm, on her clock, starting a full spell when it wakes and dropped while asleep. **A Vepar** has none: its husk leaves with each raid (#483). A husk flies from the demon's cell (`Husk.from`), 2 s a cell along the ground, takes what hers take, and strikes as hers do; if its cell has left the front it strikes the front's cell nearest the demon. Two of a kind picking one cell send as one, the first by key. Her husks stop with her heart, and theirs with them.
+- **Amdusias** adds `demons.amdusias` (2) steps to her alarm while one stands within `demons.rouses` (3) of the hive's ground (`rousedBy`; #483); they go when it is taken.
 - **Valefor** halves the worth of the held deposit (a held cell of yield above 1) nearest it (`robbedBy`, in `harvestOrder`).
 - **Focalor** makes the level of each of the hive's cells within two of it count × `demons.focalor` (0.5) wherever the level gives something: a level of 5 works as 2.5. The builders raise it from the level it has (`countedOn` in `cell-levels.ts`).
-- **Raum** lowers the acting level of the building on a held cell nearest it by `demons.raum` (1) (`thrownBy`, in `workings`), never below 1 (#475). Room and prices read the levels raised and free.
+- **Raum** lowers the acting level of the building on a held cell nearest it by `demons.raum` (3, #483) (`thrownBy`, in `workings`), never below 1 (#475). Room and prices read the levels raised and free.
 - **Vinea** lowers what a cell within two of it can hold by `demons.vinea` (1), never below one (`wallsHeld`). No first fill stands one yet.
 - **On the map**: a mark a kind in the cell's middle (`Demon` in `src/ui/frontArt.tsx`, `DESIGN.md`), a reaching one drawn faint while it sleeps (`data-asleep`); a Halphas's or Vepar's husk drawn from its cell.
-- **The Inspector** heads a demon's cell with its name and writes `demon` and, for a reaching one, `awake` or `asleep · wakes within 3` (`asleep outside a breather` for Vepar), then its rule on a line of its own, wrapped where it must be and never cut (#471): `Halphas · demon · Golachab’s · depth 16 · asleep · wakes within 3 · husks at the front’s cell nearest it, every 2× her heart’s`; a cell beside a Buer says `a Buer beside it`.
+- **The Inspector** heads a demon's cell with its name and writes `demon` and, for a reaching one, `awake` or `asleep · wakes within 3` (nothing for Vepar, which never sleeps), then its rule on a line of its own, wrapped where it must be and never cut (#471): `Halphas · demon · Golachab’s · depth 16 · asleep · wakes within 3 · husks at the front’s cell nearest it, every 2× her heart’s`; a cell beside a Buer says `a Buer beside it`.
 - **The Grimoire** keeps one Demon entry (the plain three, their marks, and that two of a kind never stack) and an entry each for the seven, seen once a shell standing that kind is attempted or opened.
 - **Readouts**: `demonReadings(state)` (each standing demon, whether it sleeps and is awake, and the cell it picks), `halvedBy`, `thinnedBy`, `robbedBy`, `thrownBy`, `sendersOf`.
 - **The plain player** did nothing about a demon until the beeline. *(#455 built its beeline: spec 04, **Made exact by #455**.)*
@@ -531,6 +531,7 @@ Alarm       4 · 3 husks every 258 s · each takes 70 wax
 | Any cell of hers that turns something (#482) | as its row here | as its row here, then its class on a line of its own: `Stone · turns 90% of strike, none of magic`; `Plain · turns nothing` from Gamaliel on | as its row here | struck: `Strike` `Magic` `falls in` `recovers` | struck: `Melissae` · `8 of 8 · edges 4 of 4 · 2 of 4` |
 | A cell worn open (#482) | what the cell is | `open · taken when the hive touches it` | `Hold` · `0 / 1 191` | none | none |
 | A demon (#454) | its name: `Malphas`, `Bael`, `Buer`, `Halphas` | `demon · Lilith’s · depth 10` (and a reaching one's `awake` or `asleep · wakes within 3`), with `deposit ×4` on one; then its rule, `holds ×1.5`, on a line of its own (#471) | `Hold` | `recovers` | none |
+| A cell of her front no bee strikes, while others are at work (#483) | as its row here | as its row here | `Hold` | `recovers`, then why: `passed over · every place taken wears 109.9/s` where that is no more than it recovers, else `waits · every place taken wears 433.4/s` | none |
 | A struck cell | what the cell is, as above | as above | `Hold` | `Strike 21/s` `falls in 4:10` (or `won’t fall`) `recovers 6.8/s` | `Edges` · `4 of 4, 8 crowding · 2 of 4` |
 | Her heart | her name (`Lilith’s heart`) | `depth 17` | `Hold` | as her cell's, struck or not | `Alarm` · `0 · a husk every 360 s · each takes 40 wax`, on a shell that sends husks; else `Edges`, struck |
 | A planet | its name (`Sun`) · `level 3` | `habit Writing`, or `no habit` | `To level 4` · `6 / 9 h`, its credited hours against the next level's | none | none |

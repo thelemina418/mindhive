@@ -73,7 +73,7 @@ const DEMONS: readonly { kind: DemonKind; name: string; reads: string }[] = [
 ];
 /** The shells' own demons, each its mark on its own page (spec 02, The shells' demons); a reaching one also asleep, faint. */
 const OWN_DEMONS: Readonly<Partial<Record<Page, { kind: DemonKind; reads: string; sleeps: boolean }>>> = {
-  Vepar: { kind: 'vepar', reads: 'a crescent', sleeps: true },
+  Vepar: { kind: 'vepar', reads: 'a crescent', sleeps: false },
   Amdusias: { kind: 'amdusias', reads: 'two chevrons rising', sleeps: false },
   Valefor: { kind: 'valefor', reads: 'a deposit’s hexagon struck through', sleeps: true },
   Focalor: { kind: 'focalor', reads: 'a six-armed star', sleeps: false },

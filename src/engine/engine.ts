@@ -36,7 +36,7 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { aimReadout } from './orders';
 export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
-export { CLASSES, classOf, hasMagic, ratingsOf } from './classes';
+export { CLASSES, classOf, DEMON_CLASS, hasMagic, ratingsOf } from './classes';
 export type { CellClass } from './formation';
 export { buildingsHere, freeCell, mayMove, mayRaise, mayStand } from './buildings';
 export { buildingOf, buildingOn, leverOf, levelPrice, planetOf, queenGives, stopped, trainerOf, workingNow, type Working, type Workings } from './levers';
@@ -54,7 +54,7 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { magicIn, strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
 export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';
-export { REACHING, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsHeld, type Sender } from './demon-rules';
+export { SLEEPERS, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsHeld, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';

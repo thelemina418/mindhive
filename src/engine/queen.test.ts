@@ -94,7 +94,8 @@ describe('the powers on offer (spec 09, What lasts)', () => {
 
 /** `s` with its four first buildings and a chandlery raised, on honey enough, and played fifteen minutes: every caste at work. */
 const working = (): GameState => {
-  const rich = { ...withJelly(1000), honey: D(1e6) };
+  // Levels of the Armoury's power held already, or Gamaliel's ground turns all a new hive strikes (#483).
+  const rich = { ...withJelly(1000), queen: { ...NO_QUEEN, Mars: 3 }, honey: D(1e6) };
   const raised = acted(rich, ...(['armoury', 'nursery', 'armoury', 'chandlery'] as const).map((building) => ({ type: 'raise' as const, building, at: AT })));
   const s = acted(raised, { type: 'beginFocus', habit: null, minutes: null, at: AT });
   return acted(advanceTo(s, 2 * AT), { type: 'endFocus', at: 2 * AT }, { type: 'dismiss', at: 2 * AT });

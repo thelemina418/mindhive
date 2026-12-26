@@ -177,7 +177,7 @@ function playMs(state: GameState, ms: number): GameState {
     takes = huskTakes(raids, alarm);
     edge = struckable(shell, cells);
     thinned = thinnedBy(shell, cells);
-    senders = sendersOf(shell, cells, state.session.mode === 'breather', woken);
+    senders = sendersOf(shell, cells, woken);
   };
   let workers = -1;
   let rate = D(0);

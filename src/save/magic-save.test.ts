@@ -91,9 +91,9 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
     expect(load(changed((x) => (x.husks.next = 400)))!.husks.next).toBeCloseTo(alarmReadout(s)!.every, 9);
   });
 
-  it('keeps all the rest exactly: the honey, the bees, the wax, the levels, the combs and all real time', () => {
+  it('keeps all the rest exactly: the honey, the bees, the levels, the combs and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'map', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'map', 'wax', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(before[field]);
     // Version 41 marks the shell version 39 scouted.
     expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'scout'), 'mark'].sort());
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);

@@ -10,6 +10,9 @@ import { isPlain, type Plain } from './shape';
 /** What a cell of Gamaliel's held in full at version 39, as the ladder derived it: `base × growth^depth`, her heart as the rest. A Malphas's factor is the same now and leaves her cells' shares be. */
 const WAS: Holds = { base: 17000 * 0.05572, growth: 1.125, heart: 1 };
 
+/** What version 40 gave her cells (#482), until version 42 set them again. */
+export const MAGIC_HOLDS: Holds = { base: 1000, growth: 1.06, heart: 1.5 };
+
 /** `x` with `under` beneath what it holds; anything but an object is passed on. */
 const over = (under: Plain, x: unknown): unknown => (isPlain(x) ? { ...under, ...x } : x);
 
@@ -41,7 +44,7 @@ export function withMagic(state: unknown): unknown {
   const { orders, hive, buildings } = state;
   return {
     ...state,
-    map: reheld(state, 'gamaliel', WAS),
+    map: reheld(state, 'gamaliel', WAS, MAGIC_HOLDS),
     husks: sending(state, 'gamaliel'),
     orders: isPlain(orders) ? { ...orders, wants: over({ melissae: 'all' }, orders.wants) } : orders,
     buildings: over({ shrine: { level: 0, cell: null } }, buildings),

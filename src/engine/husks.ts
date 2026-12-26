@@ -14,7 +14,7 @@ import { cellGives, type Counted } from './cell-levels';
 import { crowdOn, worksAs } from './places';
 import { shellOf, type Shell } from './shells';
 import { vowAlarm } from './vows';
-import { rousedBy, senderEvery, struckAt, type Sender } from './demon-rules';
+import { raidOn, rousedBy, struckAt, type Sender } from './demon-rules';
 import type { ByCaste, CellWax, GameState, HerHusks, Husk, Vows } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -44,8 +44,8 @@ export const alarmZero = (shell: Shell, began: number | null = null): number => 
 /**
  * Her alarm (spec 09, Push back): a step for each cell the hive has come
  * nearer her heart, along the ground, than it began (Regnum's cells, the
- * nearest `began` from her heart, are ground it began on), and one more for
- * each cell taken near a standing Amdusias (`rousedBy`), starting `vowAlarm`
+ * nearest `began` from her heart, are ground it began on), and more
+ * while a standing Amdusias is near the hive's ground (`rousedBy`), starting `vowAlarm`
  * steps higher under Vigil (spec 06, Vows in levels); it falls only when she
  * takes that ground back, since it is read from the ground held. A shell
  * that sends no raids has none.
@@ -177,8 +177,9 @@ export interface Sending {
 /**
  * Her husks after one second (spec 09, Push back, Raids): the next raid
  * counted down, and sent when due, a husk at each of the front's first cells
- * by wax, as many as her alarm makes it (`raidSize`) and no two at one cell;
- * each demon of `senders` (spec 02, The shells' demons) counting down its
+ * by wax, as many as her alarm makes it (`raidSize`), and each Vepar's own
+ * with them, no two at one cell (`raidOn`);
+ * each Halphas of `senders` (spec 02, The shells' demons) counting down its
  * own, from its full spell when it wakes, and sending at its target from its
  * cell when due; and the husks that arrive this second. With no cell to
  * strike when one is due, none is sent and `raided` is false.
@@ -190,14 +191,15 @@ export function flown(shell: Shell, husks: HerHusks, { raids, alarm, front, pace
   const sent = (from: string, to: string): number => Math.max(1, Math.round(raids.fly * distance(shell, from, to)));
   if (next <= 0) {
     next += raidEvery(raids, alarm);
-    for (const target of front().slice(0, raidSize(raids, alarm))) {
+    for (const { target, from } of raidOn(front(), raidSize(raids, alarm), senders) as Pick<Husk, 'target' | 'from'>[]) {
       raided = true;
-      flying.push({ target, left: sent(heartOf(shell), target) });
+      flying.push({ target, left: sent(from ?? heartOf(shell), target), ...(from === undefined ? {} : { from }) });
     }
   }
   const demons: Record<string, number> = {};
   for (const s of senders) {
-    const every = senderEvery(s.kind, raidEvery(raids, alarm));
+    if (s.kind !== 'halphas') continue;
+    const every = raidEvery(raids, alarm) * TUNING.demons.halphas;
     let due = (husks.demons[s.from] ?? every) - pace;
     if (due <= 0) {
       due += every;

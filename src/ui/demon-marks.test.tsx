@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { demonsOf, initialState, neighbours, shellById, type DemonKind, type GameState } from '../engine/engine';
+import { demonsOf, initialState, neighbours, shellById, strikePlanOf, type DemonKind, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
-import { alsoHeld } from '../engine/ground.test-helper';
+import { alsoHeld, trained } from '../engine/ground.test-helper';
 import { inspection, inspectorLines } from './inspect';
 
 /**
@@ -67,12 +68,34 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · Plain · turns nothing · husks at the front’s cell nearest it, every 2× her heart’s$/);
+    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · Shrouded · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× her heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the levels of the hive’s cells within 2 count ×0\.5$/);
     // Awake once the front comes within three cells of it.
     const near = alsoHeld(s, neighbours(shellById('golachab'), halphas)[0]!);
-    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · Plain · turns nothing · husks at/);
+    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · Shrouded · turns 25% of strike, 97% of magic · husks at/);
+  });
+
+  it('writes the rules as #483 has them: a Vepar never asleep, an Amdusias by its distance, a Bael by its one soldier, a Raum by its three levels', () => {
+    const ruleOf = (id: 'gamaliel' | 'samael' | 'ghagsheblah', kind: DemonKind) => inspection(initialState(5, id), first(initialState(5, id), kind));
+    const vepar = ruleOf('gamaliel', 'vepar');
+    expect([vepar.rule, vepar.ground]).toEqual(['a husk of its own with every raid, at the front’s cell nearest it', 'Bulwark · turns 97% of strike, 25% of magic']);
+    expect(vepar.under.join(' ')).not.toMatch(/awake|asleep/);
+    expect(ruleOf('gamaliel', 'bael').rule).toBe('only the first soldier at each edge strikes in full');
+    expect(ruleOf('samael', 'amdusias').rule).toBe('her alarm +2 while it stands within 3 of the hive’s ground');
+    expect(ruleOf('ghagsheblah', 'raum').rule).toBe('the hive’s building nearest it works 3 levels lower');
+  });
+
+  it('says why a cell of the front is passed over: what every place taken would wear is less than it recovers (#483)', () => {
+    // Four soldiers and no power on Gamaliel: her first cells recover more than all their places wear.
+    const s = trained(alsoHeld(initialState(5, 'gamaliel'), '1,1', '2,-1'), { soldiers: 4 });
+    const idle = strikePlanOf(s).front;
+    expect(idle.every((c) => c.strike === 0)).toBe(true);
+    // With no bee at work anywhere the front's own word says it.
+    expect(inspectorLines(s, idle[0]!.key).join()).not.toContain('every place');
+    const soft = { ...s, map: { ...s.map, cells: { ...s.map.cells, '0,2': { ...s.map.cells['0,2']!, hold: D(1) } } } };
+    const other = strikePlanOf(soft).front.find((c) => c.key !== '0,2' && c.full < c.recovery)!;
+    expect(inspectorLines(soft, other.key).at(-1)).toMatch(/^passed over · every place taken wears [\d.]+\/s$/);
   });
 
   it('gives the rule a line of its own on the card, apart from the line that is cut short (#471)', () => {
