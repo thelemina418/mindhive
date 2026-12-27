@@ -17,7 +17,6 @@ import { cellAt, glideTo, navigatorOf } from './mapNavigation';
 import { Modal } from './Modal';
 import { sender } from './send';
 import { FIT, zoomAt, type Viewport } from './viewport';
-import { capitalise } from './words';
 
 export interface HiveKeysProps {
   state: GameState;
@@ -107,7 +106,7 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, open }: Hi
   );
 }
 
-/** Each key and what it does, as the sheet lists them. The buildings are named by the panel's order here. */
+/** Each key and what it does, as the sheet lists them. A digit for each building here. */
 export const keyLines = (state: GameState): readonly (readonly [readonly string[], string])[] => [
   [['←', '→', '↑', '↓'], 'Walk the map, cell by cell'],
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
@@ -117,6 +116,6 @@ export const keyLines = (state: GameState): readonly (readonly [readonly string[
   [['Shift', 'f', 'd'], 'The one before'],
   [['+', '-', '0'], 'Closer, further, the whole map'],
   [['b'], 'Draw the beeline to the cell, or clear it, in tending'],
-  ...buildingsHere(state).map((kind, i) => [[String(i + 1)], `Raise the ${capitalise(kind)}, in tending`] as const),
+  [buildingsHere(state).map((_, i) => String(i + 1)), 'Raise a building, in the panel’s order, in tending'],
   [['?'], 'This list'],
 ];

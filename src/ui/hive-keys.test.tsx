@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { beelineReadout, buildingsHere, demonReadings, depthOf, HEART, heartOf, shellOf, strikePlanOf, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { nextStop, readKey, stopsOf, type Pressed } from './hiveKeys';
-import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
+import { opened, playing as drawn, type Playing } from './panel-play.test-helper';
 import { busy } from './pointing.test-helper';
 
 /** The App drawn, and taken down after the test: its keys are the document's. */
@@ -154,9 +154,8 @@ describe('the keys of the hive screen', () => {
     const app = playing(rich());
     await press(app, '?');
     expect(sheet()?.querySelector('h2')?.textContent).toBe('Keys');
-    const lines = [...sheet()!.querySelectorAll('dl > div')].map((d) => [textOf(d.querySelector('dt')), textOf(d.querySelector('dd'))]);
-    expect(lines).toContainEqual(['1', 'Raise the Heart, in tending']);
-    expect(lines.filter(([, does]) => does!.startsWith('Raise'))).toHaveLength(buildingsHere(app.host.state.value).length);
+    const raise = [...sheet()!.querySelectorAll('dl > div')].find((d) => d.textContent?.includes('Raise'))!;
+    expect([...raise.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(buildingsHere(app.host.state.value).map((_, i) => String(i + 1)));
     await press(app, 'Escape');
     expect(sheet()).toBeNull();
     app.click([...app.root.querySelectorAll('.map-tools button')].find((b) => b.textContent?.trim() === 'Keys'));
