@@ -8177,3 +8177,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the author read the list as random text, and wanted the level stacked under the planet's name.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #575 The Heart's Queen powers beside its emblem
+
+**Built**: the Queen powers in the left column of the Heart's card, under the heading. The card's rows are never less than they hold.
+
+**Why**: in the card's two-column layout, on a small desktop window, a long list of powers ran over the bees under it. The row between them could shrink below its own text, so the card neither grew nor scrolled. The earlier check looked for text cut off, not for text over text.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

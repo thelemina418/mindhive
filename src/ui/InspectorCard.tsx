@@ -5,7 +5,7 @@
  * another where it is not:
  *
  *   who     the heading with its note, whose the cell is and its depth, the
- *           shell's class of ground, what a demon does, and what may be done;
+ *           shell's class of ground, the Heart's Queen powers, what a demon does, and what may be done;
  *   main    the lead over its bar, and what decides it: on the shell's cell
  *           the sum of what wears it, on a held one its walls and its honey;
  *   bees    each caste there by its map mark, its places on a bar, and those
@@ -15,7 +15,7 @@
  * The emblem, the bars and the marks are drawing only: the words beside them
  * say the same (`inspect.ts`).
  */
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import type { HeroId } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
@@ -51,15 +51,18 @@ function CellEmblem({ mark }: { mark: Mark }) {
   );
 }
 
-/** A line's parts with ` · ` between them, each part unbroken. */
+/** A line's parts with ` · ` between them, each part unbroken, the line breaking after a dot. */
 function Parts({ parts }: { parts: readonly string[] }) {
   return (
     <>
       {parts.map((part, i) => (
-        <span key={i} class="part">
-          {i > 0 && <span class="dot"> · </span>}
-          <span data-part>{part}</span>
-        </span>
+        <Fragment key={i}>
+          <span class="part">
+            <span data-part>{part}</span>
+            {i < parts.length - 1 && ' ·'}
+          </span>
+          {i < parts.length - 1 && ' '}
+        </Fragment>
       ))}
     </>
   );
@@ -169,6 +172,8 @@ function WallsOf({ walls: w }: { walls: Walls }) {
 }
 
 export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Mark; actions?: ComponentChildren }) {
+  // The Heart's second line is its Queen powers, the longest there is: it stands by the emblem, where there is room (#575).
+  const powers = mark.side === 'heart' ? r.more : null;
   return (
     <>
       <CellEmblem mark={mark} />
@@ -186,6 +191,16 @@ export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Ma
           </p>
           {r.ground !== undefined && <p class="inspector-ground">{r.ground}</p>}
           {r.rule !== undefined && <p class="inspector-rule">{r.rule}</p>}
+          {powers && (
+            <dl class="inspector-powers">
+              <div class="fact">
+                <dt>{powers.label}</dt>{' '}
+                <dd>
+                  <Parts parts={powers.value.split(' · ')} />
+                </dd>
+              </div>
+            </dl>
+          )}
         </div>
         <div class="inspector-main">
           <div class="inspector-lead">
@@ -198,7 +213,7 @@ export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Ma
           </div>
           {r.sum && <SumOf sum={r.sum} />}
           {r.walls && <WallsOf walls={r.walls} />}
-          <Rows of="inspector-facts" rows={r.more ? [...r.facts, r.more] : r.facts} />
+          <Rows of="inspector-facts" rows={r.more && !powers ? [...r.facts, r.more] : r.facts} />
         </div>
         <div class="inspector-bees-group">
           <Bees crews={r.crews} />
