@@ -325,7 +325,7 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the top of the Tree, and confirmed once when the shell still stands, since abandoning it pays no bounty; with auto-swarm on it happens by itself the moment a heart falls, even mid-session. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the foot of the Tree, and confirmed on a sheet that says what the hive earned and what it leaves unearned: abandoning a shell that stands pays no bounty; with auto-swarm on it happens by itself the moment a heart falls, even mid-session. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Attempt**:

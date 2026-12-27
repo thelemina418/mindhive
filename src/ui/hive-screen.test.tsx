@@ -92,8 +92,8 @@ describe('the Inspector with the map (#368)', () => {
     }
     // A Hero that leads the hive stands on its cells, and not on the Heart.
     const led: GameState = { ...seen(), hero: { id: 'warrior', slots: [], uses: {}, own: null } };
-    expect(draw(led, '1,0').querySelector('.cell-emblem .hero-emblem')).not.toBeNull();
-    expect(draw(led, HEART).querySelector('.cell-emblem .hero-emblem')).toBeNull();
+    expect(draw(led, '1,0').querySelector('.inspector .cell-emblem .hero-emblem')).not.toBeNull();
+    expect(draw(led, HEART).querySelector('.inspector .cell-emblem .hero-emblem')).toBeNull();
     // The shell's cell: its sigil's strokes in it, and its hue handed to the card.
     const card = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
     expect(card.getAttribute('data-side')).toBe('shell');

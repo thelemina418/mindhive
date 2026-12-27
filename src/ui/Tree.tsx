@@ -1,14 +1,15 @@
 /**
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
  * screen in the map's place, the panel kept beside it (#504), where the next
- * attempt is planned. Across its top, this hive and the next, auto-swarm and
- * Swarm (`Swarm`, #577). At its left the shells as one figure (`ShellTree`,
+ * attempt is planned. At its left the shells as one figure (`ShellTree`,
  * #557) with the one chosen read under it, where the next is marked. At its
  * right, each under a caption: who leads (`HeroPick`); the Queen powers (ADR 0028), a table read across, each power's building,
  * what it multiplies now and next, what the hive makes with each, and its
  * price; the vows for the next attempt (once a shell has fallen), each at a
  * level its control chooses; and the achievements held, read-only, once any
- * is. Every number is a pure engine readout, and every control asks
+ * is. At its foot, always in view, what all of it comes to: the next hive,
+ * auto-swarm, and `Swarm`, the page's main action (`Swarm`, #577, #579).
+ * Every number is a pure engine readout, and every control asks
  * `permits`, so it is drawn disabled where the engine would refuse it. No
  * control acts on more than one row.
  */
@@ -52,25 +53,29 @@ export interface TreeProps {
   now: () => number;
   /** Opens the Heroes' page. */
   onHero?: ((hero: HeroId) => void) | undefined;
+  /** The hive has swarmed, by hand. */
+  onSwarmed?: (() => void) | undefined;
 }
 
-export function TreePage({ state: s, dispatch, now, onHero }: TreeProps) {
+export function TreePage({ state: s, dispatch, now, onHero, onSwarmed }: TreeProps) {
   const send = sender(s, dispatch, now);
   return (
-    <section class="tree-page" aria-label="Tree">
-      <div class="tree-sheet">
-        <Swarm state={s} dispatch={dispatch} now={now} />
-        <section class="tree-group" aria-label="Shells">
-          <ShellTree state={s} send={send} />
-        </section>
-        <div class="tree-rest">
-          <HeroPick state={s} send={send} onHero={onHero} />
-          <QueenPowers state={s} send={send} />
-          <VowsTaken state={s} send={send} />
-          <AchievementsHeld state={s} />
+    <>
+      <section class="tree-page" aria-label="Tree">
+        <div class="tree-sheet">
+          <section class="tree-group" aria-label="Shells">
+            <ShellTree state={s} send={send} />
+          </section>
+          <div class="tree-rest">
+            <HeroPick state={s} send={send} onHero={onHero} />
+            <QueenPowers state={s} send={send} />
+            <VowsTaken state={s} send={send} />
+            <AchievementsHeld state={s} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+      <Swarm state={s} dispatch={dispatch} now={now} onSwarmed={onSwarmed} />
+    </>
   );
 }
 

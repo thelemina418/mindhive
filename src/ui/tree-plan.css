@@ -1,81 +1,64 @@
-/* The top of the Tree (#577): this hive and the next, auto-swarm and Swarm (`Swarm.tsx`), and who leads (`HeroPick.tsx`). */
+/* The Tree's foot (#577, #579): the next hive, auto-swarm and Swarm (`Swarm.tsx`), the sheet Swarm opens (`SwarmSheet.tsx`), and who leads, on the page (`HeroPick.tsx`). */
 
-/* ---------- This hive and the next, read across. ---------- */
+/* ---------- The foot: always in view under the page, over the screen's own edge. ---------- */
 
-.tree-plan {
-  grid-column: 1 / -1;
-  margin-bottom: 1.25rem;
-  border-bottom: 1.5px solid var(--ink);
+.swarm-foot {
+  flex: none;
+  container-type: inline-size;
+  border-top: 1.5px solid var(--ink);
 }
 
-.tree-plan table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: 0.9375rem;
-  line-height: 1.25rem;
-}
-
-.tree-plan :is(th, td) {
-  height: 2.5rem;
-  padding: 0 0.75rem 0 0;
-  text-align: left;
-  font-weight: 500;
-}
-
-.tree-plan .which {
-  width: 15.5rem;
-}
-
-.tree-plan th .note {
-  display: inline-flex;
+.foot-row {
+  display: grid;
+  grid-template:
+    'next next swarm' 2.25rem
+    'auto line swarm' 2.5rem / auto minmax(0, 1fr) 15rem;
   align-items: center;
-  gap: 0.25rem;
-  margin-left: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--soft);
+  gap: 0.375rem 1rem;
+  padding: 0.75rem 0;
 }
 
-.tree-plan .lock {
-  width: 0.875rem;
-  height: 0.875rem;
-  overflow: visible;
-}
-
-.tree-plan .shell {
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
-.tree-plan .led .emblem {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-right: 0.375rem;
-  vertical-align: middle;
-}
-
-/* What can't be changed is soft; what is chosen now is in ink. */
-.tree-plan [data-hive='this'] :is(.shell, .led, .vows) {
-  color: var(--soft);
-}
-
-.tree-plan [data-hive='next'] :is(th, td) {
-  border-top: 1px solid var(--rule);
-}
-
-/* ---------- Whether it leaves by itself, what will happen, and Swarm. ---------- */
-
-.swarm-row {
+.next-hive {
+  grid-area: next;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 3.25rem;
-  border-top: 1px solid var(--rule);
+  gap: 0.375rem 1.5rem;
+  min-width: 0;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.next-hive h2 {
+  margin: 0;
+}
+
+.next-hive > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.next-hive .shell b {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.next-hive .cell-emblem {
+  width: 2rem;
+}
+
+.next-hive .emblem {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.next-hive .vows {
+  color: var(--soft);
 }
 
 .auto-swarm {
-  flex: none;
+  grid-area: auto;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -95,19 +78,12 @@
   margin-left: -1.5px;
 }
 
-.swarm-row .swarm-line {
-  flex: 1 1 0;
-  min-width: 0;
+.swarm-foot .swarm-line {
+  grid-area: line;
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.25rem;
   text-wrap: pretty;
-}
-
-.swarm-acts {
-  flex: none;
-  display: flex;
-  gap: 0.5rem;
 }
 
 /* On, what will happen by itself is said heavier. */
@@ -115,56 +91,176 @@
   font-weight: 600;
 }
 
-/* Where the Tree is one column: each hive's note under its name, and what will happen on a line of its own, in two lines' room. */
-@container (max-width: 43.99rem) {
-  .tree-plan :is(th, td) {
-    height: 3.25rem;
-    padding-right: 0.5rem;
+/* The page's main action: the largest control on it, in honey once there is a shell banished to leave. */
+.swarm-foot .swarm {
+  grid-area: swarm;
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  gap: 0.125rem;
+  padding: 0 0.5rem;
+}
+
+.swarm-foot .swarm b {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: 0.01em;
+}
+
+.swarm-foot .swarm span {
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+
+:is(.swarm-foot .swarm, .swarm-go)[data-fell]:not(:disabled) {
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
+/* A narrower view: the line under both, over its whole width. */
+@container (max-width: 47.99rem) {
+  .foot-row {
+    grid-template:
+      'next swarm' 2.25rem
+      'auto swarm' 2rem
+      'line line' minmax(1.25rem, auto) / minmax(0, 1fr) 11rem;
   }
 
-  .tree-plan .which {
-    width: 34%;
-  }
-
-  .tree-plan th .note {
-    display: flex;
-    margin-left: 0;
-    line-height: 1.125rem;
-  }
-
-  .tree-plan .led .emblem {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-right: 0.25rem;
-  }
-
-  .tree-plan :is(td, .shell) {
-    font-size: 0.875rem;
-  }
-
-  .swarm-row {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.625rem 0;
-  }
-
-  .swarm-row .swarm-line {
-    order: 1;
-    flex-basis: 100%;
-    min-height: 2.5rem;
-  }
-
-  .tree-rest {
-    margin-top: 1.5rem;
+  .next-hive {
+    gap: 0.375rem 0.75rem;
   }
 }
 
-/* A phone: the Hero by name alone; its emblem is in the cells below. */
+/* A phone: the next hive on two lines, and Swarm across the foot. */
 @container (max-width: 29.99rem) {
-  .tree-plan .led .emblem {
-    display: none;
+  .foot-row {
+    grid-template:
+      'next' auto
+      'auto' 2.25rem
+      'line' minmax(2.5rem, auto)
+      'swarm' 3.5rem / minmax(0, 1fr);
   }
+
+  .next-hive {
+    flex-wrap: wrap;
+  }
+
+  .next-hive h2 {
+    flex-basis: 100%;
+  }
+
+  .foot-row .next-hive .shell b {
+    font-size: 1.125rem;
+  }
+
+  .auto-swarm {
+    justify-content: space-between;
+  }
+}
+
+/* ---------- The sheet Swarm opens. ---------- */
+
+.report-modal:has(> .swarm-sheet) {
+  grid-template-columns: minmax(0, 27rem);
+}
+
+/* Who leaves and for where: two cells that share an edge. */
+.swarm-pair {
+  --pair: 7rem;
+  display: flex;
+  justify-content: center;
+}
+
+.swarm-pair > svg {
+  flex: none;
+  width: calc(var(--pair) * 1.0508);
+  height: calc(var(--pair) * 1.2125);
+}
+
+.swarm-pair > svg + svg {
+  margin-left: calc(var(--pair) * -0.0305);
+}
+
+.swarm-sheet h2 {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.report .swarm-from {
+  text-align: center;
+  color: var(--soft);
+}
+
+.report .swarm-jelly {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.swarm-jelly b {
+  margin-right: 0.25rem;
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+}
+
+.swarm-sheet section {
+  margin-top: 1rem;
+}
+
+.swarm-sheet h3 {
+  margin: 0;
+  font-size: var(--caption);
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.swarm-sheet dl {
+  margin: 0.25rem 0 0;
+}
+
+.swarm-sheet dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3125rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.swarm-sheet dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.swarm-sheet section:not([data-earned]) :is(dt, dd) {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.report .swarm-behind {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+.swarm-sheet .report-actions button {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.swarm-sheet .swarm-go {
+  font-weight: 600;
 }
 
 /* ---------- Who leads: three cells that share their edges, and the one chosen beside them. ---------- */
@@ -177,7 +273,7 @@
 }
 
 .hero-cells {
-  --hex: 5rem;
+  --hex: 4.25rem;
   position: relative;
   flex: none;
   width: calc(var(--hex) * 2);
@@ -214,6 +310,18 @@
   color: var(--soft);
 }
 
+/* The one shown and not chosen: a heavy line inside its edge. */
+.hero-cells .hex-cell[data-shown]:not([aria-pressed='true']) .face > .edge {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+
+/* The Hero shown: its portrait, as tall as the cells beside it. */
+.hero-pair .portrait {
+  width: 7.5rem;
+  height: 8.6538rem;
+}
+
 .hero-chose {
   flex: 1 1 0;
   min-width: 0;
@@ -228,6 +336,12 @@
   font-weight: 500;
   line-height: 1.875rem;
   letter-spacing: -0.01em;
+}
+
+.hero-chose .hero-stand {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--soft);
 }
 
 .hero-chose .hero-gives {
@@ -254,4 +368,31 @@
 .hero-chose li svg {
   width: 1.75rem;
   height: 1.75rem;
+}
+
+/* Where there is less room, the cells and the portrait a step smaller, and on a phone the words under them. */
+@container (max-width: 57.99rem) {
+  .hero-cells {
+    --hex: 3.5rem;
+  }
+
+  .hero-pair {
+    gap: 1rem;
+  }
+
+  .hero-pair .portrait {
+    width: 6.25rem;
+    height: 7.2115rem;
+  }
+}
+
+@container (max-width: 34.99rem) {
+  .hero-pair {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-chose {
+    flex-basis: 100%;
+  }
 }

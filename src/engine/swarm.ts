@@ -35,7 +35,7 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
  * by hand, or the highest open. Read at the swarm, by itself or by
  * hand: from a shell that stands, with the mark following, a swarm by hand
  * goes to the highest open shell then, a fresh start on it while it is it
- * (Made exact by #443), and Swarm's asking names it (`swarmAsks`).
+ * (Made exact by #443), and the sheet that confirms it names it (`swarmsNowTo`).
  */
 export const marked = (state: Pick<GameState, 'mark' | 'ladder'>): ShellId => (state.mark === 'highest' ? nextUp(state.ladder.defeats) : state.mark);
 
@@ -68,10 +68,8 @@ export const playsOn = (state: GameState): boolean => fallen(state) && !pastTheG
 /** The shell `to` as a swarm from the shell attempted names it: `a fresh Gamaliel` for that one again, else its name. */
 const named = (state: GameState, to: ShellId): string => (to === state.ladder.shell ? `a fresh ${shellOf(state).name}` : shellById(to).name);
 
-/** The one line Swarm asks before leaving a shell that still stands, naming where it flies (`Swarm to Samael · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once. */
-export function swarmAsks(state: GameState): string | null {
-  return fallen(state) ? null : `Swarm to ${named(state, marked(state))} · ${shellOf(state).name} stands · no bounty`;
-}
+/** Where a swarm by hand would fly now, in words: the shell marked, `a fresh Gamaliel` where it is the one attempted. */
+export const swarmsNowTo = (state: GameState): string => named(state, marked(state));
 
 /**
  * What the next swarm waits for, in one line (spec 06, Guardrails: a swarm by

@@ -17,7 +17,9 @@
  * Clicking a cell selects it for the Inspector (`onCell`): a full ink
  * outline. In tending a drag that starts on the hive's ground beside the shell's draws the beeline through
  * its cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
- * anywhere else pans. Pointing at a cell with a mouse previews it
+ * anywhere else pans. With a Work in hand (`placing`; #579) the cells that
+ * don't take it lie under a veil of the sheet, and the one pointed at that
+ * does shows it as it would lie. Pointing at a cell with a mouse previews it
  * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
  * Inspector reads (pointed at, focused, or selected) shows its strike: an
  * arrow across each edge striking it, or striking out of it (`Arrows`; ADR
@@ -45,7 +47,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, type GameState, type Shell } from '../engine/engine';
+import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, type GameState, type Shell, type WorkKind } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -53,7 +55,7 @@ import { ClassGrain, clearOf } from './classArt';
 import { PlanetLevels } from './PlanetLevels';
 import { CellMarks } from './CellMarks';
 import { BuerWheel } from './BuerWheel';
-import { WorkGround } from './workArt';
+import { WorkGround, WorkShape } from './workArt';
 import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { span } from './format';
@@ -108,11 +110,13 @@ export interface ShellMapProps {
   tracing?: Tracing | null;
   /** The cell a tick on the session's line points to (#400): ringed in ink. None when not given. */
   tickCell?: Signal<string | null>;
+  /** The Work in hand, and the cells that take it. None when not given. */
+  placing?: { readonly kind: WorkKind; readonly cells: ReadonlySet<string> } | null;
   /** Opens the sheet of keys (#524): its button stands beside `Fit`. None when not given. */
   onKeys?: () => void;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, onKeys }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, placing = null, onKeys }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -190,6 +194,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         }}
         onPointerLeave={() => (pointing.mouse.value = null)}
         data-shell={shell.id}
+        data-placing={placing?.kind}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
       >
         <defs>
@@ -251,6 +256,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               data-level={c.level ?? undefined}
               data-front={c.front || undefined}
               data-reached={c.reached || undefined}
+              data-takes={placing?.cells.has(p.key) || undefined}
               class={held ? 'cell held' : 'cell shell'}
               transform={place(p.key)}
               role="button"
@@ -325,6 +331,17 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           </g>
         )}
         {swarm && <BeeMarks swarm={swarm} work={work} />}
+        {placing && (
+          <g class="placing" aria-hidden="true">
+            {live.map((p) => !placing.cells.has(p.key) && <polygon key={p.key} class="veil" points={WHOLE} transform={place(p.key)} />)}
+            {previewed !== null && placing.cells.has(previewed) && (
+              <g class="laid-down" data-laid-down={previewed} transform={place(previewed)}>
+                <polygon points={CELL} />
+                <WorkShape kind={placing.kind} />
+              </g>
+            )}
+          </g>
+        )}
       </svg>
       <div class="map-tools">
         <PlanetLevels state={state} />

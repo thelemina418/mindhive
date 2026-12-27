@@ -8195,3 +8195,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: the header's places were measured with the longest figures at nine window sizes: nothing beside the honey moves, but on a phone. The panel was measured full at the same sizes. To fit at 720 px of height the air over each group and between rows gives way first.
 
 No time moves: the pace runner's plain player turns auto-swarm on as it takes the first swarm by hand. The save is version 54.
+
+### #579 This hive on the panel's head, the swarm at the Tree's foot with a sheet, and Works picked up and set down
+
+**Built**: the head of the tending panel as the Hero against the shell, with the Hero abilities under them; the chosen Hero's portrait on the Tree, any of the three shown in every mode; the Tree's foot, always in view, with the next hive, auto-swarm and `Swarm`; the sheet that confirms a swarm and lists what the hive earned (`attemptEarned`); Works picked up in the panel and set down on the map. The rules are in spec 09.
+
+**Why**: the author wanted the swarm to be the Tree's main action, with its rewards shown; the current hive told on the panel, like a versus screen; and reached for a Work first and its cell second. In a session a press on another Hero did nothing, so it couldn't be looked at.
+
+**How**: the panel was measured full at nine window sizes and needs no scrolling from 1280×720. Its head gives way to a short window before its rows do. The royal jelly is still paid as it is earned, so a hive that stays after the fall may spend it; the sheet only tells it.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

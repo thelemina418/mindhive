@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
+import { sheet } from './swarm-sheet.test-helper';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { army, lastCell, oneMoreOnShell, staysOn } from '../engine/ground.test-helper';
@@ -87,9 +88,9 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
 /** Lilith a cell from falling with auto-swarm off and one more cell of the shell's held fast: the hive stays on it after the fall, which is not its completion. */
 const staying = (): GameState => army(oneMoreOnShell(staysOn(lastCell()), D(1e12)));
 
-const swarmLine = (root: Element) => text(root.querySelector('.tree-plan .swarm-line'));
-/** The rows over the Tree: this hive and the next, each cell in words. */
-const hives = (root: Element) => [...root.querySelectorAll('.tree-plan tbody tr')].map((r) => [...r.children].map(text));
+const swarmLine = (root: Element) => text(root.querySelector('.swarm-foot .swarm-line'));
+/** The next hive at the Tree's foot: its shell, its Hero and its vows. */
+const next = (root: Element) => [...root.querySelectorAll('.next-hive > span')].map(text);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -172,48 +173,55 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(buttonNamed(app.root, 'Tree')).toBeUndefined();
   });
 
-  it('stands at the top of the Tree after the first fall, under this hive and the next, and waits in focus', async () => {
+  it('stands at the foot of the Tree after the first fall, by the next hive, and waits in focus', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     // Nowhere on the map's view: not in the panel, nor in the session bar (#577).
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
     await app.click('Tree');
-    expect(app.root.querySelector('.tree-sheet')!.firstElementChild!.classList.contains('tree-plan')).toBe(true);
+    // Outside what scrolls, so it is always in view.
+    expect(app.root.querySelector('.tree-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true);
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
-    expect(hives(app.root)).toEqual([
-      ['This hiveonly its Hero is open', 'Gamaliel', 'no Hero', 'no vows'],
-      ['Next hivechosen below', 'Samael', 'no Hero', 'no vows'],
-    ]);
+    expect(next(app.root)).toEqual(['Samael', 'no Hero', 'no vows']);
+    // This hive is on the panel's head, against its shell.
+    expect(text(app.root.querySelector('.panel .versus b.against'))).toBe('Gamaliel');
     app.begin();
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
   });
 
-  it('asks once, in one line naming where it flies, from a shell that still stands, and flies to the highest open: a fresh Gamaliel while it is it', async () => {
+  it('from a shell that still stands, confirms on a sheet that names where it flies and what is left unearned: a fresh Gamaliel while it is the highest open', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Tree');
     const seed = app.tab.state.value.map.seed;
-    const acts = () => [...app.root.querySelectorAll('.swarm-acts button')].map((b) => text(b));
+    expect(text(app.root.querySelector('.swarm-foot .swarm'))).toBe('SwarmGamaliel still stands');
     await app.click('Swarm');
-    expect(swarmLine(app.root)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
-    expect(acts()).toEqual(['Stay', 'Swarm']);
+    expect(sheet(app.root)).toMatchObject({ head: 'Swarm to a fresh Gamaliel', jelly: null, earned: [], left: ['Gamaliel banished: 60 royal jelly'] });
+    expect(sheet(app.root)!.from).toMatch(/^Gamaliel still stands, after /);
     await app.click('Stay');
-    expect(acts()).toEqual(['Swarm']);
+    expect(sheet(app.root)).toBeNull();
     expect(app.tab.state.value.map.seed).toBe(seed);
     await app.click('Swarm');
-    await app.click('Swarm');
+    await app.click('Swarm to a fresh Gamaliel');
     expect(app.tab.state.value.ladder.shell).toBe('gamaliel');
     expect(app.tab.state.value.map.seed).not.toBe(seed);
+    expect(app.view.value).toBe('hive');
   });
 
-  it('leaves a fallen shell at once, the Goal naming where to', async () => {
+  it('from a fallen shell, tells what the hive earned and what its last cells would still pay, the Goal naming where to', async () => {
     const app = inBrowser(staying()).open();
     await afterTheFall(app);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Gamaliel');
     await app.click('Tree');
     expect(swarmLine(app.root)).toBe('Lilith is banished. The hive stays until you swarm. Its every cell taken pays 15 jelly, once.');
+    expect(app.root.querySelector('.swarm-foot .swarm')!.hasAttribute('data-fell')).toBe(true);
+    const jelly = app.tab.state.value.jelly.toNumber();
     await app.click('Swarm');
+    expect(sheet(app.root)).toMatchObject({ head: 'Swarm to Gamaliel', from: 'Lilith is banished, after 10 min', jelly: '30 royal jelly earned', earned: ['Lilith banished: 30 royal jelly'], left: ['Its last cell: 15 royal jelly'] });
+    await app.click('Swarm to Gamaliel');
     expect(app.tab.state.value.ladder.shell).toBe('gamaliel');
+    // Paid as it was earned: the swarm pays nothing.
+    expect(app.tab.state.value.jelly.toNumber()).toBe(jelly);
   });
 
   it('turns auto-swarm on and off, off at first, and says so on every view while it is on (#577)', async () => {
@@ -221,6 +229,8 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await afterTheFall(app);
     await app.click('Tree');
     await app.click('Swarm');
+    await app.click('Swarm to Gamaliel');
+    await app.click('Tree');
     const pressed = () => text(app.root.querySelector('.auto-swarm [aria-pressed="true"]'));
     const goalLine = () => text(app.root.querySelector('.goal .value'));
     expect(pressed()).toBe('Off');
@@ -281,7 +291,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect([...app.root.querySelectorAll('.tree-ring.chosen')].map((r) => r.getAttribute('data-ring'))).toEqual(['thaumiel']);
   });
 
-  it('marks a shell, which the next hive’s row names, keeps it across a reload, and always has one marked', async () => {
+  it('marks a shell, which the Tree’s foot names, keeps it across a reload, and always has one marked', async () => {
     const { b, open } = inBrowser(lastCell());
     const app = open();
     await afterTheFall(app);
@@ -296,7 +306,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     const again = open();
     expect(again.tab.state.value.mark).toBe('lilith');
     await again.click('Tree');
-    expect(hives(again.root)[1]![1]).toBe('Lilith');
+    expect(next(again.root)[0]).toBe('Lilith');
     // Pressed again it stays marked: another is marked in its place.
     await again.tap('Lilith');
     await again.click('Marked Lilith');

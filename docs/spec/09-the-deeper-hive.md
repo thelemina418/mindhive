@@ -85,7 +85,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 
 A **Work** is one improvement on a held cell the player chooses. It is what the Lodge's level is for beside its builders.
 
-- **Ordered in tending**, from the panel's row of Works, for the cell selected (#556), and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
+- **Ordered in tending**: picked up from the panel's row of Works and set down on a cell of the map (#579), or from a cell's card, and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
 - **It asks twice what the cell's next level does**, and no honey.
 - **One for every three levels raised of the Lodge**, those under way counted. Free levels don't count, so none is lost when a session ends.
 - **One a cell**, on any held cell but the Heart. It may be taken down in tending, at once and for nothing, and another put in its place.
@@ -202,7 +202,7 @@ A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other, and for an aimed one that acts for 50 minutes: Keystone, and Sanctuary with its longer upgrade *(the author, 2026-12-27)*.
 - **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
-- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and never on the map.
+- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and, since #579, on the Tree, never on the map.
 
 ### The Warrior · the Broken Sting
 
@@ -856,6 +856,17 @@ From the author's play on 2026-12-27. No pace moves: the plain player turns auto
 - **The tending panel holds nothing of the swarm**, and a full one needs no scrolling from 1280×720. Once a shell is banished, the line over the card has a button to the Tree.
 - **What ticks is smooth and stands still**: the card's bars follow the clock between the hive's steps, honey past a million keeps both decimals, and its place in the header holds its longest run.
 - **The save is version 54.** Auto-swarm is off in every older save, and none marked becomes the highest open shell.
+
+### #579: this hive on the panel, the swarm at the Tree's foot, and Works in hand
+
+From the author's play on 2026-12-27. No pace moves.
+
+- **The panel's head sets the hive against the shell**: who leads it, in honey, at the left, and the shell in its hue at the right, the cells each holds under its name and the ground shared between them on one bar. The Hero abilities are a row under them.
+- **The Tree shows one Hero in full**, by its portrait (it stood on the Hero's page alone). Pressing any of the three shows it, in every mode; in tending it also chooses one won.
+- **The Tree's foot is always in view**: the next hive, auto-swarm, what will happen, and `Swarm`, the page's largest control, in honey once the shell is banished. This hive has no row on the Tree.
+- **`Swarm` opens a sheet**, from a fallen shell too: what the hive earned (its bounty, its Hero's renown, its every cell taken, its reliquaries), what leaving leaves unearned, and what stays behind. Then the map shows where it landed.
+- **A Work is picked up and set down**. In hand, it follows the mouse, is filled with ink in the panel over a band that says what the cell pointed at would do, and veils the cells that don't take it. Escape, a right click, or a press on it again puts it back. A cell's card still sends one straight to its cell.
+- **Honey on a Work means one is free**, whatever cell is selected. All placed, one is picked up to take another's place.
 
 ## Order of building
 
