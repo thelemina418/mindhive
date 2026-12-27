@@ -12,9 +12,7 @@ import { mayTrain, permits, workingNow, type BuildingKind, type GameState, type 
 import { KindMark } from './buildArt';
 import { MIX } from './MixBar';
 import { inSession } from './MarkRow';
-
-/** One of each caste, as a button names it. */
-const ONE: Readonly<Record<TrainedCaste, string>> = { nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
+import { ONE } from './words';
 
 /** Bees of one caste in a row in the queue: how many, where the last of them stands, and whether the first may be trained now. */
 export interface Run {

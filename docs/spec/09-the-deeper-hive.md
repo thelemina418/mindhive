@@ -549,6 +549,13 @@ From the author's play of Gamaliel: "just be able to queue the list one-by-one o
 - **Save version 44**: a rank of castes says nothing of how many bees are to come, so it is emptied. What is wanted of each caste is kept.
 - **The plain player's times**, in 25-minute sessions and in 50: Lilith 1:31 and 1:53, Gamaliel 3:43 and 4:13.
 
+### #525: a stalled front says what would move it
+
+From the author's play of Gamaliel, who stood before her heart with too few melissae and nothing saying so. On that hive the line reads `Stalled · 23 more melissae`. The rule is in spec 02, **The front's word**. It moves no pace.
+
+- **Raids are left out.** Where her husks retake ground as fast as it falls, ground changes hands and the front never reads `Stalled`.
+- **The fewer bees win**, soldiers on a tie, and a building is named only where neither arm has the room.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

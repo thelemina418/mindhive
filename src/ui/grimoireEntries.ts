@@ -92,7 +92,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Stall: {
     title: 'Stall',
-    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`],
+    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`, 'While none of her cells there is falling, the line over the map says the least that would move it: so many more soldiers or melissae, or the building to raise to have room for them.'],
   },
   Deposit: {
     title: 'Deposit',

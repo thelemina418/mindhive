@@ -328,6 +328,8 @@ export const TUNING = {
    * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.
    */
   frontWord: { advancing: 600, pushedBack: 120, stalled: 600 },
+  /** A stalled front names the building to raise, as far as so many levels up (#525): past that it is ground and not a level the hive wants. */
+  stall: { levels: 9 },
   /**
    * Notches (spec 02, The contest): a struck cell's strike ÷ recovery up to
    * `held` cuts one, up to `slow` two, past it three.

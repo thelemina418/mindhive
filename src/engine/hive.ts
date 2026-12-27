@@ -8,7 +8,7 @@ import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
-import { magicIn, strikePlan, struckIn, type StrikePlan } from './strike';
+import { magicIn, strikePlan, struckIn, type StrikeInput, type StrikePlan } from './strike';
 import { queenGives, workingNow, type Workings } from './levers';
 import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { bees } from './training';
@@ -43,14 +43,13 @@ export const strikePerSoldier = (state: DeedsOf, works: Workings): number => wor
 /** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised. */
 export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 ? works.shrine.each : 0);
 
-/** The two arms now (`strikePlan`): the hive's soldiers on the front, at the levels of its ground and the strike their armoury gives them, its melissae up to two deep, and her recovery as the vows and Apertum leave it. */
-export function strikePlanOf(state: GameState): StrikePlan {
-  const works = workingNow(state);
+/** What the two arms are planned from, the buildings working as `works`: the levels of the hive's ground, the strike and the magic a bee gives, and her recovery as the vows and Apertum leave it. */
+export function armsInput(state: GameState, works: Workings): StrikeInput {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const vows = state.vows;
   const expansion = achievementFactor(state, 'expansion');
-  return strikePlan(shell, cells, state.hive.trained, {
+  return {
     counted: countedOn(shell, cells, state.levels),
     aim: state.orders.aim,
     beeline: beelineInEffect(state)?.cells ?? null,
@@ -58,8 +57,11 @@ export function strikePlanOf(state: GameState): StrikePlan {
     magic: magicPerMelissa(works),
     recovery: (key) => shellRecovery(shell, cells, key, vows, expansion),
     hold: (key) => cells[key]!.hold.toNumber(),
-  });
+  };
 }
+
+/** The two arms now (`strikePlan`): the hive's soldiers on the front and its melissae up to two deep. */
+export const strikePlanOf = (state: GameState): StrikePlan => strikePlan(shellOf(state), state.map.cells, state.hive.trained, armsInput(state, workingNow(state)));
 
 /** The soldiers' strike per second on each cell they strike now, in the aim's order. */
 export const strikes = (state: GameState): Record<string, number> => struckIn(strikePlanOf(state));
