@@ -15,7 +15,7 @@
  * the same on whatever stands under them. Choosing a cell reads it
  * beside the figure: its name, the sphere, its defeats and bounty, and on
  * Lilith Regnum with its rank (spec 06, Virtues), with `Mark`, or `Marked`
- * on the shell marked, which one tap sets aside. The shell attempted now
+ * on the shell marked: one always is (#577). The shell attempted now
  * has a band of honey inside its edge: honey is the hive's side, and it is there. Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
@@ -88,7 +88,7 @@ function opensOn(s: GameState): ShellId {
   return at === 'propylaia' ? 'lilith' : isSphere(at) ? at : (beyond(s) ?? 'thaumiel');
 }
 
-export function ShellTree({ state: s, send, children }: { state: GameState; send: Send; children?: preact.ComponentChildren }) {
+export function ShellTree({ state: s, send }: { state: GameState; send: Send }) {
   const [selected, select] = useState<ShellId>(() => opensOn(s));
   const [pointed, point] = useState<ShellId | null>(null);
   const past = beyond(s);
@@ -151,7 +151,6 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
       )}
       <div class="tree-beside">
         <Readout state={s} reading={shellReadout(s, selected)} send={send} />
-        {children}
       </div>
     </div>
   );
@@ -172,9 +171,9 @@ function Ring({ of, look, here }: { of: Sphere; look: string; here: boolean }) {
   );
 }
 
-/** The readout of the shell chosen: its name and sphere, its defeats and bounty, Regnum's line on Lilith (spec 06, Virtues), or that it is undiscovered and what opens it, and Mark (`Marked`, which sets the mark aside). Every line's room is always kept, so choosing or marking moves nothing. */
+/** The readout of the shell chosen: its name and sphere, its defeats and bounty, Regnum's line on Lilith (spec 06, Virtues), or that it is undiscovered and what opens it, and Mark (`Marked` where it is). Every line's room is always kept, so choosing or marking moves nothing. */
 function Readout({ state, reading: r, send }: { state: GameState; reading: ShellReadout; send: Send }) {
-  const intent = { type: 'mark', shell: r.marked ? null : r.shell } as const;
+  const intent = { type: 'mark', shell: r.shell } as const;
   return (
     <div class="tree-readout" aria-live="polite">
       <p class="tree-name">{r.known ? r.name : 'Undiscovered'}</p>
@@ -184,7 +183,7 @@ function Readout({ state, reading: r, send }: { state: GameState; reading: Shell
       </p>
       <p class="tree-defeats">{r.known ? defeatsLine(r) : opensAfter(state, r)}</p>
       <p class="tree-virtue">{r.virtue ?? ''}</p>
-      <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}, set aside` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
+      <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={!r.marked && permits(state, intent) !== true} onClick={() => send(intent)}>
         {r.marked ? 'Marked' : 'Mark'}
       </button>
     </div>

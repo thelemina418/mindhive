@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt, fmtRate } from './num';
+import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt, fmtRate, fmtSteady } from './num';
 
 const THIN = ' ';
 
@@ -124,5 +124,11 @@ describe('fmtRate: a rate per second, one decimal place', () => {
 
   it('hands over to fmt from 1e6', () => {
     expect(fmtRate(D(1.23e45))).toBe('1.23e45');
+  });
+});
+
+describe('fmtSteady', () => {
+  it('is fmt with both decimals of a mantissa, so a tick never shortens it', () => {
+    for (const [n, reads] of [[999_999, `999${THIN}999`], [1e6, '1.00e6'], [6.2e7, '6.20e7'], [6.19e7, '6.19e7'], ['1e400', 'e400'], [0, '0']] as const) expect(fmtSteady(D(n)), String(n)).toBe(reads);
   });
 });

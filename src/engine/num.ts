@@ -97,6 +97,15 @@ export function fmt(d: Num): string {
   return prefix + body(v);
 }
 
+/**
+ * A total that ticks in one place, as the top strip's honey does: `fmt`, but a
+ * mantissa keeps both its decimals (`6.20e7`), so no tick makes it shorter
+ * and moves what stands after it.
+ */
+export function fmtSteady(d: Num): string {
+  return fmt(d).replace(/^(e*)(\d)(?:\.(\d+))?(?=e)/, (_, e: string, whole: string, part = '') => `${e}${whole}.${part.padEnd(2, '0')}`);
+}
+
 /** A total against the gate it fills, `410 / 615` (spec 14, gates show progress). */
 export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(paid)} / ${fmt(D(threshold))}`;
 

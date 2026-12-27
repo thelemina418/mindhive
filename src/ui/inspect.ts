@@ -11,7 +11,7 @@
  * bees and the walls are `inspectWork.ts`.
  */
 import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
-import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
+import { D, fmt, fmtRate, fmtSteady, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { timer } from './format';
 import { ABILITY_NAMES } from './heroWords';
@@ -189,10 +189,10 @@ function levelLead(state: GameState, key: string, run: Between | null): Lead {
   };
 }
 
-/** The Heart's lead: the hatching, bees an hour, its bar the part of the next bee hatched: `Hatching` · `12/h`. */
+/** The Heart's lead: the hatching, bees an hour, its bar the part of the next bee hatched, by the clock and not the step, and full where they come faster than one a second: `Hatching` · `12/h`. */
 function hatchingLead(state: GameState): Lead {
-  const { brood } = state.hive;
-  return { label: 'Hatching', beside: null, value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h'), fill: Math.max(0, Math.min(1, brood - Math.floor(brood + 1e-9))) };
+  const next = nextBee(state);
+  return { label: 'Hatching', beside: null, value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h'), fill: next === null ? 0 : next.each < 1 ? 1 : next.grown };
 }
 
 /** A shell cell's lead: its hold against its full hold, and when it is whole again (`Hold` · `2 211 / 3 417` · `whole in 3:20`). */
@@ -249,7 +249,7 @@ export function inspection(state: GameState, key: string, run: Between | null = 
     const sum = sumOn(state, key);
     return { ...said, lead: holdLead(state, key, run), sum, facts: factsOf(state, key, sum), walls: null };
   }
-  return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), sum: null, facts: factsOf(state, key, null), walls: wallsOn(state, key) };
+  return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), sum: null, facts: factsOf(state, key, null), walls: wallsOn(state, key, run) };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */
@@ -266,9 +266,11 @@ export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2
  */
 export function ledgerLines(state: GameState, honey: Num = state.honey): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
   const next = nextBee(state);
+  const rate = honeyRate(state);
   return {
-    honey: fmt(honey),
-    rate: `+${fmtRate(honeyRate(state))}/s`,
+    honey: fmtSteady(honey),
+    // From five figures its tenths say nothing, and take the room of the slot.
+    rate: `+${rate.gte(10_000) ? fmtSteady(rate) : fmtRate(rate)}/s`,
     bees: fmt(D(bees(state).total)),
     hatching: next === null ? null : `+${perMinute(1 / next.each)}`,
     jelly: showsJelly(state) ? fmt(state.jelly) : null,

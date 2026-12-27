@@ -4,7 +4,7 @@
  * whether a cell of the shell's falls (`sumOn`: strike and magic less what it
  * recovers), and a held cell's walls (`wallsOn`). Pure.
  */
-import { buildersNow, fallsIn, frontWalls, fullShellHold, HEART, isOpen, layingNow, posts, secondsAhead, shellOf, shellRecoveryOn, stoodOf, strikePlanOf, TUNING, unrestReadout, workerPlaces, type GameState } from '../engine/engine';
+import { buildersNow, fallsIn, frontWalls, fullShellHold, HEART, isOpen, layingNow, posts, secondsAhead, shellOf, shellRecoveryOn, stoodOf, strikePlanOf, TUNING, unrestReadout, workerPlaces, type Between, type GameState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import type { Mark } from './CasteMark';
 import { fallSpan } from './format';
@@ -140,14 +140,16 @@ export function mendsIn(state: GameState, key: string): string | null {
   return gains <= 0 || short < 1 ? null : `whole in ${countdown(secondsAhead(state, short / gains))}`;
 }
 
-/** The walls of `key`, on the front of a shell that sends husks; null anywhere else. */
-export function wallsOn(state: GameState, key: string): Walls | null {
+/** The walls of `key`, on the front of a shell that sends husks, the one being laid run on between the hive's steps by `run`; null anywhere else. */
+export function wallsOn(state: GameState, key: string, run: Between | null = null): Walls | null {
   const w = key === HEART ? undefined : frontWalls(state).find((f) => f.key === key);
   if (w === undefined) return null;
   const rate = layingNow(state).filter((l) => l.key === key).reduce((n, l) => n + l.rate, 0);
   const takes = unrestReadout(state)?.takes ?? 0;
-  const part = w.part ?? 0;
-  return { full: w.full, holds: w.holds, part, next: w.full >= w.holds || rate <= 0 ? null : `next in ${countdown(secondsAhead(state, ((1 - part) * takes) / rate))}` };
+  const laid = run?.walls(key) ?? w.full + (w.part ?? 0);
+  const full = Math.min(w.holds, Math.floor(laid + 1e-9));
+  const part = Math.max(0, laid - full);
+  return { full, holds: w.holds, part, next: full >= w.holds || rate <= 0 ? null : `next in ${countdown(secondsAhead(state, ((1 - part) * takes) / rate))}` };
 }
 
 /** The walls as one line: `Walls · 2/3 · next in 40 s`. */

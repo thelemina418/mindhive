@@ -22,10 +22,10 @@ export interface Ladder {
 /**
  * The mark (spec 06, Between shells: Marking): `highest` follows the
  * highest open shell, which a shell's first defeat moves on; a shell's id is
- * one marked by hand, kept from one attempt to the next; `none`, marked by
- * hand, stays when a heart falls and plays on to the shell's completion.
+ * one marked by hand, kept from one attempt to the next. Whether the hive
+ * goes there by itself is auto-swarm's (`autoSwarm`; #577).
  */
-export type Mark = 'highest' | 'none' | ShellId;
+export type Mark = 'highest' | ShellId;
 
 /** Each Queen power's level (GLOSSARY.md, Queen power; spec 09, What lasts), a whole number from 0: one a lever, by its planet. */
 export type Queen = Readonly<Record<Planet, number>>;

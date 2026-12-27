@@ -42,3 +42,22 @@ describe('version 53 of the save: whether the arms stop at the thorns (#563)', (
     expect(store.importText(text({ ...s, orders: { ...s.orders, halt: 'yes' } }, SAVE_VERSION)).ok).toBe(false);
   });
 });
+
+describe('version 54 of the save: auto-swarm a setting of its own (#577)', () => {
+  it('turns it off in an older save, and marks the highest open shell where none was', () => {
+    const { autoSwarm: _, ...now } = saved(50);
+    const load = (state: object) => createSaveStore(fakeStorage({ [KEY]: text(state, 53) })).load()!;
+    expect(load(now)).toEqual({ ...now, autoSwarm: false });
+    expect(load({ ...now, mark: 'none' }).mark).toBe('highest');
+    expect(load({ ...now, mark: 'lilith' }).mark).toBe('lilith');
+  });
+
+  it('keeps it across a save and a load, and refuses one that is neither, or a mark of none', () => {
+    const s = saved(50);
+    const store = createSaveStore(fakeStorage());
+    expect(store.importText(text({ ...s, autoSwarm: true }, SAVE_VERSION)).ok).toBe(true);
+    expect(store.load()!.autoSwarm).toBe(true);
+    expect(store.importText(text({ ...s, autoSwarm: 'on' }, SAVE_VERSION)).ok).toBe(false);
+    expect(store.importText(text({ ...s, mark: 'none' }, SAVE_VERSION)).ok).toBe(false);
+  });
+});

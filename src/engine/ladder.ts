@@ -68,6 +68,9 @@ export const showsJelly = (state: GameState): boolean => gt(state.jelly, ZERO) |
 /** The royal jelly `shell`'s first completion pays: `completion.jelly` × the shell's first bounty, rounded to whole jelly (spec 06, Between shells). */
 export const completionPays = (shell: Shell): number => Math.round(TUNING.completion.jelly * firstBounty(shell));
 
+/** Whether the hive is on the gate it has just passed, the game's first fall (#503): what waits there is the first swarm, and taking the last of its cells pays nothing. */
+export const pastTheGate = (state: Pick<GameState, 'ladder'>): boolean => state.ladder.defeats.length === 1 && state.ladder.shell === 'propylaia';
+
 /** Whether `shell` has been completed before. */
 export const completed = (state: GameState, shell: ShellId): boolean => state.ladder.completions.some((c) => c.shell === shell);
 

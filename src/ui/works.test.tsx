@@ -84,7 +84,27 @@ describe('ordering a Work', () => {
     pick(app, '1,0');
     app.click(kind(app, 'granary'));
     expect(workOn(app.host.state.value, '1,0')).toBeNull();
-    expect(said(app)).toBe('All the Lodge allows are placed. The next comes at level 6.');
+    expect(said(app)).toBe('Select a Work on the map to change it.');
+  });
+
+  it('stands four ways: none allowed yet, one free and wanting a cell, one to press, all placed (#577)', () => {
+    const stands = (app: Playing) => works(app)!.getAttribute('data-standing');
+    const early = playing(hive(2));
+    pick(early, '1,0');
+    expect(stands(early)).toBe('none');
+    const app = playing(hive(3));
+    expect(stands(app)).toBe('free');
+    pick(app, '1,0');
+    expect(stands(app)).toBe('ready');
+    expect(kind(app, 'granary').getAttribute('aria-disabled')).toBe('false');
+    const full = playing(has(hive(3), '0,1', 'yard', true));
+    expect(stands(full)).toBe('full');
+    pick(full, '1,0');
+    expect(stands(full)).toBe('full');
+    expect([...works(full)!.querySelectorAll('[data-placed]')].map((b) => b.getAttribute('data-work'))).toEqual(['yard']);
+    // The Work's own cell takes another in its place.
+    pick(full, '0,1');
+    expect(stands(full)).toBe('ready');
   });
 
   it('takes one down', () => {

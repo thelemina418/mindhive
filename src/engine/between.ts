@@ -11,6 +11,7 @@ import { cellWork, levelIn } from './cell-levels';
 import { ZERO, type Num } from './num';
 import { play, stepShare } from './play';
 import type { GameState } from './state';
+import { frontWalls } from './walls';
 import { workAsks } from './work-rules';
 
 /** The totals now, between the last step and the next. */
@@ -20,7 +21,15 @@ export interface Between {
   hold(key: string): Num;
   /** The work done toward a cell's next level, up to all of it in the step it rises; or on its Work, while one is under way. */
   work(key: string): number;
+  /** The walls on a cell of the front, whole ones and the part of the next laid; null on any other. One struck down in the step stands until it is. */
+  walls(key: string): number | null;
 }
+
+/** The walls standing on `key`, the part of the next with them; null off the front. */
+const wallsAt = (state: GameState, key: string): number | null => {
+  const w = frontWalls(state).find((f) => f.key === key);
+  return w === undefined ? null : w.full + (w.part ?? 0);
+};
 
 /** `state` as its next step leaves it; null while the hive plays nothing (tending). */
 export const stepAhead = (state: GameState): GameState | null => (state.session.mode === 'tending' ? null : play(state, 1 - stepShare(state)));
@@ -49,6 +58,11 @@ export function between(state: GameState, next: GameState | null): Between | nul
       const after = levelIn(next.levels, key);
       const to = after > level ? cellWork(level) : after < level ? from : (next.levels[key]?.work ?? 0);
       return from + (to - from) * share;
+    },
+    walls(key) {
+      const from = wallsAt(state, key);
+      const to = wallsAt(next, key);
+      return from === null || to === null || to < from ? from : from + (to - from) * share;
     },
   };
 }

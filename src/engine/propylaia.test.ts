@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, propylaiaHold, unmarked } from './ground.test-helper';
+import { lastCell, propylaiaHold, staysOn } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
@@ -112,16 +112,15 @@ describe('a new game (#305)', () => {
   });
 
   it('pays the shell’s bounty when it falls, opens Lilith, and waits there for the first swarm, by hand to Lilith (#503)', () => {
-    const down = fell(unmarked(lastCell('propylaia')));
+    const down = fell(staysOn(lastCell('propylaia')));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
-    expect(goal(down)).toBe('Swarm');
+    expect(goal(down)).toBe('Swarm to Lilith');
     expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
     expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
-    const waits = fell(lastCell('propylaia'));
+    const waits = down;
     expect(waits.ladder.shell).toBe('propylaia');
     expect(waits.mark).toBe('highest');
-    expect(goal(waits)).toBe('Swarm');
     // Waiting is not staying for the shell's completion: its last cell pays its bounty and no more.
     expect(waits.jelly.toNumber()).toBe(15);
     expect(waits.ladder.completions).toEqual([]);
@@ -131,7 +130,7 @@ describe('a new game (#305)', () => {
     expect(goal(b)).toBe("Banish Lilith");
     // The whole loop in the first session or two: the shell's bounty buys the first Queen powers.
     expect(permits(b, { type: 'buyPower', power: 'Venus' })).toBe(true);
-    // Taken again, the shell falls as any shell does: the hive swarms on by itself.
+    // Taken again, the shell falls as any shell does: with auto-swarm on, the hive swarms on by itself.
     const again = fell({ ...lastCell('propylaia'), ladder: b.ladder.shell === 'lilith' ? { ...b.ladder, shell: 'propylaia' } : b.ladder });
     expect(again.ladder.defeats).toHaveLength(2);
     expect(again.ladder.shell).toBe('lilith');

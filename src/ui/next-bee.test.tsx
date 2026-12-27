@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { lastCell, unmarked } from '../engine/ground.test-helper';
+import { lastCell, staysOn } from '../engine/ground.test-helper';
 import { advanceTo, apply, bees, fallen, HEART, initialState, type GameState } from '../engine/engine';
 
 /** The App drawn through a host on a fake clock, from `first` with the Opening seen. */
@@ -65,7 +65,7 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
   });
 
   it('goes on once the shell has fallen with nothing marked: the hive stays on it and plays on, hatching', () => {
-    const app = play(unmarked(lastCell()));
+    const app = play(staysOn(lastCell()));
     app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 });
     app.pass(10 * 60_000);
     expect(fallen(app.host.state.value)).toBe(true);

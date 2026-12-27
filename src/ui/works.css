@@ -49,6 +49,7 @@
 }
 
 .panel .work-pick {
+  position: relative;
   box-sizing: border-box;
   display: grid;
   place-content: center;
@@ -58,10 +59,42 @@
   border-radius: 3px;
 }
 
+/* One may be placed on the cell selected: honey, as all that may be pressed now is. */
+.panel .work-pick[aria-disabled='false'] {
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
 .panel .work-pick:is([aria-disabled='true'], span):not([data-here]) {
   border: 1.5px dashed var(--faint);
   color: var(--faint);
   cursor: default;
+}
+
+/* One is free, and wants a cell: the shapes whole, in ink. */
+.panel .works[data-standing='free'] .work-pick:not([data-here]) {
+  border-color: var(--soft);
+  color: var(--ink);
+}
+
+/* All are placed: no box to fill. Those the hive has stand in ink. */
+.panel .works[data-standing='full'] .work-pick:not([data-here]) {
+  border-color: transparent;
+}
+
+.panel .works[data-standing='full'] .work-pick[data-placed]:not([data-here]) {
+  color: var(--ink);
+}
+
+/* How many of it the hive has, past one. */
+.work-n {
+  position: absolute;
+  right: 0.1875rem;
+  bottom: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* Ghosted, it is still read: pointed at, its shape comes up to soft ink. */

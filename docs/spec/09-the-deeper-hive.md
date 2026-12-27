@@ -547,7 +547,7 @@ Waits for a later ticket: Samael's numbers. Seven powers make her far easier tha
 The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of about 3:10, with ♀, ☉ and ♂ for the first Queen powers. The verdict: strong overall, the early part has real tension, and the end is where more agency is wanted (#506). That the Armoury's power is all but asked for stands: she is slower without it, and never a dead end. The cells lost were not in the save. **Her numbers stand.**
 
 - **Chandlers finish a wall** (**Push back**, Wax; `husks.ts`, `byWallsIn`). Over ten session lengths the scripted player's chandlers changed place 1.4 times a minute, not 20; she fell at 3:39 on average, not 3:37, with 9 cells lost, not 8. Raids still strike the least wax first.
-- **The game's first swarm is by hand** (`after-fall.ts`, `awaitsFirstSwarm`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarms by itself as before.
+- **The game's first swarm is by hand** (every swarm is, until auto-swarm is turned on: #577; `pastTheGate` in `ladder.ts`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarmed by itself, until #577.
 - **A building's card counts down to its next bee**, or says why none is coming (`next-trained.ts`; spec 02, The Inspector).
 
 ### #504 and #505: the header, the Tree and the map's marks
@@ -746,7 +746,7 @@ From the author's play on 2026-12-27: with Gamaliel's jelly nearly the whole of 
 - **The Hero's page** (`HeroSheet.tsx`, `hero-page.css`) is a figure of cells sharing their edges: the portrait, and the three slots down its right. The abilities in no slot are a row of smaller cells under it, one not had yet with a lock. Choosing any cell reads it beside the figure: what it does, its cooldown, its two upgrades, and where it may be put.
 - **The panel opens with the Hero** (`HeroGroup.tsx`), under no caption: its emblem and its slots in one course of cells, and beside them the words of the one pointed at or focused. A slot fills from its foot as its cooldown runs down. A first touch reads an ability, a second sets it off.
 - **The Front group is gone.** The aim is a choice on the line over the map, the one control it held that nothing else has, and the wax each husk takes stands beside the unrest there.
-- **Works are the panel's last group** (`WorksGroup.tsx`), from the Lodge's first level. Each Work is a button with its shape, ghosted unless the selected cell can have it, and read either way. The caption counts them and says which level of the Lodge brings the next. The sheet is gone; `w` and the card's button go to the row.
+- **Works are the panel's last group** (`WorksGroup.tsx`), from the Lodge's first level. Each Work is a button with its shape, read whether or not it can be placed. The row stands four ways *(#577)*: ghosted while the Lodge allows none; the shapes in ink, their boxes dashed, while one is free and no cell to take it is selected; honey where the selected cell can have one; and with all placed no box, those the hive has in ink. The caption counts them and says which level of the Lodge brings the next. The sheet is gone; `w` and the card's button go to the row.
 - **By keyboard**: `p` goes to the panel and back, `t` to the Tree or the map, `m` or Esc to the map. The arrows walk the panel and the Tree by where things stand, as they do the map.
 - **The Tree** (`ShellTree.tsx`) is eleven cells sharing their edges, flat side up: the middle pillar half a cell off the two beside it. No paths are drawn. Propylaia and the numbered shells are off it. Past Thaumiel a button under it reads the highest numbered shell open, which nothing else could mark again.
 - **The Queen powers are a table** at its right, each a building's sign and name, what it multiplies now and with one level more, what the hive makes with each, and the price.
@@ -844,6 +844,18 @@ From the author's play on 2026-12-27. Nothing in the simulation moves.
 - **The emblem** stands in a cell of its own in the side's colour. On the hive's cells it is the Hero's that leads the hive; with none, and on the Heart, the ring and dot.
 - **The planets' levels** are at the left of the line over the card, from the first level any planet reaches: each its symbol, its level and the way to the next. They only read: nothing is pressed.
 - **While a session runs** the header has the way to its planet's next level, a hairline under the plan (beside it, with the level, until #573), what the session has added set apart from what stood before. Visible time is credited as it runs, so it moves as the clock does; time away moves it once it is trusted.
+
+### #577: auto-swarm as a switch, and the Tree says what is chosen
+
+From the author's play on 2026-12-27. No pace moves: the plain player turns auto-swarm on at its first swarm.
+
+- **Auto-swarm is a setting of its own**, off until the player turns it on. Off, the hive stays when a heart falls, plays on toward the shell's completion, and swarms by hand. Marking no shell is gone, for it said the same thing another way.
+- **The top of the Tree** reads two hives across: this one, its shell, Hero and vows locked until it swarms (its Hero alone still open while it has played nothing, or none leads it), and the next, chosen below. Under them, auto-swarm, one line that says what will happen, and `Swarm`.
+- **The header says so too** while auto-swarm is on, after the Goal, on every view.
+- **Who leads is chosen on the Tree**: the three Heroes as cells that share their edges, the one chosen filled with ink, and beside them its name, its passive and its abilities. Pressing one won plans it for the next hive, with the slots it last had. One not won opens its page.
+- **The tending panel holds nothing of the swarm**, and a full one needs no scrolling from 1280×720. Once a shell is banished, the line over the card has a button to the Tree.
+- **What ticks is smooth and stands still**: the card's bars follow the clock between the hive's steps, honey past a million keeps both decimals, and its place in the header holds its longest run.
+- **The save is version 54.** Auto-swarm is off in every older save, and none marked becomes the highest open shell.
 
 ## Order of building
 

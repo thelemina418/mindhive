@@ -1,78 +1,124 @@
 /**
- * Swarm (spec 06, Between shells): the foot of the tending panel, under its
- * groups (#322). Its line says where the next swarm goes and when
- * (`Swarms to Samael after Gamaliel`, `swarmLine`), so a swarm by itself
- * never surprises the player once the ladder is shown. The row, and Swarm
- * by hand, come once any shell has fallen (`showsSwarm`), Swarm drawn
- * disabled while a report is owed or no shell is marked; while a focus session or a breather runs it is gone, its room
- * kept (ADR 0025, Focus keeps the panel; #386). From a fallen shell it
- * swarms at once. From one
- * still standing it asks once, in one line in its place naming where it
- * flies (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
- * never saved. The same row stands on the Tree, under the marked shell's
- * readout (#471), where the panel is not beside it (`onTree`). The royal
- * jelly is in the top strip's ledger (`Jelly`, #504).
+ * The swarm, across the top of the Tree (spec 06, Between shells; #577): two
+ * rows read across, this hive and the next, each with its shell, who leads it
+ * and the vows it is under. This hive's are locked until it swarms, and it
+ * says so with a lock; the next hive's are chosen under it, on the Tree.
+ * Under them, whether auto-swarm is on, what will happen when the shell's
+ * heart falls (`swarmLine`), and Swarm by hand, drawn disabled while a report
+ * is owed and in a session. From a fallen shell it swarms at once. From one
+ * still standing it asks once, in the line's place, naming where it flies
+ * (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`:
+ * the asking is UI state, never saved. Nothing here moves as any of it changes.
  */
 import { useSignal } from '@preact/signals';
-import { permits, showsJelly, showsSwarm, swarmAsks, swarmLine, type Action, type GameState } from '../engine/engine';
-import { fmt } from '../engine/num';
-import { inSession, StandIn } from './MarkRow';
+import { boundOn, boundWords, leadsNext, permits, picksHero, shellById, shellOf, showsHeroes, swarmAsks, swarmLine, swarmsTo, type Action, type GameState, type HeroId, type Vows } from '../engine/engine';
+import { Lock } from './abilityArt';
+import { Emblem } from './heroArt';
+import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
 
 export interface SwarmProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** On the Tree: drawn there only where the panel, which has the row too, is not beside it (a phone). */
-  onTree?: boolean;
 }
 
-/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): the last of the top strip's ledger (#504), under a caption that says `Jelly`. */
-export function Jelly({ state }: { state: GameState }) {
-  if (!showsJelly(state)) return null;
+/** One hive's row: its shell, who leads it, and its vows. */
+function Hive({ name, note, locked, shell, hero, vows, heroes }: { name: string; note: string; locked: boolean; shell: string; hero: HeroId | null; vows: Vows; heroes: boolean }) {
   return (
-    <p class="ledger" data-slot="jelly">
-      <span class="name">
-        <span class="visually-hidden">Royal </span>jelly
-      </span>
-      <span class="sep"> · </span>
-      <span class="value">
-        <span class="figure">{fmt(state.jelly)}</span>
-      </span>
-    </p>
+    <tr data-hive={locked ? 'this' : 'next'}>
+      <th scope="row">
+        {name}
+        <span class="note">
+          {locked && (
+            <svg class="lock" viewBox="-12 19 24 24" aria-hidden="true" focusable="false">
+              <Lock />
+            </svg>
+          )}
+          {note}
+        </span>
+      </th>
+      <td class="shell">{shell}</td>
+      {heroes && (
+        <td class="led">
+          {hero === null ? (
+            'no Hero'
+          ) : (
+            <>
+              <Emblem hero={hero} />
+              {HERO_NAMES[hero]}
+            </>
+          )}
+        </td>
+      )}
+      <td class="vows">{boundWords(vows) ?? 'no vows'}</td>
+    </tr>
   );
 }
 
-export function Swarm({ state: s, dispatch, now, onTree = false }: SwarmProps) {
+export function Swarm({ state: s, dispatch, now }: SwarmProps) {
   const asking = useSignal(false);
   const send = sender(s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
   const ask = swarmAsks(s);
-  // The whole row from the first defeat, as the first screen holds nothing of the ladder (spec 03, Disclosure).
-  if (!showsSwarm(s)) return null;
-  if (asking.value && may && ask !== null) {
-    return (
-      <p class="swarm-row swarm-ask" data-tree={onTree || undefined}>
-        <span class="readout">{ask}</span>
-        <button type="button" onClick={() => ((asking.value = false), send({ type: 'swarm' }))}>
-          Swarm
-        </button>
-        <button type="button" onClick={() => (asking.value = false)}>
-          Stay
-        </button>
-      </p>
-    );
-  }
+  const asks = asking.value && may && ask !== null;
+  const to = swarmsTo(s);
+  const heroes = showsHeroes(s);
   return (
-    <p class="swarm-row" data-tree={onTree || undefined}>
-      <span class="readout swarm-line">{swarmLine(s)}</span>
-      {inSession(s) ? (
-        <StandIn class="swarm">Swarm</StandIn>
-      ) : (
-        <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
-          Swarm
-        </button>
-      )}
-    </p>
+    <section class="tree-plan" aria-label="The swarm">
+      <table>
+        <colgroup>
+          <col class="which" />
+        </colgroup>
+        <thead class="visually-hidden">
+          <tr>
+            <th scope="col">Hive</th>
+            <th scope="col">Shell</th>
+            {heroes && <th scope="col">Hero</th>}
+            <th scope="col">Vows</th>
+          </tr>
+        </thead>
+        <tbody>
+          <Hive name="This hive" note={picksHero(s) ? 'only its Hero is open' : 'locked until it swarms'} locked shell={shellOf(s).name} hero={s.hero?.id ?? null} vows={s.vows} heroes={heroes} />
+          <Hive name="Next hive" note="chosen below" locked={false} shell={shellById(to).name} hero={leadsNext(s)?.id ?? null} vows={boundOn(to, s.ladder.defeats, s.nextVows)} heroes={heroes} />
+        </tbody>
+      </table>
+      <div class="swarm-row">
+        <div class="auto-swarm" role="group" aria-label="Auto-swarm">
+          <span class="name">Auto-swarm</span>
+          <span class="choice">
+            {[false, true].map((on) => (
+              <button key={String(on)} type="button" aria-pressed={s.autoSwarm === on} disabled={s.autoSwarm !== on && permits(s, { type: 'setAutoSwarm', on }) !== true} onClick={() => send({ type: 'setAutoSwarm', on })}>
+                {on ? 'On' : 'Off'}
+              </button>
+            ))}
+          </span>
+        </div>
+        <p class="swarm-line" aria-live="polite">
+          {asks ? ask : swarmLine(s)}
+        </p>
+        <div class="swarm-acts">
+          {asks && (
+            <button type="button" onClick={() => (asking.value = false)}>
+              Stay
+            </button>
+          )}
+          <button
+            type="button"
+            class="swarm"
+            disabled={!may}
+            onClick={() => {
+              if (ask !== null && !asks) asking.value = true;
+              else {
+                asking.value = false;
+                send({ type: 'swarm' });
+              }
+            }}
+          >
+            Swarm
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }

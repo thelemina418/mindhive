@@ -95,6 +95,8 @@ export interface GameState {
   readonly nextVows: Vows;
   /** The shell the next swarm goes to (spec 06, Between shells: Marking). */
   readonly mark: Mark;
+  /** Whether the hive swarms by itself the moment a heart falls (#577): off until the player turns it on, and it stays until they swarm. */
+  readonly autoSwarm: boolean;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -216,6 +218,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   vows: NO_VOWS,
   nextVows: NO_VOWS,
   mark: 'highest',
+  autoSwarm: false,
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

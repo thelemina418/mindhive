@@ -80,7 +80,9 @@ export type Action =
   /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the marked shell. */
   | { readonly type: 'swarm'; readonly at: number }
   /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Marking). */
-  | { readonly type: 'mark'; readonly shell: ShellId | null; readonly at: number }
+  | { readonly type: 'mark'; readonly shell: ShellId; readonly at: number }
+  /** Auto-swarm on or off (#577): whether the hive leaves for the marked shell the moment a heart falls. */
+  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly at: number }
   /** One level of a planet's Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
   | { readonly type: 'buyPower'; readonly power: Planet; readonly at: number }
   /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */

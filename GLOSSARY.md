@@ -325,7 +325,7 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, for the marked shell. It happens by itself the moment a heart falls with a shell marked, even mid-session; by hand it is offered in tending once any shell has fallen, and confirmed once when the shell still stands, since abandoning it pays no bounty. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the top of the Tree, and confirmed once when the shell still stands, since abandoning it pays no bounty; with auto-swarm on it happens by itself the moment a heart falls, even mid-session. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Attempt**:
@@ -396,8 +396,12 @@ _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level 
 The line drawn on the Tree from Propylaia's gate up through each sphere redeemed, in the order they were. It shows the way climbed and does nothing.
 _Avoid_: Snake, progress bar, path (parked, and another thing)
 
+**Auto-swarm**:
+Whether the hive swarms by itself the moment a heart falls. Off until the player turns it on, on the Tree, in tending; off, the hive stays when a heart falls, and plays on toward the shell's completion.
+_Avoid_: Auto-prestige, automation, auto-advance
+
 **Mark**:
-The player's choice, in tending, of the shell the next swarm goes to: the marked shell. Unless the player marks another or none, it is the highest open shell. With none marked the hive stays when a heart falls, and plays on to its completion. It was called scouting.
+The player's choice, in tending, of the shell the next swarm goes to: the marked shell. Unless the player marks another, it is the highest open shell, so one always is. It was called scouting.
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:

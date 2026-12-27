@@ -106,7 +106,7 @@ button:disabled .honey-mark polygon {
  */
 .panel {
   --upgrade-place: 6.75rem;
-  --between: clamp(0.3125rem, (100dvh - 46rem) / 16, 0.75rem);
+  --between: clamp(0.125rem, (100dvh - 46rem) / 16 + 0.0625rem, 0.75rem);
 }
 
 .lever-row {

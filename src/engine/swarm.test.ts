@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, maySwarm, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, held, lastCell, unmarked } from './ground.test-helper';
+import { alsoHeld, held, lastCell, staysOn } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
 
-/** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with Gamaliel marked (the highest open, by default) the hive is on it by then. */
+/** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with auto-swarm on and Gamaliel marked (the highest open, by default) the hive is on it by then. */
 const fellFrom = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
 };
 const swarmedOn = (): GameState => fellFrom(lastCell());
-/** The same fall with no shell marked: the hive stays on fallen Lilith. */
-const fallenLilith = (): GameState => fellFrom(unmarked(lastCell()));
+/** The same fall with auto-swarm off: the hive stays on fallen Lilith. */
+const fallenLilith = (): GameState => fellFrom(staysOn(lastCell()));
 
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
@@ -60,10 +60,12 @@ describe('the swarm by itself (spec 06, Between shells)', () => {
     expect(s.banked).not.toBeNull();
   });
 
-  it('stays on the shell with nothing marked, its husks stopped, until every cell of it is taken', () => {
+  it('is off in a new game, and off, the hive stays on the shell, its husks stopped (#577)', () => {
+    expect(initialState(5).autoSwarm).toBe(false);
     const s = fallenLilith();
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(true);
+    expect(s.hive.tally.husksCame).toBe(0);
   });
 
   it('brings Swarm, Mark and Ladder into the Grimoire', () => {
@@ -81,12 +83,9 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(apply(s, { type: 'swarm', at: 0 })).toBe(s);
   });
 
-  it('asks for a shell marked, and is refused in focus and in a breather', () => {
-    const fell = fallenLilith();
-    expect(showsSwarm(fell)).toBe(true);
-    expect(maySwarm(fell)).toBe(false);
-    expect(permits(fell, { type: 'swarm' })).toEqual({ refused: true });
-    const marking = acted(fell, { type: 'mark', shell: 'gamaliel', at: 15 * MIN });
+  it('is refused in focus and in a breather', () => {
+    const marking = fallenLilith();
+    expect(showsSwarm(marking)).toBe(true);
     expect(permits(marking, { type: 'swarm' })).toBe(true);
     const focus = acted(marking, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
     expect(permits(focus, { type: 'swarm' })).toEqual({ waits: 'focus' });
@@ -101,7 +100,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(swarmAsks(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('Swarm to a fresh Lilith · Lilith stands · no bounty');
     // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
     const on = swarmedOn();
-    expect(swarmLine(on)).toBe('Swarms to Samael after Gamaliel');
+    expect(swarmLine(on)).toBe('The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.');
     expect(swarmAsks(on)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
     expect(swarmAt(on).ladder.shell).toBe('gamaliel');
     expect(swarmAsks(fallenLilith())).toBeNull();
@@ -182,7 +181,6 @@ describe('marking (spec 06, Between shells)', () => {
     expect(swarmsTo(fresh)).toBe('gamaliel');
     // Samael opens with Gamaliel's fall: marking it is following the highest again.
     expect(acted(fresh, { type: 'mark', shell: 'samael', at: 15 * MIN }).mark).toBe('highest');
-    expect(acted(fresh, { type: 'mark', shell: null, at: 15 * MIN }).mark).toBe('none');
     expect(permits(on, { type: 'mark', shell: 'aarab-zaraq' })).toEqual({ refused: true });
     expect(permits(on, { type: 'mark', shell: 'samael' })).toEqual({ refused: true });
   });
@@ -196,15 +194,27 @@ describe('marking (spec 06, Between shells)', () => {
   });
 });
 
-describe('the Swarm line (spec 06, Guardrails)', () => {
-  it('says where the hive goes and when', () => {
-    const s = lastCell();
-    expect(swarmLine(s)).toBe('Swarms to Gamaliel after Lilith');
-    expect(swarmLine(unmarked(s))).toBe('Stays after Lilith');
-    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
-    expect(swarmLine({ ...s, mark: 'lilith' })).toBe('Swarms to a fresh Lilith after this one');
+describe('auto-swarm (#577)', () => {
+  it('is turned on and off in tending once a shell has fallen, and is kept through a swarm', () => {
+    expect(permits(advanceTo(initialState(5), 0), { type: 'setAutoSwarm', on: true })).toEqual({ refused: true });
     const fell = fallenLilith();
-    expect(swarmLine(fell)).toBe('Mark a shell to swarm');
-    expect(swarmLine(acted(fell, { type: 'mark', shell: 'gamaliel', at: 15 * MIN }))).toBe('Swarm to Gamaliel');
+    expect(permits(fell, { type: 'setAutoSwarm', on: false })).toEqual({ refused: true });
+    const on = acted(fell, { type: 'setAutoSwarm', on: true, at: 15 * MIN });
+    expect(on.autoSwarm).toBe(true);
+    // Turned on over a fallen shell it waits for the next heart: the swarm from here is still by hand.
+    expect(advanceTo(on, 16 * MIN).ladder.shell).toBe('lilith');
+    expect(swarmAt(on)).toMatchObject({ autoSwarm: true, ladder: { shell: 'gamaliel' } });
+    expect(swarmAt(fell).autoSwarm).toBe(false);
+    const focus = acted(on, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
+    expect(permits(focus, { type: 'setAutoSwarm', on: false })).toEqual({ waits: 'focus' });
+  });
+
+  it('is said in one line: where the hive goes the moment the heart falls, or that it stays', () => {
+    const s = lastCell();
+    expect(swarmLine(s)).toBe('The moment Lilith is banished, mid-session too, the hive swarms to Gamaliel.');
+    expect(swarmLine(staysOn(s))).toBe('Once Lilith is banished the hive stays, until you swarm.');
+    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
+    expect(swarmLine({ ...s, mark: 'lilith' })).toBe('The moment Lilith is banished, mid-session too, the hive swarms to a fresh Lilith.');
+    expect(swarmLine(fallenLilith())).toBe('Lilith is banished. The hive stays until you swarm.');
   });
 });

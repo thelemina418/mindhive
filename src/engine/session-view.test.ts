@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { advanceTo, fallen, initialState, reportRun, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
-import { army, lastCell, unmarked } from './ground.test-helper';
+import { army, lastCell, staysOn } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -140,7 +140,7 @@ describe('the run the return report draws (#512)', () => {
 
 describe('the fall on the session’s line (#400, The fall is announced)', () => {
   /** One cell from Gamaliel's heart, nothing marked, focused from 0 and `minutes` in. */
-  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(unmarked(lastCell('gamaliel')), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(staysOn(lastCell('gamaliel')), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
 
   it('stands where the shell’s heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);
