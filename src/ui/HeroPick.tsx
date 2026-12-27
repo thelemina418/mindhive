@@ -50,7 +50,7 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
     : chosen?.id === shown
       ? `Leads ${hive}`
       : inSession(s)
-        ? `Chosen in tending; ${chosen === null ? `none leads ${hive}` : `the ${HERO_NAMES[chosen.id]} leads ${hive}`}`
+        ? `Not leading ${hive}: chosen in tending`
         : `Choose who leads ${hive}`;
   const abilities = won.includes(shown) ? slots(shown).map((t) => t.ability) : abilitiesOf(s.heroes.trees[shown], shown);
   return (

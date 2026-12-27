@@ -105,7 +105,7 @@ describe('who leads, on the Tree (#577)', () => {
     const s = led();
     const page = opened(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! }));
     await page.click('Architect', '.hero-cells');
-    expect(shown(page.root)).toEqual(['Architect', 'Chosen in tending; the Warrior leads the next hive']);
+    expect(shown(page.root)).toEqual(['Architect', 'Not leading the next hive: chosen in tending']);
     expect(chosen(page.root)).toEqual(['Warrior']);
     expect(page.state.heroes.next).toBeNull();
   });
