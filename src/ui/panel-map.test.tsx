@@ -269,3 +269,26 @@ describe('the map by keyboard (#369)', () => {
     expect(selected.value).toBeNull();
   });
 });
+
+describe('the last of the mouse and the keyboard used points (#524)', () => {
+  const read = (root: Element) => root.querySelector('.inspector')?.textContent;
+  const move = async (el: Element, type: string, x: number) => {
+    el.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: true, clientX: x, clientY: 10 }));
+    await settle();
+  };
+
+  it('a cell walked to is read over a mouse lying on the map, though the map glides under it, until the mouse moves', async () => {
+    const { root } = draw();
+    await move(cell(root, '1,0'), 'pointermove', 10);
+    await move(cell(root, '1,0'), 'pointerenter', 10);
+    const byMouse = read(root);
+    cell(root, '0,0').focus();
+    await settle();
+    const byKeys = read(root);
+    expect(byKeys).not.toBe(byMouse);
+    await move(cell(root, '2,0'), 'pointerenter', 10);
+    expect(read(root)).toBe(byKeys);
+    await move(cell(root, '1,0'), 'pointermove', 14);
+    expect(read(root)).toBe(byMouse);
+  });
+});

@@ -1,0 +1,65 @@
+/* The sheet that lists the hive's keys (`HiveKeys.tsx`; #524), on the reports' scrim and card (report.css). Imported after report.css. */
+.keys h2 {
+  margin: 0 0 0.875rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.keys dl {
+  margin: 0;
+}
+
+.keys dl > div {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  min-height: 2rem;
+}
+
+.keys dt {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.keys dd {
+  margin: 0;
+  color: var(--soft);
+}
+
+/* A key as it is on the keyboard: its letter in ink in the sheet's outline. */
+.keys kbd {
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3125rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: calc(1.5rem - 3px);
+  text-align: center;
+  color: var(--ink);
+}
+
+/* A phone: what a key does goes under it. */
+@media (max-width: 30rem) {
+  .keys dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.25rem 0;
+  }
+}
+
+.keys-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.125rem;
+}

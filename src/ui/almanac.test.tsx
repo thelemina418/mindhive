@@ -240,6 +240,15 @@ describe('Settings (spec 03, Settings and saves)', () => {
     expect(a.state.value.mute).toBe(false);
   });
 
+  it('turns the hive screen’s single keys off and on (#524)', () => {
+    const a = almanacOf(played());
+    expect(button(a.root, 'Single keys')?.textContent).toBe('Single keys · on');
+    a.click(button(a.root, 'Single keys'));
+    expect(a.state.value.keys).toBe(false);
+    a.click(button(a.root, 'Single keys'));
+    expect(a.state.value.keys).toBe(true);
+  });
+
   it('holds the sheet beside them: the system’s by default, light or dark as picked, the one chosen pressed', () => {
     const a = almanacOf(played());
     const sheet = () => a.root.querySelector('.settings [role="group"]')!;

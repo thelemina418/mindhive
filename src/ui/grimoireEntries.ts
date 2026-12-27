@@ -26,6 +26,7 @@ export const mapWords = (wax: boolean): readonly string[] => [
   `Nothing is written over a cell except a number, and only ${wax ? 'three' : 'two'} are: the time left in a cell that is falling${wax ? ', ' : ', and '}the soldiers striking across an edge against its places${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
   'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and lean across it in a slow wave; a builder bobs where its work lands; a worker swells and settles as honey is made. In tending the hive is still, and so is the map. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
   'Pointing at a cell of hers draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
+  'The map is walked with the arrow keys, and the hive tended without a pointer: ? lists the keys.',
 ];
 
 /** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */

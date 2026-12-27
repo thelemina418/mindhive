@@ -556,6 +556,14 @@ From the author's play of Gamaliel, who stood before her heart with too few meli
 - **Raids are left out.** Where her husks retake ground as fast as it falls, ground changes hands and the front never reads `Stalled`.
 - **The fewer bees win**, soldiers on a tie, and a building is named only where neither arm has the room.
 
+### #524: the hive by keyboard
+
+From the author's play of Gamaliel, on a trackpad. The keys are in spec 02, **Keys**. It moves no pace.
+
+- **From a fresh load**, `d` then `b` draws the beeline to her nearest demon, `1` raises the Heart, and `0` goes back to the whole map.
+- **A resting mouse pointed over the keyboard**: the map gliding under a still pointer took the Inspector back from the cell walked to. What was used last points now.
+- **The save is version 45**: `keys`, on for an older save.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

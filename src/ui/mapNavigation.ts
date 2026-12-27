@@ -41,6 +41,9 @@ export const navigationFor = (viewport: Signal<Viewport>, frame: Frame, trace: T
   return nav;
 };
 
+/** The navigation `viewport` has had since its map was first drawn; null before. */
+export const navigatorOf = (viewport: Signal<Viewport>): Navigator | null => navigators.get(viewport) ?? null;
+
 /** The map cell's key at or around `target`, or null off the cells. */
 export const cellAt = (target: EventTarget | Element | null): string | null =>
   target instanceof Element ? (target.closest('svg.map [data-cell]')?.getAttribute('data-cell') ?? null) : null;

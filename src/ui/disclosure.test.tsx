@@ -118,8 +118,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelector('.shell-heart')).not.toBeNull();
     expect(root.querySelector('[data-shell]')?.getAttribute('data-shell')).toBe('propylaia');
     expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #5063ca');
-    // The map's own line under it: Fit (#298).
-    expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Fit']);
+    // The map's own line under it: Keys (#524) and Fit (#298).
+    expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Keys', 'Fit']);
     // Outside the map: the honey and the bee count (the top strip's), the Goal, Begin focus, then the panel's groups under
     // their captions with their controls (#368, #477): Bees, Honey, Buildings, and Front; and over the map the front's word (#504). Nothing else.
     // 36 bees, every one a worker, on four held cells of 4 places: 20 crowd them. The 540 honey a new game starts with

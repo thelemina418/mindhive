@@ -66,6 +66,8 @@ export interface GameState {
   readonly overrun: boolean;
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
+  /** Whether the hive screen's single keys act (#524): the arrows always do. */
+  readonly keys: boolean;
   /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
   readonly sheet: Sheet;
   readonly openingSeen: boolean;
@@ -195,6 +197,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   intentions: {},
   overrun: true,
   mute: false,
+  keys: true,
   sheet: 'system',
   openingSeen: false,
   carried: 'never',

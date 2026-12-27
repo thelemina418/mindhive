@@ -40,6 +40,13 @@ export function clickCell(key: string, selected: Signal<string | null>): void {
   selected.value = selected.value === key ? null : key;
 }
 
+/** The beeline action on `cell`, as its button and `b` give it: the shortest beeline to it, or none where the beeline in effect ends there (`end`). On Choronzon the beeline is scattered: none is in effect, and `permits` refuses every drawing. */
+export function beelineTo(s: GameState, cell: string): { readonly end: boolean; readonly intent: Extract<Intent, { type: 'setBeeline' }>; readonly may: boolean } {
+  const end = beelineInEffect(s)?.cells.at(-1) === cell;
+  const intent = { type: 'setBeeline', beeline: end ? null : shortestBeeline(s, cell) } as const;
+  return { end, intent, may: (end || intent.beeline !== null) && permits(s, intent) === true };
+}
+
 export function Inspector({ state: s, cell, dispatch, now }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
@@ -52,16 +59,14 @@ export function Inspector({ state: s, cell, dispatch, now }: InspectorProps) {
     );
   }
   const tending = waitsFor(s, 'setBeeline') === null;
-  // On Choronzon the beeline is scattered: none is in effect, and `permits` refuses every drawing.
-  const end = beelineInEffect(s)?.cells.at(-1) === cell;
-  const beeline: Intent = { type: 'setBeeline', beeline: end ? null : shortestBeeline(s, cell) };
+  const { end, intent, may } = beelineTo(s, cell);
   const send = sender(s, dispatch, now);
   const look = lookOf(shellOf(s));
   const side = sideOf(s, cell);
   const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
   const actions = tending && (
     <div class="inspector-actions">
-      <button type="button" disabled={(!end && beeline.beeline === null) || permits(s, beeline) !== true} onClick={() => send(beeline)}>
+      <button type="button" disabled={!may} onClick={() => send(intent)}>
         <Pennant />
         {end ? 'Clear beeline' : 'Beeline'}
       </button>
