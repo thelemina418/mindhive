@@ -76,6 +76,7 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
 
   await button('Begin focus').click();
   const sheet = page.getByRole('dialog', { name: 'Begin focus' });
+  await sheet.getByRole('button', { name: 'Sun' }).click();
   await sheet.getByRole('button', { name: 'untimed' }).click();
   await sheet.getByRole('button', { name: 'Begin', exact: true }).click();
   await button('End').waitFor();

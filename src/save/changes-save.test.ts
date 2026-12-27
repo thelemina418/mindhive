@@ -18,7 +18,7 @@ const v23 = (state: GameState): string => {
 /** Propylaia's hive in a focus session, the cell it strikes first left weak, played long enough to take it. */
 const playing = (): GameState => {
   const hers = Object.keys(strikes(army(crafted({}, 60, 'propylaia'), 5)))[0]!;
-  const begun = acted(acted(army(crafted({ [hers]: { hold: D(5) } }, 60, 'propylaia'), 5), { type: 'seeOpening', at: 0 }), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+  const begun = acted(acted(army(crafted({ [hers]: { hold: D(5) } }, 60, 'propylaia'), 5), { type: 'seeOpening', at: 0 }), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: 0 });
   return advanceTo(advanceTo(begun, 0), 10 * 60_000);
 };
 
@@ -66,7 +66,7 @@ describe('version 25 of the save: each change keeps its cell, for a tick to poin
 
   it('loads an older save’s changes with no cell, its attempt begun again by version 37', () => {
     const s = playing();
-    expect(createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()).toEqual(begunAgain(s));
+    expect(createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()).toEqual(begunAgain({ ...s, plan: { ...s.plan, planet: null } }));
   });
 
   it('refuses a cell kept as anything but text', () => {

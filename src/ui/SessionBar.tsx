@@ -15,28 +15,28 @@ export function focusClock(state: GameState): string {
   return past > 0 ? `+${timer(Math.floor(past))}` : timer(remainingSeconds(state));
 }
 
-/** The plan in its two parts: the habit's name, which a long one clips, and what always shows after it, its planet and the length. Null while the plan is unset. */
-function planParts(state: GameState): { habit: string; rest: string } | null {
+/** The plan in its three parts: its planet's symbol, its habit's name or the planet's with none, which a long one clips, and the length. Null while the plan is unset. */
+function planParts(state: GameState): { sign: string; what: string; rest: string } | null {
   const planned = plannedBegin(state);
   if (!planned) return null;
-  const h = habitById(state, planned.habit);
   const length = planned.minutes === null ? 'untimed' : `${planned.minutes} min`;
-  return { habit: h ? h.name : 'No habit', rest: `${h ? ` ${PLANET_SYMBOL[h.planet]}` : ''} · ${length}` };
+  return { sign: `${PLANET_SYMBOL[planned.planet]} `, what: habitById(state, planned.habit)?.name ?? planned.planet, rest: ` · ${length}` };
 }
 
-/** The plan as the session's control shows it, `Writing ☽ · 50 min`, or null while it is unset. */
+/** The plan as the session's control shows it, `☿ Writing · 50 min`, or with no habit `☿ Mercury · 50 min`; null while it is unset. */
 export function planLabel(state: GameState): string | null {
   const parts = planParts(state);
-  return parts && parts.habit + parts.rest;
+  return parts && parts.sign + parts.what + parts.rest;
 }
 
-/** The plan's words: a habit's name too long for its place is clipped, its planet and the length never. */
+/** The plan's words: a habit's name too long for its place is clipped, its planet's symbol and the length never. */
 function Plan({ state }: { state: GameState }) {
   const parts = planParts(state);
   if (!parts) return null;
   return (
     <>
-      <span class="habit">{parts.habit}</span>
+      <span class="rest">{parts.sign}</span>
+      <span class="what">{parts.what}</span>
       <span class="rest">{parts.rest}</span>
     </>
   );

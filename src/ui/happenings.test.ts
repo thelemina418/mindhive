@@ -5,7 +5,7 @@ import { D } from '../engine/num';
 import { acted } from '../engine/cadence.test-helper';
 import { happen, NAMED_MS, nameOf, ruledSeconds } from './happenings';
 
-const base = acted(initialState(3, 'lilith'), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+const base = acted(initialState(3, 'lilith'), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
 
 /** `s` with the cells given set by hand: ground changing hands, which no test's time plays. */
 function withCells(s: GameState, cells: Record<string, Partial<Cell>>): GameState {

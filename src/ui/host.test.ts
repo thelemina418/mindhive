@@ -19,7 +19,7 @@ describe('host', () => {
 
   it('plays nothing for an hour of a paused session left open', () => {
     const host = createHost(writing(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     host.dispatch({ type: 'pause', at: 60_000 });
     const paused = host.state.value;
     host.frame(30 * 60_000);
@@ -31,9 +31,9 @@ describe('host', () => {
 
   it('plays a focus session once, as the engine does, not again for the page being open', () => {
     const host = createHost(writing(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     host.frame(60_000);
-    const engine = advanceTo(apply(advanceTo(writing(), 0), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 60_000);
+    const engine = advanceTo(apply(advanceTo(writing(), 0), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }), 60_000);
     expect(host.state.value.honey.eq(engine.honey)).toBe(true);
   });
 
@@ -46,7 +46,7 @@ describe('host', () => {
 
   it('advances focus by the wall-clock gap between frames, not the frame count', () => {
     const host = createHost(writing(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     host.frame(16);
     host.frame(10_016); // a long stall: ten seconds in one frame
     expect(host.state.value.credited).toBeCloseTo(10.016);
@@ -54,7 +54,7 @@ describe('host', () => {
 
   it('credits nothing while tending', () => {
     const host = createHost(writing(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     host.frame(4_000);
     host.dispatch({ type: 'endFocus', at: 5_000 });
     host.frame(60_000);
@@ -63,7 +63,7 @@ describe('host', () => {
 
   it('holds back a hidden stretch over 30 minutes between hide and show as provisional, with no frames in between', () => {
     const host = createHost(writing(), 0);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 });
     host.frame(5_000);
     host.dispatch({ type: 'hide', at: 5_000 });
     host.dispatch({ type: 'show', at: 1_865_000 }); // hidden tabs get no frames
@@ -76,7 +76,7 @@ describe('host', () => {
   it('credits focus only from the moment Begin focus was dispatched', () => {
     const host = createHost(writing(), 0);
     host.frame(30_000);
-    host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 30_000 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 30_000 });
     host.frame(32_000);
     expect(host.state.value.credited).toBe(2);
   });
@@ -84,7 +84,7 @@ describe('host', () => {
   it('replaces the whole state, as an import does, and keeps the clock', () => {
     const host = createHost(writing(), 0);
     host.frame(5_000);
-    const imported = apply({ ...writing(), credited: 7, clock: 1 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 5_000 });
+    const imported = apply({ ...writing(), credited: 7, clock: 1 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 5_000 });
     host.replace(imported);
     host.frame(8_000);
     expect(host.state.value.credited).toBe(7 + 3);
@@ -110,7 +110,7 @@ describe('host', () => {
     /** Plays 5 s of visible untimed focus from 0, optionally hides at 5 s, and returns what was saved. */
     const savedAt5s = (hidden: boolean) => {
       const host = createHost(writing(), 0);
-      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+      host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 });
       host.frame(5_000);
       if (hidden) host.dispatch({ type: 'hide', at: 5_000 });
       return host.state.value;

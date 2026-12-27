@@ -105,7 +105,7 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
     p.draw();
     expect(hekate(p.root)).toHaveLength(1);
     // A focus session begins: they are heard, and never shown again.
-    p.act({ type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    p.act({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     expect(hekate(p.root)).toEqual([]);
     p.act({ type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
     expect(hekate(p.root)).toEqual([]);

@@ -14,7 +14,7 @@ const AT = 15 * 60_000;
 
 /** `s` with its shell fallen in a 15-minute untimed session, the hive swarming by itself to the shell marked, the report dismissed. */
 const fell = (s: GameState): GameState => {
-  const begun = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
 

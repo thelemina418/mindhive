@@ -39,7 +39,7 @@ function play(state: GameState) {
     root,
     /** A focus session of `minutes` played and ended, its report shown. */
     session(minutes: number) {
-      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes, at: t });
+      host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes, at: t });
       this.pass(minutes * MIN);
       host.dispatch({ type: 'endFocus', at: t });
       this.pass(16);

@@ -132,7 +132,7 @@ describe('the beeline on the map and in the Inspector (spec 04, The beeline)', (
   });
 
   it('draws the beeline but offers neither action in focus', async () => {
-    const app = play(acted(habited(), { type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }));
+    const app = play(acted(habited(), { type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }));
     expect(app.host.state.value.session.mode).toBe('focus');
     expect(pennants(app.root)).toEqual(['2,1']);
     await click(app.root.querySelector('[data-cell="2,1"]'));
@@ -149,7 +149,7 @@ describe('a drag draws an exact beeline (spec 04, The beeline)', () => {
     // The Heart has no cell of the shell's beside it; the shell's cells and gaps start none.
     expect(tracesFrom(h, '0,0')).toBe(false);
     expect(tracesFrom(h, '2,0')).toBe(false);
-    expect(tracesFrom(acted(h, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), '1,0')).toBe(false);
+    expect(tracesFrom(acted(h, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }), '1,0')).toBe(false);
   });
 
   it('adds each cell of the shell’s it passes over beside the last, takes the last off going back, and skips the rest', () => {

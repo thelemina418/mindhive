@@ -9,7 +9,7 @@ const MIN = 60_000;
 
 /** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with Gamaliel marked (the highest open, by default) the hive is on it by then. */
 const fellFrom = (s: GameState): GameState => {
-  const begun = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
 };
 const swarmedOn = (): GameState => fellFrom(lastCell());
@@ -88,7 +88,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(permits(fell, { type: 'swarm' })).toEqual({ refused: true });
     const marking = acted(fell, { type: 'mark', shell: 'gamaliel', at: 15 * MIN });
     expect(permits(marking, { type: 'swarm' })).toBe(true);
-    const focus = acted(marking, { type: 'beginFocus', habit: null, minutes: null, at: 15 * MIN });
+    const focus = acted(marking, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
     expect(permits(focus, { type: 'swarm' })).toEqual({ waits: 'focus' });
     expect(apply(focus, { type: 'swarm', at: 15 * MIN })).toBe(focus);
     const breather = acted(marking, { type: 'takeBreather', at: 15 * MIN });
@@ -135,7 +135,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
   });
 
   it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and every order but the beeline; a standing shell pays nothing', () => {
-    const s = acted(standing(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 });
+    const s = acted(standing(), { type: 'setIntention', planet: 'Moon', minutes: 30, at: 0 });
     const b = swarmAt(s);
     expect(b.jelly).toEqual(s.jelly);
     expect(b.ladder.defeats).toEqual(s.ladder.defeats);
@@ -153,7 +153,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
 
 describe('the return report of a session the hive swarmed in (spec 06, Between shells)', () => {
   it('tells both halves: the fall and what changed on the shell, then the new shell’s lines under `arrived`', () => {
-    const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const ended = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
     const lines = returnReport(ended);
     const kinds = lines.map((l) => l.kind);
@@ -164,7 +164,7 @@ describe('the return report of a session the hive swarmed in (spec 06, Between s
     expect(kinds.filter((k) => k === 'honey')).toHaveLength(2);
     expect(kinds.indexOf('ground')).toBeLessThan(kinds.indexOf('arrived'));
     // The next session tells one shell again.
-    const next = acted(advanceTo(acted(ended, { type: 'dismiss', at: 30 * MIN }, { type: 'beginFocus', habit: null, minutes: null, at: 30 * MIN }), 40 * MIN), { type: 'endFocus', at: 40 * MIN });
+    const next = acted(advanceTo(acted(ended, { type: 'dismiss', at: 30 * MIN }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 30 * MIN }), 40 * MIN), { type: 'endFocus', at: 40 * MIN });
     expect(returnReport(next).map((l) => l.kind)).not.toContain('arrived');
   });
 });

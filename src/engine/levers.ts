@@ -6,7 +6,6 @@
  * trains, and what one of its bees does a second. Pure.
  */
 import { thrownBy, type Woken } from './demon-rules';
-import { habitById } from './habit-lookups';
 import { countedOn } from './cell-levels';
 import { levelOf } from './levels';
 import { HEART, type Cell } from './map';
@@ -34,12 +33,12 @@ export const buildingOf = (planet: Planet): BuildingKind | null => TUNING.levers
 /** What the levels of `planet`'s Queen power held multiply its lever by (spec 09, What lasts): `queen.gives` a level, for good. */
 export const queenGives = (queen: Queen, planet: Planet): number => TUNING.queen.gives ** queen[planet];
 
-/** What the player's practice gives each building (spec 09, Buildings, Free levels): its planet's level, and whether the focus session running is on that planet's habit. */
+/** What the player's practice gives each building (spec 09, Buildings, Free levels): its planet's level, and whether the focus session running is given to that planet. */
 export type Practice = Readonly<Record<BuildingKind, { readonly free: number; readonly own: boolean }>>;
 
 /** What practice gives now. It holds through a play: `creditAndPlay` splits where a planet reaches a level. */
-export function practiceOf(state: Pick<GameState, 'planetTime' | 'session' | 'habits'>): Practice {
-  const running = state.session.mode === 'focus' ? (habitById(state, state.session.habit)?.planet ?? null) : null;
+export function practiceOf(state: Pick<GameState, 'planetTime' | 'session'>): Practice {
+  const running = state.session.mode === 'focus' ? state.session.planet : null;
   return Object.fromEntries(BUILDING_KINDS.map((k) => [k, { free: levelOf(state, PLANET_OF[k]), own: running === PLANET_OF[k] }])) as Practice;
 }
 
@@ -54,8 +53,8 @@ export interface Standing {
 /**
  * A building as it works now. `level` is the levels raised and `free` those
  * its planet gives, none before the first is raised; `acts` is the level it
- * works at: both, the free ones × `levers.own` in a session of its planet's
- * habit, less what an awake Raum takes, never below 1.
+ * works at: both, the free ones × `levers.own` in a session given to its
+ * planet, less what an awake Raum takes, never below 1.
  * `room` is the most of its caste it trains and keeps, `every` the seconds it
  * takes to train one, and `each` what one bee of its caste does a second.
  */
@@ -103,7 +102,7 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
 }
 
 /** `state` as `workings` reads it. */
-export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'habits' | 'queen'>;
+export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen'>;
 
 /** Each building as it works now. */
 export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen);

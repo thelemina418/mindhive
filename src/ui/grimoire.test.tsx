@@ -55,7 +55,7 @@ const listedPages = (state: GameState): Page[] => [MAP_PLATE, ...grimoireEntries
 
 /** A new game (seed 5), the Opening seen, with its first session (a minute untimed, on no habit) ended and its report closed. */
 const afterFirstSession = () => {
-  const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 60_000), { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
 };
 

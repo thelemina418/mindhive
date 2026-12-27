@@ -6,7 +6,7 @@ import { D } from '../engine/num';
 import { lineRanks, motionOf, PERIOD, phaseOf, STAGGER, workOf } from './work';
 
 const tending = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
-const focusing: GameState = advanceTo(acted(trained(tending, { builders: 2 }), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 1000);
+const focusing: GameState = advanceTo(acted(trained(tending, { builders: 2 }), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 1000);
 const at = (caste: string, post: string, edge: string | null = null, path: readonly string[] = []) => ({ caste, post, edge, path });
 
 describe('who is at work (ADR 0026)', () => {
@@ -30,7 +30,7 @@ describe('who is at work (ADR 0026)', () => {
   });
 
   it('finds work once the shell’s heart is taken with nothing marked, a session still running: the hive plays on toward its completion (spec 06, Between shells)', () => {
-    const fell = advanceTo(acted(advanceTo(army(oneMoreOnShell(unmarked(lastCell('gamaliel')), D(1e12)), 60), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
+    const fell = advanceTo(acted(advanceTo(army(oneMoreOnShell(unmarked(lastCell('gamaliel')), D(1e12)), 60), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 60_000);
     expect(fell.session.mode).toBe('focus');
     expect(fell.hive.fellAt).not.toBeNull();
     expect(workOf(fell)).not.toBeNull();

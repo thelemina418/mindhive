@@ -13,7 +13,7 @@ const AT = 15 * MIN;
 /** Gamaliel on her last cell after a defeat of Lilith, fallen in a 15-minute session, the hive swarmed by itself to Samael, the report dismissed: in tending, the vows shown. */
 const onSamael = (): GameState => {
   const gamaliel = { ...lastCell('gamaliel'), ladder: { shell: 'gamaliel' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
-  const s = acted(advanceTo(gamaliel, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const s = acted(advanceTo(gamaliel, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
 
@@ -36,7 +36,7 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
     // The attempt begins again bound to no vow (version 37); those taken for the next are kept.
     expect(loaded.vows).toEqual({});
     expect(loaded.nextVows).toEqual({ vigil: 1, ascesis: 1 });
-    expect(loaded).toEqual(begunAgain(state));
+    expect(loaded).toEqual(begunAgain({ ...state, plan: { ...state.plan, planet: null } }));
   });
 
   it('counts a shell defeated under Unwalled as fulfilled under Vigil I: Vigil II open, and Votum still held', () => {
@@ -52,7 +52,7 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
 
   it('keeps a save with no vow', () => {
     const state = onSamael();
-    expect(load(v27(state))).toEqual(begunAgain(state));
+    expect(load(v27(state))).toEqual(begunAgain({ ...state, plan: { ...state.plan, planet: null } }));
   });
 
   it('round-trips vows at their levels', () => {

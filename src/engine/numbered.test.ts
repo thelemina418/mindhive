@@ -79,7 +79,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
   });
 
   it('reads a numbered shell’s name in the return report’s fall line', () => {
-    const s = acted(advanceTo(climbedTo(11), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const s = acted(advanceTo(climbedTo(11), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Shell 11 banished', value: '1 min in', detail: null });
   });

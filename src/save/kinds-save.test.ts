@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { initialState, NO_TALLY, TUNING, type GameState } from '../engine/engine';
-import { begunAgain, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgain, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 import { D } from '../engine/num';
 
@@ -13,8 +13,8 @@ const OLD = { comb: 2, fort: 1 };
 const v10 = (state: GameState) => {
   const from = state.session.from && { ...state.session.from, deployed: OLD, buildingsLost: OLD };
   const { trained: _, training: __, ...hive } = state.hive;
-  const { levels: ___, ...rest } = state;
-  const kept = { ...rest, orders: { soldiers: 40, push: state.orders.aim, rally: null }, buildings: { '0,1': 'comb' }, hive: { ...hive, soldierBrood: 0, deployed: OLD, buildingsLost: OLD }, session: { ...state.session, from } };
+  const { levels: ___, ...rest } = beforePlanets(state) as unknown as GameState;
+  const kept = { ...rest, orders: { soldiers: 40, push: state.orders.aim, rally: null }, buildings: { '0,1': 'comb' }, hive: { ...hive, soldierBrood: 0, deployed: OLD, buildingsLost: OLD }, session: { ...rest.session, from } };
   return JSON.stringify({ format: 'hive', version: 10, revision: 1, savedAt: 0, state: encode(kept) });
 };
 

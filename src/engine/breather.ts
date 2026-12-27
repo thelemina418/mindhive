@@ -18,7 +18,7 @@ export const breatherLength = (state: GameState): number | null => state.banked;
 export function takeBreather(state: GameState, at: number): GameState {
   const length = breatherLength(state);
   if (length === null) return state;
-  return { ...state, session: session('breather', at, null, null, reportStart(state)), breather: { length, elapsed: 0 }, banked: null, report: null };
+  return { ...state, session: session('breather', at, { from: reportStart(state) }), breather: { length, elapsed: 0 }, banked: null, report: null };
 }
 
 /** Skips the banked breather: it is forfeited, and tending goes on. */

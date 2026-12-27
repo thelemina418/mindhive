@@ -159,7 +159,7 @@ describe('formatReport past Gha’agsheblah (spec 08, Pace runner)', () => {
 
 /** Lilith fallen in a minute's session, the hive swarming by itself to Gamaliel: its first tending, with 60 jelly spread over the state. */
 function tended(): GameState {
-  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const back = acted(advanceTo(s, 60_000), { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
   return { ...back, jelly: D(60) };
 }

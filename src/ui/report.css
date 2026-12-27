@@ -69,7 +69,7 @@
   color: var(--ink);
 }
 
-/* The header names the session in the ledger's large figures, over the sheet's heavy rule; the habit stands at its right as a caption. */
+/* The header names the session in the ledger's large figures, over the sheet's heavy rule; the planet and its habit stand at its right. */
 .report .report-line[data-kind='header'] {
   margin-bottom: 0.625rem;
   padding-bottom: 0.75rem;
@@ -84,11 +84,7 @@
 }
 
 .report .report-line[data-kind='header'] .value {
-  font-size: var(--caption);
   font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
 }
 
 /*

@@ -16,7 +16,7 @@ const played = (): GameState =>
   acted(
     advanceTo(initialState(5), 0),
     { type: 'seeOpening', at: 0 },
-    { type: 'beginFocus', habit: null, minutes: null, at: 0 },
+    { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 },
     { type: 'endFocus', at: MIN },
     { type: 'dismiss', at: MIN },
   );
@@ -62,71 +62,103 @@ afterEach(() => {
 
 /** `played` with Writing ☽ (h1), 40 minutes of it today and an intention of 60. */
 const writing = (): GameState => {
-  const s = acted(advanceTo(played(), MIN), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: MIN }, { type: 'setIntention', habit: 'h1', minutes: 60, at: MIN });
-  return acted(advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 40, at: MIN }), 41 * MIN), { type: 'endFocus', at: 41 * MIN }, { type: 'dismiss', at: 41 * MIN });
+  const s = acted(advanceTo(played(), MIN), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: MIN }, { type: 'setIntention', planet: 'Moon', minutes: 60, at: MIN });
+  return acted(advanceTo(acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 40, at: MIN }), 41 * MIN), { type: 'endFocus', at: 41 * MIN }, { type: 'dismiss', at: 41 * MIN });
 };
 
-const habitRow = (root: Element, name: string) => [...root.querySelectorAll('li.habit')].find((li) => li.querySelector('.habit-head')?.textContent?.startsWith(`${name} ·`));
+/** `planet`'s row, folded or not. */
+const planetRow = (root: Element, planet: string) => [...root.querySelectorAll('li.almanac-planet')].find((li) => li.querySelector('.planet-label')?.textContent?.endsWith(` ${planet}`))!;
+const summary = (root: Element, planet: string) => [...planetRow(root, planet).querySelectorAll('summary .planet-label, summary .value, summary .today')].map((e) => e.textContent);
+const habitLines = (root: Element, planet: string) => [...planetRow(root, planet).querySelectorAll('.habits li')].map((li) => [li.querySelector('.habit-name')?.textContent, li.querySelector('.habit-time')?.textContent]);
+const field = (root: Element, name: string) => root.querySelector<HTMLInputElement>(`[aria-label="${name}"]`)!;
+const type = (el: HTMLInputElement, value: string, event = 'input') => {
+  el.value = value;
+  el.dispatchEvent(new Event(event, { bubbles: true }));
+};
 
-describe('the Almanac per habit (spec 03, Almanac)', () => {
-  it('reads the intention as `Writing · 40 / 60 min today`', () => {
+describe('the Almanac by planet (spec 10, part 1)', () => {
+  it('lists the seven in Tree order, each its focus time, and today against its intention', () => {
     const { root } = almanacOf(writing());
-    expect(habitRow(root, 'Writing')?.querySelector('.habit-head')?.textContent).toBe('Writing · 40 / 60 min today');
+    expect([...root.querySelectorAll('.planet-label')].map((l) => l.textContent)).toEqual(['♄ Saturn', '♃ Jupiter', '♂ Mars', '☉ Sun', '♀ Venus', '☿ Mercury', '☽ Moon']);
+    expect(summary(root, 'Moon')).toEqual(['☽ Moon', '40 min', '40 / 60 min today']);
+    expect(summary(root, 'Mars')).toEqual(['♂ Mars', '–']);
   });
 
   it('reads today’s time alone while no intention is set', () => {
-    const { root } = almanacOf(acted(writing(), { type: 'setIntention', habit: 'h1', minutes: null, at: 41 * MIN }));
-    expect(habitRow(root, 'Writing')?.querySelector('.habit-head')?.textContent).toBe('Writing · 40 min today');
-  });
-
-  it('shows its planet and total credited time, the planet’s symbol as the row’s mark', () => {
-    const row = habitRow(almanacOf(writing()).root, 'Writing')!;
-    expect(row.querySelector('.span')?.textContent).toBe('Moon · 40 min in all');
-    expect(row.querySelector('.habit-mark')?.textContent).toBe('☽');
+    const { root } = almanacOf(acted(writing(), { type: 'setIntention', planet: 'Moon', minutes: null, at: 41 * MIN }));
+    expect(summary(root, 'Moon')[2]).toBe('40 min today');
   });
 
   it('draws today against the intention as a bar in the planet’s hue, its end marked once the intention is met', () => {
     const a = almanacOf(writing());
-    const bar = () => habitRow(a.root, 'Writing')!.querySelector('.focus-bar');
+    const bar = () => planetRow(a.root, 'Moon').querySelector('.today + .focus-bar');
     expect(bar()?.querySelector<HTMLElement>('.fill')?.dataset.planet).toBe('Moon');
     expect(bar()?.querySelector<HTMLElement>('.fill')?.style.width).toBe('66.7%');
     expect(bar()?.hasAttribute('data-over')).toBe(false);
-    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: 30, at: 41 * MIN });
+    type(field(a.root, 'Moon intention, minutes a day'), '30');
     a.redraw();
     expect(bar()?.hasAttribute('data-over')).toBe(true);
-    a.state.value = acted(a.state.value, { type: 'setIntention', habit: 'h1', minutes: null, at: 41 * MIN });
+    type(field(a.root, 'Moon intention, minutes a day'), '');
     a.redraw();
+    expect(a.state.value.intentions).toEqual({});
     expect(bar()).toBeNull();
   });
 
   it('draws its 30 days as a small bar strip from its first session, today at the left, the 29 days to come empty (#412)', () => {
-    const { root } = almanacOf(writing());
-    const strip = habitRow(root, 'Writing')!.querySelector('.strip')!;
+    const strip = planetRow(almanacOf(writing()).root, 'Moon').querySelector('.strip')!;
     const bars = [...strip.querySelectorAll('i')];
     expect(bars).toHaveLength(30);
     expect(bars.map((b) => b.className)).toEqual(['week', ...Array(29).fill('to-come')]);
-    expect(strip.getAttribute('aria-label')).toBe('Writing, its first day, today: 40 min');
+    expect(strip.getAttribute('aria-label')).toBe('Moon, its first day, today: 40 min');
   });
 
-  it('offers a new habit no planet freed by archiving, and none holding a habit', () => {
-    const a = almanacOf(acted(writing(), { type: 'archiveHabit', habit: 'h1', at: 41 * MIN }));
-    const planets = [...a.root.querySelectorAll('select[aria-label="New habit planet"] option')].map((o) => o.getAttribute('value'));
-    expect(planets).not.toContain('Moon');
-    expect(planets).toContain('Sun');
+  it('breaks its time down by habit, and takes a new one under it', () => {
+    const a = almanacOf(writing());
+    expect(habitLines(a.root, 'Moon')).toEqual([['Writing', '40 min']]);
+    expect(habitLines(a.root, 'Sun')).toEqual([['No habit', '0 min']]);
+    type(field(a.root, 'New habit under Moon'), ' writing ');
+    a.redraw();
+    expect(planetRow(a.root, 'Moon').querySelector('.refusal')?.textContent).toBe('A habit already has that name');
+    type(field(a.root, 'New habit under Moon'), 'Dreams');
+    a.redraw();
+    a.click(button(planetRow(a.root, 'Moon'), 'Create'));
+    expect(habitLines(a.root, 'Moon')).toEqual([['Writing', '40 min'], ['Dreams', '0 min']]);
+  });
+
+  it('moves a habit to another planet from its menu, at once, its past time staying where it was', () => {
+    const a = almanacOf(writing());
+    const planetTime = a.state.value.planetTime;
+    type(field(a.root, 'Writing planet'), 'Mercury', 'change');
+    a.redraw();
+    expect(a.state.value.habits[0]!.planet).toBe('Mercury');
+    expect(habitLines(a.root, 'Moon')).toEqual([['Writing', '40 min']]);
+    expect(habitLines(a.root, 'Mercury')).toEqual([['Writing', '0 min']]);
+    // Its menu is under the planet it is on now, and only there.
+    expect([planetRow(a.root, 'Moon'), planetRow(a.root, 'Mercury')].map((r) => r.querySelector('.row-menu') !== null)).toEqual([false, true]);
+    expect(a.state.value.planetTime).toBe(planetTime);
+  });
+
+  it('folds the archived habits away, each with Restore', () => {
+    const a = almanacOf(writing());
+    a.click(button(a.root, 'Archive'));
+    expect([...a.root.querySelectorAll('.archived li span')].map((e) => e.textContent)).toEqual(['Writing · ☽ Moon']);
+    a.click(field(a.root, 'Restore Writing'));
+    expect(a.state.value.habits[0]!.archived).toBe(false);
+    expect(a.root.querySelector('.archived')).toBeNull();
   });
 });
 
-/** The history's rows as `day | habit | minutes`. */
+/** The history's rows as `day | planet and habit | minutes`. */
 const historyRows = (root: Element) => [...root.querySelectorAll('table.history tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent).join(' | '));
 
 describe('the Almanac’s history (spec 03, Almanac)', () => {
-  it('lists sessions and breathers, each with its date, habit and minutes', () => {
+  it('lists sessions and breathers, each with its date, planet, habit and minutes', () => {
     const banked = writing();
     const s = acted(advanceTo(acted(banked, { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
     const { root } = almanacOf(s);
     const rows = historyRows(root);
     expect(rows).toHaveLength(3);
-    expect(rows[1]).toMatch(/ \| Writing \| 40 min$/);
+    expect(rows[1]).toMatch(/ \| MoonWriting \| 40 min$/);
     expect(rows[2]).toMatch(/ \| Breather \| 8 min$/);
   });
 
@@ -138,16 +170,34 @@ describe('the Almanac’s history (spec 03, Almanac)', () => {
       [false, true],
       [false, true],
     ]);
-    // No habit's words write its ☉ already: its mark's place is kept, empty.
-    expect(trs.map((tr) => (tr.querySelector('.cup') ? 'cup' : tr.querySelector('.row-mark')?.getAttribute('data-symbol')))).toEqual([null, '☽', 'cup']);
+    expect(trs.map((tr) => (tr.querySelector('.cup') ? 'cup' : tr.querySelector('.row-mark')?.getAttribute('data-symbol')))).toEqual(['☉', '☽', 'cup']);
     // Each session's bar is its share of the longest's 3rem (the first credited none); a breather has none.
     expect(trs.map((tr) => tr.querySelector<HTMLElement>('.time-bar')?.style.width ?? null)).toEqual(['0rem', '3rem', null]);
   });
 
-  it('draws a session’s bar in its planet’s hue, the Sun’s for no habit', () => {
+  it('draws a session’s bar in its planet’s hue', () => {
     const s = acted(advanceTo(acted(writing(), { type: 'takeBreather', at: 41 * MIN }), 49 * MIN), { type: 'dismiss', at: 49 * MIN });
     const bars = [...almanacOf(s).root.querySelectorAll('table.history .time-bar')];
     expect(bars.map((b) => b.getAttribute('data-planet'))).toEqual(['Sun', 'Moon']);
+  });
+
+  it('sets, changes and clears a past session’s habit in its place, offering the planet’s own', () => {
+    const a = almanacOf(acted(writing(), { type: 'createHabit', name: 'Dreams', planet: 'Moon', at: 41 * MIN }));
+    const cell = () => a.root.querySelectorAll('table.history tbody tr')[1]!.querySelectorAll('td')[1]!;
+    // ☉ has no habit to offer: its session takes none.
+    expect(a.root.querySelectorAll('table.history tbody tr')[0]!.querySelector('button')).toBeNull();
+    const choose = (value: string) => {
+      a.click(cell().querySelector('button'));
+      expect([...cell().querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual(['No habit', 'Writing', 'Dreams']);
+      type(cell().querySelector('select') as unknown as HTMLInputElement, value, 'change');
+      a.redraw();
+    };
+    choose('h2');
+    expect([cell().textContent, a.state.value.history[1]]).toEqual(['MoonDreams', expect.objectContaining({ planet: 'Moon', habit: 'h2', credited: 2400 })]);
+    choose('');
+    expect([cell().textContent, a.state.value.history[1]]).toEqual(['MoonAdd habit', expect.objectContaining({ planet: 'Moon', habit: null })]);
+    choose('h1');
+    expect(cell().textContent).toBe('MoonWriting');
   });
 
   it('hides and shows the breathers’ rows with `Breathers`, and remembers it in this browser', () => {
@@ -175,21 +225,21 @@ describe('an imported save of the game as built (ADR 0017)', () => {
   /** The fixture as the store imports it, its Opening seen. */
   const imported = (): GameState => acted(importBuilt(JSON.parse(BUILT_V30)), { type: 'seeOpening', at: 0 }, { type: 'seeCarried', at: 0 });
 
-  it('shows its habits with the totals the game as built showed, and its intention', () => {
+  it('shows its planets with the totals the game as built showed for their habits, and the intention', () => {
     const { root } = almanacOf(imported());
-    const heads = [...root.querySelectorAll('li.habit')].map((li) => [li.querySelector('.habit-head')?.textContent, li.querySelector('.span')?.textContent]);
-    expect(heads).toEqual([
-      ['Reading · 75 / 60 min today', 'Moon · 2h 30m in all'],
-      ['Writing · 75 min today', 'Sun · 2h 30m in all'],
-      ['Study · 75 min today', 'Saturn · 2h 30m in all'],
+    expect(['Moon', 'Sun', 'Saturn'].map((p) => summary(root, p).slice(1))).toEqual([
+      ['2h 30m', '75 / 60 min today'],
+      ['5h', '150 min today'],
+      ['2h 30m', '75 min today'],
     ]);
+    expect(habitLines(root, 'Sun')).toEqual([['Writing', '2h 30m'], ['No habit', '2h 30m']]);
     expect(root.querySelector('.stat-grid')?.textContent).toContain('All time10h');
   });
 
   it('shows its whole history, sessions and breathers alike', () => {
     const rows = historyRows(almanacOf(imported()).root);
     expect(rows).toHaveLength(24);
-    expect(rows[0]).toMatch(/ \| Reading \| 25 min$/);
+    expect(rows[0]).toMatch(/ \| MoonReading \| 25 min$/);
     expect(rows[1]).toMatch(/ \| Breather \| 7 min$/);
     expect(rows[23]).toMatch(/ \| Breather \| 20 min$/);
   });
@@ -203,12 +253,12 @@ describe('nothing in the Almanac or Settings changes the hive', () => {
     a.click(button(a.root, 'Overrun'));
     a.click(button(a.root, 'Chime'));
     a.click(button(a.root.querySelector('.settings [role="group"]')!, 'dark'));
-    const name = a.root.querySelector<HTMLInputElement>('input[aria-label="New habit name"]')!;
+    const name = a.root.querySelector<HTMLInputElement>('input[aria-label="New habit under Moon"]')!;
     name.value = 'Reading';
     name.dispatchEvent(new Event('input', { bubbles: true }));
     a.redraw();
-    a.click(button(a.root, 'Create'));
-    const intention = a.root.querySelector<HTMLInputElement>('input[aria-label="Reading intention, minutes a day"]')!;
+    a.click(button(planetRow(a.root, 'Moon'), 'Create'));
+    const intention = a.root.querySelector<HTMLInputElement>('input[aria-label="Venus intention, minutes a day"]')!;
     intention.value = '30';
     intention.dispatchEvent(new Event('input', { bubbles: true }));
     a.click(button(a.root, 'Archive'));
@@ -216,7 +266,7 @@ describe('nothing in the Almanac or Settings changes the hive', () => {
       ['Writing', true],
       ['Reading', false],
     ]);
-    expect(a.state.value.intentions).toMatchObject({ h2: 30 });
+    expect(a.state.value.intentions).toMatchObject({ Venus: 30 });
     expect(hive()).toEqual(before);
   });
 });
@@ -286,13 +336,13 @@ describe('Settings (spec 03, Settings and saves)', () => {
     const a = almanacOf(played());
     a.click(button(a.root, 'Overrun'));
     expect(button(a.root, 'Overrun')?.textContent).toBe('Overrun · off');
-    a.state.value = acted(a.state.value, { type: 'beginFocus', habit: null, minutes: 25, at: a.state.value.clock! });
+    a.state.value = acted(a.state.value, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: a.state.value.clock! });
     a.pass(26 * MIN);
     expect(a.state.value.session.mode).toBe('tending');
     a.state.value = acted(a.state.value, { type: 'dismiss', at: a.state.value.clock! });
     a.click(button(a.root, 'Overrun'));
     expect(a.state.value.overrun).toBe(true);
-    a.state.value = acted(a.state.value, { type: 'beginFocus', habit: null, minutes: 25, at: a.state.value.clock! });
+    a.state.value = acted(a.state.value, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: a.state.value.clock! });
     a.pass(26 * MIN);
     expect(a.state.value.session.mode).toBe('focus');
   });

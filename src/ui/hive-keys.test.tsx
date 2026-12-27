@@ -34,7 +34,7 @@ const levels = (app: Playing) => buildingsHere(app.host.state.value).map((b) => 
 const rich = (): GameState => ({ ...busy(), honey: D(1e9) });
 const focusing = (): Playing => {
   const app = playing({ ...rich(), habits: opened().habits });
-  app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: app.at() });
+  app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: app.at() });
   app.pass(16);
   return app;
 };

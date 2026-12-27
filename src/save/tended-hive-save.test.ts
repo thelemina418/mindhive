@@ -8,6 +8,7 @@ import { importBuilt } from './built-import';
 import { initialState, permits, apply, showsBeganAgain, beganAgainLines, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { withPlanets } from './planet-migration';
 
 /**
  * Version 14 saves written by the game before the tended hive (master at
@@ -29,6 +30,9 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 /** What nothing that begins again may touch (spec 04, Disclosure); the jelly and the Queen's powers are version 41's to pay back (`queen-save.test.ts`). */
 const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
+/** What a save keeps, as version 47 gives its sessions to planets (`planet-save.test.ts`). */
+const kept = (before: unknown) => withPlanets(before) as Record<string, unknown>;
+
 /** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
 const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
 
@@ -42,9 +46,8 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
     const before = saved(MID);
     const loaded = load(MID);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before)[field]);
     expect(loaded.ladder).toEqual(laddered(before.ladder));
-    expect(loaded.heldSinceSwarm).toEqual(before.heldSinceBivouac);
     expect(loaded.ladder.shell).toBe('lilith');
     // Version 37 begins it bound to no vow.
     expect(loaded.vows).toEqual({});
@@ -100,7 +103,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
   it('migrates a save in the bivouac, swarming on load to the shell it had chosen (version 27), everything lasting kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before)[field]);
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
     expect(loaded.nextVows).toEqual(leveled(before.vows as string[]));
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);

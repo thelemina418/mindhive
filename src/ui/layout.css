@@ -364,7 +364,7 @@
   font-size: 1rem;
 }
 
-/* The planet row (spec 07): the seven planets in the map's foot, beside the Inspector that reads them, ink line only, the next session's habit planet marked by a lozenge before it. */
+/* The planet row (spec 07): the seven planets in the map's foot, beside the Inspector that reads them, ink line only, the next session's planet marked by a lozenge before it. */
 .planet-row {
   display: flex;
   flex-wrap: nowrap;
@@ -379,7 +379,7 @@
   white-space: nowrap;
 }
 
-.planet-row .planet[data-habit]::before {
+.planet-row .planet[data-next]::before {
   content: '';
   display: inline-block;
   width: 0.34rem;

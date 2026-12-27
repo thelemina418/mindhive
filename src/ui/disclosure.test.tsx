@@ -203,12 +203,12 @@ describe('the Almanac’s disclosure', () => {
   it('waits for the first session to end, not for a habit', () => {
     const habited = acted(seen(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
     expect(almanacButton(draw(signal(habited), () => {}).root)).toBeUndefined();
-    const ended = acted(habited, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
+    const ended = acted(habited, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
     expect(almanacButton(draw(signal(ended), () => {}).root)).toBeDefined();
   });
 
   it('shows at once for an imported save with history, and the save controls with it', async () => {
-    const history = acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 }).history;
+    const history = acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 }).history;
     const imported: GameState = { ...seen(), history };
     const view = signal<View>('hive');
     const root = document.createElement('div');

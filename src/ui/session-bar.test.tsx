@@ -77,6 +77,8 @@ describe('Begin focus (spec 03, Focus session)', () => {
   it('starts the plan at once when it is complete, and keeps it between sessions', async () => {
     const app = play(writing());
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, '50 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h1', minutes: 50 });
@@ -84,7 +86,7 @@ describe('Begin focus (spec 03, Focus session)', () => {
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     expect(app.host.state.value.session.mode).toBe('tending');
-    expect(app.root.querySelector('.session-bar .plan')?.textContent).toBe('Writing ☽ · 50 min');
+    expect(app.root.querySelector('.session-bar .plan')?.textContent).toBe('☽ Writing · 50 min');
     await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     expect(sheet(app.root)).toBeNull();
@@ -97,6 +99,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
   async function focusing(minutes: '25 min' | '50 min' | 'untimed', state = writing()) {
     const app = play(state);
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, minutes));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     app.redraw();
@@ -120,7 +124,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     expect(enabled(app.root)).toEqual(['Pause', 'End', 'Keys', 'Fit']);
     // The session's control holds the clock, the plan and End alone (#368): Begin focus and its plan's mark give their place to them.
     expect([...app.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
-    expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
+    expect(app.root.querySelector('.plan')?.textContent).toBe('☽ Writing · 25 min');
     const again = await disclosedFocus(app);
     // A breather banked: it waits for tending, and is not drawn in the session.
     expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
@@ -233,6 +237,8 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   async function writingFor25(shell?: ShellId) {
     const app = play(writing(shell));
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, '25 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     return app;
@@ -247,7 +253,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
-    expect(lines(app.root)[0]).toBe('1 min of focus · Writing');
+    expect(lines(app.root)[0]).toBe('1 min of focus · ☽ Moon · Writing');
     expect(buttonNamed(app.root, 'Begin focus')!.disabled).toBe(true);
     await click(buttonNamed(app.root, 'Tend'));
     app.redraw();
@@ -269,7 +275,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     await click(buttonNamed(app.root, 'Working'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
-    expect(lines(app.root)[0]).toBe('40 min of focus · Writing');
+    expect(lines(app.root)[0]).toBe('40 min of focus · ☽ Moon · Writing');
     expect(lines(app.root)).toContain('Breather banked · 8 min');
     await click(buttonNamed(app.root, 'Tend'));
     app.redraw();
@@ -287,7 +293,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     if (reloaded.ok !== true) throw new Error('unreadable');
     document.body.innerHTML = '';
     const again = play(reloaded.state);
-    expect(lines(again.root)[0]).toBe('180 min of focus · Writing');
+    expect(lines(again.root)[0]).toBe('180 min of focus · ☽ Moon · Writing');
     expect(buttonNamed(again.root, 'Tend')).not.toBeNull();
   });
 });

@@ -45,7 +45,7 @@ async function fallFrom(start: GameState) {
     await Promise.resolve();
     drawn.redraw();
   };
-  tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+  tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
   b.pass(10 * MIN);
   tab.frame(b.now());
   drawn.redraw();

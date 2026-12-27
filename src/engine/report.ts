@@ -108,7 +108,7 @@ export function returnReport(state: GameState): ReportLine[] {
   const focus = r.kind === 'session';
   // Simulated seconds as the report's own time: credited time for focus, real time for a breather.
   const inReportTime = (simulated: number): number => (focus ? simulated : simulated / breatherRate());
-  const header = focus ? line('header', `${minutes(r.credited)} min of focus`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
+  const header = focus ? line('header', `${minutes(r.credited)} min of focus`, `${PLANET_SYMBOL[r.planet]} ${r.planet}`, habitById(state, r.habit)?.name ?? null) : line('header', 'Breather', `${minutes(r.seconds)} min`);
   const banked = focus && r.breather !== null ? [line('banked', 'Breather banked', `${minutes(r.breather)} min`)] : [];
   const from = r.from;
   if (!from) return [header, ...banked];
@@ -217,7 +217,7 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 
 /**
  * The planets whose level a session's `credited` seconds raised, ☉ first,
- * then `planet` (its habit's), each `☉ Sun · level 3`. Read from planet time
+ * then `planet` (the one it was given to), each `☉ Sun · level 3`. Read from planet time
  * now less the session's: nothing is kept for it.
  */
 function levelLines(state: GameState, planet: Planet, credited: number): ReportLine[] {

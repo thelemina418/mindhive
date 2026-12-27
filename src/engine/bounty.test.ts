@@ -11,7 +11,7 @@ const MIN = 60_000;
 
 /** `state` focused from 0 for `minutes` of a 25-minute session on no habit, then ended. */
 const sessionOf = (state: GameState, minutes: number): GameState => {
-  const s = acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+  const s = acted(advanceTo(state, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
   return acted(advanceTo(s, minutes * MIN), { type: 'endFocus', at: minutes * MIN });
 };
 
@@ -65,7 +65,7 @@ describe('the return report of a fall (spec 06, The return report)', () => {
 
   it('shows no bounty for a session after the fall, nor for one before any', () => {
     const fell = acted(sessionOf(lastCell(), 2), { type: 'dismiss', at: 2 * MIN });
-    const after = acted(advanceTo(fell, 3 * MIN), { type: 'beginFocus', habit: null, minutes: 25, at: 3 * MIN });
+    const after = acted(advanceTo(fell, 3 * MIN), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 3 * MIN });
     const ended = acted(advanceTo(after, 13 * MIN), { type: 'endFocus', at: 13 * MIN });
     expect(returnReport(ended).map((l) => l.kind)).not.toContain('bounty');
     const standing = sessionOf(crafted({}, 400), 10);

@@ -52,7 +52,7 @@ describe('buying a Queen power (spec 09, What lasts)', () => {
   it('is offered in any tending, mid-attempt included, and waits in focus', () => {
     const rich = withJelly(1000);
     expect(permits(rich, { type: 'buyPower', power: 'Sun' })).toBe(true);
-    const focus = acted(rich, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+    const focus = acted(rich, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: AT });
     expect(permits(focus, { type: 'buyPower', power: 'Sun' })).toEqual({ waits: 'focus' });
   });
 
@@ -97,7 +97,7 @@ const working = (): GameState => {
   // Levels of the Armoury's power held already, or Gamaliel's ground turns all a new hive strikes (#483).
   const rich = { ...withJelly(1000), queen: { ...NO_QUEEN, Mars: 3 }, honey: D(1e6) };
   const raised = acted(rich, ...(['armoury', 'nursery', 'armoury', 'chandlery'] as const).map((building) => ({ type: 'raise' as const, building, at: AT })));
-  const s = acted(raised, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+  const s = acted(raised, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: AT });
   return acted(advanceTo(s, 2 * AT), { type: 'endFocus', at: 2 * AT }, { type: 'dismiss', at: 2 * AT });
 };
 
@@ -117,7 +117,7 @@ describe('what a power does (spec 09, What lasts)', () => {
 
   it('♀’s multiplies the whole hatching, the hive’s own and the nurses’', () => {
     const hatched = (s: GameState) => {
-      const focus = acted(s, { type: 'beginFocus', habit: null, minutes: null, at: s.clock! });
+      const focus = acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! });
       return advance(focus, 60, 'focus').hive.brood - s.hive.brood;
     };
     // With no Nursery, and with one.

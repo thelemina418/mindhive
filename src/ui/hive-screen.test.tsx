@@ -26,7 +26,7 @@ function draw(state: GameState, cell: string | null = null) {
 const seen = (shell: 'propylaia' | 'lilith' = 'propylaia'): GameState => acted(advanceTo(initialState(5, shell), 0), { type: 'seeOpening', at: 0 });
 /** `seen()` after a focus session of 50 minutes, ended and its report closed: the Almanac disclosed and a breather banked. */
 const after = (): GameState =>
-  acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
+  acted(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const named = (el: Element) => el.getAttribute('aria-label') ?? text(el);
@@ -57,10 +57,10 @@ describe('the top strip (#368)', () => {
 
   it('keeps the session’s control one block: Begin focus with the banked breather beside it in tending, the clock and End in a session', () => {
     const tending = draw(after());
-    // The plan the session left (no habit, untimed) is written on Begin focus, with the mark that changes it.
+    // The plan the session left (☉, untimed) is written on Begin focus, with the mark that changes it.
     expect([...tending.querySelectorAll('.session-bar button')].map(named)).toEqual(['Take breather · 10 min', 'Begin focus', 'Change plan']);
-    expect(text(tending.querySelector('.session-bar .begin .plan'))).toBe('No habit · untimed');
-    const focus = draw(acted(after(), { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    expect(text(tending.querySelector('.session-bar .begin .plan'))).toBe('☉ Sun · untimed');
+    const focus = draw(acted(after(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 50 * MIN }));
     expect([...focus.querySelectorAll('.session-bar button')].map(named)).toEqual(['Pause', 'End']);
     for (const root of [tending, focus]) expect(root.querySelector('.top > .session-bar > .bar-row')).not.toBeNull();
     // The banked breather is a cup and its minutes, in a place the row keeps while none is banked (ADR 0025, The breather; #386).

@@ -24,7 +24,7 @@ import { Named, SessionLine } from './SessionLine';
 
 // Propylaia with 60 bees: soldiers strike 1,1 across both its edges, from 0,1 and 1,0 (#341).
 const striking = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
-const focusing = advanceTo(acted(trained(striking, { builders: 2 }), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 0);
+const focusing = advanceTo(acted(trained(striking, { builders: 2 }), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 0);
 const struck = Object.keys(strikes(striking))[0]!;
 
 function draw(initial: GameState) {

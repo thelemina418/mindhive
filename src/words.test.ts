@@ -56,7 +56,7 @@ const READS_OLD_ELITE = new Set(['src/save/demons-migration.ts', 'src/save/demon
  * Files that read a save from before #455 replaced the rally marker with the
  * beeline, so name it: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #474 took out the layers the deeper hive
@@ -326,7 +326,7 @@ describe('UI copy', () => {
  * Files that read a save from before ADR 0025 named the order the aim, so
  * name its field by its old word: the migration and this file.
  */
-const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/words.test.ts']);
+const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/words.test.ts']);
 
 /** The order's old name, as a word of copy: `Push`, `push`, `pushes`. The shell's push back and the front's `Pushed back` are other words, and stay. */
 const OLD_AIM = /\bpush(?:es)?\b(?!\s+back)/i;

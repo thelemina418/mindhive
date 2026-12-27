@@ -1,90 +1,121 @@
-/* The Almanac's habits, history, Save and Settings. Tokens are on :root in style.css; the shared caption and rule classes are in almanac.css, imported before this. */
+/* The Almanac's planets, their habits, Save and Settings. Tokens are on :root in style.css; the shared caption, bar and rule classes are in almanac.css, imported before this. */
 
 /*
- * The habits (#407, item 7): each a row of marks under a ruled line, its
- * planet's symbol at the left as its mark, as a row of the panel leads with
- * its mark; to its right its line, today against its intention as a bar, its
- * planet and total beside its 30 days, then its fields.
+ * The planets (spec 10, part 1): each a row of the panel's grammar
+ * (DESIGN.md, The Row Rule), its symbol and name, a bar against the fullest
+ * planet, its time; the names, bars and times each in one column down the
+ * group. The row is a disclosure, its chevron at the left. Under it, today
+ * against the planet's intention, in the same columns.
  */
-.almanac .habits-head {
-  margin: 0.5rem 0 -0.75rem;
-}
-
-.almanac .habits {
+.almanac .planet-rows {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.almanac .almanac-planet summary {
+  display: grid;
+  grid-template-columns: 0.75rem 6.5rem minmax(2rem, 1fr) 5rem;
+  align-items: center;
+  grid-template-rows: 2.25rem;
+  column-gap: 0.75rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.almanac .almanac-planet summary:hover {
+  text-decoration: none;
+}
+
+.almanac .almanac-planet summary:hover .planet-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 0.25em;
+}
+
+.almanac .planet-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.almanac .planet-label .planet-symbol {
+  width: 1.125rem;
+  text-align: center;
+}
+
+.almanac .almanac-planet .value {
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Today: its words under the name, across the row; its bar under the bar. */
+.almanac .almanac-planet summary .today {
+  grid-column: 2 / 3;
+  margin-top: -0.5rem;
+  padding: 0 0 0.375rem 1.625rem;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.almanac .almanac-planet summary .today + .focus-bar {
+  grid-column: 3 / 4;
+  height: 0.375rem;
+  margin: -0.5rem 0 0.375rem 2.25rem;
+}
+
+/* What a row opens on: its 30 days, then a caption and its control to a line, the captions in one column. */
+.almanac .planet-body {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
+  padding: 0.25rem 0 1rem 3.125rem;
 }
 
-.almanac .habit {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.5rem;
-  padding-top: 0.75rem;
-}
-
-.almanac .habit > :not(.habit-mark) {
-  grid-column: 2;
-}
-
-.almanac .habit p {
-  margin: 0;
-}
-
-/* The habit's mark: its planet's symbol, large, in ink, standing beside its line. */
-.almanac .habit-mark {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  align-self: start;
-  display: flex;
-  justify-content: center;
-  padding-top: 0.25rem;
-}
-
-.almanac .habit-mark .planet-symbol {
-  font-size: 1.5rem;
-}
-
-/* Its planet and total, then its 30 days at the right. */
-.almanac .habit-meta {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-/* Its fields: a caption and its control to a line, the captions in one column. */
-.almanac .habit-fields {
+.almanac .planet-field {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
   align-items: center;
   gap: 0.5rem 1rem;
 }
 
-/* The habit's one line, its row menu at the right end. */
-.almanac .habit-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
+.almanac .planet-field.habits-field {
+  align-items: start;
 }
 
-/* The habit's line: ink, a step heavier than what is read under it. */
-.almanac .habit-head {
-  font-size: 1.0625rem;
-  font-weight: 500;
+.almanac .habits-field > .label {
+  line-height: 2rem;
+}
+
+/* The planet's time by habit: the name, its time, its menu, each in one column. */
+.almanac .habits {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+
+.almanac .habits li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 2rem;
+}
+
+.almanac .habit-name {
+  overflow-wrap: anywhere;
+}
+
+.almanac .habit-name.none {
+  color: var(--soft);
 }
 
 .almanac .row-menu {
   position: relative;
-  flex: none;
 }
 
 /* The row menu's mark alone: no chevron beside the ellipsis. */
@@ -92,13 +123,14 @@
   content: none;
 }
 
-.almanac .row-menu > summary {
+.almanac .almanac-planet .row-menu > summary {
+  display: flex;
   min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: 2rem;
   justify-content: center;
 }
 
-/* The menu's body, below its mark at the right: the name to rename, then Archive. */
+/* The menu's body, below its mark at the right: the name, the planet, then Archive. */
 .almanac .row-menu-body {
   position: absolute;
   right: 0;
@@ -106,21 +138,20 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
-  padding: 0.35rem 0;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 13rem;
+  padding: 0.75rem;
   background: var(--ground);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
 }
 
-.almanac .row-menu-body input {
-  width: 12rem;
-}
-
-/* A habit's 30 days as a small bar strip: a column a day in its planet's hue on an ink baseline, the last 7 full, the older paler; from its first session, the days not yet come a fainter tick (#412). */
+/* A planet's 30 days as a small bar strip: a column a day in its hue on an ink baseline, the last 7 full, the older paler; from its first session, the days not yet come a fainter tick (#412). */
 .almanac .strip {
   box-sizing: border-box;
-  flex: 0 1 12rem;
-  min-width: 0;
+  width: 100%;
+  margin: 0;
   height: 1.75rem;
   display: flex;
   align-items: flex-end;
@@ -164,12 +195,6 @@
   background: var(--rule);
 }
 
-.almanac .habit .span {
-  white-space: nowrap;
-  color: var(--soft);
-  font-variant-numeric: tabular-nums;
-}
-
 /* The archived habits, folded: one line each, Restore at the right. */
 .almanac .archived ul {
   list-style: none;
@@ -200,10 +225,6 @@
   text-align: right;
 }
 
-.almanac .control select {
-  min-width: 9rem;
-}
-
 .almanac h3 {
   margin: 0 0 0.5rem;
 }
@@ -214,7 +235,7 @@
   padding: 0.5rem 0 0;
 }
 
-/* In one column the Save disclosure follows the habits, then Settings, above a history that only grows. */
+/* In one column the Save disclosure follows the planets, then Settings, above a history that only grows. */
 .almanac .save {
   order: 1;
 }
@@ -283,7 +304,7 @@
 }
 
 @media (min-width: 64rem) {
-  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Settings' row takes any height the history has over the rest, so Save and Settings sit under the habits whatever its length. */
+  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Settings' row takes any height the history has over the rest, so Save and Settings sit under the planets whatever its length. */
   .almanac {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
     grid-template-rows: auto auto 1fr;
@@ -315,10 +336,15 @@
   }
 }
 
-/* The new habit's row: its caption, the name, the planet and Create, set apart on one wrapping line. */
+/* The new habit's row: its name and Create, on one wrapping line. */
 .almanac .new-habit-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.almanac .new-habit-row input {
+  flex: 1 1 9rem;
+  min-width: 0;
 }

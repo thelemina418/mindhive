@@ -18,7 +18,7 @@ const falling = (shell: ShellId): GameState => {
 
 /** Swarmed by hand in tending: fallen Lilith left for `shell`. */
 function inTending(shell: ShellId): [GameState, GameState] {
-  const begun = acted(advanceTo(unmarked(lastCell()), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const begun = acted(advanceTo(unmarked(lastCell()), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, { type: 'mark', shell, at: 15 * MIN });
   expect(fallen(fell)).toBe(true);
   return [fell, acted(fell, { type: 'swarm', at: 15 * MIN })];
@@ -26,14 +26,14 @@ function inTending(shell: ShellId): [GameState, GameState] {
 
 /** Swarmed by itself as the shell falls in the first second of a focus session. */
 function inSession(shell: ShellId): [GameState, GameState] {
-  const begun = acted(advanceTo(falling(shell), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+  const begun = acted(advanceTo(falling(shell), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
   return [begun, advanceTo(begun, 5_000)];
 }
 
 /** Swarmed by itself as the shell falls in the first second of a breather, the breather banked by a session played before its last cell was set by hand. */
 function inBreather(shell: ShellId): [GameState, GameState] {
   const last = falling(shell);
-  const rested = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const rested = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const banked = acted(advanceTo(rested, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
   const onLast: GameState = { ...last, clock: banked.clock, banked: banked.banked };
   const taken = acted(onLast, { type: 'takeBreather', at: 15 * MIN });

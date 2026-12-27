@@ -32,7 +32,7 @@ function run(): { fellAt: number | null; sessions: number; state: GameState } {
   let sessions = 0;
   for (; sessions < MAX_SESSIONS && !fallen(state); sessions++) {
     state = tendAll(state);
-    state = act(state, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
+    state = act(state, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at });
     state = advanceTo(state, at + SESSION_MS);
     at = state.clock!;
     state = backToTending(act(state, { type: 'endFocus', at }), at);

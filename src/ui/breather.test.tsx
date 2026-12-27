@@ -71,7 +71,7 @@ async function banked() {
   const { b, open } = inBrowser();
   const app = open();
   // On no habit: ☽ stays at level 0, so the breather plays at its base rate.
-  app.tab.dispatch({ type: 'beginFocus', habit: null, minutes: 50, at: b.now() });
+  app.tab.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: b.now() });
   app.pass(50 * MIN);
   await app.press('End');
   await app.press('Tend');
@@ -90,7 +90,7 @@ describe('a breather (spec 03, Breather)', () => {
   it('waits for the return report to be closed', async () => {
     const { b, open } = inBrowser();
     const app = open();
-    app.tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: b.now() });
+    app.tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: b.now() });
     app.pass(50 * MIN);
     await app.press('End');
     expect(buttonNamed(app.root, 'Take breather · 10 min')?.disabled).toBe(true);
@@ -146,6 +146,7 @@ describe('the full loop on a fake clock (spec 03, Acceptance)', () => {
     const { b, open } = inBrowser();
     const app = open();
     await app.press('Begin focus');
+    await app.press('Moon');
     await app.press('25 min');
     await app.press('Begin');
     expect(app.tab.state.value.session.mode).toBe('focus');

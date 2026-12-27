@@ -1,5 +1,5 @@
 /**
- * Version 47 of the save (spec 10, The shells' words; ADR 0038; #532): the
+ * Version 48 of the save (spec 10, The shells' words; ADR 0038; #532): the
  * raids a hive counted are its surges, and the Grimoire's page of them has
  * the new name. Apart from `migrations.ts` for its length. What doesn't fit
  * is passed on for the shape check to reject.
@@ -24,6 +24,6 @@ function started(holder: unknown): unknown {
   };
 }
 
-/** A version 46 state at version 47: the hive plays on where it stood, by the new words. */
+/** A version 47 state at version 48: the hive plays on where it stood, by the new words. */
 export const withSurges = (state: unknown): unknown =>
   isPlain(state) ? { ...state, grimoire: renamedEntry(state.grimoire, 'Raid', 'Surge'), hive: counted(state.hive), session: started(state.session), report: started(state.report) } : state;

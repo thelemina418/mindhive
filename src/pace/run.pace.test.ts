@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { isSession } from '../engine/engine';
+import { ROTATION } from './cycle';
 import { nextBetter } from './farming';
 import { formatReport } from './format';
 import { CLIMBED, LADDER_HOURS, runPace } from './run';
@@ -23,8 +25,8 @@ describe('the plain player on the ladder', () => {
   const propylaia = report.attempts[0]!;
   const lilith = report.attempts[1]!;
 
-  it('plays 50-minute sessions on its seven habits in turn, each followed by its breather, and never changes the game in tending', () => {
-    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
+  it('gives its 50-minute sessions to the seven planets in turn, each followed by its breather, and never changes the game in tending', () => {
+    expect(report.state.history.filter(isSession).slice(0, 7).map((e) => e.planet)).toEqual(ROTATION);
     expect(report.sessions).toBeGreaterThan(4);
     expect(report.tendingChanged).toBe(false);
   });
