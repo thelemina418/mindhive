@@ -7,7 +7,7 @@
  */
 import { fallTimer } from './format';
 import { Demon } from './demonArt';
-import { BeelineEnd, Bite, Opened, Picked, Reliquary, Traces, Walls } from './frontArt';
+import { Acted, BeelineEnd, Bite, Opened, Picked, Reliquary, Traces, Walls } from './frontArt';
 import { Comb, Corners, HiveHeart, LevelMark, NUMBER_Y, ShellHeart } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
@@ -49,6 +49,7 @@ export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, p
           {fallTimer(c.falls)}
         </text>
       )}
+      {c.acted.length > 0 && <Acted />}
       {picked && <Picked />}
     </>
   );

@@ -17,12 +17,13 @@ import { demonsOf, type DemonKind } from './demons';
 import { reliquariesNow } from './reliquaries';
 import { hasMagic } from './classes';
 import { worksOf } from './groundworks';
+import { showsHeroes } from './heroes';
 import { SHELLS, shellAt, shellOf, LAST_NAMED, type Shell } from './shells';
 import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Comb', 'Work', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Comb', 'Work', 'Hero', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -140,6 +141,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Comb: flagged('Deposit'),
   // Once the Lodge allows one, or from the first shell beaten.
   Work: (s) => worksOf(s).may > 0 || s.ladder.defeats.length > 0,
+  Hero: showsHeroes,
   // Honey has been made once there is any, or a building has been raised.
   Honey: (s) => gt(s.honey, ZERO) || BUILDING_KINDS.some((k) => s.buildings[k].level > 0),
   'Focus session': (s) => s.session.mode === 'focus' || s.history.some((e) => e.kind === 'session'),

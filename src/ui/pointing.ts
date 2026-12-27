@@ -22,17 +22,18 @@
  *   melissae     the cells their magic wears
  *   unrest        the cells its next surge would strike
  *   building:<kind>  where that building stands
+ *   ability:<id>     the cells that Hero ability acts on
  *
  * The map rings a pointed row's cells, and the panel rings the rows that act
  * on the selected cell (`rowsOn`). UI state, never saved. `cellsOf` and
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, frontWalls, HEART, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, stoodOf, workerPlaces, type Aim, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}`;
+export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}` | `ability:${HeroAbilityId}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -98,6 +99,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
     if (row.startsWith('building:')) return raised(state, row.slice(9));
     if (row.startsWith('deposits:')) return Object.keys(cells).filter((key) => heldDeposit(state, key) && cells[key]!.yield === Number(row.slice(9)));
     if (row.startsWith('deposit:')) return [row.slice(8)];
+    if (row.startsWith('ability:')) return slotReadouts(state).filter((t) => t.ability === row.slice(8)).flatMap((t) => coveredBy(state, t));
     if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
     if (row.startsWith('priority:')) return isPriority(row.slice(9)) ? raisesFirst(state, row.slice(9) as Priority) : [];
     switch (row) {
@@ -133,7 +135,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
 }
 
 /** The rows that may act on a cell, an aim's words and each deposit's own apart: those are pointed at, and say what each would do. */
-const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'unrest'];
+const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'unrest', ...Object.values(HERO_ABILITIES).flatMap((all) => all.map((id): Row => `ability:${id}`))];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
 export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

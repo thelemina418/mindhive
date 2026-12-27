@@ -1,0 +1,222 @@
+/* The Hero (#537): the panel's last group (`HeroGroup.tsx`), the sheet a Hero is chosen on (`HeroSheet.tsx`), on the reports' scrim and card, and the mark of a cell a Hero ability acts on (`Acted`, frontArt.tsx). Imported after panels.css, report.css and buildings.css. */
+
+/* ---------- The group: one row of buttons, each as wide as the next. ---------- */
+
+/* The Hero's name opens its sheet: a control without a box, as a caste's count is. */
+.panel .hero-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1rem;
+}
+
+.hero-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+
+.panel :is(.hero-slot, .hero-pick) {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  row-gap: 0.0625rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.hero-slot b,
+.panel .hero-pick {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.hero-slot .hero-stands {
+  white-space: nowrap;
+}
+
+/* In a session it is read, not pressed: its box as the button's, in rule. */
+span.hero-slot {
+  border: 1.5px solid var(--rule);
+  border-radius: 3px;
+}
+
+/* Acting: filled with ink, as what is on is. */
+.panel .hero-slot[data-state='acting'] {
+  border-style: solid;
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--ground);
+}
+
+/* Cooling down: soft, and how far the focus has brought it along its foot. */
+.panel .hero-slot[data-state='waiting'] {
+  border: 1.5px dashed var(--faint);
+  color: var(--soft);
+}
+
+.hero-slot .saved {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.1875rem;
+  background: var(--soft);
+}
+
+/* ---------- The sheet. ---------- */
+
+.hero-sheet h2 {
+  margin: 0 0 0.875rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.hero-sheet .hero-choice {
+  display: flex;
+  margin-bottom: 0.875rem;
+}
+
+.hero-choice button {
+  flex: 1 1 0;
+  padding: 0.375rem 0.5rem;
+}
+
+.report .hero-item {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.report .hero-story {
+  margin: 0.125rem 0 0.625rem;
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  text-wrap: pretty;
+}
+
+/* The longest story's room, so choosing another moves nothing under it. */
+@media (min-width: 40rem) {
+  .hero-choice ~ .hero-story {
+    min-height: 4.5rem;
+  }
+}
+
+.report .hero-passive {
+  font-weight: 600;
+}
+
+.hero-abilities {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-abilities li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1rem;
+  row-gap: 0.375rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.hero-take {
+  grid-column: 1;
+  font-weight: 600;
+}
+
+.report .hero-does {
+  grid-column: 2;
+  font-size: 0.875rem;
+  line-height: 1.1875rem;
+}
+
+/* Two lines' room, so another form moves nothing. */
+@media (min-width: 40rem) {
+  .hero-choice ~ .hero-abilities .hero-does {
+    display: grid;
+    align-content: center;
+    min-height: 2.375rem;
+  }
+}
+
+.hero-abilities li:not([data-taken]) .hero-does {
+  color: var(--soft);
+}
+
+.hero-forms {
+  grid-column: 2;
+}
+
+.hero-forms button {
+  white-space: nowrap;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--rule);
+}
+
+.report .hero-foot p {
+  flex: 1 1 14rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.1875rem;
+}
+
+.hero-lead:not(:disabled) {
+  background-color: var(--honey);
+  color: var(--on-honey);
+}
+
+@media (max-width: 40rem) {
+  .hero-abilities li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- On the map: the six corners of a cell a Hero ability acts on. ---------- */
+
+:is(.map, .map-key) .acted path {
+  fill: none;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+:is(.map, .map-key) .acted .case {
+  stroke: var(--ground);
+  stroke-width: 1.7;
+}
+
+:is(.map, .map-key) .acted .line {
+  stroke: var(--ink);
+  stroke-width: 1.05;
+}

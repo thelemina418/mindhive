@@ -16,6 +16,11 @@
   font-size: 0.875rem;
 }
 
+/* With a Hero in the panel its group takes its room from the rows (#537), so a full panel still needs no scrolling. */
+.panel:where(:has(> .hero)) {
+  --row: clamp(1.3125rem, (100dvh - 26.25rem) / 17, 1.875rem);
+}
+
 /* A group: a rule, then its caption. The first has no rule: the strip's is over it. */
 .panel > .group {
   padding: var(--air) 0 calc(var(--air) - 0.125rem);

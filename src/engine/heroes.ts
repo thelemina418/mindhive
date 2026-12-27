@@ -6,6 +6,7 @@
 import { workOn } from './groundworks';
 import { cooldownOf, formOf, actsFor, isActing, isAimed, isReady } from './hero-rules';
 import { struckAt } from './demon-rules';
+import { neighbours } from './map';
 import { shellOf } from './shells';
 import { attemptBees, FORMS, HERO_ABILITIES, HERO_IDS, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
 import { TUNING } from './tuning';
@@ -96,6 +97,13 @@ export interface SlotReadout extends HeroSlot {
   readonly acts: number;
   readonly wait: number;
   readonly cells: readonly string[];
+}
+
+/** The cells a Hero ability acts on now: those it was aimed at, and the held ones beside them where its form takes them in. */
+export function coveredBy(state: Pick<GameState, 'map' | 'ladder'>, { ability, form, cells }: SlotReadout): string[] {
+  const wide = form === 'first' && (ability === 'sanctuary' || ability === 'raisingDay');
+  const beside = wide ? cells.flatMap((k) => neighbours(shellOf(state), k)).filter((k) => state.map.cells[k]?.side === 'hive') : [];
+  return [...new Set([...cells, ...beside])];
 }
 
 /** The hive's Hero's slots as they stand now, none without one. */

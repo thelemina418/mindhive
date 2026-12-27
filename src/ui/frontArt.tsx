@@ -206,6 +206,26 @@ export function Picked() {
   );
 }
 
+/** How far along each of its two sides a corner of `Acted` runs. */
+const CORNER_ARM = 0.27;
+
+/** A Hero ability acts on the cell (spec 09, Heroes): its six corners in ink, where the selected cell's outline runs all the way round. */
+export function Acted() {
+  const d = [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const [was, at, next] = [corner(i + 5, 1.0), corner(i, 1.0), corner(i + 1, 1.0)];
+      const arm = (to: { x: number; y: number }) => `${f2(at.x + (to.x - at.x) * CORNER_ARM)} ${f2(at.y + (to.y - at.y) * CORNER_ARM)}`;
+      return `M${arm(was)}L${f2(at.x)} ${f2(at.y)}L${arm(next)}`;
+    })
+    .join('');
+  return (
+    <g class="acted">
+      <path class="case" d={d} />
+      <path class="line" d={d} />
+    </g>
+  );
+}
+
 /**
  * A pencil ring round a cell: a loose loop a little off level, its end
  * running past its start. A cell ringed for a row of the panel takes
