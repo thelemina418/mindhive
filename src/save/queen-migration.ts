@@ -2,7 +2,7 @@
  * Version 41 of the save (spec 09, What lasts; Saves; #480): a Queen power a
  * lever in place of Fecund, Viaticum and Quickening, whose royal jelly is
  * paid back, and the shell the next swarm goes to marked, where it was
- * scouted; and Lilith's own holds and raids. Apart from `migrations.ts` for its length. What doesn't fit is
+ * scouted; and Lilith's own holds and surges. Apart from `migrations.ts` for its length. What doesn't fit is
  * passed on for the shape check to reject.
  */
 import { completionPays, isShellId, paid, reliquaryJelly, shellById, type Defeat, type GameState } from '../engine/engine';

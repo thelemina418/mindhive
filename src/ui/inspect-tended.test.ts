@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarmReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
+import { advanceTo, unrestReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
 import { raised } from '../engine/ground.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { inspection, inspectorLines } from './inspect';
@@ -7,9 +7,9 @@ import { inspection, inspectorLines } from './inspect';
 /**
  * The Inspector's card for the tended hive (#348; a card since #382): a held
  * cell leads with the work toward its next level, then its workers, honey
- * and, on the front, its walls; whether her next raid strikes it, and
+ * and, on the front, its walls; whether the shell's next surge strikes it, and
  * whether a wall stands the husk, is under its heading; a building is its cell's heading, with what it gives;
- * her heart has her alarm.
+ * the shell's heart has its unrest.
  */
 
 const lilith = (): GameState => advanceTo(initialState(0, 'lilith'), 0);
@@ -17,7 +17,7 @@ const lilith = (): GameState => advanceTo(initialState(0, 'lilith'), 0);
 /** Lilith's front held (`onFront`), each cell named with that many walls' wax. */
 const walled = (walls: Record<string, number>): GameState => {
   const s = onFront();
-  const { takes } = alarmReadout(s)!;
+  const { takes } = unrestReadout(s)!;
   return { ...s, wax: Object.fromEntries(Object.entries(walls).map(([key, n]) => [key, n * takes])) };
 };
 
@@ -33,20 +33,20 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(rowOf(lines, 'Walls')).toBe('Walls · 3/3');
   });
 
-  it('never writes ground or her name as a kind of cell, on any cell of a new game', () => {
+  it('never writes ground or the shell’s name as a kind of cell, on any cell of a new game', () => {
     const s = lilith();
     for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Lilith’s heart|Deposit ×\d+|Malphas|Bael|Buer)$/);
   });
 
-  it('says under its heading that her next raid strikes a cell of the front, and that one with no whole wall falls to it', () => {
+  it('says under its heading that the next surge strikes a cell of the front, and that one with no whole wall falls to it', () => {
     const every = Object.fromEntries(FRONT.map((key) => [key, 3]));
     const short = inspectorLines(walled({ ...every, '3,-1': 0.6 }), '3,-1');
-    expect(short[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · falls to her next raid');
+    expect(short[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · falls to the next surge');
     expect(rowOf(short, 'Walls')).toBe('Walls · 0/3');
-    expect(inspectorLines(walled({ ...every, '3,-1': 1.6 }), '3,-1')[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · her next raid strikes it');
+    expect(inspectorLines(walled({ ...every, '3,-1': 1.6 }), '3,-1')[0]).toBe('Cell · level 0 · the hive’s · depth 3 · on the front · the next surge strikes it');
   });
 
-  it('gives no walls on Propylaia, which sends no raids, nor on the Heart and the cells beside it, which none strikes', () => {
+  it('gives no walls on Propylaia, which sends no surges, nor on the Heart and the cells beside it, which none strikes', () => {
     expect(rowOf(inspectorLines(advanceTo(initialState(0), 0), '1,0'), 'Walls')).toBeUndefined();
     for (const key of [HEART, '1,0']) expect(rowOf(inspectorLines(lilith(), key), 'Walls'), key).toBeUndefined();
   });
@@ -67,18 +67,18 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(inspection(s, HEART).facts.map((f) => f.label)).toEqual(['Workers', 'Honey']);
   });
 
-  it('reads her heart by her name, with her alarm as its second line', () => {
-    // A new game: alarm 0, a husk every 90 s taking 52 wax. What the next step brings is the panel's.
+  it('reads the shell’s heart by its name, with its unrest as its second line', () => {
+    // A new game: unrest 0, a husk every 90 s taking 52 wax. What the next step brings is the panel's.
     const lines = inspectorLines(lilith(), heartOf(shellById('lilith')));
     expect(lines[0]).toBe('Lilith’s heart · depth 17');
-    expect(rowOf(lines, 'Alarm')).toBe('Alarm · 0 · a husk every 90 s · each takes 52 wax');
+    expect(rowOf(lines, 'Unrest')).toBe('Unrest · 0 · a husk every 90 s · each takes 52 wax');
     expect(rowOf(lines, 'Next step')).toBeUndefined();
   });
 
-  it('gives her alarm only on her heart, and none on Propylaia', () => {
-    expect(rowOf(inspectorLines(lilith(), '1,0'), 'Alarm')).toBeUndefined();
+  it('gives the shell’s unrest only on its heart, and none on Propylaia', () => {
+    expect(rowOf(inspectorLines(lilith(), '1,0'), 'Unrest')).toBeUndefined();
     const propylaia = advanceTo(initialState(0), 0);
-    expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Alarm')).toBeUndefined();
+    expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Unrest')).toBeUndefined();
   });
 
   it('heads the Heart with its level once raised', () => {

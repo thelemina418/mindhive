@@ -1,5 +1,5 @@
 /**
- * Her demons' sigils (#516; spec 02, The shells' demons): one a kind, in the
+ * The shell's demons' sigils (#516; spec 02, The shells' demons): one a kind, in the
  * middle of its cell, large enough to be told across the map. Each is an
  * original drawing for the game, copied from no occult source or other game
  * (DESIGN.md), and shows what the demon does or is. Strokes in a 100-unit box

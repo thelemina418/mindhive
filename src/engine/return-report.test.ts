@@ -45,24 +45,24 @@ describe('the return report (spec 03, The return report)', () => {
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
       { kind: 'ground', name: 'Ground', value: '4 → 9', detail: '+8 taken · 3 lost' },
-      { kind: 'lostToHusks', name: 'Lost to her husks', value: '3', detail: '2,-2 · 2,0 · 2,1' },
+      { kind: 'lostToHusks', name: 'Lost to husks', value: '3', detail: '2,-2 · 2,0 · 2,1' },
       { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
       { kind: 'honey', name: 'Honey', value: '+20\u2009123', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 36 → 46; the lodge, the armoury and the chandlery fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '46 · trained 3 builders, 5 soldiers, 5 chandlers' },
       { kind: 'levels', name: 'Cells', value: '+36', detail: 'levels raised' },
       { kind: 'wax', name: 'Wax laid', value: '5\u2009809', detail: '10\u2009144 honey · 50% of the honey made' },
-      // A raid every 90 s, of more husks as her alarm rises: each takes a wall, and five chandlers with no Queen power fall behind them for an hour untended.
-      { kind: 'raids', name: 'Her raids', value: '29', detail: '89 husks struck, 86 died on the wax' },
-      { kind: 'heart', name: 'Lilith', value: '14 cells to her heart', detail: 'was 16' },
+      // A surge every 90 s, of more husks as the shell's unrest rises: each takes a wall, and five chandlers with no Queen power fall behind them for an hour untended.
+      { kind: 'surges', name: 'Surges', value: '29', detail: '89 husks struck, 86 died on the wax' },
+      { kind: 'heart', name: 'Lilith', value: '14 cells to its heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
     ]);
   });
 
-  it('counts one cell to her heart in the singular (#311)', () => {
-    // Propylaia (seed 5) held by hand to 2 cells from her heart, the cells beside her heart struck to a hold of 0.01: the first second takes one outright.
+  it('counts one cell to the shell’s heart in the singular (#311)', () => {
+    // Propylaia (seed 5) held by hand to 2 cells from its heart, the cells beside its heart struck to a hold of 0.01: the first second takes one outright.
     const propylaia = shellById('propylaia');
     const heart = heartOf(propylaia);
     const cells: Record<string, Partial<Cell>> = {};
@@ -73,7 +73,7 @@ describe('the return report (spec 03, The return report)', () => {
     }
     const s = acted(advanceTo(army(crafted(cells, 12, 'propylaia'), 4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
-    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 2' });
+    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to its heart', detail: 'was 2' });
   });
 
   it('names where the front stalled, at the depth of its shallowest front cell', () => {
@@ -112,10 +112,10 @@ describe('the return report (spec 03, The return report)', () => {
     expect(returnReport(s).find((l) => l.kind === 'deposits')).toEqual({ kind: 'deposits', name: 'Deposits', value: null, detail: '×8 · ×4 lost' });
   });
 
-  it('puts Lilith falls first when she fell during it, and leaves out the distance to her heart', () => {
+  it('puts Lilith falls first when it fell during it, and leaves out the distance to its heart', () => {
     const s = acted(besieged(1), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
-    expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
+    expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith banished', value: '1 min in', detail: null });
     expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: null, detail: null });
     expect(kinds(ended)).not.toContain('heart');
   });

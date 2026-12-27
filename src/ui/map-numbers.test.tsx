@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { advance, alarmReadout, initialState, type GameState } from '../engine/engine';
+import { advance, unrestReadout, initialState, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { armed, alsoHeld, army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
 
@@ -52,7 +52,7 @@ const withBrood = (state: GameState, bees: number): GameState => army({ ...state
 /** Lilith mid-attempt, by hand, the Armoury's Queen power held: 1,1, 0,2 and 2,-2 held past the Heart's ring, walls whole, being laid and short of one, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
   const s = trained(withBrood(armed(alsoHeld(initialState(5, 'lilith'), '1,1', '0,2', '2,-2')), 40), { nurses: 0, builders: 2, soldiers: 9, chandlers: 1 });
-  const { takes } = alarmReadout(s)!;
+  const { takes } = unrestReadout(s)!;
   return {
     ...s,
     levels: { '1,1': { level: 2, work: 0 }, '0,2': { level: 3, work: 0 } },
@@ -70,7 +70,7 @@ describe('nothing but the two numbers is text on the map (#367)', () => {
   it('on Propylaia from the first tending: the time left where a cell is falling', () => {
     const drawn = texts(draw(withBrood(initialState(3), 12)));
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    // One cell falling; Propylaia sends no husks, so her heart carries no time.
+    // One cell falling; Propylaia sends no husks, so its heart carries no time.
     expect(drawn.sort()).toEqual(['falls']);
   });
 
@@ -86,8 +86,8 @@ describe('nothing but the two numbers is text on the map (#367)', () => {
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
     expect(new Set(drawn)).toEqual(new Set(['falls', 'edge']));
-    // Her alarm and her next raid are the line's over the map, not her heart's (#518).
-    expect(root.querySelector('svg.map .due, svg.map .alarm')).toBeNull();
+    // The shell's unrest and its next surge are the line's over the map, not its heart's (#518).
+    expect(root.querySelector('svg.map .due, svg.map .unrest')).toBeNull();
     // Every mark of the state is there, wordless.
     for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-beeline-end]', '[data-beeline]', '.pip', '.corner']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
@@ -110,16 +110,16 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '1,1')).toMatch(/^Cell · the hive’s · depth 2 · level 2 · 3 of 3 walls/);
     expect(named(root, '0,2')).toContain('1 of 3 walls, the next 55% laid');
-    expect(named(root, '2,-2')).toContain('0 of 3 walls, the next 60% laid · falls to her next raid · a husk flying at it');
+    expect(named(root, '2,-2')).toContain('0 of 3 walls, the next 60% laid · falls to the next surge · a husk flying at it');
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
   });
 
-  it('names her cell’s demon, beeline, strike and time left, and her heart’s alarm and next raid', () => {
+  it('names the shell’s cell’s demon, beeline, strike and time left, and its heart’s unrest and next surge', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
-    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 1 of 15 · next raid in 0:42');
-    // Under Vigil II her alarm starts 4 higher, and reaches 4 further.
-    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · alarm 5 of 19 · /);
+    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · unrest 1 of 15 · next surge in 0:42');
+    // Under Vigil II the shell's unrest starts 4 higher, and reaches 4 further.
+    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · unrest 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);

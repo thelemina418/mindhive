@@ -53,7 +53,7 @@ async function fallFrom(start: GameState) {
   return { ...drawn, click, tab };
 }
 
-/** Samael on her last cell, Lilith and Gamaliel fallen, the attempt bound to Adamant: her fall holds Votum. */
+/** Samael on its last cell, Lilith and Gamaliel fallen, the attempt bound to Adamant: its fall holds Votum. */
 const underAVow = (): GameState => {
   const s = lastCell('samael');
   return { ...s, vows: { adamant: 1 }, ladder: { shell: 'samael', defeats: [{ shell: 'lilith', vows: {}, credited: 0 }, { shell: 'gamaliel', vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
@@ -84,7 +84,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
   it('names the one earned in the return report, after the fall line', async () => {
     const app = await fallFrom(underAVow());
     const lines = reportLines(app.root);
-    expect(lines[0]).toMatch(/^Samael falls/);
+    expect(lines[0]).toMatch(/^Samael banished/);
     expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 

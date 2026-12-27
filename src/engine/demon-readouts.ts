@@ -1,5 +1,5 @@
 /**
- * Her demons as the map, the Inspector and the plain player read them (spec
+ * The shell's demons as the map, the Inspector and the plain player read them (spec
  * 02, The shells' demons): each standing demon, whether it is awake, and the
  * cell it acts on now, read from the same rules `play` steps
  * (`demon-rules.ts`). Pure.
@@ -19,7 +19,7 @@ export interface DemonReading {
   readonly picks: string | null;
 }
 
-/** Each of her demons standing now, by key: none on a cell the hive holds. */
+/** Each of the shell's demons standing now, by key: none on a cell the hive holds. */
 export function demonReadings(state: GameState): DemonReading[] {
   const shell = shellOf(state);
   const cells = state.map.cells;

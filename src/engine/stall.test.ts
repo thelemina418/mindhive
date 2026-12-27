@@ -7,7 +7,7 @@ import { alsoHeld, broodOf, crafted, raised, trained } from './ground.test-helpe
 const falls = (s: GameState): boolean => strikePlanOf(s).front.some((c) => c.strike + c.magic > c.recovery);
 const more = (s: GameState, caste: keyof ByCaste, n: number): GameState => ({ ...s, hive: { ...s.hive, trained: { ...s.hive.trained, [caste]: s.hive.trained[caste] + n } } });
 
-/** Gamaliel with her rim held and both arms' buildings at `levels`; `POWERS` give each arm what a hive that beats her cells one by one has. */
+/** Gamaliel with its rim held and both arms' buildings at `levels`; `POWERS` give each arm what a hive that beats the shell's cells one by one has. */
 const POWERS = { ...NO_QUEEN, Mars: 2, Moon: 2 };
 const gamaliel = (levels: { armoury: number; shrine: number }, arms: Partial<ByCaste> = {}, ...ground: string[]): GameState => ({ ...trained(raised(alsoHeld(crafted({}, 400, 'gamaliel'), ...ground), levels), arms), queen: POWERS });
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3'];
@@ -39,7 +39,7 @@ describe('what would move the front', () => {
     expect(advance(kept(more(s, 'soldiers', by.more - 1)), 3600, 'focus').hive.cellsTaken).toBe(0);
   });
 
-  it('asks for melissae where her ground turns strike away, and magic doesn’t', () => {
+  it('asks for melissae where the shell’s ground turns strike away, and magic doesn’t', () => {
     // The author's stall before Gamaliel's heart (#514): soldiers enough, and a few melissae short.
     const s = gamaliel({ armoury: 4, shrine: 8 }, { soldiers: workingNow(gamaliel({ armoury: 4, shrine: 8 })).armoury.room }, ...RIM);
     const by = unstall({ ...s, queen: { ...POWERS, Mars: 0 } });
@@ -56,7 +56,7 @@ describe('what would move the front', () => {
     const s = propylaia(0);
     expect(workingNow(s).armoury.room).toBe(0);
     expect(unstall(s)).toEqual({ raise: 'armoury', levels: 1 });
-    // Her cells harder to beat: more levels, and one fewer would not do.
+    // The shell's cells harder to beat: more levels, and one fewer would not do.
     const hard: GameState = { ...propylaia(1, workingNow(propylaia(1)).armoury.room), vows: { adamant: 8 } };
     const by = unstall(hard) as { raise: 'armoury'; levels: number };
     expect(by.raise).toBe('armoury');

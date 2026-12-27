@@ -1,7 +1,7 @@
 /**
  * Swarm (spec 06, Between shells): the foot of the tending panel, under its
  * groups (#322). Its line says where the next swarm goes and when
- * (`Swarms to Samael when Gamaliel falls`, `swarmLine`), so a swarm by itself
+ * (`Swarms to Samael after Gamaliel`, `swarmLine`), so a swarm by itself
  * never surprises the player once the ladder is shown. The row, and Swarm
  * by hand, come once any shell has fallen (`showsSwarm`), Swarm drawn
  * disabled while a report is owed or no shell is marked; while a focus session or a breather runs it is gone, its room

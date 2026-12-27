@@ -1,6 +1,6 @@
 /**
  * The map (spec 02, The map and Formations; spec 06, Shells): a shell's
- * ground, her formation's cells, pointy-top cells in offset rows stored by
+ * ground, its formation's cells, pointy-top cells in offset rows stored by
  * axial coordinates, keyed `"q,r"`, with the Heart at the origin on every
  * shell. A place off the formation is a gap: not on the map, never beside
  * anything, never crossed. Depth and every distance a rule reads are counted
@@ -37,7 +37,7 @@ export interface Place {
   readonly r: number;
 }
 
-/** A shell's ground, worked out once from her formation: every place, row by row, left to right, the keys on it, her heart, each place's neighbours on it and its depth. */
+/** A shell's ground, worked out once from its formation: every place, row by row, left to right, the keys on it, its heart, each place's neighbours on it and its depth. */
 interface Grid {
   readonly places: readonly Place[];
   readonly onMap: ReadonlySet<string>;
@@ -69,7 +69,7 @@ function fieldFrom(beside: ReadonlyMap<string, readonly string[]>, from: string)
   return field;
 }
 
-/** `shell`'s grid: her formation's cells. */
+/** `shell`'s grid: its formation's cells. */
 function gridOf(shell: Shell): Grid {
   const known = GRIDS.get(shell);
   if (known) return known;
@@ -116,7 +116,7 @@ export function distance(shell: Shell, a: string, b: string): number {
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
-/** What a Malphas on `shell` multiplies its cell's hold by: her own where play has set it (`holds.malphas`), else `demons.malphas`. */
+/** What a Malphas on `shell` multiplies its cell's hold by: its own where play has set it (`holds.malphas`), else `demons.malphas`. */
 export const malphasHolds = (shell: Shell): number => shell.holds.malphas ?? TUNING.demons.malphas;
 
 /** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a Malphas × `malphasHolds`. */
@@ -143,10 +143,10 @@ function deposit(shell: Shell, roll: number): Yield {
 }
 
 /**
- * Lays out `shell` afresh from `seed` on her formation: the hive holds the
+ * Lays out `shell` afresh from `seed` on its formation: the hive holds the
  * Heart and every cell beside it at the hive's hold, every other cell is the
  * shell's at full hold. Every cell but the two hearts and the cells beside
- * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit her
+ * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit the shell's
  * formation fixes (`Formation.deposits`) stands in for its roll. A gap has no
  * cell.
  */

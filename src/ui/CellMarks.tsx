@@ -16,7 +16,7 @@ import type { Yield } from '../engine/engine';
 export interface CellMarksProps {
   cell: CellReading;
   yield: Yield;
-  /** The hive's Heart, her heart with her sigil's strokes, or neither. */
+  /** The hive's Heart, the shell's heart with its sigil's strokes, or neither. */
   heart: 'hive' | { readonly sigil: readonly string[] } | null;
   picked: boolean;
   /** At the Heart, the next bee growing and the last to hatch (`NextBee.tsx`); null elsewhere, or while none hatches. */

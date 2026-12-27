@@ -9,7 +9,7 @@ import { burst, fallMissed, into, isPinned, missed } from './targets';
  * **These pins wait.** Every time and count below is from before spec 09, and
  * none is re-recorded until the tickets that set the numbers again: Propylaia's
  * waits for #477, Lilith's for the author's play of #480's numbers (#481), and the
- * shells past her for the ticket that re-derives the ladder. The Queen powers
+ * shells past it for the ticket that re-derives the ladder. The Queen powers
  * bought are of the three #480 took out, and wait with them. What each tending
  * bought was what #475 took out, with the milestone of a first building risen in
  * a session, since none rises in one any more. The set fails until then.
@@ -47,7 +47,7 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  it('takes Lilith’s first ground 8:44 into her attempt, first stalls at 3:20:00 and fells her at 4:16:15, credited', () => {
+  it('takes Lilith’s first ground 8:44 into its attempt, first stalls at 3:20:00 and fells it at 4:16:15, credited', () => {
     expect(report.reached.filter((m) => m.attempt === 1).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['first-ground', 6524],
       ['first-deposit', 8129],
@@ -68,7 +68,7 @@ describe('the plain player on the ladder', () => {
     expect(report.buys[0]).toEqual(['armoury']);
   });
 
-  // The early level (#352): at every attempt's first tending the honey covers the cheapest level, Lilith's 88 × 1.35 a place past her.
+  // The early level (#352): at every attempt's first tending the honey covers the cheapest level, Lilith's 88 × 1.35 a place past it.
   it('could buy a level at every attempt’s first tending', () => {
     expect(report.attempts.map((a) => a.early?.price)).toEqual([50, 88, 119, 160, 217, 292, 395, 533, 719, 971, 1311, 1769, 2389]);
     expect(report.attempts.map((a) => a.early?.honey)).toEqual([160, 160, 660, 660, 1160, 1660, 1660, 2160, 2660, 3660, 3660, 4160, 4160]);
@@ -113,7 +113,7 @@ describe('the plain player on the ladder', () => {
     ]);
   });
 
-  // The ladder's targets (spec 06 and spec 08, Pace targets). Misses pinned by #352, to be met by #399: from Gha'agsheblah on no single attempt runs as long as her band without a flat stretch over 3h (the hive's strike saturates within an attempt), so each falls early, as late as a flat stretch under 3h allows.
+  // The ladder's targets (spec 06 and spec 08, Pace targets). Misses pinned by #352, to be met by #399: from Gha'agsheblah on no single attempt runs as long as its band without a flat stretch over 3h (the hive's strike saturates within an attempt), so each falls early, as late as a flat stretch under 3h allows.
   it('fells every shell through Golachab within its band, and Gha’agsheblah to Shell 11 early, pinned as misses for #399', () => {
     expect(CLIMBED.filter((s) => !isPinned(s.id) && fallMissed(report, s.id)).map((s) => s.name)).toEqual(['Gha\'agsheblah', 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
   });
@@ -122,7 +122,7 @@ describe('the plain player on the ladder', () => {
     for (const [i, a] of report.attempts.entries()) {
       if (isPinned(a.shell)) continue;
       expect(into(report, i, 'first-ground')! * 60, a.shell).toBeLessThan(10);
-      // A miss pinned by #352: on seed 0 Choronzon's first deposit comes at the first session's end, 50:00 into her attempt.
+      // A miss pinned by #352: on seed 0 Choronzon's first deposit comes at the first session's end, 50:00 into its attempt.
       if (a.shell === 'choronzon') expect(into(report, i, 'first-deposit')! * 60).toBeCloseTo(50, 6);
       else expect(into(report, i, 'first-deposit')! * 60, a.shell).toBeLessThan(50);
       expect(a.early!.honey, a.shell).toBeGreaterThanOrEqual(a.early!.price);
@@ -134,7 +134,7 @@ describe('the plain player on the ladder', () => {
     expect(report.attempts.filter((a) => a.longest > 3).map((a) => a.shell)).toEqual([]);
   });
 
-  // A miss pinned by #352: Lilith, as played, loses 11,2 back twice, in the breather after it is taken; the scripted reference player loses it too. For the author (#351 may move her), and #399.
+  // A miss pinned by #352: Lilith, as played, loses 11,2 back twice, in the breather after it is taken; the scripted reference player loses it too. For the author (#351 may move Lilith), and #399.
   it('flickers on no shell but Lilith, who loses 11,2 back twice', () => {
     expect(report.attempts.map((a) => a.flicker.length)).toEqual(report.attempts.map((a) => (a.shell === 'lilith' ? 2 : 0)));
     expect(lilith.flicker.map((f) => f.cell)).toEqual(['11,2', '11,2']);
@@ -160,7 +160,7 @@ describe('the plain player on the ladder', () => {
   });
 
   // Spec 08's targets: the burst, and the achievements held, each when (reported).
-  // Pinned by #352 for #399: Gha'agsheblah's own time, the trend's root, is short of her band, so Satariel's and Ghagiel's run over it.
+  // Pinned by #352 for #399: Gha'agsheblah's own time, the trend's root, is short of its band, so Satariel's and Ghagiel's run over it.
   it('fells Thaumiel under the 1.35× trend from Gha’agsheblah’s own time, Satariel and Ghagiel over it', () => {
     expect(burst(report).filter((b) => b.missed).map((b) => b.shell)).toEqual(['satariel', 'ghagiel']);
   });

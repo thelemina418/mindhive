@@ -19,7 +19,7 @@ import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
 import { raiseComb } from './combs';
-export { alarm, alarmTop, alarmReadout, frontWalls, showsWalls, type AlarmReadout, type AlarmStep, type FrontWalls } from './walls';
+export { unrest, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { mark, swarm } from './swarm';
 import { buyPower } from './queen';
@@ -82,9 +82,9 @@ export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } f
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
 export { offered, powerPrice } from './queen';
-export { boundOn, isVowId, showsVows, vowAlarm, vowBrood, vowLevel, vowsTaken } from './vows';
+export { boundOn, isVowId, showsVows, vowUnrest, vowBrood, vowLevel, vowsTaken } from './vows';
 export { boundWords, roman, vowedShell, vowOpen, vowReadout, type VowReadout, type VowsReadout } from './vow-taking';
-export { alarmOf, byWax, huskTakes, raidEvery, raidSize, startToHer, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
+export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
@@ -251,3 +251,4 @@ function bringTo(state: GameState, now: number): GameState {
   return { ...endFocus(pass(state, left, 'focus'), end), clock: now };
 }
 
+export { isBanished, timesBanished } from './shell-words';

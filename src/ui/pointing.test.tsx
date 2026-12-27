@@ -18,7 +18,7 @@ import { inspectorText } from './inspector.test-helper';
 
 // A new game's hive with 2,0 (a ×8 deposit) and 2,-1 taken, and 60 bees: a front with soldiers striking.
 const ground = army(crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith'));
-// Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, hers can (#341).
+// Propylaia's ground at the start with 60 bees: Lilith's cold front can't be struck, Propylaia's can (#341).
 const striking = army(crafted({}, 60, 'propylaia'));
 const seen = (s: GameState): GameState => acted(s, { type: 'seeOpening', at: 0 });
 
@@ -99,13 +99,13 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(ringed(root)).toEqual([]);
   });
 
-  it('draws an arrow across each edge striking a cell of hers, heavier for more soldiers, and no ring on the cells that strike it (ADR 0025)', async () => {
+  it('draws an arrow across each edge striking a cell of the shell’s, heavier for more soldiers, and no ring on the cells that strike it (ADR 0025)', async () => {
     const { root } = draw(striking);
     // 1,1 is struck across both its edges, from 0,1 and 1,0 (#341).
-    const hers = Object.keys(strikes(striking))[0]!;
-    expect(hers).toBe('1,1');
+    const struck = Object.keys(strikes(striking))[0]!;
+    expect(struck).toBe('1,1');
     expect(arrows(root)).toEqual([]);
-    await point(cell(root, hers));
+    await point(cell(root, struck));
     expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
     // Pointing at a cell of the hive's draws its arrows out.
     await point(cell(root, '0,1'));
@@ -113,23 +113,23 @@ describe('pointing at a cell with a mouse (#302)', () => {
     for (const a of arrows(root)) expect(a!.startsWith('0,1>')).toBe(true);
     // The weight is the soldiers': more of them, a heavier arrow, to a most.
     expect([1, 2, 4, 6, 40].map(weightOf)).toEqual([0.75, 1, 1.5, 2, 2]);
-    const plan = strikePlanOf(seen(striking)).front.find((c) => c.key === hers)!;
-    for (const e of plan.edges) expect(root.querySelector(`svg.map [data-arrow="${e.from}>${hers}"]`)?.getAttribute('data-weight') ?? weightOf(e.soldiers).toFixed(2)).toBe(weightOf(e.soldiers).toFixed(2));
+    const plan = strikePlanOf(seen(striking)).front.find((c) => c.key === struck)!;
+    for (const e of plan.edges) expect(root.querySelector(`svg.map [data-arrow="${e.from}>${struck}"]`)?.getAttribute('data-weight') ?? weightOf(e.soldiers).toFixed(2)).toBe(weightOf(e.soldiers).toFixed(2));
     // An arrow is a drawing, with no number in it.
     expect(root.querySelector('svg.map .arrows text')).toBeNull();
   });
 
   it('draws the arrows for a cell focused by keyboard and for the selected cell, and none once nothing is inspected', async () => {
     const { root, selected } = draw(striking);
-    const hers = Object.keys(strikes(striking))[0]!;
-    cell(root, hers).focus();
+    const struck = Object.keys(strikes(striking))[0]!;
+    cell(root, struck).focus();
     await settle();
     expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
-    cell(root, hers).blur();
+    cell(root, struck).blur();
     await settle();
     expect(arrows(root)).toEqual([]);
-    await click(cell(root, hers));
-    expect(selected.value).toBe(hers);
+    await click(cell(root, struck));
+    expect(selected.value).toBe(struck);
     expect(arrows(root)).toEqual(['0,1>1,1', '1,0>1,1']);
     // A cell nothing strikes and that strikes nothing draws none.
     await point(cell(root, '0,0'));

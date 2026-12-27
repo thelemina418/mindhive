@@ -6,10 +6,10 @@ import { acted } from './cadence.test-helper';
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
 export const LILITH = shellById('lilith');
 
-/** What a cell of Propylaia's that is neither her heart nor her Malphas holds in full at `depth`. */
+/** What a cell of Propylaia's that is neither its heart nor its Malphas holds in full at `depth`. */
 export const propylaiaHold = (depth: number): number => TUNING.played.propylaia!.holds.base * TUNING.played.propylaia!.holds.growth ** depth;
 
-/** Lilith's heart, at column 14 of her middle row. */
+/** Lilith's heart, at column 14 of the middle row. */
 export const LILITH_HEART = heartOf(LILITH);
 
 /** A brood of `brood` bees, every one a worker. */
@@ -52,7 +52,7 @@ export const held = (s: GameState): string[] =>
     .filter((k) => s.map.cells[k]!.side === 'hive')
     .sort();
 
-/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to level 3, and her heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played. */
+/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to level 3, and its heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played. */
 export function lastCell(shell: ShellId = 'lilith'): GameState {
   const heart = heartOf(shellById(shell));
   const places = mapCells(shellById(shell));
@@ -73,15 +73,15 @@ export const alsoHeld = (state: GameState, ...keys: string[]): GameState => ({
   map: { ...state.map, cells: { ...state.map.cells, ...Object.fromEntries(keys.map((k) => [k, { ...state.map.cells[k]!, side: 'hive' as const }])) } },
 });
 
-/** `state` with one more cell hers, its last held in key order (at `hold`, where given): her heart falls before her every cell is taken, so the fall is not her completion. */
-export const oneMoreHers = (state: GameState, hold?: Num): GameState => {
+/** `state` with one more cell left to the shell, the last held in key order (at `hold`, where given): the shell's heart falls before its every cell is taken, so the fall is not its completion. */
+export const oneMoreOnShell = (state: GameState, hold?: Num): GameState => {
   const key = Object.keys(state.map.cells).filter((k) => k !== HEART && state.map.cells[k]!.side === 'hive').at(-1)!;
   const cell = state.map.cells[key]!;
   return { ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...cell, side: 'shell', hold: hold ?? cell.hold } } } };
 };
 
-/** `state` with the Armoury's Queen power at level 1, as a hive comes to Lilith from Propylaia's fall (#480): without it her ground recovers as fast as a first armoury strikes. */
+/** `state` with the Armoury's Queen power at level 1, as a hive comes to Lilith from Propylaia's fall (#480): without it Lilith's ground recovers as fast as a first armoury strikes. */
 export const armed = (state: GameState): GameState => ({ ...state, queen: { ...state.queen, Mars: 1 } });
 
-/** `state` with no shell marked, through the Tree's action: it stays on her when her heart falls, and completes her (spec 06, Completion). */
+/** `state` with no shell marked, through the Tree's action: the hive stays when the shell's heart falls, and completes it (spec 06, Completion). */
 export const unmarked = (state: GameState): GameState => acted(state, { type: 'mark', shell: null, at: state.clock ?? 0 });

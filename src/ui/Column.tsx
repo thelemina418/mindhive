@@ -6,11 +6,11 @@
  * deposits with their combs; #477),
  * `Buildings` (spec 09, The panel: a building's levels, its caste and what is
  * wanted of it) and `Front` (the aim,
- * with the beeline in it, and her alarm on a shell
- * that sends raids), each under a rule and a caption; at its foot the
+ * with the beeline in it, and the shell's unrest on a shell
+ * that sends surges), each under a rule and a caption; at its foot the
  * Swarm line, where the next swarm goes, with Swarm once any shell has
  * fallen. All four are there
- * from the first screen; the alarm shows once the page has disclosed them
+ * from the first screen; the unrest shows once the page has disclosed them
  * (`disclose`, #346), at the panel's end, so nothing appears twice or moves
  * after (philosophy, Disclosure). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs

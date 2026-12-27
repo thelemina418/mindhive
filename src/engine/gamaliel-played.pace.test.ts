@@ -7,12 +7,12 @@ import { D } from './num';
 import { playedFrom, raiseAll, say, without } from './played.test-helper';
 
 /**
- * Gamaliel on her own numbers (spec 09, Gamaliel's; #483), from the hive the
+ * Gamaliel on its own numbers (spec 09, Gamaliel's; #483), from the hive the
  * author's play of Lilith left (#481): the Nursery's, the Heart's and the
  * Armoury's powers at level 1, 36 jelly not spent and four and a quarter hours
  * of practice (here spread evenly), in 25-minute sessions with no breather.
  * The scripted player spends the jelly in the first tending. The plain player
- * takes breathers and falls her at 2:39 in sessions as long; its spread over
+ * takes breathers and fells it at 2:39 in sessions as long; its spread over
  * session lengths is in `docs/build-log.md`, #483.
  */
 const PRACTICE = Object.fromEntries(PLANETS.map((p) => [p, (4.25 * 3600) / PLANETS.length]));

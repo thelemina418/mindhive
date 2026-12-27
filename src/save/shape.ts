@@ -1,7 +1,7 @@
 /**
  * The shape check a loaded save must pass: the state against a fresh
- * `initialState()` on the shell it attempts (so every cell of that shell's map is present: her
- * formation's, or for an attempt saved before #304 her rectangle's, `groundOf`), the habits,
+ * `initialState()` on the shell it attempts (so every cell of that shell's map is present: its
+ * formation's, or for an attempt saved before #304 its rectangle's, `groundOf`), the habits,
  * history, plan and deeds on their own, since a fresh game has none to
  * compare against, each map cell's side and yield, the hive's life, the
  * return report's start, the Grimoire and the buildings, which a type alone does
@@ -129,7 +129,7 @@ const hiveFits = (hive: unknown): boolean =>
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'levels', 'works', 'raids', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'levels', 'works', 'surges', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
   byCasteFits(tally.trained) &&
@@ -187,7 +187,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
 const waxFits = (wax: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(wax) && Object.entries(wax).every(([key, n]) => isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && typeof n === 'number' && Number.isFinite(n) && n >= 0);
 
-/** Whether `husks` are her husks: the seconds to the next, each in flight a cell of `cells` with seconds left (part of one after a breather that slows her clock; from a cell of `cells`, a demon's, if from any), and each demon's seconds to its next, by a cell of `cells`. */
+/** Whether `husks` are the shell's husks: the seconds to the next, each in flight a cell of `cells` with seconds left (part of one after a breather that slows its clock; from a cell of `cells`, a demon's, if from any), and each demon's seconds to its next, by a cell of `cells`. */
 const husksFit = (husks: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(husks) &&
   typeof husks.next === 'number' &&
@@ -236,7 +236,7 @@ const attuningFits = (attuning: unknown, habits: unknown): boolean =>
 const changesFit = (changes: unknown, played: number): boolean =>
   Array.isArray(changes) && changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= played && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string'));
 
-/** Whether `half` is absent, or a session's first half on a shell that fell with another marked: her id, her defeat's place among `defeats`, and the hive at its start and at the fall. */
+/** Whether `half` is absent, or a session's first half on a shell that fell with another marked: its id, its defeat's place among `defeats`, and the hive at its start and at the fall. */
 const halfFits = (half: unknown, defeats: number): boolean =>
   half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to) && (half.changes === undefined || changesFit(half.changes, (half.to as Plain).played as number)));
 
@@ -251,7 +251,7 @@ const queenFits = (queen: unknown): boolean => isPlain(queen) && PLANETS.every((
 const ladderFits = (ladder: unknown): boolean =>
   isPlain(ladder) && isShellId(ladder.shell) && Array.isArray(ladder.defeats) && ladder.defeats.every(defeatFits) && Array.isArray(ladder.completions) && ladder.completions.every(defeatFits) && reliquariesFit(ladder.reliquaries);
 
-/** A fresh state on the shell `s` attempts, its map laid out on the ground `s`'s map was: her formation, or her rectangle for an attempt saved before #304 (`groundOf`). */
+/** A fresh state on the shell `s` attempts, its map laid out on the ground `s`'s map was: its formation, or its rectangle for an attempt saved before #304 (`groundOf`). */
 function templateOf(s: GameState): GameState {
   const fresh = initialState(0, s.ladder.shell);
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};

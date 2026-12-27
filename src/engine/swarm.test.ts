@@ -7,7 +7,7 @@ import { D } from './num';
 
 const MIN = 60_000;
 
-/** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with Gamaliel marked (the highest open, by default) the hive is on her by then. */
+/** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with Gamaliel marked (the highest open, by default) the hive is on it by then. */
 const fellFrom = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
@@ -18,11 +18,11 @@ const fallenLilith = (): GameState => fellFrom(unmarked(lastCell()));
 
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
- * Lilith's play (her map serves; only the shell named changes nothing here
+ * Lilith's play (its map serves; only the shell named changes nothing here
  * but what the swarm reads), honey saved, a nursery, an armoury and a lodge
  * raised, the orders changed and a beeline drawn to 9,0 over the aim heart,
  * its held cells built up. The defeat is spread over the state: no play reaches a second shell cheaply; so are 2,0 and
- * 2,-1, held by hand after it with wax past what her raids take in the ten minutes more.
+ * 2,-1, held by hand after it with wax past what the shell's surges take in the ten minutes more.
  */
 function standing(): GameState {
   const s = { ...alsoHeld(saved(80), '2,0', '2,-1'), wax: { '2,0': 1e6, '2,-1': 1e6 } };
@@ -41,18 +41,18 @@ function standing(): GameState {
 const swarmAt = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock ?? 0 });
 
 describe('the swarm by itself (spec 06, Between shells)', () => {
-  it('flies to the highest open shell the moment her heart falls, its layout drawn from a seed derived from the last', () => {
+  it('flies to the highest open shell the moment its heart falls, its layout drawn from a seed derived from the last', () => {
     const before = lastCell();
     const s = swarmedOn();
     expect(s.ladder.shell).toBe('gamaliel');
     expect(s.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(s.map.seed).not.toBe(before.map.seed);
-    // Her layout, played on since the swarm for what was left of the session.
+    // The shell's layout, played on since the swarm for what was left of the session.
     expect(Object.keys(s.map.cells)).toEqual(Object.keys(layOut(s.map.seed, shellById('gamaliel')).cells));
     // Purely: the same fall swarms to the same seed.
     expect(swarmedOn().map.seed).toBe(s.map.seed);
     expect(fallen(s)).toBe(false);
-    expect(goal(s)).toBe("Take Gamaliel's heart");
+    expect(goal(s)).toBe("Banish Gamaliel");
   });
 
   it('keeps a banked breather banked', () => {
@@ -60,7 +60,7 @@ describe('the swarm by itself (spec 06, Between shells)', () => {
     expect(s.banked).not.toBeNull();
   });
 
-  it('stays on her with nothing marked, her husks stopped, until her every cell is taken', () => {
+  it('stays on the shell with nothing marked, its husks stopped, until every cell of it is taken', () => {
     const s = fallenLilith();
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(true);
@@ -95,13 +95,13 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(permits(breather, { type: 'swarm' })).toEqual({ waits: 'breather' });
   });
 
-  it('asks once from a shell that stands, naming where it flies: the highest open shell then, a fresh start on her while she is it (spec 06, Made exact by #443)', () => {
+  it('asks once from a shell that stands, naming where it flies: the highest open shell then, a fresh start on it while it is it (spec 06, Made exact by #443)', () => {
     const s = standing();
     expect(swarmAsks(s)).toBe('Swarm to Gamaliel · Lilith stands · no bounty');
     expect(swarmAsks(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('Swarm to a fresh Lilith · Lilith stands · no bounty');
-    // On Gamaliel, the highest open shell: her fall would swarm on to Samael, a swarm by hand now starts her afresh, and says so.
+    // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
     const on = swarmedOn();
-    expect(swarmLine(on)).toBe('Swarms to Samael when Gamaliel falls');
+    expect(swarmLine(on)).toBe('Swarms to Samael after Gamaliel');
     expect(swarmAsks(on)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
     expect(swarmAt(on).ladder.shell).toBe('gamaliel');
     expect(swarmAsks(fallenLilith())).toBeNull();
@@ -152,15 +152,15 @@ describe('swarm by hand (spec 06, Swarm)', () => {
 });
 
 describe('the return report of a session the hive swarmed in (spec 06, Between shells)', () => {
-  it('tells both halves: the fall and what changed on her, then the new shell’s lines under `arrived`', () => {
+  it('tells both halves: the fall and what changed on the shell, then the new shell’s lines under `arrived`', () => {
     const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const ended = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
     const lines = returnReport(ended);
     const kinds = lines.map((l) => l.kind);
-    expect(lines[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
+    expect(lines[0]).toEqual({ kind: 'falls', name: 'Lilith banished', value: '1 min in', detail: null });
     expect(kinds.indexOf('bounty')).toBeLessThan(kinds.indexOf('arrived'));
     expect(lines[kinds.indexOf('arrived')]).toEqual({ kind: 'arrived', name: 'Gamaliel', value: 'arrived 30 min ago', detail: null });
-    // Each half has its own honey line; ground was taken before her fall alone, since no armoury stands on the new shell.
+    // Each half has its own honey line; ground was taken before the shell's fall alone, since no armoury stands on the new shell.
     expect(kinds.filter((k) => k === 'honey')).toHaveLength(2);
     expect(kinds.indexOf('ground')).toBeLessThan(kinds.indexOf('arrived'));
     // The next session tells one shell again.
@@ -170,14 +170,14 @@ describe('the return report of a session the hive swarmed in (spec 06, Between s
 });
 
 describe('marking (spec 06, Between shells)', () => {
-  it('follows the highest open shell as her fall leaves it, unless set by hand; a fresh start on the shell attempted is set by hand', () => {
+  it('follows the highest open shell as its fall leaves it, unless set by hand; a fresh start on the shell attempted is set by hand', () => {
     const on = swarmedOn();
     expect(on.mark).toBe('highest');
     expect(swarmsTo(on)).toBe('samael');
     const fresh = acted(on, { type: 'mark', shell: 'gamaliel', at: 15 * MIN });
     expect(fresh.mark).toBe('gamaliel');
     expect(swarmsTo(fresh)).toBe('gamaliel');
-    // Samael opens with Gamaliel's fall: marking her is following the highest again.
+    // Samael opens with Gamaliel's fall: marking it is following the highest again.
     expect(acted(fresh, { type: 'mark', shell: 'samael', at: 15 * MIN }).mark).toBe('highest');
     expect(acted(fresh, { type: 'mark', shell: null, at: 15 * MIN }).mark).toBe('none');
     expect(permits(on, { type: 'mark', shell: 'aarab-zaraq' })).toEqual({ refused: true });
@@ -185,7 +185,7 @@ describe('marking (spec 06, Between shells)', () => {
   });
 
   it('kept by hand, flies there at the fall', () => {
-    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark her afresh.
+    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
     const s = fellFrom({ ...lastCell(), mark: 'lilith' });
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(false);
@@ -196,10 +196,10 @@ describe('marking (spec 06, Between shells)', () => {
 describe('the Swarm line (spec 06, Guardrails)', () => {
   it('says where the hive goes and when', () => {
     const s = lastCell();
-    expect(swarmLine(s)).toBe('Swarms to Gamaliel when Lilith falls');
-    expect(swarmLine(unmarked(s))).toBe('Stays when Lilith falls');
-    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark her afresh.
-    expect(swarmLine({ ...s, mark: 'lilith' })).toBe('Swarms to a fresh Lilith when Lilith falls');
+    expect(swarmLine(s)).toBe('Swarms to Gamaliel after Lilith');
+    expect(swarmLine(unmarked(s))).toBe('Stays after Lilith');
+    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
+    expect(swarmLine({ ...s, mark: 'lilith' })).toBe('Swarms to a fresh Lilith after this one');
     const fell = fallenLilith();
     expect(swarmLine(fell)).toBe('Mark a shell to swarm');
     expect(swarmLine(acted(fell, { type: 'mark', shell: 'gamaliel', at: 15 * MIN }))).toBe('Swarm to Gamaliel');

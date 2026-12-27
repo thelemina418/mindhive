@@ -44,7 +44,7 @@ export const MAKES: Readonly<Record<BuildingKind, Makes>> = {
   chandlery: { word: 'wax', unit: 's', measure: (s) => waxNow(s).laid },
   // The soldiers' strike getting through on the front a second.
   armoury: { word: 'strike', unit: 's', measure: (s) => Object.values(struckIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
-  // The melissae's magic on her cells a second.
+  // The melissae's magic on the shell's cells a second.
   shrine: { word: 'magic', unit: 's', measure: (s) => Object.values(magicIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
 };
 

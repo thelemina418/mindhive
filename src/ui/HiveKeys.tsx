@@ -116,9 +116,9 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open
 export const keyLines = (state: GameState): readonly (readonly [readonly string[], string])[] => [
   [['←', '→', '↑', '↓'], 'Walk the map, cell by cell'],
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
-  [['h'], 'The Heart, then hers'],
+  [['h'], 'The Heart, then the shell’s'],
   [['f'], 'The front, a cell a press'],
-  [['d'], 'Her next demon'],
+  [['d'], 'The shell’s next demon'],
   [['Shift', 'f', 'd'], 'The one before'],
   [['+', '-', '0'], 'Closer, further, the whole map'],
   [['b', 'w'], 'The beeline to a cell, or a Work on it, in tending'],

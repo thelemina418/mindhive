@@ -3,17 +3,17 @@
  * Only one shell is ever on the map, so a hue per shell still means side (The
  * Side Rule). Every sigil is an original drawing for the game, copied from no
  * occult source or other game: strokes in a 100-unit box centred on the
- * origin, drawn on her heart and cut large through her ground. The numbered
+ * origin, drawn on the shell's heart and cut large through its ground. The numbered
  * shells share one hue and one plain sigil.
  * Each hue is cold, and one colour on both sheets: dark enough that the marks
- * drawn on her ground read at WCAG AA, light enough to stand off the dark
+ * drawn on the shell's ground read at WCAG AA, light enough to stand off the dark
  * sheet (`sheet.test.ts`), and well off the hive's honey and paint
- * (`side-hues.test.ts`). Her ground darkens with depth from it (`shellFill`).
+ * (`side-hues.test.ts`). The shell's ground darkens with depth from it (`shellFill`).
  */
 import type { NamedShellId, Shell } from '../engine/engine';
 
 export interface ShellLook {
-  /** Her hue: her shallowest ground, and her line on the sheet. */
+  /** The shell's hue: its shallowest ground, and its line on the sheet. */
   readonly hue: string;
   /** The sigil's strokes, SVG path data in a 100-unit box centred on the origin. */
   readonly sigil: readonly string[];
@@ -22,10 +22,10 @@ export interface ShellLook {
 /**
  * Propylaia's (#305; redrawn in #311 to read at a glance): the blue of the
  * dance floor's drawings (#366), well off Lilith's violet, the next shell a
- * player meets. Her sigil is the open
+ * player meets. The shell's sigil is the open
  * door made a maw: a horned gate, two fangs hanging from its lintel and two
  * rising from its sill to meet them. Every shell's was drawn again in #518,
- * each on the motif it had, sharp enough to stand over her demons'.
+ * each on the motif it had, sharp enough to stand over its demons'.
  */
 const PROPYLAIA: ShellLook = {
   hue: '#5063ca',
@@ -111,8 +111,8 @@ export function mix(a: string, b: string, t: number): string {
 export type Drawn = 'light' | 'dark';
 
 /**
- * How far her hue sinks toward black on each sheet: at her deepest ground,
- * and on her heart. Less on the dark sheet, so her deepest ground still
+ * How far the shell's hue sinks toward black on each sheet: at its deepest ground,
+ * and on its heart. Less on the dark sheet, so the shell's deepest ground still
  * stands off it (`sheet.test.ts`).
  */
 export const SINK: Readonly<Record<Drawn, { readonly deep: number; readonly heart: number }>> = {
@@ -123,17 +123,17 @@ export const SINK: Readonly<Record<Drawn, { readonly deep: number; readonly hear
 const BLACK = '#000000';
 const both = (light: string, dark: string): string => `light-dark(${light}, ${dark})`;
 
-/** Her ground's colour on `sheet` at `depth` (0 at her shallowest ground, her hue itself; 1 at her deepest): the deeper the darker. */
+/** The shell's ground's colour on `sheet` at `depth` (0 at its shallowest ground, its hue itself; 1 at the shell's deepest): the deeper the darker. */
 export const groundOn = (hue: string, depth: number, sheet: Drawn): string => mix(hue, BLACK, SINK[sheet].deep * Math.max(0, Math.min(1, depth)));
 
-/** Her heart's colour on `sheet`: her darkest. */
+/** The shell's heart's colour on `sheet`: its darkest. */
 export const heartOn = (hue: string, sheet: Drawn): string => mix(hue, BLACK, SINK[sheet].heart);
 
-/** Her fill at `depth`, as CSS: each sheet's colour, the one drawn following the sheet. */
+/** The shell's fill at `depth`, as CSS: each sheet's colour, the one drawn following the sheet. */
 export const shellFill = (hue: string, depth: number): string => both(groundOn(hue, depth, 'light'), groundOn(hue, depth, 'dark'));
 
-/** Her heart's fill, as CSS. */
+/** The shell's heart's fill, as CSS. */
 export const heartFill = (hue: string): string => both(heartOn(hue, 'light'), heartOn(hue, 'dark'));
 
-/** Her marks on the hive's honey (her bite, her husks' words): her hue at its darkest, to read on honey, which is the same on both sheets. */
+/** The shell's marks on the hive's honey (its bite, its husks' words): its hue at its darkest, to read on honey, which is the same on both sheets. */
 export const shellDark = (hue: string): string => heartOn(hue, 'light');

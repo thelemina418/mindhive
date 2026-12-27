@@ -24,21 +24,21 @@ const planned = (state: GameState, hours: number): string => {
   return textOf(el)!;
 };
 
-/** The two arms on screen (spec 09, The two arms; #482): the Shrine's row, her classes of ground, magic on a cell and a cell worn open. */
+/** The two arms on screen (spec 09, The two arms; #482): the Shrine's row, the shell's classes of ground, magic on a cell and a cell worn open. */
 
 const GAMALIEL = shellById('gamaliel');
-const HER_HEART = heartOf(GAMALIEL);
-/** Ground on Gamaliel up to her Veiled above and her Stone ground below. */
+const SHELL_HEART = heartOf(GAMALIEL);
+/** Ground on Gamaliel up to its Veiled above and its Stone ground below. */
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3', '1,3', '0,4', '4,-3', '4,-4'];
 
-/** Gamaliel with her rim held, the Shrine at level 2 and the bees of both arms, set by hand. */
+/** Gamaliel with its rim held, the Shrine at level 2 and the bees of both arms, set by hand. */
 const armed = (arms: { soldiers?: number; melissae?: number } = { soldiers: 6, melissae: 12 }): GameState => {
   const s = opened('gamaliel');
-  // The two powers of a hive that beats her cells: each arm × 9.
+  // The two powers of a hive that beats the shell's cells: each arm × 9.
   return { ...trained(raised(alsoHeld({ ...s, hive: { ...s.hive, ...broodOf(120) } }, ...RIM), { shrine: 2, armoury: 2 }), arms), queen: { ...s.queen, Mars: 2, Moon: 2 } };
 };
 const holding = (s: GameState, key: string, hold: number): GameState => ({ ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, hold: D(hold) } } } });
-/** A cell of hers one past the front. */
+/** A cell of the shell's one past the front. */
 const deeper = (s: GameState): string => strikePlanOf(s).deep[0]!.key;
 const cell = (app: Playing, key: string) => app.root.querySelector(`svg.map [data-cell="${key}"]`)!;
 const entry = (app: Playing) => app.root.querySelector('.panel [data-building="shrine"]');
@@ -48,7 +48,7 @@ afterEach(() => {
 });
 
 describe('the Shrine in the panel', () => {
-  it('has its row from Gamaliel on, last of the buildings, and none before her', () => {
+  it('has its row from Gamaliel on, last of the buildings, and none before it', () => {
     for (const shell of ['propylaia', 'lilith'] as ShellId[]) {
       const app = playing(opened(shell));
       expect(entry(app), shell).toBeNull();
@@ -72,7 +72,7 @@ describe('the Shrine in the panel', () => {
     expect(app.host.state.value.orders.queue).toEqual(['melissae']);
     app.click(app.button('Want fewer melissae'));
     expect(app.host.state.value.orders.wants.melissae).toBe(r.room! - 1);
-    // One cell of hers on the front: `All` is two for it, and more room adds none.
+    // One cell of the shell's on the front: `All` is two for it, and more room adds none.
     const few = { ...armed(), hive: { ...armed().hive, brood: 40 } };
     const wide = playing(raised(few, { shrine: 12 }));
     const front = strikePlanOf(few).front.length;
@@ -105,13 +105,13 @@ describe('the Moon’s practice in the session planner', () => {
   });
 });
 
-describe('her classes of ground on the map', () => {
-  it('are a grain in her ground on every cell of hers but the Plain, under every mark, and gone from a cell once it is the hive’s', () => {
+describe('the shell’s classes of ground on the map', () => {
+  it('are a grain in the shell’s ground on every cell of the shell’s but the Plain, under every mark, and gone from a cell once it is the hive’s', () => {
     const s = armed();
     const app = playing(s);
     const grains = [...app.root.querySelectorAll('svg.map [data-grain]')].map((g) => g.getAttribute('data-grain'));
-    const hers = Object.entries(s.map.cells).filter(([, c]) => c.side === 'shell').map(([key]) => classOf(GAMALIEL, key));
-    expect(grains.sort()).toEqual(hers.filter((c) => c !== 'plain').sort());
+    const classed = Object.entries(s.map.cells).filter(([, c]) => c.side === 'shell').map(([key]) => classOf(GAMALIEL, key));
+    expect(grains.sort()).toEqual(classed.filter((c) => c !== 'plain').sort());
     // In the grounds, which are drawn before the cells' marks.
     expect(app.root.querySelectorAll('svg.map .grounds [data-grain]')).toHaveLength(grains.length);
     for (const [key, c] of Object.entries(s.map.cells)) expect(cell(app, key).getAttribute('data-class'), key).toBe(c.side === 'shell' ? classOf(GAMALIEL, key) : null);
@@ -121,7 +121,7 @@ describe('her classes of ground on the map', () => {
     const s = armed();
     expect(inspection(s, '7,-5').ground).toBe('Veiled · turns 90% of strike, none of magic');
     expect(inspection(s, '3,5').ground).toBe('Stone · turns none of strike, 90% of magic');
-    expect(inspection(s, HER_HEART).ground).toBe('Guarded · turns 50% of both');
+    expect(inspection(s, SHELL_HEART).ground).toBe('Guarded · turns 50% of both');
     expect(inspection(s, '0,0').ground).toBeUndefined();
     expect(spoken(s, readMap(s), '7,-5')).toContain(' · veiled, turns 90% of strike, none of magic');
     const lilith = opened('lilith');
@@ -148,7 +148,7 @@ describe('her classes of ground on the map', () => {
   });
 });
 
-describe('magic on a cell of hers', () => {
+describe('magic on a cell of the shell’s', () => {
   it('counts with the strike toward its fall, in the rings it lights', () => {
     const s = armed();
     const map = readMap(s);

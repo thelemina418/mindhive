@@ -36,9 +36,9 @@ export type Play = (start: GameState, until: (s: GameState) => boolean) => GameS
 /**
  * The retake's yield from `state`, the plain player in tending at `at` on the
  * shell it swarmed to from `beaten`: a copy marks `beaten` by hand and
- * swarms back (`retake`), and is played by `play` until she falls again. Its
- * jelly is her repeat bounty and her reliquaries' first takes, not the jelly
- * held, which the copy spends on Queen powers as it goes. Null when she
+ * swarms back (`retake`), and is played by `play` until it falls again. Its
+ * jelly is the shell's repeat bounty and its reliquaries' first takes, not the jelly
+ * held, which the copy spends on Queen powers as it goes. Null when the shell
  * doesn't fall.
  */
 export function farm(state: GameState, at: number, play: Play, beaten: ShellId): Earned | null {

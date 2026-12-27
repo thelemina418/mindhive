@@ -8,7 +8,7 @@ import { eq } from './num';
 const NEAR_HEART = ['1,0', '1,-1', '0,1'];
 
 describe("Lilith's map (spec 02, The map and Formations)", () => {
-  it('is her formation: 58 cells, the Heart at the origin and her heart at the hook’s tip', () => {
+  it('is the shell’s formation: 58 cells, the Heart at the origin and its heart at the hook’s tip', () => {
     const cells = mapCells(LILITH);
     expect(cells).toHaveLength(58);
     expect(cells.map((c) => c.key).sort()).toEqual([...FORMATIONS.lilith.cells].sort());
@@ -42,7 +42,7 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     expect(distance(LILITH, LILITH_HEART, LILITH_HEART)).toBe(0);
   });
 
-  it('gives the same map for the same seed, her deposits fixed as played on every seed (#344)', () => {
+  it('gives the same map for the same seed, the shell’s deposits fixed as played on every seed (#344)', () => {
     expect(initialState(42, 'lilith').map).toEqual(initialState(42, 'lilith').map);
     const yields = (seed: number) => Object.values(initialState(seed, 'lilith').map.cells).map((c) => c.yield);
     expect(yields(42)).toEqual(yields(43));
@@ -54,17 +54,17 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
-    // Lilith as played (#344): 3,500 × 1.2^depth (#480); round the slit, depth 7, not 5; her heart, depth 17, ×1.25.
+    // Lilith as played (#344): 3,500 × 1.2^depth (#480); round the slit, depth 7, not 5; the shell's heart, depth 17, ×1.25.
     expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 3);
     expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 7);
     expect(cells[LILITH_HEART]!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 17 * 1.25, 6);
   });
 });
 
-describe('a shell that rolls her deposits (spec 02, The map; Gamaliel)', () => {
+describe('a shell that rolls its deposits (spec 02, The map; Gamaliel)', () => {
   const GAMALIEL = shellById('gamaliel');
   const heart = heartOf(GAMALIEL);
-  /** Her cells that roll: every cell but her heart and the Heart's and those beside it. */
+  /** The shell's cells that roll: every cell but its heart and the Heart's and those beside it. */
   const rolling = mapCells(GAMALIEL).filter((p) => p.key !== heart && depthOf(GAMALIEL, p.key) >= 2).map((p) => p.key);
 
   it('gives the same deposits for the same seed, and others for another', () => {
@@ -101,11 +101,11 @@ describe('the deposit odds', () => {
 });
 
 describe('an attempt saved on the rectangle before #304 (spec 02, Formations)', () => {
-  // Her ground as it was: 15 columns by 9 rows (`RECTANGLES_BEFORE_304`).
+  // The shell's ground as it was: 15 columns by 9 rows (`RECTANGLES_BEFORE_304`).
   const RECTANGLE = groundOf(LILITH, Object.fromEntries(rectangle(15, 9).cells.map((key) => [key, {}])));
   const saved = { ...initialState(5, 'lilith'), map: layOut(5, RECTANGLE) };
 
-  it('plays on from the map’s own cells: her rectangle of 15 by 9, her heart at its last column', () => {
+  it('plays on from the map’s own cells: the shell’s rectangle of 15 by 9, its heart at its last column', () => {
     expect(RECTANGLE).not.toBe(LILITH);
     expect(mapCells(RECTANGLE)).toHaveLength(135);
     expect(heartOf(RECTANGLE)).toBe('14,0');

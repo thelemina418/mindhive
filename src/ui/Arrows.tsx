@@ -2,7 +2,7 @@
  * The strike, drawn on pointing (ADR 0025, Pointing shows the strike): for
  * the cell the Inspector reads (pointed at, focused by keyboard, or
  * selected), an arrow across each edge the hive strikes over. A cell of
- * hers draws the arrows striking it; a cell of the hive's draws its arrows
+ * the shell's draws the arrows striking it; a cell of the hive's draws its arrows
  * out. An arrow is heavier for more soldiers, and writes no number: the
  * counts are the Inspector's. Ink, cased in the sheet's ground, so it reads
  * over either side on both sheets. It stands still.
@@ -11,7 +11,7 @@ import { centreOf } from './geometry';
 import { f2 } from './mapArt';
 import type { EdgeReading, MapReading } from './mapReading';
 
-/** The edges struck across now that touch `key`: into it when it is hers, out of it when it is the hive's. */
+/** The edges struck across now that touch `key`: into it when it is the shell's, out of it when it is the hive's. */
 export function strikesAt(map: MapReading, key: string): EdgeReading[] {
   return map.edges.filter((e) => e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0 && (e.to === key || e.from === key));
 }

@@ -109,7 +109,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
   it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the Bees, the Honey, the Buildings and the Front (spec 09, The panel; #305; #368)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
-    // The map: the Heart, its first ground, its bees; and Propylaia's ground and her heart, in her hue.
+    // The map: the Heart, its first ground, its bees; and Propylaia's ground and its heart, in its hue.
     expect(shellOf(seen()).name).toBe('Propylaia');
     expect(map.querySelector('.heart')).not.toBeNull();
     expect(map.querySelectorAll('.cell.held').length).toBeGreaterThan(0);
@@ -158,7 +158,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       'beeline',
     ]);
     for (const g of groups) g.remove();
-    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Take Propylaia's heart", 'Begin focus']);
+    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus']);
     expect(buttons(root)).toEqual(['Begin focus']);
   });
 
@@ -170,7 +170,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       propylaia: map.querySelector('.shell-heart') !== null && root.querySelector('[data-shell="propylaia"]') !== null,
       front: root.querySelector('[data-slot="front"]')?.textContent === 'Holding',
       honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
-      goal: root.querySelector('.goal .value')?.textContent === "Take Propylaia's heart",
+      goal: root.querySelector('.goal .value')?.textContent === "Pass the gate",
       // The orders are the mix of castes, and the aim.
       orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('[aria-label="Front"] .aim-row [role="group"]')?.getAttribute('aria-label')?.startsWith('Aim ·') === true,
       beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
@@ -181,7 +181,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The tending panel holds those four groups and nothing more; no later control, screen, row or line is there yet.
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     for (const later of ['Planets', 'Screens', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
-    expect(root.querySelector('[data-alarm], [data-slot="jelly"]')).toBeNull();
+    expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal and the session's control, and nothing else (#368).
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'session-bar']);
     expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-empty')).toBe('true');
@@ -192,7 +192,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
     // No deposit is held on the first screen, so the Goal names Propylaia's heart (spec 06, The first Goal).
-    expect(goal.querySelector('.value')?.textContent).toBe("Take Propylaia's heart");
+    expect(goal.querySelector('.value')?.textContent).toBe("Pass the gate");
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

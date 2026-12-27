@@ -33,6 +33,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 - In copy and in the code's names, but for the migrations, which read old saves by their old words. `src/words.test.ts` keeps the old ones out, Hekate's "she" excepted.
 - Where a sentence holds a demon or a cell as well as the shell, the shell is named (ADR 0038).
 - Husk, demon, front, strike and hold stay.
+- *Built (#532).* Beside the table: `Lilith is banished` once its heart is taken, `Swarms to Samael after Gamaliel`, and `banished 1` on the Tree; of Propylaia, `The gate is open`, and `passed 1` (`src/engine/shell-words.ts`). The panel's bell is three waves. The save is version 47.
 
 ## 3. The Opening, the rites and the Tree
 

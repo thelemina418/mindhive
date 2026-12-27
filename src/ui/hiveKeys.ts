@@ -17,7 +17,7 @@ export type KeyAct =
   | { readonly act: 'raise'; readonly nth: number }
   | { readonly act: 'fit' | 'beeline' | 'work' | 'help' };
 
-/** Where a jump goes: the hearts, the cells of the front, or her demons. */
+/** Where a jump goes: the hearts, the cells of the front, or the shell's demons. */
 export type Jump = 'heart' | 'front' | 'demon';
 
 const JUMPS: Readonly<Record<string, Jump>> = { h: 'heart', f: 'front', d: 'demon' };
@@ -47,7 +47,7 @@ export function readKey(e: Pressed, on: boolean): KeyAct | null {
   return /^[1-9]$/.test(key) ? { act: 'raise', nth: Number(key) - 1 } : null;
 }
 
-/** The cells a jump goes through, in order: the hive's Heart and hers; the front as the aim ranks it; her demons standing, the shallowest first. */
+/** The cells a jump goes through, in order: the hive's Heart and the shell's; the front as the aim ranks it; the shell's demons standing, the shallowest first. */
 export function stopsOf(state: GameState, to: Jump): readonly string[] {
   const shell = shellOf(state);
   if (to === 'heart') return [HEART, heartOf(shell)];

@@ -14,7 +14,7 @@ const MIN = 60 * 1000;
 /**
  * A new game on Propylaia with 20 bees, set by hand: a hive that takes
  * ground and deposits within the run, and is still at it after an hour.
- * Its runs stop at her fall, before the swarm lays out Lilith afresh.
+ * Its runs stop at the shell's fall, before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
   const s = initialState(0);
@@ -157,7 +157,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
     expect(report.state.ladder.completions).toEqual([]);
   });
 
-  it('reads Lilith’s fall in her own attempt and of her own shell, though the hive swarmed on in the same step', () => {
+  it('reads Lilith’s fall in its own attempt and of its own shell, though the hive swarmed on in the same step', () => {
     expect(report.reached.find((m) => m.id === 'lilith-falls')!.attempt).toBe(0);
     expect(report.fell.map((f) => f.shell)).toEqual(['lilith']);
   });
@@ -176,7 +176,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
-    // Gamaliel's own first stall: her attempt starts with no soldiers.
+    // Gamaliel's own first stall: its attempt starts with no soldiers.
     const stalls = report.reached.filter((m) => m.id === 'first-stall');
     expect(stalls.at(-1)!.attempt).toBe(1);
     expect(stalls.at(-1)!.hours).toBeGreaterThan(gamaliel!.from);
@@ -188,7 +188,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
-  // Nothing marked: the hive stays on Propylaia at her fall, so the run ends on the ground it counted.
+  // Nothing marked: the hive stays on Propylaia at its fall, so the run ends on the ground it counted.
   const report = runPace(2.5, unmarked(grown()), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 

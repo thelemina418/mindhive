@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alarmReadout, buildersNow, front, frontWalls, HEART, hiveFront, layingNow, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
+import { unrestReadout, buildersNow, front, frontWalls, HEART, hiveFront, layingNow, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
@@ -11,10 +11,10 @@ import { busy, ROWS } from './pointing.test-helper';
  */
 describe('the cells a row of the panel acts on (#369)', () => {
   const s = busy(true);
-  const raidTargets = (state: GameState) => frontWalls(state).filter((w) => w.next).map((w) => w.key).sort();
+  const surgeTargets = (state: GameState) => frontWalls(state).filter((w) => w.next).map((w) => w.key).sort();
   const order = (state: GameState, aim = state.orders.aim) => strikeOrder(shellOf(state), state.map.cells, { aim, beeline: beelineInEffect(state)?.cells ?? null, levels: state.levels });
 
-  it('Soldiers: the cells of hers struck now', () => {
+  it('Soldiers: the cells of the shell’s struck now', () => {
     expect(cellsOf(s, 'soldiers')).toEqual(Object.keys(strikes(s)).sort());
     expect(cellsOf(s, 'soldiers').length).toBeGreaterThan(0);
     expect(cellsOf(s, 'soldiers').every((key) => s.map.cells[key]!.side === 'shell')).toBe(true);
@@ -56,19 +56,19 @@ describe('the cells a row of the panel acts on (#369)', () => {
     const plain = busy();
     expect(cellsOf(plain, 'aim')).toEqual(order(plain).slice(0, FIRST).sort());
     for (const aim of AIMS) expect(cellsOf(plain, `aim:${aim}`)).toEqual(order(plain, aim).slice(0, FIRST).sort());
-    // The words differ: the one nearest her heart is not the widest strike's first.
+    // The words differ: the one nearest the shell's heart is not the widest strike's first.
     expect(cellsOf(plain, 'aim:heart')).not.toEqual(cellsOf(plain, 'aim:wide'));
     // The beeline's next cell is in it.
     expect(cellsOf(s, 'aim')).toEqual(order(s).slice(0, FIRST).sort());
     expect(cellsOf(s, 'aim')).toContain(front(s)[1]);
   });
 
-  it('Chandlers: the cells of the front they lay wax on, and Alarm: those her next raid would strike, none where no raids come', () => {
+  it('Chandlers: the cells of the front they lay wax on, and Unrest: those the next surge would strike, none where no surges come', () => {
     expect(cellsOf(s, 'chandlers')).toEqual(layingNow(s).map((l) => l.key).sort());
     expect(cellsOf(s, 'chandlers').every((key) => hiveFront(s).includes(key))).toBe(true);
-    expect(cellsOf(s, 'alarm')).toEqual(raidTargets(s));
-    expect(cellsOf(s, 'alarm').length).toBe(alarmReadout(s)!.size);
-    for (const row of ['chandlers', 'alarm'] as const) expect(cellsOf(crafted({}, 60, 'propylaia'), row)).toEqual([]);
+    expect(cellsOf(s, 'unrest')).toEqual(surgeTargets(s));
+    expect(cellsOf(s, 'unrest').length).toBe(unrestReadout(s)!.size);
+    for (const row of ['chandlers', 'unrest'] as const) expect(cellsOf(crafted({}, 60, 'propylaia'), row)).toEqual([]);
   });
 
   it('every row here acts on some cell, each a cell of the map, once', () => {

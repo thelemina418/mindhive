@@ -2,12 +2,12 @@
  * The map (spec 02, Drawing it; ADR 0024): the hive and the shell on one
  * sheet, drawn at the shell's own grid (spec 06) in the marks of
  * `DESIGN.md`, the map. It fills the room the layout gives
- * it and opens fitted to the shell's whole ground, her heart in view; the
+ * it and opens fitted to the shell's whole ground, its heart in view; the
  * wheel or a pinch zooms and a drag pans, in every mode of play, and `Fit`
  * glides back (`viewport.ts`, `mapNavigation.ts`). The view is never saved,
  * and a drag never counts as a click on a cell.
  * The hive's cells are flat honey, its Heart the one
- * painted cell; her ground her hue, darker with depth (`sigils.ts`), her
+ * painted cell; the shell's ground its hue, darker with depth (`sigils.ts`), its
  * classes of ground a grain in it (`classArt.tsx`). What
  * each cell reads is worked out once a frame (`mapReading.ts`) and drawn by
  * `CellMarks` (what stands on a cell), `FrontMarks` (what lies across
@@ -15,8 +15,8 @@
  * two numbers: the time left in a falling cell, and soldiers striking against
  * an edge's places.
  * Clicking a cell selects it for the Inspector (`onCell`): a full ink
- * outline. In tending a drag that starts on the hive's ground beside hers draws the beeline through
- * her cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
+ * outline. In tending a drag that starts on the hive's ground beside the shell's draws the beeline through
+ * its cells it passes over, drawn as it goes (`trace`, `tracing`); a drag
  * anywhere else pans. Pointing at a cell with a mouse previews it
  * (`pointing`, #302): a loose pencil ring is drawn round it. The cell the
  * Inspector reads (pointed at, focused, or selected) shows its strike: an
@@ -36,7 +36,7 @@
  * Nothing else moves, and under reduced motion nothing does.
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-magic` on one its melissae work on,
- * `data-open` on one worn open, `data-class` for her class of ground, `data-falling`, `data-level`, `data-front`
+ * `data-open` on one worn open, `data-class` for the shell's class of ground, `data-falling`, `data-level`, `data-front`
  * on the hive's cells of the front;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
  * `npm run measure -- --record` and the tests.
@@ -74,7 +74,7 @@ const SEAM = hex(0.985);
 
 const PAD = R * 1.2;
 
-/** The fitted frame: every cell of `shell`'s formation, padded, so all her ground and her heart are always in it; a gap is drawn as nothing. */
+/** The fitted frame: every cell of `shell`'s formation, padded, so all its ground and its heart are always in it; a gap is drawn as nothing. */
 function frameOf(shell: Shell): Frame {
   const places = mapCells(shell);
   const xs = places.map((p) => centre(p).x);
@@ -141,7 +141,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // Read every frame: a husk in flight is drawn between its steps, still under reduced motion.
   const reading = readMap(state, still());
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
-  // Her heart is her darkest; the rest of her ground darkens with depth.
+  // The shell's heart is its darkest; the rest of the shell's ground darkens with depth.
   const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);

@@ -26,7 +26,7 @@ describe('the plain player raises buildings (spec 09, The plain player)', () => 
     expect(buyLevels(tending(600)).bought).toEqual(['armoury', 'chandlery', 'heart', 'nursery', 'lodge']);
     // From Gamaliel on there is a shrine.
     expect(buyLevels({ ...advanceTo(crafted({}, 0, 'gamaliel'), 0), honey: D(600) }).bought.slice(0, 3)).toEqual(['armoury', 'shrine', 'chandlery']);
-    // On Propylaia, who sends no raids, there is no chandlery.
+    // On Propylaia, who sends no surges, there is no chandlery.
     expect(buyLevels({ ...advanceTo(crafted({}, 0, 'propylaia'), 0), honey: D(480) }).bought).toEqual(['armoury', 'heart', 'nursery', 'lodge']);
   });
 

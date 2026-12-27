@@ -1,6 +1,6 @@
 /**
- * Her cells as a play works on them (`play.ts`): the front, what melissae reach, and every cell
- * of hers short of its full hold, with holds as plain numbers within a play,
+ * The shell's cells as a play works on them (`play.ts`): the front, what melissae reach, and every cell
+ * of the shell's short of its full hold, with holds as plain numbers within a play,
  * and their worked holds written back to the map. Split from play.ts for its
  * length.
  */
@@ -31,7 +31,7 @@ export function shellCells(shell: Shell, cells: Readonly<Record<string, Cell>>, 
   return out;
 }
 
-/** `cells` with the worked holds written back, where they moved and the cell is still hers. */
+/** `cells` with the worked holds written back, where they moved and the cell is still the shell's. */
 export function writeBack(cells: Record<string, Cell>, shell: readonly ShellCell[]): void {
   for (const c of shell) {
     const cell = cells[c.key]!;

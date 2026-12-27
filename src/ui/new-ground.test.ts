@@ -10,7 +10,7 @@ import { hatchingOf } from './NextBee';
 
 const MIN = 60_000;
 
-/** Lilith's last cell, a deposit in the ground held, with `shell` marked for her fall. */
+/** Lilith's last cell, a deposit in the ground held, with `shell` marked for its fall. */
 const falling = (shell: ShellId): GameState => {
   const s = lastCell();
   return shell === 'gamaliel' ? s : acted({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } }, { type: 'mark', shell, at: 0 });
@@ -24,13 +24,13 @@ function inTending(shell: ShellId): [GameState, GameState] {
   return [fell, acted(fell, { type: 'swarm', at: 15 * MIN })];
 }
 
-/** Swarmed by itself as she falls in the first second of a focus session. */
+/** Swarmed by itself as the shell falls in the first second of a focus session. */
 function inSession(shell: ShellId): [GameState, GameState] {
   const begun = acted(advanceTo(falling(shell), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
   return [begun, advanceTo(begun, 5_000)];
 }
 
-/** Swarmed by itself as she falls in the first second of a breather, the breather banked by a session played before her last cell was set by hand. */
+/** Swarmed by itself as the shell falls in the first second of a breather, the breather banked by a session played before its last cell was set by hand. */
 function inBreather(shell: ShellId): [GameState, GameState] {
   const last = falling(shell);
   const rested = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });

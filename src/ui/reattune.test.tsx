@@ -97,7 +97,7 @@ describe('re-attuning on the Tree (spec 06, Between shells; ADR 0028)', () => {
     expect(app.tab.state.value.planetTime).toEqual(time);
     const row = app.planetOf('Writing')!.closest('.tree-row');
     expect(text(row?.querySelector('.readout'))).toBe('Writing · moves to ♀ Venus at the swarm');
-    // Swarmed by hand to a fresh Gamaliel, asked once since she stands.
+    // Swarmed by hand to a fresh Gamaliel, asked once since it stands.
     await app.click('Hive');
     await app.click('Swarm');
     await app.click('Swarm');

@@ -1,9 +1,9 @@
 /**
- * Demons (spec 02, Demons; GLOSSARY.md, Demon): cells of hers with something
- * of their own, standing on her formation's demon sites, the first few of
- * which the first Aeon fills. A demon acts while its cell is hers: Malphas
+ * Demons (spec 02, Demons; GLOSSARY.md, Demon): cells of the shell's with something
+ * of their own, standing on its formation's demon sites, the first few of
+ * which the first Aeon fills. A demon acts while its cell is the shell's: Malphas
  * holds harder (in `fullShellHold`), Bael leaves one soldier a place at
- * each edge into it, Buer quickens the recovery of her cells beside it.
+ * each edge into it, Buer quickens the recovery of the shell's cells beside it.
  * Pure.
  */
 import { neighbours, type Cell } from './map';
@@ -15,16 +15,16 @@ export type { DemonKind, DemonSite };
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** Each shell's standing demons, read once from her formation. */
+/** Each shell's standing demons, read once from its formation. */
 const STANDING = new WeakMap<Shell, Readonly<Record<string, DemonKind>>>();
 
-/** Her formation's demon sites, in order: none on a formation that has none. */
+/** A formation's demon sites, in order: none on a formation that has none. */
 export const demonSites = (shell: Shell): readonly DemonSite[] => shell.formation.demons ?? [];
 
-/** How many of her demon sites the first Aeon fills: `filled`, or every one. */
+/** How many of the shell's demon sites the first Aeon fills: `filled`, or every one. */
 export const demonsFilled = (shell: Shell): number => Math.min(shell.formation.filled ?? Infinity, demonSites(shell).length);
 
-/** Her demons, by cell: the first Aeon's fill of her sites, none on a formation that has none. */
+/** The shell's demons, by cell: the first Aeon's fill of its sites, none on a formation that has none. */
 export function demonsOf(shell: Shell): Readonly<Record<string, DemonKind>> {
   const known = STANDING.get(shell);
   if (known !== undefined) return known;
@@ -33,11 +33,11 @@ export function demonsOf(shell: Shell): Readonly<Record<string, DemonKind>> {
   return out;
 }
 
-/** The demon standing on `key` in `cells`: her formation's, while the cell is hers; null otherwise. */
+/** The demon standing on `key` in `cells`: its formation's, while the cell is the shell's; null otherwise. */
 export const demonAt = (shell: Shell, cells: Cells, key: string): DemonKind | null => (cells[key]?.side === 'shell' ? (demonsOf(shell)[key] ?? null) : null);
 
-/** How many soldiers strike in full across each edge into her cell `key`: `demons.bael` into a Bael, else `places.soldiers`. The rest there crowd. */
+/** How many soldiers strike in full across each edge into the shell's cell `key`: `demons.bael` into a Bael, else `places.soldiers`. The rest there crowd. */
 export const edgePlaces = (shell: Shell, cells: Cells, key: string): number => (demonAt(shell, cells, key) === 'bael' ? TUNING.demons.bael : TUNING.places.soldiers);
 
-/** What a Buer beside her cell `key` makes of its recovery: × `demons.buer` while one stands beside it, else × 1. Two don't stack, and it never mends itself. */
+/** What a Buer beside the shell's cell `key` makes of its recovery: × `demons.buer` while one stands beside it, else × 1. Two don't stack, and it never mends itself. */
 export const buerOf = (shell: Shell, cells: Cells, key: string): number => (neighbours(shell, key).some((n) => demonAt(shell, cells, n) === 'buer') ? TUNING.demons.buer : 1);

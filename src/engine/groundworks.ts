@@ -13,10 +13,10 @@ import { TUNING } from './tuning';
 import { WORK_KINDS, type GameState, type Groundwork, type WorkKind } from './state';
 import { workAsks } from './work-rules';
 
-/** The Works offered on the shell attempted: a Rampart and a Trench only where it sends raids, a Spire only where magic is met. */
+/** The Works offered on the shell attempted: a Rampart and a Trench only where it sends surges, a Spire only where magic is met. */
 export const worksHere = (state: Pick<GameState, 'ladder' | 'map'>): readonly WorkKind[] => {
   const shell = shellOf(state);
-  return WORK_KINDS.filter((k) => (k === 'rampart' || k === 'trench' ? shell.raids !== null : k === 'spire' ? hasMagic(shell) : true));
+  return WORK_KINDS.filter((k) => (k === 'rampart' || k === 'trench' ? shell.surges !== null : k === 'spire' ? hasMagic(shell) : true));
 };
 
 /** The Work on `key`, standing or under way; null with none. */

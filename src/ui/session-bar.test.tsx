@@ -278,7 +278,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   });
 
   it('shows a report that ended unseen after a reload', async () => {
-    // On Lilith: Propylaia falls 91 minutes in (#308), and her fall would lead the report.
+    // On Lilith: Propylaia falls 91 minutes in (#308), and its fall would lead the report.
     const app = await writingFor25('lilith');
     // Overrun on: the session ends by itself at 180 minutes.
     app.pass(181 * MIN);

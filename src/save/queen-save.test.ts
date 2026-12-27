@@ -5,6 +5,7 @@ import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { importBuilt } from './built-import';
 import { withHeart, withQueue } from './heart-migration';
+import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, bees, depthOf, fullShellHold, heartOf, initialState, NO_QUEEN, permits, returnReport, shellById, vowReadout, type GameState } from '../engine/engine';
@@ -129,13 +130,13 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
   it('keeps all the rest exactly: the hive and all real time', () => {
     // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
-    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), and the Works are version 46's (`works-save.test.ts`).
-    const was = withWorks(withQueue(withHeart(before))) as Record<string, any>;
+    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 47's (`shell-words-save.test.ts`).
+    const was = withSurges(withWorks(withQueue(withHeart(before)))) as Record<string, any>;
     for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual([...Object.keys(before).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks'].sort());
   });
 
-  it('keeps the share of its hold each of Lilith’s cells had, on what she holds now, and her next raid comes as soon as raids do', () => {
+  it('keeps the share of its hold each of Lilith’s cells had, on what she holds now, and her next surge comes as soon as surges do', () => {
     // An attempt on Lilith as version 40 held it: a cell full at 1,000 × 1.055 a depth, her heart and her Malphas half as much again, and one of hers worn to half.
     const fresh = initialState(7, 'lilith');
     const lilith = shellById('lilith');
@@ -146,7 +147,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     const old = { ...fresh, map: { ...fresh.map, cells }, husks: { ...fresh.husks, next: 300 } };
     const loaded = load(JSON.stringify({ ...JSON.parse(saved(old)), version: 40 }))!;
     for (const [key, c] of Object.entries(loaded.map.cells)) if (c.side === 'shell') expect(c.hold.toNumber() / fullShellHold(lilith, key).toNumber(), key).toBeCloseTo(key === worn ? 0.5 : 1, 6);
-    expect(loaded.husks.next).toBe(TUNING.played.lilith!.raids!.every);
+    expect(loaded.husks.next).toBe(TUNING.played.lilith!.surges!.every);
   });
 
   it('plays on where it stood, its report reads, and the jelly paid back may be spent', () => {

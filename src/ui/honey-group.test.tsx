@@ -94,7 +94,7 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
 });
 
 describe('a click on the map (spec 09, The panel; #477)', () => {
-  it('selects, and never spends or places: on a deposit, a building, a free cell or one of hers', () => {
+  it('selects, and never spends or places: on a deposit, a building, a free cell or one of the shell’s', () => {
     const app = playing({ ...deposits(), honey: deposits().honey.add(1e9) });
     const dispatch = vi.spyOn(app.host, 'dispatch');
     const before = app.host.state.value;

@@ -193,7 +193,7 @@
   letter-spacing: -0.01em;
 }
 
-/* After a swarm by itself, the new shell's half opens under her name and when the hive arrived, over a ruled line (spec 06, Between shells). */
+/* After a swarm by itself, the new shell's half opens under its name and when the hive arrived, over a ruled line (spec 06, Between shells). */
 .report .report-line[data-kind='arrived'] {
   margin-top: 0.625rem;
   padding-top: 0.625rem;
@@ -211,7 +211,7 @@
   border-top: 1px solid var(--rule);
 }
 
-/* The cells her husks took back (#348): the one line that asks the player to tend, its cells in ink with its number. */
+/* The cells the shell's husks took back (#348): the one line that asks the player to tend, its cells in ink with its number. */
 .report .report-line[data-kind='lostToHusks'] .effect {
   font-weight: 600;
   color: var(--ink);

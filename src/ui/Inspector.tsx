@@ -6,7 +6,7 @@
  * plate of the cell's side at its left, a heading that is what is particular
  * about the cell, one lead with a bar, a line of short facts. At the
  * heading's right, in tending only, what may be done there: `Beeline` on
- * any cell of hers, with the pennant before it, which draws the shortest
+ * any cell of the shell's, with the pennant before it, which draws the shortest
  * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last; on a held cell, once the
  * Lodge allows one, the sheet of Works (`WorkSheet.tsx`). A comb is raised from
  * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
@@ -85,7 +85,7 @@ export function Inspector({ state: s, cell, run = null, onWork, dispatch, now }:
     </div>
   );
   return (
-    <aside class="inspector" aria-label="Inspector" data-side={side} style={{ '--her': look.hue }}>
+    <aside class="inspector" aria-label="Inspector" data-side={side} style={{ '--shell': look.hue }}>
       <Card readout={inspection(s, cell, run)} mark={mark} actions={actions} />
     </aside>
   );

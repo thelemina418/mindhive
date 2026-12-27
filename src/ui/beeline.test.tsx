@@ -91,7 +91,7 @@ describe('the beeline on the map and in the Inspector (spec 04, The beeline)', (
     await click(aim(app.root, 'beeline'));
     app.pass(16);
     expect(drawn(app.root)).toEqual(['aimed']);
-    // On its last cell it clears; on another cell of hers, a new one replaces it.
+    // On its last cell it clears; on another cell of the shell's, a new one replaces it.
     expect(actions(app.root)).toEqual(['Clear beeline']);
     await click(app.root.querySelector('[data-cell="2,0"]'));
     app.pass(16);
@@ -143,16 +143,16 @@ describe('the beeline on the map and in the Inspector (spec 04, The beeline)', (
 });
 
 describe('a drag draws an exact beeline (spec 04, The beeline)', () => {
-  it('starts on the hive’s ground beside hers, in tending only', () => {
+  it('starts on the hive’s ground beside the shell’s, in tending only', () => {
     const h = habited();
     expect(tracesFrom(h, '1,0')).toBe(true);
-    // The Heart has no cell of hers beside it; her cells and gaps start none.
+    // The Heart has no cell of the shell's beside it; the shell's cells and gaps start none.
     expect(tracesFrom(h, '0,0')).toBe(false);
     expect(tracesFrom(h, '2,0')).toBe(false);
     expect(tracesFrom(acted(h, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), '1,0')).toBe(false);
   });
 
-  it('adds each cell of hers it passes over beside the last, takes the last off going back, and skips the rest', () => {
+  it('adds each cell of the shell’s it passes over beside the last, takes the last off going back, and skips the rest', () => {
     const h = habited();
     const over = (keys: string[]) => keys.reduce((t, k) => traceOver(h, t, k), { from: '1,0', cells: [] as readonly string[] });
     expect(over(['2,0', '2,1'])).toEqual({ from: '1,0', cells: ['2,0', '2,1'] });
@@ -160,7 +160,7 @@ describe('a drag draws an exact beeline (spec 04, The beeline)', () => {
     expect(over(['2,0', '2,1', '2,0'])).toEqual({ from: '1,0', cells: ['2,0'] });
     expect(over(['2,0', '9,0', '0,1'])).toEqual({ from: '1,0', cells: ['2,0'] });
     expect(over(['2,0', '1,0'])).toEqual({ from: '1,0', cells: [] });
-    // Before her first cell the drag may move along the hive's ground.
+    // Before the shell's first cell the drag may move along the hive's ground.
     expect(over(['1,-1'])).toEqual({ from: '1,-1', cells: [] });
   });
 });
@@ -175,7 +175,7 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
     expect(aims(app.root)).toEqual(['wide', 'deposits', 'heart on', 'beeline unavailable']);
     await click(app.root.querySelector(`[data-cell="${MARK}"]`));
     app.pass(16);
-    // Under the card's heading, on every cell during her attempt.
+    // Under the card's heading, on every cell during the shell's attempt.
     expect(lines(app.root)[0]).toMatch(/ · beeline scattered$/);
     expect(action(app.root, 'Beeline')?.disabled).toBe(true);
     await click(action(app.root, 'Beeline'));
@@ -184,7 +184,7 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
     expect(tracesFrom(app.host.state.value, Object.keys(app.host.state.value.map.cells).find((k) => app.host.state.value.map.cells[k]!.side === 'hive')!)).toBe(false);
   });
 
-  it('names her rule on no cell before the swarm to her, and on every cell once there, her heart included', () => {
+  it('names the shell’s rule on no cell before the swarm to it, and on every cell once there, its heart included', () => {
     const before = lastOfGhagsheblah();
     expect(inspectorLines(before, '3,1').join(' ')).not.toMatch(/scattered/);
     const b = fallAndSwarm(before, 0, 60_000);

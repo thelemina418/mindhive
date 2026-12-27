@@ -1,6 +1,6 @@
 /*
  * The sheet (ADR 0024; DESIGN.md, the sheet): a plain matte
- * sheet, dark ink, honey and paint for the hive, each shell her own cold hue
+ * sheet, dark ink, honey and paint for the hive, each shell its own cold hue
  * (set on the map from sigils.ts). Every colour token is here, each with its
  * value on the light sheet and on the dark one. The sheet follows the system's
  * setting unless the player picks one in the Almanac's settings, which sets
@@ -16,10 +16,10 @@
   /* The hive's two (hue means side): honey for its cells and the one control that is on, paint for its bees and the Heart. */
   --honey: #e8a316;
   --paint: light-dark(#d9542b, #e0603a);
-  /* Marks drawn on honey, and on her ground: the same on both sheets, as the honey and her hue are. */
+  /* Marks drawn on honey, and on the shell's ground: the same on both sheets, as the honey and its hue are. */
   --on-honey: #22201c;
-  --on-her: #f4efe2;
-  /* The planets' own hues: a planet's time in the Almanac (#407), and in the panel and on the strip its lever's caste (#497), but the workers, who are honey. Never on the map, where hue means side. The same on both sheets; words on them in on-honey or on-her. */
+  --on-shell: #f4efe2;
+  /* The planets' own hues: a planet's time in the Almanac (#407), and in the panel and on the strip its lever's caste (#497), but the workers, who are honey. Never on the map, where hue means side. The same on both sheets; words on them in on-honey or on-shell. */
   --planet-saturn: #6d5fb1;
   --planet-jupiter: #3f87e6;
   --planet-mars: #c5363c;

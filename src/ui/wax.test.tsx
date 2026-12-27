@@ -9,13 +9,13 @@ import { rowReads } from './mark-rows.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { raised, trained } from '../engine/ground.test-helper';
 import { figure } from './figures';
-import { advanceTo, alarmReadout, apply, honeyReadout, initialState, leverReadout, type Action, type GameState } from '../engine/engine';
+import { advanceTo, unrestReadout, apply, honeyReadout, initialState, leverReadout, type Action, type GameState } from '../engine/engine';
 
 /**
- * Push back in plain form (spec 09, Push back; #479): the alarm row of the
+ * Push back in plain form (spec 09, Push back; #479): the unrest row of the
  * tending panel's Front group, the Chandlery's row with the honey its wax
- * takes, each cell of the front's walls on the map, the cells her next raid
- * strikes, and a raid in flight.
+ * takes, each cell of the front's walls on the map, the cells the shell's next surge
+ * strikes, and a surge in flight.
  */
 
 /** The App drawn through a host on a fake clock, from `state` (a new game on Lilith unless given), its Opening seen and a Writing habit (h1) made. */
@@ -53,7 +53,7 @@ function play(state: GameState = initialState(0, 'lilith')) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const alarmRow = (root: Element) => root.querySelector('[aria-label="Front"] .alarm-row');
+const unrestRow = (root: Element) => root.querySelector('[aria-label="Front"] .unrest-row');
 const chandlery = (root: Element) => root.querySelector('[aria-label="Buildings"] [data-building="chandlery"]');
 const sectionHeads = (root: Element) => [...root.querySelectorAll('.panel .section-head')].map((h) => text(h));
 const mapMark = (root: Element, selector: string) => root.querySelector(`svg.map ${selector}`);
@@ -65,28 +65,28 @@ afterEach(() => {
 /** Lilith's front held past the Heart's ring, three chandlers at work, and `walls` walls' wax on every cell of it but `bare`. */
 const walled = (walls = 3, bare: readonly string[] = []): GameState => {
   const s = onFront(3);
-  const { takes } = alarmReadout(s)!;
+  const { takes } = unrestReadout(s)!;
   return { ...s, wax: Object.fromEntries(FRONT.filter((key) => !bare.includes(key)).map((key) => [key, walls * takes])) };
 };
 
-describe('her alarm in the Front group (spec 09, Push back)', () => {
-  it('follows the aim on Lilith: her alarm, with when her next raid comes, its husks and what each takes; a cell’s walls are its reading in the Inspector', () => {
+describe('the shell’s unrest in the Front group (spec 09, Push back)', () => {
+  it('follows the aim on Lilith: its unrest, with when its next surge comes, its husks and what each takes; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
     expect(sectionHeads(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
-    expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Alarm']);
-    // A new game: alarm 0, her next raid in 90 s, one husk taking 52 wax; no more than one while no cell past the Heart's ring is held.
-    expect(alarmRow(app.root)!.getAttribute('aria-label')).toBe('Alarm · 0 · next raid in 90 s · 1 husk, 52 wax each · the next step brings 1 husk every 90 s, 62 wax each');
-    expect([...alarmRow(app.root)!.querySelectorAll(':scope > :not(.mark)')].map((e) => text(e))).toEqual(['Alarm', 'raid 90 s · 1 husk, 52 wax', '0']);
+    expect(rowReads(app.root.querySelector('[aria-label="Front"]')).map((l) => l?.split(' · ')[0])).toEqual(['Aim', 'Unrest']);
+    // A new game: unrest 0, the shell's next surge in 90 s, one husk taking 52 wax; no more than one while no cell past the Heart's ring is held.
+    expect(unrestRow(app.root)!.getAttribute('aria-label')).toBe('Unrest · 0 · next surge in 90 s · 1 husk, 52 wax each · the next step brings 1 husk every 90 s, 62 wax each');
+    expect([...unrestRow(app.root)!.querySelectorAll(':scope > :not(.mark)')].map((e) => text(e))).toEqual(['Unrest', 'surge 90 s · 1 husk, 52 wax', '0']);
     // No cell's walls are listed in the panel: each is that cell's reading, in the Inspector and on the map.
     expect(app.root.querySelector('.panel .front-walls, .panel [data-walls]')).toBeNull();
     expect(inspectorLines(play(walled()).host.state.value, '3,-1')).toContain('Walls · 3/3');
   });
 
-  it('is not drawn on Propylaia, which sends no raids, and nor is the Chandlery', () => {
+  it('is not drawn on Propylaia, which sends no surges, and nor is the Chandlery', () => {
     const app = play(initialState(0, 'propylaia'));
-    expect(alarmRow(app.root)).toBeNull();
+    expect(unrestRow(app.root)).toBeNull();
     expect(chandlery(app.root)).toBeNull();
-    expect(app.root.querySelector('.panel [data-alarm]')).toBeNull();
+    expect(app.root.querySelector('.panel [data-unrest]')).toBeNull();
   });
 });
 
@@ -143,16 +143,16 @@ describe('push back on the map (spec 09, Push back)', () => {
     for (const key of ['0,0', '1,0']) expect(mapMark(app.root, `[data-cell="${key}"] .walls`), key).toBeNull();
   });
 
-  it('marks every cell her next raid strikes, with nothing selected, and fills the mark where no wall stands', () => {
+  it('marks every cell the next surge strikes, with nothing selected, and fills the mark where no wall stands', () => {
     const app = play(walled(3, ['1,1']));
     const bites = [...app.root.querySelectorAll('svg.map .bite')];
-    expect(bites).toHaveLength(alarmReadout(app.host.state.value)!.size);
+    expect(bites).toHaveLength(unrestReadout(app.host.state.value)!.size);
     const falls = bites.filter((b) => b.classList.contains('falls')).map((b) => b.closest('[data-cell]')!.getAttribute('data-cell'));
     expect(falls).toEqual(['1,1']);
-    // Hers, once it has struck: the raid takes what the map said it would.
+    // The shell's, once it has struck: the surge takes what the map said it would.
     app.host.dispatch({ type: 'setWant', caste: 'chandlers', want: 0, at: 0 });
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
-    const { due, size } = alarmReadout(app.host.state.value)!;
+    const { due, size } = unrestReadout(app.host.state.value)!;
     app.pass(due * 1000);
     expect(app.root.querySelectorAll('svg.map [data-husk] .dart')).toHaveLength(size);
     expect(app.host.state.value.husks.flying.map((h) => h.target)).toContain('1,1');
@@ -160,10 +160,10 @@ describe('push back on the map (spec 09, Push back)', () => {
     expect(app.host.state.value.map.cells['1,1']!.side).toBe('shell');
   });
 
-  it('draws a raid in flight as a dart on a dotted path for each husk, and a ring round the cell it flies at', () => {
+  it('draws a surge in flight as a dart on a dotted path for each husk, and a ring round the cell it flies at', () => {
     const app = play(walled());
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
-    const { due, size } = alarmReadout(app.host.state.value)!;
+    const { due, size } = unrestReadout(app.host.state.value)!;
     app.pass((Math.ceil(due) + 1) * 1000);
     const husks = [...app.root.querySelectorAll('svg.map [data-husk]')];
     const { flying } = app.host.state.value.husks;
@@ -175,22 +175,22 @@ describe('push back on the map (spec 09, Push back)', () => {
       // No word is written for it.
       expect(text(husk)).toBe('');
     }
-    // The time to the one after it is over the map in focus too; the session's line counts the cells lost, and her alarm stays in the panel.
-    expect(text(app.root.querySelector('.watch [data-slot="alarm"]'))).toMatch(/ in \d+:\d\d$/);
+    // The time to the one after it is over the map in focus too; the session's line counts the cells lost, and the shell's unrest stays in the panel.
+    expect(text(app.root.querySelector('.watch [data-slot="unrest"]'))).toMatch(/ in \d+:\d\d$/);
     expect([...app.root.querySelectorAll('.session-line .changes .change')].map((l) => text(l))).toEqual(['0 gained', '0 lost']);
-    expect(app.root.querySelector('.column .panel .alarm-row')).not.toBeNull();
+    expect(app.root.querySelector('.column .panel .unrest-row')).not.toBeNull();
   });
 
-  /** The front walled, her next raid due in ten seconds. */
+  /** The front walled, the shell's next surge due in ten seconds. */
   const soon = (): GameState => ({ ...walled(), husks: { next: 10, flying: [], demons: {} } });
 
-  it('flies each husk in one even motion, from her heart as it leaves to its cell as it lands, held by a pause (#400)', () => {
+  it('flies each husk in one even motion, from the shell’s heart as it leaves to its cell as it lands, held by a pause (#400)', () => {
     const app = play(soon());
     app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
     const husk = () => app.root.querySelector('svg.map [data-husk]');
     const along = () => Number(husk()?.getAttribute('data-along'));
     const dart = () => husk()!.querySelector('.dart')!;
-    // Sent in the step that ends at 10 s: it leaves from her heart.
+    // Sent in the step that ends at 10 s: it leaves from the shell's heart.
     app.pass(10_000);
     expect(along()).toBe(0);
     const sent = dart();
@@ -208,7 +208,7 @@ describe('push back on the map (spec 09, Push back)', () => {
     expect(along()).toBeCloseTo(quarter * 3, 2);
     app.host.dispatch({ type: 'resume', at: 15_750 });
     // It is drawn all the way to its cell in the step it lands, then gone.
-    // Her raid is of several, each its own way: this one is followed.
+    // The shell's surge is of several, each its own way: this one is followed.
     let last = along();
     while (husk() && dart() === sent) {
       expect(along()).toBeGreaterThanOrEqual(last);

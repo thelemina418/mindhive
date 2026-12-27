@@ -1,10 +1,10 @@
 /**
  * Version 39 of the save (spec 09, Push back; #479): her husks come in
- * raids, chandlers lay the wax, and a wall is the wax one husk takes. Apart
+ * surges, chandlers lay the wax, and a wall is the wax one husk takes. Apart
  * from `migrations.ts` for its length. What doesn't fit is passed on for the
  * shape check to reject.
  */
-import { alarmOf, HEART, huskTakes, isShellId, raidEvery, regnumReach, shellById, struckable, thinnedBy, wallsHeld, type GameState, type Shell } from '../engine/engine';
+import { unrestOf, HEART, huskTakes, isShellId, surgeEvery, regnumReach, shellById, struckable, thinnedBy, wallsHeld, type GameState, type Shell } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain, type Plain } from './shape';
@@ -37,22 +37,22 @@ function started(holder: unknown): unknown {
   };
 }
 
-/** Her alarm as the save's ground stands, or null for a shell that sends no raids or a state that doesn't fit. */
-function roused(state: Plain): { shell: Shell; cells: GameState['map']['cells']; alarm: number } | null {
+/** Her unrest as the save's ground stands, or null for a shell that sends no surges or a state that doesn't fit. */
+function roused(state: Plain): { shell: Shell; cells: GameState['map']['cells']; unrest: number } | null {
   if (!isPlain(state.ladder) || !isShellId(state.ladder.shell) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.vows)) return null;
   const shell = shellById(state.ladder.shell);
   const cells = state.map.cells as GameState['map']['cells'];
-  if (shell.raids === null || !Object.values(cells).every(isPlain) || cells[HEART] === undefined) return null;
+  if (shell.surges === null || !Object.values(cells).every(isPlain) || cells[HEART] === undefined) return null;
   const regnum = Array.isArray(state.regnum) ? state.regnum.filter((k): k is string => typeof k === 'string' && k in cells) : [];
-  return { shell, cells, alarm: alarmOf(shell, cells, state.vows, regnumReach(shell, regnum)) };
+  return { shell, cells, unrest: unrestOf(shell, cells, state.vows, regnumReach(shell, regnum)) };
 }
 
-/** The wax on each cell: as many walls as it had, each now what a husk takes, a part-filled one as much of its own. Cells her raids never strike keep none. */
+/** The wax on each cell: as many walls as it had, each now what a husk takes, a part-filled one as much of its own. Cells her surges never strike keep none. */
 function rewaxed(state: Plain): Record<string, number> {
   const now = roused(state);
   if (now === null || !isPlain(state.walls)) return {};
-  const { shell, cells, alarm } = now;
-  const takes = huskTakes(shell.raids!, alarm);
+  const { shell, cells, unrest } = now;
+  const takes = huskTakes(shell.surges!, unrest);
   const thinned = thinnedBy(shell, cells);
   const out: Record<string, number> = {};
   for (const key of struckable(shell, cells)) {
@@ -62,11 +62,11 @@ function rewaxed(state: Plain): Record<string, number> {
   return out;
 }
 
-/** Her husks: those flying fly on, and the next raid is no further off than raids come. */
+/** Her husks: those flying fly on, and the next surge is no further off than surges come. */
 function sending(state: Plain): unknown {
   const now = roused(state);
   if (now === null || !isPlain(state.husks) || typeof state.husks.next !== 'number') return state.husks;
-  return { ...state.husks, next: Math.min(state.husks.next, raidEvery(now.shell.raids!, now.alarm)) };
+  return { ...state.husks, next: Math.min(state.husks.next, surgeEvery(now.shell.surges!, now.unrest)) };
 }
 
 /**
@@ -76,7 +76,7 @@ function sending(state: Plain): unknown {
  * Scaffolds and the walls to keep are gone. A state an older migration began
  * again is already in this shape and keeps it.
  */
-export function withRaids(state: unknown): unknown {
+export function withWaxLaid(state: unknown): unknown {
   if (!isPlain(state)) return state;
   const { walls: _walls, ...rest } = state;
   const { orders, hive, buildings } = state;

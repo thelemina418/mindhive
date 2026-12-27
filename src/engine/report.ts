@@ -4,6 +4,7 @@
  * comparing that start with the hive now. The UI only renders the lines.
  * Pure.
  */
+import { fallLine } from './shell-words';
 import { D, fmt, sub, type Num } from './num';
 import { depthOf, distance, heartOf } from './map';
 import { shellOf } from './shells';
@@ -36,7 +37,7 @@ export type ReportLineKind =
   | 'levels'
   | 'works'
   | 'wax'
-  | 'raids'
+  | 'surges'
   | 'heart'
   | 'stall'
   | 'level'
@@ -93,10 +94,10 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * then each readout that changed (ground, deposits,
  * honey, the royal jelly its bounty paid (`Royal jelly · +18 · bounty`) and its
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
- * reliquaries taken and what they paid, her completion's royal jelly, bees,
- * cells to the shell's heart (`Samael · 9 cells to her heart`), where the
+ * reliquaries taken and what they paid, its completion's royal jelly, bees,
+ * cells to the shell's heart (`Samael · 9 cells to its heart`), where the
  * front stalled, and the planets whose level rose (`☉ Sun · level 3`), and the breather banked. When the hive swarmed by itself
- * during it (`FirstHalf`), the fallen shell's half comes first, under her
+ * during it (`FirstHalf`), the fallen shell's half comes first, under its
  * fall, then the new shell's under `Samael · arrived 30 min ago` (spec 06,
  * Between shells: The return report). A report from an older save, with no
  * start kept, shows its header and the breather banked only.
@@ -118,9 +119,9 @@ export function returnReport(state: GameState): ReportLine[] {
   const now = reportStart(state);
   const half = r.half;
   if (half) {
-    // The fallen shell's half: her fall, the header, what changed on her, her bounty and the achievements it first held.
+    // The fallen shell's half: its fall, the header, what changed on it, its bounty and the achievements it first held.
     const fell = half.to.played - half.from.played;
-    out.push(line('falls', `${shellById(half.shell).name} falls`, `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
+    out.push(line('falls', fallLine(shellById(half.shell)), `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
     out.push(...changeLines(half.from, half.to));
     out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
     out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made)));
@@ -128,13 +129,13 @@ export function returnReport(state: GameState): ReportLine[] {
   }
   // The shell fell during it (or, after a swarm, during its second half): its defeat is the last recorded, its bounty paid then.
   const fell = fellAt !== null && fellAt > from.played;
-  const falls = fell ? [line('falls', `${name} falls`, `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`)] : [];
+  const falls = fell ? [line('falls', fallLine(shellOf(state)), `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`)] : [];
   out.push(...(half ? falls : [...falls, header]));
   out.push(...changeLines(from, now));
   if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
   if (fell) out.push(...earnedLines(state, defeats));
   out.push(...tendedLines(now, from, sub(now.tally.made, from.tally.made)));
-  if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to her heart`, `was ${from.toHeart}`));
+  if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to its heart`, `was ${from.toHeart}`));
   if (frontWord(state) === 'Stalled') {
     const still = Math.min(played - Math.max(state.hive.gained ?? 0, state.hive.lost ?? 0), played - from.played);
     const depth = Math.min(...front(state).map((key) => depthOf(shellOf(state), key)));
@@ -147,9 +148,9 @@ export function returnReport(state: GameState): ReportLine[] {
 
 /**
  * What changed on one shell from `from` to `to`, each line left out at
- * nothing: the ground, the cells her husks took back, the deposits, the
+ * nothing: the ground, the cells the shell's husks took back, the deposits, the
  * honey made, the reliquaries taken (`Reliquaries · 1 taken · +2 royal
- * jelly`) and her first completion's royal jelly.
+ * jelly`) and its first completion's royal jelly.
  */
 function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
   const out: ReportLine[] = [];
@@ -163,7 +164,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
     .filter(([, n]) => n > 0)
     .sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1));
   const lostCount = lostTo.reduce((sum, [, n]) => sum + n, 0);
-  if (lostCount > 0) out.push(line('lostToHusks', 'Lost to her husks', `${lostCount}`, lostTo.map(([key, n]) => (n > 1 ? `${key} ×${n}` : key)).join(' · ')));
+  if (lostCount > 0) out.push(line('lostToHusks', 'Lost to husks', `${lostCount}`, lostTo.map(([key, n]) => (n > 1 ? `${key} ×${n}` : key)).join(' · ')));
   // Deposits by yield, gained and lost: the line shows whenever either moved, its net left out at 0.
   const change = (y: '4' | '8') => to.deposits[y] - from.deposits[y];
   const gained = (['4', '8'] as const).flatMap((y) => Array<string>(Math.max(0, change(y))).fill(`×${y}`));
@@ -186,7 +187,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * exact: the return report), each line left out at nothing: the bees hatched
  * and the workers trained into each caste, the cell levels raised, the
  * Works built, the wax laid (with the honey it took
- * and its share of the `made`), and her raids, with their husks and those
+ * and its share of the `made`), and the shell's surges, with their husks and those
  * that died on the wax.
  */
 function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine[] {
@@ -206,8 +207,8 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   const paidHoney = fmt(waxHoney) !== '0';
   if (wax > 0 || paidHoney) out.push(line('wax', 'Wax laid', fmt(D(wax)), paidHoney ? parts(`${fmt(waxHoney)} honey`, share) : null));
   const came = t.husksCame - was.husksCame;
-  const raids = t.raids - was.raids;
-  if (came > 0 || raids > 0) out.push(line('raids', 'Her raids', `${raids}`, `${count(came, 'husk')} struck, ${t.husksDied - was.husksDied} died on the wax`));
+  const surges = t.surges - was.surges;
+  if (came > 0 || surges > 0) out.push(line('surges', 'Surges', `${surges}`, `${count(came, 'husk')} struck, ${t.husksDied - was.husksDied} died on the wax`));
   return out;
 }
 

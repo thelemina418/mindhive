@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarmReadout, between, nextBee, secondsAhead, stepAhead, type GameState } from './engine';
+import { advanceTo, unrestReadout, between, nextBee, secondsAhead, stepAhead, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { D } from './num';
 import { crafted, trained } from './ground.test-helper';
@@ -53,7 +53,7 @@ describe('the totals between the hive’s steps (spec 02, Between steps; #528)',
 describe('times ahead in a breather (spec 03, Breather; #528)', () => {
   it('lose one second a second there, as in focus', () => {
     for (const s of [focusing(), breathing()]) {
-      const due = (ms: number) => alarmReadout(advanceTo(s, ms))!.due;
+      const due = (ms: number) => unrestReadout(advanceTo(s, ms))!.due;
       for (const ms of [500, 1000, 1300, 5000]) expect(due(0) - due(ms), `${s.session.mode} ${ms}`).toBeCloseTo(ms / 1000, 2);
     }
   });

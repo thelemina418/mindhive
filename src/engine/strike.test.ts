@@ -21,7 +21,7 @@ const struck = (plan: ReturnType<typeof strikePlanOf>): string[] => plan.front.f
 describe('the strike across edges (spec 09, Bees, Places)', () => {
   // A new game's front on Propylaia: 2,-2 (one edge, from 1,-1), 2,-1 (two, from 1,-1 and 1,0), 2,0 (one, from 1,0),
   // 1,1 (two, from 0,1 and 1,0) and 0,2 (one, from 0,1). Every held cell beside it is at level 0. Every
-  // cell of hers recovers 0.25% of 1,000, 2.5 a second.
+  // cell of the shell's recovers 0.25% of 1,000, 2.5 a second.
 
   it('gives each edge 4 places, each soldier striking for what its armoury gives it', () => {
     // 20 bees: 8 soldiers. Wide leads with the cell struck hardest with every edge full: 1,1 and 2,-1 (2 edges, 8.64), 1,1 by key.
@@ -65,7 +65,7 @@ describe('the strike across edges (spec 09, Bees, Places)', () => {
     expect([plan.lead, plan.waiting]).toEqual(['1,1', 0]);
   });
 
-  it('crowds the soldiers past the front’s places onto the first cell of the aim’s order, her recovery as it is', () => {
+  it('crowds the soldiers past the front’s places onto the first cell of the aim’s order, the shell’s recovery as it is', () => {
     // 60 soldiers, 32 past the 28 places: 16 more at each of 1,1's two edges, doing a quarter.
     const s = propylaia(150, 60);
     expect(edges(s)[0]).toBe('1,1: 0,1 20/4, 1,0 20/4');
@@ -83,13 +83,13 @@ describe('the aim and the beeline (spec 04, Orders; The beeline)', () => {
     expect(lead(propylaia(100))).toBe('1,1');
   });
 
-  it('heart points at the front cell nearest her heart along the ground', () => {
-    // 2,0 is 5 from her heart at 6,0, through the door and round the gap; every other front cell 6 or more.
+  it('heart points at the front cell nearest the shell’s heart along the ground', () => {
+    // 2,0 is 5 from the shell's heart at 6,0, through the door and round the gap; every other front cell 6 or more.
     expect(lead(aimed('heart'))).toBe('2,0');
   });
 
-  it('deposits, as written, points at the cell nearest a deposit of hers less its yield ÷ 4, then as wide', () => {
-    // 2,-2 and 2,-1 are each 1 from her court's ×4 at 3,-2, less 1: 0. 2,-1 has two edges.
+  it('deposits, as written, points at the cell nearest a deposit of the shell’s less its yield ÷ 4, then as wide', () => {
+    // 2,-2 and 2,-1 are each 1 from the shell's court's ×4 at 3,-2, less 1: 0. 2,-1 has two edges.
     expect(lead(aimed('deposits'))).toBe('2,-1');
   });
 
@@ -99,7 +99,7 @@ describe('the aim and the beeline (spec 04, Orders; The beeline)', () => {
     expect(Object.keys(strikes(s))[0]).toBe('0,2');
   });
 
-  it('takes a beeline only on her ground, and clears it when its last cell is taken', () => {
+  it('takes a beeline only on the shell’s ground, and clears it when its last cell is taken', () => {
     const s = propylaia(12, 4);
     expect(() => acted(s, { type: 'setBeeline', beeline: ['1,0'], at: 0 })).toThrow();
     const marked = acted(s, { type: 'setBeeline', beeline: ['1,1'], at: 0 });
@@ -120,7 +120,7 @@ describe('demons (spec 02, Demons)', () => {
     expect(frontPlaces(s)).toBe(4 * 7 + 2 * 1 + 4 * 4);
   });
 
-  it('doubles the recovery of her cells beside a Buer while it stands, never its own', () => {
+  it('doubles the recovery of the shell’s cells beside a Buer while it stands, never its own', () => {
     const s = initialState(5);
     const [five, six] = [0.0025 * propylaiaHold(5), 0.0025 * propylaiaHold(6)];
     expect(shellRecoveryOn(s, '5,-1')).toBeCloseTo(2 * five, 9);
@@ -130,7 +130,7 @@ describe('demons (spec 02, Demons)', () => {
   });
 });
 
-/** Propylaia's court held to her door, `3,0`, built up to `level`, with `soldiers` from an armoury at level 1: her Malphas door cell `4,0` the whole front. */
+/** Propylaia's court held to its door, `3,0`, built up to `level`, with `soldiers` from an armoury at level 1: the shell's Malphas door cell `4,0` the whole front. */
 function atTheDoor(level: number, soldiers: number): GameState {
   const s = alsoHeld(propylaia(12, soldiers), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
   const levels: CellLevels = level === 0 ? {} : { '3,0': { level, work: 0 } };
@@ -138,7 +138,7 @@ function atTheDoor(level: number, soldiers: number): GameState {
   return acted({ ...s, levels }, { type: 'setWant', caste: 'soldiers', want: soldiers, at: 0 });
 }
 
-describe('the Malphas door (spec 06, As played: Her demons)', () => {
+describe('the Malphas door (spec 06, As played: Its demons)', () => {
   // 4,0 holds 3,679 and recovers 9.2 a second. One edge into it, from the door.
   const full = propylaiaHold(4) * 3;
   const recovers = 0.0025 * full;

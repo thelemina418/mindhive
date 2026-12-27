@@ -35,17 +35,17 @@ export interface Building {
 /** The hive's buildings, one of each kind (spec 09, Buildings). */
 export type Buildings = Readonly<Record<BuildingKind, Building>>;
 
-/** Each held deposit's comb level (spec 04, Combs), by key: a deposit not listed is at level 0. Kept beside the map, so a cell she takes back keeps its comb for when the hive retakes it. */
+/** Each held deposit's comb level (spec 04, Combs), by key: a deposit not listed is at level 0. Kept beside the map, so a cell the shell takes back keeps its comb for when the hive retakes it. */
 export type Combs = Readonly<Record<string, number>>;
 
-/** The aim (GLOSSARY.md, Aim; ADR 0025): which of her cells soldiers strike, and melissae work on, first. `beeline` is the beeline's next cell (spec 04, The beeline). */
+/** The aim (GLOSSARY.md, Aim; ADR 0025): which of the shell's cells soldiers strike, and melissae work on, first. `beeline` is the beeline's next cell (spec 04, The beeline). */
 export type Aim = 'wide' | 'deposits' | 'heart' | 'beeline';
 
 /** The aims, in the order the Front group offers them. */
 export const AIMS: readonly Aim[] = ['wide', 'deposits', 'heart', 'beeline'];
 
 /**
- * The beeline (GLOSSARY.md, Beeline; spec 04, The beeline): a chain of her
+ * The beeline (GLOSSARY.md, Beeline; spec 04, The beeline): a chain of the shell's
  * cells, each beside the one before, the first beside the hive's ground as
  * drawn, taken in order up to and including the last; and the aim it was
  * drawn over, which the aim goes back to when it is done.
@@ -92,18 +92,18 @@ export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all',
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });
 
-/** The wax on each held cell (spec 09, Push back), by key: a cell not listed has none. How many walls it is depends on her alarm (`husks.ts`). */
+/** The wax on each held cell (spec 09, Push back), by key: a cell not listed has none. How many walls it is depends on the shell's unrest (`husks.ts`). */
 export type CellWax = Readonly<Record<string, number>>;
 
-/** A husk in flight: the cell it flies to, the seconds before it strikes, and the demon's cell it flew from (a Halphas's or a Vepar's, spec 02, The shells' demons); absent for one from her heart. */
+/** A husk in flight: the cell it flies to, the seconds before it strikes, and the demon's cell it flew from (a Halphas's or a Vepar's, spec 02, The shells' demons); absent for one from the shell's heart. */
 export interface Husk {
   readonly target: string;
   readonly left: number;
   readonly from?: string;
 }
 
-/** Her husks (spec 09, Push back): the seconds before her heart sends its next raid, those in flight, and the seconds before each Halphas sends its next, by its cell (spec 02, The shells' demons; a Vepar sends with her raids). A shell that sends none keeps none. */
-export interface HerHusks {
+/** The shell's husks (spec 09, Push back): the seconds before its heart sends its next surge, those in flight, and the seconds before each Halphas sends its next, by its cell (spec 02, The shells' demons; a Vepar sends with the surges). A shell that sends none keeps none. */
+export interface ShellHusks {
   readonly next: number;
   readonly flying: readonly Husk[];
   readonly demons: Readonly<Record<string, number>>;
@@ -115,7 +115,7 @@ export interface CellLevel {
   readonly work: number;
 }
 
-/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps what it kept (`levelKept`) for when the hive retakes it. */
+/** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell the shell takes back keeps what it kept (`levelKept`) for when the hive retakes it. */
 export type CellLevels = Readonly<Record<string, CellLevel>>;
 
 /** A Work's kind (GLOSSARY.md, Work; spec 09, Works). */
@@ -163,7 +163,7 @@ export interface HiveLife {
   readonly fellAt: number | null;
   readonly changes: readonly HandChange[];
   readonly tally: Tally;
-  /** The reliquaries this attempt has taken, by their place in her list (`reliquariesOf`): each pays once an attempt. */
+  /** The reliquaries this attempt has taken, by their place in the shell's list (`reliquariesOf`): each pays once an attempt. */
   readonly reliquaries: readonly number[];
 }
 

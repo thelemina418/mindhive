@@ -4,7 +4,7 @@
  * with, all the bees of each caste its buildings have room for and nothing in
  * the training queue; each tending it raises the cheapest building's level
  * the honey covers, again and again. It plays sessions of 25 minutes until
- * her heart falls. The author's target is about 1:20 played, within 1:10 to
+ * the shell's heart falls. The author's target is about 1:20 played, within 1:10 to
  * 1:45; this test reports the time and does not tune to it (#477 does).
  */
 import { describe, expect, it } from 'vitest';
@@ -25,7 +25,7 @@ function tendAll(state: GameState): GameState {
   }
 }
 
-/** A new game on Propylaia (seed 5), its Opening seen and a habit made, tended and played in 25-minute sessions until she falls or `MAX_SESSIONS` are played. */
+/** A new game on Propylaia (seed 5), its Opening seen and a habit made, tended and played in 25-minute sessions until it falls or `MAX_SESSIONS` are played. */
 function run(): { fellAt: number | null; sessions: number; state: GameState } {
   let state = acted(advanceTo(unmarked(initialState(5)), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   let at = 0;
@@ -47,7 +47,7 @@ describe('Propylaia taken by a player that tends (spec 06, As played; review of 
     const { fellAt, sessions, state } = run();
     // Written to stderr so a local run shows the figure the review asks for.
     process.stderr.write(`tended Propylaia: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.buildings)}\n`);
-    // Played (seed 5): 1:15:42 in its 4th session (#477, her numbers and an attempt's start). It was 1:39:03 on #476's, and 2:28:34 before cells rose without end (#476), 2:07:09 before the levers (#475), and 1:35:21 before #474.
+    // Played (seed 5): 1:15:42 in its 4th session (#477, the shell's numbers and an attempt's start). It was 1:39:03 on #476's, and 2:28:34 before cells rose without end (#476), 2:07:09 before the levers (#475), and 1:35:21 before #474.
     expect(fallen(state)).toBe(true);
     expect(fellAt).toBeGreaterThanOrEqual((70 / 60) * 3600);
     expect(fellAt).toBeLessThanOrEqual(1.75 * 3600);

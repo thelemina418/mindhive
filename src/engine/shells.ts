@@ -1,9 +1,9 @@
 /**
  * The shells (spec 06, Shells): one table, `SHELLS`, in ladder order from
  * Propylaia, the threshold (spec 06, Propylaia, the threshold; #305), and Lilith to
- * Thaumiel, and past her the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
+ * Thaumiel, and past it the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
  * averse to, its formation (spec 02, Formations), its holds
- * her deposit odds and her raids (Propylaia sends none). Shells differ by these alone, never by a rule. The
+ * its deposit odds and its surges (Propylaia sends none). Shells differ by these alone, never by a rule. The
  * numbers are read from `TUNING` as the engine loads (the pace runner
  * patches it first). Imports only `TUNING`, the formations and the map's
  * ground (whose shells are a type alone), so every module may import it.
@@ -12,7 +12,7 @@ import { rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
 import { depthOf, distance, heartOf } from './map';
 import { formationAt } from './numbered-formation';
-import { TUNING, type Played, type Raids } from './tuning';
+import { TUNING, type Played, type Surges } from './tuning';
 
 /** A named shell's id, in ladder order: Propylaia, the threshold, the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
 export type NamedShellId = 'propylaia' | 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
@@ -30,7 +30,7 @@ export interface Shell {
   readonly name: string;
   /** The sphere it is averse to (progression-map.md, The ladder); Propylaia and a numbered shell have none. */
   readonly averse: string | null;
-  /** Her ground: its cells, the Heart's and her heart's (spec 02, Formations). */
+  /** The shell's ground: its cells, the Heart's and its heart's (spec 02, Formations). */
   readonly formation: Formation;
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
   readonly holds: Played['holds'];
@@ -38,8 +38,8 @@ export interface Shell {
   readonly deposits: { readonly x8: number; readonly x4: number };
   /** What its reliquary caches are multiplied by: `ladder.prices^place`. */
   readonly prices: number;
-  /** Her raids (spec 09, Push back): `TUNING.raids`, or her own where `TUNING.played` gives them; null for a shell that sends none (Propylaia). */
-  readonly raids: Raids | null;
+  /** The shell's surges (spec 09, Push back): `TUNING.surges`, or the shell's own where `TUNING.played` gives them; null for a shell that sends none (Propylaia). */
+  readonly surges: Surges | null;
 }
 
 /** Each shell's id, name and sphere, in ladder order (progression-map.md, The ladder). */
@@ -61,14 +61,14 @@ const NAMES: readonly (readonly [NamedShellId, string, string | null])[] = [
 /**
  * Propylaia's place: −1, one rung below Lilith on every curve that reads a place
  * (prices, bounty), first in the holds table (`ladder.holds`), so `Shell 11`
- * keeps her number (spec 06, Propylaia, the threshold). Nothing on screen shows a place.
+ * keeps its number (spec 06, Propylaia, the threshold). Nothing on screen shows a place.
  */
 export const PROPYLAIA_PLACE = -1;
 
 /** Propylaia's id: the shell a new game attempts, open from the start. */
 export const PROPYLAIA_ID: ShellId = 'propylaia';
 
-/** Choronzon, the shell of Da'ath: she holds × `abyss.holds`, and her first bounty is × `abyss.bounty` (`ladder.ts`). */
+/** Choronzon, the shell of Da'ath: it holds × `abyss.holds`, and the shell's first bounty is × `abyss.bounty` (`ladder.ts`). */
 export const CHORONZON: ShellId = 'choronzon';
 
 /** The holds table's entry for `place` (#308): a named shell's own, Propylaia first; Shell 11's Thaumiel's × `ladder.numbered.holds`, and each numbered shell after × `ladder.numbered.step` a place. */
@@ -81,29 +81,29 @@ function placeHolds(place: number): number {
 /** A shell's growth of hold a depth at `place`: a named shell's own (`ladder.growth`), a numbered shell's `ladder.numbered.growth`. */
 const placeGrowth = (place: number): number => TUNING.ladder.growth[place - PROPYLAIA_PLACE] ?? TUNING.ladder.numbered.growth;
 
-/** How far a shell's first ground lies from her heart along the ground: the alarm's zero (`startToHer` in `husks.ts` reads the same). */
+/** How far a shell's first ground lies from its heart along the ground: the unrest's zero (`startToHeart` in `husks.ts` reads the same). */
 const reach = (shell: Shell): number => {
   const heart = heartOf(shell);
   return Math.min(...shell.formation.cells.filter((k) => depthOf(shell, k) <= 1).map((k) => distance(shell, k, heart)));
 };
 
 /**
- * Her raids past Lilith (#352), derived from Lilith's (`TUNING.raids`) by
- * rule: her alarm's steps count for Lilith's reach over hers, so at her heart
- * her raids come as soon and as large and a husk takes as much more as
- * Lilith's at hers (`quicken`, `more` and `harder`, normalised); she sends
- * them `ladder.raids.every^place` further apart, and a husk takes
- * `ladder.raids.takes^place` more wax.
+ * The shell's surges past Lilith (#352), derived from Lilith's (`TUNING.surges`) by
+ * rule: its unrest's steps count for Lilith's reach over its own, so at its heart
+ * its surges come as soon and as large and a husk takes as much more as
+ * Lilith's at Lilith's own (`quicken`, `more` and `harder`, normalised); the shell sends
+ * them `ladder.surges.every^place` further apart, and a husk takes
+ * `ladder.surges.takes^place` more wax.
  */
-function derivedRaids(shell: Shell, lilith: number): Raids {
-  const r = TUNING.raids;
+function derivedSurges(shell: Shell, lilith: number): Surges {
+  const r = TUNING.surges;
   const k = lilith / reach(shell);
-  const { every, takes } = TUNING.ladder.raids;
+  const { every, takes } = TUNING.ladder.surges;
   const p = shell.place;
   return { ...r, every: r.every * every ** p, quicken: r.quicken ** k, more: r.more / k, harder: r.harder ** k, takes: r.takes * takes ** p };
 }
 
-/** The shell at `place` on `formation`: her numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × her place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by her place's growth a depth, prices × `ladder.prices^place` (Propylaia's as played), and her raids derived from Lilith's (`derivedRaids`). */
+/** The shell at `place` on `formation`: its numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × its place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by its place's growth a depth, prices × `ladder.prices^place` (Propylaia's as played), and its surges derived from Lilith's (`derivedSurges`). */
 const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => {
   const played = TUNING.played[id];
   const shell: Shell = {
@@ -115,28 +115,28 @@ const shellOn = (id: ShellId, place: number, name: string, averse: string | null
     holds: played?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
     deposits: played?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
     prices: played?.prices ?? TUNING.ladder.prices ** place,
-    raids: played?.raids === undefined ? TUNING.raids : played.raids,
+    surges: played?.surges === undefined ? TUNING.surges : played.surges,
   };
-  return played === undefined && place > 0 ? { ...shell, raids: derivedRaids(shell, LILITH_REACH()) } : shell;
+  return played === undefined && place > 0 ? { ...shell, surges: derivedSurges(shell, LILITH_REACH()) } : shell;
 };
 
-/** Lilith's reach, the alarm's zero the derived shells' raids are normalised to, read once. */
+/** Lilith's reach, the unrest's zero the derived shells' surges are normalised to, read once. */
 let lilithReach: number | undefined;
 const LILITH_REACH = (): number => (lilithReach ??= reach(shellOn('lilith', 0, 'Lilith', 'Malkuth', FORMATIONS.lilith)));
 
-/** The named shells in ladder order, Propylaia, then Lilith to Thaumiel, each holding by her own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
+/** The named shells in ladder order, Propylaia, then Lilith to Thaumiel, each holding by its own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
 export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], i) => shellOn(id, i + PROPYLAIA_PLACE, name, averse, FORMATIONS[id]));
 
 /** The last named shell's place: Thaumiel's, 10. Past it the ladder goes on in numbered shells, without end. */
 export const LAST_NAMED = SHELLS.at(-1)!.place;
 
-/** The numbered shell at `place` (past Thaumiel), on her formation generated by rule from the place's own seed (`formationAt`). */
+/** The numbered shell at `place` (past Thaumiel), on its formation generated by rule from the place's own seed (`formationAt`). */
 const numbered = (place: number): Shell => shellOn(`shell-${place}`, place, `Shell ${place}`, null, formationAt(place));
 
 /** Each numbered shell, built once: the map keeps a shell's grid by the shell itself. */
 const NUMBERED = new Map<number, Shell>();
 
-/** The shell at `place` on the ladder (Propylaia −1, Lilith 0): a named shell up to Thaumiel, a numbered one past her. Every reader finds a shell by its place through this. */
+/** The shell at `place` on the ladder (Propylaia −1, Lilith 0): a named shell up to Thaumiel, a numbered one past it. Every reader finds a shell by its place through this. */
 export function shellAt(place: number): Shell {
   if (!Number.isSafeInteger(place) || place < PROPYLAIA_PLACE) throw new Error(`no shell at place ${place}`);
   if (place <= LAST_NAMED) return SHELLS[place - PROPYLAIA_PLACE]!;
@@ -190,24 +190,24 @@ function rectangleOf(shell: Shell): Formation {
   return rectangle(Math.min(named[LAST_NAMED]! + grow.columns * steps, grow.cap.columns), Math.min(namedRows[LAST_NAMED]! + grow.rows * steps, grow.cap.rows));
 }
 
-/** Each shell as she stood before #304, and a cell of that rectangle that is not of her formation, by which a saved map shows it was laid out on the rectangle. */
+/** Each shell as it stood before #304, and a cell of that rectangle that is not of its formation, by which a saved map shows it was laid out on the rectangle. */
 const RECTANGLES = new WeakMap<Shell, { readonly shell: Shell; readonly probe: string }>();
 
 /**
- * `shell` on the ground `cells` were laid out on: her formation, or, for an
- * attempt saved before #304 and still being played, the rectangle she stood
+ * `shell` on the ground `cells` were laid out on: its formation, or, for an
+ * attempt saved before #304 and still being played, the rectangle it stood
  * on then, so it plays on from the map's own cells to its swarm, and the
- * next attempt lays out her formation (spec 02, Formations).
+ * next attempt lays out its formation (spec 02, Formations).
  */
 export function groundOf(shell: Shell, cells: Readonly<Record<string, unknown>>): Shell {
-  // Propylaia came after #304: no attempt was ever laid out on a rectangle of hers.
+  // Propylaia came after #304: no attempt was ever laid out on a rectangle of the shell's.
   if (shell.place === PROPYLAIA_PLACE) return shell;
   let known = RECTANGLES.get(shell);
   if (!known) {
     const formation = rectangleOf(shell);
-    const hers = new Set(shell.formation.cells);
-    // Her deposit odds then: rolled on every cell, as before her deposits were fixed as played (#344).
-    known = { shell: { ...shell, formation, deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 } }, probe: formation.cells.find((key) => !hers.has(key))! };
+    const own = new Set(shell.formation.cells);
+    // The shell's deposit odds then: rolled on every cell, as before its deposits were fixed as played (#344).
+    known = { shell: { ...shell, formation, deposits: { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 } }, probe: formation.cells.find((key) => !own.has(key))! };
     RECTANGLES.set(shell, known);
   }
   return cells[known.probe] === undefined ? shell : known.shell;

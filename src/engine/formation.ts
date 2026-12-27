@@ -1,9 +1,9 @@
 /**
- * A shell's formation (spec 02, Formations; #304): the shape of her ground as
- * a set of cells, with the Heart's cell and her heart's cell. A cell not in
+ * A shell's formation (spec 02, Formations; #304): the shape of its ground as
+ * a set of cells, with the Heart's cell and the shell's heart's cell. A cell not in
  * the set is a gap: not ground, held by no one, never crossed. Depth is
  * measured along the ground, as a path from the Heart, not as straight hex
- * distance. Each shell carries hers (`shells.ts`), and the map lays out from
+ * distance. Each shell carries its own (`shells.ts`), and the map lays out from
  * it (`map.ts`).
  */
 import { HEART, around, axialOf, keyOf } from './axial';
@@ -17,11 +17,11 @@ export interface Formation {
   readonly shellHeart: string;
   /** Deposits fixed by the formation, by cell (#305): laid out at this yield on every seed; every other cell rolls. Absent when none. */
   readonly deposits?: Readonly<Record<string, 4 | 8>>;
-  /** Her demon sites, in order (spec 02, Demons; GLOSSARY.md, Demon site): each a cell of hers and the kind that stands there, drawn once. The first Aeon fills the first `filled`. Absent when none. */
+  /** The shell's demon sites, in order (spec 02, Demons; GLOSSARY.md, Demon site): each a cell of the shell's and the kind that stands there, drawn once. The first Aeon fills the first `filled`. Absent when none. */
   readonly demons?: readonly DemonSite[];
   /** How many of `demons` the first Aeon fills, from the first: every one when absent. */
   readonly filled?: number;
-  /** Her regions (spec 09, The two arms; GLOSSARY.md, Class): the class of each cell that is not Plain, by cell. Absent when every cell is; her heart's is a rule's (`classOf`), not drawn. */
+  /** The shell's regions (spec 09, The two arms; GLOSSARY.md, Class): the class of each cell that is not Plain, by cell. Absent when every cell is; the heart's is a rule's (`classOf`), not drawn. */
   readonly classes?: Readonly<Record<string, CellClass>>;
 }
 
@@ -31,7 +31,7 @@ export type CellClass = 'plain' | 'stone' | 'veiled' | 'bulwark' | 'shrouded' | 
 /** A demon's kind (GLOSSARY.md, Demon; spec 02, The shells' demons): Malphas, Bael and Buer, which any shell may hold, and the seven planets' shells' own, Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. */
 export type DemonKind = 'malphas' | 'bael' | 'buer' | 'vepar' | 'amdusias' | 'valefor' | 'focalor' | 'halphas' | 'raum' | 'vinea';
 
-/** A demon site: a cell of her formation and the kind of demon that stands there once its place in the list is filled. */
+/** A demon site: a cell of the shell's formation and the kind of demon that stands there once its place in the list is filled. */
 export interface DemonSite {
   readonly cell: string;
   readonly kind: DemonKind;
@@ -100,7 +100,7 @@ export function regions(art: readonly string[]): Readonly<Record<string, CellCla
 /**
  * The ground every shell had before #304: `columns` by `rows` of offset rows,
  * each row half a cell right of the one above from the middle one, the Heart
- * at column 0 of the middle row and her heart at its last column. An attempt
+ * at column 0 of the middle row and the shell's heart at its last column. An attempt
  * saved on it plays on from it (`shells.ts`, `groundOf`).
  */
 export function rectangle(columns: number, rows: number): Formation {
@@ -187,9 +187,9 @@ export function flaw(formation: Formation): string | null {
   if (misplaced !== undefined) return `a fixed deposit at ${misplaced} is off the ground, on a heart or beside the Heart`;
   const listed = (formation.demons ?? []).map((d) => d.cell);
   const demon = listed.find((key, i) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2 || listed.indexOf(key) !== i);
-  if (demon !== undefined) return `a demon site at ${demon} is off the ground, on her heart, beside the Heart or listed twice`;
+  if (demon !== undefined) return `a demon site at ${demon} is off the ground, on the shell’s heart, beside the Heart or listed twice`;
   const classed = Object.keys(formation.classes ?? {}).find((key) => !ground.has(key) || key === formation.shellHeart || depths.get(key)! < 2);
-  if (classed !== undefined) return `a class at ${classed} is off the ground, on her heart or beside the Heart`;
+  if (classed !== undefined) return `a class at ${classed} is off the ground, on the shell’s heart or beside the Heart`;
   if (cellPxAtFit(formation) < GLANCE.cellPx) return `cells are ${cellPxAtFit(formation).toFixed(1)} px at fit, under ${GLANCE.cellPx}`;
   return null;
 }

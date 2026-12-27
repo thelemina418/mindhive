@@ -51,9 +51,9 @@ describe('a comb, a deposit’s own build-up (spec 09, Honey)', () => {
     // 0,1 is plain ground; the Heart is no deposit.
     expect(permits(s, raise('0,1'))).toEqual({ refused: true });
     expect(permits(s, raise('0,0'))).toEqual({ refused: true });
-    // A deposit of hers.
-    const hers = crafted({ '3,0': { yield: 8 } });
-    expect(permits(hers, raise('3,0'))).toEqual({ refused: true });
+    // A deposit of the shell's.
+    const unheld = crafted({ '3,0': { yield: 8 } });
+    expect(permits(unheld, raise('3,0'))).toEqual({ refused: true });
     // Two bees: fewer than 5 workers.
     expect(permits(deposit(2), raise())).toEqual({ refused: true });
   });
@@ -63,7 +63,7 @@ describe('a comb, a deposit’s own build-up (spec 09, Honey)', () => {
     expect(permits(s, raise())).toEqual({ waits: 'focus' });
   });
 
-  it('keeps its level on a cell she takes back, and the swarm clears it', () => {
+  it('keeps its level on a cell the shell takes back, and the swarm clears it', () => {
     const s = acted(deposit(), raise());
     const lost: GameState = { ...s, map: { ...s.map, cells: { ...s.map.cells, '1,0': { ...s.map.cells['1,0']!, side: 'shell' } } } };
     expect(combOf(lost, '1,0')).toBe(1);

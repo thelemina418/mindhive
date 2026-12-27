@@ -5,13 +5,13 @@
  * The simulation (spec 09, Each second) advances in whole one-second steps,
  * all from the bees the second began with: honey, hatching and training; the
  * cells built up; wax laid, as far as the honey covers it; strike and magic, take and
- * recover; her raids and husks flown (`husks.ts`, on a shell that sends
+ * recover; the shell's surges and husks flown (`husks.ts`, on a shell that sends
  * them). What a building gives its caste is its lever's
  * (`levers.ts`), and nothing about a building changes in here but whether
  * the ground under it is held. The step the shell's heart is taken records
  * the defeat and pays its bounty
- * (`defeat`); the rest of the time plays on (`afterFall`), her raids stopped. Taking a reliquary pays
- * (`takeReliquaries`), and taking a fallen shell's last cell completes her (`complete`). Every rule
+ * (`defeat`); the rest of the time plays on (`afterFall`), the shell's surges stopped. Taking a reliquary pays
+ * (`takeReliquaries`), and taking a fallen shell's last cell completes it (`complete`). Every rule
  * reads that shell's table entry (`SHELLS`): its grid and holds.
  * Pure.
  */
@@ -33,12 +33,12 @@ import { afterFall, awaitsFirstSwarm } from './after-fall';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
-import { alarmOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, raidsOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
+import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
 import { TRAINED, unlined, type CellLevels, type CellWax, type GameState, type Groundworks } from './state';
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
-import { takenBack } from './her-again';
+import { takenBack } from './taken-back';
 import { sendersOf, thinnedBy, wallsHeld, wokenOn, type Sender } from './demon-rules';
 import { laidFaster, stoodIn, type Stood } from './work-rules';
 
@@ -53,7 +53,7 @@ export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, s
  * counted in whole milliseconds, so many small advances equal one large one.
  * The step the shell's heart is taken records the defeat and pays the
  * bounty; the time after it plays on (`afterFall`), on the marked shell or
- * on hers.
+ * on the shell's.
  */
 export function play(state: GameState, seconds: number): GameState {
   if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -75,9 +75,9 @@ function playMs(state: GameState, ms: number): GameState {
   const { buildings } = state;
   // What practice gives the buildings changes only between plays (`creditAndPlay`).
   const practice = practiceOf(state);
-  // Her raids (spec 09, Push back): none on a shell that sends none, and with them no wax; none once her heart is gone (spec 06, Between shells: Completion).
-  const raids = raidsOf(state);
-  // Her reliquaries (spec 06, Between shells), and the royal jelly and ladder a reliquary or her completion changes as the play goes.
+  // The shell's surges (spec 09, Push back): none on a shell that sends none, and with them no wax; none once the shell's heart is gone (spec 06, Between shells: Completion).
+  const surges = surgesOf(state);
+  // The shell's reliquaries (spec 06, Between shells), and the royal jelly and ladder a reliquary or its completion changes as the play goes.
   const relics = reliquariesOf(shell, state.map);
   let taking = state.hive.reliquaries;
   let ladder = state.ladder;
@@ -86,7 +86,7 @@ function playMs(state: GameState, ms: number): GameState {
   const hatching = achievementFactor(state, 'hatching');
   const expansion = achievementFactor(state, 'expansion');
   const pace = huskPace(state);
-  // Regnum's cells are ground the hive began on, so her alarm counts from them.
+  // Regnum's cells are ground the hive began on, so the shell's unrest counts from them.
   const began = regnumReach(shell, state.regnum);
   let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
   let classes: Classes = { trained: state.hive.trained, training: state.hive.training, queue: orders.queue };
@@ -97,7 +97,7 @@ function playMs(state: GameState, ms: number): GameState {
   // The Works, and those standing, read again with the ground and as one is finished.
   let groundworks: Groundworks = state.groundworks;
   let stood: Stood = stoodIn(groundworks);
-  // The milliseconds left to play after the step her heart is taken in, or null while it stands.
+  // The milliseconds left to play after the step the shell's heart is taken in, or null while it stands.
   let rest: number | null = null;
   // What the hive does by itself, counted for the return report (`tally.ts`).
   const t = counting(state.hive.tally);
@@ -108,8 +108,8 @@ function playMs(state: GameState, ms: number): GameState {
   let works = read();
   let wax: CellWax = state.wax;
   let husks = state.husks;
-  // Her push back, kept with the ground: her alarm, the wax a husk takes at it, the cells Vinea thins, the hive's cells a husk may strike, and her demons sending husks of their own.
-  let alarm = 0;
+  // The shell's push back, kept with the ground: its unrest, the wax a husk takes at it, the cells Vinea thins, the hive's cells a husk may strike, and its demons sending husks of their own.
+  let unrest = 0;
   let takes = 0;
   let edge: string[] = [];
   let thinned: ReadonlySet<string> = new Set();
@@ -178,9 +178,9 @@ function playMs(state: GameState, ms: number): GameState {
     onKey = new Map(worked.map((c) => [c.key, c]));
     open = front.filter((key) => onKey.get(key)!.hold <= 0);
     relevel();
-    if (raids === null) return;
-    alarm = alarmOf(shell, cells, state.vows, began);
-    takes = huskTakes(raids, alarm);
+    if (surges === null) return;
+    unrest = unrestOf(shell, cells, state.vows, began);
+    takes = huskTakes(surges, unrest);
     edge = struckable(shell, cells);
     thinned = thinnedBy(shell, cells);
     senders = sendersOf(shell, cells, woken);
@@ -194,8 +194,8 @@ function playMs(state: GameState, ms: number): GameState {
     const bees = castesOf({ brood, trained: classes.trained });
     plan ??= aimed(planned);
     const struck = plan;
-    const laying = raids === null ? [] : layingOn(shell, edge, wax, chandlers, { takes, most, counted, faster: (key) => laidFaster(stood, key), each: works.chandlery.each * votum });
-    const price = waxPrice(alarm);
+    const laying = surges === null ? [] : layingOn(shell, edge, wax, chandlers, { takes, most, counted, faster: (key) => laidFaster(stood, key), each: works.chandlery.each * votum });
+    const price = waxPrice(unrest);
     // 1. Workers make honey; bees hatch, each a worker; buildings train.
     if (bees.workers !== workers) {
       workers = bees.workers;
@@ -228,7 +228,7 @@ function playMs(state: GameState, ms: number): GameState {
       t.waxLaid += done.laid;
       t.waxHoney = add(t.waxHoney, done.cost);
     }
-    // 4. Strike across the edges and magic up to two deep, and take what is worn to nothing beside the hive's ground; the rest of her cells recover, but for one worn open.
+    // 4. Strike across the edges and magic up to two deep, and take what is worn to nothing beside the hive's ground; the rest of the shell's cells recover, but for one worn open.
     const taken = new Set(open);
     for (const { key, strike, magic } of struck.front) {
       if (strike + magic === 0) continue;
@@ -247,10 +247,10 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
-      // Each starts with a wall as her alarm now stands (spec 09, Push back).
-      if (raids !== null) {
-        const now = alarmOf(shell, cells, state.vows, began);
-        for (const key of taken) wax = { ...wax, [key]: takenWax(raids, now, wallsHeld(thinned, key)) };
+      // Each starts with a wall as the shell's unrest now stands (spec 09, Push back).
+      if (surges !== null) {
+        const now = unrestOf(shell, cells, state.vows, began);
+        for (const key of taken) wax = { ...wax, [key]: takenWax(surges, now, wallsHeld(thinned, key)) };
       }
       // The beeline is done when its last cell is taken (spec 04, The beeline).
       if (beeline !== null && taken.has(beeline.cells.at(-1)!)) beeline = null;
@@ -270,7 +270,7 @@ function playMs(state: GameState, ms: number): GameState {
         rest = total - (i + 1) * STEP_MS;
         break;
       }
-      // Her last cell taken, her heart gone: her completion (spec 06, Between shells).
+      // The shell's last cell taken, its heart gone: its completion (spec 06, Between shells).
       if (cells[heart]!.side === 'hive' && !awaitsFirstSwarm(state) && !Object.values(cells).some((c) => c.side === 'shell')) {
         const done = complete({ ...state, ladder, jelly });
         ({ ladder, jelly } = done);
@@ -279,11 +279,11 @@ function playMs(state: GameState, ms: number): GameState {
       survey();
     }
     for (const c of worked) if (c.hold < c.full && c.hold > 0) c.hold = Math.min(c.full, c.hold + c.recovery);
-    // 5. Her raid, sent when due, each husk at a cell of its own, and her demons' husks; each that arrives strikes the cell it flew at once.
-    if (raids !== null) {
-      const flight = flown(shell, husks, { raids, alarm, front: () => byWaxIn(shell, edge, wax), pace, senders });
+    // 5. The shell's surge, sent when due, each husk at a cell of its own, and its demons' husks; each that arrives strikes the cell it flew at once.
+    if (surges !== null) {
+      const flight = flown(shell, husks, { surges, unrest, front: () => byWaxIn(shell, edge, wax), pace, senders });
       husks = flight.husks;
-      if (flight.raided) t.raids++;
+      if (flight.surged) t.surges++;
       for (const { target: key } of flight.arriving) {
         // A husk that finds its cell taken back, or no longer of the front, strikes nothing.
         if (!edge.includes(key)) continue;
@@ -294,9 +294,9 @@ function playMs(state: GameState, ms: number): GameState {
           continue;
         }
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
-        // Too little wax: hers again at part of its full hold, its wax gone and half its levels.
+        // Too little wax: the shell's again at part of its full hold, its wax gone and half its levels.
         writeBack(cells, worked);
-        ({ wax, levels, groundworks } = takenBack(shell, cells, key, raids.back, { wax, levels, groundworks }));
+        ({ wax, levels, groundworks } = takenBack(shell, cells, key, surges.back, { wax, levels, groundworks }));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });

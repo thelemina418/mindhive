@@ -16,7 +16,7 @@ import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, t
 
 export { CASTES, FLOOR, NO_BEES, pitchOf, stack, tierAt, type Aims, type Caste, type Line, type Tier } from './stacks';
 
-/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and her cell it strikes at from a line (null anywhere else). */
+/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and the shell's cell it strikes at from a line (null anywhere else). */
 export interface Mark {
   readonly id: number;
   readonly caste: Caste;
@@ -124,7 +124,7 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
   return { ...m, path: way(shell, cells, going, m.post) ?? [going] };
 }
 
-/** Whether a post's bees stand beside the mark in the middle of its cell: the Heart's, her taken heart's sigil, or the beeline's pennant. */
+/** Whether a post's bees stand beside the mark in the middle of its cell: the Heart's, the shell's taken heart's sigil, or the beeline's pennant. */
 const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.orders.beeline?.cells.at(-1) === key;
 
 /** The signature of a layout: each post's counts, whether it stacks beside a mark, and its lines. */

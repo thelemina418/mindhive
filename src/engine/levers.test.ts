@@ -6,14 +6,14 @@ import { D } from './num';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, armed, broodOf, raised, trained } from './ground.test-helper';
 
-/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. On Gamaliel for the Shrine, on Lilith, armed for her, for the rest. */
+/** A hive in focus with room to spare: 60 bees of whom the most a level 3 building trains (9) are nurses, builders and soldiers, on its first ground and three cells more. On Gamaliel for the Shrine, on Lilith, armed for it, for the rest. */
 function hive(levels: Partial<Record<BuildingKind, number>> = {}, kind?: BuildingKind): GameState {
   if (kind === 'shrine') return magical(raised(alsoHeld({ ...gamaliel(), hive: { ...gamaliel().hive, ...broodOf(60) } }, ...RIM), { nursery: 3, armoury: 3, shrine: 3, ...levels }), { nurses: 5, soldiers: 5, melissae: 5 });
   const s = alsoHeld({ ...armed(habited()), hive: { ...habited().hive, ...broodOf(60) } }, '2,0', '1,1', '2,-1');
   return { ...trained(raised(s, { nursery: 3, lodge: 3, armoury: 3, chandlery: 3, ...levels }), { nurses: 5, builders: 5, soldiers: 5, chandlers: 5 }), honey: D(1e9) };
 }
 
-/** `habited()` on Gamaliel, where magic is met, and her rim past the first cells. */
+/** `habited()` on Gamaliel, where magic is met, and its rim past the first cells. */
 const gamaliel = (): GameState => ({ ...initialState(5, 'gamaliel'), habits: habited().habits, clock: 0 });
 const RIM = ['2,-1', '1,1', '2,-2', '0,2'];
 const magical = (s: GameState, castes: Partial<ByCaste>): GameState => ({ ...trained(s, castes), honey: D(1e9), queen: { ...s.queen, Mars: 2, Moon: 2 } });
@@ -42,7 +42,7 @@ const PLAYED: Readonly<Record<BuildingKind, (s: GameState) => number>> = {
 
 /** The same ground with every caste far past its places and its cells high: 6,000 bees, a third of them workers crowding eight cells, 1,500 builders six and 1,500 soldiers one cell's edges, over cells at levels 9 to 14. */
 function crowded(_levels?: object, kind?: BuildingKind): GameState {
-  // A front of hers with work for no more than a dozen melissae, all of them on Gamaliel's rim.
+  // A front of the shell's with work for no more than a dozen melissae, all of them on Gamaliel's rim.
   if (kind === 'shrine') return magical(raised(alsoHeld({ ...gamaliel(), hive: { ...gamaliel().hive, ...broodOf(6000) } }, ...RIM), { armoury: 21, shrine: 2 }), { soldiers: 1500, melissae: 6 });
   const s = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(6000) } }, '2,0', '1,1', '2,-1', '0,2', '2,-2');
   const at = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive');

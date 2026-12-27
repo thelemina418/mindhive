@@ -6,7 +6,7 @@
  */
 import {
   aimInEffect,
-  alarm,
+  unrest,
   buildersNow,
   combOf,
   reliquaryAt,
@@ -27,7 +27,7 @@ import {
   strikePlanOf,
   cellWork,
   huskPace,
-  alarmTop,
+  unrestTop,
   classOf,
   hasMagic,
   isOpen,
@@ -52,17 +52,17 @@ import { workName } from './workWords';
 export interface CellReading {
   readonly key: string;
   readonly side: Side;
-  /** A held cell's level, from 0 without end, the Heart's too; null on hers. */
+  /** A held cell's level, from 0 without end, the Heart's too; null on the shell's. */
   readonly level: number | null;
-  /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, and on hers. */
+  /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, and on the shell's. */
   readonly next: number | null;
   /** The Work on a held cell, and how far it is built, 1 once it stands (spec 09, Works); null with none. */
   readonly work: { readonly kind: WorkKind; readonly built: number } | null;
   /** Whether it is one of the hive's cells of the front (`data-front`). */
   readonly front: boolean;
-  /** The hive's walls on a cell of the front, on a shell that sends raids. */
+  /** The hive's walls on a cell of the front, on a shell that sends surges. */
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
-  /** The edge (0–5: E SE SW W NW NE) her bite is cut into, on a cell her next raid would strike. */
+  /** The edge (0–5: E SE SW W NW NE) the shell's bite is cut into, on a cell its next surge would strike. */
   readonly bite: number | null;
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
@@ -77,11 +77,11 @@ export interface CellReading {
   readonly pennantQuiet: boolean;
   /** Its place on the beeline, from 1, or null off it. */
   readonly onBeeline: number | null;
-  /** Her class of ground, on a cell of hers still standing, on a shell where magic is met; null elsewhere. */
+  /** The shell's class of ground, on a cell of the shell's still standing, on a shell where magic is met; null elsewhere. */
   readonly ground: CellClass | null;
-  /** Whether it is a cell of hers worn open, waiting for the hive to touch it (spec 09, The two arms). */
+  /** Whether it is a cell of the shell's worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
-  /** A cell of hers struck, worked on, or short of its hold: the hold left, and its rings. */
+  /** A cell of the shell's struck, worked on, or short of its hold: the hold left, and its rings. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
   readonly strike: number;
@@ -90,11 +90,11 @@ export interface CellReading {
   readonly melissae: number;
   /** The seconds until it falls, only while it is falling. */
   readonly falls: number | null;
-  /** Her husks flying at it. */
+  /** The shell's husks flying at it. */
   readonly husks: number;
 }
 
-/** An edge of the front: the held cell the soldiers stand on, her cell they strike, how many do and the places there are for them. */
+/** An edge of the front: the held cell the soldiers stand on, the shell's cell they strike, how many do and the places there are for them. */
 export interface EdgeReading {
   readonly from: string;
   readonly to: string;
@@ -109,7 +109,7 @@ export interface HuskReading {
   readonly target: string;
   readonly left: number;
   readonly along: number;
-  /** The demon's cell it flew from (a Halphas's or a Vepar's); absent for one from her heart. */
+  /** The demon's cell it flew from (a Halphas's or a Vepar's); absent for one from the shell's heart. */
   readonly from?: string;
 }
 
@@ -118,15 +118,15 @@ export interface MapReading {
   /** Every edge of the front; the map writes the count only on those struck across with places free (`counted`). */
   readonly edges: readonly EdgeReading[];
   readonly husks: readonly HuskReading[];
-  /** Her alarm, of the steps it can reach, and the seconds to her next raid, for her heart's accessible name; null on a shell that sends none. */
-  readonly alarm: { readonly steps: number; readonly of: number; readonly due: number } | null;
+  /** The shell's unrest, of the steps it can reach, and the seconds to its next surge, for its heart's accessible name; null on a shell that sends none. */
+  readonly unrest: { readonly steps: number; readonly of: number; readonly due: number } | null;
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
   /** The beeline in effect (spec 04, The beeline), or null. */
   readonly beeline: BeelineReading | null;
 }
 
-/** The beeline as the map draws it: one line from a held cell beside its first cell (none once she holds every cell beside it) through its cells, each taken or not, and whether it is quiet (the aim is not the beeline). */
+/** The beeline as the map draws it: one line from a held cell beside its first cell (none once the shell holds every cell beside it) through its cells, each taken or not, and whether it is quiet (the aim is not the beeline). */
 export interface BeelineReading {
   readonly from: string | null;
   readonly cells: readonly string[];
@@ -140,14 +140,14 @@ export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers
 /** The most seconds a cell takes to fall from its full hold, for each ring after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
 const RING_WITHIN: readonly number[] = [600, 180];
 
-/** The rings lit on a cell of `full` hold losing `net` a second, her recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
+/** The rings lit on a cell of `full` hold losing `net` a second, the shell's recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
 export const ringsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + RING_WITHIN.filter((s) => full / net <= s).length);
 
 /** A hold counts as full within this share: recovery tops it up by sums. */
 const WHOLE = 0.999;
 
 /**
- * How far along its flight a husk is drawn: from her heart as it leaves to
+ * How far along its flight a husk is drawn: from the shell's heart as it leaves to
  * its cell as it lands, in one even motion across the steps it flies, with
  * `share` of the step under way (#400). It leaves with `whole` steps to
  * fly, one of which passes in the step it is sent, and lands in the step
@@ -165,14 +165,14 @@ export function huskAlong(left: number, whole: number, share: number): number {
 export function readMap(state: GameState, still = false): MapReading {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const herHeart = heartOf(shell);
+  const shellHeart = heartOf(shell);
   const plan = strikePlanOf(state);
   const front = new Set(hiveFront(state));
   const walls = new Map(frontWalls(state).map((w) => [w.key, w]));
   const struck = new Map([...plan.front, ...plan.deep].map((c) => [c.key, c]));
   const line = beelineInEffect(state)?.cells ?? null;
   const end = line?.at(-1) ?? null;
-  const flying = shell.raids === null ? [] : state.husks.flying;
+  const flying = shell.surges === null ? [] : state.husks.flying;
   const pace = huskPace(state);
   const asleep = new Set(demonReadings(state).filter((d) => !d.awake).map((d) => d.key));
   const raised = new Set(buildersNow(state).map((b) => b.key));
@@ -222,18 +222,18 @@ export function readMap(state: GameState, still = false): MapReading {
       husks: flying.filter((h) => h.target === key).length,
     });
   }
-  const sends = shell.raids !== null;
+  const sends = shell.surges !== null;
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
     edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places }))),
     husks: flying.map((h) => {
-      const whole = Math.max(1, Math.round(shell.raids!.fly * distance(shell, h.from ?? herHeart, h.target)));
+      const whole = Math.max(1, Math.round(shell.surges!.fly * distance(shell, h.from ?? shellHeart, h.target)));
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
-    // The steps her alarm can reach: a step for each cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
-    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) } : null,
+    // The steps the shell's unrest can reach: a step for each cell nearer its heart, past Vigil's start (spec 06, Vows in levels).
+    unrest: sends && cells[shellHeart]?.side === 'shell' ? { steps: unrest(state), of: unrestTop(state), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) } : null,
     posts: posted,
     beeline:
       line === null
@@ -267,7 +267,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.work !== null) out.push(`${workName(c.work.kind)}${c.work.built >= 1 ? '' : `, ${Math.floor(c.work.built * 100)}% built`}`);
   if (c.walls) {
     out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.part === null ? '' : `, the next ${Math.floor(c.walls.part * 100)}% laid`}`);
-    if (c.bite !== null) out.push(c.walls.stands ? 'her next raid strikes it' : 'falls to her next raid');
+    if (c.bite !== null) out.push(c.walls.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
   if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground)}`);
@@ -292,6 +292,6 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
     else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);
   }
-  if (map.alarm && key === heartOf(shellOf(state))) out.push(`alarm ${map.alarm.steps} of ${map.alarm.of}`, `next raid in ${timer(map.alarm.due)}`);
+  if (map.unrest && key === heartOf(shellOf(state))) out.push(`unrest ${map.unrest.steps} of ${map.unrest.of}`, `next surge in ${timer(map.unrest.due)}`);
   return out.join(' · ');
 }

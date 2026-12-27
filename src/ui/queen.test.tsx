@@ -95,10 +95,10 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
     await app.click('Nursery, next level, 5 jelly');
     await app.click('Hive');
     expect(group(app.root, 'Queen powers')).toBeNull();
-    // Swarmed by hand to a fresh Gamaliel, asked once since she stands.
+    // Swarmed by hand to a fresh Gamaliel, asked once since it stands.
     await app.click('Swarm');
     await app.click('Swarm');
-    // Her own 36 bees, hatching three times as fast.
+    // The shell's own 36 bees, hatching three times as fast.
     expect(ledger(app.root, 'Bees')).toBe('Bees · 36 · +0.5/min');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();

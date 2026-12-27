@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, completed, fallen, goal, returnReport, shellOf, swarmLine, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { armed, army, lastCell, oneMoreHers, unmarked } from './ground.test-helper';
+import { armed, army, lastCell, oneMoreOnShell, unmarked } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
 
 const MIN = 60_000;
@@ -15,19 +15,19 @@ const sessionFrom = (state: GameState, at: number, minutes: number): GameState =
   return acted(advanceTo(s, end), { type: 'endFocus', at: end });
 };
 
-/** Lilith's last cell, her heart, with nothing marked. */
+/** Lilith's last cell, its heart, with nothing marked. */
 const staying = (): GameState => (unmarked(lastCell()));
 
-/** `staying()` with one more cell left hers: her heart falls first. */
-const oneLeft = (): GameState => army(armed(oneMoreHers(staying())));
+/** `staying()` with one more cell left to the shell: its heart falls first. */
+const oneLeft = (): GameState => army(armed(oneMoreOnShell(staying())));
 
-describe('her completion (spec 06, Between shells)', () => {
-  it('with nothing marked, comes the moment her last cell is taken, her heart with it, and pays 0.5 × her first bounty', () => {
+describe('the shell’s completion (spec 06, Between shells)', () => {
+  it('with nothing marked, comes the moment the shell’s last cell is taken, its heart with it, and pays 0.5 × its first bounty', () => {
     const s = sessionFrom(staying(), 0, 15);
     expect(fallen(s)).toBe(true);
     expect(s.ladder.shell).toBe('lilith');
     expect(completed(s, 'lilith')).toBe(true);
-    // Her bounty, 30, and her completion, 15.
+    // The shell's bounty, 30, and its completion, 15.
     expect(jelly(s)).toBe(45);
     expect(returnReport(s)).toEqual(expect.arrayContaining([{ kind: 'completion', name: 'Royal jelly', value: '+15', detail: 'completion' }]));
     expect(goal(s)).toBe('Swarm');
@@ -49,14 +49,14 @@ describe('her completion (spec 06, Between shells)', () => {
     expect(under.hive.tally.completionJelly).toBe(60);
   });
 
-  it('never comes with a shell marked: the hive swarms on with her heart', () => {
+  it('never comes with a shell marked: the hive swarms on with its heart', () => {
     const s = sessionFrom(lastCell(), 0, 15);
     expect(s.ladder.shell).toBe('gamaliel');
     expect(s.ladder.completions).toEqual([]);
     expect(jelly(s)).toBe(30);
   });
 
-  it('with cells of hers left at the fall, the hive plays on to them, the Goal and the Swarm line saying so', () => {
+  it('with cells of the shell’s left at the fall, the hive plays on to them, the Goal and the Swarm line saying so', () => {
     const s = advance(acted(advanceTo(oneLeft(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 1, 'focus');
     expect(fallen(s)).toBe(true);
     expect(completed(s, 'lilith')).toBe(false);

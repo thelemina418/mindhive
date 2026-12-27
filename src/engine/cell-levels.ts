@@ -32,7 +32,7 @@ export const cellGives = (level: number): number => TUNING.cells.gives ** level;
 /** The builders' work the level after `level` takes: `cells.work × cells.dearer^level`. */
 export const cellWork = (level: number): number => TUNING.cells.work * TUNING.cells.dearer ** level;
 
-/** The level a cell of `level` keeps once she takes it: half, rounded down (spec 09, Push back). */
+/** The level a cell of `level` keeps once the shell takes it: half, rounded down (spec 09, Push back). */
 export const levelKept = (level: number): number => Math.floor(level * TUNING.cells.kept);
 
 /** Float error a level's work forgives, as a share of it. */

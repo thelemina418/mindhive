@@ -70,7 +70,7 @@ export function Buildings({ state: s, honey = s.honey, dispatch, now }: Building
 /** What a building's caste makes now, as its row reads it: `strike 5.4/s`; or why it makes nothing. */
 export function nowLine({ makes, unit, now, next, staff, kind, idle }: LeverReadout): string {
   if (idle !== null) return idle === 'full' ? 'every wall stands' : 'no cell to wall yet';
-  if (kind === 'armoury' && staff > 0 && next === 0) return 'her front holds';
+  if (kind === 'armoury' && staff > 0 && next === 0) return 'the front holds';
   return `${makes} ${figure(now)}/${unit}`;
 }
 
@@ -107,7 +107,7 @@ export function nextLine(r: LeverReadout): string {
   const { makes, unit, now, next, staff, bees: there, caste, kind, idle, room, nextRoom } = r;
   const adds = room === null || nextRoom === null ? '' : `room +${fmt(D(nextRoom - room))}`;
   if (idle !== null) return adds || 'one level more';
-  if (kind === 'armoury' && staff > 0 && next === 0) return `her front holds against ${fmt(D(staff))}, ${adds}`;
+  if (kind === 'armoury' && staff > 0 && next === 0) return `the front holds against ${fmt(D(staff))}, ${adds}`;
   const manned = staff > there ? ` with ${fmt(D(staff))} ${caste}` : '';
   return `${makes} ${figures(now, next)[1]}/${unit}${manned}${adds && `, ${adds}`}`;
 }

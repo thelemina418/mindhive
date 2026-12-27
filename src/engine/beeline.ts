@@ -1,6 +1,6 @@
 /**
  * The beeline (spec 04, The beeline; GLOSSARY.md, Beeline; ADR 0025): a
- * chain of her cells the player draws in tending, each beside the one
+ * chain of the shell's cells the player draws in tending, each beside the one
  * before, the first beside the hive's ground. It is the aim's fourth
  * choice: while the aim is `beeline`, soldiers strike its next
  * cell (the first of its cells the hive doesn't hold) first, when they can
@@ -39,7 +39,7 @@ export const beelineNext = (state: GameState): string | null => nextOf(state.map
  */
 export const aimInEffect = (state: GameState): Aim => (state.orders.aim === 'beeline' && beelineInEffect(state) === null ? 'wide' : state.orders.aim);
 
-/** Whether `chain` is a beeline on `cells` now: her cells, none twice, the first beside the hive's ground and each beside the one before. */
+/** Whether `chain` is a beeline on `cells` now: the shell's cells, none twice, the first beside the hive's ground and each beside the one before. */
 export function isChain(shell: Shell, cells: Cells, chain: readonly string[]): boolean {
   if (chain.length === 0 || new Set(chain).size !== chain.length) return false;
   if (!chain.every((k) => cells[k]?.side === 'shell')) return false;
@@ -47,7 +47,7 @@ export function isChain(shell: Shell, cells: Cells, chain: readonly string[]): b
   return neighbours(shell, chain[0]!).some((k) => cells[k]?.side === 'hive') && chain.every((k, i) => i === 0 || beside(chain[i - 1]!, k));
 }
 
-/** Whether a drag starting on `key` draws the beeline, its waits aside (spec 04, The beeline): off Choronzon, from a held cell beside her ground. */
+/** Whether a drag starting on `key` draws the beeline, its waits aside (spec 04, The beeline): off Choronzon, from a held cell beside the shell's ground. */
 export function beelineStart(state: GameState, key: string): boolean {
   const { cells } = state.map;
   return !scattered(state) && cells[key]?.side === 'hive' && neighbours(shellOf(state), key).some((n) => cells[n]?.side === 'shell');
@@ -61,8 +61,8 @@ export function beelineGoesOn(state: GameState, from: string, chain: readonly st
 
 /**
  * The beeline a tap on `to` draws (spec 04, The beeline): the shortest chain
- * of her cells from the hive's ground to it, fewest cells first, then the
- * least hold in all, ties by key. Null when `to` is not hers or no chain
+ * of the shell's cells from the hive's ground to it, fewest cells first, then the
+ * least hold in all, ties by key. Null when `to` is not the shell's or no chain
  * reaches it.
  */
 export function shortestBeeline(state: GameState, to: string): string[] | null {
@@ -70,7 +70,7 @@ export function shortestBeeline(state: GameState, to: string): string[] | null {
   const cells = state.map.cells;
   if (cells[to]?.side !== 'shell') return null;
   const best = new Map<string, { hold: Num; prev: string | null }>();
-  // Her cells beside the hive's ground, the first layer; each next layer reached from the last.
+  // The shell's cells beside the hive's ground, the first layer; each next layer reached from the last.
   let layer = Object.keys(cells)
     .filter((k) => cells[k]!.side === 'shell' && neighbours(shell, k).some((n) => cells[n]?.side === 'hive'))
     .sort(byKey);
@@ -96,7 +96,7 @@ export function shortestBeeline(state: GameState, to: string): string[] | null {
 
 const same = (a: readonly string[] | undefined, b: readonly string[]): boolean => a !== undefined && a.length === b.length && a.every((k, i) => k === b[i]);
 
-/** Whether `setBeeline` would change something: a chain of her cells (`isChain`), or none, and not the beeline drawn. Never on Choronzon, who scatters it. */
+/** Whether `setBeeline` would change something: a chain of the shell's cells (`isChain`), or none, and not the beeline drawn. Never on Choronzon, which scatters it. */
 export const mayBeeline = (state: GameState, beeline: readonly string[] | null): boolean =>
   !scattered(state) && (beeline === null ? state.orders.beeline !== null : !same(state.orders.beeline?.cells, beeline) && isChain(shellOf(state), state.map.cells, beeline));
 

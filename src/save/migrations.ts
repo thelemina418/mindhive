@@ -15,7 +15,8 @@ import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
-import { withRaids } from './wax-migration';
+import { withWaxLaid } from './wax-migration';
+import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
 
@@ -39,7 +40,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 46;
+export const SAVE_VERSION = 47;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -129,13 +130,13 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   36: (blob) => ({ ...blob, version: 37, state: withLevers(blob.state) }),
   // 38 lets cells rise without end and brings the builders' priority (spec 09, Cells; #476).
   37: (blob) => ({ ...blob, version: 38, state: withCells(blob.state) }),
-  // 39 brings her raids and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
-  38: (blob) => ({ ...blob, version: 39, state: withRaids(blob.state) }),
-  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and raids (spec 09, The two arms; #482).
+  // 39 brings her surges and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
+  38: (blob) => ({ ...blob, version: 39, state: withWaxLaid(blob.state) }),
+  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and surges (spec 09, The two arms; #482).
   39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
   // 41 brings a Queen power a lever and pays back what the old ones cost, and marks the shell it scouted (spec 09, What lasts; #480).
   40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
-  // 42 brings Gamaliel's own holds and raids, and a Vepar that sends with her raids (spec 09, Demons; #483).
+  // 42 brings Gamaliel's own holds and surges, and a Vepar that sends with her surges (spec 09, Demons; #483).
   41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
   // 43 takes the buildings off the map, into the Heart (ADR 0036; #520).
   42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
@@ -145,6 +146,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   44: (blob) => ({ ...blob, version: 45, state: isPlain(blob.state) ? { ...blob.state, keys: true } : blob.state }),
   // 46 brings the Works (spec 09, Works; #536): none on any cell, and none counted.
   45: (blob) => ({ ...blob, version: 46, state: withWorks(blob.state) }),
+  // 47 names a shell's raids its surges, in the counts and the Grimoire's pages read (spec 10, The shells' words; #532).
+  46: (blob) => ({ ...blob, version: 47, state: withSurges(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

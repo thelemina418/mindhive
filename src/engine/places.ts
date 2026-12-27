@@ -21,7 +21,7 @@ export const worksAs = (bees: number, places: number, does: number = TUNING.crow
 /** How many of `over` bees crowding `spots` spots evenly stand at spot `i`, from 0: whole bees, the first spots taking the odd ones. */
 export const crowdOn = (over: number, spots: number, i: number): number => Math.floor(over / spots) + (i < over % spots ? 1 : 0);
 
-/** The edges of the front in `cells` (GLOSSARY.md, Edge): each held cell beside each cell of hers. */
+/** The edges of the front in `cells` (GLOSSARY.md, Edge): each held cell beside each cell of the shell's. */
 export function edgesOf(shell: Shell, cells: Cells): number {
   let n = 0;
   for (const [key, cell] of Object.entries(cells)) {

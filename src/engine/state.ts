@@ -10,7 +10,7 @@ import { layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type HerHusks, type HiveLife, type Orders } from './hive-state';
+import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -106,15 +106,15 @@ export interface GameState {
   readonly groundworks: Groundworks;
   /** The wax on each held cell (spec 09, Push back): kept beside the map, by key. */
   readonly wax: CellWax;
-  /** Her husks: the seconds to her next raid and those in flight (spec 09, Push back). */
-  readonly husks: HerHusks;
+  /** The shell's husks: the seconds to its next surge and those in flight (spec 09, Push back). */
+  readonly husks: ShellHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
   /** The hive's buildings (spec 09, Buildings): each kind's level. */
   readonly buildings: Buildings;
-  /** Each held deposit's comb level (spec 04, Combs): kept beside the map, so a cell she takes back keeps it; the swarm clears it. */
+  /** Each held deposit's comb level (spec 04, Combs): kept beside the map, so a cell the shell takes back keeps it; the swarm clears it. */
   readonly combs: Combs;
-  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so her alarm counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
+  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so the shell's unrest counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
   readonly regnum: readonly string[];
   /** The demons the attempt has woken (spec 02, Demons): each Halphas, Valefor or Raum the hive's front has come within `demons.wakes` of, by key. Stored, not derived: once woken a demon stays awake for the attempt though the front fall back. */
   readonly woken: readonly string[];
@@ -134,8 +134,8 @@ export interface Deeds {
   readonly shellsFallen: readonly string[];
 }
 
-/** Her husks at an attempt's start: the first raid due after her `every` seconds, none in flight. */
-export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.raids?.every ?? 0, flying: [], demons: {} });
+/** The shell's husks at an attempt's start: the first surge due after its `every` seconds, none in flight. */
+export const startingHusks = (shell: Shell): ShellHusks => ({ next: shell.surges?.every ?? 0, flying: [], demons: {} });
 
 /** A new attempt's buildings: none raised yet. */
 export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 } };
@@ -143,15 +143,15 @@ export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'wax' | 'husks' | 'hive';
 
-/** The honey an attempt on `id` starts with: her own where play has set it (ADR 0019), else `honey.start`. */
+/** The honey an attempt on `id` starts with: the shell's own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
 
-/** The bees an attempt on `id` starts with, before Ascesis's: her own where play has set it, else `brood.start`. */
+/** The bees an attempt on `id` starts with, before Ascesis's: the shell's own where play has set it, else `brood.start`. */
 export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.bees ?? TUNING.brood.start;
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * her starting honey (`attemptHoney`), no wax (her husks never strike the ground it begins on) and her first raid due, no
+ * the shell's starting honey (`attemptHoney`), no wax (its husks never strike the ground it begins on) and its first surge due, no
  * building raised (the Heart stands at level 0), no cell levels, Works or combs, a
  * new hive of `brood` bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new

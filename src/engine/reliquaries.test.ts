@@ -13,7 +13,7 @@ const road = (id: ShellId): Set<string> => {
   return new Set(Object.keys(layOut(0, shell).cells).filter((k) => depthOf(shell, k) + distance(shell, k, heart) === depthOf(shell, heart)));
 };
 
-/** Lilith held to every cell but her first reliquary, struck down to a hold of 0.01, and her heart, at full hold: the reliquary is taken in the first second played, her heart not. */
+/** Lilith held to every cell but its first reliquary, struck down to a hold of 0.01, and its heart, at full hold: the reliquary is taken in the first second played, its heart not. */
 const besideRelic = (): GameState => {
   const s = lastCell();
   const [relic] = reliquariesOf(LILITH, s.map);
@@ -30,7 +30,7 @@ describe('reliquaries (spec 06, Between shells)', () => {
     expect(reliquariesOf(shellById('propylaia'), initialState(5).map)).toEqual([]);
   });
 
-  it('are laid out by her seed off the straight road, never on a deposit, a demon’s cell, her heart or beside the Heart, three cells apart', () => {
+  it('are laid out by the shell’s seed off the straight road, never on a deposit, a demon’s cell, its heart or beside the Heart, three cells apart', () => {
     for (const id of ['lilith', 'gamaliel', 'samael', 'choronzon'] as const) {
       const shell = shellById(id);
       for (const seed of [0, 1, 2, 3, 4, 5]) {
@@ -52,7 +52,7 @@ describe('reliquaries (spec 06, Between shells)', () => {
     expect(reliquariesOf(LILITH, layOut(0, LILITH))).not.toEqual(reliquariesOf(LILITH, layOut(1, LILITH)));
   });
 
-  it('pays royal jelly the first time any attempt takes one: 0.1 × her first bounty, at least 1, whatever the vows bound', () => {
+  it('pays royal jelly the first time any attempt takes one: 0.1 × the shell’s first bounty, at least 1, whatever the vows bound', () => {
     expect(reliquaryJelly(LILITH)).toBe(3);
     const s = { ...besideRelic(), vows: { adamant: 1 } };
     const [relic] = reliquariesOf(LILITH, s.map);
@@ -66,7 +66,7 @@ describe('reliquaries (spec 06, Between shells)', () => {
     expect(took.hive.tally.reliquaries).toBe(1);
   });
 
-  it('pays a cache of honey on every attempt after, her level-3 raising honey, and no jelly', () => {
+  it('pays a cache of honey on every attempt after, the shell’s level-3 raising honey, and no jelly', () => {
     const once = played(besideRelic());
     const again = { ...besideRelic(), ladder: once.ladder };
     const [relic] = reliquariesOf(LILITH, again.map);

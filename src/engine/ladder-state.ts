@@ -14,7 +14,7 @@ export interface Ladder {
   readonly defeats: readonly Defeat[];
   /** Every completion (spec 06, Between shells: Completion), in the order they happened: a shell's first pays royal jelly, a later one nothing. */
   readonly completions: readonly Defeat[];
-  /** Each shell's reliquaries ever taken, by their place in her list (`reliquariesOf`): the first take of each paid royal jelly, every later one a cache of honey. */
+  /** Each shell's reliquaries ever taken, by their place in its list (`reliquariesOf`): the first take of each paid royal jelly, every later one a cache of honey. */
   readonly reliquaries: Readonly<Partial<Record<ShellId, readonly number[]>>>;
 }
 
@@ -22,7 +22,7 @@ export interface Ladder {
  * The mark (spec 06, Between shells: Marking): `highest` follows the
  * highest open shell, which a shell's first defeat moves on; a shell's id is
  * one marked by hand, kept from one attempt to the next; `none`, marked by
- * hand, stays when a heart falls and plays on to her completion.
+ * hand, stays when a heart falls and plays on to the shell's completion.
  */
 export type Mark = 'highest' | 'none' | ShellId;
 

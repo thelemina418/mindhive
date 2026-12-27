@@ -20,17 +20,17 @@ export const MAP_PLATE = 'The map';
 /** A page the Grimoire opens: an entry, or the map's plate. */
 export type Page = Concept | typeof MAP_PLATE;
 
-/** The map plate's words, above its figures: how the map is read. The time to her next husk is named only where wax is shown (#346). */
+/** The map plate's words, above its figures: how the map is read. The time to the shell's next husk is named only where wax is shown (#346). */
 export const mapWords = (wax: boolean): readonly string[] => [
-  'The map draws the hive and the shell it attempts, cell by cell. Hue means side: warm colours are the hive’s, the shell’s own cold hue is hers.',
-  `Nothing is written over a cell except a number, and only ${wax ? 'three' : 'two'} are: the time left in a cell that is falling${wax ? ', ' : ', and '}the soldiers striking across an edge against its places${wax ? ', and the time to her next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
-  'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and lean across it in a slow wave; a builder bobs where its work lands; a worker swells and settles as honey is made. In tending the hive is still, and so is the map. A cell taken turns honey from the edge it was struck across, and a cell lost drains to her hue the same way.',
-  'Pointing at a cell of hers draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
+  'The map draws the hive and the shell it attempts, cell by cell. Hue means side: warm colours are the hive’s, the one cold hue is the shell’s.',
+  `Nothing is written over a cell except a number, and only ${wax ? 'three' : 'two'} are: the time left in a cell that is falling${wax ? ', ' : ', and '}the soldiers striking across an edge against its places${wax ? ', and the time to the shell’s next husk' : ''}. Every other reading is a mark, drawn once in this book, on the page of the thing it marks.`,
+  'Nothing on the map moves unless something is happening. Soldiers stand in a line at the edge they strike across and lean across it in a slow wave; a builder bobs where its work lands; a worker swells and settles as honey is made. In tending the hive is still, and so is the map. A cell taken turns honey from the edge it was struck across, and a cell lost drains to the shell’s hue the same way.',
+  'Pointing at a cell of the shell’s draws an arrow across each edge striking it, heavier for more soldiers; pointing at a cell of the hive’s draws its arrows out.',
   'The map is walked with the arrow keys, and the hive tended without a pointer: ? lists the keys.',
 ];
 
-/** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
-const CHORONZON_RULE = 'She scatters the beeline: during her attempt none can be drawn, so she falls to the build alone.';
+/** Choronzon's rule, the only shell rule (spec 08): in its Grimoire entry. */
+const CHORONZON_RULE = 'Choronzon scatters the beeline: while it is attempted none can be drawn, so the build alone must take its heart.';
 
 /** A demon's own class, as its page ends: `It stands on Bulwark ground.` */
 const standsOn = (kind: DemonKind): string => `It stands on ${capitalise(DEMON_CLASS[kind])} ground.`;
@@ -46,7 +46,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Cell: {
     title: 'Cell',
-    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, without end, which builders raise at no cost in honey. Each level strengthens whatever happens there by ${Math.round((TUNING.cells.gives - 1) * 100)}%: honey made on it, the strike of soldiers on it, wax laid on it. The Heart’s own cell strengthens every caste’s work by ${Math.round((TUNING.levers.own - 1) * 100)}% a level, the melissae’s by ${Math.round((TUNING.levers.planets.Moon!.heart - 1) * 100)}%. Ground she takes back keeps half its levels.`],
+    body: [`One hex of the map, the hive’s or the shell’s. A cell the hive holds has a level, without end, which builders raise at no cost in honey. Each level strengthens whatever happens there by ${Math.round((TUNING.cells.gives - 1) * 100)}%: honey made on it, the strike of soldiers on it, wax laid on it. The Heart’s own cell strengthens every caste’s work by ${Math.round((TUNING.levers.own - 1) * 100)}% a level, the melissae’s by ${Math.round((TUNING.levers.planets.Moon!.heart - 1) * 100)}%. Ground the shell takes back keeps half its levels.`],
   },
   Places: {
     title: 'Places',
@@ -77,20 +77,20 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Beeline: {
     title: 'Beeline',
     body: [
-      'A chain of her cells drawn in tending, from the hive’s ground to a pennant. Beeline in the Inspector draws the shortest to a cell; a drag across her cells draws an exact one. Soldiers take its cells in order; those who can’t reach the next strike wide.',
+      'A chain of the shell’s cells drawn in tending, from the hive’s ground to a pennant. Beeline in the Inspector draws the shortest to a cell; a drag across the shell’s cells draws an exact one. Soldiers take its cells in order; those who can’t reach the next strike wide.',
       'Drawing one sets the aim to it. When its last cell falls the aim goes back to what it was. A swarm clears it.',
     ],
   },
   Front: {
     title: 'Front',
     body: [
-      `The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of hers is an edge, with places for ${word(TUNING.places.soldiers)} soldiers.`,
+      `The line where the hive’s ground meets the shell’s. Soldiers strike the shell’s cells along it, wearing down their hold; a cell whose hold reaches 0 changes side. Each meeting of a held cell and one of the shell’s is an edge, with places for ${word(TUNING.places.soldiers)} soldiers.`,
       'One word reads the front: Advancing, Pushed back, Holding or Stalled.',
     ],
   },
   Stall: {
     title: 'Stall',
-    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`, 'While none of her cells there is falling, the line over the map says the least that would move it: so many more soldiers or melissae, or the building to raise to have room for them.'],
+    body: [`The front reads Stalled once no ground has changed hands for ${STALLED} minutes. A stall is never a loss: the ground the hive holds still makes honey, and the brood keeps growing, so the front moves again in time.`, 'While none of the shell’s cells there is falling, the line over the map says the least that would move it: so many more soldiers or melissae, or the building to raise to have room for them.'],
   },
   Deposit: {
     title: 'Deposit',
@@ -139,17 +139,17 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Chandlery: {
     title: 'Chandlery',
     body: [
-      '♄’s building. It trains chandlers, who lay wax on the hive’s cells of the front against her raids. The hive lays none without it.',
+      '♄’s building. It trains chandlers, who lay wax on the hive’s cells of the front against the shell’s surges. The hive lays none without it.',
       'Its row says the honey a second the wax takes. Want fewer chandlers and it takes less; want none and it takes nothing.',
-      `All of them is ${word(TUNING.wax.all)} for each cell her raids may strike, since past that they mostly wait at walls that stand.`,
+      `All of them is ${word(TUNING.wax.all)} for each cell the shell’s surges may strike, since past that they mostly wait at walls that stand.`,
     ],
   },
   Shrine: {
     title: 'Shrine',
     body: [
-      '☽’s building. It trains melissae, who work magic from the Heart on any cell of hers up to two deep. Magic wears a cell’s hold as strike does.',
+      '☽’s building. It trains melissae, who work magic from the Heart on any cell of the shell’s up to two deep. Magic wears a cell’s hold as strike does.',
       `They follow the aim, ${word(TUNING.places.melissae)} places to a cell, and the cells the hive touches come first. A deeper cell worn to nothing stays open: the hive takes it as soon as it touches it.`,
-      `All of them is ${word(TUNING.magic.all)} for each cell of her front.`,
+      `All of them is ${word(TUNING.magic.all)} for each cell of the shell’s front.`,
     ],
   },
   Comb: {
@@ -181,58 +181,58 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Wax',
     body: [
       `What chandlers lay on the hive’s cells of the front, in walls, the least first. A wall is the wax one husk takes, and a cell holds ${word(TUNING.wax.walls)}. A cell just taken starts with ${word(TUNING.wax.taken)}.`,
-      `Wax costs honey as it is laid, more with each step of her alarm; with no honey none is laid. Each cell has places for ${word(TUNING.places.chandlers)} chandlers, who lay faster on a higher one.`,
+      `Wax costs honey as it is laid, more with each step of the shell’s unrest; with no honey none is laid. Each cell has places for ${word(TUNING.places.chandlers)} chandlers, who lay faster on a higher one.`,
     ],
   },
-  Raid: {
-    title: 'Raid',
+  Surge: {
+    title: 'Surge',
     body: [
-      'Her push back: husks sent together from her heart, each at a different cell of the front, the least wax first. The Heart and the cells beside it are never struck.',
-      'Her alarm rises a step for each cell the hive comes nearer her heart than it began. Each step brings raids sooner, husks that take more wax, and dearer wax; every few bring one husk more. A cell lost can be taken again.',
+      'The shell’s push back: husks sent together from its heart, each at a different cell of the front, the least wax first. The Heart and the cells beside it are never struck.',
+      'The shell’s unrest rises a step for each cell the hive comes nearer its heart than it began. Each step brings surges sooner, husks that take more wax, and dearer wax; every few bring one husk more. A cell lost can be taken again.',
     ],
   },
   Husk: {
     title: 'Husk',
     body: [
-      'A bee of the shell’s. It flies to one cell of the front and strikes it once. Where a wall stands it takes the wall’s wax and dies. Where none does the cell is hers again at half its hold, its wax gone and half its levels lost.',
+      'A bee of the shell’s. It flies to one cell of the front and strikes it once. Where a wall stands it takes the wall’s wax and dies. Where none does the cell is the shell’s again at half its hold, its wax gone and half its levels lost.',
     ],
   },
   Shell: {
     title: 'Shell',
-    body: ['A rival hive the hive attacks, each named for a qliphah. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart defeats it.'],
+    body: ['A hive come apart: attention scattered and captured, each named for a qliphah. It has no will. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart banishes it to its own habitation.'],
   },
   Class: {
     title: 'Class',
     body: [
-      'What of strike and of magic a cell of hers turns away, drawn in its ground. The rest wears its hold.',
+      'What of strike and of magic a shell cell turns away, drawn in its ground. The rest wears its hold.',
       `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. Past Lilith, a shell’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
     ],
   },
   Demon: {
     title: 'Demon',
     body: [
-      'A cell of a shell’s with something of its own, on a site of her formation, seen from the first tending. It acts while the cell is hers: taking it ends it.',
-      `Malphas holds ×${TUNING.demons.malphas} what her other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Only the first soldier at each edge into Bael strikes in full. Buer makes her cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      'A shell cell with something of its own, on a site of the formation, seen from the first tending. It acts while the shell holds the cell, and ends when taken.',
+      `Malphas holds ×${TUNING.demons.malphas} what the shell’s other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Only the first soldier at each edge into Bael strikes in full. Buer makes the shell’s cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },
   // The shells' own demons, each on its page (spec 02, The shells' demons).
-  Vepar: { title: 'Vepar', body: [`Gamaliel’s demon. It sends a husk of its own with every raid, at the hive’s cell of the front nearest it, however far it stands; none where the raid strikes that cell already. ${standsOn('vepar')}`] },
-  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. While it stands within ${TUNING.demons.rouses} of the hive’s ground, her alarm is ${TUNING.demons.amdusias} steps higher. ${standsOn('amdusias')}`] },
+  Vepar: { title: 'Vepar', body: [`Gamaliel’s demon. It sends a husk of its own with every surge, at the hive’s cell of the front nearest it, however far it stands; none where the surge strikes that cell already. ${standsOn('vepar')}`] },
+  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. While it stands within ${TUNING.demons.rouses} of the hive’s ground, the shell’s unrest is ${TUNING.demons.amdusias} steps higher. ${standsOn('amdusias')}`] },
   Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey. ${standsOn('valefor')}`] },
   Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half. ${standsOn('focalor')}`] },
-  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× her heart’s spell. They take what hers take. ${standsOn('halphas')}`] },
+  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× the shell’s heart’s spell. They take what the heart’s husks take. ${standsOn('halphas')}`] },
   Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the building the hive has raised highest works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
   Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one. ${standsOn('vinea')}`] },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
   Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },
-  // Each later shell's entry, as it opens (Lilith's too, and hers while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names her rule (spec 08).
+  // Each later shell's entry, as it opens (Lilith's too, and that while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names its rule (spec 08).
   ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
   // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
   'Numbered shells': {
     title: 'Numbered shells',
     body: [
-      'Past Thaumiel the ladder goes on without end. Each shell beyond her is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
+      'Past Thaumiel the ladder goes on without end. Each shell beyond it is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
       'Each holds harder and prices higher than the one before. Every second one is larger, until the ground reaches a size it keeps.',
     ],
   },
@@ -243,36 +243,36 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after her on the ladder. Each later defeat of the same shell pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
     ],
   },
   Reliquary: {
     title: 'Reliquary',
     body: [
-      `A cell of a shell's, away from the road to her heart, marked from the first tending: ${TUNING.reliquary.count[0]} on Lilith, ${TUNING.reliquary.count[1]} on each shell after. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. Each pays once an attempt.`,
+      `A shell cell away from the road to the shell’s heart, marked from the first tending: ${TUNING.reliquary.count[0]} on Lilith, ${TUNING.reliquary.count[1]} on each shell after. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. Each pays once an attempt.`,
     ],
   },
   Completion: {
     title: 'Completion',
     body: [
-      'With no shell marked when her heart falls, the hive stays and plays on: her husks stop, and the hive goes on taking her cells. Taking every one is her completion.',
-      `A shell's first completion pays ×${TUNING.completion.jelly} her first bounty in royal jelly; a later one pays nothing.`,
+      'With no shell marked when its heart falls, the hive stays and plays on: its husks stop, and the hive goes on taking its cells. Taking every one is the shell’s completion.',
+      `A shell's first completion pays ×${TUNING.completion.jelly} its first bounty in royal jelly; a later one pays nothing.`,
     ],
   },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. When a heart falls with a shell marked, it swarms by itself at that moment, mid-session if need be. Once any shell has fallen you may swarm by hand in tending, even from one still standing, which pays no bounty.',
+      'The hive leaving its shell for the marked shell. When a heart falls with a shell marked, it swarms by itself at that moment, mid-session if need be. Once any shell is banished you may swarm by hand in tending, even from one still standing, which pays no bounty.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Mark: {
     title: 'Mark',
-    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another or none, it is the highest open shell, so a first defeat leads on to the shell it opens. With none marked the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
+    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another or none, it is the highest open shell, so a first banishing leads on to the shell it opens. With none marked the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere she is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens on the first fall of the one before it, never on royal jelly; any shell already defeated may be marked again.'],
+    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere it is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
   },
   'Queen power': {
     title: 'Queen power',
@@ -284,8 +284,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, taken on the Tree while a shell already beaten is marked, at a level from I to III. Each level not yet fulfilled on her pays her first bounty again, in full, once. A level opens once a shell falls under the one below.`,
-      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, her alarm starts ${TUNING.vows.alarm} steps higher, where she sends raids; Ascesis, the brood ×${TUNING.vows.brood}.`,
+      `A hardship you bind the next attempt to, taken on the Tree while a shell already banished is marked, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
+      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, the shell’s unrest starts ${TUNING.vows.unrest} steps higher, where it sends surges; Ascesis, the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
@@ -320,7 +320,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Virtue: {
     title: 'Virtue',
     body: [
-      `What a shell’s fall leaves the hive for good. There is one, Regnum, granted when Lilith first falls: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree reads it on Lilith.`,
+      `What banishing a shell leaves the hive for good. There is one, Regnum, granted when Lilith is first banished: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree reads it on Lilith.`,
     ],
   },
 };

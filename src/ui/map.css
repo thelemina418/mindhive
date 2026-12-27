@@ -1,10 +1,10 @@
 /*
  * The map's drawing (ADR 0024; DESIGN.md, the map): the
  * sheet's colours and no others. The hive's cells are flat honey, its
- * Heart and bees paint; her ground her
+ * Heart and bees paint; the shell's ground its
  * hue, darker with depth (filled inline from sigils.ts, which also sets
- * `--shell` and `--shell-dark`). A mark on honey is `--on-honey`, one on her
- * ground `--on-her`: `--mark` is whichever the cell's side makes it. What
+ * `--shell` and `--shell-dark`). A mark on honey is `--on-honey`, one on the shell's
+ * ground `--on-shell`: `--mark` is whichever the cell's side makes it. What
  * lies across both sides (a selected cell's outline, the pencil, an edge's
  * count, a husk's ring) is cased in the sheet's ground, so it reads over
  * either on both sheets. Every mark differs from every other by shape.
@@ -25,7 +25,7 @@
 }
 
 :is(.map, .map-key) .shell {
-  --mark: var(--on-her);
+  --mark: var(--on-shell);
 }
 
 /* A cell takes a click anywhere inside it. */
@@ -90,9 +90,9 @@
   font-size: 2.5px;
 }
 
-/* A deposit's filled corners (#505): the sheet's pale on the hive's honey, honey on her ground, each in an ink line. */
+/* A deposit's filled corners (#505): the sheet's pale on the hive's honey, honey on the shell's ground, each in an ink line. */
 :is(.map, .map-key, .deposit-mark) .corner {
-  fill: var(--on-her);
+  fill: var(--on-shell);
   stroke: var(--on-honey);
   stroke-width: 0.35;
   stroke-linejoin: round;
@@ -131,7 +131,7 @@
   fill: var(--on-honey);
 }
 
-/* Her heart: her sigil, its points sharp as her demons' are. Once taken, the sigil in ink on the honey. */
+/* The shell's heart: its sigil, its points sharp as its demons' are. Once taken, the sigil in ink on the honey. */
 :is(.map, .map-key) .sigil path {
   fill: none;
   stroke-linecap: round;
@@ -141,7 +141,7 @@
 :is(.map, .map-key) .shell-heart path {
   stroke-linejoin: miter;
   stroke-linecap: butt;
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
 }
 
 :is(.map, .map-key) .shell-heart.fallen path {
@@ -171,7 +171,7 @@
   stroke-dasharray: 0 1.06;
 }
 
-/* Her bite, on a cell her next raid would strike: a notch out of the cell, the sheet showing through it, outlined in her hue; where no wall stands and the cell would fall, filled with it. */
+/* The shell's bite, on a cell its next surge would strike: a notch out of the cell, the sheet showing through it, outlined in its hue; where no wall stands and the cell would fall, filled with it. */
 :is(.map, .map-key) .bite {
   fill: var(--ground);
   stroke: var(--shell);
@@ -192,7 +192,7 @@
 }
 
 :is(.map, .map-key) .traces .track {
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
   stroke-width: 0.22;
   stroke-opacity: 0.35;
 }
@@ -202,10 +202,10 @@
 }
 
 :is(.map, .map-key) .traces .hold {
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
 }
 
-/* A comb: three cells in ink line, its level in bars under it. On a cell she took: the same mark drawn faint, as a demon asleep is, in the mark colour of its ground. A building's sign, drawn as it is raised, takes the same ink. */
+/* A comb: three cells in ink line, its level in bars under it. On a cell the shell took: the same mark drawn faint, as a demon asleep is, in the mark colour of its ground. A building's sign, drawn as it is raised, takes the same ink. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
   stroke: var(--mark);
@@ -237,7 +237,7 @@
   opacity: 0.55;
 }
 
-/* A husk: a ring in her hue round the cell it flies at, a dotted path, a dart. */
+/* A husk: a ring in the shell's hue round the cell it flies at, a dotted path, a dart. */
 :is(.map, .map-key) .husk :is(polygon, path) {
   fill: none;
   stroke-linejoin: round;
@@ -264,13 +264,13 @@
 }
 
 :is(.map, .map-key) .husk .path {
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
   stroke-width: 0.36;
 }
 
 :is(.map, .map-key) .husk .dart {
   fill: var(--shell);
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
   stroke-width: 0.3;
 }
 

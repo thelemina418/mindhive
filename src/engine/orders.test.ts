@@ -18,7 +18,7 @@ describe('the aim in play (spec 04, Orders)', () => {
   });
 
   it('acts from the next played second: on Propylaia an aim of heart strikes 2,0 first, where wide strikes 1,1 first', () => {
-    // 100 bees: 28 soldiers fill every edge. 2,0 is nearest her heart; under wide 1,1 leads.
+    // 100 bees: 28 soldiers fill every edge. 2,0 is nearest the shell's heart; under wide 1,1 leads.
     const base = army(crafted({}, 100, 'propylaia'));
     const heart = acted(base, { type: 'setAim', aim: 'heart', at: 0 });
     expect(Object.keys(strikes(heart))[0]).toBe('2,0');
@@ -36,7 +36,7 @@ describe('the aim’s readout (spec 04, Orders)', () => {
 
   it('names the depth of the first cell struck in the aim’s order', () => {
     expect(read(army(crafted({}, 12, 'propylaia'), 4))).toBe('Aim · wide · striking depth 2');
-    // Propylaia held to her door, 3,0, by hand: 3 soldiers across the one edge into her Malphas door cell 4,0 (depth 4).
+    // Propylaia held to its door, 3,0, by hand: 3 soldiers across the one edge into its Malphas door cell 4,0 (depth 4).
     // 3 × 1.08 can't beat the 11 it recovers: nothing is struck.
     const door = alsoHeld(army(crafted({}, 100, 'propylaia'), 3), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     expect(read(door)).toBe('Aim · wide · nothing to strike');

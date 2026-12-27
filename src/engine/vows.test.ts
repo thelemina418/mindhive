@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, alarm, alarmReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowedShell, vowReadout, type Defeat, type GameState, type ShellId, type VowId, type Vows } from './engine';
+import { advance, advanceTo, unrest, unrestReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowedShell, vowReadout, type Defeat, type GameState, type ShellId, type VowId, type Vows } from './engine';
 import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
@@ -9,7 +9,7 @@ const MIN = 60_000;
 const AT = 15 * MIN;
 
 
-/** Lilith fallen and swarmed from, nothing beaten before her: the first tending on Gamaliel, who is marked. */
+/** Lilith fallen and swarmed from, nothing beaten before it: the first tending on Gamaliel, which is marked. */
 const firstFall = (): GameState => fallAndSwarm(lastCell());
 
 /** `firstFall()` with Lilith marked again: vows may be taken. */
@@ -81,7 +81,7 @@ describe('the vows offered (spec 09, What lasts)', () => {
     expect(strayed.nextVows).toEqual({ adamant: 1 });
   });
 
-  it('offers no Vigil on Propylaia, who sends no raids, and binds none there', () => {
+  it('offers no Vigil on Propylaia, who sends no surges, and binds none there', () => {
     const base = fulfilled({}, 'propylaia');
     const s = acted(take(base, { vigil: 1 }), { type: 'mark', shell: 'propylaia', at: AT });
     expect(permits(s, { type: 'takeVow', vow: 'vigil', level: 1 })).toEqual({ refused: true });
@@ -89,13 +89,13 @@ describe('the vows offered (spec 09, What lasts)', () => {
     expect(swarmed(take(s, { adamant: 1 })).vows).toEqual({ adamant: 1 });
   });
 
-  it('reads each vow on her: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
+  it('reads each vow on the shell: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
     const next = 'II opens when fulfilled at I';
     expect(vowReadout(take(again(), { ascesis: 1 }))).toEqual({
       shell: 'Lilith',
       vows: [
         { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, effect: 'shell recovery ×1.4', pays: 30, next },
-        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, effect: 'alarm starts at 2', pays: 30, next },
+        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, effect: 'unrest starts at 2', pays: 30, next },
         { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, effect: 'brood ×0.65', pays: 30, next },
       ],
     });
@@ -123,7 +123,7 @@ describe('the vows in levels (spec 06, Vows in levels)', () => {
     expect(take(at2, { adamant: 1 }).nextVows).toEqual({ adamant: 1 });
   });
 
-  it('reads what a level pays: each not yet fulfilled on her, whatever fell elsewhere', () => {
+  it('reads what a level pays: each not yet fulfilled on the shell, whatever fell elsewhere', () => {
     const paid = (s: GameState, vows: Vows) => vowReadout(take(s, vows))!.vows[0]!.pays;
     // Adamant I fulfilled on Propylaia opens II, and pays for both on Lilith.
     expect(paid(fulfilled({ adamant: 1 }, 'propylaia'), { adamant: 2 })).toBe(60);
@@ -140,7 +140,7 @@ describe('the vows in levels (spec 06, Vows in levels)', () => {
 });
 
 describe('the bounty under vows (spec 09, What lasts)', () => {
-  it('pays her first bounty in full for each level not yet fulfilled on her, once', () => {
+  it('pays the shell’s first bounty in full for each level not yet fulfilled on it, once', () => {
     expect(pays({ adamant: 1 }, [beaten()])).toBe(30);
     expect(pays({ adamant: 1, vigil: 1, ascesis: 1 }, [beaten()])).toBe(90);
     expect(pays({ adamant: 2 }, [beaten({ adamant: 1 })])).toBe(30);
@@ -149,7 +149,7 @@ describe('the bounty under vows (spec 09, What lasts)', () => {
     expect(pays({}, [beaten()])).toBe(Math.round(30 / 4));
   });
 
-  it('is the bounty the Tree shows for her while they are taken', () => {
+  it('is the bounty the Tree shows for the shell while they are taken', () => {
     const lilith = (s: GameState) => ladderReadout(s).find((r) => r.shell === 'lilith')!.bounty;
     expect(lilith(again())).toBe(8);
     expect(lilith(take(again(), { adamant: 1 }))).toBe(30);
@@ -189,13 +189,13 @@ describe('what each vow does to the glance (spec 06, Vows)', () => {
     expect(recovered(leftAt({ adamant: 3 }, { adamant: 2 })) / recovered(leftUnder())).toBeCloseTo(1.4 ** 3, 9);
   });
 
-  it('Vigil: her alarm starts 2 steps higher a level, so a husk takes more wax and wax costs more', () => {
+  it('Vigil: the shell’s unrest starts 2 steps higher a level, so a husk takes more wax and wax costs more', () => {
     const plain = leftUnder();
-    expect(alarm(plain)).toBe(0);
-    expect(alarm(leftUnder('vigil'))).toBe(2);
+    expect(unrest(plain)).toBe(0);
+    expect(unrest(leftUnder('vigil'))).toBe(2);
     const two = leftAt({ vigil: 2 }, { vigil: 1 });
-    expect(alarm(two)).toBe(4);
-    const [a, b] = [alarmReadout(plain)!, alarmReadout(two)!];
+    expect(unrest(two)).toBe(4);
+    const [a, b] = [unrestReadout(plain)!, unrestReadout(two)!];
     expect(b.price).toBeGreaterThan(a.price);
     expect(b.takes).toBeGreaterThan(a.takes);
   });

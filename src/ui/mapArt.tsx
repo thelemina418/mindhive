@@ -113,7 +113,7 @@ function Bars({ level }: { level: number }) {
 /**
  * A deposit's comb on its cell (spec 04, Combs): three cells of
  * honeycomb in ink line, each holding honey, and its level in bars under
- * it. The cell's corners say what the deposit yields. On ground she has taken back it is drawn faint
+ * it. The cell's corners say what the deposit yields. On ground the shell has taken back it is drawn faint
  * (`.lost`), with no bars: it keeps its level for the hive's return.
  * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
  * no data attributes.
@@ -309,18 +309,18 @@ export function HiveHeart() {
   );
 }
 
-/** Where her sigil stands in her heart, and how large. */
+/** Where the shell's sigil stands in its heart, and how large. */
 const SIGIL_Y = -1.5;
 const SIGIL = R * 0.62;
-/** Her sigil while she holds it: the largest mark on her ground, larger and heavier than any demon's (#518); a step smaller inside a struck cell's rings. */
+/** The shell's sigil while it holds it: the largest mark on its ground, larger and heavier than any demon's (#518); a step smaller inside a struck cell's rings. */
 const SIGIL_WHOLE = { size: 12.8, width: 0.95 };
 const SIGIL_RINGED = { size: 10.6, width: 0.85 };
 
 /**
- * A shell's heart: her sigil, filling it; once taken, the sigil small in ink
- * on the hive's honey, leaving room for what the hive's cells carry. Her
- * alarm and her next raid are the line's over the map and the panel's, not
- * her heart's (#518).
+ * A shell's heart: its sigil, filling it; once taken, the sigil small in ink
+ * on the hive's honey, leaving room for what the hive's cells carry. The shell's
+ * unrest and its next surge are the line's over the map and the panel's, not
+ * its heart's (#518).
  */
 export function ShellHeart({ strokes, fallen, ringed = false }: { strokes: readonly string[]; fallen: boolean; ringed?: boolean }) {
   if (!fallen)

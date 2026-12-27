@@ -1,6 +1,6 @@
 /**
- * Her classes of ground as the map draws them (spec 09, The two arms;
- * DESIGN.md, the map; #516): a grain in her ground itself, under every mark,
+ * The shell's classes of ground as the map draws them (spec 09, The two arms;
+ * DESIGN.md, the map; #516): a grain in the shell's ground itself, under every mark,
  * so a class is read as a region and never as one more mark on a cell. The
  * grain says who to send. Stone, which turns magic, is a wall in courses of
  * brick, for soldiers to break; Veiled, which turns strike, is a mist of
@@ -101,7 +101,7 @@ const GRAINS: Readonly<Record<CellClass, Grain>> = {
   guarded: { line: SCALES },
 };
 
-/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, her heart's sigil, the time left inside a struck cell's rings, and the pennant. */
+/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, the shell's heart's sigil, the time left inside a struck cell's rings, and the pennant. */
 const CLEAR = { demon: 6.2, reliquary: 4.5, heart: 6.9, time: 3.7, pennant: 4.4 } as const;
 
 /** What of a cell's own the grain leaves its middle to, if anything. */
@@ -110,8 +110,8 @@ export const clearOf = (c: CellReading, heart: boolean): keyof typeof CLEAR | nu
 
 /**
  * `ground`'s grain on one cell, round its centre. Under a mark in the
- * cell's middle (`under`) her ground, `fill`, is left bare, so a demon's
- * sigil or her own is read on it as on Plain ground.
+ * cell's middle (`under`) the shell's ground, `fill`, is left bare, so a demon's
+ * sigil or the shell's own is read on it as on Plain ground.
  */
 export function ClassGrain({ ground, under = null, fill }: { ground: CellClass; under?: keyof typeof CLEAR | null; fill?: string }) {
   const { line, ridge, dots: dotted } = GRAINS[ground];

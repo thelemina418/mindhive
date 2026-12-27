@@ -29,12 +29,12 @@ describe('ordering a Work', () => {
 
   it('is on a held cell but the Heart, in tending only', () => {
     const s = hive(6);
-    const hers = Object.keys(s.map.cells).find((k) => s.map.cells[k]!.side === 'shell')!;
-    for (const cell of [HEART, hers, 'nowhere']) expect(permits(s, { type: 'orderWork', cell, kind: 'granary' }), cell).toEqual({ refused: true });
+    const unheld = Object.keys(s.map.cells).find((k) => s.map.cells[k]!.side === 'shell')!;
+    for (const cell of [HEART, unheld, 'nowhere']) expect(permits(s, { type: 'orderWork', cell, kind: 'granary' }), cell).toEqual({ refused: true });
     expect(permits(focusing(s), { type: 'orderWork', cell: '1,0', kind: 'granary' })).toEqual({ waits: 'focus' });
   });
 
-  it('offers a Rampart and a Trench only where there are raids, a Spire only where magic is met', () => {
+  it('offers a Rampart and a Trench only where there are surges, a Spire only where magic is met', () => {
     expect(worksHere(crafted({}, 20, 'propylaia'))).toEqual(['granary', 'yard', 'gatehouse']);
     expect(worksHere(hive())).toEqual(['granary', 'yard', 'gatehouse', 'rampart', 'trench']);
     expect(worksHere(crafted({}, 20, 'gamaliel'))).toEqual(['granary', 'yard', 'gatehouse', 'rampart', 'trench', 'spire']);
@@ -126,7 +126,7 @@ describe('what a Work does', () => {
     const deep = (x: GameState): string[] => strikePlanOf(x).deep.map((c) => c.key);
     const more = deep(stands(s, edge, 'spire')).filter((k) => !deep(s).includes(k));
     expect(more.length).toBeGreaterThan(0);
-    // Each is beside one the hive reached already, and hers.
+    // Each is beside one the hive reached already, and the shell's.
     for (const k of more) expect(neighbours(shellOf(s), k).some((n) => deep(s).includes(n)), k).toBe(true);
     expect(deep(stands(s, edge, 'spire'))).toEqual(expect.arrayContaining(deep(s)));
   });

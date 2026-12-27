@@ -33,7 +33,7 @@ describe('the beeline in the strike (spec 04, The beeline)', () => {
     expect(strikeOrder(LILITH, s.map.cells, { aim: 'beeline', beeline: null })).toEqual(wide);
   });
 
-  it('aims at the first of its cells the hive does not hold, so it works back along a cell she retook', () => {
+  it('aims at the first of its cells the hive does not hold, so it works back along a cell the shell retook', () => {
     const s = craftedFront();
     const held = { ...s.map.cells, '5,0': { ...s.map.cells['5,0']!, side: 'hive' as const } };
     // With 5,0 held, the next is 4,1 (beside 5,0).
@@ -46,7 +46,7 @@ describe('the beeline in the strike (spec 04, The beeline)', () => {
 const MIN = 60_000;
 
 describe('drawing the beeline (spec 04, The beeline)', () => {
-  it('draws a chain of her cells, the first beside the hive’s ground, and sets the aim to it', () => {
+  it('draws a chain of the shell’s cells, the first beside the hive’s ground, and sets the aim to it', () => {
     // On Lilith's first ground 2,0 is beside 1,0, and 2,1 beside 2,0 (but not beside the hive).
     const s = acted(habited(), { type: 'setAim', aim: 'heart', at: 0 }, { type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 });
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { cells: ['2,0', '2,1'], was: 'heart' } });
@@ -58,7 +58,7 @@ describe('drawing the beeline (spec 04, The beeline)', () => {
     expect(acted(again, { type: 'setBeeline', beeline: null, at: 0 }).orders).toMatchObject({ aim: 'heart', beeline: null });
   });
 
-  it('refuses a chain that is not one: not hers, not from the hive’s ground, broken, doubled back, empty, or the one drawn', () => {
+  it('refuses a chain that is not one: not the shell’s, not from the hive’s ground, broken, doubled back, empty, or the one drawn', () => {
     const s = habited();
     for (const beeline of [['1,0'], ['2,1'], ['2,0', '3,1'], ['2,0', '3,0', '2,0'], [], ['99,99']]) expect(permits(s, { type: 'setBeeline', beeline }), beeline.join(' ')).toEqual({ refused: true });
     // 3,1 lies in Lilith's slit: a gap.

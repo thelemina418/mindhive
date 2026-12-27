@@ -88,11 +88,11 @@ describe('the Inspector with the map (#368)', () => {
       expect(card.querySelector('.plate[aria-hidden="true"] svg circle')).not.toBeNull();
       expect(card.querySelector('.ghost[aria-hidden="true"] svg circle')).not.toBeNull();
     }
-    // Her cell: her sigil's strokes on the plate, and her hue handed to the card.
-    const hers = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
-    expect(hers.getAttribute('data-side')).toBe('shell');
-    expect(hers.querySelectorAll('.plate svg path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
-    expect(hers.style.getPropertyValue('--her')).toBe(lookOf(shellById('propylaia')).hue);
+    // The shell's cell: its sigil's strokes on the plate, and its hue handed to the card.
+    const card = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
+    expect(card.getAttribute('data-side')).toBe('shell');
+    expect(card.querySelectorAll('.plate svg path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
+    expect(card.style.getPropertyValue('--shell')).toBe(lookOf(shellById('propylaia')).hue);
   });
 
   it('writes what may be done on the cell beside its heading, in tending', () => {
@@ -102,7 +102,7 @@ describe('the Inspector with the map (#368)', () => {
 
   it('seats the planet row beside it once a planet has a level', () => {
     expect(draw(seen()).querySelector('.planet-row')).toBeNull();
-    // ♀ credited an hour and a half by hand: her level 2. No play reaches it in a test's time.
+    // ♀ credited an hour and a half by hand: the shell's level 2. No play reaches it in a test's time.
     const s = seen();
     const root = draw({ ...s, planetTime: { ...s.planetTime, Venus: 5400 } });
     expect(root.querySelector('.map-foot > .inspector + .planet-row')).not.toBeNull();

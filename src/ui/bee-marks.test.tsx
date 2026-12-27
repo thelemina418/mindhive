@@ -101,9 +101,9 @@ describe('bees on the map (spec 02, Bees)', () => {
 
   it('marks each cell that is falling with the seconds it has left', () => {
     // 500 bees on a new game's ground (by hand: the brood no play reaches), its soldiers all the front can use. Each of
-    // her front cells recovers 0.0025 × 1 325 = 3.31/s; every edge gets its 4, each striking 1.08 (#341).
+    // the shell's front cells recovers 0.0025 × 1 325 = 3.31/s; every edge gets its 4, each striking 1.08 (#341).
     // 1,1, the lead, is struck across two edges, 8.64/s, against 3.31/s; the rest across one or two, 4.32 or 8.64/s:
-    // each past her recovery, so each is falling.
+    // each past the shell's recovery, so each is falling.
     const s = withBees(500);
     const { root } = draw(s);
     const falling = (key: string) => root.querySelector(`[data-cell="${key}"]`)!.getAttribute('data-falling');

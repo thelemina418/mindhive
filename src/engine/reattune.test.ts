@@ -95,7 +95,7 @@ describe('a planet freed by archiving (spec 06, Between shells; ADR 0011)', () =
     expect(attuningTo(acted(b, { type: 'reattuneHabit', habit: 'h1', planet: 'Mars', at: AT }), 'h1')).toBe('Mars');
   });
 
-  it('starts the count again at the swarm: a planet holding a habit as she arrives waits, one holding none takes a habit at once', () => {
+  it('starts the count again at the swarm: a planet holding a habit as the shell arrives waits, one holding none takes a habit at once', () => {
     const arrived = swarmed(acted(habited(), { type: 'reattuneHabit', habit: 'h1', planet: 'Venus', at: 0 }));
     expect(arrived.heldSinceSwarm).toEqual(['Mars', 'Venus']);
     const archived = acted(arrived, { type: 'archiveHabit', habit: 'h2', at: AT });

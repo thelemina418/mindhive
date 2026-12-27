@@ -1,21 +1,21 @@
 /**
- * Her push back (spec 09, Push back; ADRs 0023 and 0034): her alarm, her
- * raids against the hive's cells of the front, and the wax that stands
+ * The shell's push back (spec 09, Push back; ADRs 0023 and 0034): the shell's unrest, its
+ * surges against the hive's cells of the front, and the wax that stands
  * against them, which chandlers lay for honey. A wall is the wax one husk
- * takes at her alarm now, so the same wax is fewer walls as she is roused.
- * A shell that sends no raids (Propylaia) has no alarm and no wax. `play`
+ * takes at the shell's unrest now, so the same wax is fewer walls as it is roused.
+ * A shell that sends no surges (Propylaia) has no unrest and no wax. `play`
  * steps them; the readouts read them. Pure.
  */
 import { gt, toNumber, type Num } from './num';
 import { depthOf, distance, heartOf, type Cell } from './map';
 import { byKey, fallen, hiveFrontOf } from './front';
-import { TUNING, type Raids } from './tuning';
+import { TUNING, type Surges } from './tuning';
 import { cellGives, type Counted } from './cell-levels';
 import { crowdOn, worksAs } from './places';
 import { shellOf, type Shell } from './shells';
-import { vowAlarm } from './vows';
-import { raidOn, rousedBy, struckAt, type Sender } from './demon-rules';
-import type { ByCaste, CellWax, GameState, HerHusks, Husk, Vows } from './state';
+import { vowUnrest } from './vows';
+import { surgeOn, rousedBy, struckAt, type Sender } from './demon-rules';
+import type { ByCaste, CellWax, GameState, ShellHusks, Husk, Vows } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -25,11 +25,11 @@ const SLACK = 1e-9;
 /** The wax on `key`: none where none is kept. */
 export const waxOn = (wax: CellWax, key: string): number => wax[key] ?? 0;
 
-/** Each shell's distance from her heart at the start, along the ground: the nearest of the hive's first cells, the Heart's and those beside it. */
+/** Each shell's distance from its heart at the start, along the ground: the nearest of the hive's first cells, the Heart's and those beside it. */
 const STARTS = new WeakMap<Shell, number>();
 
-/** How far the hive's first ground lies from her heart along the ground: the alarm's zero. */
-export function startToHer(shell: Shell): number {
+/** How far the hive's first ground lies from the shell's heart along the ground: the unrest's zero. */
+export function startToHeart(shell: Shell): number {
   const known = STARTS.get(shell);
   if (known !== undefined) return known;
   const heart = heartOf(shell);
@@ -38,40 +38,40 @@ export function startToHer(shell: Shell): number {
   return start;
 }
 
-/** Her alarm's zero: how near her heart the hive began, its first ground or Regnum's cells, whichever is nearer. */
-export const alarmZero = (shell: Shell, began: number | null = null): number => Math.min(startToHer(shell), began ?? Infinity);
+/** The shell's unrest's zero: how near its heart the hive began, its first ground or Regnum's cells, whichever is nearer. */
+export const unrestZero = (shell: Shell, began: number | null = null): number => Math.min(startToHeart(shell), began ?? Infinity);
 
 /**
- * Her alarm (spec 09, Push back): a step for each cell the hive has come
- * nearer her heart, along the ground, than it began (Regnum's cells, the
- * nearest `began` from her heart, are ground it began on), and more
- * while a standing Amdusias is near the hive's ground (`rousedBy`), starting `vowAlarm`
- * steps higher under Vigil (spec 06, Vows in levels); it falls only when she
+ * The shell's unrest (spec 09, Push back): a step for each cell the hive has come
+ * nearer its heart, along the ground, than it began (Regnum's cells, the
+ * nearest `began` from its heart, are ground it began on), and more
+ * while a standing Amdusias is near the hive's ground (`rousedBy`), starting `vowUnrest`
+ * steps higher under Vigil (spec 06, Vows in levels); it falls only when the shell
  * takes that ground back, since it is read from the ground held. A shell
- * that sends no raids has none.
+ * that sends no surges has none.
  */
-export function alarmOf(shell: Shell, cells: Cells, vows: Vows, began: number | null = null): number {
-  if (shell.raids === null) return 0;
+export function unrestOf(shell: Shell, cells: Cells, vows: Vows, began: number | null = null): number {
+  if (shell.surges === null) return 0;
   const heart = heartOf(shell);
   let nearest = Infinity;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart) nearest = Math.min(nearest, distance(shell, key, heart));
-  return Math.max(0, alarmZero(shell, began) - nearest + rousedBy(shell, cells)) + vowAlarm(vows);
+  return Math.max(0, unrestZero(shell, began) - nearest + rousedBy(shell, cells)) + vowUnrest(vows);
 }
 
-/** Her raids as they come now: none on a shell that sends none, and none once her heart has fallen. */
-export const raidsOf = (state: GameState): Raids | null => (fallen(state) ? null : shellOf(state).raids);
+/** The shell's surges as they come now: none on a shell that sends none, and none once its heart has fallen. */
+export const surgesOf = (state: GameState): Surges | null => (fallen(state) ? null : shellOf(state).surges);
 
-/** The seconds between her raids at `alarm`: `every × quicken^alarm`. */
-export const raidEvery = (raids: Raids, alarm: number): number => raids.every * raids.quicken ** alarm;
+/** The seconds between the shell's surges at `unrest`: `every × quicken^unrest`. */
+export const surgeEvery = (surges: Surges, unrest: number): number => surges.every * surges.quicken ** unrest;
 
-/** The husks of a raid at `alarm`: one, and one more each `more` steps. */
-export const raidSize = (raids: Raids, alarm: number): number => 1 + Math.floor(alarm / raids.more + SLACK);
+/** The husks of a surge at `unrest`: one, and one more each `more` steps. */
+export const surgeSize = (surges: Surges, unrest: number): number => 1 + Math.floor(unrest / surges.more + SLACK);
 
-/** The wax a husk takes at `alarm`, which is what a wall is: `takes × harder^alarm`, rounded. */
-export const huskTakes = (raids: Raids, alarm: number): number => Math.round(raids.takes * raids.harder ** alarm);
+/** The wax a husk takes at `unrest`, which is what a wall is: `takes × harder^unrest`, rounded. */
+export const huskTakes = (surges: Surges, unrest: number): number => Math.round(surges.takes * surges.harder ** unrest);
 
-/** The honey a wax costs at `alarm`: `wax.honey × wax.dearer^alarm`. */
-export const waxPrice = (alarm: number): number => TUNING.wax.honey * TUNING.wax.dearer ** alarm;
+/** The honey a wax costs at `unrest`: `wax.honey × wax.dearer^unrest`. */
+export const waxPrice = (unrest: number): number => TUNING.wax.honey * TUNING.wax.dearer ** unrest;
 
 /** The walls standing whole in `wax` where a husk takes `takes`, of the `holds` a cell holds. */
 export const wallsIn = (wax: number, takes: number, holds: number): number => Math.min(holds, Math.floor(wax / takes + SLACK));
@@ -79,16 +79,16 @@ export const wallsIn = (wax: number, takes: number, holds: number): number => Ma
 /** Whether a cell with `wax` on it stands a husk that takes `takes`. */
 export const stands = (wax: number, takes: number): boolean => wax >= takes * (1 - SLACK);
 
-/** The wax a cell just taken starts with at `alarm`: `wax.taken` walls, never past the `holds` it holds. */
-export const takenWax = (raids: Raids, alarm: number, holds: number): number => Math.min(TUNING.wax.taken, holds) * huskTakes(raids, alarm);
+/** The wax a cell just taken starts with at `unrest`: `wax.taken` walls, never past the `holds` it holds. */
+export const takenWax = (surges: Surges, unrest: number, holds: number): number => Math.min(TUNING.wax.taken, holds) * huskTakes(surges, unrest);
 
-/** The hive's cells her husks may strike, in no order: every held cell beside hers but the Heart and the cells beside it, so an attempt can always begin again from them. */
+/** The hive's cells the shell's husks may strike, in no order: every held cell beside the shell's but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));
 
-/** How many chandlers the cells of `edge`, those her husks may strike, have work for, and how many melissae her cells of the `front` have, in a hive of `total` bees: what `all` of each are wanted up to (`wantedOf`). The melissae are never fewer than their share of the hive: a front that narrows to a cell or two is where her hardest ground is, and magic is what opens it (#514). */
+/** How many chandlers the cells of `edge`, those the shell's husks may strike, have work for, and how many melissae its cells of the `front` have, in a hive of `total` bees: what `all` of each are wanted up to (`wantedOf`). The melissae are never fewer than their share of the hive: a front that narrows to a cell or two is where the shell's hardest ground is, and magic is what opens it (#514). */
 export const frontWork = (edge: readonly string[], front: readonly string[], total: number): Pick<ByCaste, 'chandlers' | 'melissae'> => ({ chandlers: edge.length * TUNING.wax.all, melissae: Math.max(front.length * TUNING.magic.all, Math.floor(total * TUNING.magic.share)) });
 
-/** `keys` in the order a raid strikes them: the least wax first, then the nearest her heart along the ground, then by key. */
+/** `keys` in the order a surge strikes them: the least wax first, then the nearest the shell's heart along the ground, then by key. */
 export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): string[] {
   const heart = heartOf(shell);
   return [...keys].sort((a, b) => waxOn(wax, a) - waxOn(wax, b) || distance(shell, a, heart) - distance(shell, b, heart) || byKey(a, b));
@@ -97,7 +97,7 @@ export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): st
 /**
  * `keys` in the order chandlers lay (#503): the fewest whole walls first, and
  * of those as many the one with most of its next wall laid, so a wall begun
- * is finished before the next is; then as a raid strikes them. Read by the
+ * is finished before the next is; then as a surge strikes them. Read by the
  * least wax alone, two cells short by the same took turns every second, and
  * the chandlers flew between them.
  */
@@ -109,7 +109,7 @@ function byWallsIn(shell: Shell, keys: readonly string[], wax: CellWax, takes: n
     .map(({ key }) => key);
 }
 
-/** The hive's cells her husks may strike, the one struck first first (`byWaxIn`). */
+/** The hive's cells the shell's husks may strike, the one struck first first (`byWaxIn`). */
 export const byWax = (shell: Shell, cells: Cells, wax: CellWax): string[] => byWaxIn(shell, struckable(shell, cells), wax);
 
 /** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, how much faster wax is laid on it (a Trench's), and the wax a chandler lays a second on a cell at level 0. */
@@ -166,41 +166,41 @@ export function laid(wax: CellWax, laying: readonly Laying[], price: number, hon
   return { wax: out, laid: all * share, cost: cost * share };
 }
 
-/** What `flown` reads besides the husks: her raids' numbers and alarm, the front's cells in the order a raid strikes them, her clock's pace (slower in a breather with Corona or Examen, `huskPace`), and her demons sending husks of their own. */
+/** What `flown` reads besides the husks: the shell's surges' numbers and unrest, the front's cells in the order a surge strikes them, its clock's pace (slower in a breather with Corona or Examen, `huskPace`), and its demons sending husks of their own. */
 export interface Sending {
-  readonly raids: Raids;
-  readonly alarm: number;
+  readonly surges: Surges;
+  readonly unrest: number;
   readonly front: () => readonly string[];
   readonly pace: number;
   readonly senders: readonly Sender[];
 }
 
 /**
- * Her husks after one second (spec 09, Push back, Raids): the next raid
+ * The shell's husks after one second (spec 09, Push back, Surges): the next surge
  * counted down, and sent when due, a husk at each of the front's first cells
- * by wax, as many as her alarm makes it (`raidSize`), and each Vepar's own
- * with them, no two at one cell (`raidOn`);
+ * by wax, as many as its unrest makes it (`surgeSize`), and each Vepar's own
+ * with them, no two at one cell (`surgeOn`);
  * each Halphas of `senders` (spec 02, The shells' demons) counting down its
  * own, from its full spell when it wakes, and sending at its target from its
  * cell when due; and the husks that arrive this second. With no cell to
- * strike when one is due, none is sent and `raided` is false.
+ * strike when one is due, none is sent and `surged` is false.
  */
-export function flown(shell: Shell, husks: HerHusks, { raids, alarm, front, pace, senders }: Sending): { husks: HerHusks; arriving: Husk[]; raided: boolean } {
+export function flown(shell: Shell, husks: ShellHusks, { surges, unrest, front, pace, senders }: Sending): { husks: ShellHusks; arriving: Husk[]; surged: boolean } {
   let next = husks.next - pace;
-  let raided = false;
+  let surged = false;
   const flying = [...husks.flying];
-  const sent = (from: string, to: string): number => Math.max(1, Math.round(raids.fly * distance(shell, from, to)));
+  const sent = (from: string, to: string): number => Math.max(1, Math.round(surges.fly * distance(shell, from, to)));
   if (next <= 0) {
-    next += raidEvery(raids, alarm);
-    for (const { target, from } of raidOn(front(), raidSize(raids, alarm), senders) as Pick<Husk, 'target' | 'from'>[]) {
-      raided = true;
+    next += surgeEvery(surges, unrest);
+    for (const { target, from } of surgeOn(front(), surgeSize(surges, unrest), senders) as Pick<Husk, 'target' | 'from'>[]) {
+      surged = true;
       flying.push({ target, left: sent(from ?? heartOf(shell), target), ...(from === undefined ? {} : { from }) });
     }
   }
   const demons: Record<string, number> = {};
   for (const s of senders) {
     if (s.kind !== 'halphas') continue;
-    const every = raidEvery(raids, alarm) * TUNING.demons.halphas;
+    const every = surgeEvery(surges, unrest) * TUNING.demons.halphas;
     let due = (husks.demons[s.from] ?? every) - pace;
     if (due <= 0) {
       due += every;
@@ -209,5 +209,5 @@ export function flown(shell: Shell, husks: HerHusks, { raids, alarm, front, pace
     demons[s.from] = due;
   }
   const moved = flying.map((h) => ({ ...h, left: h.left - pace }));
-  return { husks: { next, flying: moved.filter((h) => h.left > 0), demons }, arriving: moved.filter((h) => h.left <= 0), raided };
+  return { husks: { next, flying: moved.filter((h) => h.left > 0), demons }, arriving: moved.filter((h) => h.left <= 0), surged };
 }

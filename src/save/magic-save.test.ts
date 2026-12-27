@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarmReadout, bees, depthOf, fullShellHold, HEART, heartOf, initialState, leverReadout, posts, returnReport, shellById, type GameState } from '../engine/engine';
+import { advanceTo, unrestReadout, bees, depthOf, fullShellHold, HEART, heartOf, initialState, leverReadout, posts, returnReport, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
 import { decode, encode } from './codec';
@@ -84,11 +84,11 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
     expect(load(old)!.map).toEqual(fresh.map);
   });
 
-  it('lets her husks on their way fly on, and her next raid comes no later than raids do', () => {
+  it('lets her husks on their way fly on, and her next surge comes no later than surges do', () => {
     const s = load()!;
     expect(s.husks.flying).toEqual(before.husks.flying);
-    expect(s.husks.next).toBeLessThanOrEqual(alarmReadout(s)!.every);
-    expect(load(changed((x) => (x.husks.next = 400)))!.husks.next).toBeCloseTo(alarmReadout(s)!.every, 9);
+    expect(s.husks.next).toBeLessThanOrEqual(unrestReadout(s)!.every);
+    expect(load(changed((x) => (x.husks.next = 400)))!.husks.next).toBeCloseTo(unrestReadout(s)!.every, 9);
   });
 
   it('keeps all the rest exactly: the honey, the bees, the levels, the combs and all real time', () => {

@@ -100,7 +100,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     // The royal jelly is the header's (#504), beside the bees.
     expect(row?.querySelector('.ledger')).toBeNull();
     expect(text(root.querySelector('.top .ledger[data-slot="bees"] + .ledger'))).toBe('Royal jelly · 30');
-    expect(text(row?.querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
+    expect(text(row?.querySelector('.swarm-line'))).toBe('Swarms to Samael after Gamaliel');
     expect(row?.querySelector('button.swarm')).not.toBeNull();
   });
 });

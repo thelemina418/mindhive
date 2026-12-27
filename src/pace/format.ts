@@ -84,7 +84,7 @@ function fallLines(report: PaceReport): string[] {
   return lines;
 }
 
-/** The burst (spec 08): each supernal shell's own time against the trend from Gha'agsheblah's, once she has fallen. */
+/** The burst (spec 08): each supernal shell's own time against the trend from Gha'agsheblah's, once it has fallen. */
 function burstLines(report: PaceReport): string[] {
   const all = burst(report);
   if (all.length === 0) return [];

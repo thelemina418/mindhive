@@ -19,7 +19,7 @@ import type { GameState } from './state';
 /** The honey a second the ground held would make with a worker in every place and none crowding. */
 export const groundHoney = (state: GameState): number => harvestRate(harvestOrderOf(state), groundPlaces(state), workingNow(state).heart.each);
 
-/** The honey a second going to wax: what the chandlers lay in the next one, paid as it is laid (spec 09, Push back, Wax). None on a shell that sends no raids. */
+/** The honey a second going to wax: what the chandlers lay in the next one, paid as it is laid (spec 09, Push back, Wax). None on a shell that sends no surges. */
 export const waxHoney = (state: GameState): number => waxNow(state).cost;
 
 /** The hive's honey a second, whole: `made` is `kept` and `wax` together, `kept` below 0 where the wax takes honey saved too; `ground` is what the ground held would make with every place taken, `short` the workers that would take the places still free, and `crowd` those there is no place for. */

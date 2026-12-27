@@ -102,7 +102,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('lists Deposit from the second one is first held', () => {
-    // The ground set by hand: 1,1 held, and beside it her ×4 deposit 1,2 brought down to a hold of 1 at the end of a beeline of that one cell, which the soldiers take in the first second.
+    // The ground set by hand: 1,1 held, and beside it the shell's ×4 deposit 1,2 brought down to a hold of 1 at the end of a beeline of that one cell, which the soldiers take in the first second.
     const s = acted(advanceTo(army(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } }), 4), 0), { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     expect(listed(s)).not.toContain('Deposit');
     const taken = advanceTo(s, 1000);
@@ -116,7 +116,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
     expect(shows).toBe(10);
     expect(listedAt).toBe(shows);
     // The cell the aim points at brought down to a hold of 0.01 by hand: the soldiers take it outright in the next second, the front reads Advancing, and Stall stays listed.
-    // One soldier, and no more wanted: it beats no cell of hers, so nothing changes hands till then.
+    // One soldier, and no more wanted: it beats no cell of the shell's, so nothing changes hands till then.
     const stalled = advanceTo(acted(advanceTo(army(initialState(0, 'lilith'), 1), 0), { type: 'setWant', caste: 'soldiers', want: 1, at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 12 * MIN);
     const key = strikePlanOf(stalled).lead;
     const weak = { ...stalled, map: { ...stalled.map, cells: { ...stalled.map.cells, [key!]: { ...stalled.map.cells[key!]!, hold: D(0.01) } } } };
@@ -139,10 +139,10 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   });
 
   it('keeps the entries in the Grimoire’s order', () => {
-    // Lilith's court with the Armoury's Queen power, its soldiers and a nursery's nurses, and her ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
+    // Lilith's court with the Armoury's Queen power, its soldiers and a nursery's nurses, and its ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
     const start = trained(army(armed(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } })), 4), { nurses: 2 });
     const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 });
     const ended = acted(advanceTo(advanceTo(begun, 1000), 60 * MIN), { type: 'endFocus', at: 60 * MIN }, { type: 'dismiss', at: 60 * MIN }, { type: 'takeBreather', at: 60 * MIN });
-    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Free level', 'Wax', 'Raid', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
+    expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
   });
 });

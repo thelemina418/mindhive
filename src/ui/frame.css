@@ -36,7 +36,7 @@
   padding: 0.5rem 1rem 0;
 }
 
-/* The line over the map (`Watch.tsx`, #504): the hive's two views at its left, the front and her alarm at its right, one height whatever it holds. */
+/* The line over the map (`Watch.tsx`, #504): the hive's two views at its left, the front and the shell's unrest at its right, one height whatever it holds. */
 .watch {
   flex: none;
   min-height: 2rem;
@@ -70,7 +70,7 @@
   margin: 0;
 }
 
-/* A narrow window: the front over her alarm, always two lines where she has one, so a cell beginning to fall moves nothing. */
+/* A narrow window: the front over the shell's unrest, always two lines where it has one, so a cell beginning to fall moves nothing. */
 @media (max-width: 61.99rem) {
   .watch .stands {
     flex-direction: column;

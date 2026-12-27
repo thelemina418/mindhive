@@ -1,6 +1,6 @@
 /**
  * Version 40 of the save (spec 09, The two arms; #482): the Shrine and the
- * melissae, and Gamaliel's own holds and raids. Apart from `migrations.ts`
+ * melissae, and Gamaliel's own holds and surges. Apart from `migrations.ts`
  * for its length. What doesn't fit is passed on for the shape check to
  * reject.
  */

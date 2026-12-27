@@ -54,8 +54,8 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
     for (const field of Object.keys(before)) if (!['buildings', 'orders', 'hive', 'session'].includes(field)) expect(s[field], field).toEqual(before[field]);
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
-    // The Works built are version 46's count (`works-save.test.ts`).
-    const none = (kept: any) => ({ ...kept, tally: { ...kept.tally, works: 0 } });
+    // The Works built are version 46's count (`works-save.test.ts`), and its raids are surges from 47 (`shell-words-save.test.ts`).
+    const none = ({ tally: { raids, ...tally }, ...kept }: any) => ({ ...kept, tally: { ...tally, surges: raids, works: 0 } });
     expect(s.hive).toEqual(none(hive));
     expect(s.session).toEqual({ ...before.session, from: none(from) });
   });

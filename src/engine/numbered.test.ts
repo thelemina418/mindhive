@@ -35,7 +35,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(shellById('shell-11')).toBe(shellAt(11));
   });
 
-  it('lays each on the formation generated from her place’s own fixed seed, the same on every attempt (spec 02, Formations)', () => {
+  it('lays each on the formation generated from the shell’s place’s own fixed seed, the same on every attempt (spec 02, Formations)', () => {
     for (const p of FAR) expect(shellAt(p).formation, `${p}`).toEqual(formationAt(p));
     expect(new Set(FAR.map(placeSeed)).size).toBe(FAR.length);
     expect(shellAt(12).formation).not.toEqual(shellAt(13).formation);
@@ -49,10 +49,10 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     const places = [10, ...FAR];
     const holds = places.map((p) => fullShellHold(shellAt(p), at).toNumber());
     for (let i = 2; i < places.length; i++) expect(holds[i], `${places[i]}`).toBeGreaterThan(holds[i - 1]!);
-    // A miss pinned by #352, to be met by #399: beside the Heart Shell 11 holds softer than Thaumiel. Her heart winds 69 deep, and any harder she never falls in one attempt without a flat stretch over 3 hours.
+    // A miss pinned by #352, to be met by #399: beside the Heart Shell 11 holds softer than Thaumiel. The shell's heart winds 69 deep, and any harder it never falls in one attempt without a flat stretch over 3 hours.
     expect(holds[1]).toBeLessThan(holds[0]!);
     for (const v of holds) expect(Number.isFinite(v)).toBe(true);
-    // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at her own growth (#308).
+    // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at its own growth (#308).
     const { holds: entries, growth, numbered } = TUNING.ladder;
     expect(holds[1]! / holds[0]!).toBeCloseTo((numbered.holds * numbered.growth) / growth.at(-1)!, 9);
     expect(entries).toHaveLength(growth.length);
@@ -60,7 +60,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(holds[2]! / holds[1]!).toBeCloseTo(numbered.step, 9);
   });
 
-  it('lays each out on her formation, her heart reachable from the Heart', () => {
+  it('lays each out on the shell’s formation, its heart reachable from the Heart', () => {
     for (const p of FAR) {
       const s = shellAt(p);
       expect(Object.keys(layOut(3, s).cells), `${p}`).toHaveLength(s.formation.cells.length);
@@ -72,7 +72,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
   it('opens Shell 11 on Thaumiel’s fall, and each numbered shell the next: nextUp never clamps', () => {
     const b = fallAndSwarm(climbedTo(10));
     expect(b.ladder.shell).toBe('shell-11');
-    expect(goal(b)).toBe("Take Shell 11's heart");
+    expect(goal(b)).toBe("Banish Shell 11");
     expect(ladderReadout(b).map((l) => l.name).at(-1)).toBe('Shell 11');
     expect(fallAndSwarm(climbedTo(11)).ladder.shell).toBe('shell-12');
     for (const p of [12, 99, 2000]) expect(nextUp(defeatsBelow(p + 1))).toBe(`shell-${p + 1}`);
@@ -81,7 +81,7 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
   it('reads a numbered shell’s name in the return report’s fall line', () => {
     const s = acted(advanceTo(climbedTo(11), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
-    expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Shell 11 falls', value: '1 min in', detail: null });
+    expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Shell 11 banished', value: '1 min in', detail: null });
   });
 
   it('shows the Numbered shells entry in the Grimoire from Shell 11’s opening', () => {

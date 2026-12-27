@@ -1,6 +1,6 @@
 /**
- * Her classes of ground (spec 09, The two arms; ADR 0035; GLOSSARY.md, Class,
- * Rating): each cell of hers turns away a percentage of strike and a
+ * The shell's classes of ground (spec 09, The two arms; ADR 0035; GLOSSARY.md, Class,
+ * Rating): each cell of the shell's turns away a percentage of strike and a
  * percentage of magic, and the pair has a name. Which class a cell is comes
  * with the formation, drawn once; a cell it doesn't name is Plain. From
  * Gamaliel on every shell's heart is Guarded, and a demon's cell has its
@@ -15,7 +15,7 @@ import { TUNING, type Ratings } from './tuning';
 /** The classes, in the order the Grimoire lists them. */
 export const CLASSES: readonly CellClass[] = ['plain', 'stone', 'veiled', 'bulwark', 'shrouded', 'guarded'];
 
-/** Whether magic is met on `shell`: from Gamaliel on (spec 09, The shape), where the Shrine may be raised and her heart is Guarded. */
+/** Whether magic is met on `shell`: from Gamaliel on (spec 09, The shape), where the Shrine may be raised and its heart is Guarded. */
 export const hasMagic = (shell: Shell): boolean => shell.place >= shellById('gamaliel').place;
 
 /**
@@ -40,7 +40,7 @@ export const DEMON_CLASS: Readonly<Record<DemonKind, CellClass>> = {
   vinea: 'bulwark',
 };
 
-/** `key`'s class on `shell`: Plain wherever magic is not met; her heart's and a demon's by rule, any other cell's as her formation has it. */
+/** `key`'s class on `shell`: Plain wherever magic is not met; its heart's and a demon's by rule, any other cell's as its formation has it. */
 export function classOf(shell: Shell, key: string): CellClass {
   if (hasMagic(shell)) {
     if (key === heartOf(shell)) return 'guarded';
