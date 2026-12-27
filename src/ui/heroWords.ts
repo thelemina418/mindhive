@@ -19,9 +19,9 @@ export function standing(state: GameState, hero: HeroId): string {
 
 /** Each Hero's story, the author's. */
 export const HERO_STORIES: Readonly<Record<HeroId, string>> = {
-  warrior: 'You were the last guard standing when the old hive fell. You pulled the sting from the gate and walked out with it, and you’ve never defended anything since.',
-  architect: 'The old queen asked for a hive and you drew her a city. She laughed, so you left at night with the plans and everyone who had read them.',
-  matriarch: 'You never raised a sting. You raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark for you.',
+  warrior: 'The last guard standing when the old hive fell. Pulled the sting from the gate and walked out with it, and has defended nothing since.',
+  architect: 'The old queen asked for a hive and was drawn a city. She laughed, so the plans left at night, and so did everyone who had read them.',
+  matriarch: 'Never raised a sting. Raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark if asked.',
 };
 
 /** What each Hero gives a hive always. */
@@ -41,19 +41,6 @@ export const ABILITY_NAMES: Readonly<Record<HeroAbilityId, string>> = {
   highSummer: 'High summer',
   callToArms: 'Call to arms',
   stillness: 'Stillness',
-};
-
-/** Each form in a word or two, where one is chosen. */
-export const FORM_WORDS: Readonly<Record<HeroAbilityId, readonly [string, string, string]>> = {
-  warCry: ['10 min', '20 min', '×3, 5 min'],
-  quarry: ['one cell', 'it can’t heal', 'it moves on'],
-  charge: ['10 min', '20 min', 'melissae too'],
-  raisingDay: ['one cell', 'half beside', 'ends in a Work'],
-  sanctuary: ['one cell', 'those beside', '50 min'],
-  keystone: ['one Work', 'two Works', '×3'],
-  highSummer: ['10 min', '20 min', 'training too'],
-  callToArms: ['10 min', '20 min', 'they lay wax'],
-  stillness: ['15 min', '25 min', 'no healing'],
 };
 
 const TIMES = ['', 'once', 'twice', 'three times', 'four times'];
@@ -82,6 +69,33 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
       return `A quarter of the workers crowding the honey ${second ? 'lay wax' : 'strike at the front'} ${time}`;
     case 'stillness':
       return `The shell sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
+  }
+}
+
+/** What each of `ability`'s two upgrades changes, as it is bought: `Acts for 20 minutes`. */
+export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>): string {
+  const at = FORMS.indexOf(form);
+  const acts = `Acts for ${T.minutes[ability][at]} minutes`;
+  const first = form === 'first';
+  switch (ability) {
+    case 'warCry':
+      return first ? acts : `Strikes ${TIMES[T.warCry[at]!]} as hard, for ${T.minutes.warCry[at]} minutes`;
+    case 'quarry':
+      return first ? 'The cell recovers nothing' : 'When the cell falls, it moves on to the next';
+    case 'charge':
+      return first ? acts : 'Melissae work in full too';
+    case 'raisingDay':
+      return first ? 'The cells beside it gain half as much' : 'The Work ordered there stands at the end, and the Lodge doesn’t count it';
+    case 'sanctuary':
+      return first ? 'Keeps the cells beside it too' : acts;
+    case 'keystone':
+      return first ? 'Goes to two Works' : `The Work adds ${TIMES[T.keystone[at]!]} as much`;
+    case 'highSummer':
+      return first ? acts : 'Bees train as much faster too';
+    case 'callToArms':
+      return first ? acts : 'The workers lay wax instead';
+    case 'stillness':
+      return first ? acts : 'The shell’s cells recover nothing';
   }
 }
 

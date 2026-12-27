@@ -52,10 +52,10 @@ describe('a later shell in play (spec 06, Shells)', () => {
     const fell = acted(advanceTo(focused(lastCell()), 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: "Gha'agsheblah banished", value: '1 min in', detail: null });
     // Samael's heart is 20 cells from the Heart along the ground; the hive holds ground within 1 of the Heart. The shell's front
-    // struck down by hand to 0.01 is taken in the first second.
+    // struck down by hand to 0.01 is taken in the first second, and the session ends before the shell's first surge.
     const samael = army(crafted({}, 400, 'samael'));
     const weak = Object.fromEntries(front(samael).map((k) => [k, { ...samael.map.cells[k]!, hold: D(0.01) }]));
-    const ended = acted(advanceTo(focused({ ...samael, map: { ...samael.map, cells: { ...samael.map.cells, ...weak } } }), 50 * MIN), { type: 'endFocus', at: 50 * MIN });
+    const ended = acted(advanceTo(focused({ ...samael, map: { ...samael.map, cells: { ...samael.map.cells, ...weak } } }), MIN), { type: 'endFocus', at: MIN });
     const line = returnReport(ended).find((l) => l.kind === 'heart');
     expect(line).toMatchObject({ name: 'Samael', detail: 'was 19' });
     expect(line?.value).toMatch(/^\d+ cells? to its heart$/);

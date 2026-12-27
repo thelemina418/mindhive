@@ -130,6 +130,10 @@ _Avoid_: Champion (a cut word), class (that is ground's), character, commander, 
 What a Hero can set off in tending, which acts in the session after and then waits out its cooldown.
 _Avoid_: Spell, skill, power (that is the Queen's); ability alone (that is a building's)
 
+**Hero upgrade**:
+One of the two changes royal jelly buys a Hero ability, of which it takes one at a time. "Upgrade" alone is fine where the Hero ability is named.
+_Avoid_: Fork, form (in copy), talent
+
 **Quarry**:
 The Warrior's Hero ability that makes one cell of the shell's take double.
 _Avoid_: Mark (that is the player's choice of the next shell), target

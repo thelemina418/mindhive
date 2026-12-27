@@ -3,6 +3,7 @@ import { aimInEffect, beelineInEffect, aimReadout, permits, shortestBeeline, str
 import { fallInto, MARK, onChoronzon } from './choronzon.test-helper';
 import { untimedSession } from './climb.test-helper';
 import { army, lastCell } from './ground.test-helper';
+import { NO_BUILDINGS } from './state';
 
 const MIN = 60_000;
 
@@ -24,7 +25,8 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
   });
 
   it('a beeline held on the shell has no effect: none is in effect, the aim acts as wide, and a session plays as without it', () => {
-    const s = lined(army(onChoronzon(), 8));
+    // With no building the shell still stands after five hours; with those a swarm raises it would fall in them, and the hive fly on.
+    const s = lined({ ...army(onChoronzon(), 8), buildings: NO_BUILDINGS });
     expect(beelineInEffect(s)).toBeNull();
     expect(aimInEffect(s)).toBe('wide');
     expect(aimReadout(s).value).toBe('wide');

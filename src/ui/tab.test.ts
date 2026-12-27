@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserClaims, CLAIM_KEY, storageClaims, type Claim } from './tab';
 import type { Action } from '../engine/engine';
+import { D, toNumber } from '../engine/num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
 import { browser, hived } from './tab.test-helper';
@@ -167,6 +168,16 @@ describe('one tab holds the hive', () => {
     expect(A.state.value.credited).toBe(0);
     expect(A.state.value.openingSeen).toBe(false);
     expect(b.stored()).toMatchObject({ habits: [], credited: 0, openingSeen: false });
+  });
+
+  it('starts the game over with the focus kept: its time, habits and settings stay, the hive and all it won go', () => {
+    const won = { ...hived(), credited: 99, planetTime: { Sun: 99 }, openingSeen: true, mute: true, jelly: D(40) };
+    const b = browser({ ...won, ladder: { ...won.ladder, shell: 'lilith', defeats: [{ shell: 'propylaia', vows: {}, credited: 50 }] } });
+    const A = b.open();
+    expect(A.clearSave(true)).toBe(true);
+    expect(A.state.value.habits.map((h) => h.name)).toEqual(['Writing']);
+    expect(b.stored()).toMatchObject({ credited: 99, planetTime: { Sun: 99 }, openingSeen: true, mute: true, ladder: { shell: 'propylaia', defeats: [] } });
+    expect(toNumber(A.state.value.jelly)).toBe(0);
   });
 
   it('refuses to clear the save while frozen', () => {
