@@ -306,7 +306,9 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | A wall being laid | That side thin, with the wax laid so far inked along it |
 | A cell the shell's next surge would strike | Its bite: a notch in its hue cut into a side that faces it, in outline where a wall stands the husk, filled where none does and the cell would fall |
 | A husk | A dart in the shell's hue on a dotted path, and a ring in its hue round the cell it flies at |
-| The shell's ground | Its hue, darker with depth; the shell's heart its darkest, its sigil filling it, larger and heavier than any demon's (#518) |
+| The shell's ground | Its hue, darker with depth; the shell's heart a negative, black on both sheets, its sigil lit and filling it, larger and heavier than any demon's (#518, #545) |
+| Woken ground (#545) | One ring of the shell's cells out from its heart, along the ground, for each step of its unrest: a dark negative, darker toward the heart, the heart's winding thin over it |
+| The winding (#545) | Nine even arms turning into the shell's heart, in its hue on the bare sheet round it; it turns while the hive plays, quicker as unrest rises |
 | Plain ground (#482) | Bare |
 | Stone | Courses of brick: it turns magic, for soldiers to break (#516) |
 | Veiled | A mist of dots: it turns strike, for melissae to lift |
@@ -317,7 +319,7 @@ The key is the Grimoire: each mark is drawn once, through the map's own function
 | A deposit | The corners of its cell filled in, small rhombs just inside its edge: three for ×4, all six for ×8, the same under a comb (#505). Plain ground carries none |
 | Malphas | A horned tower with a rune in its door |
 | Bael | Two horned heads and a gate between them |
-| Buer | A wheel of five hooked legs |
+| Buer | A wheel of six legs, one reaching into each of the shell's cells it mends, on a pale disc lying only on those and its own (#545) |
 | Vepar | A barbed trident with a hooked tail |
 | Amdusias | A horn, its notes barbed on both sides |
 | Valefor | Claws closed on a deposit's hexagon |

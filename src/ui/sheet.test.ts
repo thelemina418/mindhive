@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contrast, deltaE, sheetTokens, type DrawnOn } from './colour.test-helper';
-import { groundOn, heartOn, LOOKS, shellDark, shellFill, heartFill } from './sigils';
+import { groundOn, HEART_GROUND, heartOn, LOOKS, shellDark, shellFill, wokenFill } from './sigils';
 
 const css = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
 const tokens = sheetTokens(css('style.css'));
@@ -152,7 +152,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     });
   });
 
-  it('on the dark sheet the shell’s deepest ground and its heart still stand off the sheet (2.5:1 and 2:1): its hue sinks less there', () => {
+  it('on the dark sheet the shell’s deepest ground and its darkest hue still stand off the sheet (2.5:1 and 2:1): its hue sinks less there', () => {
     for (const [id, look] of LOOKS) {
       expect(contrast(groundOn(look.hue, 1, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
       expect(contrast(heartOn(look.hue, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2);
@@ -162,12 +162,21 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('gives the map each sheet’s colour in one value, so the sheet drawn follows the setting', () => {
     expect(shellFill('#5063ca', 0)).toBe('light-dark(#5063ca, #5063ca)');
     expect(shellFill('#5063ca', 1)).toBe(`light-dark(${groundOn('#5063ca', 1, 'light')}, ${groundOn('#5063ca', 1, 'dark')})`);
-    expect(heartFill('#5063ca')).toBe(`light-dark(${heartOn('#5063ca', 'light')}, ${heartOn('#5063ca', 'dark')})`);
+  });
+
+  it('reads every mark on woken ground and on the black heart, whose sigil is lit in the shell’s hue, and inks a woken cell’s seams so it stands off the dark sheet (#545)', () => {
+    for (const [id, look] of LOOKS) {
+      // The sigil's colour is mixed in map-heart.css, as here.
+      expect(contrast(mix('#ffffff', look.hue, 0.62), HEART_GROUND), id).toBeGreaterThanOrEqual(7);
+      for (const near of [0, 0.5, 1]) expect(contrast(on('on-shell', 'light'), wokenFill(look.hue, near)), id).toBeGreaterThanOrEqual(7);
+      expect(contrast(wokenFill(look.hue, 1), HEART_GROUND)).toBeLessThan(contrast(wokenFill(look.hue, 0), HEART_GROUND));
+      expect(contrast(look.hue, on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
+    }
   });
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'tree.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'report.css', 'keys.css', 'works.css', 'heroes.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'tree.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'report.css', 'keys.css', 'works.css', 'heroes.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

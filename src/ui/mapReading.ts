@@ -73,6 +73,10 @@ export interface CellReading {
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
   readonly demonAsleep: boolean;
+  /** On a standing Buer's cell, the shell's cells beside it, which it mends (spec 02, Demons); empty elsewhere. */
+  readonly mends: readonly string[];
+  /** How near its heart the shell's unrest has woken it (#545): 1 beside the heart, 0 at the last ring woken; null on ground not woken, the heart's and the hive's. */
+  readonly woken: number | null;
   /** A deposit's comb level, from 1, kept on either side's ground (spec 04, Combs); null at level 0. */
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
@@ -149,6 +153,8 @@ const RING_WITHIN: readonly number[] = [600, 180];
 /** The rings lit on a cell of `full` hold losing `net` a second, the shell's recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
 export const ringsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + RING_WITHIN.filter((s) => full / net <= s).length);
 
+const NONE: readonly string[] = [];
+
 /** A hold counts as full within this share: recovery tops it up by sums. */
 const WHOLE = 0.999;
 
@@ -188,6 +194,11 @@ export function readMap(state: GameState, still = false): MapReading {
     return at === null || at.now ? null : at.ever ? 'honey' : 'jelly';
   };
   const acting = slotReadouts(state).map((t) => ({ ability: t.ability, on: new Set(coveredBy(state, t)) }));
+  const stirred = shell.surges !== null && cells[shellHeart]?.side === 'shell' ? unrest(state) : 0;
+  const wakes = (key: string): number | null => {
+    const steps = distance(shell, key, shellHeart);
+    return steps < 1 || steps > stirred ? null : stirred === 1 ? 1 : 1 - (steps - 1) / (stirred - 1);
+  };
   const out = new Map<string, CellReading>();
   for (const [key, cell] of Object.entries(cells)) {
     const held = cell.side === 'hive';
@@ -215,6 +226,8 @@ export function readMap(state: GameState, still = false): MapReading {
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
+      mends: demonAt(shell, cells, key) === 'buer' ? neighbours(shell, key).filter((n) => cells[n]?.side === 'shell' && !isOpen(state, n)) : NONE,
+      woken: held ? null : wakes(key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
       pennant: end === key,

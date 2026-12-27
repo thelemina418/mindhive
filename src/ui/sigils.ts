@@ -112,7 +112,7 @@ export type Drawn = 'light' | 'dark';
 
 /**
  * How far the shell's hue sinks toward black on each sheet: at its deepest ground,
- * and on its heart. Less on the dark sheet, so the shell's deepest ground still
+ * and at its darkest, for its marks on honey. Less on the dark sheet, so the shell's deepest ground still
  * stands off it (`sheet.test.ts`).
  */
 export const SINK: Readonly<Record<Drawn, { readonly deep: number; readonly heart: number }>> = {
@@ -126,14 +126,21 @@ const both = (light: string, dark: string): string => `light-dark(${light}, ${da
 /** The shell's ground's colour on `sheet` at `depth` (0 at its shallowest ground, its hue itself; 1 at the shell's deepest): the deeper the darker. */
 export const groundOn = (hue: string, depth: number, sheet: Drawn): string => mix(hue, BLACK, SINK[sheet].deep * Math.max(0, Math.min(1, depth)));
 
-/** The shell's heart's colour on `sheet`: its darkest. */
+/** The shell's hue at its darkest on `sheet`. */
 export const heartOn = (hue: string, sheet: Drawn): string => mix(hue, BLACK, SINK[sheet].heart);
 
 /** The shell's fill at `depth`, as CSS: each sheet's colour, the one drawn following the sheet. */
 export const shellFill = (hue: string, depth: number): string => both(groundOn(hue, depth, 'light'), groundOn(hue, depth, 'dark'));
 
-/** The shell's heart's fill, as CSS. */
-export const heartFill = (hue: string): string => both(heartOn(hue, 'light'), heartOn(hue, 'dark'));
+/** The shell's heart's ground: a negative, black on both sheets, whatever its hue (#545). */
+export const HEART_GROUND = '#0d0d0b';
+
+
+/** How far a woken cell sinks toward its heart's black: `near` 1 beside the heart, 0 at the farthest cell unrest has woken. */
+const WOKEN = { far: 0.46, near: 0.86 } as const;
+
+/** The colour of ground its unrest has woken, the darker the nearer the heart, on either sheet: the seams tell it from the dark sheet. */
+export const wokenFill = (hue: string, near: number): string => mix(groundOn(hue, 1, 'light'), HEART_GROUND, WOKEN.far + (WOKEN.near - WOKEN.far) * Math.max(0, Math.min(1, near)));
 
 /** The shell's marks on the hive's honey (its bite, its husks' words): its hue at its darkest, to read on honey, which is the same on both sheets. */
 export const shellDark = (hue: string): string => heartOn(hue, 'light');
