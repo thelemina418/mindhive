@@ -96,14 +96,14 @@ export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32
  * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) with the brood
  * it starts with, Ascesis's smaller, and its honey; and the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
  * 04, The beeline), an aim of `beeline` going back to the aim it was drawn
- * over, and the halt, for a hive begins at the thorns. Orders `state` does not hold are a new game's. The
+ * over, and the limit on unrest, for a hive begins at none. Orders `state` does not hold are a new game's. The
  * swarm begins one, and so does a save whose attempt was in progress when
  * the tended hive arrived (#350), or the deeper hive (#475).
  */
 export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly orders: Pick<Orders, 'aim' | 'beeline'> & Partial<Orders> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
   return {
     ...attempt(state.map.seed, shell, attemptBees(shell) * vowBrood(vows)),
-    orders: { ...unlined({ ...DEFAULT_ORDERS, ...state.orders }), halt: false },
+    orders: { ...unlined({ ...DEFAULT_ORDERS, ...state.orders }), limit: null },
   };
 }
 

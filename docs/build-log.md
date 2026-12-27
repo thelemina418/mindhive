@@ -8205,3 +8205,13 @@ No time moves: the pace runner's plain player turns auto-swarm on as it takes th
 **How**: the panel was measured full at nine window sizes and needs no scrolling from 1280×720. Its head gives way to a short window before its rows do. The royal jelly is still paid as it is earned, so a hive that stays after the fall may spend it; the sheet only tells it.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #580 A limit on unrest, and its marks over the map
+
+**Built**: the order to stop at the thorns is a limit on unrest (`orders.limit`): none, the thorns, or a number to go up to. The unrest over the map is drawn as three marks with their numbers (`src/ui/unrestArt.tsx`), its surge a ring that fills.
+
+**Why**: the author wanted to say how high unrest may go, not only that it go no higher, and to read it by a symbol, a ring and an attack mark in place of a sentence.
+
+**How**: `pastThorns` takes the limit and bars each cell whose taking would raise unrest past it, or past where it is if that is higher. The line over the map was measured with a long front's word: the front and the unrest now stand one over the other up to 1360 px, and under the aim up to 1024 px, for the new control needs the room.
+
+No time moves: the pace runner's plain player sets no limit. The save is version 55; a hive that stopped at the thorns still does.

@@ -64,12 +64,15 @@ export const PRIORITIES: readonly Priority[] = ['deposits', 'front', 'heart'];
 /** What is wanted of a caste: a number, or `all` there is room for. */
 export type Want = number | 'all';
 
+/** How far the two arms may raise the shell's unrest: no higher than it is (`thorns`), up to a number, or as far as it goes (null). */
+export type Limit = 'thorns' | number | null;
+
 /**
  * The orders (spec 09, Bees; spec 04, The beeline), set in tending and kept
  * by the swarm: what is wanted of each trained caste; the training queue,
  * the next bees to train, first first, each taken out as it is trained; the aim and the beeline
- * (or null; it steers only while the aim is `beeline`); whether the two arms
- * stop at the thorns (`halt`, #563), which a swarm clears; and the builders'
+ * (or null; it steers only while the aim is `beeline`); how far the two
+ * arms may raise unrest (`limit`, #563, #580), which a swarm clears; and the builders'
  * `priority`.
  */
 export interface Orders {
@@ -77,8 +80,8 @@ export interface Orders {
   readonly queue: readonly TrainedCaste[];
   readonly aim: Aim;
   readonly beeline: Beeline | null;
-  /** Whether soldiers and melissae leave alone every cell of the shell's whose taking would raise its unrest. */
-  readonly halt: boolean;
+  /** Soldiers and melissae leave alone every cell of the shell's whose taking would raise its unrest past this. */
+  readonly limit: Limit;
   readonly priority: Priority;
 }
 
@@ -89,8 +92,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, no stop at the thorns, and the builders on the Heart first. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, halt: false, priority: 'heart' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, no limit on unrest, and the builders on the Heart first. */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, limit: null, priority: 'heart' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });

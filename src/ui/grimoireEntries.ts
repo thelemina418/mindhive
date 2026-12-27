@@ -69,13 +69,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Order: {
     title: 'Order',
-    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, and the builders’ priority. A swarm keeps them all, and clears only the beeline and the order to stop at the thorns.'],
+    body: ['A standing instruction you give the bees in tending, which they carry out through the next focus session or breather without asking you again: what is wanted of each caste, the training queue, the aim, and the builders’ priority. A swarm keeps them all, and clears only the beeline and the limit on unrest.'],
   },
   Aim: {
     title: 'Aim',
     body: [
       'The order that ranks which cells of the front the soldiers strike first. Wide strikes the shallowest ground. Deposits strikes toward the nearest rich deposit. Heart strikes toward the shell’s heart. Beeline strikes the beeline’s cells in order.',
-      'Soldiers fill the places of the first cells they can beat; those left over crowd the first cell they can beat together. Told to stop at the thorns, they leave alone any cell whose taking raises unrest.',
+      'Soldiers fill the places of the first cells they can beat; those left over crowd the first cell they can beat together. Under a limit on unrest, they leave alone any cell whose taking raises it further.',
     ],
   },
   Beeline: {

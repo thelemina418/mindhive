@@ -24,6 +24,7 @@ import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
 import { ThornLine } from './Thorns';
+import { HuskSign, SurgeSign, UnrestSign } from './unrestArt';
 import { capitalise } from './words';
 import { WorkGround } from './workArt';
 import { WORK_LINES, workName } from './workWords';
@@ -299,6 +300,12 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
             </g>,
             <HuskFlight key="husk" from={{ x: 0, y: 0 }} to={{ x: FLIGHT, y: 0 }} along={0.55} />,
           ],
+        },
+        {
+          name: 'Over the map',
+          reads: 'the shell’s unrest · a ring filling to its next surge · the wax each husk takes, and how many come',
+          cells: 3,
+          draw: [<UnrestSign key="unrest" />, <SurgeSign key="surge" through={0.6} />, <HuskSign key="husk" />].map((sign, at) => <g key={at} transform={`translate(${at * BOX} 0) scale(1.1)`}>{sign}</g>),
         },
         {
           name: 'Woken ground',
