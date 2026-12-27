@@ -13,3 +13,16 @@
 - **The Opening is Hekate's**: a wilderness, one drop of honey, and her voice. The drop is the player's attention, and becomes the Heart. She is a voice only, never drawn. One plain line still says what the game is and how a session works.
 - **Propylaia stays the gate at the Tree's foot**, and all ten spheres keep their shells. The Tree is there from the start, dark. Each banished shell lights its sphere, and a serpent rises along the way climbed.
 - **The first shared focus state serves the author alone**, on their own devices, with no accounts. Mindhive still works by itself in a browser, and sharing comes to other players later, as an option.
+
+## Round 2, settled
+
+- **A shell has no will.** Its hostile words change, and no rule with them: **Alarm** is **Unrest**, **Raid** is **Surge**, and "a rival hive" is "a hive come apart". Husk, demon, front and strike stay. The line over the map reads `Unrest 14 · 2 husks in 1:47`.
+- **A shell's heart is the drop of attention it swallowed**, the same drop the hive began with, so the two hearts mirror each other. Royal jelly is attention won back. The Goal reads `Banish Lilith`, and the report `Lilith banished · 41 min in`.
+- **A banished shell gathers again**, since entropy creeps back, and can be banished again. Its sphere stays redeemed for good.
+- **Propylaia is passed, not banished.** The Goal reads `Pass the gate`, and Hekate opens the way. It plays as it did.
+- **The rituals are the game's own rhythm**: beginning a focus session, tending, a breather, the swarm. Hekate teaches each once, the first time it is done. This is the parked tutorial (#507), with her lines (#347). Buttons keep their plain names; the mystery stays in her lines.
+- **The climb is told by the lit spheres, the serpent and Hekate alone.** No alchemical stage is named, and nothing is added to learn.
+- **Each planet's line can be the player's own**, in place of `Suits`. It is also what a dashboard or an agent reads.
+- **Meaning first on the planner, the hive's gain below it, at today's numbers.** ☉ keeps counting all focus. A Pillar added beyond the seven feeds ☉ alone.
+- **What the engine shares**: the Pillar, the phase (focus, breather or neither), when it began, its planned length, whether it is paused, and an optional label. Ended sessions are the history. Each game works out all else for itself.
+- **Any of the player's devices may begin, pause, end or switch.** An agent only reads, unless the player asks it to act. Switching Pillar ends one session and begins the next, so a session has one Pillar.
