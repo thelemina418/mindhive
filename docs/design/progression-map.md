@@ -14,6 +14,7 @@ A stall is a calm line, never a **flicker**: a cell the hive takes and loses bac
 - **Honey buys buildings' levels**, within an attempt. A swarm clears it.
 - **Pollen buys abilities**, within an attempt: one of two at set levels of a building.
 - **Royal jelly buys permanence**: seven Queen powers, one a lever, in any tending. Jelly comes from a shell's bounty, her first completion and her reliquaries.
+- **Renown buys a Hero's tree**: each Hero earns its own from the shells its hives banish, once a shell, more further up (#555).
 - **Deeds win achievements**: small lasting bonuses that gate nothing.
 
 Nothing opens because a lifetime total crossed a line. The next shell opens because the last one fell.

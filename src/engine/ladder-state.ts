@@ -6,6 +6,7 @@
  */
 import type { Planet } from './planets';
 import type { ShellId } from './shells';
+import type { HeroId } from './hero-state';
 
 /** The ladder as the state keeps it (spec 06): the shell attempted now, and one entry per defeat and per completion, kept forever. */
 export interface Ladder {
@@ -50,4 +51,6 @@ export interface Defeat {
   readonly vows: Vows;
   /** Credited seconds as handed to the `play` call it happened in: focus credits a call's seconds before playing them, so up to that call's length after the step. */
   readonly credited: number;
+  /** The Hero who led the hive, whose renown it is (`hero-trees.ts`); absent with none, and `every` for a defeat from before renown (save version 52). */
+  readonly hero?: HeroId | 'every';
 }

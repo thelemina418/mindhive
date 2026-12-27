@@ -36,10 +36,10 @@ const kept = (before: unknown) => withPlanets(before) as Record<string, unknown>
 /** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
 const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
 
-/** The ladder as version 28 holds it: no completion or reliquary recorded before version 27, each defeat's vows at level I. */
+/** The ladder as version 28 holds it: no completion or reliquary recorded before version 27, each defeat's vows at level I and, from version 52, counted for every Hero. */
 const laddered = (ladder: unknown) => {
-  const { defeats, ...rest } = ladder as { defeats: { vows: string[] }[] };
-  return { ...rest, defeats: defeats.map((d) => ({ ...d, vows: leveled(d.vows) })), completions: [], reliquaries: {} };
+  const { defeats, ...rest } = ladder as { defeats: { shell: string; vows: string[] }[] };
+  return { ...rest, defeats: defeats.map((d) => ({ ...d, vows: leveled(d.vows), ...(d.shell === 'propylaia' ? {} : { hero: 'every' }) })), completions: [], reliquaries: {} };
 };
 
 describe('version 19 of the save: the tended hive (#350)', () => {

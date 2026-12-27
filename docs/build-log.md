@@ -8111,3 +8111,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the author played the crosshair and found it did not read; the large number did. A count of thousands on a slow strike was exact and not legible.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #555 Renown, #556 the panel led by the Hero, #557 the Tree as one figure
+
+**Built**: a Hero's tree bought with renown, which each Hero earns from the shells its hives banish; Keystone and the 50-minute Sanctuary on the longer cooldown; the Heroes' page and the panel's head drawn as cells sharing edges; the Front group out of the panel, its aim on the line over the map; Works in the panel, ghosted until the selected cell can have one; keys between the map, the panel and the Tree; the Tree as eleven cells with no gaps and no paths, and the Queen powers as a table. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: on the way through Gamaliel nearly the whole of one Hero could be bought, with the jelly the Queen powers need. The Front said what the line over the map says, the Works were hard to find, and the Tree was one of the weaker surfaces.
+
+The plain player has no Hero and builds no Work, so no time moves. The save is version 52.

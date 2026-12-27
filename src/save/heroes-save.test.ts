@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
-import type { GameState, HeroAbilityId } from '../engine/engine';
+import { renown, type GameState, type HeroAbilityId } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { NO_HEROES, type Heroes } from '../engine/state';
 import { crafted } from '../engine/ground.test-helper';
@@ -19,25 +19,51 @@ const architect = {
   own: '0,1',
 };
 
+describe('version 52 of the save: a Hero grows by renown', () => {
+  it('pays back the jelly its tree cost, begins the trees again, and counts each shell past the gate for every Hero', () => {
+    const s = saved(50);
+    const trees = { warrior: { abilities: ['charge'], upgrades: [{ ability: 'warCry', form: 'first' }], slot: true }, architect: { abilities: [], upgrades: [{ ability: 'sanctuary', form: 'first' }], slot: false }, matriarch: { abilities: [], upgrades: [], slot: false } };
+    const v51 = {
+      ...s,
+      jelly: D(1),
+      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }, { shell: 'lilith', vows: {}, credited: 5 }] },
+      heroes: { picked: ['warrior', 'architect'], trees, next: { id: 'warrior', slots: [{ ability: 'warCry', form: 'first' }, { ability: 'charge', form: 'plain' }] } },
+      hero: { ...architect, uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300 } } },
+    };
+    const back = createSaveStore(fakeStorage({ [KEY]: text(v51, 51) })).load()!;
+    // The Warrior's 10, 5 and 25, and the Architect's 5.
+    expect(toNumber(back.jelly)).toBe(46);
+    expect(back.heroes).toEqual({ ...NO_HEROES, picked: ['warrior', 'architect'], next: { id: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }, { ability: 'quarry', form: 'plain' }] } });
+    expect(back.ladder.defeats.map((d) => d.hero)).toEqual([undefined, 'every']);
+    for (const hero of ['warrior', 'architect', 'matriarch'] as const) expect(renown(back, hero)).toBe(2);
+    // The hive under way goes on with what its Hero starts with, and what it had set off.
+    expect(back.hero).toEqual({ id: 'architect', slots: [{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300 } }, own: '0,1' });
+  });
+
+  it('refuses a defeat led by no Hero of the ladder’s', () => {
+    const s = crafted({});
+    const fell = (hero: string) => ({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0, hero }] } });
+    expect(createSaveStore(fakeStorage()).importText(text(fell('matriarch'), SAVE_VERSION)).ok).toBe(true);
+    expect(createSaveStore(fakeStorage()).importText(text(fell('oracle'), SAVE_VERSION)).ok).toBe(false);
+  });
+});
+
 describe('version 51 of the save: two abilities from the start, and upgrades by themselves', () => {
-  it('pays back a second ability bought, and keeps both upgrades of a fork', () => {
+  it('pays back a second ability bought; the rest of what a tree cost comes back at version 52', () => {
     const bare = { abilities: [], forks: [], slot: false };
     const heroes = { picked: ['warrior', 'architect'], trees: { warrior: { abilities: ['quarry', 'charge'], forks: ['warCry'], slot: true }, architect: { ...bare, abilities: ['keystone'] }, matriarch: bare }, next: null };
     const back = createSaveStore(fakeStorage({ [KEY]: text({ ...crafted({}), jelly: D(3), heroes }, 50) })).load()!;
-    expect(toNumber(back.jelly)).toBe(8);
-    expect(back.heroes.trees).toEqual({
-      warrior: { abilities: ['charge'], upgrades: [{ ability: 'warCry', form: 'first' }, { ability: 'warCry', form: 'second' }], slot: true },
-      architect: { abilities: ['keystone'], upgrades: [], slot: false },
-      matriarch: { abilities: [], upgrades: [], slot: false },
-    });
+    // 3, the 5 of a second ability, then the third ability's 10 twice, two upgrades of 5 and the slot's 25.
+    expect(toNumber(back.jelly)).toBe(3 + 5 + 20 + 10 + 25);
+    expect(back.heroes.trees).toEqual(NO_HEROES.trees);
   });
 });
 
 describe('version 50 of the save: the Heroes won and their trees (#538)', () => {
-  it('counts the Hero that leads a version 49 hive as won, and leaves it as it is', () => {
+  it('counts the Hero that leads a version 49 hive as won, with the abilities it starts with', () => {
     const { heroes: _, ...v49 } = { ...saved(50), hero: { ...architect, uses: {}, own: null } };
     const back = createSaveStore(fakeStorage({ [KEY]: text(v49, 49) })).load();
-    expect(back!.hero).toEqual({ ...architect, uses: {}, own: null });
+    expect(back!.hero).toEqual({ id: 'architect', slots: [{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: {}, own: null });
     expect(back!.heroes).toEqual({ ...NO_HEROES, picked: ['architect'] });
   });
 

@@ -7,7 +7,7 @@ import { withPlanets } from './planet-migration';
 import { advanceTo, beganAgainLines, bees, initialState, layOut, planetLevel, PLANETS, returnReport, shellOf, showsBeganAgain, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
-import { fakeStorage, KEY } from './store.test-helper';
+import { everyHero, fakeStorage, KEY } from './store.test-helper';
 
 /**
  * A version 36 save written by the game before #475, mid-session on A'arab
@@ -22,7 +22,8 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v36-mid-session.sa
 /** The fixture's state as version 36 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
-const kept = withPlanets(before) as Record<string, any>;
+const planeted = withPlanets(before) as Record<string, any>;
+const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
 const load = (text: string = TEXT): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** The fixture with its state changed by `change`. */

@@ -34,7 +34,7 @@ function draw(state: GameState = busy(true)) {
 
 const css = (name: string) => readFileSync(join(import.meta.dirname, name), 'utf8');
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const row = (root: Element, name: Row) => root.querySelector<HTMLElement>(`.panel [data-row="${name}"]`)!;
+const row = (root: Element, name: Row) => root.querySelector<HTMLElement>(`:is(.panel, .watch) [data-row="${name}"]`)!;
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 /** The cells ringed for a row, by key. */
 const linked = (root: Element) => [...root.querySelectorAll('svg.map .linked [data-linked]')].map((g) => g.getAttribute('data-linked')).sort();
@@ -61,7 +61,7 @@ afterEach(() => {
 describe('a row rings its cells (#369)', () => {
   it('names every row that acts on cells, once', () => {
     const { root } = draw();
-    for (const name of ROWS) expect(root.querySelectorAll(`.panel [data-row="${name}"]`).length, name).toBe(1);
+    for (const name of ROWS) expect(root.querySelectorAll(`:is(.panel, .watch) [data-row="${name}"]`).length, name).toBe(1);
     // No row is in the tab order for it: its own controls are.
     expect(root.querySelector('.panel [data-row][tabindex]')).toBeNull();
   });
@@ -73,9 +73,10 @@ describe('a row rings its cells (#369)', () => {
       await over(row(root, name));
       expect(linked(root), name).toEqual(cellsOf(host.state.value, name));
       expect(linked(root).length, name).toBeGreaterThan(0);
-      // The row takes the ring too, so the mark has two ends.
-      expect(row(root, name).hasAttribute('data-ringed'), name).toBe(true);
+      // The row takes the ring too, so the mark has two ends; the line over the map is read without one.
+      if (name !== 'aim' && name !== 'unrest') expect(row(root, name).hasAttribute('data-ringed'), name).toBe(true);
     }
+    await leave(root.querySelector('.watch')!);
     await leave(root.querySelector('.panel')!);
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
@@ -90,14 +91,6 @@ describe('a row rings its cells (#369)', () => {
     // A row that acts on no cell clears it.
     await over(root.querySelector('.panel [aria-label="Bees"] .section-head')!);
     expect(linked(root)).toEqual([]);
-  });
-
-  it('an aim’s word pointed at rings the cells that word would rank first', async () => {
-    const { root, host } = draw(busy());
-    for (const aim of ['wide', 'deposits', 'heart', 'beeline'] as const) {
-      await over(row(root, `aim:${aim}`));
-      expect(linked(root), aim).toEqual(cellsOf(host.state.value, `aim:${aim}`));
-    }
   });
 
   it('a touch never points', async () => {
@@ -194,6 +187,7 @@ describe('the ring is one mark (#369)', () => {
     }
     // The selected cell keeps its outline, a different mark, and selection alone draws no pencil.
     expect(cell(root, '1,0').querySelector('.picked')).not.toBeNull();
+    await leave(root.querySelector('.watch')!);
     await leave(root.querySelector('.panel')!);
     expect(root.querySelector('svg.map .linked')).toBeNull();
     expect(cell(root, '1,0').querySelector('.picked')).not.toBeNull();

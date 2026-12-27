@@ -14,7 +14,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { TUNING } from '../engine/tuning';
-import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { BUILT_V30, everyHero, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
@@ -66,7 +66,8 @@ describe('the Queen powers in the save', () => {
 const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v40-mid-session.save.json'), 'utf8');
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
-const kept = withPlanets(before) as Record<string, any>;
+const planeted = withPlanets(before) as Record<string, any>;
+const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */

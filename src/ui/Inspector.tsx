@@ -8,7 +8,7 @@
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of the shell's, with the pennant before it, which draws the shortest
  * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last; on a held cell, once the
- * Lodge allows one, the sheet of Works (`WorkSheet.tsx`). A comb is raised from
+ * Lodge allows one, the way to the panel's Works (`WorksGroup.tsx`). A comb is raised from
  * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
  * `permits`. During focus and breathers it shows the card alone. A planet
  * clicked in the planet row has a card in the same grammar, its symbol on the
@@ -26,7 +26,7 @@ import { inspection, sideOf } from './inspect';
 import { planetInspection } from './inspectPlanet';
 import { Card, type Mark } from './InspectorCard';
 import { Pennant } from './Pennant';
-import { ordersWork } from './WorkSheet';
+import { ordersWork } from './WorksGroup';
 import { lookOf } from './sigils';
 
 export interface InspectorProps {
@@ -35,7 +35,7 @@ export interface InspectorProps {
   cell: string | null;
   /** The totals between the hive's steps, while it plays. */
   run?: Between | null;
-  /** Opens the sheet of Works on the cell (`WorkSheet.tsx`). */
+  /** Goes to the panel's Works with the cell selected (`WorksGroup.tsx`). */
   onWork?: (cell: string) => void;
   dispatch: (action: Action) => void;
   now: () => number;

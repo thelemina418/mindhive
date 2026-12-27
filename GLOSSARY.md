@@ -131,8 +131,12 @@ What a Hero can set off in tending, which acts in the session after and then wai
 _Avoid_: Spell, skill, power (that is the Queen's); ability alone (that is a building's)
 
 **Hero upgrade**:
-One of the two changes royal jelly buys a Hero ability, of which it takes one at a time. "Upgrade" alone is fine where the Hero ability is named.
+One of the two changes renown buys a Hero ability, of which it takes one at a time. "Upgrade" alone is fine where the Hero ability is named.
 _Avoid_: Fork, form (in copy), talent
+
+**Renown**:
+What a Hero earns when a hive it leads banishes a shell, once a shell, more for one further up the ladder. Each Hero has its own, and it buys that Hero's tree and nothing else. Never lost.
+_Avoid_: Experience, XP, level, reputation, fame, Hero points, royal jelly (that buys Queen powers)
 
 **Quarry**:
 The Warrior's Hero ability that makes one cell of the shell's take double.

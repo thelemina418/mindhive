@@ -313,7 +313,7 @@ export const TUNING = {
   /**
    * Heroes (spec 09, Heroes; ADR 0039): a Hero has `slots` slots; a use costs
    * a cooldown in minutes of credited focus, `cell` for one of `aimed`, which
-   * go to a cell, and `other` for the rest. A Warrior's cooldowns are
+   * go to a cell, that acts for less than that, and `other` for the rest. A Warrior's cooldowns are
    * `warrior` minutes shorter for each cell taken, an Architect's Works built
    * × `architect` as fast, a Matriarch's hive begun with × `matriarch` the
    * bees. Each ability acts for `minutes` of the hive's time. A table of
@@ -321,7 +321,9 @@ export const TUNING = {
    * `warCry`; a Quarry takes × `quarry`; the cells beside a Raising day gain
    * `raisingDay` of it; what a Work adds is × `keystone`; bees hatch (and
    * train) × `highSummer` as fast; a Call to arms takes `callToArms` of the
-   * workers crowding the honey.
+   * workers crowding the honey. `tree` is what each costs in renown; a shell
+   * banished gives the Hero that led `renown.base`, and 1 more each `every`
+   * places up the ladder (`hero-trees.ts`; #555).
    */
   heroes: {
     slots: 2,
@@ -347,7 +349,8 @@ export const TUNING = {
     keystone: [2, 2, 3] as [number, number, number],
     highSummer: 4,
     callToArms: 0.25,
-    tree: { ability: 10, upgrade: 5, slot: 25 },
+    tree: { ability: 3, upgrade: 2, slot: 4 },
+    renown: { base: 2, every: 2 },
   },
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },

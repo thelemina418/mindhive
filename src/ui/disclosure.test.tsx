@@ -106,7 +106,7 @@ describe('the Opening (spec 03, Disclosure)', () => {
 });
 
 describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the Bees, the Honey, the Buildings and the Front (spec 09, The panel; #305; #368)', () => {
+  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the Bees, the Honey, the Buildings and the aim (spec 09, The panel; #305; #368)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Propylaia's ground and its heart, in its hue.
@@ -121,26 +121,27 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The map's own line under it: Keys (#524) and Fit (#298).
     expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Keys', 'Fit']);
     // Outside the map: the honey and the bee count (the top strip's), the Goal, Begin focus, then the panel's groups under
-    // their captions with their controls (#368, #477): Bees, Honey, Buildings, and Front; and over the map the front's word (#504). Nothing else.
+    // their captions with their controls (#368, #477): Bees, Honey and Buildings; and over the map the aim and the front's word (#504, #556). Nothing else.
     // 36 bees, every one a worker, on four held cells of 4 places: 20 crowd them. The 540 honey a new game starts with
     // covers every building's first level, or two levels of one.
     // Along the map's foot, the session's line (#370): empty, and with no plan yet, ruled for no length.
     const line = root.querySelector('.session-line')!;
     expect([line.getAttribute('data-mode'), line.textContent]).toEqual(['tending', 'Session']);
     const watch = root.querySelector('.watch')!;
-    expect(watch.textContent).toBe('Holding');
+    expect(watch.querySelector('.stands')!.textContent).toBe('Holding');
+    expect([...watch.querySelectorAll('select')].map((e) => e.getAttribute('aria-label')?.split(' · ')[0])).toEqual(['Aim']);
     watch.remove();
     map.remove();
     root.querySelector('.map-tools')?.remove();
     line.remove();
     // The groups are rows of marks and bars (ADR 0025): each row as its name reads it, and each control by its name.
-    const groups = ['Bees', 'Honey', 'Buildings', 'Front'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
-    expect(groups.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    const groups = ['Bees', 'Honey', 'Buildings'].map((name) => root.querySelector(`.panel > [aria-label="${name}"]`)!);
+    expect(groups.map((g) => g.querySelector('.section-head')?.textContent)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(groups[0]!.querySelector('.mix')?.getAttribute('aria-label')).toBe('Bees · 36 · workers 36');
     // The honey whole, and a row for the one yield Propylaia's ground has, no deposit of it held: no comb, so no control.
     expect(groups[1]!.querySelector('.honey-bar')?.getAttribute('aria-label')).toBe('Honey · 2.1/s · kept 2.1/s · with the ground full 1.6/s · 20 crowding');
     expect([...groups[1]!.querySelectorAll('.lever-row')].map((r) => r.textContent)).toEqual(['Deposits ×4 · none held']);
-    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All', 'Aim · wide · nothing to strike']);
+    expect(groups.flatMap((g) => rowReads(g))).toEqual(['Workers · 36 · 16 places · 20 crowding', 'Nurses · 0 · room 0 · wanted All', 'Builders · 0 · room 0 · wanted All', 'Soldiers · 0 · room 0 · wanted All']);
     // Each building's next level leads, with what it gains; how many of its caste are wanted, and when, wait behind the caste's count.
     const raise = leverReadout(seen()).map((r) => `Raise the ${capitalise(r.kind)} a level, ${fmt(r.price)} honey · ${nextLine(r)}`);
     const caste = (name: string) => `${name} · 0 · room 0 · wanted All`;
@@ -152,10 +153,6 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[2],
       caste('Soldiers'),
       raise[3],
-      'wide',
-      'deposits',
-      'heart',
-      'beeline',
     ]);
     for (const g of groups) g.remove();
     expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus']);
@@ -172,14 +169,14 @@ describe('the first screen (spec 03, Disclosure)', () => {
       honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
       goal: root.querySelector('.goal .value')?.textContent === "Pass the gate",
       // The orders are the mix of castes, and the aim.
-      orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('[aria-label="Front"] .aim-row [role="group"]')?.getAttribute('aria-label')?.startsWith('Aim ·') === true,
+      orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('.watch .aim select')?.getAttribute('aria-label')?.startsWith('Aim ·') === true,
       beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
       buildings: root.querySelector('[aria-label="Buildings"]') !== null,
       honeyWhole: root.querySelector('[aria-label="Honey"] .honey-bar') !== null,
     };
     expect(Object.values(nine).filter(Boolean)).toHaveLength(9);
     // The tending panel holds those four groups and nothing more; no later control, screen, row or line is there yet.
-    expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings']);
     for (const later of ['Planets', 'Screens', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal and the session's control, and nothing else (#368).

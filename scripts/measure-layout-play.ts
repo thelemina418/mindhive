@@ -89,9 +89,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322, #368): its four groups stand, Bees, Honey, Buildings and Front. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its groups stand, Bees, Honey and Buildings. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 4) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Honey, Buildings and Front should all stand`);
+  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Honey and Buildings should all stand`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

@@ -1,41 +1,25 @@
 /**
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
  * screen in the map's place, the panel kept beside it (#504), where the next
- * attempt is planned. The shells drawn as the Tree of Life with a readout under it
- * (`ShellTree`, #327), where the next shell is marked, and the Swarm row
- * under that (`Swarm`, #471); then its groups, each
- * under a rule and a caption, a row its name and number over its effect with
- * its one control at the right (#371): the vows for the next attempt (once
- * a shell has fallen), each at a level its control chooses, the Queen powers
- * (ADR 0028), and the achievements held, read-only, once any is held. Every
- * number is a pure engine readout, and every control asks `permits`, so it
- * is drawn disabled where the engine would refuse it. No control acts on
- * more than one row.
+ * attempt is planned. At its left the shells as one figure (`ShellTree`,
+ * #557) with the one chosen read under it, where the next is marked, and on a
+ * phone the Swarm row (`Swarm`, #471). At its right, each under a caption:
+ * the Queen powers (ADR 0028), a table read across, each power's building,
+ * what it multiplies now and next, what the hive makes with each, and its
+ * price; the vows for the next attempt (once a shell has fallen), each at a
+ * level its control chooses; and the achievements held, read-only, once any
+ * is. Every number is a pure engine readout, and every control asks
+ * `permits`, so it is drawn disabled where the engine would refuse it. No
+ * control acts on more than one row.
  */
 import { achievementReadout, boundWords, permits, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
+import { KindMark } from './buildArt';
 import { figures } from './figures';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
 import { Swarm } from './Swarm';
 import { capitalise } from './words';
-
-/** One row: its readout's three parts and its one button, which sends `intent`. */
-export interface TreeRow {
-  readonly key: string;
-  readonly name: string;
-  readonly number: string;
-  readonly effect: string;
-  /** The button's words and its accessible name. */
-  readonly button: { readonly label: string; readonly name: string };
-  readonly intent: Intent;
-}
-
-/** One group of the page: its name and its rows, read from the state. */
-export interface TreeGroup {
-  readonly name: string;
-  readonly rows: (state: GameState) => readonly TreeRow[];
-}
 
 /**
  * A vow's readout (spec 09, What lasts) on the shell marked: `Adamant · II ·
@@ -61,19 +45,6 @@ function powerNow(r: PowerReadout): string {
   return `now ${now}/${r.unit} → ${next}`;
 }
 
-/** A Queen power's row, named for its building: `Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4`, its button the next level's price (`5 jelly`). */
-export const powerRow = (r: PowerReadout): TreeRow => ({
-  key: r.planet,
-  name: capitalise(r.kind),
-  number: `${r.word} ×${fmt(D(r.gives))} → ×${fmt(D(r.next))}`,
-  effect: powerNow(r),
-  button: { label: `${fmt(D(r.price))} jelly`, name: `${capitalise(r.kind)}, next level, ${fmt(D(r.price))} jelly` },
-  intent: { type: 'buyPower', power: r.planet },
-});
-
-/** The page's groups of rows under the Tree and its vows, in order. */
-export const GROUPS: readonly TreeGroup[] = [{ name: 'Queen powers', rows: (s) => queenReadout(s).map(powerRow) }];
-
 export interface TreeProps {
   state: GameState;
   dispatch: (action: Action) => void;
@@ -84,38 +55,57 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="tree-page" aria-label="Tree">
-      <section class="tree-group" aria-label="Shells">
-        <h2 class="label">Shells</h2>
-        <ShellTree state={s} send={send} />
-        {/* Where the marked shell is read, the swarm that goes there (#471). */}
-        <Swarm state={s} dispatch={dispatch} now={now} onTree />
-      </section>
-      <VowsTaken state={s} send={send} />
-      {GROUPS.map((group) => {
-        const rows = group.rows(s);
-        return rows.length === 0 ? null : (
-          <section key={group.name} class="tree-group" aria-label={group.name}>
-            <h2 class="label">{group.name}</h2>
-            <ul>
-              {rows.map((row) => (
-                <li key={row.key} class="tree-row">
-                  <span class="readout">
-                    <span class="name">{row.name}</span>
-                    <span class="dot"> · </span>
-                    <span class="value">{row.number}</span>
-                    <span class="dot"> · </span>
-                    <span class="effect">{row.effect}</span>
-                  </span>
-                  <button type="button" aria-label={row.button.name} disabled={permits(s, row.intent) !== true} onClick={() => send(row.intent)}>
-                    {row.button.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-      <AchievementsHeld state={s} />
+      <div class="tree-sheet">
+        <section class="tree-group" aria-label="Shells">
+          <ShellTree state={s} send={send}>
+            {/* Where the marked shell is read, the swarm that goes there (#471). */}
+            <Swarm state={s} dispatch={dispatch} now={now} onTree />
+          </ShellTree>
+        </section>
+        <div class="tree-rest">
+          <QueenPowers state={s} send={send} />
+          <VowsTaken state={s} send={send} />
+          <AchievementsHeld state={s} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The Queen powers, each named for its building: `Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4`, and the next level's price. */
+function QueenPowers({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
+  return (
+    <section class="tree-group" aria-label="Queen powers">
+      <div class="tree-head">
+        <h2 class="label">Queen powers</h2>
+        <span>{fmt(s.jelly)} royal jelly</span>
+      </div>
+      <ul>
+        {queenReadout(s).map((r) => {
+          const intent: Intent = { type: 'buyPower', power: r.planet };
+          const price = `${fmt(D(r.price))} jelly`;
+          return (
+            <li key={r.planet} class="tree-row power" data-held={r.level > 0 || undefined}>
+              <span class="mark">
+                <KindMark kind={r.kind} />
+              </span>
+              <span class="readout">
+                <span class="name">{capitalise(r.kind)}</span>
+                <span class="dot"> · </span>
+                <span class="lever-word">{r.word}</span>{' '}
+                <span class="value">
+                  ×{fmt(D(r.gives))} <i>→ ×{fmt(D(r.next))}</i>
+                </span>
+                <span class="dot"> · </span>
+                <span class="effect">{powerNow(r)}</span>
+              </span>
+              <button type="button" aria-label={`${capitalise(r.kind)}, next level, ${price}`} disabled={permits(s, intent) !== true} onClick={() => send(intent)}>
+                {price}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

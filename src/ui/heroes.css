@@ -1,302 +1,152 @@
-/* The Hero (#537): the panel's last group (`HeroGroup.tsx`), the sheet a Hero is chosen on (`HeroSheet.tsx`), on the reports' scrim and card, and the mark of a cell a Hero ability acts on (`Acted`, frontArt.tsx). Imported after panels.css, report.css and buildings.css. */
+/* The Hero (#537, #555): the cells its page and the panel's head are made of (`Face`, abilityArt.tsx), the head of the panel (`HeroGroup.tsx`), and the mark of a cell a Hero ability acts on (`Acted`, frontArt.tsx). Imported after panels.css and buildings.css; the page is hero-page.css. */
 
-/* ---------- The group: one row of buttons, each as wide as the next. ---------- */
+/* ---------- A cell as a control: the map's shape, cut to it, so cells side by side share an edge and each takes only its own ground to the pointer. ---------- */
 
-/* The Hero's name opens its sheet: a control without a box, as a caste's count is. */
-.panel .hero-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3125rem;
+.hex-cell {
+  --hex: 3.25rem;
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
   margin: 0;
   padding: 0;
   border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: var(--ink);
+}
+
+.hex-cell .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hex-cell .face > .ground {
+  fill: var(--ground);
+}
+
+/* Each cell draws the half of the line that is its own: twice the width, cut at the edge. */
+.hex-cell .face > .edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+}
+
+/* Pointed at, the pencil's line; by keyboard, the focus ring's weight; both inside the cell, which cuts whatever is past it. */
+.hex-cell:not(:disabled)::after,
+.panel .hex-cell[data-ringed]::after {
+  content: none;
+}
+
+.hex-cell:hover .face > .edge,
+.hex-cell[data-ringed] .face > .edge {
+  stroke: var(--pencil);
+  stroke-width: 8;
+}
+
+.hex-cell:focus-visible {
+  outline: none;
+}
+
+.hex-cell:focus-visible .face > .edge {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+
+.hex-cell:not(:disabled):active {
+  box-shadow: none;
+}
+
+/* ---------- The head of the panel: the Hero, its slots, and the words of the one pointed at. ---------- */
+
+.hero-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 3.25rem) minmax(0, 1fr);
+  align-items: center;
+}
+
+.hero-reads {
+  display: grid;
+  margin: 0 0 0 0.75rem;
   font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1rem;
-}
-
-.hero-slots {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-  margin-top: 0.375rem;
-}
-
-.panel :is(.hero-slot, .hero-pick) {
-  position: relative;
-  box-sizing: border-box;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  row-gap: 0.0625rem;
-  height: 2.75rem;
-  margin: 0;
-  padding: 0 0.375rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  line-height: 1.0625rem;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.hero-slot b,
-.panel .hero-pick {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.hero-slot .hero-stands {
-  white-space: nowrap;
-}
-
-/* The Hero's emblem before its name. */
-.hero-name .emblem {
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: -0.0625rem 0;
-}
-
-/* In a session it is read, not pressed: its box as the button's, in rule. */
-span.hero-slot {
-  border: 1.5px solid var(--rule);
-  border-radius: 3px;
-}
-
-/* Acting: filled with ink, as what is on is. */
-.panel .hero-slot[data-state='acting'] {
-  border-style: solid;
-  border-color: var(--ink);
-  background-color: var(--ink);
-  color: var(--ground);
-}
-
-/* A slot with nothing in it opens the Hero's page. */
-.panel .hero-slot[data-state='empty'] {
-  border: 1.5px dashed var(--faint);
-  color: var(--soft);
-}
-
-/* Cooling down: soft, and how far the focus has brought it along its foot. */
-.panel .hero-slot[data-state='waiting'] {
-  border: 1.5px dashed var(--faint);
-  color: var(--soft);
-}
-
-.hero-slot .saved {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 0.1875rem;
-  background: var(--soft);
-}
-
-/* ---------- The sheet. ---------- */
-
-.hero-sheet h2 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 0.875rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 2px solid var(--ink);
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.hero-sheet .hero-choice {
-  display: flex;
-  margin-bottom: 0.875rem;
-}
-
-.hero-choice button {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.375rem;
-}
-
-/* One not won yet: soft, as what is unavailable is. */
-.hero-choice button:not([data-won], [aria-pressed='true']) {
-  color: var(--soft);
-}
-
-.hero-choice .emblem {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-/* The Hero shown: its emblem leading, its portrait beside it, then its words. */
-.hero-told {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 0.75rem;
-}
-
-.hero-told .emblem {
-  width: 6rem;
-  height: 6rem;
-}
-
-.hero-told .portrait {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-
-.report .hero-item {
-  color: var(--soft);
-  font-size: 0.875rem;
-}
-
-.report .hero-story {
-  margin: 0.125rem 0 0;
+.hero-reads b {
   font-size: 0.9375rem;
-  line-height: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.hero-reads .hero-stands {
+  color: var(--soft);
+}
+
+/* Two lines' room, whatever is read there. */
+.panel .hero-does {
+  grid-column: 1 / -1;
+  min-height: 2.125rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
   text-wrap: pretty;
 }
 
-/* The longest story's room, so choosing another moves nothing under it. */
-@media (min-width: 40rem) {
-  .hero-told .hero-story {
-    min-height: 5.25rem;
-  }
-}
-
-.report .hero-passive {
-  margin-top: 0.625rem;
+.panel .hero-pick {
+  width: 100%;
+  height: 2.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
-.hero-abilities {
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
+/* Not to be set off now: soft, but for one ready that waits for a cell, which keeps its ink. */
+.hero-slot:is([data-state='waiting'], [data-state='empty'], [data-state='locked']) {
+  color: var(--soft);
 }
 
-.hero-abilities li {
-  display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 1rem;
-  row-gap: 0.375rem;
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--rule);
+.hero-slot:is([data-state='waiting'], [data-state='empty'], [data-state='locked']) .face > .edge {
+  stroke: var(--faint);
 }
 
-.hero-take {
-  grid-column: 1;
+.hero-slot[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Ready, and pressing it sets it off: the line a step heavier. */
+.hero-slot[data-state='ready'][aria-disabled='false'] .face > .edge {
+  stroke-width: 9;
+}
+
+/* Cooling down: filled from its foot as far as the focus has brought it. */
+.hero-slot .rise {
+  fill: color-mix(in srgb, var(--ink) 14%, var(--ground));
+}
+
+/* Acting: filled with ink, as what is on is. */
+.hero-slot[data-state='acting'] {
+  color: var(--ground);
+}
+
+.hero-slot[data-state='acting'] .face > :is(.ground, .edge) {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.hex-cell .left {
+  fill: currentColor;
+  font-size: 23px;
   font-weight: 600;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.report .hero-does {
-  grid-column: 2;
-  font-size: 0.875rem;
-  line-height: 1.1875rem;
-}
-
-/* Two lines' room, so another form moves nothing. */
-@media (min-width: 40rem) {
-  .hero-abilities .hero-does {
-    display: grid;
-    align-content: center;
-    min-height: 2.375rem;
-  }
-}
-
-.hero-abilities li:not([data-taken]) .hero-does {
-  color: var(--soft);
-}
-
-/* Under an ability, both its upgrades, each with what it does and its own button. */
-.hero-upgrades {
-  grid-column: 2 / -1;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-abilities .hero-upgrades li {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 1.875rem;
-  padding: 0.125rem 0;
-  border-top: 1px dotted var(--rule);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  color: var(--soft);
-}
-
-.hero-abilities .hero-upgrades li[data-picked] {
-  color: var(--ink);
-}
-
-/* An ability had has its line to itself; one not had, and the third slot, their price at the row's end. */
-.report .hero-does:has(+ .hero-upgrades) {
-  grid-column: 2 / -1;
-}
-
-/* What royal jelly buys. Honey fills only what honey pays for, so it stands in outline. */
-.hero-grow {
-  min-width: 4.75rem;
-  padding: 0.125rem 0.625rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.hero-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  padding-top: 0.875rem;
-  border-top: 1px solid var(--rule);
-}
-
-.report .hero-foot p {
-  flex: 1 1 14rem;
-  color: var(--soft);
-  font-size: 0.875rem;
-  line-height: 1.1875rem;
-}
-
-.hero-lead:not(:disabled) {
-  background-color: var(--honey);
-  color: var(--on-honey);
-}
-
-@media (max-width: 40rem) {
-  .hero-told {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 0.5rem;
-  }
-
-  .hero-told > div {
-    grid-column: 1 / -1;
-  }
-
-  .hero-choice .emblem {
-    display: none;
-  }
-
-  .hero-abilities li {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .hero-upgrades {
-    align-self: stretch;
-  }
+/* An item waits: the unread's quiet dot, inside the cell. */
+.panel .hero-name[data-unseen] .face > .ground {
+  fill: color-mix(in srgb, var(--ink) 14%, var(--ground));
 }
 
 /* ---------- On the map: the six corners of a cell a Hero ability acts on. ---------- */

@@ -1,11 +1,11 @@
 /**
  * What the player keeps of the Heroes from hive to hive (spec 09, Heroes;
  * ADR 0039; #538): those won, each by the item that brings it, each one's
- * tree grown with royal jelly, and the Hero planned for the next hive.
- * Leading a hive by one is `heroes.ts`'s. Pure.
+ * tree grown with the renown it has earned (#555), and the Hero planned for
+ * the next hive. Leading a hive by one is `heroes.ts`'s. Pure.
  */
-import { gte, sub } from './num';
-import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type HeroTree } from './state';
+import { shellById, type ShellId } from './shells';
+import { FORMS, HERO_ABILITIES, HERO_IDS, type Defeat, type Form, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type HeroTree } from './state';
 import { TUNING } from './tuning';
 
 const T = TUNING.heroes;
@@ -42,7 +42,7 @@ export const hasForm = (tree: HeroTree, ability: HeroAbilityId, form: Form): boo
 /** How many slots `tree` gives. */
 export const slotsOf = (tree: HeroTree): number => T.slots + (tree.slot ? 1 : 0);
 
-/** The royal jelly `grows` costs: an ability, an upgrade and the slot each have one price. */
+/** The renown `grows` costs: an ability, an upgrade and the slot each have one price. */
 export const growthPrice = (grows: Growth): number => T.tree[grows.kind];
 
 /** Whether `tree` may grow `grows`, its price aside: an ability not had, an upgrade of one that is, or the third slot once there are three abilities to fill it. */
@@ -53,15 +53,37 @@ export function growsNext(tree: HeroTree, hero: HeroId, grows: Growth): boolean 
   return grows.kind === 'ability' ? !has.includes(grows.ability) : has.includes(grows.ability) && !hasForm(tree, grows.ability, grows.form);
 }
 
-/** Whether `hero`'s tree may grow `grows` now: won, next on its tree, and the jelly covers it. */
-export const mayGrow = (state: Pick<GameState, 'ladder' | 'heroes' | 'jelly'>, hero: HeroId, grows: Growth): boolean =>
-  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && gte(state.jelly, growthPrice(grows));
+/** The renown a Hero earns as a hive it leads banishes `shell`, once a shell: `base`, and one more for every `every` places up the ladder. */
+export const renownOf = (shell: ShellId): number => T.renown.base + Math.floor(shellById(shell).place / T.renown.every);
 
-/** `state` with `grows` paid for in jelly and kept. */
+/** The shells that count toward `hero`'s renown: those a hive it led has banished, each once. */
+const banishedBy = (defeats: readonly Defeat[], hero: HeroId): Set<ShellId> => new Set(defeats.filter((d) => d.hero === hero || d.hero === 'every').map((d) => d.shell));
+
+/** What `tree` has cost in renown. */
+const spentOn = (tree: HeroTree): number => T.tree.ability * tree.abilities.length + T.tree.upgrade * tree.upgrades.length + (tree.slot ? T.tree.slot : 0);
+
+/** The renown `hero` has to spend: what it has earned less what its tree cost. */
+export const renown = ({ ladder, heroes }: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId): number =>
+  Math.max(0, [...banishedBy(ladder.defeats, hero)].reduce((sum, shell) => sum + renownOf(shell), 0) - spentOn(heroes.trees[hero]));
+
+/** The renown `hero` would earn if a hive it leads banished `shell`: none where one has. */
+export const renownFrom = ({ ladder }: Pick<GameState, 'ladder'>, hero: HeroId, shell: ShellId): number => (banishedBy(ladder.defeats, hero).has(shell) ? 0 : renownOf(shell));
+
+/** What the defeat at `index` of `defeats` earned, and who: null where no Hero led, or that Hero had banished the shell before. */
+export function renownAt(defeats: readonly Defeat[], index: number): { readonly hero: HeroId; readonly renown: number } | null {
+  const { shell, hero } = defeats[index]!;
+  return hero === undefined || hero === 'every' || banishedBy(defeats.slice(0, index), hero).has(shell) ? null : { hero, renown: renownOf(shell) };
+}
+
+/** Whether `hero`'s tree may grow `grows` now: won, next on its tree, and its renown covers it. */
+export const mayGrow = (state: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId, grows: Growth): boolean =>
+  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && renown(state, hero) >= growthPrice(grows);
+
+/** `state` with `grows` kept: what it cost is read off the tree. */
 export function growHero(state: GameState, hero: HeroId, grows: Growth): GameState {
   const was = state.heroes.trees[hero];
   const tree: HeroTree = grows.kind === 'slot' ? { ...was, slot: true } : grows.kind === 'ability' ? { ...was, abilities: [...was.abilities, grows.ability] } : { ...was, upgrades: [...was.upgrades, { ability: grows.ability, form: grows.form }] };
-  return { ...state, jelly: sub(state.jelly, growthPrice(grows)), heroes: { ...state.heroes, trees: { ...state.heroes.trees, [hero]: tree } } };
+  return { ...state, heroes: { ...state.heroes, trees: { ...state.heroes.trees, [hero]: tree } } };
 }
 
 /** Whether `slots` make sense for `hero`, whatever its tree: one to three of its own abilities, no two the same. */

@@ -64,8 +64,8 @@ export const actsFor = (ability: HeroAbilityId, form: Form): number => inForm(T.
 /** Whether `ability` is aimed at a cell. */
 export const isAimed = (ability: HeroAbilityId): boolean => (T.aimed as readonly string[]).includes(ability);
 
-/** The credited focus seconds a use of `ability` costs. */
-export const cooldownOf = (ability: HeroAbilityId): number => (isAimed(ability) ? T.cooldown.cell : T.cooldown.other) * 60;
+/** The credited focus seconds a use of `ability` in `form` costs: less for one aimed at a cell, but where it would act for all of them. */
+export const cooldownOf = (ability: HeroAbilityId, form: Form): number => (isAimed(ability) && inForm(T.minutes[ability], form) < T.cooldown.cell ? T.cooldown.cell : T.cooldown.other) * 60;
 
 /** Float error a second forgives, by sums of small advances. */
 const SLACK = 1e-6;

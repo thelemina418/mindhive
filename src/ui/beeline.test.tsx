@@ -47,9 +47,14 @@ const click = async (el: Element | null) => {
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
 const action = (root: Element, name: string) => [...(inspector(root)?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === name) ?? null;
 const actions = (root: Element) => [...(inspector(root)?.querySelectorAll('.inspector-actions button') ?? [])].map((b) => b.textContent?.trim());
-/** The Aim row's four choices: each word, whether it is the one in effect, and whether it can be chosen. */
-const aims = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>('[aria-label="Front"] .aim-row button')].map((b) => `${b.textContent?.trim()}${b.getAttribute('aria-pressed') === 'true' ? ' on' : ''}${b.disabled ? ' unavailable' : ''}`);
-const aim = (root: Element, word: string) => [...root.querySelectorAll<HTMLButtonElement>('[aria-label="Front"] .aim-row button')].find((b) => b.textContent?.trim() === word) ?? null;
+/** The aim's four choices, over the map: each word, whether it is the one in effect, and whether it can be chosen. */
+const aims = (root: Element) => [...root.querySelectorAll<HTMLOptionElement>('.watch .aim option')].map((o) => `${o.textContent?.trim()}${o.selected ? ' on' : ''}${o.disabled ? ' unavailable' : ''}`);
+const aim = async (root: Element, word: string) => {
+  const select = root.querySelector<HTMLSelectElement>('.watch .aim select')!;
+  select.value = word;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  await Promise.resolve();
+};
 /** How the map draws each pennant: `aimed`, or `quiet` while the aim is not the beeline. */
 const drawn = (root: Element) => [...root.querySelectorAll('svg.map [data-beeline-end]')].map((g) => g.getAttribute('data-beeline-end'));
 const pennants = (root: Element) => [...root.querySelectorAll('svg.map [data-cell]')].filter((g) => g.querySelector('[data-beeline-end]')).map((g) => g.getAttribute('data-cell'));
@@ -76,19 +81,17 @@ describe('the beeline on the map and in the Inspector (spec 04, The beeline)', (
     // One line from the hive's ground through each of its cells, none taken yet.
     expect(line(app.root)).toEqual(tapped.map(() => 'to take'));
     expect(app.root.querySelector('svg.map [data-beeline-end] path')?.getAttribute('d')).toBe(PENNANT);
-    // Drawing it sets the aim to it: the pennant on the choice too, and its readout on the cell's card.
+    // Drawing it sets the aim to it, and its readout is on the cell's card.
     expect(aims(app.root)).toEqual(['wide', 'deposits', 'heart', 'beeline on']);
-    expect(aim(app.root, 'beeline')?.querySelector('.pennant')).not.toBeNull();
-    expect(app.root.querySelector('[aria-label="Front"] .aim-row .choice')?.getAttribute('aria-label')).toMatch(new RegExp(`^Aim · beeline · striking depth \\d+ · Beeline · ${tapped.length} cells · 0 taken · ends at depth \\d+$`));
     expect(lines(app.root)[0]).toMatch(/ · beeline · \d+ cells · 0 taken · ends at depth \d+$/);
     expect(drawn(app.root)).toEqual(['aimed']);
     // Another aim chosen, the beeline stays, drawn quiet; chosen again, it steers again.
-    await click(aim(app.root, 'heart'));
+    await aim(app.root, 'heart');
     app.pass(16);
     expect(app.host.state.value.orders.aim).toBe('heart');
     expect(drawn(app.root)).toEqual(['quiet']);
     expect(app.root.querySelector('svg.map .beeline.quiet')).not.toBeNull();
-    await click(aim(app.root, 'beeline'));
+    await aim(app.root, 'beeline');
     app.pass(16);
     expect(drawn(app.root)).toEqual(['aimed']);
     // On its last cell it clears; on another cell of the shell's, a new one replaces it.

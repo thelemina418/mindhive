@@ -1,4 +1,4 @@
-/* The sheet a Work is ordered on (`WorkSheet.tsx`; #536), on the reports' scrim and card (report.css), and the Works in the map's ground (`workArt.tsx`). Imported after map.css, report.css and keys.css. */
+/* The Works: in the map's ground (`workArt.tsx`; #536), and their group in the tending panel (`WorksGroup.tsx`; #556). Imported after map.css and panels.css. */
 
 /* A Work on the map: a darker honey laid in the cell's ground, under every mark, in an ink line thinned; dashed until it stands. */
 :is(.map, .map-key) .work path {
@@ -22,99 +22,82 @@
 
 /* Its shape before its name, off the map: ink. */
 .work-mark {
-  width: 2rem;
-  height: 2rem;
-  fill: var(--ink);
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
 }
 
-.works h2 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 2px solid var(--ink);
-  font-size: 1.75rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-transform: none;
+/* The panel's group: a button for each Work, as wide as the next, ghosted until the cell selected takes one. */
+.works-count {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.works-count b {
+  font-weight: 600;
   color: var(--ink);
 }
 
-.works-count {
-  font-size: 0.9375rem;
-  line-height: 1.25;
-  text-align: right;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--soft);
-}
-
-.report .works-cell {
-  margin-bottom: 0.5rem;
-  color: var(--soft);
-}
-
-.works-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.works-list li {
+.works-row {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 8rem;
-  align-items: center;
-  column-gap: 0.875rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--rule);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  margin-top: 0.375rem;
 }
 
-.works-list li:first-child {
-  border-top: 0;
+.panel .work-pick {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  height: 2rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
 }
 
-.works-list .work-mark {
-  grid-row: 1 / span 2;
+.panel .work-pick:is([aria-disabled='true'], span):not([data-here]) {
+  border: 1.5px dashed var(--faint);
+  color: var(--faint);
+  cursor: default;
 }
 
-.works-name {
-  font-weight: 600;
-}
-
-.works-does {
-  grid-column: 2;
-  grid-row: 2;
-  font-size: 0.875rem;
-  line-height: 1.1875rem;
+/* Ghosted, it is still read: pointed at, its shape comes up to soft ink. */
+.panel .work-pick:is([aria-disabled='true'], span):not([data-here]):is(:hover, :focus-visible) {
   color: var(--soft);
 }
 
-.works-list button {
-  grid-column: 3;
-  grid-row: 1 / span 2;
+.panel .work-pick[aria-disabled='true']::after {
+  content: none;
 }
 
-.works-list li[data-here] button {
-  grid-row: 1;
+/* The one the cell selected has. */
+.panel .work-pick[data-here] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+  cursor: default;
 }
 
-.works-built {
-  grid-column: 3;
-  grid-row: 2;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.works-foot {
+/* Two lines' room, whatever is read there. */
+.works-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.875rem;
+  gap: 0.75rem;
+  min-height: 2.125rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
   color: var(--soft);
+  text-wrap: pretty;
+}
+
+.panel .works-line button {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }

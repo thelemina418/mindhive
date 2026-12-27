@@ -34,3 +34,35 @@ export const withUpgrades = (state: unknown): unknown => {
   );
   return { ...state, jelly: owed === 0 ? state.jelly : encode(add(numOf(state.jelly), D(owed))), heroes: { ...state.heroes, trees } };
 };
+
+/** What a Hero has from the start since version 51. */
+const STARTS: Readonly<Record<string, readonly string[]>> = { warrior: ['warCry', 'quarry'], architect: ['raisingDay', 'sanctuary'], matriarch: ['highSummer', 'callToArms'] };
+
+/** `led` (a Hero, its slots and its uses) with only the abilities it starts with, as they start. */
+const asStarted = (led: unknown): unknown => {
+  if (!isPlain(led) || !Array.isArray(led.slots) || typeof led.id !== 'string') return led;
+  const starts = STARTS[led.id] ?? [];
+  const uses = isPlain(led.uses) ? { uses: Object.fromEntries(Object.entries(led.uses).filter(([a]) => starts.includes(a))) } : {};
+  return { ...led, slots: starts.map((ability) => ({ ability, form: 'plain' })), ...uses };
+};
+
+/**
+ * Version 52 of the save: a Hero's tree is grown with renown, earned by the
+ * hives it leads (#555). Whatever jelly a tree cost comes back, and the trees
+ * begin again. Who led a hive that banished a shell before was not kept, so
+ * each such shell past the gate counts for every Hero.
+ */
+export const withRenown = (state: unknown): unknown => {
+  if (!isPlain(state) || !isPlain(state.heroes) || !isPlain(state.heroes.trees) || !isPlain(state.ladder) || !Array.isArray(state.ladder.defeats)) return state;
+  const count = (x: unknown): number => (Array.isArray(x) ? x.length : 0);
+  const owed = Object.values(state.heroes.trees).reduce<number>((sum, t) => (isPlain(t) ? sum + 10 * count(t.abilities) + 5 * count(t.upgrades) + (t.slot === true ? 25 : 0) : sum), 0);
+  const defeats = state.ladder.defeats.map((d) => (isPlain(d) && d.shell !== 'propylaia' ? { ...d, hero: 'every' } : d));
+  const tree = () => ({ abilities: [], upgrades: [], slot: false });
+  return {
+    ...state,
+    jelly: owed === 0 ? state.jelly : encode(add(numOf(state.jelly), D(owed))),
+    hero: asStarted(state.hero),
+    heroes: { ...state.heroes, trees: { warrior: tree(), architect: tree(), matriarch: tree() }, next: asStarted(state.heroes.next) },
+    ladder: { ...state.ladder, defeats },
+  };
+};

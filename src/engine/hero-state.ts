@@ -39,7 +39,7 @@ export interface HeroTree {
   readonly slot: boolean;
 }
 
-/** One thing a Hero's tree grows, for royal jelly. */
+/** One thing a Hero's tree grows, for its renown (#555). */
 export type Growth = { readonly kind: 'ability'; readonly ability: HeroAbilityId } | ({ readonly kind: 'upgrade' } & HeroUpgrade) | { readonly kind: 'slot' };
 
 /** What the player keeps of the Heroes from hive to hive: those whose item was picked, in order, every tree, and who leads the next hive (null: whoever leads this one). */

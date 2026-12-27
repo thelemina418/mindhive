@@ -8,7 +8,7 @@ import { decode, encode } from './codec';
 import { withPlanets } from './planet-migration';
 import { SAVE_VERSION } from './migrations';
 import { createSaveStore } from './store';
-import { fakeStorage, KEY } from './store.test-helper';
+import { everyHero, fakeStorage, KEY } from './store.test-helper';
 
 /**
  * A version 39 save written by the game before #482, of invented data, in
@@ -21,7 +21,8 @@ const GAMALIEL = shellById('gamaliel');
 /** The fixture's state as version 39 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
-const kept = withPlanets(before) as Record<string, any>;
+const planeted = withPlanets(before) as Record<string, any>;
+const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */

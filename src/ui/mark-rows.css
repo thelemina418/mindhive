@@ -5,8 +5,8 @@
  * its count, its steps. The places are the same on every row of every
  * group, so the names, the bars and the counts each stand in one column
  * down the panel, and a control that is absent leaves its place empty
- * (DESIGN.md, The No-Shift Rule). A row that has no bar (the aim, the shell's
- * unrest, a building's own row) keeps the mark's and the name's
+ * (DESIGN.md, The No-Shift Rule). A row that has no bar (the builders'
+ * priority, a building's own row) keeps the mark's and the name's
  * places and lays the rest out its own way.
  * A caste's fill is its planet's hue (#497): nurses Venus's green, builders
  * Jupiter's blue, soldiers Mars's crimson, chandlers Saturn's indigo,
@@ -299,7 +299,7 @@
   }
 }
 
-/* ---------- A row of choices (the aim, the builders' priority): its mark, its name, and the choices over the rest. ---------- */
+/* ---------- A row of choices (the builders' priority): its mark, its name, and the choices over the rest. ---------- */
 
 .panel .mark-row.aim-row {
   grid-template-columns: var(--mark-place) auto minmax(0, 1fr);
@@ -327,21 +327,6 @@
 .aim-row .pennant {
   width: 0.75rem;
   height: 0.75rem;
-}
-
-/* ---------- The shell's unrest: its next surge small beside the name, its number at the right. ---------- */
-
-.panel .mark-row.unrest-row {
-  grid-template-columns: var(--mark-place) auto minmax(0, 1fr) auto;
-}
-
-.unrest-row .husk {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--soft);
 }
 
 /* A phone: the rows at a finger's height, the bar kept between the name and the count. */

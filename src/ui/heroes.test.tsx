@@ -4,10 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { acted } from '../engine/cadence.test-helper';
 import { allWon } from '../engine/heroes.test-helper';
-import { D } from '../engine/num';
 import { NO_HEROES } from '../engine/state';
 import { alsoHeld } from '../engine/ground.test-helper';
-import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type HeroAbilityId, type HeroId } from '../engine/engine';
+import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type HeroAbilityId, type HeroId, type ShellId } from '../engine/engine';
 import { ABILITY_NAMES, abilityLine, HERO_STORIES, upgradeLine } from './heroWords';
 import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
 
@@ -40,61 +39,98 @@ const pick = (app: Playing, cell: string) => {
 const marked = (app: Playing) => app.root.querySelectorAll('.map .acted').length;
 const focus = { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: 0 } as const;
 
+const reads = (app: Playing) => textOf(group(app)!.querySelector('.hero-reads'));
+/** The mouse on a slot of the panel's. */
+const over = (app: Playing, el: Element) => {
+  el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  app.pass(16);
+};
+/** A cell of the page, by its name. */
+const cellNamed = (app: Playing, name: string) => sheet(app)!.querySelector<HTMLButtonElement>(`.hex-cell[aria-label="${name}"]`);
+const inSlots = (app: Playing) => [...sheet(app)!.querySelectorAll('.hero-figure [data-ability]')].map((b) => b.getAttribute('data-ability'));
+
 describe('winning, growing and choosing a Hero', () => {
-  /** The gate passed with `jelly`, no item picked. */
-  const fresh = (jelly: number): GameState => ({ ...hive(), heroes: NO_HEROES, jelly: D(jelly) });
+  /** The gate passed, no item picked, and a shell banished for every Hero for each of `shells`. */
+  const fresh = (...shells: ShellId[]): GameState => {
+    const s = hive();
+    return { ...s, heroes: NO_HEROES, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vows: {}, credited: 0, hero: 'every' as const }))] } };
+  };
+  const architect = (...shells: ShellId[]): Playing => {
+    const s = fresh(...shells);
+    const app = playing({ ...s, heroes: { ...NO_HEROES, picked: ['architect'] } });
+    app.click(group(app)!.querySelector('button'));
+    return app;
+  };
 
   it('is met once the gate is passed, not before, and picks one item of three', () => {
     expect(group(playing(opened('propylaia')))).toBeNull();
-    const app = playing(fresh(0));
+    const app = playing(fresh());
     app.click(group(app)!.querySelector('button'));
     expect(textOf(sheet(app)!.querySelector('.hero-story'))).toBe(HERO_STORIES.warrior);
     app.click(inSheet(app, 'Architect'));
     app.click(inSheet(app, 'Take the First Cell'));
     expect(app.host.state.value.heroes.picked).toEqual(['architect']);
-    // It may lead at once, with the two abilities it starts with.
+    // It may lead at once, with the two abilities it starts with, its third slot still locked.
     app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
-    expect(textOf(group(app)!.querySelector('.hero-name'))).toBe('Architect');
-    expect(group(app)!.querySelector('[data-state=empty]')).toBeNull();
+    expect(group(app)!.querySelector('.section-head')).toBeNull();
+    expect(reads(app)).toBe('Architectleads this hive');
+    expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready', 'locked']);
   });
 
-  it('says what each upgrade does, sells it by itself and picks it', () => {
-    const app = playing({ ...fresh(16), heroes: { ...NO_HEROES, picked: ['architect'] } });
-    app.click(group(app)!.querySelector('button'));
+  it('shows the Hero and its slots as cells, those in no slot under them, and tells the one chosen', () => {
+    const app = architect('lilith');
+    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary']);
+    expect([...sheet(app)!.querySelectorAll('.hero-rest .hex-cell')].map((b) => b.getAttribute('aria-label'))).toEqual(['Keystone, not had yet']);
+    expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Architect 2 renown');
+    app.click(cellNamed(app, 'Sanctuary'));
+    expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Sanctuary 2 renown');
+    expect(textOf(sheet(app)!.querySelector('.hero-item'))).toBe('Aimed at a cell · 50 min of focus to come back');
+  });
+
+  it('says what each upgrade does, sells it by itself for renown and picks it', () => {
+    const app = architect('lilith', 'gamaliel');
+    app.click(cellNamed(app, 'Sanctuary'));
     const rows = () => [...sheet(app)!.querySelectorAll('.hero-upgrades li')].map(textOf);
-    expect(rows().slice(0, 4)).toEqual([
-      'The cells beside it gain half as much5 jelly',
-      'The Work ordered there stands at the end, and the Lodge doesn’t count it5 jelly',
-      'Keeps the cells beside it too5 jelly',
-      'Acts for 50 minutes5 jelly',
-    ]);
+    expect(rows()).toEqual(['Keeps the cells beside it too2 renown', 'Acts for 50 minutes2 renown']);
     app.click(sheet(app)!.querySelector('[aria-label^="Sanctuary: Acts for 50"]'));
-    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('11 royal jelly');
-    expect(rows()[3]).toBe('Acts for 50 minutesPicked');
+    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('2 renown');
+    expect(rows()[1]).toBe('Acts for 50 minutesPicked');
+    // For all of its cooldown it would never be off: it waits twice as long.
+    expect(textOf(sheet(app)!.querySelector('.hero-item'))).toBe('Aimed at a cell · 100 min of focus to come back');
     app.click(sheet(app)!.querySelector('[aria-label^="Sanctuary: Keeps"]'));
-    expect(rows().slice(2, 4)).toEqual(['Keeps the cells beside it tooPicked', 'Acts for 50 minutesPick']);
+    expect(rows()).toEqual(['Keeps the cells beside it tooPicked', 'Acts for 50 minutesPick']);
     app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'first' }]);
   });
 
-  it('buys a third ability to choose from, whose upgrades come after it', () => {
-    const app = playing({ ...fresh(16), heroes: { ...NO_HEROES, picked: ['architect'] } });
-    app.click(group(app)!.querySelector('button'));
-    expect(sheet(app)!.querySelector('[aria-label^="Keystone: "]')).toBeNull();
-    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, 10"]'));
-    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('6 royal jelly');
-    expect(sheet(app)!.querySelectorAll('[aria-label^="Keystone: "]')).toHaveLength(2);
-    app.click(inSheet(app, 'Keystone'));
-    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Sanctuary', 'Keystone']);
+  it('buys a third ability, whose upgrades come after it, and puts it in place of another', () => {
+    const app = architect('lilith', 'gamaliel');
+    app.click(cellNamed(app, 'Keystone, not had yet'));
+    expect(sheet(app)!.querySelectorAll('.hero-upgrades button')).toHaveLength(0);
+    app.click(sheet(app)!.querySelector('[aria-label="Keystone, 3 renown"]'));
+    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('1 renown');
+    expect(sheet(app)!.querySelectorAll('.hero-upgrades button')).toHaveLength(2);
+    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary']);
+    app.click(inSheet(app, 'In place of Raising day'));
+    expect(inSlots(app)).toEqual(['keystone', 'sanctuary']);
+    expect(cellNamed(app, 'Raising day')!.closest('.hero-rest')).not.toBeNull();
   });
 
-  it('gives a third ability the place of the first taken, while there are two slots', () => {
-    const app = playing(hive());
-    app.click(group(app)!.querySelector('button'));
-    app.click(inSheet(app, 'Matriarch'));
-    app.click(inSheet(app, 'Stillness'));
-    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Call to arms', 'Stillness']);
+  it('sells the third slot once there is a third ability for it, and the ability goes in', () => {
+    const app = architect('lilith', 'gamaliel', 'samael');
+    app.click(cellNamed(app, 'Third slot, not had yet'));
+    const slotPrice = () => sheet(app)!.querySelector<HTMLButtonElement>('[aria-label="Third slot, 4 renown"]');
+    expect(slotPrice()!.disabled).toBe(true);
+    app.click(cellNamed(app, 'Keystone, not had yet'));
+    app.click(sheet(app)!.querySelector('[aria-label="Keystone, 3 renown"]'));
+    app.click(cellNamed(app, 'Third slot, not had yet'));
+    app.click(slotPrice());
+    app.click(cellNamed(app, 'Keystone'));
+    app.click(inSheet(app, 'Put in the empty slot'));
+    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary', 'keystone']);
+    app.click(inSheet(app, 'Lead as the Architect'));
+    expect(app.host.state.value.hero!.slots).toHaveLength(3);
   });
 
   it('once the hive has played, chooses for the next, with the Tree open too', () => {
@@ -105,8 +141,6 @@ describe('winning, growing and choosing a Hero', () => {
     app.host.dispatch({ type: 'dismiss', at: app.at() });
     app.pass(16);
     app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => textOf(b) === 'Tree'));
-    // The panel beside it is the one way in: the Tree has no list of its own.
-    expect(app.root.querySelector('.tree-page [aria-label=Heroes]')).toBeNull();
     app.click(group(app)!.querySelector('.hero-name'));
     app.click(inSheet(app, 'Matriarch'));
     app.click(inSheet(app, 'Lead the next hive'));
@@ -117,46 +151,71 @@ describe('winning, growing and choosing a Hero', () => {
   it('is only read in a session', () => {
     const app = playing(acted(led('warrior', 'warCry', 'charge'), focus));
     app.click(group(app)!.querySelector('.hero-name'));
-    const acts = [...sheet(app)!.querySelectorAll('.hero-abilities button, .hero-lead')] as HTMLButtonElement[];
-    expect(acts.length).toBeGreaterThan(3);
+    const acts: HTMLButtonElement[] = [];
+    for (const name of ['War cry', 'Quarry', 'Charge']) {
+      app.click(cellNamed(app, name));
+      acts.push(...sheet(app)!.querySelectorAll<HTMLButtonElement>('.hero-told button, .hero-lead'));
+    }
+    expect(acts.length).toBeGreaterThan(6);
     expect(acts.every((b) => b.disabled)).toBe(true);
   });
 });
 
 describe('setting a Hero ability off', () => {
-  it('fills the button and counts it down in the session, where it is read', () => {
+  it('fills its cell and counts it down in the session, where it is read', () => {
     const app = playing(led('warrior', 'warCry', 'charge'));
-    expect(textOf(slot(app, 'warCry'))).toBe('War cryset off');
+    over(app, slot(app, 'warCry'));
+    expect(reads(app)).toBe('War cryset off');
+    expect(textOf(group(app)!.querySelector('.hero-does'))).toBe('Soldiers strike twice as hard for 10 minutes.');
     app.click(slot(app, 'warCry'));
     expect(slot(app, 'warCry').dataset.state).toBe('acting');
     app.host.dispatch(focus);
     app.pass(4 * 60_000);
     expect(slot(app, 'warCry').tagName).toBe('SPAN');
-    expect(textOf(slot(app, 'warCry').querySelector('.hero-stands'))).toMatch(/^acts [56]:\d\d$/);
-    expect(textOf(slot(app, 'charge').querySelector('.hero-stands'))).toBe('ready');
+    expect(textOf(slot(app, 'warCry'))).toMatch(/^[56]:\d\d$/);
+    expect(slot(app, 'charge').dataset.state).toBe('ready');
     app.pass(8 * 60_000);
     expect(slot(app, 'warCry').dataset.state).toBe('waiting');
-    expect(textOf(slot(app, 'warCry').querySelector('.hero-stands'))).toBe('88 min of focus');
-    expect(slot(app, 'warCry').querySelector<HTMLElement>('.saved')!.style.width).toBe('12.0%');
+    expect(textOf(slot(app, 'warCry'))).toBe('88m');
+    expect(slot(app, 'warCry').getAttribute('aria-label')).toBe('War cry · ready in 88 min of focus');
+    // Filled from its foot as far as the focus has brought it: 12 of 100.
+    expect(slot(app, 'warCry').querySelector('clipPath rect')!.getAttribute('y')).toBe('38.0');
   });
 
-  it('that is aimed asks for a cell, and goes to the selected one only by its button', () => {
+  it('that is aimed asks for a cell, and goes to the selected one only by its own cell', () => {
     const app = playing(alsoHeld(led('architect', 'sanctuary', 'raisingDay', 'first'), '2,0'));
-    const button = () => slot(app, 'sanctuary') as HTMLButtonElement;
-    expect(button().disabled).toBe(true);
-    expect(textOf(button().querySelector('.hero-stands'))).toBe('pick a held cell');
+    const button = () => slot(app, 'sanctuary');
+    const may = () => button().getAttribute('aria-disabled') === 'false';
+    over(app, button());
+    expect([may(), reads(app)]).toEqual([false, 'Sanctuarypick a held cell']);
+    app.click(button());
+    expect(app.host.state.value.hero!.uses).toEqual({});
     // Beside the Heart no husk strikes.
     pick(app, '1,0');
-    expect(textOf(button().querySelector('.hero-stands'))).toBe('no husk strikes here');
+    expect([may(), reads(app)]).toEqual([false, 'Sanctuaryno husk strikes here']);
     pick(app, '2,0');
     expect(app.host.state.value.hero!.uses).toEqual({});
-    expect(textOf(button().querySelector('.hero-stands'))).toBe('set off here');
+    expect([may(), reads(app)]).toEqual([true, 'Sanctuaryset off here']);
     app.click(button());
     expect(app.host.state.value.hero!.uses.sanctuary!.cells).toEqual(['2,0']);
     // The cell and the held ones beside it: marked, spoken and on the card.
     expect(marked(app)).toBeGreaterThan(1);
     expect(app.root.querySelector('.map [aria-label*="Sanctuary acts on it"]')).not.toBeNull();
     expect(textOf(app.root.querySelector('.inspector'))).toContain('Sanctuary acts 25:00');
+  });
+
+  it('is read by a first touch, and set off by the second', () => {
+    const app = playing(led('warrior', 'warCry', 'charge'));
+    const tap = () => {
+      slot(app, 'warCry').dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+      slot(app, 'warCry').focus();
+      app.click(slot(app, 'warCry'));
+    };
+    tap();
+    expect(app.host.state.value.hero!.uses).toEqual({});
+    expect(reads(app)).toBe('War cryset off');
+    tap();
+    expect(app.host.state.value.hero!.uses.warCry).toBeDefined();
   });
 
   it('marks nothing on the map for one that isn’t aimed', () => {

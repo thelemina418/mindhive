@@ -15,7 +15,7 @@ export type KeyAct =
   | { readonly act: 'zoom'; readonly by: number }
   | { readonly act: 'jump'; readonly to: Jump; readonly back: boolean }
   | { readonly act: 'raise'; readonly nth: number }
-  | { readonly act: 'fit' | 'beeline' | 'work' | 'help' };
+  | { readonly act: 'fit' | 'beeline' | 'work' | 'help' | 'panel' | 'map' | 'tree' };
 
 /** Where a jump goes: the hearts, the cells of the front, or the shell's demons. */
 export type Jump = 'heart' | 'front' | 'demon';
@@ -28,12 +28,13 @@ export type Pressed = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKe
 /**
  * What `e` does, or null for no key of the screen's: any with Ctrl, Alt or
  * Meta is the browser's. With the single keys off (`on` false) only the
- * arrows are read. A key held down walks, zooms and jumps on, and never
+ * arrows and Escape are read. A key held down walks, zooms and jumps on, and never
  * raises, draws or opens again.
  */
 export function readKey(e: Pressed, on: boolean): KeyAct | null {
   if (e.ctrlKey || e.altKey || e.metaKey) return null;
   if (isArrow(e.key)) return { act: 'walk', arrow: e.key };
+  if (e.key === 'Escape') return { act: 'map' };
   if (!on) return null;
   const key = e.key.toLowerCase();
   if (key === '+' || key === '=') return { act: 'zoom', by: ZOOM_STEP };
@@ -43,6 +44,9 @@ export function readKey(e: Pressed, on: boolean): KeyAct | null {
   if (e.repeat) return null;
   if (key === 'b') return { act: 'beeline' };
   if (key === 'w') return { act: 'work' };
+  if (key === 'p') return { act: 'panel' };
+  if (key === 'm') return { act: 'map' };
+  if (key === 't') return { act: 'tree' };
   if (key === '?') return { act: 'help' };
   return /^[1-9]$/.test(key) ? { act: 'raise', nth: Number(key) - 1 } : null;
 }

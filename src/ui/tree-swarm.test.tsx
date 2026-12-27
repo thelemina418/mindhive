@@ -39,7 +39,7 @@ afterEach(() => {
 describe('the Swarm row on the Tree (#471)', () => {
   it('stands under the marked shell’s readout, its line following the mark and its asking in its place', async () => {
     const page = opened(onGamaliel());
-    const row = () => page.root.querySelector('.tree-group[aria-label="Shells"] > .shell-tree + .swarm-row')!;
+    const row = () => page.root.querySelector('.tree-group[aria-label="Shells"] .tree-readout + .swarm-row')!;
     expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Samael after Gamaliel');
     await page.click('Lilith', '.tree');
     await page.click('Mark Lilith', '.tree-readout');

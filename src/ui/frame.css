@@ -56,6 +56,28 @@
   line-height: 1;
 }
 
+/* The aim: its name in soft ink, and the one control that chooses it, no wider than its longest word. */
+.watch .aim {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.watch .aim .name {
+  color: var(--soft);
+}
+
+.watch .aim b {
+  font-weight: 600;
+}
+
+.watch .aim select {
+  height: 1.875rem;
+  font-size: 0.875rem;
+}
+
 .watch .stands {
   margin-left: auto;
   display: flex;
@@ -71,12 +93,25 @@
 }
 
 /* A narrow window: the front over the shell's unrest, always two lines where it has one, so a cell beginning to fall moves nothing. */
-@media (max-width: 61.99rem) {
+@media (max-width: 76.99rem) {
   .watch .stands {
     flex-direction: column;
     align-items: flex-end;
     font-size: 0.8125rem;
     line-height: 1.2;
+  }
+}
+
+/* A phone: the front and the unrest under the views and the aim. */
+@media (max-width: 40rem) {
+  .watch {
+    flex-wrap: wrap;
+  }
+
+  .watch .stands {
+    align-items: flex-start;
+    width: 100%;
+    margin-left: 0;
   }
 }
 
