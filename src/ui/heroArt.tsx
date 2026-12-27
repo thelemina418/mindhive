@@ -86,7 +86,7 @@ const PORTRAITS: Readonly<Record<HeroId, preact.JSX.Element>> = {
 };
 
 /** The cell a portrait is drawn in. */
-const CELL = 'M0.0,-50.0 L43.3,-25.0 L43.3,25.0 L0.0,50.0 L-43.3,25.0 L-43.3,-25.0Z';
+export const CELL = 'M0.0,-50.0 L43.3,-25.0 L43.3,25.0 L0.0,50.0 L-43.3,25.0 L-43.3,-25.0Z';
 
 const BOX = '-52 -52 104 104';
 

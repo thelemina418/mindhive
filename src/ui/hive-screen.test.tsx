@@ -71,7 +71,7 @@ describe('the top strip (#368)', () => {
 });
 
 describe('the Inspector with the map (#368)', () => {
-  it('is one block in the map’s foot, blank or a cell’s card, with the side’s symbol on a plate at its left', () => {
+  it('is one block in the map’s foot, blank or a cell’s card, with the side’s emblem in a cell at its left (#571)', () => {
     const blank = draw(seen());
     expect(blank.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-empty')).toBe('true');
     // It is outside the map's own box, so no cell is ever under it.
@@ -83,14 +83,18 @@ describe('the Inspector with the map (#368)', () => {
     expect(text(block.querySelector('.inspector-under'))).toBe('the hive’s · depth 0');
     const held = draw(seen(), '1,0').querySelector('.inspector')!;
     expect(held.getAttribute('data-side')).toBe('hive');
-    // The plate is drawing only: the line under the heading says the side.
+    // The emblem is drawing only: the line under the heading says the side.
     for (const card of [block, held]) {
-      expect(card.querySelector('.plate[aria-hidden="true"] svg circle')).not.toBeNull();
+      expect(card.querySelector('.cell-emblem[aria-hidden="true"] circle')).not.toBeNull();
     }
-    // The shell's cell: its sigil's strokes on the plate, and its hue handed to the card.
+    // A Hero that leads the hive stands on its cells, and not on the Heart.
+    const led: GameState = { ...seen(), hero: { id: 'warrior', slots: [], uses: {}, own: null } };
+    expect(draw(led, '1,0').querySelector('.cell-emblem .hero-emblem')).not.toBeNull();
+    expect(draw(led, HEART).querySelector('.cell-emblem .hero-emblem')).toBeNull();
+    // The shell's cell: its sigil's strokes in it, and its hue handed to the card.
     const card = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
     expect(card.getAttribute('data-side')).toBe('shell');
-    expect(card.querySelectorAll('.plate svg path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
+    expect(card.querySelectorAll('.cell-emblem .line path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
     expect(card.style.getPropertyValue('--shell')).toBe(lookOf(shellById('propylaia')).hue);
   });
 

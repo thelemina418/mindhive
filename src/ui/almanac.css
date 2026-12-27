@@ -168,30 +168,30 @@ button.quiet {
 }
 
 /* Each planet's hue (#411), flat (#412): its bar, block, column and strip, the symbol beside them telling the planet as well. */
-:is(.almanac, .begin-focus) [data-planet='Saturn'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Saturn'] {
   --planet: var(--planet-saturn);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Jupiter'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Jupiter'] {
   --planet: var(--planet-jupiter);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Mars'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Mars'] {
   --planet: var(--planet-mars);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Sun'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Sun'] {
   --planet: var(--planet-sun);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Venus'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Venus'] {
   --planet: var(--planet-venus);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Mercury'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Mercury'] {
   --planet: var(--planet-mercury);
 }
 
-:is(.almanac, .begin-focus) [data-planet='Moon'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Moon'] {
   --planet: var(--planet-moon);
 }

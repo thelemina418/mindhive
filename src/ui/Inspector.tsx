@@ -67,7 +67,7 @@ export function Inspector({ state: s, cell, run = null, onCell, onWork, dispatch
   const send = sender(s, dispatch, now);
   const look = lookOf(shellOf(s));
   const side = sideOf(s, cell);
-  const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
+  const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : side === 'hive' ? { side, hero: s.hero?.id ?? null } : { side };
   const actions = tending && (
     <div class="inspector-actions">
       {onWork && ordersWork(s, cell) ? (

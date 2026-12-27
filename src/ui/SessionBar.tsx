@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import { isBanished, breatherLength, breatherRate, elapsedSeconds, fallen, habitById, pastPlanSeconds, marked, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
+import { LevelWay } from './PlanetLevels';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
 
@@ -93,7 +94,8 @@ export interface SessionBarProps {
  * own while none is banked: Begin focus takes what the place leaves and
  * clips its plan, so neither is ever pushed out of the block. In a session
  * the block holds the screen's one clock, which pauses and resumes, the
- * habit with its planet and the plan under it, once, and `End` (what the
+ * habit with its planet and the plan under it, once, its planet's level
+ * filling before it (`LevelWay`), and `End` (what the
  * session has gained and lost is on the session's line, under the map), and
  * once the shell has fallen a line under the plan saying so (`Fell`); while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
@@ -114,9 +116,12 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <ClockMark paused={s.session.paused} />
               <span role="timer">{focusClock(s)}</span>
             </button>
-            <p class="plan">
-              <Plan state={s} />
-            </p>
+            <div class="plan-line">
+              <LevelWay state={s} />
+              <p class="plan">
+                <Plan state={s} />
+              </p>
+            </div>
             <Fell state={s} />
           </div>
           <div class="bar-main">

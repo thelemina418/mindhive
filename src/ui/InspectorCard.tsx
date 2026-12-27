@@ -1,7 +1,7 @@
 /**
  * The Inspector's card as drawn (ADR 0025, The Inspector is a card; #382,
- * #569): at its left a plate in the side's colour with the side's one symbol;
- * then four groups, side by side where the map's foot is wide and one under
+ * #569): at its left a cell in the side's colour with the side's emblem
+ * (#571); then four groups, side by side where the map's foot is wide and one under
  * another where it is not:
  *
  *   who     the heading with its note, whose the cell is and its depth, the
@@ -12,29 +12,40 @@
  *           crowding in a column of their own;
  *   says    what is happening to the cell, a line each.
  *
- * The plate, the bars and the marks are drawing only: the words beside them
+ * The emblem, the bars and the marks are drawing only: the words beside them
  * say the same (`inspect.ts`).
  */
 import type { ComponentChildren } from 'preact';
+import type { HeroId } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
+import { CELL, EmblemMark } from './heroArt';
 import type { Readout, Row } from './inspect';
 import { crowding, type Crew, type Sum, type Walls } from './inspectWork';
 
-/** What a card's plate shows: the shell's sigil's strokes, or the Heart's ring and dot (on honey for the hive's cells, on paint for the Heart). */
-export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive' | 'heart' };
+/** Whose emblem a card shows: the shell's sigil's strokes on its hue; on honey the Hero that leads the hive, or with none the Heart's ring and dot; and those on paint for the Heart itself. */
+export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive'; readonly hero: HeroId | null } | { readonly side: 'heart' };
 
-/** The side's symbol in a 100-unit box: the shell's sigil in line, or the Heart's ring and dot. */
-function Symbol({ mark }: { mark: Mark }) {
+/** The cell and the emblem in it. Sigils and Heroes' emblems reach past 50 units, so they are drawn at a scale that keeps every stroke inside the cell's edges. */
+function CellEmblem({ mark }: { mark: Mark }) {
   return (
-    <svg viewBox="-50 -50 100 100" fill="none" stroke="currentColor" stroke-width={6} stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <svg class="cell-emblem" viewBox="-45.5 -52.5 91 105" aria-hidden="true" focusable="false">
+      <path class="cell" d={CELL} />
       {mark.side === 'shell' ? (
-        mark.sigil.map((d, i) => <path key={i} d={d} />)
+        <g class="line" transform="scale(.66)">
+          {mark.sigil.map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+        </g>
+      ) : mark.side === 'hive' && mark.hero !== null ? (
+        <g transform="scale(.8)">
+          <EmblemMark hero={mark.hero} />
+        </g>
       ) : (
-        <>
-          <circle r={30} />
-          <circle r={8} fill="currentColor" />
-        </>
+        <g class="line" transform="scale(.66)">
+          <circle r={34} />
+          <circle class="dot" r={9} />
+        </g>
       )}
     </svg>
   );
@@ -160,9 +171,7 @@ function WallsOf({ walls: w }: { walls: Walls }) {
 export function Card({ readout: r, mark, actions }: { readout: Readout; mark: Mark; actions?: ComponentChildren }) {
   return (
     <>
-      <div class="plate" aria-hidden="true">
-        <Symbol mark={mark} />
-      </div>
+      <CellEmblem mark={mark} />
       <div class="inspector-read">
         <div class="inspector-who">
           <div class="inspector-top">

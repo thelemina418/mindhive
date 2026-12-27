@@ -837,6 +837,14 @@ From the author's play on 2026-12-27. Nothing the plain player does changes, so 
 - **The planet row is gone**, and a planet's card with it. A planet's level is on its segment in the session planner, whose band fills with the way to the next, and on its row in the Almanac.
 - **Breach**: the cell it is aimed at still turns nothing away. The cells beside it in its first form, and those it moves on to in its second, turn away a fifth less (`TUNING.heroes.breach`): a Veiled cell 72% of strike, not 90%. On the author's Gamaliel its upgrades take 6.3 and 11.2 minutes to the banishing where they took 4.5 and 3, beside 7 for Charge's best and 9 for Quarry's; plain it is as it was, 20. Shorter minutes were tried first and changed nothing: both upgrades won in under five.
 
+### #571: the card's emblem, and the planets' levels on the hive screen
+
+From the author's play on 2026-12-27. Nothing in the simulation moves.
+
+- **The emblem** stands in a cell of its own in the side's colour. On the hive's cells it is the Hero's that leads the hive; with none, and on the Heart, the ring and dot.
+- **The planets' levels** are at the left of the line over the card, from the first level any planet reaches: each its symbol, its level and the way to the next. They only read: nothing is pressed.
+- **While a session runs** the header has its planet's level and the way to the next beside the plan, what the session has added set apart from what stood before. Visible time is credited as it runs, so it moves as the clock does; time away moves it once it is trusted.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

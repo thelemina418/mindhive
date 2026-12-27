@@ -2,9 +2,9 @@
  * The Inspector's card (#323, #368; ADR 0025, #382; #569): the one boxed
  * region on the sheet, always on the hive screen, as wide as the map's foot
  * and at one height whatever it holds (The No-Shift Rule). At its left a
- * plate in the side's colour with the side's symbol, honey for the hive's
- * cell, paint for the Heart, the shell's hue for the shell's. Its four groups stand in columns, as many
- * as the foot has room for (the container `foot`), ruled apart. With nothing
+ * cell in the side's colour with the side's emblem (#571), honey for the
+ * hive's, paint for the Heart, the shell's hue for the shell's. Its four
+ * groups stand in columns, as many as the foot has room for (the container `foot`), ruled apart. With nothing
  * selected it lists the cells being worn, or is blank. Imported after
  * frame.css.
  */
@@ -13,12 +13,12 @@
 }
 
 .inspector {
-  --plate: 3.75rem;
+  --emblem: 4.5rem;
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
   height: 23rem;
-  padding: 0.5rem 0.875rem 0.5rem calc(var(--plate) + 0.875rem);
+  padding: 0.5rem 0.875rem 0.5rem calc(var(--emblem) + 1.75rem);
   border: 1.5px solid var(--ink);
   border-radius: 3px;
   background: var(--ground);
@@ -27,31 +27,49 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.inspector .plate {
+.cell-emblem {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--plate);
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  border-right: 1.5px solid var(--ink);
-  border-radius: 1.5px 0 0 1.5px;
-  background: var(--honey);
+  top: 0.625rem;
+  left: 0.875rem;
+  width: var(--emblem);
+  aspect-ratio: 91 / 105;
   color: var(--on-honey);
 }
 
-.inspector .plate svg {
-  width: 3rem;
-  height: 3rem;
+.cell-emblem .cell {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
-.inspector[data-side='heart'] .plate {
-  background: var(--paint);
+.cell-emblem .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.inspector[data-side='shell'] .plate {
-  background: var(--shell);
+.cell-emblem .dot {
+  fill: currentColor;
+}
+
+/* A Hero's honey would be lost on the cell's: here it is the pale of the sheet's words on a shell. */
+.cell-emblem .hero-emblem .honey-in {
+  fill: var(--on-shell);
+}
+
+.inspector[data-side='heart'] .cell {
+  fill: var(--paint);
+}
+
+.inspector[data-side='shell'] .cell-emblem {
   color: var(--on-shell);
+}
+
+.inspector[data-side='shell'] .cell {
+  fill: var(--shell);
 }
 
 /* Blank: its outline thinned, so an empty block does not call the eye. */
@@ -107,6 +125,7 @@
   margin-left: 0.5rem;
   font-size: 0.875rem;
   font-weight: 400;
+  white-space: nowrap;
   color: var(--soft);
 }
 
@@ -249,14 +268,20 @@
 
 /* ---------- Three, ruled apart: what happens to it stands under the bees. ---------- */
 
-@container foot (min-width: 52rem) {
+@container foot (min-width: 53rem) {
   .inspector {
+    --emblem: 5.375rem;
     height: 9.5rem;
+  }
+
+  .cell-emblem {
+    top: 50%;
+    translate: 0 -50%;
   }
 
   .inspector-read {
     column-gap: 2.25rem;
-    grid-template: 'who main bees' auto 'who main says' 1fr / minmax(0, 1fr) minmax(0, 1.1fr) 14rem;
+    grid-template: 'who main bees' auto 'who main says' 1fr / minmax(0, 1fr) minmax(0, 1fr) 14rem;
   }
 
   .inspector-main {
@@ -291,6 +316,10 @@
 /* ---------- Four, on a large screen. ---------- */
 
 @container foot (min-width: 76rem) {
+  .inspector {
+    --emblem: 7rem;
+  }
+
   .inspector-lead .beside {
     order: 0;
     flex-basis: auto;
@@ -310,12 +339,7 @@
 /* A phone, or a short window: under the map, the page scrolling. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .inspector {
-    --plate: 2.75rem;
-  }
-
-  .inspector .plate svg {
-    width: 2rem;
-    height: 2rem;
+    --emblem: 3.25rem;
   }
 
   .inspector-actions button {
