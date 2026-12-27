@@ -90,3 +90,13 @@
   stroke: var(--on-honey);
   stroke-width: 0.35;
 }
+
+/* Out of the hive's reach its corners are quiet, as a deposit's are, and its casket is not (#547). */
+:is(.map, .map-key) .shell:not([data-reached]) .reliquary polygon {
+  stroke: color-mix(in srgb, var(--shell), white 48%);
+}
+
+:is(.map, .map-key) .shell:not([data-reached]) .reliquary.jelly polygon {
+  fill: color-mix(in srgb, var(--shell), white 48%);
+  stroke: var(--on-honey);
+}
