@@ -473,11 +473,32 @@ Redrawn by #365 to the dance floor ([ADR 0024](../adr/0024-the-look-is-the-dance
 - **The key.** There is no legend on the map. The Grimoire draws each mark once, with its line, on the page of the thing it marks, once that thing is disclosed (#371); its plate "The map" says how the map is read and draws the two grounds, a cell pointed at and a cell selected.
 - **The front's word.** The line over the map reads the front as one word, with how many of its cells are falling and the time to the next (#504): `Advancing` (ground gained in the last 10 minutes), `Pushed back` (ground lost in the last 2 minutes and none gained), `Holding`, or `Stalled` (nothing changed hands for 10 minutes). Stalled with no cell falling, it says the least that would move it (#525; `unstall`, `src/engine/stall.ts`): the fewest more soldiers or melissae with which a cell of the front wears faster than it recovers (`Stalled · 3 more melissae`), or, where their building has no room for so many, the building to raise (`Stalled · raise the Shrine`, `raise the Armoury 2 levels`), as far as nine levels up. Past that it says `Stalled` alone. It is worked out once a second played, by the strike's own rules, as if her raids left the ground alone.
 
+## Keys
+
+The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKeys.tsx`). The keys act wherever focus is on it:
+
+| Key | Does |
+| --- | --- |
+| Arrows | Walk the map cell by cell (`mapKeys.ts`), from the cell last walked to when focus is on none |
+| `Enter` | Keep the cell in the Inspector, or let it go |
+| `h` | The Heart, then her heart |
+| `f`, `Shift` `f` | The front's next cell in the aim's order, or the one before |
+| `d`, `Shift` `d` | Her next demon standing, the shallowest first, or the one before |
+| `+` (or `=`), `-`, `0` | Closer, further (1.4×, about the focused cell), the whole map |
+| `b` | Draw the beeline to the Inspector's cell, or clear it |
+| `1` to `9` | Raise that building, in the panel's order |
+| `?` | The sheet that lists the keys, as the map's `Keys` button |
+
+- **A key does what a control does**, and asks `permits` as it does: `b` and the digits do nothing in a session.
+- **None acts** while a dialog is open, on a key a focused control has used, in a field typed into, or with Ctrl, Alt or Meta held. A slider keeps its arrows. A key held down walks, jumps and zooms on, and never raises or draws again.
+- **They can be turned off**, on the sheet or in the Settings (`Single keys · on`, `keys` in the save, version 45), for a screen reader or a voice that types letters. The arrows stay.
+- **What was used last points**: focus on a cell by keyboard takes the pointing from a mouse lying on the map, and the mouse takes it back when it moves.
+
 ## Ledger and Inspector
 
 The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61` with a mark for each caste, and once any is held `Jelly · 57` (#504). The front's word and her alarm (`Alarm 9 · 4 husks in 3:29`) stand on the line over the map.
 
-The time played in the attempt, `3h 39m in A'arab Zaraq`, stands on the map's line before `Fit`, from its first minute (#471). It counts the hive's own seconds (`hive.played`), so a breather's count at the rate it plays.
+The time played in the attempt, `3h 39m in A'arab Zaraq`, stands on the map's line before `Keys` and `Fit`, from its first minute (#471). It counts the hive's own seconds (`hive.played`), so a breather's count at the rate it plays.
 
 Clicking a cell fills the Inspector: a heading that leads with what the cell is, then aligned label/value rows (#323; DESIGN.md, Inspector). On desktop, pointing at one previews it there until the pointer leaves the map (#302; DESIGN.md, The Pointing Rule). Examples:
 

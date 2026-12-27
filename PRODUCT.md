@@ -63,4 +63,4 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 - **Colour is never the only signal.** A control's state differs by outline, fill or ring (dashed, solid, filled, ringed), and every hued thing also differs in shape or mark.
 - **Colour-blind safe.** The hive's warm honey and the shell's cold hue stay distinguishable under common colour-vision deficiencies.
 - **Reduced motion.** Bee movement and other animation respect `prefers-reduced-motion`, and the focus screen still conveys progress without movement.
-- **Keyboard play.** Setting orders, raising buildings, opening the Inspector, and every tending action work without a mouse; drag is never the only way.
+- **Keyboard play.** Setting orders, raising buildings, opening the Inspector, and every tending action work without a mouse, and the hive screen has keys of its own (`?` lists them); drag is never the only way.

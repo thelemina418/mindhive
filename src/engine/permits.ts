@@ -81,6 +81,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
+  setKeys: { waits: ANY, legal: always },
   setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },

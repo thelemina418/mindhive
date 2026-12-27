@@ -31,6 +31,7 @@ import { MixStrip } from './MixBar';
 import { PlanetRow } from './PlanetRow';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
+import { HiveKeys } from './HiveKeys';
 
 /** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
 export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
@@ -89,6 +90,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
   const tickCell = useSignal<string | null>(null);
+  // The sheet of keys, while it is open (#524): UI state, never saved.
+  const keysOpen = useSignal(false);
   // A drag drawing the beeline, while it is drawn: UI state, never saved.
   const tracing = useSignal<Tracing | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
@@ -202,6 +205,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               viewport={viewport}
               pointing={pointing}
               tickCell={tickCell}
+              onKeys={() => (keysOpen.value = true)}
               onCell={(key) => clickCell(key, selected)}
               tracing={tracing.value}
               trace={{
@@ -229,6 +233,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             <Named state={s} named={happenings.named} />
           </div>
           )}
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} open={keysOpen} />
           <Column state={s} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}

@@ -62,7 +62,7 @@ import { hatchingOf, type HatchMemo } from './NextBee';
 import { readMap, spoken } from './mapReading';
 import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
-import { glideTo, navigationFor, navigationRef, still, type Trace } from './mapNavigation';
+import { cellAt, glideTo, navigationFor, navigationRef, still, type Trace } from './mapNavigation';
 import type { Tracing } from './tracing';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
@@ -103,9 +103,11 @@ export interface ShellMapProps {
   tracing?: Tracing | null;
   /** The cell a tick on the session's line points to (#400): ringed in ink. None when not given. */
   tickCell?: Signal<string | null>;
+  /** Opens the sheet of keys (#524): its button stands beside `Fit`. None when not given. */
+  onKeys?: () => void;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, onKeys }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -154,6 +156,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const focused = keyed !== null && 'cell' in keyed && cells[keyed.cell] ? keyed.cell : null;
   const last = useRef<string | null>(null);
   const walk = useRef<Walk>(null);
+  // Where the mouse was last seen over the map.
+  const rest = useRef<{ x: number; y: number } | null>(null);
   const live = places.filter((p) => cells[p.key]);
   const stop = [last.current, selected.value, HEART].find((key) => key !== null && cells[key]) ?? live[0]?.key;
   // The Inspector's cell: the pointed one, else the selected one.
@@ -166,6 +170,13 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         viewBox={viewBox(viewport.value, frame)}
         role="group"
         aria-label="The map"
+        // The keyboard having taken the pointing, a mouse moved takes it back, though it never left its cell; one lying still, the map gliding under it, doesn't.
+        onPointerMove={(e) => {
+          const moved = rest.current?.x !== e.clientX || rest.current.y !== e.clientY;
+          rest.current = { x: e.clientX, y: e.clientY };
+          const over = moved && e.pointerType === 'mouse' && pointing.keys.value !== null && pointing.mouse.value === null ? cellAt(e.target) : null;
+          if (over !== null) pointing.mouse.value = { cell: over };
+        }}
         onPointerLeave={() => (pointing.mouse.value = null)}
         data-shell={shell.id}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
@@ -216,13 +227,16 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               aria-pressed={selected.value === p.key}
               onClick={() => onCell(p.key)}
               onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') pointing.mouse.value = { cell: p.key };
+                const lying = rest.current?.x === e.clientX && rest.current.y === e.clientY;
+                if (e.pointerType === 'mouse' && !(lying && pointing.keys.value !== null)) pointing.mouse.value = { cell: p.key };
               }}
               tabindex={p.key === stop ? 0 : -1}
               onFocus={(e) => {
                 last.current = p.key;
                 const keyed = byKeyboard(e.currentTarget);
                 pointing.keys.value = keyed ? { cell: p.key } : null;
+                // The last of the two used points.
+                if (keyed) pointing.mouse.value = null;
                 // Walked to by keyboard off the edge of a zoomed-in map: the map pans it into view.
                 const shown = keyed ? reveal(viewport.value, centreOf(p.key), R * 1.25, frame) : viewport.value;
                 if (shown !== viewport.value) glideTo(nav, shown);
@@ -282,6 +296,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
       <div class="map-tools">
         {showsBeeline(state) && <BeelineReadout state={state} />}
         <PlayedTime state={state} />
+        {onKeys && (
+          <button type="button" class="fit" onClick={onKeys}>
+            Keys
+          </button>
+        )}
         <button type="button" class="fit" onClick={() => glideTo(nav, FIT)}>
           Fit
         </button>

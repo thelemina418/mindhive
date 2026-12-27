@@ -38,7 +38,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 44;
+export const SAVE_VERSION = 45;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -140,6 +140,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
   // 44 makes the training queue a list of the next bees, in place of a rank of the castes (#521).
   43: (blob) => ({ ...blob, version: 44, state: withQueue(blob.state) }),
+  // 45 brings the hive screen's single keys, on, as a new game has them (#524).
+  44: (blob) => ({ ...blob, version: 45, state: isPlain(blob.state) ? { ...blob.state, keys: true } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

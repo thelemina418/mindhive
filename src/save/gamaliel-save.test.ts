@@ -92,7 +92,7 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`).
     const was = withQueue(withHeart(before)) as Record<string, any>;
     for (const field of Object.keys(before)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual(Object.keys(before).sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(before), 'keys'].sort());
   });
 
   it('plays on where it stood, its report reads, and round-trips', () => {
