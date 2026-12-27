@@ -12,7 +12,7 @@ import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
 import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
-import type { HiveHero } from './hero-state';
+import { NO_HEROES, type Heroes, type HiveHero } from './hero-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
 import { NO_TALLY } from './tally';
@@ -87,6 +87,8 @@ export interface GameState {
   readonly jelly: Num;
   /** Each Queen power's level (spec 09, What lasts): bought in any tending, kept forever. */
   readonly queen: Queen;
+  /** The Heroes won, their trees and the one planned for the next hive (spec 09, Heroes): kept forever. */
+  readonly heroes: Heroes;
   /** The vows the attempt now is bound to, at their levels (spec 06, Vows in levels), from the swarm that began it until the next. */
   readonly vows: Vows;
   /** The vows taken on the Tree for the next attempt, at their levels: bound at the swarm to a shell beaten before, and waiting through one that isn't. */
@@ -210,6 +212,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   ladder: { shell, defeats: [], completions: [], reliquaries: {} },
   jelly: ZERO,
   queen: NO_QUEEN,
+  heroes: NO_HEROES,
   vows: NO_VOWS,
   nextVows: NO_VOWS,
   mark: 'highest',

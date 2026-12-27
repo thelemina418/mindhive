@@ -13,6 +13,7 @@ import { levelPrice } from './levers';
 import { depthOf, distance, heartOf, mapCells, neighbours, type ShellMap } from './map';
 import { demonsOf } from './demons';
 import { rolls, toSeed } from './rng';
+import { bringsItem } from './hero-trees';
 import { firstBounty } from './ladder';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
@@ -118,7 +119,7 @@ export function reliquaryLine(state: GameState, key: string): string | null {
   if (at === null) return null;
   if (at.now) return 'Reliquary · taken';
   const shell = shellOf(state);
-  return at.ever ? `Reliquary · ${fmt(D(reliquaryHoney(shell)))} honey` : `Reliquary · ${reliquaryJelly(shell)} royal jelly`;
+  return at.ever ? `Reliquary · ${fmt(D(reliquaryHoney(shell)))} honey` : `Reliquary · ${reliquaryJelly(shell)} royal jelly${bringsItem(state) ? ' and a Hero’s item' : ''}`;
 }
 
 /**

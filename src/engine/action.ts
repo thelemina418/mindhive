@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
+import type { Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -61,6 +61,12 @@ export type Action =
   | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
   /** The Hero that leads the hive, with the Hero abilities in its slots, each in its form (spec 09, Heroes). */
   | { readonly type: 'lead'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
+  /** A Hero's item picked, which wins it (spec 09, Heroes; #538). */
+  | { readonly type: 'pickItem'; readonly hero: HeroId; readonly at: number }
+  /** One thing grown on a Hero's tree with royal jelly, in any tending. */
+  | { readonly type: 'growHero'; readonly hero: HeroId; readonly grows: Growth; readonly at: number }
+  /** The Hero that leads the next hive, and its slots. */
+  | { readonly type: 'planHero'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
   /** A Hero ability set off, on `cell` where it is aimed at one: it acts from the next second the hive plays. */
   | { readonly type: 'setOff'; readonly ability: HeroAbilityId; readonly cell: string | null; readonly at: number }
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }

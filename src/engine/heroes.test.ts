@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { advance, bees, buildersNow, fullShellHold, harvestOrderOf, hatchingNow, HEART, honeyRate, initialState, layingNow, levelIn, magics, neighbours, permits, posts, shellOf, shellRecoveryOn, slotReadouts, strikePlanOf, strikes, swarm, takesWork, TUNING, unrestReadout, workingNow, workOn, workSeconds, worksOf, HERO_ABILITIES, type Form, type GameState, type HeroAbilityId, type HeroId, type HeroSlot } from './engine';
 import { acted } from './cadence.test-helper';
+import { allWon } from './heroes.test-helper';
 import { alsoHeld, crafted, held, raised, trained } from './ground.test-helper';
 
 const MIN = 60;
 const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
-/** Propylaia's gate opened, so Heroes are met. */
-const opened = (s: GameState): GameState => ({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+/** Propylaia's gate opened, so Heroes are met, and each won and grown in full. */
+const opened = (s: GameState): GameState => ({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
 /** Lilith with two rings of ground, wanting no more bees of a caste than it has. */
 const ground = (brood = 200): GameState => opened(alsoHeld(crafted({}, brood), '2,0', '1,1', '2,-1'));
 const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { ...s.hive.trained } } });
@@ -28,12 +29,12 @@ const lasts = (s: GameState, ability: HeroAbilityId): number => reads(s, ability
 
 describe('choosing a Hero', () => {
   const s = ground();
-  it('is offered once the gate is passed, in tending, with as many abilities as it has slots', () => {
+  it('is offered once the gate is passed, in tending, with one ability or more of its own in its slots', () => {
     const slots = slotsOf('warCry', 'plain');
     expect(permits(initialState(0, 'lilith'), { type: 'lead', hero: 'warrior', slots })).toEqual({ refused: true });
     expect(permits(s, { type: 'lead', hero: 'warrior', slots })).toBe(true);
     expect(permits(focusing(s), { type: 'lead', hero: 'warrior', slots })).toEqual({ waits: 'focus' });
-    for (const wrong of [slots.slice(1), [slots[0]!, slots[0]!], slotsOf('stillness', 'plain')]) expect(permits(s, { type: 'lead', hero: 'warrior', slots: wrong })).toEqual({ refused: true });
+    for (const wrong of [[], [slots[0]!, slots[0]!], slotsOf('stillness', 'plain')]) expect(permits(s, { type: 'lead', hero: 'warrior', slots: wrong })).toEqual({ refused: true });
   });
 
   it('may be another until the hive has played, and one under way with none may take one', () => {

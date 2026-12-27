@@ -10,6 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { advance, apply, bees, FORMS, fallen, harvestOrderOf, HEART, HERO_ABILITIES, HERO_IDS, heartOf, isAimed, permits, shellOf, strikePlanOf, type Form, type GameState, type HeroAbilityId, type HeroId, type WorkKind } from '../src/engine/engine';
+import { FULL_HEROES } from '../src/engine/heroes.test-helper';
 import { D, fmt } from '../src/engine/num';
 import { createSaveStore } from '../src/save/store';
 
@@ -25,8 +26,8 @@ const bare = process.argv.includes('--bare');
 const { hive, orders } = loaded.state;
 const kept: GameState = bare ? { ...loaded.state, wax: {}, hive: { ...hive, trained: { ...hive.trained, chandlers: 0 } }, orders: { ...orders, wants: { ...orders.wants, chandlers: 0 } } } : loaded.state;
 
-/** The save in tending with nothing owed, led by no one, and no shell marked, so the hive stays where it falls. */
-const start: GameState = { ...kept, session: { ...kept.session, mode: 'tending' }, report: null, honesty: null, breather: null, banked: null, hero: null, mark: 'none' };
+/** The save in tending with nothing owed, led by no one, every Hero won and grown, and no shell marked, so the hive stays where it falls. */
+const start: GameState = { ...kept, session: { ...kept.session, mode: 'tending' }, report: null, honesty: null, breather: null, banked: null, hero: null, heroes: FULL_HEROES, mark: 'none' };
 
 /** The richest cells but the Heart, and the held cells soldiers strike from, the strongest edge first. */
 const rich = harvestOrderOf(start).map((c) => c.key).filter((key) => key !== HEART);

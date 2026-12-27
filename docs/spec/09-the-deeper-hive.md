@@ -192,7 +192,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 
 ## Heroes
 
-*Agreed by the author on 2026-12-26 (ADR 0039). Built but for its items, trees and emblems (#537; #538 has those). Every number is a first guess.*
+*Agreed by the author on 2026-12-26 (ADR 0039). Built (#537, #538). Every number is a first guess.*
 
 A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm.
 
@@ -200,7 +200,7 @@ A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm
 - **Royal jelly** buys the tree, the same jelly Queen powers cost. Using an ability never costs any.
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other.
-- **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The other two lie in reliquaries, on Lilith and on Gamaliel.
+- **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
 - **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and never on the map.
 
 ### The Warrior · the Broken Sting
@@ -667,7 +667,7 @@ The rules are above, under **Works**. The plain player orders none, so no pin mo
 
 ### #537: Heroes, their abilities and cooldowns
 
-The rules are above, under **Heroes**. The plain player has no Hero, so no pin moves. Items, trees and emblems are #538's; until then all three Heroes are offered once the gate is passed, with every ability in every form.
+The rules are above, under **Heroes**. The plain player has no Hero, so no pin moves. How they are won and grown is #538, below.
 
 - **A Hero is chosen from the panel**, for the hive under way until it has played a second. A hive that has none may take one at any time in tending, so one begun before this may too. The same Hero leads the next hive, every ability ready, unless another is chosen before it plays.
 - **The panel's last group is `Hero`**: the Hero's name, which opens its sheet, and a button for each slot, the same size in every state. Ready, it is outlined; acting, filled with ink and counting down; cooling down, dashed, with the focus time left and a line along its foot. In a session the same boxes are read, not pressed.
@@ -698,6 +698,16 @@ The rules are above, under **Heroes**. The plain player has no Hero, so no pin m
 That hive loses no ground while its walls stand, so Sanctuary, Stillness and the wax show nothing there. Without wax or chandlers it loses 13 cells in 25 minutes: 9 with Sanctuary, none with its first fork, 6 with Stillness, none with either of its forks, 4 with Call to arms laying wax.
 
 **To judge by playing**: Keystone, and Sanctuary's second fork, act for 50 minutes on a 50-minute cooldown, so they never stop. Stillness's second fork does what the plain form does and wins the ground as well.
+
+### #538: Heroes won, grown and planned
+
+- **An item met is counted from the ladder**: one for the gate, one for each shell after with a reliquary ever taken, three at most. So a save already past them is owed what it would have won, and one that missed Lilith's reliquary finds the item on a later shell. The last item has nothing to pick between, so its Hero is won as it is found. The reliquary's card says when it would bring one.
+- **The tree's prices**, in royal jelly: the second ability 5, the third 10, each fork 10, the third slot 25 once there are three abilities to fill it. One Hero in full is 70, all three 210. The first shells pay 15, 30 and 60, so a Hero's second ability comes with the gate and most of its tree by Gamaliel. **The bounties stay as they are**: raising them would speed the plain player, who has no Hero.
+- **A Hero is led by on its page**, opened from the panel or from the Tree's `Heroes`. It leads this hive while the hive may take one, else the next. The Hero planned leads on at the swarm, and with none planned the same one does.
+- **A slot left empty may be filled at any time in tending**, with what is set off going on, so an ability bought during a long shell can be used on it. What fills a slot stays to the swarm.
+- **Emblems** (`src/ui/heroArt.tsx`): the sting snapped in the gate it was pulled from, one cell with the lines it was drawn from, a grub curled in its open cell. The author's choice of six.
+- **The portraits don't turn over with the sheet.** Each is a honey cell with the head in the dark that marks honey and its eyes in the pale that marks the shell's ground, as on the map. An emblem's lines are the ink of the words beside it.
+- **The save is version 50.** A Hero leading a hive from before keeps it as it is to its swarm, and counts as won. The next hive has only what its tree has grown.
 
 ### #531: a session is given to a planet
 

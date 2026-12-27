@@ -15,6 +15,7 @@ import { mayAim } from './orders';
 import { mayPrioritise } from './builders';
 import { mayOrderWork, workOn } from './groundworks';
 import { mayLead, maySetOff } from './heroes';
+import { mayGrow, mayPick, mayPlan } from './hero-trees';
 import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayRaise } from './buildings';
@@ -96,6 +97,9 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   orderWork: { waits: TENDING, legal: (s, a) => mayOrderWork(s, a.cell, a.kind) },
   takeWorkDown: { waits: TENDING, legal: (s, a) => workOn(s, a.cell) !== null },
   lead: { waits: TENDING, legal: (s, a) => mayLead(s, a.hero, a.slots) },
+  pickItem: { waits: TENDING, legal: (s, a) => mayPick(s, a.hero) },
+  growHero: { waits: TENDING, legal: (s, a) => mayGrow(s, a.hero, a.grows) },
+  planHero: { waits: TENDING, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
   setOff: { waits: TENDING, legal: (s, a) => maySetOff(s, a.ability, a.cell) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },

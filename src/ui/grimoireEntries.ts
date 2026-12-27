@@ -3,8 +3,9 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, DEMON_CLASS, regnumMilestone, TUNING, type Concept, type DemonKind } from '../engine/engine';
+import { byLaterShell, DEMON_CLASS, regnumMilestone, TUNING, type Concept, type DemonKind, type HeroId } from '../engine/engine';
 import { turnsLine } from './classWords';
+import { HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
 import { OPENING } from './Opening';
 import { capitalise, word } from './words';
 
@@ -13,6 +14,9 @@ export interface Entry {
   readonly title: string;
   readonly body: readonly string[];
 }
+
+/** A Hero's entry: its story, word for word, and what it always gives. */
+const hero = (id: HeroId): Entry => ({ title: HERO_NAMES[id], body: [HERO_STORIES[id], `Won by ${HERO_ITEMS[id]}. ${PASSIVE_LINES[id]}.`] });
 
 /** The plate "The map" (#307): the key to the map's marks, listed after the Opening and always there, like it. It is the UI's alone, so it carries no unseen dot. */
 export const MAP_PLATE = 'The map';
@@ -169,10 +173,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Hero: {
     title: 'Hero',
     body: [
-      `Who leads the hive, chosen as it begins once the gate is passed: a Warrior, an Architect or a Matriarch. Each gives the hive one thing always, and takes ${word(TUNING.heroes.slots)} Hero abilities into it.`,
+      `Who leads the hive, chosen as it begins and won by an item: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always. Royal jelly grows its tree.`,
       `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} minutes of focus if it is aimed at a cell, ${TUNING.heroes.cooldown.other} if not. It costs nothing else.`,
     ],
   },
+  Warrior: hero('warrior'),
+  Architect: hero('architect'),
+  Matriarch: hero('matriarch'),
   Nurse: {
     title: 'Nurse',
     body: [`The caste a nursery trains. Each adds ${+(TUNING.levers.planets.Venus!.each * 3600).toFixed(2)} bees an hour to the hatching, more with each level of the nursery. Nurses neither harvest nor strike.`],

@@ -3,6 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import type { GameState, HeroAbilityId } from '../engine/engine';
+import { NO_HEROES, type Heroes } from '../engine/state';
 import { crafted } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -17,9 +18,25 @@ const architect = {
   own: '0,1',
 };
 
+describe('version 50 of the save: the Heroes won and their trees (#538)', () => {
+  it('counts the Hero that leads a version 49 hive as won, and leaves it as it is', () => {
+    const { heroes: _, ...v49 } = { ...saved(50), hero: { ...architect, uses: {}, own: null } };
+    const back = createSaveStore(fakeStorage({ [KEY]: text(v49, 49) })).load();
+    expect(back!.hero).toEqual({ ...architect, uses: {}, own: null });
+    expect(back!.heroes).toEqual({ ...NO_HEROES, picked: ['architect'] });
+  });
+
+  it('keeps what is won, grown and planned across a save and a load', () => {
+    const store = createSaveStore(fakeStorage());
+    const heroes: Heroes = { picked: ['matriarch'], trees: { ...NO_HEROES.trees, matriarch: { abilities: ['stillness'], forks: ['highSummer'], slot: false } }, next: { id: 'matriarch', slots: [{ ability: 'highSummer', form: 'second' }] } };
+    const s: GameState = { ...crafted({}), heroes };
+    expect(store.importText(store.exportText(s))).toEqual({ ok: true, state: s });
+  });
+});
+
 describe('version 49 of the save: the Hero (spec 09, Heroes; #537)', () => {
   it('gives an older hive none, and leaves all the rest as it was', () => {
-    const { hero: _, ...v48 } = saved(50);
+    const { hero: _, heroes: _none, ...v48 } = saved(50);
     expect(createSaveStore(fakeStorage({ [KEY]: text(v48, 48) })).load()).toEqual(saved(50));
   });
 
@@ -29,11 +46,26 @@ describe('version 49 of the save: the Hero (spec 09, Heroes; #537)', () => {
     expect(store.importText(store.exportText(s))).toEqual({ ok: true, state: s });
   });
 
+  it('refuses what is kept of the Heroes where it makes no sense', () => {
+    const good = crafted({}).heroes;
+    const warrior = good.trees.warrior;
+    const refused = {
+      missing: undefined,
+      'one picked twice': { ...good, picked: ['warrior', 'warrior'] },
+      'a tree short': { ...good, trees: { warrior, architect: warrior } },
+      'the ability it starts with grown': { ...good, trees: { ...good.trees, warrior: { ...warrior, abilities: ['warCry'] } } },
+      'another Hero’s fork': { ...good, trees: { ...good.trees, warrior: { ...warrior, forks: ['keystone'] } } },
+      'one planned with no ability': { ...good, next: { id: 'warrior', slots: [] } },
+    };
+    expect(createSaveStore(fakeStorage()).importText(text({ ...crafted({}), heroes: good }, SAVE_VERSION)).ok).toBe(true);
+    for (const [name, heroes] of Object.entries(refused)) expect(createSaveStore(fakeStorage()).importText(text({ ...crafted({}), heroes }, SAVE_VERSION)).ok, name).toBe(false);
+  });
+
   it('refuses one that makes no sense', () => {
     const use = architect.uses.sanctuary;
     const refused = {
       'of no kind': { ...architect, id: 'oracle' },
-      'with a slot empty': { ...architect, slots: architect.slots.slice(1), uses: {} },
+      'with no ability': { ...architect, slots: [], uses: {} },
       'with another Hero’s ability': { ...architect, slots: [architect.slots[1], { ability: 'warCry', form: 'plain' }], uses: {} },
       'on no cell': { ...architect, uses: { sanctuary: { ...use, cells: ['nowhere'] } } },
       'less than no time left': { ...architect, uses: { sanctuary: { ...use, left: -1 } } },

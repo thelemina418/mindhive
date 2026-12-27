@@ -1,5 +1,5 @@
 /** The Heroes in words (spec 09, Heroes): who each is, its passive, and what each Hero ability does in each form, by the numbers it plays by. Pure. */
-import { FORMS, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
+import { FORMS, heroesWon, itemsOwed, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
 import { timer, wholeMinutes } from './format';
 import { word } from './words';
 
@@ -9,6 +9,13 @@ export const HERO_NAMES: Readonly<Record<HeroId, string>> = { warrior: 'Warrior'
 
 /** The item that brings each Hero. */
 export const HERO_ITEMS: Readonly<Record<HeroId, string>> = { warrior: 'the Broken Sting', architect: 'the First Cell', matriarch: 'the Cradle' };
+
+/** How a Hero stands with the player: `leads this hive`, `leads the next hive`, both, or whether it is won. */
+export function standing(state: GameState, hero: HeroId): string {
+  const [here, next] = [state.hero?.id === hero, state.heroes.next?.id === hero];
+  if (here || next) return here && next ? 'leads this hive and the next' : here ? 'leads this hive' : 'leads the next hive';
+  return heroesWon(state).includes(hero) ? 'won' : itemsOwed(state) > 0 ? 'may be picked' : 'not found yet';
+}
 
 /** Each Hero's story, the author's. */
 export const HERO_STORIES: Readonly<Record<HeroId, string>> = {
