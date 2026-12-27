@@ -350,24 +350,8 @@
   line-height: 1.25rem;
 }
 
-.hero-chose ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  min-height: 1.75rem;
-  margin: 0.375rem 0 0.625rem;
-}
-
-.hero-chose li {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.875rem;
-}
-
-.hero-chose li svg {
-  width: 1.75rem;
-  height: 1.75rem;
+.hero-chose button {
+  margin-top: 0.625rem;
 }
 
 /* Where there is less room, the cells and the portrait a step smaller, and on a phone the words under them. */

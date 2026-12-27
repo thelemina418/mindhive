@@ -22,6 +22,9 @@ export const offered = (state: Pick<GameState, 'ladder'>): readonly BuildingKind
 /** The royal jelly the next level of `planet`'s power costs: `price × growth^level`, whole jelly. */
 export const powerPrice = (queen: Queen, planet: Planet): number => Math.round(TUNING.queen.price * TUNING.queen.growth ** queen[planet]);
 
+/** The royal jelly given for every level held, by the prices they are bought at. */
+export const jellyGiven = (queen: Queen): number => (Object.keys(queen) as Planet[]).reduce((sum, planet) => sum + Array.from({ length: queen[planet] }, (_, level) => powerPrice({ ...queen, [planet]: level }, planet)).reduce((a, b) => a + b, 0), 0);
+
 /** Whether the next level of `planet`'s power may be bought now: on offer, and the jelly covers its price. `permits` waits for tending. */
 export const mayBuyPower = (state: GameState, planet: Planet): boolean => {
   const kind = buildingOf(planet);

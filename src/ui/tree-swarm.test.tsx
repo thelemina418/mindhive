@@ -92,6 +92,16 @@ describe('who leads, on the Tree (#577)', () => {
     expect(page.state.heroes.next).toBeNull();
   });
 
+  it('says what each ability of the one shown does, and how long it takes to come back (#584)', async () => {
+    const page = opened(led());
+    const rows = () => [...page.root.querySelectorAll('.hero-abilities > li')].map((li) => [text(li.querySelector('b')), text(li.querySelector('b + span')), text(li.querySelector('.back'))]);
+    expect(rows().map((r) => r[0])).toEqual(['Breach', 'Charge']);
+    expect(rows()[1]![1]).toBe('Soldiers crowding work in full for 10 minutes.');
+    for (const [, , back] of rows()) expect(back).toMatch(/^\d+ min of focus to come back$/);
+    await page.click('Matriarch, not won yet', '.hero-cells');
+    expect(rows().map((r) => r[0])).toEqual(['High summer', 'Call to arms']);
+  });
+
   it('chooses who leads this hive while it has played nothing', async () => {
     const s = led();
     const page = opened(acted(s, { type: 'swarm', at: s.clock! }));

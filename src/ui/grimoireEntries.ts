@@ -166,8 +166,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Work: {
     title: 'Work',
     body: [
-      `One improvement on a cell the hive holds, any but the Heart. In tending, pick one up in the panel and click its cell; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
-      'A Work is lost with its cell. One may be taken down in tending, and another set down in its place.',
+      `One improvement on a cell the hive holds, any but the Heart. In tending, pick one up beside the map and click its cell; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
+      'A Work is lost with its cell. In tending a right click takes one down, as its card does.',
     ],
   },
   Hero: {
@@ -291,7 +291,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   'Queen power': {
     title: 'Queen power',
     body: [
-      `A permanent gift to the hive, one a building, bought with royal jelly in any tending on the Tree. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
+      `A permanent gift to the hive, one a building, bought with royal jelly in any tending, from the Queen on the Tree. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
       `The first level costs ${TUNING.queen.price} royal jelly, and each after ×${TUNING.queen.growth} the last. A building’s power is offered once a shell has let you raise it.`,
     ],
   },

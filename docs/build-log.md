@@ -8215,3 +8215,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: `pastThorns` takes the limit and bars each cell whose taking would raise unrest past it, or past where it is if that is higher. The line over the map was measured with a long front's word: the front and the unrest now stand one over the other up to 1360 px, and under the aim up to 1024 px, for the new control needs the room.
 
 No time moves: the pace runner's plain player sets no limit. The save is version 55; a hive that stopped at the thorns still does.
+
+### #583, #584 The Works beside the map, and the Queen's sheet
+
+**Built**: the Works moved from the tending panel to a rail at the map's left edge, read on the card under the map; a Work taken down from its cell's card, or by a right click, `x` or `Delete` once confirmed; on the Tree a row for each ability of the Hero shown, and the Queen's place with the sheet her powers are bought on.
+
+**Why**: the author found recycling a Work felt bad, going from its cell to the panel and back, and wanted what each ability does on the Tree, with the Queen powers' table out of its way.
+
+**How**: the rail takes 3.5rem of the map's width, which the shells played so far don't need: their fit is set by the map's height. The room the Works left in the panel goes to its rows on a short window. The card's own control doesn't ask, for it names the Work and is never pressed by a slip of the mouse on the map.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

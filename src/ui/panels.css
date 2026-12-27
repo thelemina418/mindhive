@@ -18,7 +18,7 @@
 
 /* With a Hero in the panel its group takes its room from the rows (#537), so a full panel still needs no scrolling. */
 .panel:where(:has(> .hero)) {
-  --row: clamp(1.3125rem, (100dvh - 32rem) / 17, 1.875rem);
+  --row: clamp(1.3125rem, (100dvh - 27.5rem) / 17, 1.875rem);
 }
 
 /* A group: a rule, then its caption. The first has no rule: the strip's is over it. */

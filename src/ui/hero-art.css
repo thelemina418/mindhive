@@ -83,6 +83,10 @@
   stroke-width: 3.6;
 }
 
+.queen-portrait .cell {
+  fill: var(--paint);
+}
+
 /* The abilities' icons (abilityArt.tsx): the ink of the words beside them, and nothing else. */
 .ability-mark path,
 .ability-mark circle {
