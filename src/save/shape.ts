@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -212,14 +212,28 @@ const worksFit = (works: unknown, cells: Readonly<Record<string, unknown>>): boo
 
 const isTime = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 
-/** Whether `hero` is none, or a Hero with its slots filled with its own abilities, each use of one with its cells of `cells` and the time it has left. */
+/** Whether `list` holds only `among`, none twice. */
+const someOf = (list: unknown, among: readonly string[]): boolean => Array.isArray(list) && new Set(list).size === list.length && list.every((x) => among.includes(x as string));
+
+/** Whether `heroes` holds the Heroes picked, a tree for each with its own abilities, and none planned or one with slots that make sense. */
+const heroesFit = (heroes: unknown): boolean =>
+  isPlain(heroes) &&
+  someOf(heroes.picked, HERO_IDS) &&
+  isPlain(heroes.trees) &&
+  HERO_IDS.every((id) => {
+    const tree = (heroes.trees as Record<string, unknown>)[id];
+    return isPlain(tree) && someOf(tree.abilities, HERO_ABILITIES[id].slice(1)) && someOf(tree.forks, HERO_ABILITIES[id]) && typeof tree.slot === 'boolean';
+  }) &&
+  (heroes.next === null || (isPlain(heroes.next) && (HERO_IDS as readonly unknown[]).includes(heroes.next.id) && slotsOk(heroes.next.id as HeroId, heroes.next.slots)));
+
+const slotsOk = (hero: HeroId, slots: unknown): boolean => Array.isArray(slots) && slots.every(isPlain) && slotsFit(hero, slots as unknown as HeroSlot[]);
+
+/** Whether `hero` is none, or a Hero with abilities of its own in its slots, each use of one with its cells of `cells` and the time it has left. */
 const heroFits = (hero: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   hero === null ||
   (isPlain(hero) &&
     (HERO_IDS as readonly unknown[]).includes(hero.id) &&
-    Array.isArray(hero.slots) &&
-    hero.slots.every(isPlain) &&
-    slotsFit(hero.id as HeroId, hero.slots as unknown as HeroSlot[]) &&
+    slotsOk(hero.id as HeroId, hero.slots) &&
     (hero.own === null || (typeof hero.own === 'string' && Object.hasOwn(cells, hero.own))) &&
     isPlain(hero.uses) &&
     Object.entries(hero.uses).every(([a, u]) => (hero.slots as HeroSlot[]).some((s) => s.ability === a) && isPlain(u) && Array.isArray(u.cells) && u.cells.every((c) => typeof c === 'string' && Object.hasOwn(cells, c)) && isTime(u.left) && isTime(u.wait)));
@@ -302,6 +316,7 @@ export function isGameState(state: unknown): state is GameState {
     levelsFit(s.levels, s.map.cells) &&
     worksFit(s.groundworks, s.map.cells) &&
     heroFits(s.hero, s.map.cells) &&
+    heroesFit(s.heroes) &&
     waxFits(s.wax, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&

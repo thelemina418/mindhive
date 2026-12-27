@@ -3,9 +3,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { acted } from '../engine/cadence.test-helper';
+import { allWon } from '../engine/heroes.test-helper';
+import { D } from '../engine/num';
+import { NO_HEROES } from '../engine/state';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type HeroAbilityId, type HeroId } from '../engine/engine';
-import { ABILITY_NAMES, abilityLine, FORM_WORDS } from './heroWords';
+import { ABILITY_NAMES, abilityLine, FORM_WORDS, HERO_STORIES } from './heroWords';
 import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
 
 const up: Playing[] = [];
@@ -20,10 +23,10 @@ afterEach(async () => {
   await new Promise((r) => setTimeout(r, 60));
 });
 
-/** Lilith, the gate passed. */
+/** Lilith, the gate passed, every Hero won and grown in full. */
 const hive = (): GameState => {
   const s = opened('lilith');
-  return { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } };
+  return { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } };
 };
 const led = (hero: HeroId, a: HeroAbilityId, b: HeroAbilityId, form: Form = 'plain'): GameState => acted(hive(), { type: 'lead', hero, slots: [{ ability: a, form }, { ability: b, form: 'plain' }], at: 0 });
 const group = (app: Playing) => app.root.querySelector('.panel .group.hero');
@@ -37,37 +40,68 @@ const pick = (app: Playing, cell: string) => {
 const marked = (app: Playing) => app.root.querySelectorAll('.map .acted').length;
 const focus = { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: 0 } as const;
 
-describe('choosing who leads the hive', () => {
-  it('is met once the gate is passed, not before', () => {
+describe('winning, growing and choosing a Hero', () => {
+  /** The gate passed with `jelly`, no item picked. */
+  const fresh = (jelly: number): GameState => ({ ...hive(), heroes: NO_HEROES, jelly: D(jelly) });
+
+  it('is met once the gate is passed, not before, and picks one item of three', () => {
     expect(group(playing(opened('propylaia')))).toBeNull();
-    expect(textOf(group(playing(hive()))!.querySelector('button'))).toBe('Choose who leads this hive');
+    const app = playing(fresh(0));
+    app.click(group(app)!.querySelector('button'));
+    expect(textOf(sheet(app)!.querySelector('.hero-story'))).toBe(HERO_STORIES.warrior);
+    app.click(inSheet(app, 'Architect'));
+    app.click(inSheet(app, 'Take the First Cell'));
+    expect(app.host.state.value.heroes.picked).toEqual(['architect']);
+    // It may lead at once, with the one ability it starts with.
+    app.click(inSheet(app, 'Lead as the Architect'));
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }]);
+    expect(textOf(group(app)!.querySelector('.hero-name'))).toBe('Architect');
+    expect(textOf(group(app)!.querySelector('[data-state=empty]'))).toBe('Empty slotgrow an ability');
   });
 
-  it('takes two of the three abilities, each in the form chosen', () => {
+  it('buys an ability where it stands, puts it in the empty slot, and forks one', () => {
+    const app = playing({ ...fresh(16), heroes: { ...NO_HEROES, picked: ['architect'] } });
+    app.click(group(app)!.querySelector('button'));
+    expect(inSheet(app, 'Third slot')).toBeNull();
+    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, 5"]'));
+    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('11 royal jelly');
+    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Raising day', 'Keystone']);
+    expect(inSheet(app, 'two Works')!.disabled).toBe(true);
+    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, its fork, 10"]'));
+    app.click(inSheet(app, 'two Works'));
+    app.click(inSheet(app, 'Lead as the Architect'));
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'keystone', form: 'first' }]);
+  });
+
+  it('gives a third ability the place of the first taken, while there are two slots', () => {
     const app = playing(hive());
     app.click(group(app)!.querySelector('button'));
-    app.click(inSheet(app, 'Architect'));
-    expect(textOf(sheet(app)!.querySelector('.hero-passive'))).toBe('Works are built twice as fast.');
-    // A third taken: the first gives its place.
-    app.click(inSheet(app, 'Keystone'));
-    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Sanctuary', 'Keystone']);
-    app.click(inSheet(app, 'two Works'));
-    // One given up: not to be led by until the slot is filled.
-    app.click(inSheet(app, 'Sanctuary'));
-    expect(inSheet(app, 'Lead as the Architect')!.disabled).toBe(true);
-    app.click(inSheet(app, 'Raising day'));
-    app.click(inSheet(app, 'Lead as the Architect'));
-    expect(sheet(app)).toBeNull();
-    expect(app.host.state.value.hero).toEqual({ id: 'architect', slots: [{ ability: 'keystone', form: 'first' }, { ability: 'raisingDay', form: 'plain' }], uses: {}, own: null });
-    expect(textOf(group(app)!.querySelector('.hero-name'))).toBe('Architect');
+    app.click(inSheet(app, 'Matriarch'));
+    app.click(inSheet(app, 'Stillness'));
+    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Call to arms', 'Stillness']);
   });
 
-  it('is read, not chosen, once the hive has played, and in a session', () => {
+  it('once the hive has played, chooses for the next, from the Tree too', () => {
+    const app = playing(led('warrior', 'warCry', 'charge'));
+    app.host.dispatch(focus);
+    app.pass(15 * 60_000);
+    app.host.dispatch({ type: 'endFocus', at: app.at() });
+    app.host.dispatch({ type: 'dismiss', at: app.at() });
+    app.pass(16);
+    app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => textOf(b) === 'Tree'));
+    app.click(app.root.querySelector('[aria-label="Matriarch, its page"]'));
+    app.click(inSheet(app, 'Lead the next hive'));
+    expect(app.host.state.value.hero!.id).toBe('warrior');
+    expect(app.host.state.value.heroes.next!.id).toBe('matriarch');
+    expect(textOf(app.root.querySelector('.tree-page [aria-label=Heroes] li:last-child .value'))).toBe('leads the next hive');
+  });
+
+  it('is only read in a session', () => {
     const app = playing(acted(led('warrior', 'warCry', 'charge'), focus));
     app.click(group(app)!.querySelector('.hero-name'));
-    expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Warrior');
-    expect([...sheet(app)!.querySelectorAll('b.hero-take')].map(textOf)).toEqual(['War cry', 'Charge']);
-    expect([...sheet(app)!.querySelectorAll('button')].map(textOf)).toEqual(['Close']);
+    const acts = [...sheet(app)!.querySelectorAll('.hero-abilities button, .hero-lead')] as HTMLButtonElement[];
+    expect(acts.length).toBeGreaterThan(3);
+    expect(acts.every((b) => b.disabled)).toBe(true);
   });
 });
 

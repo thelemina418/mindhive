@@ -8,7 +8,8 @@ import { cooldownOf, formOf, actsFor, isActing, isAimed, isReady } from './hero-
 import { struckAt } from './demon-rules';
 import { neighbours } from './map';
 import { shellOf } from './shells';
-import { attemptBees, FORMS, HERO_ABILITIES, HERO_IDS, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
+import { heroesWon, leadsNext, sameSlots, treeAllows } from './hero-trees';
+import { attemptBees, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
 
@@ -20,25 +21,30 @@ export const showsHeroes = (state: Pick<GameState, 'ladder' | 'hero'>): boolean 
 /** Whether the hive may still take a Hero, or another: before it has played a second, or while none leads it. */
 export const picksHero = (state: Pick<GameState, 'ladder' | 'hero' | 'hive'>): boolean => showsHeroes(state) && (state.hero === null || state.hive.played === 0);
 
-/** Whether `slots` fill the slots of `hero`: its own abilities, no two the same, as many as there are slots. */
-export const slotsFit = (hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  slots.length === T.slots && new Set(slots.map((s) => s.ability)).size === slots.length && slots.every((s) => (HERO_ABILITIES[hero] as readonly string[]).includes(s.ability) && FORMS.includes(s.form));
+/** Whether `slots` are the hive's own Hero's as they are, with an empty slot of it filled: allowed at any time, and what is under way goes on. */
+export const fillsSlot = (state: Pick<GameState, 'hero'>, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
+  state.hero?.id === hero && slots.length > state.hero.slots.length && sameSlots(slots.slice(0, state.hero.slots.length), state.hero.slots);
 
-/** Whether `lead` would act: the hive may take a Hero, and `slots` fill `hero`'s, not as they are now. */
+/** Whether `lead` would act: a Hero won, `slots` as its tree allows and not as they are now, and the hive one that may take a Hero, or an empty slot being filled. */
 export const mayLead = (state: GameState, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  picksHero(state) && HERO_IDS.includes(hero) && slotsFit(hero, slots) && !(state.hero?.id === hero && slots.every((s, i) => s.ability === state.hero!.slots[i]?.ability && s.form === state.hero!.slots[i]?.form));
+  heroesWon(state).includes(hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (fillsSlot(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
 
 /** The bees a hive begins with past its own where `hero` leads it: the Matriarch's. */
 const moreBees = (state: Pick<GameState, 'ladder' | 'vows'>, hero: HeroId | undefined): number => (hero === 'matriarch' ? attemptBees(state.ladder.shell) * vowBrood(state.vows) * (T.matriarch - 1) : 0);
 
-/** `state` led by `hero` with `slots`, nothing set off yet. A Matriarch’s bees come with the choice, and go when another is chosen instead. */
+/** `state` led by `hero` with `slots`, nothing set off yet, or its own Hero's empty slot filled. A Matriarch’s bees come with the choice, and go when another is chosen instead. */
 export function lead(state: GameState, hero: HeroId, slots: readonly HeroSlot[]): GameState {
+  const set = slots.map(({ ability, form }) => ({ ability, form }));
+  if (fillsSlot(state, hero, slots)) return { ...state, hero: { ...state.hero!, slots: set } };
   const brood = state.hive.brood + moreBees(state, hero) - moreBees(state, state.hero?.id);
-  return { ...state, hero: { id: hero, slots: slots.map(({ ability, form }) => ({ ability, form })), uses: {}, own: null }, hive: { ...state.hive, brood } };
+  return { ...state, hero: { id: hero, slots: set, uses: {}, own: null }, hive: { ...state.hive, brood } };
 }
 
-/** `state`, an attempt just begun, led on by `hero`, who led the last: every ability ready. */
-export const ledOn = (state: GameState, hero: HiveHero | null): GameState => (hero === null ? state : lead(state, hero.id, hero.slots));
+/** `state`, an attempt just begun, led by whom `last`, as the hive left it, had lead the next (`leadsNext`): every ability ready, and nothing planned past it. */
+export function ledOn(state: GameState, last: GameState): GameState {
+  const next = leadsNext(last);
+  return next === null ? state : { ...lead(state, next.id, next.slots), heroes: { ...state.heroes, next: null } };
+}
 
 /** How many cells `ability` of `hero` is aimed at in all. */
 const aims = (hero: HiveHero, ability: HeroAbilityId): number => (!isAimed(ability) ? 0 : ability === 'keystone' && formOf(hero, 'keystone') === 'first' ? 2 : 1);

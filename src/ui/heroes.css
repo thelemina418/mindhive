@@ -48,6 +48,13 @@
   white-space: nowrap;
 }
 
+/* The Hero's emblem before its name. */
+.hero-name .emblem {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: -0.0625rem 0;
+}
+
 /* In a session it is read, not pressed: its box as the button's, in rule. */
 span.hero-slot {
   border: 1.5px solid var(--rule);
@@ -60,6 +67,12 @@ span.hero-slot {
   border-color: var(--ink);
   background-color: var(--ink);
   color: var(--ground);
+}
+
+/* A slot with nothing in it opens the Hero's page. */
+.panel .hero-slot[data-state='empty'] {
+  border: 1.5px dashed var(--faint);
+  color: var(--soft);
 }
 
 /* Cooling down: soft, and how far the focus has brought it along its foot. */
@@ -79,6 +92,10 @@ span.hero-slot {
 /* ---------- The sheet. ---------- */
 
 .hero-sheet h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
   margin: 0 0 0.875rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--ink);
@@ -96,8 +113,40 @@ span.hero-slot {
 }
 
 .hero-choice button {
+  display: flex;
   flex: 1 1 0;
-  padding: 0.375rem 0.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.375rem;
+}
+
+/* One not won yet: soft, as what is unavailable is. */
+.hero-choice button:not([data-won], [aria-pressed='true']) {
+  color: var(--soft);
+}
+
+.hero-choice .emblem {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* The Hero shown: its emblem leading, its portrait beside it, then its words. */
+.hero-told {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.hero-told .emblem {
+  width: 6rem;
+  height: 6rem;
+}
+
+.hero-told .portrait {
+  width: 4.5rem;
+  height: 4.5rem;
 }
 
 .report .hero-item {
@@ -106,20 +155,21 @@ span.hero-slot {
 }
 
 .report .hero-story {
-  margin: 0.125rem 0 0.625rem;
-  font-size: 1.0625rem;
-  line-height: 1.5rem;
+  margin: 0.125rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.3125rem;
   text-wrap: pretty;
 }
 
 /* The longest story's room, so choosing another moves nothing under it. */
 @media (min-width: 40rem) {
-  .hero-choice ~ .hero-story {
-    min-height: 4.5rem;
+  .hero-told .hero-story {
+    min-height: 5.25rem;
   }
 }
 
 .report .hero-passive {
+  margin-top: 0.625rem;
   font-weight: 600;
 }
 
@@ -131,7 +181,7 @@ span.hero-slot {
 
 .hero-abilities li {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr);
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 1rem;
   row-gap: 0.375rem;
@@ -152,7 +202,7 @@ span.hero-slot {
 
 /* Two lines' room, so another form moves nothing. */
 @media (min-width: 40rem) {
-  .hero-choice ~ .hero-abilities .hero-does {
+  .hero-abilities .hero-does {
     display: grid;
     align-content: center;
     min-height: 2.375rem;
@@ -163,8 +213,27 @@ span.hero-slot {
   color: var(--soft);
 }
 
-.hero-forms {
-  grid-column: 2;
+/* A fork: the three forms, and its price until it is bought. */
+.hero-fork {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* An ability forked or not has its line to itself; one not had, and the third slot, their price at the row's end. */
+.report .hero-does:has(+ .hero-fork) {
+  grid-column: 2 / -1;
+}
+
+/* What royal jelly buys. Honey fills only what honey pays for, so it stands in outline. */
+.hero-grow {
+  min-width: 4.75rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .hero-forms button {
@@ -196,11 +265,109 @@ span.hero-slot {
 }
 
 @media (max-width: 40rem) {
+  .hero-told {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.5rem;
+  }
+
+  .hero-told > div {
+    grid-column: 1 / -1;
+  }
+
+  .hero-choice .emblem {
+    display: none;
+  }
+
   .hero-abilities li {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* ---------- The emblems and portraits (heroArt.tsx): the ink is the words' beside them; what lies on honey keeps its tone on both sheets. ---------- */
+
+.emblem,
+.portrait {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+:is(.hero-emblem, .hero-portrait) :is(path, circle, ellipse) {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+:is(.hero-emblem, .hero-portrait) .honey-in {
+  fill: var(--honey);
+  stroke: currentColor;
+  stroke-width: 4;
+}
+
+.hero-emblem .ink {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.hero-emblem .wall {
+  stroke: currentColor;
+  stroke-width: 8;
+}
+
+.hero-emblem .bar {
+  stroke: currentColor;
+  stroke-width: 5.5;
+}
+
+.hero-emblem .fine {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+:is(.hero-emblem, .hero-portrait) .dark {
+  fill: var(--on-honey);
+}
+
+.hero-portrait .cell {
+  fill: var(--honey);
+}
+
+.hero-portrait .rim {
+  stroke: currentColor;
+  stroke-width: 3.5;
+}
+
+.hero-portrait .pale {
+  fill: var(--on-shell);
+}
+
+.hero-portrait .pale-in {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 3.4;
+}
+
+.hero-portrait .pale-line {
+  stroke: var(--on-shell);
+  stroke-width: 3.2;
+}
+
+.hero-portrait .dark-line {
+  stroke: var(--on-honey);
+  stroke-width: 4.4;
+}
+
+.hero-portrait .dark-fine {
+  stroke: var(--on-honey);
+  stroke-width: 2.6;
+}
+
+.hero-portrait .cut {
+  stroke: var(--honey);
+  stroke-width: 3.6;
 }
 
 /* ---------- On the map: the six corners of a cell a Hero ability acts on. ---------- */

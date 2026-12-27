@@ -3,7 +3,7 @@
  * screen in the map's place, the panel kept beside it (#504), where the next
  * attempt is planned. The shells drawn as the Tree of Life with a readout under it
  * (`ShellTree`, #327), where the next shell is marked, and the Swarm row
- * under that (`Swarm`, #471); then its groups, each
+ * under that (`Swarm`, #471); then its groups, the Heroes first, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
  * a shell has fallen), each at a level its control chooses, the Queen powers
@@ -12,9 +12,11 @@
  * is drawn disabled where the engine would refuse it. No control acts on
  * more than one row.
  */
-import { achievementReadout, boundWords, permits, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, boundWords, HERO_IDS, heroesWon, permits, queenReadout, roman, showsHeroes, showsVows, vowReadout, waitsFor, type Action, type GameState, type HeroId, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { figures } from './figures';
+import { Emblem } from './heroArt';
+import { HERO_ITEMS, HERO_NAMES, PASSIVE_LINES, standing } from './heroWords';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
 import { Swarm } from './Swarm';
@@ -78,9 +80,11 @@ export interface TreeProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** Opens the page of the Heroes on one (`HeroSheet.tsx`). */
+  onHero?: ((hero: HeroId) => void) | undefined;
 }
 
-export function TreePage({ state: s, dispatch, now }: TreeProps) {
+export function TreePage({ state: s, dispatch, now, onHero }: TreeProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="tree-page" aria-label="Tree">
@@ -90,6 +94,7 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
         {/* Where the marked shell is read, the swarm that goes there (#471). */}
         <Swarm state={s} dispatch={dispatch} now={now} onTree />
       </section>
+      <HeroesKept state={s} onHero={onHero} />
       <VowsTaken state={s} send={send} />
       {GROUPS.map((group) => {
         const rows = group.rows(s);
@@ -116,6 +121,36 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
         );
       })}
       <AchievementsHeld state={s} />
+    </section>
+  );
+}
+
+/** The Heroes (spec 09, Heroes; #538), once met: each by its emblem, how it stands and what it always gives, its button opening its page, where it is picked, grown and set to lead. */
+function HeroesKept({ state: s, onHero }: Pick<TreeProps, 'state' | 'onHero'>) {
+  if (!showsHeroes(s)) return null;
+  return (
+    <section class="tree-group" aria-label="Heroes">
+      <h2 class="label">Heroes</h2>
+      <ul>
+        {HERO_IDS.map((id) => {
+          const won = heroesWon(s).includes(id);
+          return (
+            <li key={id} class="tree-row">
+              <Emblem hero={id} />
+              <span class="readout">
+                <span class="name">{HERO_NAMES[id]}</span>
+                <span class="dot"> · </span>
+                <span class="value">{standing(s, id)}</span>
+                <span class="dot"> · </span>
+                <span class="effect">{won ? PASSIVE_LINES[id] : HERO_ITEMS[id]}</span>
+              </span>
+              <button type="button" aria-haspopup="dialog" aria-label={`${HERO_NAMES[id]}, its page`} onClick={() => onHero?.(id)}>
+                {won ? 'Grow' : 'Read'}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

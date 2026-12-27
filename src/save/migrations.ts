@@ -17,6 +17,7 @@ import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withPlanets } from './planet-migration';
+import { withHeroes } from './hero-migration';
 import { withWaxLaid } from './wax-migration';
 import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
@@ -42,7 +43,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 49;
+export const SAVE_VERSION = 50;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -154,6 +155,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   47: (blob) => ({ ...blob, version: 48, state: withSurges(blob.state) }),
   // 49 brings the Heroes (spec 09, Heroes; #537): none leads the hive under way.
   48: (blob) => ({ ...blob, version: 49, state: isPlain(blob.state) ? { ...blob.state, hero: null } : blob.state }),
+  // 50 keeps the Heroes won and their trees (#538): one that leads the hive under way counts as picked.
+  49: (blob) => ({ ...blob, version: 50, state: withHeroes(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

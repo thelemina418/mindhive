@@ -26,6 +26,26 @@ export interface HeroSlot {
   readonly form: Form;
 }
 
+/** What a Hero's tree has grown (#538): its abilities past the one it starts with, the abilities forked, and the third slot. */
+export interface HeroTree {
+  readonly abilities: readonly HeroAbilityId[];
+  readonly forks: readonly HeroAbilityId[];
+  readonly slot: boolean;
+}
+
+/** One thing a Hero's tree grows, for royal jelly. */
+export type Growth = { readonly kind: 'ability' | 'fork'; readonly ability: HeroAbilityId } | { readonly kind: 'slot' };
+
+/** What the player keeps of the Heroes from hive to hive: those whose item was picked, in order, every tree, and who leads the next hive (null: whoever leads this one). */
+export interface Heroes {
+  readonly picked: readonly HeroId[];
+  readonly trees: Readonly<Record<HeroId, HeroTree>>;
+  readonly next: { readonly id: HeroId; readonly slots: readonly HeroSlot[] } | null;
+}
+
+export const NO_TREE: HeroTree = { abilities: [], forks: [], slot: false };
+export const NO_HEROES: Heroes = { picked: [], trees: { warrior: NO_TREE, architect: NO_TREE, matriarch: NO_TREE }, next: null };
+
 /** A use of a Hero ability: the cells it is aimed at (none of one that isn't), the hive's seconds it still acts, and the credited focus seconds before it may be set off again. */
 export interface HeroUse {
   readonly cells: readonly string[];

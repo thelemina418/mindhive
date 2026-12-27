@@ -344,6 +344,7 @@ export const TUNING = {
     keystone: [2, 2, 3] as [number, number, number],
     highSummer: 4,
     callToArms: 0.25,
+    tree: { abilities: [5, 10], fork: 10, slot: 25 },
   },
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },

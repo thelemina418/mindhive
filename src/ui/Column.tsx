@@ -26,7 +26,7 @@
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import type { Action, Disclosed, GameState } from '../engine/engine';
+import type { Action, Disclosed, GameState, HeroId } from '../engine/engine';
 import type { Num } from '../engine/num';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
@@ -56,7 +56,7 @@ export interface ColumnProps {
   /** The cell selected on the map, or null: the rows that act on it are ringed. */
   selected?: Signal<string | null>;
   /** Opens the Hero's sheet (`HeroSheet.tsx`). */
-  onHero?: () => void;
+  onHero?: ((hero: HeroId) => void) | undefined;
 }
 
 export function Column({ state: s, honey = s.honey, dispatch, now, disclosed, pointing, selected, onHero }: ColumnProps) {
