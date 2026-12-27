@@ -6,6 +6,8 @@
  */
 import {
   aimInEffect,
+  stirs,
+  thornsOf,
   unrest,
   buildersNow,
   combOf,
@@ -68,6 +70,8 @@ export interface CellReading {
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
   /** Whether it is a cell of the shell's in the hive's reach, beside a held one (#547): what it pays is lit there, and quiet deeper in. */
   readonly reached: boolean;
+  /** The shell's unrest once this cell is taken, where taking it changes that, on ground in the hive's reach or just past the thorns (#550); null elsewhere. */
+  readonly stirs: number | null;
   /** The Hero abilities acting on it now (spec 09, Heroes). */
   readonly acted: readonly HeroAbilityId[];
   /** The edge (0–5: E SE SW W NW NE) the shell's bite is cut into, on a cell its next surge would strike. */
@@ -132,6 +136,8 @@ export interface MapReading {
   readonly husks: readonly HuskReading[];
   /** The shell's unrest, of the steps it can reach, and the seconds to its next surge, for its heart's accessible name; null on a shell that sends none. */
   readonly unrest: { readonly steps: number; readonly of: number; readonly due: number } | null;
+  /** The edges the thorns grow along (`thornsOf`): past them, taking a cell raises the shell's unrest. */
+  readonly thorns: readonly { readonly from: string; readonly to: string }[];
   /** Each post's whole bees by caste, as the bee marks count them. */
   readonly posts: ReadonlyMap<string, Readonly<Record<Caste, number>>>;
   /** The beeline in effect (spec 04, The beeline), or null. */
@@ -213,6 +219,7 @@ export function readMap(state: GameState, still = false): MapReading {
     const open = isOpen(state, key);
     const steps = c && wears > c.recovery ? fallsIn(cell.hold.toNumber(), wears, c.recovery) : null;
     const beside = neighbours(shell, key);
+    const reached = !held && beside.some((n) => cells[n]?.side === 'hive');
     const facing = beside.find((n) => cells[n]?.side === 'shell');
     const level = held ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
@@ -225,7 +232,8 @@ export function readMap(state: GameState, still = false): MapReading {
       work: under === undefined ? null : { kind: under.kind, built: workBuilt(state, key)! },
       front: held && front.has(key),
       walls: w ? { full: w.full, part: w.part, holds: w.holds, wax: w.wax, stands: w.stands } : null,
-      reached: !held && beside.some((n) => cells[n]?.side === 'hive'),
+      reached,
+      stirs: held ? null : (stirs(state, key)?.unrest ?? null),
       acted: acting.filter((a) => a.on.has(key)).map((a) => a.ability),
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
@@ -259,6 +267,7 @@ export function readMap(state: GameState, still = false): MapReading {
     }),
     // The steps the shell's unrest can reach: a step for each cell nearer its heart, past Vigil's start (spec 06, Vows in levels).
     unrest: sends && cells[shellHeart]?.side === 'shell' ? { steps: unrest(state), of: unrestTop(state), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) } : null,
+    thorns: thornsOf(state),
     posts: posted,
     beeline:
       line === null
@@ -302,6 +311,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.reached && (c.reliquary !== null || (state.map.cells[key]?.yield ?? 1) > 1)) out.push('in reach');
+  if (c.stirs !== null && map.unrest) out.push(`${c.stirs > map.unrest.steps ? 'raises' : 'lowers'} unrest to ${c.stirs}`);
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);

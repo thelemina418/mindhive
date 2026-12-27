@@ -202,7 +202,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Surge',
     body: [
       'The shell’s push back: husks sent together from its heart, each at a different cell of the front, the least wax first. The Heart and the cells beside it are never struck.',
-      'The shell’s unrest rises a step for each cell the hive comes nearer its heart than it began. Each step wakes a ring of dark ground round the heart and brings sooner, harder surges and dearer wax; every few bring one husk more.',
+      'The shell’s unrest rises a step for each cell the hive comes nearer its heart than it began: thorns mark the line. Each step wakes a ring of dark ground round the heart and brings sooner, harder surges and dearer wax; every few bring one husk more.',
     ],
   },
   Husk: {

@@ -21,7 +21,7 @@ import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
 import { raiseComb } from './combs';
-export { unrest, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
+export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { mark, swarm } from './swarm';
 import { buyPower } from './queen';

@@ -731,6 +731,16 @@ From the author's play: in the shell's ground the deposits were the only honey, 
 - **In reach**, on a cell of the shell's beside a held one, a deposit's corners are honey and a reliquary's are pale, and the cell's label says `in reach`.
 - **Deeper in** both are a lighter tone of the shell's hue. A reliquary's casket stays pale.
 
+### #550: thorns where taking ground stirs the shell
+
+From the author's play: the dark round the heart says how stirred the shell is; the line that stirs it further should be a mark of its own. Drawn three ways and chosen by the author, then drawn slimmer. It moves no pace.
+
+- **The line** runs along the edges between the nearest ground the hive has reached, along the ground, and the shell's cells a step nearer its heart. Taking a cell past it raises unrest a step. Every cell short of it can be taken without.
+- **It moves with unrest**: on as it is crossed, back as the shell takes the nearest ground again.
+- **A cell whose taking lowers unrest has no thorns**: an Amdusias the hive has come near.
+- **The cell's card and label** say what taking it does, on ground in reach or just past the line: `raises unrest to 5 · 2 husks every 71 s`. So ground near an Amdusias, which stirs the shell without crossing the line, says so too.
+- **None** on Propylaia, once only the heart lies past the hive, or once the heart has fallen.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

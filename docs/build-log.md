@@ -8079,3 +8079,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the deposits were the only honey in the shell's ground, so they led the eye there, the more so once its ground woke dark (#545), and honey is the hive's side.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #550 Thorns where taking ground stirs the shell
+
+**Built**: a slim barbed line where the hive's nearest ground meets the cells a step nearer the heart, which snaps and grows again as it is crossed; what taking a cell does to unrest on its card and label. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the woken ground says how stirred the shell is, and nothing said which cell would stir it further, or which could be taken without. Drawn as thorns, a double line and a tripwire; the author chose the thorns, slimmer. Black ones were lost among the hive's black walls on a built-up front, so they are pale.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
