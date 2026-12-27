@@ -43,14 +43,13 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #368)", () => {
-  it('opens with the Inspector blank in the map’s foot, out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
+  it('opens with the Inspector in the map’s foot, nothing inspected, out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
     expect(root.querySelector('.top .inspector')).toBeNull();
-    expect(root.querySelector('main.hive + .map-foot > .inspector[data-empty]')).not.toBeNull();
+    expect(root.querySelector('main.hive + .map-foot > .inspector[data-rest]')).not.toBeNull();
     expect(root.querySelector('.map-foot + .column')).not.toBeNull();
-    expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
     // All three from the first screen (spec 09, The panel).

@@ -5,8 +5,7 @@
  * cell in the side's colour with the side's emblem (#571), honey for the
  * hive's, paint for the Heart, the shell's hue for the shell's. Its four
  * groups stand in columns, as many as the foot has room for (the container `foot`), ruled apart. With nothing
- * selected it lists the cells being worn, or is blank. Imported after
- * frame.css.
+ * selected it reads the Heart (#573). Imported after frame.css.
  */
 .map-foot {
   container: foot / inline-size;
@@ -70,11 +69,6 @@
 
 .inspector[data-side='shell'] .cell {
   fill: var(--shell);
-}
-
-/* Blank: its outline thinned, so an empty block does not call the eye. */
-.inspector[data-empty] {
-  border-color: var(--rule);
 }
 
 .inspector-read {

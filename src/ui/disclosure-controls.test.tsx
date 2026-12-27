@@ -87,10 +87,10 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
     const p = page(initialState(5), { opening: true });
     p.act({ type: 'seeOpening', at: 0 });
     expect(p.root.querySelector('[aria-label="Hekate"]')).toBeNull();
-    expect(inspector(p.root)?.getAttribute('data-empty')).toBe('true');
+    expect(inspector(p.root)?.getAttribute('data-rest')).toBe('true');
   });
 
-  it('shows each line once, in the Inspector’s blank strip, from when its thing is met until the next focus session begins', () => {
+  it('shows each line once, in the Inspector’s block while no cell is inspected, from when its thing is met until the next focus session begins', () => {
     const p = page(initialState(5), { opening: true, hekate: LINES });
     p.act({ type: 'seeOpening', at: 0 });
     // A new game's first screen: the threshold is met.

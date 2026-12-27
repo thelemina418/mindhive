@@ -131,7 +131,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const lines = disclose(page.current, s, hekate);
-  // The cell the Inspector reads; with none, its blank block is where Hekate's lines are shown (#346).
+  // The cell the Inspector reads; with none, its block is where Hekate's lines are shown (#346), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
@@ -238,7 +238,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onCell={(key) => (selected.value = key)} onWork={onWork} dispatch={dispatch} now={now} />}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>

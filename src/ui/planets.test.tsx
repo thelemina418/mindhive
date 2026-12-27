@@ -93,7 +93,7 @@ describe('the planets’ levels on the hive screen (spec 07, UI; #571)', () => {
   it('move with a session, in the header what it has added apart from what stood before', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     const way = () => app.root.querySelector('.session-bar .level-way');
-    const bars = () => [...way()!.querySelectorAll<HTMLElement>('.band i')].map((i) => i.style.width);
+    const bars = () => [...way()!.querySelectorAll<HTMLElement>('i')].map((i) => i.style.width);
     expect(way()).toBeNull();
     app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
     app.draw();

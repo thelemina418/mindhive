@@ -8169,3 +8169,11 @@ The plain player has no Hero, so no time moves, and the save is as it was: a Bre
 **Why**: the author found the sigils cut at their edges and small. They were drawn in a box exactly their own size, so half of each stroke at the edge was lost. With the planet row gone (#569) no level was on the screen where the time that earns it is spent.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #573 The card reads the Heart until a cell is selected, and the level is a hairline under the plan
+
+**Built**: with no cell inspected the card reads the Heart, in place of the list of cells being worn, which is gone. The way to the session's planet's next level is a hairline under the plan in the header. The Heart's card offers no beeline, which it never could draw.
+
+**Why**: the author read the list as random text, and wanted the level stacked under the planet's name.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

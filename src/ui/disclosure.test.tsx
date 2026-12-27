@@ -155,7 +155,9 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[3],
     ]);
     for (const g of groups) g.remove();
-    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus']);
+    // The card reads the Heart until a cell is inspected (#573).
+    const heart = ['Heart', 'the hive’s · depth 0', 'Hatching10.8/h', 'Honey 0.52/sBeesPlacesCrowdingWorkers4/45'];
+    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus', ...heart]);
     expect(buttons(root)).toEqual(['Begin focus']);
   });
 
@@ -181,7 +183,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal and the session's control, and nothing else (#368).
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'session-bar']);
-    expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-empty')).toBe('true');
+    expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-rest')).toBe('true');
     expect(root.querySelector('.swarm-row')).toBeNull();
   });
 

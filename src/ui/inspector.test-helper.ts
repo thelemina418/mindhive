@@ -25,10 +25,11 @@ const crewOf = (e: Element): string => {
   return `${text(e.querySelector('.caste-name'))} · ${text(e.querySelector('.count .number'))}${over ? `, ${over} crowding` : ''}`;
 };
 
-/** The card's lines (none while no cell is inspected): its heading's, what happens to the cell and a demon's rule among them; its lead; its sum; the castes at it; its facts, with its walls before the second line. Null while it is not on screen. */
+/** The card's lines (none while no cell is inspected, and the Heart's card stands there): its heading's, what happens to the cell and a demon's rule among them; its lead; its sum; the castes at it; its facts, with its walls before the second line. Null while it is not on screen. */
 export function inspectorText(root: Element): string[] | null {
   const aside = root.querySelector('[aria-label="Inspector"]');
   if (!aside) return null;
+  if (aside.hasAttribute('data-rest')) return [];
   const title = text(aside.querySelector('.inspector-head .title'));
   if (title === null) return [];
   const head = joined([title, text(aside.querySelector('.inspector-head .note')), ...all(aside, '.inspector-under [data-part]').map(text), ...all(aside, '.inspector-says .fact').map(rowOf), text(aside.querySelector('.inspector-ground')), text(aside.querySelector('.inspector-rule'))]);
