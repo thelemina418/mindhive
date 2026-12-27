@@ -5,8 +5,8 @@
  * 1. No bee mark (a "dot" here) moves more than one cell between consecutive
  *    frames: neither the cell it is at (`data-at`) nor where it is drawn (in
  *    map units, against one cell's width, √3 R).
- * 2. Every struck cell (`data-struck`) draws the strike's trace along its
- *    hexagon (`.trace.strike`; the "notches" here, as the rim's notches and
+ * 2. Every struck cell (`data-struck`) draws its crosshair
+ *    (`.crosshair`; the "notches" here, as the rim's notches and
  *    then the teeth were before #367) in every frame it is struck, so from
  *    the first. A cell that does not fails once, at the first frame it did
  *    not, counting the frames it did not.
@@ -22,7 +22,7 @@ export interface Dot {
   readonly y: number;
 }
 
-/** A cell struck in one frame, and how many traces of the strike it drew. */
+/** A cell struck in one frame, and how many crosshairs it drew. */
 export interface Struck {
   readonly cell: string;
   readonly notches: number;

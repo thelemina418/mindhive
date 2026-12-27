@@ -8,7 +8,7 @@ import { falling, moverWords } from './Watch';
 import { unrestReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
-import { fallTimer, timer } from './format';
+import { fallSpan, timer } from './format';
 
 const MIN = 60_000;
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
@@ -49,7 +49,7 @@ describe('the front over the map (#504)', () => {
     const times = strikePlanOf(s).front.filter((c) => c.strike > c.recovery).map((c) => fallsIn(s.map.cells[c.key]!.hold.toNumber(), c.strike, c.recovery)!);
     expect(times.length).toBeGreaterThan(0);
     expect(falling(s)).toEqual({ n: times.length, next: Math.min(...times) });
-    expect(text(draw(s).root.querySelector('.watch [data-slot="front"]'))).toContain(`${times.length} falling · next ${fallTimer(Math.min(...times))}`);
+    expect(text(draw(s).root.querySelector('.watch [data-slot="front"]'))).toContain(`${times.length} falling · next ${fallSpan(Math.min(...times))}`);
   });
 
   it('says what would move it once it is stalled, and not before (#525)', () => {

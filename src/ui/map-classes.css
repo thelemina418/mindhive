@@ -41,29 +41,33 @@
   stroke-opacity: 0.8;
 }
 
-/* The rings of a struck cell, closing on its middle (`Traces`): thin until lit, and lit in the hive's honey. Drawn close under its edge where a mark has its middle. */
-:is(.map, .map-key) .rings .ring-mark {
-  stroke: var(--on-shell);
-  stroke-width: 0.3;
-  stroke-opacity: 0.28;
-}
-
-:is(.map, .map-key) .rings .ring-mark.lit {
+/* The crosshair on a struck cell (`Crosshair`; #552): the hive's honey, closing from its sides on the time left; six short pale marks while it won't fall. */
+:is(.map, .map-key) .crosshair path {
+  fill: none;
   stroke: var(--honey);
-  stroke-width: 0.85;
-  stroke-opacity: 1;
+  stroke-width: 1;
+  stroke-linecap: butt;
 }
 
-:is(.map, .map-key) .rings.over .ring-mark.lit {
-  stroke-width: 0.5;
+:is(.map, .map-key) .crosshair .open {
+  stroke: var(--on-shell);
+  stroke-width: 0.45;
+  stroke-opacity: 0.5;
 }
 
-/* A time left under a mark of the cell's own: cased in the shell's ground, so a sigil's strokes never run into it. */
-:is(.map, .map-key) .number.falls.under {
+/* The time left, in the middle of its cell and the largest thing written on the map: cased in the shell's darkest, so no grain or sigil runs into it, its figures one width so it never sways as it counts. */
+:is(.map, .map-key) .number.falls {
+  font-size: 4.6px;
+  font-variant-numeric: tabular-nums lining-nums;
   paint-order: stroke;
   stroke: var(--shell-dark);
-  stroke-width: 1.1px;
+  stroke-width: 1.5px;
   stroke-linejoin: round;
+}
+
+/* What stands in the middle of a cell counting down keeps its place and size, faint behind the number; its corners are not in the way. */
+:is(.map, .map-key) .counting :is(.demon, .shell-heart, .comb, .beeline-end, .reliquary path) {
+  opacity: 0.3;
 }
 
 /* The shell's demons: a sigil a kind (`Demon` in demonArt.tsx), its points sharp; a reaching one asleep is faint. */

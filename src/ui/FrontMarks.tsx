@@ -12,28 +12,23 @@ import { centreOf, R } from './geometry';
 import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
 
-/** How far past the edge, into the shell's cell, an edge's count stands: behind the middle of an edge at its cell's side, its rim on the seam (#516); on a slanted edge, less far in and this far along it, toward the shell's cell's side. */
-export const COUNT_IN = 2.5;
-/** On a slanted edge the disc stands in the shell's cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
-const COUNT_SLANT = { in: 1.6, along: 3.65 };
+/** Where an edge's count stands, from the edge's middle: this far into the shell's cell, its rim on the seam, and this far along to the edge's end clockwise round that cell. */
+export const COUNT_AT = { in: 1.6, along: 3.65 };
 /** The disc's radius, in map units. */
 const COUNT_R = 2.4;
 
 /**
  * Where an edge's count is written: just inside the shell's cell, since the edge
- * itself is the soldiers', who line it (ADR 0025). The shell's cell keeps its
- * number in its middle, or below a mark that stands there, so across a
- * slanted edge the count stands toward its cell's side, clear of it.
+ * itself is the soldiers', who line it (ADR 0025), in the corner at its
+ * clockwise end. Each edge of a cell has a corner of its own, so two counts never
+ * meet, and none covers the time left in the middle or a hair of the crosshair
+ * closing on it (#388, #552).
  */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];
   const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
-  const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-  if (Math.abs(uy) < 0.1) return { x: mx + ux * COUNT_IN, y: my + uy * COUNT_IN };
-  // Along the edge, the way that leads to the shell's cell's side: toward its middle's height.
-  const side = Math.sign(ux) * Math.sign(uy);
-  return { x: mx + ux * COUNT_SLANT.in - side * uy * COUNT_SLANT.along, y: my + uy * COUNT_SLANT.in + side * ux * COUNT_SLANT.along };
+  return { x: (a.x + b.x) / 2 + ux * COUNT_AT.in + uy * COUNT_AT.along, y: (a.y + b.y) / 2 + uy * COUNT_AT.in - ux * COUNT_AT.along };
 }
 
 /** A husk's flight from `from` to its cell: a shallow curve, the point on it at `along`, and the way it heads there. */

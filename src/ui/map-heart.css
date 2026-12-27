@@ -68,23 +68,22 @@
   stroke-linejoin: miter;
 }
 
-/* The thorns (#550): the sheet's pale in a hairline of ink, so the line is told on honey, across the hive's walls, on the shell's hue and on woken ground. Slim: a mark at the edge, never a wall. */
+/* The thorns (#550, #553): the shell's own edge, barbed. In its hue on honey and lit on its own ground, in the sheet's seam. */
 :is(.map, .map-key) .thorns {
   pointer-events: none;
 }
 
 :is(.map, .map-key) .thorns path {
-  fill: var(--on-shell);
-  stroke: var(--on-shell);
-  stroke-width: 0.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke: none;
+  fill: var(--shell);
+}
+
+:is(.map, .map-key) .thorns .over-shell {
+  fill: color-mix(in srgb, var(--shell), white 62%);
 }
 
 :is(.map, .map-key) .thorns .case path {
-  fill: var(--on-honey);
-  stroke: var(--on-honey);
-  stroke-width: 1;
+  fill: var(--ground);
 }
 
 /* As the line is crossed the old thorns snap off it and are gone, and the new ones grow out of theirs. */

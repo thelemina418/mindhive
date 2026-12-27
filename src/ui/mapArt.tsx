@@ -5,7 +5,7 @@
  * bee marks. The contest's marks are `frontArt.tsx`'s. The Grimoire's plate
  * "The map" draws them through the same functions.
  * Every cell keeps the same places: a deposit in its corners, its own mark in the
- * middle, its number below that, its level at its foot.
+ * middle, the time left over it, its level at its foot.
  */
 import { type BuildingKind, type Yield } from '../engine/engine';
 import { R } from './geometry';
@@ -28,9 +28,6 @@ export const corner = (i: number, k: number) => {
 };
 
 export const f2 = (n: number) => n.toFixed(2);
-
-/** Where a cell's number is written when a mark has its middle: below it. */
-export const NUMBER_Y = 3.7;
 
 /* ---------- A sigil: strokes in a 100-unit box, drawn `size` map units across. ---------- */
 
@@ -150,7 +147,7 @@ export function cornerFill(i: number): string {
   return `${f2(at.x)},${f2(at.y)} ${toward(next)} ${toward({ x: 0, y: 0 })} ${toward(last)}`;
 }
 
-/** What lies on a deposit's cell (#505): under every mark but a struck cell's rings, whoever holds it, so a deposit reads the same with a comb or a building on it. */
+/** What lies on a deposit's cell (#505): under every other mark, whoever holds it, so a deposit reads the same with a comb or a building on it. */
 export function Corners({ yield: y }: { yield: Yield }) {
   return (
     <>
@@ -312,9 +309,8 @@ export function HiveHeart() {
 /** Where the shell's sigil stands in its heart, and how large. */
 const SIGIL_Y = -1.5;
 const SIGIL = R * 0.62;
-/** The shell's sigil while it holds it: the largest mark on its ground, larger and heavier than any demon's (#518); a step smaller inside a struck cell's rings. */
+/** The shell's sigil while it holds it: the largest mark on its ground, larger and heavier than any demon's (#518). */
 const SIGIL_WHOLE = { size: 12.8, width: 0.95 };
-const SIGIL_RINGED = { size: 10.6, width: 0.85 };
 
 /**
  * A shell's heart: its sigil, filling it; once taken, the sigil small in ink
@@ -322,11 +318,11 @@ const SIGIL_RINGED = { size: 10.6, width: 0.85 };
  * unrest and its next surge are the line's over the map and the panel's, not
  * its heart's (#518).
  */
-export function ShellHeart({ strokes, fallen, ringed = false }: { strokes: readonly string[]; fallen: boolean; ringed?: boolean }) {
+export function ShellHeart({ strokes, fallen }: { strokes: readonly string[]; fallen: boolean }) {
   if (!fallen)
     return (
       <g class="shell-heart">
-        <Sigil strokes={strokes} {...(ringed ? SIGIL_RINGED : SIGIL_WHOLE)} />
+        <Sigil strokes={strokes} {...SIGIL_WHOLE} />
       </g>
     );
   return (

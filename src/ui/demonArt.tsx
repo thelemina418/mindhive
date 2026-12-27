@@ -8,9 +8,8 @@
 import type { DemonKind } from '../engine/engine';
 import { Sigil } from './mapArt';
 
-/** How wide a sigil is drawn, in map units, alone on its cell and inside a struck cell's rings, and its line. */
+/** How wide a sigil is drawn, in map units, and its line. */
 const SIZE = 11.6;
-const RINGED = 10;
 const LINE = 0.74;
 
 /**
@@ -51,11 +50,11 @@ export const DEMON_SIGILS: Readonly<Record<DemonKind, { readonly reads: string; 
   vinea: { reads: 'a serpent through three broken walls', strokes: ['M-46,-24 L-12,-24 M12,-24 L46,-24', 'M-46,10 L-20,10 M4,10 L46,10', 'M-46,40 L-4,40 M20,40 L46,40', 'M2,-50 L-8,-30 L8,-12 L-10,6 L8,24 L-4,50', 'M2,-50 L14,-42 M2,-50 L-9,-46'] },
 };
 
-/** A demon's sigil. A reaching demon asleep is drawn faint (`asleep`); one the hive wears is drawn a step smaller, inside the rings (`ringed`). */
-export function Demon({ kind, asleep = false, ringed = false, ghost = false }: { kind: DemonKind; asleep?: boolean; ringed?: boolean; ghost?: boolean }) {
+/** A demon's sigil. A reaching demon asleep is drawn faint (`asleep`). */
+export function Demon({ kind, asleep = false, ghost = false }: { kind: DemonKind; asleep?: boolean; ghost?: boolean }) {
   return (
     <g class={`demon ${kind}${asleep ? ' asleep' : ''}`} data-demon={ghost ? undefined : kind} data-asleep={ghost || !asleep ? undefined : ''}>
-      <Sigil strokes={DEMON_SIGILS[kind].strokes} size={ringed ? RINGED : SIZE} width={LINE} />
+      <Sigil strokes={DEMON_SIGILS[kind].strokes} size={SIZE} width={LINE} />
     </g>
   );
 }

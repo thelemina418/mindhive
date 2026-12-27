@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { CellMarks } from './CellMarks';
-import { NUMBER_Y } from './mapArt';
+import { clearOf } from './classArt';
 import { readMap } from './mapReading';
 import { initialState, type GameState } from '../engine/engine';
 import { DEMON_SIGILS } from './demonArt';
@@ -77,11 +77,24 @@ describe('the strike on the map (#341, #367)', () => {
     expect(new Set(Object.values(DEMON_SIGILS).map(({ strokes }) => strokes.join(' '))).size).toBe(10);
   });
 
-  it('draws a struck demon’s rings close under the edge of its cell, and its time below the sigil (#516)', () => {
+  it('moves, shrinks and clears nothing in a cell for the strike: a demon keeps its drawing, faint behind the time in the middle (#552)', () => {
     const c = readMap(initialState(3)).cells.get('4,0')!;
-    const root = document.createElement('div');
-    render(<svg><CellMarks cell={{ ...c, struck: { hold: 0.5, rings: 2 }, falls: 95 }} yield={1} heart={null} picked={false} /></svg>, root);
-    expect(root.querySelectorAll('.rings.over .ring-mark.lit')).toHaveLength(2);
-    expect(root.querySelector('text.falls.under')!.getAttribute('y')).toBe(String(NUMBER_Y));
+    const marks = (cell: typeof c) => {
+      const root = document.createElement('div');
+      render(<svg><CellMarks cell={cell} yield={8} heart={null} picked={false} /></svg>, root);
+      return root;
+    };
+    const [still, holding, falling] = [marks(c), marks({ ...c, struck: { hold: 1, closed: 0 } }), marks({ ...c, struck: { hold: 0.5, closed: 2 }, falls: 95 })];
+    for (const root of [holding, falling]) {
+      expect(root.querySelector('.demon')!.outerHTML).toBe(still.querySelector('.demon')!.outerHTML);
+      expect([...root.querySelectorAll('.corner')].map((e) => e.outerHTML)).toEqual([...still.querySelectorAll('.corner')].map((e) => e.outerHTML));
+    }
+    // Faint only while there is a time to read.
+    expect(still.querySelector('.counting') ?? holding.querySelector('.counting')).toBeNull();
+    expect(falling.querySelector('.counting .demon')).not.toBeNull();
+    expect(holding.querySelector('.crosshair .open')).not.toBeNull();
+    expect(falling.querySelector('text.falls')!.getAttribute('y')).toBe('0');
+    expect(falling.querySelector('text.falls')!.textContent).toBe('95');
+    expect(clearOf({ ...c, demon: null }, false)).toBe(clearOf({ ...c, demon: null, struck: { hold: 0.5, closed: 2 }, falls: 95 }, false));
   });
 });
