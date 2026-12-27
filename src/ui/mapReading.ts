@@ -32,9 +32,12 @@ import {
   hasMagic,
   isOpen,
   TUNING,
+  coveredBy,
+  slotReadouts,
   type CellClass,
   type DemonKind,
   type GameState,
+  type HeroAbilityId,
   type Side,
   type WorkKind,
   workBuilt,
@@ -44,6 +47,7 @@ import { D, fmt } from '../engine/num';
 import { fallTimer, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
 import { turnsLine } from './classWords';
+import { ABILITY_NAMES } from './heroWords';
 import { cellLine } from './inspect';
 import { counts, type Caste } from './marks';
 import { workName } from './workWords';
@@ -62,6 +66,8 @@ export interface CellReading {
   readonly front: boolean;
   /** The hive's walls on a cell of the front, on a shell that sends surges. */
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
+  /** The Hero abilities acting on it now (spec 09, Heroes). */
+  readonly acted: readonly HeroAbilityId[];
   /** The edge (0–5: E SE SW W NW NE) the shell's bite is cut into, on a cell its next surge would strike. */
   readonly bite: number | null;
   readonly demon: DemonKind | null;
@@ -181,6 +187,7 @@ export function readMap(state: GameState, still = false): MapReading {
     const at = reliquaryAt(state, key);
     return at === null || at.now ? null : at.ever ? 'honey' : 'jelly';
   };
+  const acting = slotReadouts(state).map((t) => ({ ability: t.ability, on: new Set(coveredBy(state, t)) }));
   const out = new Map<string, CellReading>();
   for (const [key, cell] of Object.entries(cells)) {
     const held = cell.side === 'hive';
@@ -204,6 +211,7 @@ export function readMap(state: GameState, still = false): MapReading {
       work: under === undefined ? null : { kind: under.kind, built: workBuilt(state, key)! },
       front: held && front.has(key),
       walls: w ? { full: w.full, part: w.part, holds: w.holds, wax: w.wax, stands: w.stands } : null,
+      acted: acting.filter((a) => a.on.has(key)).map((a) => a.ability),
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
@@ -265,6 +273,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.level !== null) out.push(`level ${c.level}`);
   if (c.next !== null) out.push(`next level ${Math.round(c.next * 100)}% built`);
   if (c.work !== null) out.push(`${workName(c.work.kind)}${c.work.built >= 1 ? '' : `, ${Math.floor(c.work.built * 100)}% built`}`);
+  out.push(...c.acted.map((a) => `${ABILITY_NAMES[a]} acts on it`));
   if (c.walls) {
     out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.part === null ? '' : `, the next ${Math.floor(c.walls.part * 100)}% laid`}`);
     if (c.bite !== null) out.push(c.walls.stands ? 'the next surge strikes it' : 'falls to the next surge');

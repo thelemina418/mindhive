@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
+import type { HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -59,6 +59,10 @@ export type Action =
   | { readonly type: 'orderWork'; readonly cell: string; readonly kind: WorkKind; readonly at: number }
   /** The Work on `cell` taken down, standing or under way. */
   | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
+  /** The Hero that leads the hive, with the Hero abilities in its slots, each in its form (spec 09, Heroes). */
+  | { readonly type: 'lead'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
+  /** A Hero ability set off, on `cell` where it is aimed at one: it acts from the next second the hive plays. */
+  | { readonly type: 'setOff'; readonly ability: HeroAbilityId; readonly cell: string | null; readonly at: number }
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The beeline (spec 04, The beeline): a chain of the shell's cells, each beside the one before, the first beside the hive's ground, or null to clear it. */
   | { readonly type: 'setBeeline'; readonly beeline: readonly string[] | null; readonly at: number }

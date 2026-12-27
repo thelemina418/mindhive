@@ -192,13 +192,13 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 
 ## Heroes
 
-*Agreed by the author on 2026-12-26 (ADR 0039). Not built; every number is a first guess.*
+*Agreed by the author on 2026-12-26 (ADR 0039). Built but for its items, trees and emblems (#537; #538 has those). Every number is a first guess.*
 
-A **Hero** leads a hive. It is picked on the Tree, with the shell and the vows, for the next hive.
+A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm.
 
 - **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with one ability. Its **tree** sells the other two, a third slot, and a **fork** for each ability. Buying a fork gives both forms, and one is chosen at the start of each hive.
 - **Royal jelly** buys the tree, the same jelly Queen powers cost. Using an ability never costs any.
-- **An ability is set off in tending only**, and acts from the next session's first second.
+- **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other.
 - **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The other two lie in reliquaries, on Lilith and on Gamaliel.
 - **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and never on the map.
@@ -212,7 +212,7 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 | Ability | Does | Fork: one | Or |
 |---|---|---|---|
 | **War cry** | All strike doubled for 10 minutes | 20 minutes | Tripled, for 5 |
-| **Mark** | One cell of the shell's takes double for 25 minutes | It doesn't heal | The mark moves on when it falls |
+| **Quarry** | One cell of the shell's takes double for 25 minutes | It doesn't heal | It moves on when it falls |
 | **Charge** | Soldiers crowding strike in full for 10 minutes | 20 minutes | Melissae too |
 
 ### The Architect · the First Cell
@@ -236,12 +236,12 @@ Passive: each hive begins with half as many bees again.
 | Ability | Does | Fork: one | Or |
 |---|---|---|---|
 | **High summer** | Bees hatch four times as fast for 10 minutes | 20 minutes | Training is as much faster |
-| **Call to arms** | Workers crowding the honey strike at the front for 10 minutes | 20 minutes | They lay wax |
+| **Call to arms** | A quarter of the workers crowding the honey strike at the front for 10 minutes | 20 minutes | They lay wax |
 | **Stillness** | The shell sends no surge for 15 minutes | 25 minutes | Its cells don't heal either |
 
 **Later**: an **Oracle** from Gamaliel (ratings weakened, all magic stronger) and a **Smuggler** from Samael (scouts and pollen).
 
-**Two words to settle when they are built.** Mark is what the player does to the next shell, and so is the Warrior's ability; one of them needs another word. "Ability" alone is a building's.
+**Words.** The Warrior's ability was drafted as Mark, which is what the player does to the next shell, so it is Quarry. "Ability" alone is a building's; a Hero's is a Hero ability.
 
 ## Push back
 
@@ -664,6 +664,40 @@ The rules are above, under **Works**. The plain player orders none, so no pin mo
 - **The Lodge's row counts them**: `449/s · Works 0/3`. `raising cells` gives way there, for the room.
 - **The return report** counts those built.
 - **The save is version 46**: an older hive plays on with no Work.
+
+### #537: Heroes, their abilities and cooldowns
+
+The rules are above, under **Heroes**. The plain player has no Hero, so no pin moves. Items, trees and emblems are #538's; until then all three Heroes are offered once the gate is passed, with every ability in every form.
+
+- **A Hero is chosen from the panel**, for the hive under way until it has played a second. A hive that has none may take one at any time in tending, so one begun before this may too. The same Hero leads the next hive, every ability ready, unless another is chosen before it plays.
+- **The panel's last group is `Hero`**: the Hero's name, which opens its sheet, and a button for each slot, the same size in every state. Ready, it is outlined; acting, filled with ink and counting down; cooling down, dashed, with the focus time left and a line along its foot. In a session the same boxes are read, not pressed.
+- **One that is aimed goes to the selected cell, by its button only**, so a click on the map never spends it. The map marks the cells it acts on at their six corners, in ink, and the cell's card says for how long.
+- **The cooldown starts as an ability is set off** and runs in credited focus alone. The Warrior's five minutes count for each cell taken, in a breather too.
+- **Sanctuary**: no husk takes the cell or its wax. What demons do to it stands. It isn't offered on the Heart or beside it, where no husk strikes.
+- **Stillness** holds the time to the next surge where it is, and the demons' own husks. Those in flight fly on.
+- **Quarry** counts for strike and magic, **War cry** for the soldiers' strike alone.
+- **Keystone** doubles what a Work adds, not what the cell has.
+- **Raising day's second fork**: a Work ordered on that cell isn't counted by the Lodge, and stands when the time ends. There is one such Work at a time.
+- **Call to arms takes a quarter of the crowding workers.** With all of them a late Gamaliel fell in 4 minutes instead of 27.
+- **The save is version 49.**
+
+**What each is worth** on the author's Gamaliel, 5:24 in, set off once as the session begins (`scripts/hero-worth.ts`). Without a Hero its heart falls after 27 minutes; with an Architect and three Works, after 23.5.
+
+| Ability | Plain | Fork: one | Or |
+|---|---|---|---|
+| War cry | 20 min | 15 | 21 |
+| Quarry | 20 | 20 | 9 |
+| Charge | 10 | 10 | 7 |
+| Raising day | 23 | 18 | 23 |
+| Sanctuary | 23.5 | 23.5 | 23.5 |
+| Keystone | 21.5 | 21.5 | 20 |
+| High summer | 27, +20% bees | 27, +40% bees | 25 |
+| Call to arms | 11 | 10 | 27 |
+| Stillness | 27 | 27 | 14 |
+
+That hive loses no ground while its walls stand, so Sanctuary, Stillness and the wax show nothing there. Without wax or chandlers it loses 13 cells in 25 minutes: 9 with Sanctuary, none with its first fork, 6 with Stillness, none with either of its forks, 4 with Call to arms laying wax.
+
+**To judge by playing**: Keystone, and Sanctuary's second fork, act for 50 minutes on a 50-minute cooldown, so they never stop. Stillness's second fork does what the plain form does and wins the ground as well.
 
 ### #531: a session is given to a planet
 

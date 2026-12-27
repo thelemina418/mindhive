@@ -8,15 +8,15 @@
  * control asks `permits`.
  */
 import type { Signal } from '@preact/signals';
-import { permits, takesWork, waitsFor, workBuilt, workOn, worksHere, worksOf, type Action, type GameState, type Intent } from '../engine/engine';
+import { isOwnWork, permits, takesWork, waitsFor, workBuilt, workOn, worksHere, worksOf, type Action, type GameState, type Intent } from '../engine/engine';
 import { cellLine } from './inspect';
 import { Modal } from './Modal';
 import { sender } from './send';
 import { asksLine, WORK_LINES, workName, worksLine } from './workWords';
 import { WorkMark } from './workArt';
 
-/** Whether the sheet may be opened on `cell`: in tending, a held cell but the Heart, once the Lodge allows a Work. */
-export const ordersWork = (s: GameState, cell: string): boolean => waitsFor(s, 'orderWork') === null && takesWork(s, cell) && (worksOf(s).may > 0 || workOn(s, cell) !== null);
+/** Whether the sheet may be opened on `cell`: in tending, a held cell but the Heart, once the Lodge allows a Work or a Raising day acts there that it doesn't count. */
+export const ordersWork = (s: GameState, cell: string): boolean => waitsFor(s, 'orderWork') === null && takesWork(s, cell) && (worksOf(s).may > 0 || isOwnWork(s, cell) || workOn(s, cell) !== null);
 
 export interface WorkSheetProps {
   state: GameState;
@@ -39,6 +39,7 @@ export function WorkSheet({ state: s, cell, dispatch, now }: WorkSheetProps) {
       </h2>
       <p class="works-cell">
         {cellLine(s, at)} · {asksLine(s, at)}
+        {isOwnWork(s, at) && ' · the Lodge doesn’t count one here'}
       </p>
       <ul class="works-list">
         {worksHere(s).map((kind) => {

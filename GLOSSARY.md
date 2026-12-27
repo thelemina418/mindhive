@@ -123,12 +123,16 @@ One improvement on one held cell, ordered by the player in tending and built by 
 _Avoid_: Building (that is the Heart's), site, tile improvement, structure, district
 
 **Hero**:
-Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, picked for the next hive. Brought by an item.
+Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, chosen as a hive begins and kept to its swarm. Brought by an item.
 _Avoid_: Champion (a cut word), class (that is ground's), character, commander, general
 
 **Hero ability**:
 What a Hero can set off in tending, which acts in the session after and then waits out its cooldown.
 _Avoid_: Spell, skill, power (that is the Queen's); ability alone (that is a building's)
+
+**Quarry**:
+The Warrior's Hero ability that makes one cell of the shell's take double.
+_Avoid_: Mark (that is the player's choice of the next shell), target
 
 **Cooldown**:
 The focus time before a Hero ability may be set off again. Breathers don't count towards it.

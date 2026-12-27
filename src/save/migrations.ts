@@ -42,7 +42,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 48;
+export const SAVE_VERSION = 49;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -152,6 +152,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   46: (blob) => ({ ...blob, version: 47, state: withPlanets(blob.state) }),
   // 48 names a shell's raids its surges, in the counts and the Grimoire's pages read (spec 10, The shells' words; #532).
   47: (blob) => ({ ...blob, version: 48, state: withSurges(blob.state) }),
+  // 49 brings the Heroes (spec 09, Heroes; #537): none leads the hive under way.
+  48: (blob) => ({ ...blob, version: 49, state: isPlain(blob.state) ? { ...blob.state, hero: null } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

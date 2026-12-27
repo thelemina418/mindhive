@@ -8,7 +8,8 @@
  */
 import { levelIn, workedOn } from './cell-levels';
 import { byKey, hiveFrontOf } from './front';
-import { depthOf, HEART, type Cell } from './map';
+import { NOT_ACTING, type Acting } from './hero-rules';
+import { depthOf, HEART, neighbours, type Cell } from './map';
 import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
@@ -38,11 +39,19 @@ export interface BuilderPost {
  * the most work done, so a cell begun is finished, then to the nearest the
  * Heart, then by key. Each takes its places in that order, and the rest
  * crowd all of them evenly. The cells of `groundworks` with a Work under way
- * come before the lowest, and beside a Yard the work is faster.
+ * come before the lowest, and beside a Yard the work is faster. While a
+ * Raising day acts they are all on its cell, each in full, and the held cells
+ * beside may gain a share of it with no builder there (spec 09, Heroes).
  */
-export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number, groundworks: Groundworks = {}): BuilderPost[] {
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number, groundworks: Groundworks = {}, acting: Pick<Acting, 'raising' | 'keystone'> = NOT_ACTING): BuilderPost[] {
   if (builders <= 0) return [];
-  const yards = besideYards(shell, stoodIn(groundworks));
+  const yards = besideYards(shell, stoodIn(groundworks, acting));
+  const faster = (key: string): number => yards.get(key) ?? 1;
+  const day = acting.raising;
+  if (day !== null && cells[day.cell]?.side === 'hive') {
+    const beside = day.beside > 0 ? neighbours(shell, day.cell).filter((k) => cells[k]?.side === 'hive') : [];
+    return [{ key: day.cell, builders, rate: builders * each * faster(day.cell) }, ...beside.map((key) => ({ key, builders: 0, rate: builders * each * day.beside * faster(key) }))];
+  }
   const waits = (key: string): number => (groundworks[key]?.stands === false ? 0 : 1);
   const { cells: most, ahead } = TUNING.builders;
   const places = TUNING.places.builders;
@@ -55,7 +64,7 @@ export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, fir
   return spots
     .map(({ key }, i): BuilderPost => {
       const n = Math.max(0, Math.min(places, builders - i * places)) + crowdOn(over, spots.length, i);
-      return { key, builders: n, rate: worksAs(n, places) * each * (yards.has(key) ? TUNING.works.yard : 1) };
+      return { key, builders: n, rate: worksAs(n, places) * each * faster(key) };
     })
     .filter((p) => p.builders > 0);
 }
@@ -68,8 +77,8 @@ export interface Built {
   readonly finished: number;
 }
 
-/** `levels` and `groundworks` once each cell of `posts` has had a second's work: to its Work while one is under way, what is left past it to its level. */
-export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groundworks: Groundworks = {}): Built {
+/** `levels` and `groundworks` once each cell of `posts` has had a second's work: to its Work while one is under way (× `faster`, an Architect's), what is left past it to its level. */
+export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groundworks: Groundworks = {}, faster = 1): Built {
   if (posts.length === 0) return { levels, groundworks, risen: 0, finished: 0 };
   const out: Record<string, { level: number; work: number }> = { ...levels };
   let works = groundworks;
@@ -80,8 +89,8 @@ export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groun
     let left = rate;
     const at = works[key];
     if (at !== undefined && !at.stands) {
-      const work = at.work + rate;
-      left = work - workAsks(was.level);
+      const work = at.work + rate * faster;
+      left = (work - workAsks(was.level)) / faster;
       const stands = left >= -1e-9 * work;
       works = { ...works, [key]: { ...at, work: stands ? 0 : work, stands } };
       if (!stands) continue;

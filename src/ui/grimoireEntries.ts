@@ -166,6 +166,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'A Work is lost with its cell. One may be taken down in tending, and another ordered in its place.',
     ],
   },
+  Hero: {
+    title: 'Hero',
+    body: [
+      `Who leads the hive, chosen as it begins once the gate is passed: a Warrior, an Architect or a Matriarch. Each gives the hive one thing always, and takes ${word(TUNING.heroes.slots)} Hero abilities into it.`,
+      `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} minutes of focus if it is aimed at a cell, ${TUNING.heroes.cooldown.other} if not. It costs nothing else.`,
+    ],
+  },
   Nurse: {
     title: 'Nurse',
     body: [`The caste a nursery trains. Each adds ${+(TUNING.levers.planets.Venus!.each * 3600).toFixed(2)} bees an hour to the hatching, more with each level of the nursery. Nurses neither harvest nor strike.`],

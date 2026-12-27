@@ -10,9 +10,11 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodIn, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
+import { timer } from './format';
+import { ABILITY_NAMES } from './heroWords';
 import { capitalise, levelWords } from './words';
 import { workLine, workName } from './workWords';
 
@@ -148,6 +150,7 @@ function under(state: GameState, key: string, title: string): string[] {
     const w = frontWalls(state).find((f) => f.key === key);
     if (w?.next) out.push(w.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
+  for (const t of slotReadouts(state)) if (coveredBy(state, t).includes(key)) out.push(`${ABILITY_NAMES[t.ability]} acts ${timer(secondsAhead(state, t.acts))}`);
   if (scattered(state)) out.push('beeline scattered');
   // A cell of the beeline reads it (spec 04, The beeline): `beeline · 6 cells · 2 taken · ends at depth 9`.
   if (beelineInEffect(state)?.cells.includes(key)) {
@@ -202,7 +205,7 @@ const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(p
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
-  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(stoodIn(state.groundworks), key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(stoodOf(state), key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   if (post?.melissae) out.push({ label: 'Melissae', value: fmt(D(post.melissae)) });
   const w = frontWalls(state).find((f) => f.key === key);

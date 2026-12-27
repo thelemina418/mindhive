@@ -15,7 +15,7 @@ import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
 import { Demon, DEMON_SIGILS } from './demonArt';
 import { COUNT_IN, EdgeCount, HuskFlight } from './FrontMarks';
-import { Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
+import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { BeeFigure, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
@@ -259,6 +259,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         ...WORK_KINDS.map((kind) => ({ name: workName(kind), reads: `${WORK_READS[kind]} · ${WORK_LINES[kind]}`, draw: <Cell held hue={hue}><WorkGround kind={kind} built={1} id={`plate-${kind}`} /></Cell> })),
         { name: 'Being built', reads: 'its line dashed · filled from its foot as far as the work has landed', draw: <Cell held hue={hue}><WorkGround kind="granary" built={0.5} id="plate-under-way" /></Cell> },
       ];
+    case 'Hero':
+      return [{ name: 'A Hero ability acts here', reads: 'the cell’s six corners in ink', draw: <Cell held hue={hue}><Acted /></Cell> }];
     case 'Wax':
       return [
         { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} part={null} holds={2} /></Cell> },

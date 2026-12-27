@@ -93,9 +93,9 @@ describe("the hive screen's column (#301, #322, #368)", () => {
   it('after the first fall, closes the panel with the Swarm row, the line saying where the next swarm goes, and Swarm', () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
-    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel.
+    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with the Hero's group last (#537).
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
-    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front', 'Hero']);
     const row = root.querySelector('.column .panel > .swarm-row');
     // The royal jelly is the header's (#504), beside the bees.
     expect(row?.querySelector('.ledger')).toBeNull();

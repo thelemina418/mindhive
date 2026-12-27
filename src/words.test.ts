@@ -245,7 +245,7 @@ const OLD_SHELL_WORDS = /^(alarms?|alarmed|raids?|raided|raiding|raiders?)$/i;
 const SHE = /^(she|hers?|herself)$/i;
 
 /** Files that tell a goddess's myth, or write a person's name for her: Venus and the Moon are "she". */
-const TELLS_A_MYTH = new Set(['src/ui/planetLines.ts', 'src/ui/begin-sheet.test.tsx']);
+const TELLS_A_MYTH = new Set(['src/ui/planetLines.ts', 'src/ui/begin-sheet.test.tsx', 'src/ui/heroWords.ts']);
 
 describe('a shell is “it”, and has no mind (#532: unrest and surges for the alarm and the raids)', () => {
   const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_SHELL_WORDS(f));

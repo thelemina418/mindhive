@@ -7,6 +7,7 @@
 import { hasMagic } from './classes';
 import { levelIn } from './cell-levels';
 import { buildersNow } from './hive';
+import { actingNow } from './hero-rules';
 import { HEART } from './map';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
@@ -22,23 +23,26 @@ export const worksHere = (state: Pick<GameState, 'ladder' | 'map'>): readonly Wo
 /** The Work on `key`, standing or under way; null with none. */
 export const workOn = (state: Pick<GameState, 'groundworks'>, key: string): Groundwork | null => state.groundworks[key] ?? null;
 
-/** How many Works the hive has, those under way counted, and how many the Lodge's raised levels allow: one each `works.each`. */
-export const worksOf = (state: Pick<GameState, 'groundworks' | 'buildings'>): { readonly has: number; readonly may: number } => ({
-  has: Object.keys(state.groundworks).length,
+/** How many Works the hive has, those under way counted but for the one an Architect's Raising day set off on (`hero.own`), and how many the Lodge's raised levels allow: one each `works.each`. */
+export const worksOf = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): { readonly has: number; readonly may: number } => ({
+  has: Object.keys(state.groundworks).filter((key) => key !== state.hero?.own).length,
   may: Math.floor(state.buildings.lodge.level / TUNING.works.each),
 });
 
 /** The Lodge's raised level that allows one Work more than it does now. */
-export const nextWorkAt = (state: Pick<GameState, 'groundworks' | 'buildings'>): number => (worksOf(state).may + 1) * TUNING.works.each;
+export const nextWorkAt = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): number => (worksOf(state).may + 1) * TUNING.works.each;
 
 /** Whether `cell` may ever have a Work: a held cell, never the Heart. */
 export const takesWork = (state: Pick<GameState, 'map'>, cell: string): boolean => cell !== HEART && state.map.cells[cell]?.side === 'hive';
 
-/** Whether `kind` may be ordered on `cell`: a held cell that isn't it already, `kind` offered here, and the Lodge allowing one more or this one in another's place. */
+/** Whether the Lodge doesn't count a Work on `cell` now: a Raising day that ends with one acts there. */
+export const isOwnWork = (state: Pick<GameState, 'hero' | 'ladder' | 'map'>, cell: string): boolean => state.hero?.own === cell && actingNow(state).raising?.cell === cell;
+
+/** Whether `kind` may be ordered on `cell`: a held cell that isn't it already, `kind` offered here, and the Lodge allowing one more, or this one in another's place, or not counting it. */
 export function mayOrderWork(state: GameState, cell: string, kind: WorkKind): boolean {
   const was = workOn(state, cell);
   const { has, may } = worksOf(state);
-  return takesWork(state, cell) && worksHere(state).includes(kind) && was?.kind !== kind && (was !== null || has < may);
+  return takesWork(state, cell) && worksHere(state).includes(kind) && was?.kind !== kind && (was !== null || has < may || isOwnWork(state, cell));
 }
 
 /** `state` with `kind` ordered on `cell`, nothing of it built; one there before is taken down. */
@@ -59,5 +63,5 @@ export function workSeconds(state: GameState, key: string): number | null {
   // What kind it is changes nothing: a Yard hastens the cells beside it, never its own.
   const on = under === null || under.stands ? orderWork(state, key, 'granary') : state;
   const at = buildersNow(on).find((b) => b.key === key);
-  return at === undefined || at.rate <= 0 ? null : Math.max(0, workAsks(levelIn(state.levels, key)) - on.groundworks[key]!.work) / at.rate;
+  return at === undefined || at.rate <= 0 ? null : Math.max(0, workAsks(levelIn(state.levels, key)) - on.groundworks[key]!.work) / (at.rate * actingNow(state).works);
 }

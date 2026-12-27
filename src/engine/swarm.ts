@@ -14,6 +14,7 @@ import { shellAt, shellById, shellOf, type ShellId } from './shells';
 import { boundOn, lessBound, vowBrood } from './vows';
 import { begunWithRegnum } from './regnum';
 import { flagNow } from './grimoire';
+import { ledOn } from './heroes';
 import { attempt, attemptBees, DEFAULT_ORDERS, unlined, type AttemptField, type Defeat, type GameState, type Orders, type Mark, type Vows } from './state';
 
 /**
@@ -107,14 +108,15 @@ export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; rea
  * `state` arrived on `shell`: the attempt begun (`begin`) from a seed
  * derived from the last, bound to the vows taken for it (`boundOn`), which
  * are then taken no longer: a level pays once a shell; Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
- * mark, habits, history and planet time are kept. The Grimoire's Swarm
+ * mark, habits, history and planet time are kept, and the Hero leads on
+ * with every ability ready (`ledOn`). The Grimoire's Swarm
  * appears.
  */
 export function arrive(state: GameState, shell: ShellId): GameState {
   const vows = boundOn(shell, state.ladder.defeats, state.nextVows);
   const begun = begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vows);
   const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows, nextVows: lessBound(state.nextVows, vows) });
-  return flagNow(moved, 'Swarm');
+  return flagNow(ledOn(moved, state.hero), 'Swarm');
 }
 
 /** `state` swarmed by hand (spec 06, The swarm): to the marked shell, fallen or standing. The very same state with none marked. */
