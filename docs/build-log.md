@@ -8071,3 +8071,11 @@ An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hour
 **Frames**: 60 a second on Samael and Golachab in play, before and after; the page's own work a frame goes from 9.6 to 9.7 ms and from 10.5 to 11.2 ms.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #547 A deposit is quiet until the hive is beside it
+
+**Built**: on the shell's ground a deposit's corners are a lighter tone of the shell's hue, and honey on a cell beside a held one; a reliquary's corners are quiet and lit the same way, its casket always pale. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the deposits were the only honey in the shell's ground, so they led the eye there, the more so once its ground woke dark (#545), and honey is the hive's side.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

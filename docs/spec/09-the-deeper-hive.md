@@ -724,6 +724,13 @@ From the author's play of Samael: the shell's heart should stand out as a threat
 - **Propylaia has no unrest**: its heart is wound, its ground never wakes.
 - **Buer's legs stop short** in a cell whose middle holds something: a demon, a reliquary, a struck cell's rings, the heart.
 
+### #547: a deposit is quiet until the hive is beside it
+
+From the author's play: in the shell's ground the deposits were the only honey, so they drew the eye before the front, the demons and the heart. It moves no pace.
+
+- **In reach**, on a cell of the shell's beside a held one, a deposit's corners are honey and a reliquary's are pale, and the cell's label says `in reach`.
+- **Deeper in** both are a lighter tone of the shell's hue. A reliquary's casket stays pale.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

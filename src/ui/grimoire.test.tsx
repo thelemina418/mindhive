@@ -281,7 +281,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // A comb's level is bars, with no top: levels 1 to 3 drawn.
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
-    expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(2 * (3 + 6));
+    expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(3 * (3 + 6));
     // The shell's ground by depth, and each named shell's own sigil in its own hue, on its page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
     expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();

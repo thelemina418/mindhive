@@ -90,7 +90,7 @@
   font-size: 2.5px;
 }
 
-/* A deposit's filled corners (#505): the sheet's pale on the hive's honey, honey on the shell's ground, each in an ink line. */
+/* A deposit's filled corners (#505), each in an ink line: the sheet's pale on the hive's honey; on the shell's ground a lighter tone of its hue, honey once the cell is in the hive's reach (#547). */
 :is(.map, .map-key, .deposit-mark) .corner {
   fill: var(--on-shell);
   stroke: var(--on-honey);
@@ -99,6 +99,10 @@
 }
 
 :is(.map, .map-key) .shell .corner {
+  fill: color-mix(in srgb, var(--shell), white 48%);
+}
+
+:is(.map, .map-key) .shell[data-reached] .corner {
   fill: var(--honey);
 }
 

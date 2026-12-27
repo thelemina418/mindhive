@@ -37,7 +37,7 @@
  * Cells and marks carry data attributes (`data-cell`, `data-struck` on a
  * cell the hive strikes now, `data-magic` on one its melissae work on,
  * `data-open` on one worn open, `data-class` for the shell's class of ground, `data-falling`, `data-level`, `data-front`
- * on the hive's cells of the front;
+ * on the hive's cells of the front, `data-reached` on the shell's beside them;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
  * `npm run measure -- --record` and the tests.
  * On a phone the map's box takes the formation's own aspect (`--aspect`,
@@ -249,6 +249,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               data-falling={c.falls ?? undefined}
               data-level={c.level ?? undefined}
               data-front={c.front || undefined}
+              data-reached={c.reached || undefined}
               class={held ? 'cell held' : 'cell shell'}
               transform={place(p.key)}
               role="button"

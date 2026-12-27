@@ -49,6 +49,8 @@ interface CellProps {
   depth?: number;
   /** How near its heart, 0 to 1, on ground its unrest has woken. */
   woken?: number;
+  /** On the shell's ground, whether it is in the hive's reach: what it pays is lit. */
+  reached?: boolean;
   yield?: Yield;
   /** The Heart (painted) on the hive's, the shell's heart (black) on the shell's. */
   heart?: boolean;
@@ -59,7 +61,7 @@ interface CellProps {
 }
 
 /** One cell's ground and what is drawn on it, the hive's or the shell's, as the map lays them. */
-function Cell({ held = false, depth = 0, woken, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
+function Cell({ held = false, depth = 0, woken, reached = false, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
   const fill = held ? undefined : heart ? HEART_GROUND : woken !== undefined ? wokenFill(hue, woken) : shellFill(hue, depth);
   return (
     <g transform={at === 0 ? undefined : `translate(${at * BOX} 0)`}>
@@ -67,7 +69,7 @@ function Cell({ held = false, depth = 0, woken, yield: y = 1, heart = false, at 
         <polygon points={MASS} style={fill === undefined ? undefined : { fill }} />
         {woken !== undefined && <path class="winding" d={WOUND_CELL} />}
       </g>
-      <g class={held ? 'cell held' : 'cell shell'}>
+      <g class={held ? 'cell held' : 'cell shell'} data-reached={reached || undefined}>
         <Corners yield={y} />
         {children}
       </g>
@@ -262,7 +264,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
       ];
     case 'Deposit':
-      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · in honey on the shell’s ground`, cells: 2, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="shell" at={1} yield={y} hue={hue} />] }));
+      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · pale once held, honey in the hive’s reach, in the shell’s hue deeper in`, cells: 3, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="reached" at={1} reached yield={y} hue={hue} />, <Cell key="deep" at={2} depth={0.5} yield={y} hue={hue} />] }));
     case 'Building':
       return [{ name: 'A building raised', reads: 'its planet’s symbol swells from the Heart, once, and is gone', draw: <Cell held heart hue={hue}><g class="building"><Sign kind="nursery" /></g></Cell> }];
     case 'Work':
@@ -338,8 +340,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     }
     case 'Reliquary':
       return [
-        { name: 'Reliquary', reads: 'a casket, and all six corners of the cell filled in · pays royal jelly', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell> },
-        { name: 'Reliquary, taken before', reads: 'the same in outline · pays honey', draw: <Cell depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell> },
+        { name: 'Reliquary', reads: 'a casket, and all six corners of the cell filled in, quiet out of the hive’s reach · pays royal jelly', cells: 2, draw: [<Cell key="reached" reached hue={hue}><Reliquary pays="jelly" ghost /></Cell>, <Cell key="deep" at={1} depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell>] },
+        { name: 'Reliquary, taken before', reads: 'the same in outline · pays honey', cells: 2, draw: [<Cell key="reached" reached hue={hue}><Reliquary pays="honey" ghost /></Cell>, <Cell key="deep" at={1} depth={0.5} hue={hue}><Reliquary pays="honey" ghost /></Cell>] },
       ];
     default:
       return [];

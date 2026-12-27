@@ -78,6 +78,13 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     expect(draw(s).querySelectorAll('svg.map .corner')).toHaveLength(corners);
   });
 
+  it('lights what a cell pays once it is in the hive’s reach, beside a held one, and says so (#547)', () => {
+    const cells = { '2,1': { yield: 4 }, '4,1': { yield: 4 } } as const;
+    const lit = (root: HTMLElement) => ['2,1', '4,1'].map((key) => [cellAt(root, key).hasAttribute('data-reached'), cellAt(root, key).getAttribute('aria-label')!.includes('in reach')]);
+    expect(lit(draw(withCells({ ...cells, '1,1': { side: 'hive' } })))).toEqual([[true, true], [false, false]]);
+    expect(lit(draw(withCells({ ...cells, '2,1': { yield: 4, side: 'hive' }, '4,2': { side: 'hive' } })))).toEqual([[false, false], [true, true]]);
+  });
+
   it('draws the shell’s ground in its hue, darker the deeper, flat: nothing is drawn through it', () => {
     const root = draw(initialState(11, 'lilith'));
     const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
