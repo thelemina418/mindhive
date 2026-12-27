@@ -51,6 +51,7 @@ export { combAsks, combHoney } from './comb-levels';
 export { bestComb, depositReadout, honeyReadout, type DepositReadout, type HoneyReadout, type YieldReadout } from './honey-readout';
 export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './cell-levels';
 export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
+export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { magicIn, strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
 export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type DemonKind, type DemonSite } from './demons';

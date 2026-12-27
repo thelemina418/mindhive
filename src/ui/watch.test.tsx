@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { falling } from './Watch';
-import { alarmReadout, advanceTo, fallsIn, initialState, strikePlanOf, type GameState } from '../engine/engine';
+import { falling, moverWords } from './Watch';
+import { alarmReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, lastCell } from '../engine/ground.test-helper';
+import { army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
 import { fallTimer, timer } from './format';
 
 const MIN = 60_000;
@@ -50,6 +50,20 @@ describe('the front over the map (#504)', () => {
     expect(times.length).toBeGreaterThan(0);
     expect(falling(s)).toEqual({ n: times.length, next: Math.min(...times) });
     expect(text(draw(s).root.querySelector('.watch [data-slot="front"]'))).toContain(`${times.length} falling · next ${fallTimer(Math.min(...times))}`);
+  });
+
+  it('says what would move it once it is stalled, and not before (#525)', () => {
+    const start = seen(initialState(5));
+    const still = (s: GameState): GameState => ({ ...s, hive: { ...s.hive, played: 600 } });
+    const read = (s: GameState) => text(draw(s).root.querySelector('.watch [data-slot="front"]'));
+    expect(moverWords(start)).toBeNull();
+    expect(read(still(start))).toBe('Stalled · raise the Armoury');
+    const armed = raised({ ...start, hive: { ...start.hive, ...broodOf(40) } }, { armoury: 1 });
+    const n = (unstall(armed) as { more: number }).more;
+    expect(read(still(armed))).toBe(`Stalled · ${n} more soldiers`);
+    expect(read(still({ ...armed, hive: { ...armed.hive, trained: { ...armed.hive.trained, soldiers: n - 1 } } }))).toBe('Stalled · 1 more soldier');
+    // A cell falling, however slowly: its count and its time, as ever.
+    expect(read(still({ ...armed, hive: { ...armed.hive, trained: { ...armed.hive.trained, soldiers: n } } }))).toMatch(/^Stalled · 1 falling · next /);
   });
 
   it('says her alarm, how many husks come and when, where she sends raids', () => {
