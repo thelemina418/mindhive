@@ -1,11 +1,12 @@
 /**
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
- * the hexagon's sides, the shell's bite, a struck cell's hold round its edge and its
- * rings, a reliquary, the beeline's pennant and line, and the two ways a cell
+ * the hexagon's sides, the shell's bite, a struck cell's hold round its edge, its
+ * crosshair and its time left, a reliquary, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
+import { fallTimer } from './format';
 import { centreOf, R } from './geometry';
 import { corner, cornerFill, f2, hexAt } from './mapArt';
 import { PENNANT } from './Pennant';
@@ -86,15 +87,12 @@ export function Bite({ edge, falls = false }: { edge: number; falls?: boolean })
   return <path class={falls ? 'bite falls' : 'bite'} data-bite={edge} data-falls={falls || undefined} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
 }
 
-/* ---------- A struck cell: the hold left round its edge, and rings closing on its middle for how fast it falls. ---------- */
+/* ---------- A struck cell: the hold left round its edge, and a crosshair closing on its middle for how fast it falls. ---------- */
 
-/** The most rings a struck cell lights. */
-export const RINGS = 3;
-
-/** A struck cell's reading: the hold left (0–1), and how fast it falls, in rings lit: none while it won't fall. Null rings on a cell nothing works on, only short of its hold. */
+/** A struck cell's reading: the hold left (0–1), and how far its crosshair has closed for how fast it falls, in steps (0–3): none while it won't fall. Null on a cell nothing works on, only short of its hold. */
 export interface Struck {
   readonly hold: number;
-  readonly rings: number | null;
+  readonly closed: number | null;
 }
 
 /** A closed hexagon at `k`, from the top corner clockwise, as a path: the hold's trace is laid along it by dashes. */
@@ -104,34 +102,55 @@ const OUTER = round(0.865);
 
 const share = (n: number) => Math.max(0, Math.min(1, n));
 
-/** The rings, the outermost first: spread toward the middle, leaving it room for the time left; or, round a mark of the cell's own, drawn close inside its edge. */
-const RING = [0.7, 0.56, 0.42].map(round);
-const RING_ROUND = [0.775, 0.705, 0.635].map(round);
-
 /**
- * A cell the hive wears (#505, #516). Round its edge, the hold left; inside
- * it three hexagons, one in another, lit inward for how fast the strike and
- * the magic, less what the shell recovers, wear the whole of its hold (`ringsOf`):
- * one slow, two steady, three strong, none lit while it won't fall. `over`
- * draws them close under its edge, where a demon, a reliquary, a pennant or
- * the shell's heart has the middle. A cell nothing works on, short of its hold, draws
- * the hold alone.
+ * The hold left on a cell the hive wears, or one short of its hold, round its
+ * edge (#505). What the wear comes to is the crosshair's (`Crosshair`), drawn
+ * over the cell's own mark.
  */
-export function Traces({ hold, rings, over = false }: Struck & { over?: boolean }) {
+export function Traces({ hold, closed }: Struck) {
   return (
-    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-rings={rings ?? undefined}>
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-closed={closed ?? undefined}>
       <path class="track" d={OUTER} />
       <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
-      {rings !== null && (
-        <g class={over ? 'rings over' : 'rings'}>
-          {(over ? RING_ROUND : RING).map((d, i) => (
-            <path key={i} class={i < rings ? 'ring-mark lit' : 'ring-mark'} d={d} />
-          ))}
-        </g>
-      )}
     </g>
   );
 }
+
+/** From a cell's middle to the middle of its side. */
+const SIDE = (R * Math.sqrt(3)) / 2;
+
+/** Six hairs, one in from the middle of each side of the cell, from just inside the hold's line to `to` of the way out from the middle. */
+const hairs = (to: number): string =>
+  Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI / 3) * i;
+    const at = (k: number) => `${f2(Math.cos(a) * SIDE * k)} ${f2(Math.sin(a) * SIDE * k)}`;
+    return `M${at(0.8)}L${at(to)}`;
+  }).join('');
+/** Where the hairs stand unlit, and how far in they come at each step: at the last they stop short of three figures of the time left. */
+const OPEN = hairs(0.71);
+const CLOSED = [0.68, 0.57, 0.48].map(hairs);
+
+/**
+ * How fast a struck cell falls (#552): six hairs closing on its middle, where
+ * the time left is, the further in the faster the strike and the magic, less
+ * what the shell recovers, wear the whole of its hold (`closedBy`). A short
+ * faint mark at each side while it won't fall. It is drawn alike whatever
+ * stands in the cell.
+ */
+export function Crosshair({ closed }: { closed: number }) {
+  return (
+    <g class="crosshair">
+      {closed === 0 ? <path class="open" d={OPEN} /> : <path class="hairs" d={CLOSED[Math.min(closed, CLOSED.length) - 1]} />}
+    </g>
+  );
+}
+
+/** The seconds left in a falling cell, in its middle whatever else stands there. */
+export const TimeLeft = ({ seconds }: { seconds: number }) => (
+  <text class="number falls" y={0} aria-hidden="true">
+    {fallTimer(seconds)}
+  </text>
+);
 
 /** A cell of the shell's worn open (spec 09, The two arms): the hive's honey all the way round, where its hold was. The hive takes it as soon as it touches it. */
 export const Opened = () => <path class="opened" d={OUTER} />;

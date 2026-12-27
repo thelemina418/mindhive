@@ -14,8 +14,8 @@ import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
 import { Demon, DEMON_SIGILS } from './demonArt';
-import { COUNT_IN, EdgeCount, HuskFlight } from './FrontMarks';
-import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Traces, Walls } from './frontArt';
+import { COUNT_AT, EdgeCount, HuskFlight } from './FrontMarks';
+import { Acted, Bite, ChangeRing, Crosshair, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, TimeLeft, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { EmblemMark, PortraitMark } from './heroArt';
 import { HERO_ITEMS, HERO_NAMES } from './heroWords';
@@ -113,6 +113,9 @@ const bee = (caste: Caste, tier: Tier = 10, x = 0, y = 0) => (
   </g>
 );
 
+/** A struck cell, its crosshair closed by `closed` steps. */
+const struck = (hue: string, closed: number, at = 0, time?: ComponentChildren) => <Cell key={at} at={at} hue={hue}><Traces hold={0.64} closed={closed} /><Crosshair closed={closed} />{time}</Cell>;
+
 /** The levels the Cell page draws: one of each mark, and all but the last together. */
 const LEVELS_SHOWN = [3, 7, 12, 60];
 
@@ -149,7 +152,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
   if (page === 'Shrine')
     return [
       { name: 'Melissa', reads: 'a crescent', draw: <Cell held hue={hue}>{bee('melissa')}</Cell> },
-      { name: 'Magic on a cell', reads: 'its rings lit as the strike’s are, the two arms together · it needs no soldier beside the cell', draw: <Cell hue={hue}><Traces hold={0.64} rings={1} /></Cell> },
+      { name: 'Magic on a cell', reads: 'its crosshair closes as the strike’s does, the two arms together · it needs no soldier beside the cell', draw: struck(hue, 1) },
       { name: 'A cell worn open', reads: 'honey all the way round, its class gone · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
     ];
   if (page === 'Chandlery') return [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }];
@@ -220,30 +223,19 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         {
           name: 'A struck cell',
-          reads: 'the line round its edge: the hold left · the rings inside it: how fast it falls, against the whole of its hold',
-          draw: <Cell hue={hue}><Traces hold={0.64} rings={2} /></Cell>,
+          reads: 'the line round its edge: the hold left · the crosshair inside it: how fast it falls, against the whole of its hold',
+          draw: struck(hue, 2),
         },
         {
-          name: 'Rings',
-          reads: 'lit from the outside in · one: slow · two: from full in 10 minutes or less · three: in 3 or less · none lit: it won’t fall',
+          name: 'Crosshair',
+          reads: 'closing on the middle · a little: slow · halfway: from full in 10 minutes or less · all the way: in 3 or less · six short pale marks: it won’t fall',
           cells: 3,
-          draw: [1, 2, 3].map((n, i) => (
-            <Cell key={n} at={i} hue={hue}>
-              <Traces hold={0.64} rings={n} />
-            </Cell>
-          )),
+          draw: [1, 2, 3].map((n, i) => struck(hue, n, i)),
         },
         {
           name: 'Time left',
-          reads: 'written in a struck cell while it is falling',
-          draw: (
-            <Cell hue={hue}>
-              <Traces hold={0.3} rings={2} />
-              <text class="number falls" y={0}>
-                2:40
-              </text>
-            </Cell>
-          ),
+          reads: 'the seconds until a struck cell falls, in its middle · in hours from 100 minutes · a demon there is faint behind it',
+          draw: struck(hue, 2, 0, <TimeLeft seconds={160} />),
         },
         {
           name: 'Soldiers at an edge',
@@ -253,9 +245,9 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Soldiers striking / the edge’s places',
-          reads: 'written just inside the shell’s cell, behind an edge struck across with places free',
+          reads: 'written in the shell’s cell, in the corner clockwise of an edge struck across with places free',
           cells: EDGE / BOX + 1,
-          draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_IN} y={0} soldiers={2} places={TUNING.places.soldiers} />],
+          draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_AT.in} y={-COUNT_AT.along} soldiers={2} places={TUNING.places.soldiers} />],
         },
         {
           name: 'Pointed at',
@@ -295,7 +287,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: 'Struck by the next surge', reads: 'a notch in the shell’s hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
         { name: 'Falls to the next surge', reads: 'the notch filled · no wall stands', draw: <Cell held hue={hue}><Bite edge={0} falls /></Cell> },
-        { name: 'Thorns', reads: 'a barbed line · taking a cell past it raises unrest', cells: EDGE / BOX + 1, draw: [...pair(hue), <g key="line" transform={`translate(${EDGE / 2} 0) rotate(-90)`}><ThornLine edges={[{ at: '', notched: false }]} ghost /></g>] },
+        { name: 'Thorns', reads: 'the shell’s edge barbed · taking a cell past it raises unrest', cells: EDGE / BOX + 1, draw: [...pair(hue), <g key="line" transform={`translate(${EDGE / 2} 0) rotate(-90)`}><ThornLine edges={[{ at: '', over: 'honey', notched: false }]} ghost /></g>] },
       ];
     case 'Husk':
       return [

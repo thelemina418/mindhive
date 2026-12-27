@@ -92,7 +92,7 @@ describe('the line whose crossing stirs the shell', () => {
 });
 
 describe('the thorns on the map', () => {
-  it('are drawn along each edge of the line, over the cells, the middle thorn left out for the next surge’s notch', () => {
+  it('are drawn along each edge of the line, over the cells, two short ones either side of the next surge’s notch', () => {
     const s = pressed('lilith', 2);
     const { root } = drawn(s);
     const thorns = root.querySelector('.thorns')!;
@@ -114,7 +114,11 @@ describe('the thorns on the map', () => {
     const crossed = alsoHeld(s, pasts(s)[0]!);
     view(crossed, 16);
     expect(root.querySelectorAll('.thorns.snapped .line .spikes')).toHaveLength(thornsOf(s).length);
-    expect(root.querySelector('.thorns.grown')!.getAttribute('data-thorns')).toBe(String(thornsOf(crossed).length));
+    const grown = [...root.querySelectorAll('.thorns.grown')];
+    expect(grown.reduce((n, g) => n + Number(g.getAttribute('data-thorns')), 0)).toBe(thornsOf(crossed).length);
+    // Over honey the line is over the cells; over the shell's own ground, under their marks.
+    const first = root.querySelector('[data-cell]')!;
+    for (const g of grown) expect(Boolean(g.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(g.querySelector('.over-shell') !== null);
     view(crossed, 600);
     expect(root.querySelector('.thorns.snapped')).toBeNull();
     view(initialState(6, 'gamaliel'), 16);

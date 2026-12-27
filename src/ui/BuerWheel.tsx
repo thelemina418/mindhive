@@ -18,11 +18,11 @@ const DISC = R * 2.25;
 const REACH = R * 1.94;
 const SHORT = R * 1.08;
 
-/** Where a leg is taken up: a little inside the end of the sigil’s own, which is drawn a step smaller on a struck cell. */
+/** Where a leg is taken up: a little inside the end of the sigil’s own. */
 const FROM = WHEEL.leg * 0.84;
 
-/** Whether nothing stands in a cell's middle. */
-const bare = (c: CellReading): boolean => c.demon === null && c.reliquary === null && c.comb === null && c.struck === null && !c.pennant;
+/** Whether nothing of the cell's own stands in its middle. The time left there moves no leg (#552). */
+const bare = (c: CellReading): boolean => c.demon === null && c.reliquary === null && c.comb === null && !c.pennant;
 
 /** A leg along +x from the wheel to `reach`, with its hook. */
 function leg(reach: number): string {

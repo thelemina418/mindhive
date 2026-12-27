@@ -252,7 +252,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],
     ['a building raised', '.building .sign', 'Building'],
-    ['a struck cell', '.traces .rings', 'Front'],
+    ['a struck cell', '.crosshair', 'Front'],
     ['the time left', '.number.falls', 'Front'],
     ['soldiers striking against how many may', '.edge .number', 'Front'],
     ['a builder', '.bee.builder', 'Caste'],
@@ -292,7 +292,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
     // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's two numbers.
     for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge]')).toHaveLength(0);
-    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['2/4', '2:40']);
+    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['160', '2/4']);
   });
 
   it('explains a mark only once its thing is disclosed', () => {

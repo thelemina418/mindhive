@@ -33,7 +33,7 @@ function draw(state: GameState) {
 
 /** The two numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
-  ['falls', /^(\d{1,2}:\d\d|\d+h)$/],
+  ['falls', /^(\d{1,4}|\d+h)$/],
   ['edge', /^\d+\/\d+$/],
 ];
 
@@ -122,7 +122,7 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · unrest 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
-    for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);
+    for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+ s · soldiers striking \d of \d/);
     const p = draw(initialState(3));
     expect(named(p, '4,0')).toBe('Cell · Propylaia’s · depth 4 · demon, malphas');
   });

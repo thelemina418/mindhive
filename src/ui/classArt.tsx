@@ -17,7 +17,9 @@ import type { CellReading } from './mapReading';
 
 /** Half a cell's width at its middle, and its half width at the height `y`. */
 const SIDE = (R * Math.sqrt(3)) / 2;
-const halfAt = (y: number): number => Math.max(0, Math.min(SIDE, (R - Math.abs(y)) * Math.sqrt(3)));
+const halfAt = (y: number, k = 1): number => Math.max(0, Math.min(SIDE * k, (R * k - Math.abs(y)) * Math.sqrt(3)));
+/** How far out the lines run: to the seam and not over it, so no grain shows in the gap between two cells or past the last of them (#553). */
+const RIM = 0.935;
 
 /** A course's height, of bricks or of scales: four to a row of cells, so the courses of one row meet the next's. */
 const COURSE = 3.75;
@@ -27,16 +29,16 @@ const DOT = (2 * SIDE) / 6;
 /** A scale's width: four across a cell. */
 const SCALE = SIDE / 2;
 /** The straight parts a scale's curve is drawn in, so one at the cell's edge ends there. */
-const PARTS = 8;
+const PARTS = 12;
 
 /** Courses of brick, as one path. */
 function bricks(): string {
   const out: string[] = [];
-  for (let i = -2; i <= 2; i++) out.push(`M${f2(-halfAt(i * COURSE))} ${f2(i * COURSE)}H${f2(halfAt(i * COURSE))}`);
+  for (let i = -2; i <= 2; i++) out.push(`M${f2(-halfAt(i * COURSE, RIM))} ${f2(i * COURSE)}H${f2(halfAt(i * COURSE, RIM))}`);
   for (let i = -3; i <= 2; i++) {
     // Each course's joints stand over the middles of the bricks under them.
     for (const x of i % 2 === 0 ? [0] : [-SIDE / 2, SIDE / 2]) {
-      const end = R - Math.abs(x) / Math.sqrt(3);
+      const end = R * RIM - Math.abs(x) / Math.sqrt(3);
       const [a, b] = [Math.max(-end, i * COURSE), Math.min(end, (i + 1) * COURSE)];
       if (b > a) out.push(`M${f2(x)} ${f2(a)}V${f2(b)}`);
     }
@@ -59,8 +61,8 @@ function dots(): string {
 /** Where each scale's head stands, course by course, each over the join of the two under it. */
 const HEADS: readonly (readonly [number, number])[] = Array.from({ length: 7 }, (_, i) => i - 4).flatMap((i) => Array.from({ length: 6 }, (_, j) => [(j - 3 + (i % 2 === 0 ? 0.5 : 0)) * SCALE, i * COURSE] as const));
 
-/** Whether a point lies in the cell. */
-const inside = (x: number, y: number): boolean => Math.abs(x) <= halfAt(y);
+/** Whether a point lies in the cell, short of its seam. */
+const inside = (x: number, y: number): boolean => Math.abs(x) <= halfAt(y, RIM);
 
 /** A scale's lower edge at `t`, from its left shoulder (0) round its point (1/2) to its right (1). */
 const rim = ([x, y]: readonly [number, number], t: number) => ({ x: x + (t - 0.5) * SCALE, y: y + COURSE * 0.45 + COURSE * 0.8 * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) });
@@ -101,12 +103,12 @@ const GRAINS: Readonly<Record<CellClass, Grain>> = {
   guarded: { line: SCALES },
 };
 
-/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, the shell's heart's sigil, the time left inside a struck cell's rings, and the pennant. */
-const CLEAR = { demon: 6.2, reliquary: 4.5, heart: 6.9, time: 3.7, pennant: 4.4 } as const;
+/** How far from a cell's middle the grain is left out under what stands there: a demon's sigil, a reliquary's casket, the shell's heart's sigil, and the pennant. The strike clears none of it (#552): the time left is cased instead. */
+const CLEAR = { demon: 6.2, reliquary: 4.5, heart: 6.9, pennant: 4.4 } as const;
 
 /** What of a cell's own the grain leaves its middle to, if anything. */
 export const clearOf = (c: CellReading, heart: boolean): keyof typeof CLEAR | null =>
-  heart ? 'heart' : c.demon !== null ? 'demon' : c.reliquary !== null ? 'reliquary' : c.pennant ? 'pennant' : c.struck !== null && c.struck.rings !== null ? 'time' : null;
+  heart ? 'heart' : c.demon !== null ? 'demon' : c.reliquary !== null ? 'reliquary' : c.pennant ? 'pennant' : null;
 
 /**
  * `ground`'s grain on one cell, round its centre. Under a mark in the

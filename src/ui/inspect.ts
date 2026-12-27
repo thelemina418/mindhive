@@ -13,7 +13,7 @@
 import { stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
-import { timer } from './format';
+import { fallSpan, timer } from './format';
 import { ABILITY_NAMES } from './heroWords';
 import { capitalise, levelWords } from './words';
 import { workLine, workName } from './workWords';
@@ -216,12 +216,13 @@ function heldFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
-function clock(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const ss = String(seconds % 60).padStart(2, '0');
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+/** The time until a cell falls: the seconds the map counts (`760 s`), and to the second past the map's last count, `h:mm:ss`. */
+function countdown(seconds: number): string {
+  const span = fallSpan(seconds);
+  if (!span.endsWith('h')) return span;
+  const whole = Math.ceil(seconds);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${Math.floor(whole / 3600)}:${two(Math.floor((whole % 3600) / 60))}:${two(whole % 60)}`;
 }
 
 /**
@@ -243,7 +244,7 @@ function shellFacts(state: GameState, key: string): Row[] {
   if (magic !== undefined) out.push({ label: 'Magic', value: perSecond(magic) });
   if (out.length > 0) {
     const steps = fallsIn(state.map.cells[key]!.hold.toNumber(), (strike ?? 0) + (magic ?? 0), shellRecoveryOn(state, key));
-    out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(Math.ceil(secondsAhead(state, steps))) });
+    out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: countdown(secondsAhead(state, steps)) });
   }
   out.push(recovers);
   const { front, deep } = strikePlanOf(state);

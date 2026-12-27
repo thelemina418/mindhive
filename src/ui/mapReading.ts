@@ -46,7 +46,7 @@ import {
 } from '../engine/engine';
 import { edgeTo } from './flourish';
 import { D, fmt } from '../engine/num';
-import { fallTimer, timer } from './format';
+import { fallSpan, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
 import { turnsLine } from './classWords';
 import { ABILITY_NAMES } from './heroWords';
@@ -97,7 +97,7 @@ export interface CellReading {
   readonly ground: CellClass | null;
   /** Whether it is a cell of the shell's worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
-  /** A cell of the shell's struck, worked on, or short of its hold: the hold left, and its rings. */
+  /** A cell of the shell's struck, worked on, or short of its hold: the hold left, and how far its crosshair has closed. */
   readonly struck: Struck | null;
   /** The strike on it in hold a second: 0 on a cell not struck. */
   readonly strike: number;
@@ -155,11 +155,11 @@ export interface BeelineReading {
 /** Whether an edge's count is written: soldiers strike across it, and fewer than its places. */
 export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.places;
 
-/** The most seconds a cell takes to fall from its full hold, for each ring after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
-const RING_WITHIN: readonly number[] = [600, 180];
+/** The most seconds a cell takes to fall from its full hold, for each step its crosshair closes after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four is at one, three in five at two, and one in seven at three. */
+const CLOSED_WITHIN: readonly number[] = [600, 180];
 
-/** The rings lit on a cell of `full` hold losing `net` a second, the shell's recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
-export const ringsOf = (full: number, net: number): number => (net <= 0 ? 0 : 1 + RING_WITHIN.filter((s) => full / net <= s).length);
+/** How far the crosshair closes on a cell of `full` hold losing `net` a second, the shell's recovery taken off: how the hive's wear stands against the whole of the hold, whatever of it is left. None while it won't fall. */
+export const closedBy = (full: number, net: number): number => (net <= 0 ? 0 : 1 + CLOSED_WITHIN.filter((s) => full / net <= s).length);
 
 const NONE: readonly string[] = [];
 
@@ -247,7 +247,7 @@ export function readMap(state: GameState, still = false): MapReading {
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       ground: held || open || !hasMagic(shell) ? null : classOf(shell, key),
       open,
-      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, rings: c && wears > 0 ? ringsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
+      struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, closed: c && wears > 0 ? closedBy(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
       strike,
       magic,
       melissae: c?.melissae ?? 0,
@@ -315,7 +315,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);
-    if (c.strike + c.magic > 0) out.push(`${c.strike > 0 ? 'struck' : 'worked on'}, ${c.falls === null ? 'holding' : `falls in ${fallTimer(c.falls)}`}`);
+    if (c.strike + c.magic > 0) out.push(`${c.strike > 0 ? 'struck' : 'worked on'}, ${c.falls === null ? 'holding' : `falls in ${fallSpan(c.falls)}`}`);
   }
   const edges = map.edges.filter((e) => e.to === key && e.soldiers > 0);
   if (edges.length > 0) out.push(`soldiers striking ${edges.map((e) => atPlaces(e.soldiers, e.places)).join(', ')}`);

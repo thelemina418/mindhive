@@ -549,7 +549,7 @@ From the author's play of Lilith, each picked from drawn options. `src/ui/Watch.
 
 - **The royal jelly is in the header**, after the honey and the bees, on every screen. The Swarm row no longer says it, nor does the Tree.
 - **The Tree is a view of the hive screen**, not a screen of its own: `Map` and `Tree` stand at the left over the map, and the panel stays beside either.
-- **The front and her alarm are read at a glance**, at the right of the same line: `Advancing · 2 falling · next 0:21` and `Alarm 9 · 4 husks in 3:29`. The panel's Alarm row keeps what each husk takes.
+- **The front and her alarm are read at a glance**, at the right of the same line: `Advancing · 2 falling · next 21 s` and `Alarm 9 · 4 husks in 3:29`. The panel's Alarm row keeps what each husk takes.
 - **A deposit fills its cell's corners**, three for ×4 and all six for ×8, on either side's ground and under a comb. The two or three small hexagons at a cell's head are gone.
 - **A struck cell says how fast it falls against its whole hold**: the line round it is the hold left, and one to three rings lit (darts until #516) are the net wear, from full in 3 minutes or less, in 10 or less, or slower. The second line, its tick for her recovery and magic's dashes are gone; the Inspector still gives every number.
 
@@ -591,7 +591,7 @@ From the author's play of Gamaliel, who stood before her heart with 2,487 bees, 
 
 From the author's play of Gamaliel. The marks are `DESIGN.md`'s. `demonArt.tsx`, `classArt.tsx`, `frontArt.tsx` (`Traces`, `Reliquary`), `map-classes.css`, `TUNING.classes`, `DEMON_CLASS`, `formations.ts`.
 
-- **How fast a cell falls is three hexagons closing on its middle**, lit from the outside in, and its time left stands inside them. The darts are gone. If the rings prove too strong in play, the fallback is a sight: six hairs from the cell's sides, closing on its middle.
+- **How fast a cell falls is three hexagons closing on its middle**, lit from the outside in, and its time left stands inside them. The darts are gone. If the rings prove too strong in play, the fallback is a sight: six hairs from the cell's sides, closing on its middle. *(They did: #552.)*
 - **Stone and Veiled changed names, and so did Bulwark and Shrouded.** Brick was the ground that turned strike, and the author threw soldiers at it. Every cell keeps its ratings, so nothing plays differently. No save holds a class.
 - **Ground that turns both arms is scaled**: bare for Guarded, ridged for Bulwark, eyed for Shrouded.
 - **A reliquary is drawn as a deposit is**, by its corners, with a casket in the middle.
@@ -757,7 +757,7 @@ From the author's play: in the shell's ground the deposits were the only honey, 
 
 From the author's play: the dark round the heart says how stirred the shell is; the line that stirs it further should be a mark of its own. Drawn three ways and chosen by the author, then drawn slimmer. It moves no pace.
 
-- **The line** runs along the edges between the nearest ground the hive has reached, along the ground, and the shell's cells a step nearer its heart. Taking a cell past it raises unrest a step. Every cell short of it can be taken without.
+- **The line** *(redrawn in #553)* runs along the edges between the nearest ground the hive has reached, along the ground, and the shell's cells a step nearer its heart. Taking a cell past it raises unrest a step. Every cell short of it can be taken without.
 - **It moves with unrest**: on as it is crossed, back as the shell takes the nearest ground again.
 - **A cell whose taking lowers unrest has no thorns**: an Amdusias the hive has come near.
 - **The cell's card and label** say what taking it does, on ground in reach or just past the line: `raises unrest to 5 · 2 husks every 71 s`. So ground near an Amdusias, which stirs the shell without crossing the line, says so too.
@@ -781,3 +781,19 @@ Steps 1 and 2 are the prototype's fourth round, played in the app instead.
 - Readouts equal play: the gain a row promises is what the next second makes.
 - The author has played Propylaia to Samael in the app and given a verdict on each.
 - The pace runner's hard checks pass on every shell: no flat stretch over 3 hours, no flicker.
+
+### #552: the strike is a crosshair
+
+From the author's play: things in a cell shifted to make room for each other, the demons and the rings above all, and the time left was small. Drawn two ways and chosen by the author. It moves no pace.
+
+- **A crosshair in place of the rings**: six hairs from the cell's sides, closing on its middle in the same three steps.
+- **One number**: the seconds left, in the middle of every falling cell, half as large again and more. `760`, never `12:40`; whole hours from 100 minutes. The line over the map says `next 21 s` and the card `falls in 760 s`, the same count.
+- **Nothing in a cell makes room**: a demon, a casket or the shell's heart keeps its place and size and goes faint while the cell counts down; the grain is cleared for no strike; Buer's legs reach as far on a struck cell.
+- **An edge's count** (`2/4`) stands in a corner of its own.
+
+### #553: the thorns are the shell's own edge
+
+From the author's play of #550: they were not sharp, their bases showed behind their line, its ends stuck out over the gaps, and they did not belong to the map.
+
+- **No line but the cell's edge.** The barbs grow out of the shell's cell across the seam, in its hue, with the sheet's seam round them.
+- **The surge's notch** is squared the same way, and a class's grain stops at the seam.

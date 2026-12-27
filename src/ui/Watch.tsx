@@ -11,7 +11,7 @@
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import { unrestReadout, fallsIn, frontWord, secondsAhead, strikePlanOf, unstall, type GameState } from '../engine/engine';
-import { fallTimer, timer } from './format';
+import { fallSpan, timer } from './format';
 import type { View } from './App';
 import { D, fmt } from '../engine/num';
 import { capitalise, ONE } from './words';
@@ -55,7 +55,7 @@ export function Watch({ state: s, view, tree }: { state: GameState; view: Signal
       <div class="stands">
         <p data-slot="front">
           <b>{frontWord(s)}</b>
-          {falls !== null && <span>{` · ${falls.n} falling · next ${fallTimer(falls.next)}`}</span>}
+          {falls !== null && <span>{` · ${falls.n} falling · next ${fallSpan(falls.next)}`}</span>}
           {falls === null && mover !== null && <span>{` · ${mover}`}</span>}
         </p>
         {unrest !== null && (

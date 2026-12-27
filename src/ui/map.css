@@ -70,7 +70,7 @@
   stroke-linejoin: round;
 }
 
-/* The three numbers: the only words on the map. Each in the mark colour of its ground, below the middle of its cell. */
+/* The three numbers: the only words on the map. Each in the mark colour of its ground. The time left is set larger in map-classes.css. */
 :is(.map, .map-key) .number {
   fill: var(--mark);
   font-size: 2.75px;
@@ -180,15 +180,15 @@
   fill: var(--ground);
   stroke: var(--shell);
   stroke-width: 0.62;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
 }
 
 :is(.map, .map-key) .bite.falls {
   fill: var(--shell);
 }
 
-/* A struck cell: the hold left round its edge. Its rings are in map-classes.css. */
+/* A struck cell: the hold left round its edge. Its crosshair and its time are in map-classes.css. */
 :is(.map, .map-key) .traces path {
   fill: none;
   stroke-linecap: butt;

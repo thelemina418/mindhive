@@ -9,7 +9,7 @@ import { D } from '../engine/num';
 import { Marks } from './GrimoireMarks';
 import { inspection, inspectorLines } from './inspect';
 import { planetInspection } from './inspectPlanet';
-import { ringsOf, readMap, spoken } from './mapReading';
+import { closedBy, readMap, spoken } from './mapReading';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
 import { PlannedPlanet } from './PlannedPlanet';
 import { cellsOf, rowsOn } from './pointing';
@@ -145,30 +145,31 @@ describe('the shell’s classes of ground on the map', () => {
     expect([...pageOf('Class', s).querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain'))).toEqual(CLASSES.filter((c) => c !== 'plain'));
     // No two classes are drawn alike.
     expect(new Set([...pageOf('Class', s).querySelectorAll('.entry-mark svg')].map((g) => g.innerHTML)).size).toBe(CLASSES.length);
-    for (const mark of ['.bee.melissa', '.traces .rings', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
+    for (const mark of ['.bee.melissa', '.crosshair', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
   });
 });
 
 describe('magic on a cell of the shell’s', () => {
-  it('counts with the strike toward its fall, in the rings it lights', () => {
+  it('counts with the strike toward its fall, as far as its crosshair closes', () => {
     const s = armed();
     const map = readMap(s);
     const both = strikePlanOf(s).front.find((c) => c.strike > 0 && c.magic > 0)!;
     const c = map.cells.get(both.key)!;
     expect([c.strike, c.magic]).toEqual([both.strike, both.magic]);
-    expect(c.struck!.rings).toBe(ringsOf(fullShellHold(shellOf(s), both.key).toNumber(), both.strike + both.magic - both.recovery));
+    expect(c.struck!.closed).toBe(closedBy(fullShellHold(shellOf(s), both.key).toNumber(), both.strike + both.magic - both.recovery));
     const app = playing(s);
-    expect(cell(app, both.key).querySelectorAll('.ring-mark.lit')).toHaveLength(c.struck!.rings!);
+    expect(cell(app, both.key).querySelector('.traces')!.getAttribute('data-closed')).toBe(String(c.struck!.closed));
+    expect(cell(app, both.key).querySelector('.crosshair .hairs')).not.toBeNull();
     expect(cell(app, both.key).getAttribute('data-magic')).toBe('true');
   });
 
-  it('alone lights rings with no soldier beside the cell: a cell past the front is worked on, not struck', () => {
+  it('alone closes a crosshair with no soldier beside the cell: a cell past the front is worked on, not struck', () => {
     const s = armed({ melissae: 60 });
     const [only] = Object.keys(magics(s));
     const app = playing(s);
     expect(cell(app, only!).hasAttribute('data-struck')).toBe(false);
     expect(app.root.querySelector(`svg.map .bee.soldier[data-strikes="${only}"]`)).toBeNull();
-    expect(cell(app, only!).querySelector('.rings')).not.toBeNull();
+    expect(cell(app, only!).querySelector('.crosshair')).not.toBeNull();
     expect(spoken(s, readMap(s), only!)).toMatch(/worked on, (holding|falls in .+) · melissae working magic on it 8 of 8/);
   });
 

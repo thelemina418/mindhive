@@ -231,6 +231,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             );
           })}
         </g>
+        <Thorns map={reading} ground={state.map.seed} now={now} over="shell" />
         {/* The beeline's line, under the cells' marks (spec 04, The beeline). */}
         {reading.beeline && tracing === null && <BeelineLine {...reading.beeline} />}
         {tracing && tracing.cells.length > 0 && <BeelineLine from={tracing.from} cells={tracing.cells} taken={tracing.cells.map(() => false)} />}
@@ -288,7 +289,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           );
         })}
         {/* The line whose crossing stirs the shell, over the hive's walls. */}
-        <Thorns map={reading} ground={state.map.seed} now={now} />
+        <Thorns map={reading} ground={state.map.seed} now={now} over="honey" />
         <FrontMarks map={reading} shell={shell} arrowed={inspected === null ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
         {/* The pencil: a ring round the pointed cell, and one round each cell the pointed row acts on. None takes the pointer. */}
         {linked.length > 0 && (

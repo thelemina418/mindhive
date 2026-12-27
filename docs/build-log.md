@@ -8095,3 +8095,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the author took Samael in a couple of short sessions. No playtest had inflated the hive: Samael and every shell past it still held what was derived before the deeper hive, and fell to the plain player in 15 to 25 minutes each.
 
 **Pace** (the plain player, 25-minute sessions, seed 0, its own time, before → after): Propylaia 0:58 → 0:58, Lilith 2:46 → 2:45, Gamaliel 1:57 → 2:00, Samael 0:15 → 3:51. No pin is re-recorded (#490).
+
+### #552 The strike is a crosshair, #553 the thorns are the shell's own edge
+
+**Built**: six hairs closing on a struck cell in place of its three rings; the time left as one large count of seconds, always in the middle; what stands there faint behind it, never moved or shrunk; an edge's count in a corner of its own. The thorns cut out of the shell's cell instead of laid over the seam, the surge's notch squared, the grain stopped at the seam. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the cells busy with things making room for each other, and the thorns blunt and foreign to the map. Seconds rather than `M:SS`: one number is read faster than two.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
