@@ -5,7 +5,9 @@ import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
 import { alsoHeld, crafted, raised, trained } from './ground.test-helper';
 import { D } from './num';
+import { through } from './classes';
 import { coveredBy } from './heroes';
+import { actingNow } from './hero-rules';
 import { wallsHeld } from './demon-rules';
 import type { ShellId } from './shells';
 
@@ -52,11 +54,16 @@ describe('Breach', () => {
     expect(reads(t, 'breach').wait).toBe(50 * MIN);
   });
 
-  it('first: opens the cells beside it too, which stay so once it falls', () => {
+  it('first: the cells beside it turn a fifth less, and still do once it falls', () => {
     const t = off(s, 'breach', 'first', rated);
     const beside = neighbours(shell, rated).filter((k) => s.map.cells[k]?.side === 'shell');
     expect(covered(t, 'breach')).toEqual([rated, ...beside].sort());
-    for (const key of front.filter((k) => beside.includes(k) && turnsAny(shell, k))) expect(full(t, key)).toBeGreaterThan(full(s, key));
+    const open = full(off(s, 'breach', 'plain', rated), rated);
+    expect(full(t, rated)).toBeCloseTo(open, 9);
+    // The one of them that turns something away, as it is and with a fifth of that gone.
+    const next = beside.find((k) => turnsAny(shell, k))!;
+    const arms = (g: GameState, arm: 'strike' | 'magic') => through(shell, next, arm, actingNow(g).breached.get(next));
+    for (const arm of ['strike', 'magic'] as const) expect(1 - arms(t, arm)).toBeCloseTo(0.8 * (1 - arms(s, arm)), 9);
     const fell = played(worn(t, rated, 0), 1);
     expect(fell.map.cells[rated]!.side).toBe('hive');
     expect(covered(fell, 'breach')).toEqual(beside.sort());
@@ -67,6 +74,9 @@ describe('Breach', () => {
     const next = reads(played(worn(off(s, 'breach', 'second', rated), rated, 0), 1), 'breach').cells[0]!;
     expect(neighbours(shell, rated)).toContain(next);
     expect(turnsAny(shell, next)).toBe(true);
+    // It turns a fifth less there, where its first cell turned nothing.
+    expect(actingNow(off(s, 'breach', 'second', rated)).breached).toEqual(new Map([[rated, 1]]));
+    expect(actingNow(played(worn(off(s, 'breach', 'second', rated), rated, 0), 1)).breached).toEqual(new Map([[next, TUNING.heroes.breach]]));
   });
 });
 

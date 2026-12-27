@@ -37,6 +37,8 @@ export const HERO_TUNING = {
   warCry: [2, 2, 3] as Forms,
   /** The cell takes × this. */
   quarry: 2,
+  /** The cell a Breach is aimed at turns nothing away; the cells beside it in its first form, and those it goes on to in its second, turn away this share less. */
+  breach: 0.2,
   /** Each husk that dies on wax costs the front `strike` minutes of the strike it is under, and in its second form cuts `cools` minutes off every cooldown. */
   riposte: { strike: 1, cools: 1 },
   /** The share of a Raising day's work the cells beside it gain. */

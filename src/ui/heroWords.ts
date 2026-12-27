@@ -49,6 +49,9 @@ export const ABILITY_NAMES: Readonly<Record<HeroAbilityId, string>> = {
   lullaby: 'Lullaby',
 };
 
+/** What a Breach takes off the cells it isn't aimed at: `a fifth`. */
+const LESS = `a ${['whole', 'half', 'third', 'quarter', 'fifth'][Math.round(1 / T.breach) - 1]}`;
+
 const TIMES = ['', 'once', 'twice', 'three times', 'four times'];
 
 /** What `ability` does in `form`: `Soldiers strike twice as hard for 10 minutes`. */
@@ -76,7 +79,7 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
     case 'stillness':
       return `The shell sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
     case 'breach':
-      return `One cell of the shell’s${form === 'first' ? ', and those beside it, turn' : ' turns'} no strike or magic away ${time}${second ? '; when it falls, the next one does' : ''}`;
+      return `One cell of the shell’s turns no strike or magic away ${time}${form === 'first' ? `, and those beside it ${LESS} less` : second ? `; when it falls, the next one turns ${LESS} less` : ''}`;
     case 'riposte':
       return `${capitalise(time)}, each husk that dies on wax costs the front a minute of strike${second ? ' and cuts a minute off every cooldown' : ''}`;
     case 'footings':
@@ -115,7 +118,7 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
     case 'stillness':
       return first ? acts : 'The shell’s cells recover nothing';
     case 'breach':
-      return first ? 'The cells beside it too' : 'When the cell falls, it moves on to the next';
+      return first ? `The cells beside it turn ${LESS} less away` : `When the cell falls, it moves on: the next turns ${LESS} less away`;
     case 'riposte':
       return first ? acts : 'Each also cuts a minute off every cooldown';
     case 'footings':

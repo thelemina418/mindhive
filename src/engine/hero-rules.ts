@@ -33,8 +33,8 @@ export interface Acting {
   readonly crowd: 'strike' | 'wax' | null;
   /** Whether the shell sends no husk: Stillness's. */
   readonly still: boolean;
-  /** The shell's cells that turn nothing away: Breach's. */
-  readonly breached: ReadonlySet<string>;
+  /** The shell's cells that turn less away, each with the share less, 1 for one that turns nothing: Breach's. */
+  readonly breached: ReadonlyMap<string, number>;
   /** What each husk that dies on wax does: the minutes of strike it costs the front, and those it cuts off every cooldown. Riposte's. */
   readonly riposte: { readonly strike: number; readonly cools: number } | null;
   /** What a cell taken starts with besides the level of the best beside it: its walls, and whether a Work. Footings'. */
@@ -61,7 +61,7 @@ export const NOT_ACTING: Acting = {
   train: 1,
   crowd: null,
   still: false,
-  breached: new Set(),
+  breached: new Map(),
   riposte: null,
   footings: null,
   wax: { faster: 1, free: false, walls: 0 },
@@ -98,7 +98,7 @@ export function actingOf(shell: Shell, hero: HiveHero | null): Acting {
   let out: Acting = hero.id === 'architect' ? { ...NOT_ACTING, works: T.architect } : NOT_ACTING;
   for (const { ability, form } of hero.slots) {
     const use = hero.uses[ability];
-    if (isActing(use)) out = { ...out, ...changes(shell, ability, form, use.cells) };
+    if (isActing(use)) out = { ...out, ...changes(shell, ability, form, use) };
   }
   return out;
 }
@@ -106,8 +106,8 @@ export function actingOf(shell: Shell, hero: HiveHero | null): Acting {
 /** What the hive's Hero does to a second now. */
 export const actingNow = (state: Pick<GameState, 'hero' | 'ladder' | 'map'>): Acting => actingOf(shellOf(state), state.hero);
 
-/** What `ability` changes while it acts in `form` on `cells`. */
-function changes(shell: Shell, ability: HeroAbilityId, form: Form, cells: readonly string[]): Partial<Acting> {
+/** What `use` of `ability` changes while it acts in `form`. */
+function changes(shell: Shell, ability: HeroAbilityId, form: Form, { cells, moved }: HeroUse): Partial<Acting> {
   const cell = cells[0]!;
   switch (ability) {
     case 'warCry':
@@ -129,7 +129,7 @@ function changes(shell: Shell, ability: HeroAbilityId, form: Form, cells: readon
     case 'stillness':
       return { still: true, ...(form === 'second' ? { unhealed: 'all' as const } : {}) };
     case 'breach':
-      return { breached: new Set(form === 'first' ? [cell, ...neighbours(shell, cell)] : [cell]) };
+      return { breached: new Map([...(form === 'first' ? neighbours(shell, cell).map((k) => [k, T.breach] as const) : []), [cell, moved ? T.breach : 1]]) };
     case 'riposte':
       return { riposte: { strike: T.riposte.strike, cools: form === 'second' ? T.riposte.cools : 0 } };
     case 'footings':
@@ -196,7 +196,7 @@ function fellFrom(shell: Shell, cells: Readonly<Record<string, Cell>>, use: Hero
   const next = neighbours(shell, use.cells[0]!)
     .filter((k) => cells[k]?.side === 'shell' && does(k))
     .sort((a, b) => distance(shell, a, heart) - distance(shell, b, heart) || (a < b ? -1 : 1))[0];
-  return moves && next !== undefined ? { ...use, cells: [next] } : { ...use, left: 0 };
+  return moves && next !== undefined ? { ...use, cells: [next], moved: true } : { ...use, left: 0 };
 }
 
 /**

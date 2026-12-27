@@ -53,5 +53,5 @@ export function classOf(shell: Shell, key: string): CellClass {
 /** What `key` turns away, in percent. */
 export const ratingsOf = (shell: Shell, key: string): Ratings => TUNING.classes[classOf(shell, key)];
 
-/** The share of strike, or of magic, that gets through `key`'s rating. */
-export const through = (shell: Shell, key: string, arm: keyof Ratings): number => 1 - ratingsOf(shell, key)[arm] / 100;
+/** The share of strike, or of magic, that gets through `key`'s rating, which a Breach has `less` of (`Acting.breached`): 1 for none left. */
+export const through = (shell: Shell, key: string, arm: keyof Ratings, less = 0): number => 1 - (ratingsOf(shell, key)[arm] / 100) * (1 - less);

@@ -296,7 +296,7 @@ export function inspection(state: GameState, key: string, run: Between | null = 
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  const ground = side === 'shell' ? classLine(shellOf(state), key, actingNow(state).breached.has(key)) : workLine(state, key);
+  const ground = side === 'shell' ? classLine(shellOf(state), key, actingNow(state).breached.get(key)) : workLine(state, key);
   const said = { ...head, ...(ground === null ? {} : { ground }) };
   if (side === 'shell') return { ...said, lead: holdLead(state, key, run), facts: shellFacts(state, key).slice(0, 4), more: second(state, key) };
   return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };

@@ -120,7 +120,7 @@ function edgesOf(shell: Shell, cells: Cells, { counted, stood, barred, each, mag
       .map((from) => ({ from, gives: cellGives(counted(from)), places: placesFrom(stood, from, places), does: acting.charge.soldiers ? 1 : crowdDoes(stood.gatehouse, from), soldiers: 0 }))
       .sort((a, b) => b.gives - a.gives || byKey(a.from, b.from));
     const takes = (acting.quarry?.cell === key ? acting.quarry.takes : 1) * lulledTakes(shell, cells, key);
-    const past = (arm: 'strike' | 'magic'): number => (acting.breached.has(key) ? 1 : through(shell, key, arm)) * takes;
+    const past = (arm: 'strike' | 'magic'): number => through(shell, key, arm, acting.breached.get(key)) * takes;
     const mine = { each: each * past('strike'), magic: magic * past('magic') };
     return { key, barred: barred.has(key), edges, full: edges.reduce((n, e) => n + e.places * e.gives, 0) * mine.each + TUNING.places.melissae * mine.magic, ...mine };
   });

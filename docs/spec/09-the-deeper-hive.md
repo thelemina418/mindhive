@@ -215,7 +215,7 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 | **War cry** | All strike doubled for 10 minutes | 20 minutes | Tripled, for 5 |
 | **Quarry** | One cell of the shell's takes double for 25 minutes | It doesn't heal | It moves on when it falls |
 | **Charge** | Soldiers crowding strike in full for 10 minutes | 20 minutes | Melissae too |
-| **Breach** | One cell of the shell's turns nothing away for 25 minutes | The cells beside it too | It moves on when it falls |
+| **Breach** | One cell of the shell's turns nothing away for 25 minutes | The cells beside it turn a fifth less | It moves on when it falls: each cell after turns a fifth less |
 | **Riposte** | For 15 minutes, each husk that dies on wax costs the front a minute of strike | 25 minutes | Each also cuts a minute off every cooldown |
 
 ### The Architect · the First Cell
