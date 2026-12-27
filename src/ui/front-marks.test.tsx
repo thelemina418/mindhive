@@ -84,7 +84,7 @@ describe('the strike on the map (#341, #367)', () => {
       render(<svg><CellMarks cell={cell} yield={8} heart={null} picked={false} /></svg>, root);
       return root;
     };
-    const [still, holding, falling] = [marks(c), marks({ ...c, struck: { hold: 1, closed: 0 } }), marks({ ...c, struck: { hold: 0.5, closed: 2 }, falls: 95 })];
+    const [still, holding, falling] = [marks(c), marks({ ...c, struck: { hold: 1, rings: 0 } }), marks({ ...c, struck: { hold: 0.5, rings: 2 }, falls: 95 })];
     for (const root of [holding, falling]) {
       expect(root.querySelector('.demon')!.outerHTML).toBe(still.querySelector('.demon')!.outerHTML);
       expect([...root.querySelectorAll('.corner')].map((e) => e.outerHTML)).toEqual([...still.querySelectorAll('.corner')].map((e) => e.outerHTML));
@@ -92,9 +92,14 @@ describe('the strike on the map (#341, #367)', () => {
     // Faint only while there is a time to read.
     expect(still.querySelector('.counting') ?? holding.querySelector('.counting')).toBeNull();
     expect(falling.querySelector('.counting .demon')).not.toBeNull();
-    expect(holding.querySelector('.crosshair .open')).not.toBeNull();
+    expect(holding.querySelectorAll('.ring-mark:not(.lit)')).toHaveLength(3);
+    expect(falling.querySelectorAll('.ring-mark.lit')).toHaveLength(2);
+    // The rings lie where they do in a bare cell, under a deposit's corners.
+    expect(falling.querySelector('.rings')!.compareDocumentPosition(falling.querySelector('.corner')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const bare = marks({ ...c, demon: null, struck: { hold: 0.5, rings: 2 }, falls: 95 });
+    expect(falling.querySelector('.rings')!.outerHTML).toBe(bare.querySelector('.rings')!.outerHTML);
     expect(falling.querySelector('text.falls')!.getAttribute('y')).toBe('0');
     expect(falling.querySelector('text.falls')!.textContent).toBe('95');
-    expect(clearOf({ ...c, demon: null }, false)).toBe(clearOf({ ...c, demon: null, struck: { hold: 0.5, closed: 2 }, falls: 95 }, false));
+    expect(clearOf({ ...c, demon: null }, false)).toBe(clearOf({ ...c, demon: null, struck: { hold: 0.5, rings: 2 }, falls: 95 }, false));
   });
 });

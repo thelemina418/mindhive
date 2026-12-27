@@ -216,13 +216,14 @@ function heldFacts(state: GameState, key: string): Row[] {
   return out;
 }
 
-/** The time until a cell falls: the seconds the map counts (`760 s`), and to the second past the map's last count, `h:mm:ss`. */
+/** The time until a cell falls: the seconds the map counts (`760 s`), and to the second where the map rounds, `40:12` or `1:07:30`. */
 function countdown(seconds: number): string {
-  const span = fallSpan(seconds);
-  if (!span.endsWith('h')) return span;
   const whole = Math.ceil(seconds);
+  const span = fallSpan(seconds);
+  if (span.endsWith('s')) return span;
   const two = (n: number) => String(n).padStart(2, '0');
-  return `${Math.floor(whole / 3600)}:${two(Math.floor((whole % 3600) / 60))}:${two(whole % 60)}`;
+  const [h, m, s] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60];
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
 
 /**
