@@ -59,7 +59,7 @@ import { span } from './format';
 import { centre, centreOf, R } from './geometry';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
 import { Thorns } from './Thorns';
-import { useWinding, VOID, WOUND, WoundGround, WoundSheet } from './heartArt';
+import { useWinding, VOID, WOUND, WoundSheet } from './heartArt';
 import { hex } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
@@ -212,13 +212,12 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               </g>
             );
           })}
-          {woken.length > 0 && <WoundGround {...wound} woken={woken} />}
           {beats && (
             <g transform={place(heart)}>
               <polygon class="void" points={VOID} style={{ fill: HEART_GROUND }} />
             </g>
           )}
-          {/* What Buer mends, then the classes' grain over it and the winding, so a class is told on any ground. */}
+          {/* What Buer mends, then the classes' grain over it, so a class is told on any ground. */}
           <BuerWheel map={reading} heart={heart} />
           {places.map((p) => {
             const c = reading.cells.get(p.key);

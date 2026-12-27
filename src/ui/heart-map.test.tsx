@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { distance, heartOf, initialState, neighbours, shellById, unrest, type GameState, type ShellId } from '../engine/engine';
-import { turnedTo } from './heartArt';
+import { reachedTo, turnedTo, WOUND } from './heartArt';
 import { readMap } from './mapReading';
 import { ShellMap } from './ShellMap';
 import { HEART_GROUND } from './sigils';
@@ -57,7 +57,6 @@ describe('the ground unrest wakes', () => {
       expect(wokenCells(s), `${steps}`).toEqual(near.sort());
       const { root } = drawn(s);
       expect(root.querySelectorAll('.ground[data-woken]')).toHaveLength(near.length);
-      expect(root.querySelectorAll('#woken polygon')).toHaveLength(near.length);
       document.body.innerHTML = '';
     }
   });
@@ -69,7 +68,7 @@ describe('the ground unrest wakes', () => {
     for (const id of ['propylaia', 'samael', 'ghagsheblah'] as const) {
       const { root } = drawn(initialState(5, id));
       expect(root.querySelector<SVGElement>('.void')!.style.fill, id).toBe(HEART_GROUND);
-      expect(root.querySelector('.winding.on-sheet'), id).not.toBeNull();
+      expect(root.querySelector('.winding'), id).not.toBeNull();
       document.body.innerHTML = '';
     }
   });
@@ -83,6 +82,35 @@ describe('the ground unrest wakes', () => {
 });
 
 describe('the winding', () => {
+  /** How far from the heart its longest arm ends. */
+  const reach = (root: Element) => Math.max(...[...root.querySelector('.winding')!.getAttribute('d')!.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2]))));
+
+  it('lies on the bare sheet under every cell, never on one, and reaches further behind them with unrest (#561)', () => {
+    const reaches = [0, 4, 8].map((steps) => {
+      const { root } = drawn(pressed('lilith', steps));
+      expect(root.querySelectorAll('.winding')).toHaveLength(1);
+      const [winding, grounds] = [root.querySelector('.winding')!, root.querySelector('.grounds')!];
+      expect(winding.closest('.grounds')).toBeNull();
+      expect(winding.compareDocumentPosition(grounds) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const far = reach(root);
+      document.body.innerHTML = '';
+      return far;
+    });
+    expect(reaches[0]).toBeLessThanOrEqual(WOUND);
+    expect(reaches[1]).toBeGreaterThan(reaches[0]!);
+    expect(reaches[2]).toBeGreaterThan(reaches[1]!);
+  });
+
+  it('spreads and draws back at an even speed while it turns, and is there at once otherwise', () => {
+    expect(reachedTo(null, 90, 0, true)).toBe(90);
+    expect(reachedTo(30, 90, 0.5, false)).toBe(90);
+    const some = reachedTo(30, 90, 0.5, true);
+    expect(some).toBeGreaterThan(30);
+    expect(some).toBeLessThan(90);
+    expect(90 - reachedTo(90, 30, 0.5, true)).toBeCloseTo(some - 30);
+    expect(reachedTo(30, 90, 60, true)).toBe(90);
+  });
+
   const focus = (s: GameState) => acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
 
   it('turns while the hive plays, and is still in tending and in a pause, holding where it was', () => {

@@ -8119,3 +8119,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: on the way through Gamaliel nearly the whole of one Hero could be bought, with the jelly the Queen powers need. The Front said what the line over the map says, the Works were hard to find, and the Tree was one of the weaker surfaces.
 
 The plain player has no Hero and builds no Work, so no time moves. The save is version 52.
+
+### #561 The winding spreads behind the ground
+
+**Built**: the winding off the woken cells and on the bare sheet behind them, reaching out with unrest, its arms opening as they go.
+
+**Why**: the author found it noise on the cells, and flavour rather than a reading: the dark ground already says how stirred the shell is. Its even spiral, drawn that far, read as the grooves of a record; one that opens reads as a pull toward the heart, with little of it near the front.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

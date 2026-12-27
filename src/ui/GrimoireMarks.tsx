@@ -41,8 +41,6 @@ const MASS = hex(1);
 /** A figure's cell: 26 map units square, the cell's 20 across with air for what lies round it. */
 const BOX = 26;
 
-/** The winding as it crosses one cell of a figure. */
-const WOUND_CELL = 'M-5.2 -6.6Q-7.6 0 -5.2 6.6M0.2 -9Q-2.6 0 0.2 9M5.6 -6.2Q3.2 0 5.6 6.2';
 
 interface CellProps {
   held?: boolean;
@@ -68,7 +66,6 @@ function Cell({ held = false, depth = 0, woken, reached = false, yield: y = 1, h
     <g transform={at === 0 ? undefined : `translate(${at * BOX} 0)`}>
       <g class={held ? (heart ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
         <polygon points={MASS} style={fill === undefined ? undefined : { fill }} />
-        {woken !== undefined && <path class="winding" d={WOUND_CELL} />}
       </g>
       <g class={held ? 'cell held' : 'cell shell'} data-reached={reached || undefined}>
         <Corners yield={y} />
@@ -305,7 +302,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Woken ground',
-          reads: 'dark, the winding of the shell’s heart over it · one more ring out from the heart for each step of unrest',
+          reads: 'dark · one more ring out from the heart for each step of unrest, the winding behind it reaching as far',
           cells: 2,
           draw: [1, 0].map((near, at) => <Cell key={near} woken={near} at={at} hue={hue} />),
         },

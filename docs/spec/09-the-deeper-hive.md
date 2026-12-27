@@ -761,6 +761,7 @@ From the author's play of Samael: the shell's heart should stand out as a threat
 - **Unrest is read from the ground**: each step wakes one more ring of the shell's cells round its heart, along the ground. So Vigil starts with ground woken, and an Amdusias in reach of the hive wakes two rings more until it is taken.
 - **Past about half the unrest a shell reaches**, the dark has met the front, and all the ground between it and the heart is woken.
 - **Propylaia has no unrest**: its heart is wound, its ground never wakes.
+- **The winding** lay over the woken ground until #561.
 - **Buer's legs stop short** in a cell whose middle holds something: a demon, a reliquary, a struck cell's rings, the heart.
 
 ### #547: a deposit is quiet until the hive is beside it
@@ -821,3 +822,10 @@ From the author's play of #552: the crosshair did not read well, and a count of 
 
 - **The three rings are back**, spread from the hold's line to round the number, at the same places in every cell. What #552 has of nothing moving for a strike stands.
 - **The time left is three characters at most**: seconds under 1000, then minutes (`40m`), then hours (`1h`). The card gives it to the second.
+
+### #561: the winding spreads behind the ground
+
+From the author's play: over every woken cell, the winding was noise on ground that already carries a grain, demons and deposits, the more so far from the heart. The darkening stays. It moves no pace.
+
+- **No cell has the winding on it.** It lies behind them, in the space round the ground, and reaches out as far as the ground is woken.
+- **Its arms open as they go**, so it is a whirl at the heart and a few long lines far from it.
