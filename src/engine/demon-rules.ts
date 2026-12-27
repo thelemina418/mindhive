@@ -24,10 +24,10 @@ type Cells = Readonly<Record<string, Cell>>;
 /** The kinds that sleep and wake (spec 02, The shells' demons, Three shapes): the reaching ones but Vepar, which is awake wherever it stands (spec 09, Demons). */
 export const SLEEPERS: readonly DemonKind[] = ['halphas', 'valefor', 'raum'];
 
-/** The shell's standing demons of `kind` in `cells`, by key: on the shell's cells, never on one the hive holds. */
+/** The shell's standing demons of `kind` in `cells`, by key: on the shell's cells, never on one the hive holds, nor one a Lullaby has asleep. */
 export const standing = (shell: Shell, cells: Cells, kind: DemonKind): string[] =>
   Object.entries(demonsOf(shell))
-    .filter(([k, d]) => d === kind && cells[k]?.side === 'shell')
+    .filter(([k, d]) => d === kind && cells[k]?.side === 'shell' && cells[k].asleep !== true)
     .map(([k]) => k)
     .sort(byKey);
 
@@ -47,12 +47,13 @@ const wakes = (shell: Shell, cells: Cells, key: string): boolean => nearestHive(
 /**
  * Whether the demon on `key` acts now: any standing demon but one that
  * sleeps (`SLEEPERS`), and those once the hive's front has come within
- * `demons.wakes` of it this attempt (`woken`, or now).
+ * `demons.wakes` of it this attempt (`woken`, or now); none under a Lullaby.
  * Null where none stands.
  */
 export function isAwake(shell: Shell, cells: Cells, key: string, woken: Woken): boolean | null {
   const kind = demonAt(shell, cells, key);
   if (kind === null) return null;
+  if (cells[key]!.asleep === true) return false;
   return !SLEEPERS.includes(kind) || woken.includes(key) || wakes(shell, cells, key);
 }
 
@@ -87,9 +88,9 @@ export const halvedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nea
 /** The hive's cells a Vinea thins: within `demons.near` of one, holding `demons.vinea` walls fewer. */
 export const thinnedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'vinea');
 
-/** The walls `key` holds: `wax.walls`, `demons.vinea` fewer on a cell Vinea thins, never fewer than one, and `works.rampart` more on one of `ramparts` (spec 09, Works). */
-export const wallsHeld = (thinned: ReadonlySet<string>, key: string, ramparts?: ReadonlyMap<string, number>): number =>
-  (thinned.has(key) ? Math.max(1, TUNING.wax.walls - TUNING.demons.vinea) : TUNING.wax.walls) + TUNING.works.rampart * (ramparts?.get(key) ?? 0);
+/** The walls `key` holds: `wax.walls`, `demons.vinea` fewer on a cell Vinea thins, never fewer than one, `works.rampart` more on one of `ramparts` (spec 09, Works), and `more` on every one (a Buttress's). */
+export const wallsHeld = (thinned: ReadonlySet<string>, key: string, ramparts?: ReadonlyMap<string, number>, more = 0): number =>
+  (thinned.has(key) ? Math.max(1, TUNING.wax.walls - TUNING.demons.vinea) : TUNING.wax.walls) + TUNING.works.rampart * (ramparts?.get(key) ?? 0) + more;
 
 /** The held deposits awake Valefors rob (`harvestOrder`): each the deposit (a held cell of yield above 1) nearest to one, giving × `demons.valefor` its honey. */
 export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<string> {

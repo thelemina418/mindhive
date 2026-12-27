@@ -16,7 +16,7 @@
  * beside the figure: its name, the sphere, its defeats and bounty, and on
  * Lilith Regnum with its rank (spec 06, Virtues), with `Mark`, or `Marked`
  * on the shell marked, which one tap sets aside. The shell attempted now
- * carries a dot in its corner. Every number is a pure engine readout (`shellReadout`), and
+ * has a band of honey inside its edge: honey is the hive's side, and it is there. Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
@@ -115,6 +115,7 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
               tabIndex={0}
               aria-label={r.known ? r.name : `Undiscovered, ${sphereLine(r)}`}
               aria-pressed={selected === shell}
+              aria-current={r.here || undefined}
               onClick={() => select(shell)}
               onPointerEnter={(e) => e.pointerType !== 'touch' && point(shell)}
               onPointerLeave={() => point(null)}
@@ -127,6 +128,7 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
               }}
             >
               <polygon class="hex" points={hex(1)} />
+              {r.here && <Here />}
               {r.known ? (
                 <Sigil strokes={sigil} size={R * 1.12} width={1} />
               ) : (
@@ -134,13 +136,12 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
                   ?
                 </text>
               )}
-              {r.here && <circle class="here" cx={-R * 0.7} r={R * 0.09} />}
             </g>
           );
         })}
         {/* Over every cell, so no neighbour covers them: the one pointed at or focused, then the one chosen. */}
-        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" />}
-        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} />}
+        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" here={pointed === s.ladder.shell} />}
+        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} here={selected === s.ladder.shell} />}
       </svg>
       {past !== null && (
         // Off the Tree, and still where a hive may go: marked from here, as nothing else would mark it again.
@@ -156,12 +157,16 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
   );
 }
 
-/** A line round a cell, along the edges it shares, cased in the sheet's ground. */
-function Ring({ of, look }: { of: Sphere; look: string }) {
+/** The band of honey inside the edge of the cell the hive is on. */
+const Here = () => <polygon class="here" points={hex(0.85)} />;
+
+/** A line round a cell, along the edges it shares, cased in the sheet's ground, and on the cell the hive is on in its honey. */
+function Ring({ of, look, here }: { of: Sphere; look: string; here: boolean }) {
   const { x, y } = placeOf(of);
   return (
     <g class={`tree-ring ${look}`} data-ring={of} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} aria-hidden="true">
       <polygon class="case" points={hex(0.99)} />
+      {here && <Here />}
       <polygon class="line" points={hex(0.99)} />
     </g>
   );

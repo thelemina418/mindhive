@@ -192,13 +192,13 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 
 ## Heroes
 
-*Agreed by the author on 2026-12-26 (ADR 0039). Built (#537, #538). Every number is a first guess.*
+*Agreed by the author on 2026-12-26 (ADR 0039). Built (#537, #538; the fourth and fifth abilities #567). Every number is a first guess.*
 
 A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm.
 
-- **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with two abilities, both slots filled for nothing *(the author, 2026-12-26)*. Its **tree** sells the third, to swap in, a third slot, and two **upgrades** for each ability, each bought by itself. An ability takes one of its upgrades at a time.
+- **A Hero has** a passive, five Hero abilities, and two slots for them. It starts with two abilities, both slots filled for nothing *(the author, 2026-12-26)*. Its **tree** sells the other three, to swap in, a third slot, and two **upgrades** for each ability, each bought by itself. An ability takes one of its upgrades at a time.
 - **Renown** buys the tree, and nothing else does *(the author, 2026-12-27; it was royal jelly)*. Each Hero has its own. A shell banished gives it to the Hero that led the hive, once a shell for each Hero, and more further up the ladder: 1 on Propylaia, 2 on Lilith and Gamaliel, 3 on Samael and A'arab Zaraq, and so on by 1 every second shell. So a tree opens over several shells, and royal jelly is left for the Queen powers.
-- **It costs** 3 for the third ability, 2 for each upgrade and 4 for the third slot: 19 for a Hero in full, which one that leads every hive has at the seventh shell past the gate. Using an ability costs none.
+- **It costs** 3 for the third ability, 4 for the fourth and 5 for the fifth, whichever they are, 2 for each upgrade and 4 for the third slot: 36 for a Hero in full, which one that leads every hive has at the tenth shell past the gate. Using an ability costs none.
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other, and for an aimed one that acts for 50 minutes: Keystone, and Sanctuary with its longer upgrade *(the author, 2026-12-27)*.
 - **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
@@ -215,6 +215,8 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 | **War cry** | All strike doubled for 10 minutes | 20 minutes | Tripled, for 5 |
 | **Quarry** | One cell of the shell's takes double for 25 minutes | It doesn't heal | It moves on when it falls |
 | **Charge** | Soldiers crowding strike in full for 10 minutes | 20 minutes | Melissae too |
+| **Breach** | One cell of the shell's turns nothing away for 25 minutes | The cells beside it too | It moves on when it falls |
+| **Riposte** | For 15 minutes, each husk that dies on wax costs the front a minute of strike | 25 minutes | Each also cuts a minute off every cooldown |
 
 ### The Architect · the First Cell
 
@@ -227,6 +229,8 @@ Passive: Works are built twice as fast.
 | **Sanctuary** | Nothing can harm one held cell for 25 minutes | The cells beside it too | 50 minutes |
 | **Raising day** | Every builder works on one cell, in full, for 25 minutes | The cells beside it gain half as much | It ends with a Work built there |
 | **Keystone** | One Work does double for 50 minutes | Two Works | It does triple |
+| **Footings** | For 25 minutes, a cell taken starts at the level of the best beside it | With two walls | With a free Work |
+| **Buttress** | Wax goes on twice as fast for 25 minutes | It costs no honey | Every cell holds one more wall |
 
 ### The Matriarch · the Cradle
 
@@ -239,6 +243,8 @@ Passive: each hive begins with half as many bees again.
 | **High summer** | Bees hatch four times as fast for 10 minutes | 20 minutes | Training is as much faster |
 | **Call to arms** | A quarter of the workers crowding the honey strike at the front for 10 minutes | 20 minutes | They lay wax |
 | **Stillness** | The shell sends no surge for 15 minutes | 25 minutes | Its cells don't heal either |
+| **Honeyflow** | Workers crowding the honey work in full for 10 minutes | 20 minutes | Deposits give double |
+| **Lullaby** | One demon sleeps for 25 minutes | Every demon of its kind | Its cell doesn't heal either |
 
 **Later**: an **Oracle** from Gamaliel (ratings weakened, all magic stronger) and a **Smuggler** from Samael (scouts and pollen).
 
@@ -793,6 +799,31 @@ From the author's play: the dark round the heart says how stirred the shell is; 
 - **A cell whose taking lowers unrest has no thorns**: an Amdusias the hive has come near.
 - **The cell's card and label** say what taking it does, on ground in reach or just past the line: `raises unrest to 5 · 2 husks every 71 s`. So ground near an Amdusias, which stirs the shell without crossing the line, says so too.
 - **None** on Propylaia, once only the heart lies past the hive, or once the heart has fallen.
+
+### #567: two more abilities for each Hero, and where the hive is on the Tree
+
+From the author's play on 2026-12-27. The six abilities are the author's, as written; what they left open is settled here. The plain player has no Hero, so it moves no pace, and the save keeps its version.
+
+- **Breach** may be aimed only where something is turned away, so nowhere before Gamaliel. Its cell shows no grain and its card reads `Stone, breached · turns nothing`. With the cells beside it, it acts on for them once its own cell falls. Moving on, it goes to the next cell that turns something away.
+- **Riposte** costs each cell under strike 60 seconds of the strike it is under, with whatever multiplies that strike. Magic doesn't count. A cell it wears open is taken the second after.
+- **Footings** reads the levels of the cells held before, the Heart's among them, and a cell with a higher level of its own keeps it. Its free Work is a Granary on a deposit, else a Gatehouse; it stands at once, the Lodge never counts it, and another ordered in its place is as free.
+- **Buttress**'s wall is one more on every cell a husk may strike. What is laid of it stays once the ability ends.
+- **Honeyflow** changes no worker's place: those crowding do what one in a place does.
+- **Lullaby** stops all its demon does, a Malphas's hold too: its cell takes as much more as it held harder. An unwoken demon may be put to sleep, and wakes in the end as it would have.
+- **On the Tree** a band of honey inside its edge marks the shell the hive is on, in place of the dot, and stays inside the line round the cell once chosen.
+
+What each is worth on the author's Gamaliel, 27 minutes from its end with no Hero, in minutes to its banishing (`scripts/hero-worth.ts`). With nothing set off a Warrior or a Matriarch takes 27, an Architect with Works 23.5.
+
+| Ability | Plain | First | Second |
+|---|---|---|---|
+| Breach | 20 | 4.5 | 3 |
+| Riposte | 16 | 16 | 16 |
+| Footings | 18 | 18 | 12 |
+| Buttress | 23.5 | 23.5 | 23.5 |
+| Honeyflow | 27, twice the honey | 27, three times | 27, three times |
+| Lullaby | 27 | 27 | 24 |
+
+**To judge by playing**: a Breach with either upgrade is the strongest thing a Hero does at the end of a shell, where only hard ground is left. Buttress shows nothing on a hive whose walls stand.
 
 ## Order of building
 

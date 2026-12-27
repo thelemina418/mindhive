@@ -210,8 +210,8 @@
  * small: filled with its hue, its sigil on it in the mark colour of its
  * ground (hue means side). The next one, not open yet, is a faint wash of its hue, its
  * sigil soft; those past it are bare, with a question mark. The shell marked is on: filled with ink, its sigil in the
- * sheet's ground; the shell attempted now carries a small dot in its
- * left corner. The one chosen has a heavy line round it, drawn over its neighbours.
+ * sheet's ground; the shell attempted now has a
+ * band of honey inside its edge, where the hive is. The one chosen has a heavy line round it, drawn over its neighbours.
  */
 .shell-tree {
   display: flex;
@@ -274,12 +274,12 @@
   stroke: var(--ground);
 }
 
-.tree-cell .here {
-  fill: var(--on-shell);
-}
-
-.tree-cell[data-marked='true'] .here {
-  fill: var(--ground);
+/* Where the hive is: its honey, which means its side everywhere, drawn again over the casing of a ring round it, so it is there chosen or not. */
+.tree .here {
+  fill: none;
+  stroke: var(--honey);
+  stroke-width: 2.1;
+  stroke-linejoin: round;
 }
 
 /* One not met yet: the sheet's ground a shade darker, no hue and no sigil. */
@@ -299,7 +299,7 @@
   pointer-events: none;
 }
 
-.tree-ring polygon {
+.tree-ring :is(.case, .line) {
   fill: none;
   stroke-linejoin: round;
 }

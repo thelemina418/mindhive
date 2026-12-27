@@ -83,8 +83,8 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
     if (grows.kind === 'upgrade') shape(grows.ability, grows.form);
   };
   const priced = (grows: Growth, what: string) => (
-    <button type="button" class="hero-grow" aria-label={`${what}, ${growthPrice(grows)} renown`} disabled={permits(s, { type: 'growHero', hero, grows }) !== true} onClick={() => grow(grows)}>
-      {growthPrice(grows)} renown
+    <button type="button" class="hero-grow" aria-label={`${what}, ${growthPrice(tree, grows)} renown`} disabled={permits(s, { type: 'growHero', hero, grows }) !== true} onClick={() => grow(grows)}>
+      {growthPrice(tree, grows)} renown
     </button>
   );
   const thisHive = picksHero(s) || addsTo(s, hero, slots);

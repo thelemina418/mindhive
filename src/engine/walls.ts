@@ -109,8 +109,9 @@ export function unrestReadout(state: GameState): UnrestReadout | null {
   // Each husk of a surge strikes a different cell, so no more come than there are cells to strike.
   const order = byWax(shellOf(state), state.map.cells, state.wax);
   const vepars = sendersOf(shellOf(state), state.map.cells, state.woken);
+  const { free } = actingNow(state).wax;
   const size = (n: number): number => Math.max(1, surgeOn(order, surgeSize(surges, n), vepars).length);
-  const step = (n: number): UnrestStep => ({ every: surgeEvery(surges, n), size: size(n), takes: huskTakes(surges, n), price: waxPrice(n) });
+  const step = (n: number): UnrestStep => ({ every: surgeEvery(surges, n), size: size(n), takes: huskTakes(surges, n), price: free ? 0 : waxPrice(n) });
   return { unrest: a, ...step(a), next: step(a + 1), due: secondsAhead(state, (state.hero?.uses.stillness?.left ?? 0) + Math.max(0, state.husks.next) / huskPace(state)) };
 }
 
@@ -122,13 +123,13 @@ export function frontWalls(state: GameState): FrontWalls[] {
   const a = unrest(state);
   const takes = huskTakes(surges, a);
   const thinned = thinnedBy(shell, state.map.cells);
-  const { sanctuary: safe } = actingNow(state);
+  const { sanctuary: safe, wax: buttress } = actingNow(state);
   const { rampart: ramparts } = stoodOf(state);
   const order = byWax(shell, state.map.cells, state.wax);
   const struck = new Set(surgeOn(order, surgeSize(surges, a), sendersOf(shell, state.map.cells, state.woken)).map((h) => h.target));
   return order.map((key) => {
     const wax = waxOn(state.wax, key);
-    const holds = wallsHeld(thinned, key, ramparts);
+    const holds = wallsHeld(thinned, key, ramparts, buttress.walls);
     const full = wallsIn(wax, takes, holds);
     const part = full >= holds ? 0 : wax / takes - full;
     return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: safe.has(key) || stands(wax, takes), next: struck.has(key) };

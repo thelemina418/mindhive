@@ -10,7 +10,7 @@ import { demonsOf, type DemonKind } from './demons';
 import { SLEEPERS, isAwake, nearestTo, robbedBy, sendersOf, thrownBy } from './demon-rules';
 import type { GameState } from './state';
 
-/** One standing demon now: its cell and kind, whether it sleeps at all and is awake, and the cell it picks now (a reaching demon awake: Valefor's deposit, the Heart for Raum, which holds the building it throws down, the front's cell a Halphas or Vepar sends at); null for none. */
+/** One standing demon now: its cell and kind, whether it sleeps at all (its kind does, or a Lullaby has it asleep) and is awake, and the cell it picks now (a reaching demon awake: Valefor's deposit, the Heart for Raum, which holds the building it throws down, the front's cell a Halphas or Vepar sends at); null for none. */
 export interface DemonReading {
   readonly key: string;
   readonly kind: DemonKind;
@@ -32,7 +32,7 @@ export function demonReadings(state: GameState): DemonReading[] {
     if (awake === null) continue;
     const picked = (among: readonly string[]): string | null => (awake ? (nearestTo(shell, key, among) ?? null) : null);
     const picks = kind === 'valefor' ? picked(robbed) : kind === 'raum' ? (awake && thrown !== null ? HEART : null) : (senders.find((s) => s.from === key)?.target ?? null);
-    out.push({ key, kind, sleeps: SLEEPERS.includes(kind), awake, picks });
+    out.push({ key, kind, sleeps: SLEEPERS.includes(kind) || cells[key]!.asleep === true, awake, picks });
   }
   return out;
 }

@@ -4,12 +4,12 @@
  * readout read the same. One under way does nothing yet. Ordering them and
  * how many a hive may have are `groundworks.ts`'s. Pure.
  */
-import { cellWork } from './cell-levels';
-import { neighbours } from './map';
+import { cellWork, levelIn } from './cell-levels';
+import { neighbours, type Cell } from './map';
 import { actingNow, NOT_ACTING, type Acting } from './hero-rules';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
-import type { GameState, Groundworks, WorkKind } from './state';
+import type { CellLevels, GameState, Groundworks, WorkKind } from './state';
 
 /** The cells each kind of Work stands on, each with how many times over it adds what it adds: once, and more under a Keystone (spec 09, Heroes). */
 export type Stood = Readonly<Record<WorkKind, ReadonlyMap<string, number>>>;
@@ -50,4 +50,19 @@ export function besideYards(shell: Shell, stood: Stood): ReadonlyMap<string, num
   const out = new Map<string, number>();
   for (const [yard, times] of stood.yard) for (const key of neighbours(shell, yard)) out.set(key, Math.max(out.get(key) ?? 1, addedTo(TUNING.works.yard, times)));
   return out;
+}
+
+/**
+ * The levels and Works of the cells `taken` under an Architect's Footings
+ * (spec 09, Heroes): each at the level of the best held before beside it,
+ * where that is above its own, and with `work` a Work standing on each, free
+ * of the Lodge: a Granary on a deposit, a Gatehouse on any other.
+ */
+export function footed(shell: Shell, cells: Readonly<Record<string, Cell>>, taken: ReadonlySet<string>, work: boolean, { levels, groundworks }: { readonly levels: CellLevels; readonly groundworks: Groundworks }): { levels: CellLevels; groundworks: Groundworks } {
+  const raised = [...taken].flatMap((key) => {
+    const best = Math.max(0, ...neighbours(shell, key).filter((n) => cells[n]?.side === 'hive' && !taken.has(n)).map((n) => levelIn(levels, n)));
+    return best > levelIn(levels, key) ? [[key, { level: best, work: 0 }] as const] : [];
+  });
+  const come = work ? [...taken].map((key) => [key, { kind: cells[key]!.yield > 1 ? ('granary' as const) : ('gatehouse' as const), work: 0, stands: true, free: true as const }] as const) : [];
+  return { levels: { ...levels, ...Object.fromEntries(raised) }, groundworks: { ...groundworks, ...Object.fromEntries(come) } };
 }

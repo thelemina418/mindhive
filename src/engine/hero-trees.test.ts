@@ -51,7 +51,7 @@ describe('winning a Hero', () => {
 });
 
 describe('growing a Hero’s tree', () => {
-  type Ability = 'warCry' | 'quarry' | 'charge' | 'keystone';
+  type Ability = 'warCry' | 'quarry' | 'charge' | 'breach' | 'riposte' | 'keystone';
   const buys = (ability: Ability) => ({ type: 'growHero', hero: 'warrior', grows: { kind: 'ability', ability }, at: 0 }) as const;
   const upgrades = (ability: Ability, form: 'first' | 'second') => ({ type: 'growHero', hero: 'warrior', grows: { kind: 'upgrade', ability, form }, at: 0 }) as const;
   const slot = { type: 'growHero', hero: 'warrior', grows: { kind: 'slot' }, at: 0 } as const;
@@ -78,9 +78,10 @@ describe('growing a Hero’s tree', () => {
     expect(defeat(at()).ladder.defeats.at(-1)).not.toHaveProperty('hero');
   });
 
-  it('opens over several shells: no Hero in full before the seventh it leads', () => {
-    const all = 6 * TREE.upgrade + TREE.ability + TREE.slot;
-    const climb: ShellId[] = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'];
+  it('opens over several shells: no Hero in full before the tenth it leads', () => {
+    const all = 10 * TREE.upgrade + TREE.abilities.reduce((n, p) => n + p, 0) + TREE.slot;
+    expect(all).toBe(36);
+    const climb: ShellId[] = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel'];
     expect(renown(earned(at(), ...climb.slice(0, -1)), 'warrior')).toBeLessThan(all);
     expect(renown(earned(at(), ...climb), 'warrior')).toBeGreaterThanOrEqual(all);
   });
@@ -94,8 +95,16 @@ describe('growing a Hero’s tree', () => {
     expect(one.jelly).toEqual(s.jelly);
     expect(permits(one, upgrades('warCry', 'second'))).toEqual({ refused: true });
     const all = acted(one, upgrades('warCry', 'first'), buys('charge'), slot);
-    expect(renown(all, 'warrior')).toBe(renown(s, 'warrior') - 2 * TREE.upgrade - TREE.ability - TREE.slot);
+    expect(renown(all, 'warrior')).toBe(renown(s, 'warrior') - 2 * TREE.upgrade - TREE.abilities[0]! - TREE.slot);
     for (const again of [slot, buys('charge'), upgrades('warCry', 'first'), buys('keystone')]) expect(permits(all, again)).toEqual({ refused: true });
+  });
+
+  it('asks more for each ability after the third, whichever is bought first', () => {
+    const s = earned(acted(at(), pick('warrior')), ...LED, 'aarab-zaraq', 'thagirion');
+    const spent = (g: GameState) => renown(s, 'warrior') - renown(g, 'warrior');
+    const one = acted(s, buys('riposte'));
+    const two = acted(one, buys('charge'));
+    expect([spent(one), spent(two), spent(acted(two, buys('breach')))]).toEqual([3, 7, 12]);
   });
 
   it('is refused past the renown it has, and for a Hero not won', () => {

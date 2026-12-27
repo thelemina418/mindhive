@@ -223,6 +223,12 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
     expect(app.root.querySelector('.tree-beyond')).toBeNull();
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Gamaliel');
+    // In honey, and still so inside the line round it once chosen.
+    expect([...app.root.querySelectorAll('.tree-cell .here')].map((h) => h.closest('.tree-cell')!.getAttribute('data-tree-cell'))).toEqual(['gamaliel']);
+    await app.tap('Gamaliel');
+    expect(app.root.querySelector('.tree-ring.chosen .here')).not.toBeNull();
+    await app.tap('Samael');
+    expect(app.root.querySelector('.tree-ring.chosen .here')).toBeNull();
     // Samael opens with Gamaliel's fall: the mark follows the highest open there.
     expect(app.root.querySelector('.tree-cell[data-marked="true"]')?.getAttribute('aria-label')).toBe('Samael');
     expect(reading(app.root)).toEqual(['Samael', 'averse to Hod', 'not yet open · bounty 120', '', 'Marked']);

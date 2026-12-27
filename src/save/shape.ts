@@ -93,7 +93,7 @@ const mapFits = (map: unknown): boolean =>
   Number.isInteger(map.seed) &&
   map.seed >= 0 &&
   isPlain(map.cells) &&
-  Object.values(map.cells).every((c) => isPlain(c) && (c.side === 'hive' || c.side === 'shell') && isNum(c.hold) && (c.yield === 1 || c.yield === 4 || c.yield === 8));
+  Object.values(map.cells).every((c) => isPlain(c) && (c.side === 'hive' || c.side === 'shell') && isNum(c.hold) && (c.yield === 1 || c.yield === 4 || c.yield === 8) && (c.asleep === undefined || c.asleep === true));
 
 /** Whether `x` is a step at which ground changed hands, no later than `played`, or null for never. */
 const isStepOrNever = (x: unknown, played: number): boolean => x === null || (isCount(x) && (x as number) <= played);
@@ -208,7 +208,7 @@ const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): b
 const worksFit = (works: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(works) &&
   Object.entries(works).every(
-    ([key, w]) => key !== HEART && isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && isPlain(w) && (WORK_KINDS as readonly unknown[]).includes(w.kind) && typeof w.work === 'number' && Number.isFinite(w.work) && w.work >= 0 && typeof w.stands === 'boolean',
+    ([key, w]) => key !== HEART && isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && isPlain(w) && (WORK_KINDS as readonly unknown[]).includes(w.kind) && typeof w.work === 'number' && Number.isFinite(w.work) && w.work >= 0 && typeof w.stands === 'boolean' && (w.free === undefined || w.free === true),
   );
 
 const isTime = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x >= 0;

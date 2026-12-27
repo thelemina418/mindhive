@@ -132,6 +132,8 @@ export interface Groundwork {
   readonly kind: WorkKind;
   readonly work: number;
   readonly stands: boolean;
+  /** Whether the Lodge doesn't count it: one a Footings brought (spec 09, Heroes), or another ordered in its place. */
+  readonly free?: true;
 }
 
 /** The hive's Works, by cell: one a cell at most, and none on a cell the shell holds. */

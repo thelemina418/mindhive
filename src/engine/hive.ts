@@ -4,7 +4,7 @@
  * they make. Pure.
  */
 import { add, D, mul, type Num } from './num';
-import { actingNow, heals } from './hero-rules';
+import { actingNow, heals, NOT_ACTING, type Acting } from './hero-rules';
 import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
@@ -128,21 +128,21 @@ export interface Worked {
  * itself never changes. Its places are
  * `places.workers`, and a Granary's more (`stood`). A
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs). The deposit an awake Valefor robs is worth ×
- * `demons.valefor` (spec 02, The shells' demons).
+ * `demons.valefor` (spec 02, The shells' demons). Under a Honeyflow (`flow`) those crowding do as much as those in places, and a deposit may give more.
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken, stood: Stood = NO_WORKS): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken, stood: Stood = NO_WORKS, flow: Acting['flow'] = NOT_ACTING.flow): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   const robbed = robbedBy(shell, cells, woken);
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
-    const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) : honey.harvest;
-    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: workerPlaces(stood, key), does: crowdDoes(stood.granary, key), depth: depthOf(shell, key) });
+    const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) * flow.deposits : honey.harvest;
+    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: workerPlaces(stood, key), does: flow.full ? 1 : crowdDoes(stood.granary, key), depth: depthOf(shell, key) });
   }
   return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, places, does }) => ({ key, worth, places, does }));
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state));
+export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state), actingNow(state).flow);
 
 /** The brood's growth per second (spec 09, Bees): `brood.hatch` × `queen`'s power on the hatching, plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
 export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
@@ -262,17 +262,18 @@ export function layingNow(state: GameState): Laying[] {
   const takes = huskTakes(shell.surges!, now);
   const thinned = thinnedBy(shell, cells);
   const stood = stoodOf(state);
+  const { wax } = actingNow(state);
   return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers + calledNow(state).chandlers, {
     takes,
-    most: (key) => wallsHeld(thinned, key, stood.rampart) * takes,
-    faster: (key) => laidFaster(stood, key),
+    most: (key) => wallsHeld(thinned, key, stood.rampart, wax.walls) * takes,
+    faster: (key) => laidFaster(stood, key) * wax.faster,
     counted: countedOn(shell, cells, state.levels),
     each: works.chandlery.each * achievementFactor(state, 'wax'),
   });
 }
 
 /** The next second's laying (`laid`): the wax its chandlers lay and the honey it costs, as far as the honey in hand and the second's own cover it. */
-export const waxNow = (state: GameState): Laid => laid(state.wax, layingNow(state), waxPrice(roused(state) ?? 0), add(state.honey, honeyRate(state)));
+export const waxNow = (state: GameState): Laid => laid(state.wax, layingNow(state), actingNow(state).wax.free ? 0 : waxPrice(roused(state) ?? 0), add(state.honey, honeyRate(state)));
 
 /** The workers at the honey now: all but those a Call to arms has taken. */
 const atHoney = (state: GameState): number => {

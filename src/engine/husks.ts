@@ -90,8 +90,8 @@ export const wallsIn = (wax: number, takes: number, holds: number): number => Ma
 /** Whether a cell with `wax` on it stands a husk that takes `takes`. */
 export const stands = (wax: number, takes: number): boolean => wax >= takes * (1 - SLACK);
 
-/** The wax a cell just taken starts with at `unrest`: `wax.taken` walls, never past the `holds` it holds. */
-export const takenWax = (surges: Surges, unrest: number, holds: number): number => Math.min(TUNING.wax.taken, holds) * huskTakes(surges, unrest);
+/** The wax a cell just taken starts with at `unrest`: `walls`, `wax.taken` unless a Footings gives more, never past the `holds` it holds. */
+export const takenWax = (surges: Surges, unrest: number, holds: number, walls: number = TUNING.wax.taken): number => Math.min(walls, holds) * huskTakes(surges, unrest);
 
 /** The hive's cells the shell's husks may strike, in no order: every held cell beside the shell's but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));
@@ -123,7 +123,7 @@ function byWallsIn(shell: Shell, keys: readonly string[], wax: CellWax, takes: n
 /** The hive's cells the shell's husks may strike, the one struck first first (`byWaxIn`). */
 export const byWax = (shell: Shell, cells: Cells, wax: CellWax): string[] => byWaxIn(shell, struckable(shell, cells), wax);
 
-/** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, how much faster wax is laid on it (a Trench's), and the wax a chandler lays a second on a cell at level 0. */
+/** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, how much faster wax is laid on it (a Trench's, a Buttress's), and the wax a chandler lays a second on a cell at level 0. */
 export interface Layers {
   readonly takes: number;
   readonly most: (key: string) => number;
@@ -165,12 +165,12 @@ export interface Laid {
   readonly cost: number;
 }
 
-/** `wax` with a second's wax laid by `laying`, each wax paid for at `price` as far as `honey` covers it: with less, every cell gets the same share of its own, and with none, nothing is laid. */
+/** `wax` with a second's wax laid by `laying`, each wax paid for at `price` as far as `honey` covers it: with less, every cell gets the same share of its own, and with none, nothing is laid. At a `price` of nothing (a Buttress's) all of it is. */
 export function laid(wax: CellWax, laying: readonly Laying[], price: number, honey: Num): Laid {
   const all = laying.reduce((n, l) => n + l.rate, 0);
   const cost = all * price;
-  if (cost <= 0) return { wax, laid: 0, cost: 0 };
-  const share = gt(honey, cost) ? 1 : Math.max(0, toNumber(honey)) / cost;
+  if (all <= 0) return { wax, laid: 0, cost: 0 };
+  const share = cost <= 0 || gt(honey, cost) ? 1 : Math.max(0, toNumber(honey)) / cost;
   if (share <= 0) return { wax, laid: 0, cost: 0 };
   const out: Record<string, number> = { ...wax };
   for (const l of laying) out[l.key] = waxOn(wax, l.key) + l.rate * share;

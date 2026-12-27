@@ -8,11 +8,11 @@
 export const HERO_IDS = ['warrior', 'architect', 'matriarch'] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
-/** Each Hero's three Hero abilities, the two it starts with first. */
+/** Each Hero's five Hero abilities, the two it starts with first. */
 export const HERO_ABILITIES = {
-  warrior: ['warCry', 'quarry', 'charge'],
-  architect: ['raisingDay', 'sanctuary', 'keystone'],
-  matriarch: ['highSummer', 'callToArms', 'stillness'],
+  warrior: ['warCry', 'quarry', 'charge', 'breach', 'riposte'],
+  architect: ['raisingDay', 'sanctuary', 'keystone', 'footings', 'buttress'],
+  matriarch: ['highSummer', 'callToArms', 'stillness', 'honeyflow', 'lullaby'],
 } as const;
 export type HeroAbilityId = (typeof HERO_ABILITIES)[HeroId][number];
 

@@ -8143,3 +8143,11 @@ The plain player never sets the order, so no time moves. The save is version 53.
 **Why**: the author found it noise over the whole ground (#545) and a distraction behind it (#561), and right beside the heart. The dark ground carries unrest by itself.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #567 Two more abilities for each Hero, and where the hive is on the Tree
+
+**Built**: Breach and Riposte for the Warrior, Footings and Buttress for the Architect, Honeyflow and Lullaby for the Matriarch, each with its two upgrades; a tree's third, fourth and fifth abilities at 3, 4 and 5 renown; a band of honey round the shell the hive is on. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: with three abilities and two slots a Hero had one choice to make. The dot on the Tree did not say what it meant.
+
+**How**: a demon a Lullaby has asleep is marked on its cell of the map, where every demon's rule already looks, so no rule takes a word more. A free Work is marked on the Work. Both are optional in the save, which stays version 53. The Heroes' numbers have a file of their own (`src/engine/hero-tuning.ts`).
