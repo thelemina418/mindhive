@@ -100,7 +100,7 @@ describe('a breather (spec 03, Breather)', () => {
     const { app } = await banked();
     const played = app.tab.state.value.hive.played;
     await app.press('Take breather · 10 min');
-    expect(breather(app.root)?.querySelector('.mode')?.textContent).toBe('Breather');
+    expect(breather(app.root)?.querySelector('.mode')?.textContent).toBe('Breather · hive ×2');
     expect(breather(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('10:00');
     app.pass(MIN + 19_000);
     expect(breather(app.root)?.querySelector('[role="timer"]')?.textContent).toBe('8:41');

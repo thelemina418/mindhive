@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
-import { useLayoutEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HekateTable, type Intent } from '../engine/engine';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { between, goal, hasUnseen, stepAhead, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HekateTable, type Intent } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -115,7 +115,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tree = showsSwarm(s);
   const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
   const onHive = screen === 'hive' || screen === 'tree';
-  const ledger = ledgerLines(s);
+  // The totals run on between the hive's steps while it plays (#528): one step is played ahead, once a step.
+  const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
+  const run = between(s, ahead);
+  const ledger = ledgerLines(s, run?.honey);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
@@ -227,14 +230,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} />}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} dispatch={dispatch} now={now} />}
             <PlanetRow state={s} selected={selected} />
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} open={keysOpen} />
-          <Column state={s} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
+          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}

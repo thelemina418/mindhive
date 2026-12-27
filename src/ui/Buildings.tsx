@@ -28,7 +28,7 @@
  */
 import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
-import { D, fmt, toNumber } from '../engine/num';
+import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
 import { HoneyMark, KindMark } from './buildArt';
 import { CasteMark, type Mark } from './CasteMark';
@@ -42,13 +42,15 @@ import { capitalise, levelWords } from './words';
 
 export interface BuildingsProps {
   state: GameState;
+  /** The honey a price's bar is filled by: between the hive's steps while it plays (`Between`). The state's when not given. */
+  honey?: Num;
   dispatch: (action: Action) => void;
   now: () => number;
 }
 
 const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
 
-export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
+export function Buildings({ state: s, honey = s.honey, dispatch, now }: BuildingsProps) {
   const send = sender(s, dispatch, now);
   // One caste's settings open at a time. The page's own, never saved.
   const open = useSignal<BuildingKind | null>(null);
@@ -57,7 +59,7 @@ export function Buildings({ state: s, dispatch, now }: BuildingsProps) {
       <h2 class="section-head">Buildings</h2>
       <ul class="levers">
         {leverReadout(s).map((r) => (
-          <Lever key={r.kind} s={s} r={r} send={send} open={open.value === r.kind} toggle={() => (open.value = open.value === r.kind ? null : r.kind)} />
+          <Lever key={r.kind} s={s} honey={honey} r={r} send={send} open={open.value === r.kind} toggle={() => (open.value = open.value === r.kind ? null : r.kind)} />
         ))}
       </ul>
     </section>
@@ -98,7 +100,7 @@ export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 
 export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now, as the front has work for. Set a number to have more`);
 
 /** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings, once opened. */
-function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
+function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
   const ring = useRows();
   const name = capitalise(r.kind);
   const raise: Intent = { type: 'raise', building: r.kind };
@@ -130,7 +132,7 @@ function Lever({ s, r, send, open, toggle }: { s: GameState; r: LeverReadout; se
             </>
           }
           paid="honey"
-          saved={share(toNumber(s.honey.div(r.price)), 1)}
+          saved={share(toNumber(honey.div(r.price)), 1)}
           label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${nextLine(r)}`}
           intent={raise}
           send={send}

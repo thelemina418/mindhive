@@ -26,6 +26,7 @@
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
 import type { Action, Disclosed, GameState } from '../engine/engine';
+import type { Num } from '../engine/num';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
 import { usePointing, type Pointing } from './pointing';
@@ -44,6 +45,8 @@ export interface ColumnProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** The honey between the hive's steps, while it plays; the state's when not given. */
+  honey?: Num | undefined;
   /** What the page has disclosed while it is open (`disclose`): a row once shown stays. UI state, never saved. */
   disclosed: ReadonlySet<Disclosed>;
   /** What is pointed at (`pointing.ts`): a row pointed at or focused rings its cells on the map. The column's own when not given. */
@@ -52,7 +55,7 @@ export interface ColumnProps {
   selected?: Signal<string | null>;
 }
 
-export function Column({ state: s, dispatch, now, disclosed, pointing, selected }: ColumnProps) {
+export function Column({ state: s, honey = s.honey, dispatch, now, disclosed, pointing, selected }: ColumnProps) {
   const props = { state: s, dispatch, now };
   const own = usePointing();
   const at = pointing ?? own;
@@ -60,7 +63,7 @@ export function Column({ state: s, dispatch, now, disclosed, pointing, selected 
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees state={s} dispatch={dispatch} now={now} />,
     honey: () => <HoneyGroup {...props} />,
-    buildings: () => <Buildings {...props} />,
+    buildings: () => <Buildings {...props} honey={honey} />,
     front: () => <Front {...props} wax={disclosed.has('wax')} />,
   };
   return (

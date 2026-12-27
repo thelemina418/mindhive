@@ -89,10 +89,10 @@ export const TUNING = {
   breather: 2,
   /**
    * Banking a breather at the end of a focus session (spec 03): its length is
-   * this share of the credited time, clamped to [minSeconds, maxSeconds], and
+   * this share of the credited time, up to maxSeconds, and
    * none is banked under minCredited seconds credited.
    */
-  banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
+  banking: { share: 1 / 5, maxSeconds: 15 * 60, minCredited: 10 * 60 },
   /**
    * Planet level thresholds, in hours of credited focus time on that planet,
    * the game as built's (progression-map.md, Planets). Beyond the table each

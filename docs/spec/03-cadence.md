@@ -92,9 +92,9 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 
 ## Breather
 
-- Length is credited minutes ÷ 5, at least 5 and at most 15.
+- Length is credited minutes ÷ 5, at most 15 (#528: it had a floor of 5, so a session ended at 12 minutes banked nearly half its length).
 - Tending shows the banked breather beside `Begin focus` while one is banked: a cup and its minutes, a button named `Take breather · 10 min` (ADR 0025, #386).
-- Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
+- Taking it puts the session bar in breather: `Breather · hive ×2`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2. Every time ahead (her raid, the next cell to fall, a falling cell's, the next bee) is in real seconds, so it runs with the breather's clock (`secondsAhead`, `rates.ts`; #528); rates a second stay the hive's own.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.
 

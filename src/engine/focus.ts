@@ -77,11 +77,11 @@ export function plannedBegin(state: GameState): { habit: string | null; minutes:
   return { habit, minutes: length === 'untimed' ? null : length };
 }
 
-/** The breather banked for `credited` seconds: a share of them, clamped, or null under the minimum (TUNING.banking). */
+/** The breather banked for `credited` seconds: a share of them up to the most, or null under the minimum (TUNING.banking). */
 export function bankedFor(credited: number): number | null {
   const b = TUNING.banking;
   if (credited < b.minCredited) return null;
-  return Math.round(Math.min(b.maxSeconds, Math.max(b.minSeconds, credited * b.share)));
+  return Math.round(Math.min(b.maxSeconds, credited * b.share));
 }
 
 /**

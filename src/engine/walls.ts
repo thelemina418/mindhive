@@ -8,7 +8,7 @@
 import { raidOn, sendersOf, thinnedBy, wallsHeld } from './demon-rules';
 import { alarmOf, alarmZero, byWax, huskTakes, raidEvery, raidSize, raidsOf, stands, wallsIn, waxOn, waxPrice } from './husks';
 import { shellOf } from './shells';
-import { huskPace } from './rates';
+import { huskPace, secondsAhead } from './rates';
 import { regnumReach } from './regnum';
 import { vowAlarm } from './vows';
 import type { GameState } from './state';
@@ -44,7 +44,7 @@ export interface AlarmStep {
   readonly price: number;
 }
 
-/** Her alarm as read: its step now and what it sets, what the next step would, and the seconds to her next raid. */
+/** Her alarm as read: its step now and what it sets, what the next step would, and the real seconds to her next raid. */
 export interface AlarmReadout extends AlarmStep {
   readonly alarm: number;
   readonly next: AlarmStep;
@@ -61,7 +61,7 @@ export function alarmReadout(state: GameState): AlarmReadout | null {
   const vepars = sendersOf(shellOf(state), state.map.cells, state.woken);
   const size = (n: number): number => Math.max(1, raidOn(order, raidSize(raids, n), vepars).length);
   const step = (n: number): AlarmStep => ({ every: raidEvery(raids, n), size: size(n), takes: huskTakes(raids, n), price: waxPrice(n) });
-  return { alarm: a, ...step(a), next: step(a + 1), due: Math.max(0, state.husks.next) / huskPace(state) };
+  return { alarm: a, ...step(a), next: step(a + 1), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) };
 }
 
 /** Each of the hive's cells a husk may strike, in the order a raid strikes them (`byWax`), with its walls; none on a shell that sends no raids, and none once her heart has fallen. */

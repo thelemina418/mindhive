@@ -60,7 +60,8 @@ export { demonReading, demonReadings, type DemonReading } from './demon-readouts
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
 export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
-export { breatherRate, huskPace } from './rates';
+export { breatherRate, huskPace, realSeconds, secondsAhead } from './rates';
+export { between, stepAhead, type Between } from './between';
 export { begunWithRegnum, regnumReach, regnumLine, regnumMilestone, regnumRank } from './regnum';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';

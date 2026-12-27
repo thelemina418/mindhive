@@ -300,7 +300,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Breather: {
     title: 'Breather',
-    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, every breather alike. It ends by itself. One is banked at a time; a newer one replaces it.`],
+    body: [`A session of at least ${TUNING.banking.minCredited / 60} credited minutes banks one breather, a fifth as long, up to ${TUNING.banking.maxSeconds / 60} minutes. Take it and step away from the screen: the hive plays ×${TUNING.breather} as fast while it runs, every breather alike. It ends by itself. One is banked at a time; a newer one replaces it.`],
   },
   Habit: {
     title: 'Habit',

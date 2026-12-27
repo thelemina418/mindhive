@@ -19,7 +19,7 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type Between, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
 import { planetInspection } from './inspectPlanet';
@@ -31,6 +31,8 @@ export interface InspectorProps {
   state: GameState;
   /** The cell inspected, a planet clicked in the planet row, or null: the Inspector is empty. */
   cell: string | null;
+  /** The totals between the hive's steps, while it plays. */
+  run?: Between | null;
   dispatch: (action: Action) => void;
   now: () => number;
 }
@@ -47,7 +49,7 @@ export function beelineTo(s: GameState, cell: string): { readonly end: boolean; 
   return { end, intent, may: (end || intent.beeline !== null) && permits(s, intent) === true };
 }
 
-export function Inspector({ state: s, cell, dispatch, now }: InspectorProps) {
+export function Inspector({ state: s, cell, run = null, dispatch, now }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
   // A planet clicked in the planet row (spec 07): its readout.
@@ -74,7 +76,7 @@ export function Inspector({ state: s, cell, dispatch, now }: InspectorProps) {
   );
   return (
     <aside class="inspector" aria-label="Inspector" data-side={side} style={{ '--her': look.hue }}>
-      <Card readout={inspection(s, cell)} mark={mark} actions={actions} />
+      <Card readout={inspection(s, cell, run)} mark={mark} actions={actions} />
     </aside>
   );
 }

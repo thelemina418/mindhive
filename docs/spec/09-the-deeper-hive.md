@@ -564,6 +564,14 @@ From the author's play of Gamaliel, on a trackpad. The keys are in spec 02, **Ke
 - **A resting mouse pointed over the keyboard**: the map gliding under a still pointer took the Inspector back from the cell walked to. What was used last points now.
 - **The save is version 45**: `keys`, on for an older save.
 
+### #528: breathers and the clock
+
+From the author's play of Gamaliel. The rules are in spec 03, **Breather**, and spec 02, **Between steps**.
+
+- **A breather is a flat fifth**, from 10 credited minutes: the floor of five minutes gave short sessions too much. Sessions of 25 minutes and more bank what they did, so no pace moves.
+- **Times ahead are in real seconds** in a breather. They ran at the hive's ×2, two seconds a second.
+- **Totals run on between the steps**, at the cost of one more step played a second.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

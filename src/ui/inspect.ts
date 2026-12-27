@@ -10,8 +10,8 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, TUNING, workingNow, type DemonKind, type GameState } from '../engine/engine';
-import { D, fmt, fmtRate, perSecond } from '../engine/num';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, TUNING, workingNow, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { capitalise, levelWords } from './words';
 
@@ -160,9 +160,9 @@ function under(state: GameState, key: string, title: string): string[] {
  * A held cell's lead: the work toward its next level, the builders on it and
  * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`.
  */
-function levelLead(state: GameState, key: string): Lead {
+function levelLead(state: GameState, key: string, run: Between | null): Lead {
   const level = levelIn(state.levels, key);
-  const work = state.levels[key]?.work ?? 0;
+  const work = run?.work(key) ?? state.levels[key]?.work ?? 0;
   const need = cellWork(level);
   const at = buildersNow(state).find((b) => b.key === key);
   return {
@@ -180,8 +180,8 @@ function hatchingLead(state: GameState): Lead {
 }
 
 /** A cell of hers' lead: its hold against its full hold (`Hold` · `2 211 / 3 417`). */
-function holdLead(state: GameState, key: string): Lead {
-  const hold = state.map.cells[key]!.hold;
+function holdLead(state: GameState, key: string, run: Between | null): Lead {
+  const hold = run?.hold(key) ?? state.map.cells[key]!.hold;
   const full = fullShellHold(shellOf(state), key);
   return { label: 'Hold', beside: null, value: `${fmt(hold)} / ${fmt(full)}`, fill: Math.max(0, Math.min(1, hold.toNumber() / full.toNumber())) };
 }
@@ -235,7 +235,7 @@ function herFacts(state: GameState, key: string): Row[] {
   if (magic !== undefined) out.push({ label: 'Magic', value: perSecond(magic) });
   if (out.length > 0) {
     const steps = fallsIn(state.map.cells[key]!.hold.toNumber(), (strike ?? 0) + (magic ?? 0), shellRecoveryOn(state, key));
-    out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
+    out.push(steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(Math.ceil(secondsAhead(state, steps))) });
   }
   out.push(recovers);
   const { front, deep } = strikePlanOf(state);
@@ -277,16 +277,16 @@ export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell
 /**
  * The Inspector's card for a cell (#382). A held cell leads with the work
  * toward its next level, the Heart with its hatching, a cell of hers with
- * its hold.
+ * its hold, each run on between the hive's steps by `run`, where it is given.
  */
-export function inspection(state: GameState, key: string): Readout {
+export function inspection(state: GameState, key: string, run: Between | null = null): Readout {
   const { title, note } = titled(state, key);
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
   const ground = side === 'shell' ? classLine(shellOf(state), key) : null;
-  if (side === 'shell') return { ...head, ...(ground === null ? {} : { ground }), lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
+  if (side === 'shell') return { ...head, ...(ground === null ? {} : { ground }), lead: holdLead(state, key, run), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
+  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */
@@ -301,10 +301,10 @@ export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2
  * none hatches or the shell has fallen, `nextBee`), royal jelly once shown
  * (null before), and the front's word (over the map, `Watch`).
  */
-export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
+export function ledgerLines(state: GameState, honey: Num = state.honey): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
   const next = nextBee(state);
   return {
-    honey: fmt(state.honey),
+    honey: fmt(honey),
     rate: `+${fmtRate(honeyRate(state))}/s`,
     bees: fmt(D(bees(state).total)),
     hatching: next === null ? null : `+${perMinute(1 / next.each)}`,

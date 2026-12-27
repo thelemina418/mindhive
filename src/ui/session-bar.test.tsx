@@ -216,7 +216,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
       await click(buttonNamed(app.root, 'End'));
       app.redraw();
       await click(buttonNamed(app.root, 'Tend'));
-      await click(buttonNamed(app.root, 'Take breather · 5 min'));
+      await click(buttonNamed(app.root, 'Take breather · 2 min'));
       app.redraw();
       expect(app.host.state.value.session.mode).toBe('breather');
       await throughTheViews(app);
