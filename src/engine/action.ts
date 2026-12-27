@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want } from './state';
+import type { Aim, BuildingKind, Length, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -51,6 +51,10 @@ export type Action =
   | { readonly type: 'setQueue'; readonly queue: readonly TrainedCaste[]; readonly at: number }
   /** The builders' priority (spec 09, Cells): which of the hive's cells they raise first. */
   | { readonly type: 'setPriority'; readonly priority: Priority; readonly at: number }
+  /** A Work ordered on the held cell `cell` (spec 09, Works), in place of any there. */
+  | { readonly type: 'orderWork'; readonly cell: string; readonly kind: WorkKind; readonly at: number }
+  /** The Work on `cell` taken down, standing or under way. */
+  | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
   /** The beeline (spec 04, The beeline): a chain of her cells, each beside the one before, the first beside the hive's ground, or null to clear it. */
   | { readonly type: 'setBeeline'; readonly beeline: readonly string[] | null; readonly at: number }

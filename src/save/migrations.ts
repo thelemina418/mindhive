@@ -16,6 +16,7 @@ import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withRaids } from './wax-migration';
+import { withWorks } from './works-migration';
 import { deedsFit, isPlain, renamedEntry } from './shape';
 
 /**
@@ -38,7 +39,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 45;
+export const SAVE_VERSION = 46;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -142,6 +143,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   43: (blob) => ({ ...blob, version: 44, state: withQueue(blob.state) }),
   // 45 brings the hive screen's single keys, on, as a new game has them (#524).
   44: (blob) => ({ ...blob, version: 45, state: isPlain(blob.state) ? { ...blob.state, keys: true } : blob.state }),
+  // 46 brings the Works (spec 09, Works; #536): none on any cell, and none counted.
+  45: (blob) => ({ ...blob, version: 46, state: withWorks(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

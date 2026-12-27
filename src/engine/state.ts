@@ -10,7 +10,7 @@ import { layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
-import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type HerHusks, type HiveLife, type Orders } from './hive-state';
+import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type HerHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -102,6 +102,8 @@ export interface GameState {
   readonly hive: HiveLife;
   /** Each cell's level and the work toward its next (spec 09, Cells): kept beside the map, so the layout stays the deposit roll's. */
   readonly levels: CellLevels;
+  /** The hive's Works (spec 09, Works): kept beside the map, by key; one goes with its cell. */
+  readonly groundworks: Groundworks;
   /** The wax on each held cell (spec 09, Push back): kept beside the map, by key. */
   readonly wax: CellWax;
   /** Her husks: the seconds to her next raid and those in flight (spec 09, Push back). */
@@ -139,7 +141,7 @@ export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.raids?.e
 export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'wax' | 'husks' | 'hive';
+export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'wax' | 'husks' | 'hive';
 
 /** The honey an attempt on `id` starts with: her own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
@@ -150,7 +152,7 @@ export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.be
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
  * her starting honey (`attemptHoney`), no wax (her husks never strike the ground it begins on) and her first raid due, no
- * building raised (the Heart stands at level 0), no cell levels or combs, a
+ * building raised (the Heart stands at level 0), no cell levels, Works or combs, a
  * new hive of `brood` bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new
  * game starts with them; the swarm's arrival passes Ascesis's
@@ -169,6 +171,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(i
   regnum: [],
   woken: [],
   levels: {},
+  groundworks: {},
   hive: { brood, trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], tally: NO_TALLY, reliquaries: [] },
   };
 };

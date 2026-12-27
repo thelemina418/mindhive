@@ -87,8 +87,9 @@ export const halvedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nea
 /** The hive's cells a Vinea thins: within `demons.near` of one, holding `demons.vinea` walls fewer. */
 export const thinnedBy = (shell: Shell, cells: Cells): ReadonlySet<string> => nearHive(shell, cells, 'vinea');
 
-/** The walls `key` holds: `wax.walls`, and `demons.vinea` fewer on a cell Vinea thins, never fewer than one. */
-export const wallsHeld = (thinned: ReadonlySet<string>, key: string): number => (thinned.has(key) ? Math.max(1, TUNING.wax.walls - TUNING.demons.vinea) : TUNING.wax.walls);
+/** The walls `key` holds: `wax.walls`, `demons.vinea` fewer on a cell Vinea thins, never fewer than one, and `works.rampart` more on one of `ramparts` (spec 09, Works). */
+export const wallsHeld = (thinned: ReadonlySet<string>, key: string, ramparts?: ReadonlySet<string>): number =>
+  (thinned.has(key) ? Math.max(1, TUNING.wax.walls - TUNING.demons.vinea) : TUNING.wax.walls) + (ramparts?.has(key) ? TUNING.works.rampart : 0);
 
 /** The held deposits awake Valefors rob (`harvestOrder`): each the deposit (a held cell of yield above 1) nearest to one, giving × `demons.valefor` its honey. */
 export function robbedBy(shell: Shell, cells: Cells, woken: Woken): ReadonlySet<string> {

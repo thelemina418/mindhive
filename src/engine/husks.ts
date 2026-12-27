@@ -112,11 +112,12 @@ function byWallsIn(shell: Shell, keys: readonly string[], wax: CellWax, takes: n
 /** The hive's cells her husks may strike, the one struck first first (`byWaxIn`). */
 export const byWax = (shell: Shell, cells: Cells, wax: CellWax): string[] => byWaxIn(shell, struckable(shell, cells), wax);
 
-/** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, and the wax a chandler lays a second on a cell at level 0. */
+/** What laying reads besides the cells and the wax: the wax a wall is now (`huskTakes`), the most wax a cell holds now, what each cell counts as, how much faster wax is laid on it (a Trench's), and the wax a chandler lays a second on a cell at level 0. */
 export interface Layers {
   readonly takes: number;
   readonly most: (key: string) => number;
   readonly counted: Counted;
+  readonly faster: (key: string) => number;
   readonly each: number;
 }
 
@@ -133,7 +134,7 @@ export interface Laying {
  * finished before the next (`byWallsIn`), their places on each in that
  * order, and the rest crowding all of them evenly.
  */
-export function layingOn(shell: Shell, edge: readonly string[], wax: CellWax, chandlers: number, { takes, most, counted, each }: Layers): Laying[] {
+export function layingOn(shell: Shell, edge: readonly string[], wax: CellWax, chandlers: number, { takes, most, counted, faster, each }: Layers): Laying[] {
   if (chandlers <= 0) return [];
   const short = byWallsIn(shell, edge.filter((k) => waxOn(wax, k) < most(k) * (1 - SLACK)), wax, takes);
   const places = TUNING.places.chandlers;
@@ -141,7 +142,7 @@ export function layingOn(shell: Shell, edge: readonly string[], wax: CellWax, ch
   return short
     .map((key, i): Laying => {
       const n = Math.max(0, Math.min(places, chandlers - i * places)) + crowdOn(over, short.length, i);
-      return { key, chandlers: n, rate: Math.min(most(key) - waxOn(wax, key), worksAs(n, places) * each * cellGives(counted(key))) };
+      return { key, chandlers: n, rate: Math.min(most(key) - waxOn(wax, key), worksAs(n, places) * each * cellGives(counted(key)) * faster(key)) };
     })
     .filter((l) => l.chandlers > 0);
 }

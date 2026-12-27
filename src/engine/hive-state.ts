@@ -118,6 +118,22 @@ export interface CellLevel {
 /** Each cell's level, by key: a cell not listed is at level 0 with no work done. Kept beside the map, so a cell she takes back keeps what it kept (`levelKept`) for when the hive retakes it. */
 export type CellLevels = Readonly<Record<string, CellLevel>>;
 
+/** A Work's kind (GLOSSARY.md, Work; spec 09, Works). */
+export type WorkKind = 'granary' | 'yard' | 'gatehouse' | 'rampart' | 'trench' | 'spire';
+
+/** The kinds, in the order they are offered. */
+export const WORK_KINDS: readonly WorkKind[] = ['granary', 'yard', 'gatehouse', 'rampart', 'trench', 'spire'];
+
+/** A Work on a held cell: its kind, the builder-seconds of work done on it while it is built (0 once it stands), and whether it stands. */
+export interface Groundwork {
+  readonly kind: WorkKind;
+  readonly work: number;
+  readonly stands: boolean;
+}
+
+/** The hive's Works, by cell: one a cell at most, and none on a cell the shell holds. */
+export type Groundworks = Readonly<Record<string, Groundwork>>;
+
 /**
  * The hive's life (spec 02, The simulation): the brood, a fractional count of
  * bees, of which `trained` are whole bees of the trained castes and the rest

@@ -6,7 +6,7 @@
 import { byLaterShell, DEMON_CLASS, regnumMilestone, TUNING, type Concept, type DemonKind } from '../engine/engine';
 import { turnsLine } from './classWords';
 import { OPENING } from './Opening';
-import { capitalise } from './words';
+import { capitalise, word } from './words';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
 export interface Entry {
@@ -31,9 +31,6 @@ export const mapWords = (wax: boolean): readonly string[] => [
 
 /** Choronzon's rule, the only shell rule (spec 08): in her Grimoire entry. */
 const CHORONZON_RULE = 'She scatters the beeline: during her attempt none can be drawn, so she falls to the build alone.';
-
-/** A small whole number in words. */
-const word = (n: number): string => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] ?? String(n);
 
 /** A demon's own class, as its page ends: `It stands on Bulwark ground.` */
 const standsOn = (kind: DemonKind): string => `It stands on ${capitalise(DEMON_CLASS[kind])} ground.`;
@@ -160,6 +157,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       `A held deposit’s own build-up, not a building, from level 0 with no top. Raise it from the deposit’s card in tending by giving up workers: ${TUNING.comb.asks} for level 1, each level after ×${TUNING.comb.dearer} the last. No honey.`,
       `Each level makes the deposit give ×${TUNING.comb.honey} the honey. A lost cell keeps its comb; a swarm clears them all.`,
+    ],
+  },
+  Work: {
+    title: 'Work',
+    body: [
+      `One improvement on a cell the hive holds, any but the Heart. Order it from the cell in tending; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
+      'A Work is lost with its cell. One may be taken down in tending, and another ordered in its place.',
     ],
   },
   Nurse: {

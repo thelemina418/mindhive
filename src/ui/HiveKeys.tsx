@@ -16,6 +16,7 @@ import { focusCell } from './mapKeys';
 import { cellAt, glideTo, navigatorOf } from './mapNavigation';
 import { Modal } from './Modal';
 import { sender } from './send';
+import { ordersWork } from './WorkSheet';
 import { FIT, zoomAt, type Viewport } from './viewport';
 
 export interface HiveKeysProps {
@@ -25,6 +26,8 @@ export interface HiveKeysProps {
   viewport: Signal<Viewport>;
   /** The cell the Inspector reads, or null: what `b` draws the beeline to. */
   inspected: string | null;
+  /** The cell the sheet of Works is open on (`WorkSheet.tsx`), or null. */
+  work: Signal<string | null>;
   /** Whether the sheet of keys is open. */
   open: Signal<boolean>;
 }
@@ -35,7 +38,7 @@ function takes(el: Element | null, act: KeyAct): boolean {
   return el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable);
 }
 
-export function HiveKeys({ state, dispatch, now, viewport, inspected, open }: HiveKeysProps) {
+export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open }: HiveKeysProps) {
   const act = (does: KeyAct): boolean => {
     const map = document.querySelector('svg.map');
     const nav = navigatorOf(viewport);
@@ -58,7 +61,10 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, open }: Hi
     else if (does.act === 'jump') {
       const to = nextStop(stopsOf(state, does.to), here, does.back);
       if (to !== null) focusCell(map, to);
-    } else if (inspected !== null && state.map.cells[inspected]) {
+    } else if (inspected === null || !state.map.cells[inspected]) return true;
+    else if (does.act === 'work') {
+      if (ordersWork(state, inspected)) work.value = inspected;
+    } else {
       const { intent, may } = beelineTo(state, inspected);
       if (may) send(intent);
     }
@@ -115,7 +121,7 @@ export const keyLines = (state: GameState): readonly (readonly [readonly string[
   [['d'], 'Her next demon'],
   [['Shift', 'f', 'd'], 'The one before'],
   [['+', '-', '0'], 'Closer, further, the whole map'],
-  [['b'], 'Draw the beeline to the cell, or clear it, in tending'],
+  [['b', 'w'], 'The beeline to a cell, or a Work on it, in tending'],
   [buildingsHere(state).map((_, i) => String(i + 1)), 'Raise a building, in the panel’s order, in tending'],
   [['?'], 'This list'],
 ];

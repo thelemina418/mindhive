@@ -32,6 +32,7 @@ import { PlanetRow } from './PlanetRow';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { HiveKeys } from './HiveKeys';
+import { WorkSheet } from './WorkSheet';
 
 /** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
 export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
@@ -92,6 +93,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tickCell = useSignal<string | null>(null);
   // The sheet of keys, while it is open (#524): UI state, never saved.
   const keysOpen = useSignal(false);
+  // The cell the sheet of Works is open on: UI state, never saved.
+  const workCell = useSignal<string | null>(null);
   // A drag drawing the beeline, while it is drawn: UI state, never saved.
   const tracing = useSignal<Tracing | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
@@ -100,7 +103,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = null;
+    selected.value = tickCell.value = workCell.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -230,13 +233,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} dispatch={dispatch} now={now} />}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={(key) => (workCell.value = key)} dispatch={dispatch} now={now} />}
             <PlanetRow state={s} selected={selected} />
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} open={keysOpen} />
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} work={workCell} open={keysOpen} />
+          <WorkSheet state={s} cell={workCell} dispatch={dispatch} now={now} />
           <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
         </div>
       )}
