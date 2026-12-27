@@ -1,6 +1,6 @@
 /** The Heroes kept from hive to hive (spec 09, Heroes; #538): won by items, grown with royal jelly, planned for the next hive. */
 import { describe, expect, it } from 'vitest';
-import { abilitiesOf, bringsItem, growthPrice, heroesWon, initialState, itemsOwed, leadsNext, permits, reliquaryLine, swarm, TUNING, type GameState, type Intent } from './engine';
+import { abilitiesOf, bringsItem, heroesWon, initialState, itemsOwed, leadsNext, permits, reliquaryLine, swarm, TUNING, type GameState, type Intent } from './engine';
 import { reliquariesNow } from './reliquaries';
 import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
@@ -46,40 +46,53 @@ describe('winning a Hero', () => {
 });
 
 describe('growing a Hero’s tree', () => {
-  const grows = (kind: 'ability' | 'fork', ability: 'warCry' | 'quarry' | 'charge' | 'keystone') => ({ type: 'growHero', hero: 'warrior', grows: { kind, ability }, at: 0 }) as const;
+  type Ability = 'warCry' | 'quarry' | 'charge' | 'keystone';
+  const buys = (ability: Ability) => ({ type: 'growHero', hero: 'warrior', grows: { kind: 'ability', ability }, at: 0 }) as const;
+  const upgrades = (ability: Ability, form: 'first' | 'second') => ({ type: 'growHero', hero: 'warrior', grows: { kind: 'upgrade', ability, form }, at: 0 }) as const;
   const slot = { type: 'growHero', hero: 'warrior', grows: { kind: 'slot' }, at: 0 } as const;
 
-  it('starts with one ability, and buys the others, their forks and the third slot in jelly', () => {
+  it('starts with two abilities, and buys the third, each upgrade and the third slot in jelly', () => {
     const s = acted(at(100), pick('warrior'));
-    expect(abilitiesOf(s.heroes.trees.warrior, 'warrior')).toEqual(['warCry']);
-    expect(permits(s, slot)).toEqual({ refused: true });
-    expect(permits(s, grows('fork', 'charge'))).toEqual({ refused: true });
-    const two = acted(s, grows('ability', 'charge'), grows('fork', 'warCry'));
-    expect(toNumber(two.jelly)).toBe(100 - TREE.abilities[0]! - TREE.fork);
-    expect(growthPrice(two.heroes.trees.warrior, { kind: 'ability', ability: 'quarry' })).toBe(TREE.abilities[1]);
-    const all = acted(two, grows('ability', 'quarry'), slot);
-    expect(toNumber(all.jelly)).toBe(100 - TREE.abilities[0]! - TREE.abilities[1]! - TREE.fork - TREE.slot);
-    for (const again of [slot, grows('ability', 'charge'), grows('fork', 'warCry'), grows('ability', 'keystone')]) expect(permits(all, again)).toEqual({ refused: true });
+    expect(abilitiesOf(s.heroes.trees.warrior, 'warrior')).toEqual(['warCry', 'quarry']);
+    for (const early of [slot, upgrades('charge', 'first'), buys('quarry')]) expect(permits(s, early)).toEqual({ refused: true });
+    const one = acted(s, upgrades('warCry', 'second'));
+    expect(toNumber(one.jelly)).toBe(100 - TREE.upgrade);
+    expect(permits(one, upgrades('warCry', 'second'))).toEqual({ refused: true });
+    const all = acted(one, upgrades('warCry', 'first'), buys('charge'), slot);
+    expect(toNumber(all.jelly)).toBe(100 - 2 * TREE.upgrade - TREE.ability - TREE.slot);
+    for (const again of [slot, buys('charge'), upgrades('warCry', 'first'), buys('keystone')]) expect(permits(all, again)).toEqual({ refused: true });
   });
 
   it('is refused past the jelly held, and for a Hero not won', () => {
-    expect(permits(acted(at(TREE.abilities[0]! - 1), pick('warrior')), grows('ability', 'charge'))).toEqual({ refused: true });
-    expect(permits(at(100), grows('ability', 'charge'))).toEqual({ refused: true });
+    expect(permits(acted(at(TREE.ability - 1), pick('warrior')), buys('charge'))).toEqual({ refused: true });
+    expect(permits(at(100), buys('charge'))).toEqual({ refused: true });
   });
 
   it('allows a hive what is grown, and nothing more', () => {
-    const s = acted(at(TREE.abilities[0]!), pick('warrior'));
-    const lead = (...slots: ['warCry' | 'charge', 'plain' | 'first'][]) => permits(s, { type: 'lead', hero: 'warrior', slots: slots.map(([ability, form]) => ({ ability, form })) });
-    expect(lead(['warCry', 'plain'])).toBe(true);
-    expect(lead(['warCry', 'first'])).toEqual({ refused: true });
-    expect(lead(['warCry', 'plain'], ['charge', 'plain'])).toEqual({ refused: true });
+    const s = acted(at(TREE.upgrade), pick('warrior'), upgrades('warCry', 'first'));
+    const lead = (...slots: ['warCry' | 'quarry' | 'charge', 'plain' | 'first' | 'second'][]) => permits(s, { type: 'lead', hero: 'warrior', slots: slots.map(([ability, form]) => ({ ability, form })) });
+    expect(lead(['warCry', 'first'], ['quarry', 'plain'])).toBe(true);
+    expect(lead(['warCry', 'second'])).toEqual({ refused: true });
+    expect(lead(['charge', 'plain'])).toEqual({ refused: true });
+  });
+
+  it('gives an upgrade to the hive under way, but not to an ability while it acts', () => {
+    const slots = (a: 'plain' | 'first', b: 'plain' | 'first') => [{ ability: 'warCry', form: a }, { ability: 'quarry', form: b }] as const;
+    const began = acted(at(20), pick('warrior'), { type: 'lead', hero: 'warrior', slots: slots('plain', 'plain'), at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 }, upgrades('warCry', 'first'), upgrades('quarry', 'first'));
+    const s = { ...began, hive: { ...began.hive, played: 600 } };
+    expect(permits(s, { type: 'lead', hero: 'warrior', slots: slots('first', 'plain') })).toEqual({ refused: true });
+    const given = acted(s, { type: 'lead', hero: 'warrior', slots: slots('plain', 'first'), at: 0 });
+    expect(given.hero!.slots).toEqual(slots('plain', 'first'));
+    expect(given.hero!.uses).toEqual(s.hero!.uses);
+    // What it was given stays to the swarm.
+    expect(permits(given, { type: 'lead', hero: 'warrior', slots: slots('plain', 'plain') })).toEqual({ refused: true });
   });
 
   it('fills a slot left empty in the hive under way, which goes on with what it has set off', () => {
-    const began = acted(at(5), pick('warrior'), { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 }, grows('ability', 'charge'));
+    const began = acted(at(5), pick('warrior'), { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 });
     const s = { ...began, hive: { ...began.hive, played: 600 } };
-    expect(permits(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'charge', form: 'plain' }, { ability: 'warCry', form: 'plain' }] })).toEqual({ refused: true });
-    const filled = acted(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }, { ability: 'charge', form: 'plain' }], at: 0 });
+    expect(permits(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'quarry', form: 'plain' }, { ability: 'warCry', form: 'plain' }] })).toEqual({ refused: true });
+    const filled = acted(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }, { ability: 'quarry', form: 'plain' }], at: 0 });
     expect(filled.hero!.uses).toEqual(s.hero!.uses);
     expect(filled.hero!.slots).toHaveLength(2);
     expect(filled.hive.brood).toBe(s.hive.brood);

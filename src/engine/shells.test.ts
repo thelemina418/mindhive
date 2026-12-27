@@ -103,17 +103,13 @@ describe('the shells (spec 06, Shells)', () => {
 
   it.todo('makes each shell past Gamaliel hold harder than it at the same depth (their own numbers, from #487 on)');
 
-  it('makes each later shell hold harder at the same depth, and Choronzon hardest of all', () => {
+  it('makes each later shell hold harder at the same depth', () => {
     // Beside the Heart: depth 1 on every formation.
     const at = '1,0';
     for (const s of SHELLS) expect(depthOf(s, at), s.id).toBe(1);
     const holds = SHELLS.map((s) => fullShellHold(s, at).toNumber());
-    // Propylaia (place −1) holds softest. Choronzon (place 7) holds × abyss.holds over its place, more than the supernal shells past it; each of them holds harder than the one before it.
-    const climb = [...holds.slice(0, 8), ...holds.slice(9)];
-    // The shells past Gamaliel wait for numbers of their own (#487, #490): Lilith's (#480) and Gamaliel's (#483) hold more there than all of theirs for now.
-    const samael = SHELLS.findIndex((s) => s.id === 'samael');
-    for (let i = 1; i < climb.length; i++) if (i !== samael) expect(climb[i]).toBeGreaterThan(climb[i - 1]!);
-    expect(Math.max(...holds.slice(samael))).toBe(holds[8]);
+    // Those past Samael stand in until they are derived again (#490).
+    for (let i = 1; i < holds.length; i++) expect(holds[i], SHELLS[i]!.id).toBeGreaterThan(holds[i - 1]!);
   });
 
   it('puts the Heart at the origin and the shell’s heart on its ground, deep along it', () => {

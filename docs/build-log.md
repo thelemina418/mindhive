@@ -8087,3 +8087,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the woken ground says how stirred the shell is, and nothing said which cell would stir it further, or which could be taken without. Drawn as thorns, a double line and a tripwire; the author chose the thorns, slimmer. Black ones were lost among the hive's black walls on a built-up front, so they are pale.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### Heroes after their first play, a swarm that lands working, and Samael's numbers
+
+**Built**: spec 09, After the first play with Heroes. Two abilities and both slots from the start; each upgrade says what it does and is bought and picked by itself; one page of the Heroes, not two; the stories in the third person; each building with work at level 1 as a swarm lands; Samael's own numbers, and stand-in holds past it; a way to start the game over with the focus kept.
+
+**Why**: the author took Samael in a couple of short sessions. No playtest had inflated the hive: Samael and every shell past it still held what was derived before the deeper hive, and fell to the plain player in 15 to 25 minutes each.
+
+**Pace** (the plain player, 25-minute sessions, seed 0, its own time, before → after): Propylaia 0:58 → 0:58, Lilith 2:46 → 2:45, Gamaliel 1:57 → 2:00, Samael 0:15 → 3:51. No pin is re-recorded (#490).

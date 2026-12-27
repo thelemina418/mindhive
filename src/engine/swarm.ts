@@ -15,7 +15,8 @@ import { boundOn, lessBound, vowBrood } from './vows';
 import { begunWithRegnum } from './regnum';
 import { flagNow } from './grimoire';
 import { ledOn } from './heroes';
-import { attempt, attemptBees, DEFAULT_ORDERS, unlined, type AttemptField, type Defeat, type GameState, type Orders, type Mark, type Vows } from './state';
+import { hasWork } from './buildings';
+import { attempt, attemptBees, BUILDING_KINDS, DEFAULT_ORDERS, unlined, type AttemptField, type Buildings, type Defeat, type GameState, type Orders, type Mark, type Vows } from './state';
 
 /**
  * Whether Swarm is offered by hand, its cadence aside: any defeat recorded.
@@ -104,17 +105,21 @@ export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; rea
   };
 }
 
+/** The buildings a swarm raises as it lands on `shell` (spec 09, What lasts): each that has work there, at level 1. */
+const standingOn = (shell: ShellId): Buildings => Object.fromEntries(BUILDING_KINDS.map((k) => [k, { level: hasWork(shellById(shell), k) ? 1 : 0 }])) as Record<(typeof BUILDING_KINDS)[number], { level: number }>;
+
 /**
  * `state` arrived on `shell`: the attempt begun (`begin`) from a seed
  * derived from the last, bound to the vows taken for it (`boundOn`), which
  * are then taken no longer: a level pays once a shell; Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
  * mark, habits, history and planet time are kept, and the Hero planned, or
  * else the same one, leads on with every ability ready (`ledOn`). The Grimoire's Swarm
- * appears.
+ * appears. Every building with work there stands at its first level, for the
+ * hive may arrive mid-session, before any tending (`standingOn`).
  */
 export function arrive(state: GameState, shell: ShellId): GameState {
   const vows = boundOn(shell, state.ladder.defeats, state.nextVows);
-  const begun = begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vows);
+  const begun = { ...begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vows), buildings: standingOn(shell) };
   const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows, nextVows: lessBound(state.nextVows, vows) });
   return flagNow(ledOn(moved, state), 'Swarm');
 }

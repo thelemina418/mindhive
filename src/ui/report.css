@@ -14,7 +14,8 @@
   display: grid;
   /* One track at most 36rem wide, so the session's line has room for its marks, narrower on a phone, so the card never overflows the screen. */
   grid-template-columns: minmax(0, 36rem);
-  place-content: center;
+  /* A card taller than the screen starts at its top, so all of it can be scrolled to. */
+  place-content: safe center center;
   padding: 1rem;
   overflow-y: auto;
   overscroll-behavior: contain;

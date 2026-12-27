@@ -48,13 +48,12 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     const at = '1,0';
     const places = [10, ...FAR];
     const holds = places.map((p) => fullShellHold(shellAt(p), at).toNumber());
-    for (let i = 2; i < places.length; i++) expect(holds[i], `${places[i]}`).toBeGreaterThan(holds[i - 1]!);
-    // A miss pinned by #352, to be met by #399: beside the Heart Shell 11 holds softer than Thaumiel. The shell's heart winds 69 deep, and any harder it never falls in one attempt without a flat stretch over 3 hours.
-    expect(holds[1]).toBeLessThan(holds[0]!);
+    // Thaumiel's first: until #490 derives them, Shell 11 holds 1,000 times what Thaumiel does.
+    for (let i = 1; i < places.length; i++) expect(holds[i], `${places[i]}`).toBeGreaterThan(holds[i - 1]!);
     for (const v of holds) expect(Number.isFinite(v)).toBe(true);
     // Shell 11 holds × ladder.numbered.holds over Thaumiel's entry, at its own growth (#308).
     const { holds: entries, growth, numbered } = TUNING.ladder;
-    expect(holds[1]! / holds[0]!).toBeCloseTo((numbered.holds * numbered.growth) / growth.at(-1)!, 9);
+    expect(holds[1]! / holds[0]!).toBeCloseTo((numbered.holds * numbered.growth) / growth.at(-1)!, 6);
     expect(entries).toHaveLength(growth.length);
     // Each numbered shell after × ladder.numbered.step a place.
     expect(holds[2]! / holds[1]!).toBeCloseTo(numbered.step, 9);

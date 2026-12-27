@@ -4,6 +4,8 @@
  * for nothing: the one that leads it now is won, and leads it to its swarm
  * as it is; the trees begin ungrown.
  */
+import { add, D } from '../engine/num';
+import { encode, numOf } from './codec';
 import { isPlain } from './shape';
 
 /** An ungrown tree as version 50 wrote it: never the engine's own, which may change. */
@@ -11,3 +13,24 @@ const ungrown = () => ({ abilities: [], forks: [], slot: false });
 
 export const withHeroes = (state: unknown): unknown =>
   isPlain(state) ? { ...state, heroes: { picked: isPlain(state.hero) ? [state.hero.id] : [], trees: { warrior: ungrown(), architect: ungrown(), matriarch: ungrown() }, next: null } } : state;
+
+/** Each Hero's second ability, sold for 5 royal jelly at version 50 and had from the start since. */
+const SECOND: Readonly<Record<string, string>> = { warrior: 'quarry', architect: 'sanctuary', matriarch: 'callToArms' };
+
+/**
+ * Version 51 of the save: a Hero starts with two abilities, and each upgrade
+ * is bought by itself. A second ability bought before is its own for nothing
+ * now, so its 5 jelly come back; a fork bought gave both upgrades, and does.
+ */
+export const withUpgrades = (state: unknown): unknown => {
+  if (!isPlain(state) || !isPlain(state.heroes) || !isPlain(state.heroes.trees)) return state;
+  let owed = 0;
+  const trees = Object.fromEntries(
+    Object.entries(state.heroes.trees).map(([hero, tree]) => {
+      if (!isPlain(tree) || !Array.isArray(tree.abilities) || !Array.isArray(tree.forks)) return [hero, tree];
+      if (tree.abilities.includes(SECOND[hero])) owed += 5;
+      return [hero, { abilities: tree.abilities.filter((a) => a !== SECOND[hero]), upgrades: tree.forks.flatMap((ability) => [{ ability, form: 'first' }, { ability, form: 'second' }]), slot: tree.slot }];
+    }),
+  );
+  return { ...state, jelly: owed === 0 ? state.jelly : encode(add(numOf(state.jelly), D(owed))), heroes: { ...state.heroes, trees } };
+};

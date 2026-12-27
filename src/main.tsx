@@ -37,6 +37,7 @@ import './ui/report.css';
 import './ui/keys.css';
 import './ui/works.css';
 import './ui/heroes.css';
+import './ui/hero-art.css';
 import './ui/almanac.css';
 import './ui/almanac-marks.css';
 import './ui/habits.css';
@@ -82,8 +83,8 @@ render(
       saves={{
         exportText: host.exportText,
         importText: host.importText,
-        clearSave: () => {
-          if (host.clearSave()) view.value = 'hive';
+        clearSave: (keepFocus) => {
+          if (host.clearSave(keepFocus)) view.value = 'hive';
         },
       }}
     />

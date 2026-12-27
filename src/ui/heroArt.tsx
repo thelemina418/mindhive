@@ -6,7 +6,7 @@
  * both sheets. A portrait stands beside it only on the Hero's own page, never
  * on the map: a honey cell with the head in the same dark and its eyes in the
  * pale that marks the shell's ground, so nothing in it turns over with the
- * sheet. Both in a 104-unit box centred on the origin; styled in heroes.css.
+ * sheet. Both in a 104-unit box centred on the origin; styled in hero-art.css.
  */
 import type { HeroId } from '../engine/engine';
 

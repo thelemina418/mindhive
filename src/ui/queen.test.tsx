@@ -69,12 +69,12 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
   it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
     expect(rows(group(app.root, 'Queen powers'))).toEqual([
-      { readout: 'Heart · honey ×1 → ×3 · now 2.13/s → 6.38', button: '5 jelly' },
-      { readout: 'Nursery · hatching ×1 → ×3 · now 10.8/h → 32.4', button: '5 jelly' },
-      { readout: 'Lodge · raising cells ×1 → ×3 · waits for the Lodge', button: '5 jelly' },
-      { readout: 'Armoury · strike ×1 → ×3 · waits for the Armoury', button: '5 jelly' },
-      { readout: 'Chandlery · wax ×1 → ×3 · waits for the Chandlery', button: '5 jelly' },
-      { readout: 'Shrine · magic ×1 → ×3 · waits for the Shrine', button: '5 jelly' },
+      { readout: 'Heart · honey ×1 → ×3 · now 2.65/s → 7.95', button: '5 jelly' },
+      { readout: 'Nursery · hatching ×1 → ×3 · now 13.5/h → 40.4', button: '5 jelly' },
+      { readout: 'Lodge · raising cells ×1 → ×3 · now 6.18/s → 18.5', button: '5 jelly' },
+      { readout: 'Armoury · strike ×1 → ×3 · now 0/s → 24.3', button: '5 jelly' },
+      { readout: 'Chandlery · wax ×1 → ×3 · none at work now', button: '5 jelly' },
+      { readout: 'Shrine · magic ×1 → ×3 · now 0/s → 19.6', button: '5 jelly' },
     ]);
     // 30 jelly: every first level is within reach.
     expect(buttonNamed(app.root, 'Heart, next level, 5 jelly')?.disabled).toBe(false);
@@ -86,8 +86,8 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 30');
     await app.click('Nursery, next level, 5 jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
-    // 0.003 bees a second is 10.8 an hour, × 3 now.
-    expect(rows(group(app.root, 'Queen powers')).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 32.4/h → 97.2', button: '8 jelly' });
+    // 0.003 bees a second and the nurses a first Nursery has trained, × 3 now.
+    expect(rows(group(app.root, 'Queen powers')).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 40.4/h → 121', button: '8 jelly' });
   });
 
   it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {

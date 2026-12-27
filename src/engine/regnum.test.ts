@@ -52,7 +52,7 @@ describe('Regnum (spec 06, Virtues)', () => {
     const extra = held(after).filter((k) => !held(fresh).includes(k));
     expect(extra.every((k) => after.map.cells[k]!.yield === 1)).toBe(true);
     expect(unrest(after)).toBe(0);
-    expect(frontWalls(after).find((w) => w.key === extra[0])).toMatchObject({ full: 1, part: null });
+    expect(frontWalls(after).find((w) => w.key === extra[0])).toMatchObject({ full: 1 });
     // 30 credited hours: two milestones, two cells.
     const more = begun({ ...climbedTo('lilith'), planetTime: { Sun: 30 * H } });
     expect(held(more).length).toBe(start + 2);

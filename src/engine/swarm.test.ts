@@ -115,7 +115,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(again.map.seed).not.toBe(fell.map.seed);
   });
 
-  it('clears buildings, ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
+  it('leaves a first level of each building with work there, and clears the ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
     const s = standing();
     expect(s.honey.gt(0)).toBe(true);
     expect(s.buildings).not.toEqual(initialState().buildings);
@@ -126,7 +126,10 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.ladder.shell).toBe('gamaliel');
     // Back to what every attempt on Gamaliel starts with (#482).
     expect(b.honey).toEqual(D(780));
-    expect(b.buildings).toEqual(initialState().buildings);
+    // So the hive that arrives mid-session trains and works before any tending.
+    expect(Object.values(b.buildings).map((x) => x.level)).toEqual([1, 1, 1, 1, 1, 1]);
+    const lilith = swarmAt({ ...s, mark: 'lilith' });
+    expect(lilith.buildings).toMatchObject({ armoury: { level: 1 }, chandlery: { level: 1 }, shrine: { level: 0 } });
     // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
     expect(b.regnum).toHaveLength(1);
     expect(held(b)).toHaveLength(4 + 1);
