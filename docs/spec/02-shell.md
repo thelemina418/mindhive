@@ -496,7 +496,9 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 
 ## Ledger and Inspector
 
-The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61` with a mark for each caste, and once any is held `Jelly · 57` (#504). The front's word and her alarm (`Alarm 9 · 4 husks in 3:29`) stand on the line over the map.
+The ledger shows, in this order: `Honey · 12 480 · +4.2/s`, `Bees · 61` with a mark for each caste, and once any is held `Jelly · 57` (#504). **Between steps** (#528; `between`, `src/engine/between.ts`): while the hive plays, the honey, a building's price's bar, and in the Inspector a cell's hold and the work toward its level, run on evenly between its one-second steps, each landing on what the step makes. One step is played ahead for them, once a step. They are for the eye alone: every rule and permission reads the state. The map moves by the step.
+
+The front's word and her alarm (`Alarm 9 · 4 husks in 3:29`) stand on the line over the map.
 
 The time played in the attempt, `3h 39m in A'arab Zaraq`, stands on the map's line before `Keys` and `Fit`, from its first minute (#471). It counts the hive's own seconds (`hive.played`), so a breather's count at the rate it plays.
 

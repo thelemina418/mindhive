@@ -8,13 +8,14 @@
  * moment the bee hatches. Pure.
  */
 import { hatchingNow } from './hive';
+import { secondsAhead } from './rates';
 import { wholeBees } from './training';
 import type { GameState } from './state';
 
 /** A step of the simulation, ms (`play.ts`). */
 const STEP_MS = 1000;
 
-/** The next bee: the share of it grown (0 to 1), the seconds of play to it, and the seconds a bee takes at this rate. */
+/** The next bee: the share of it grown (0 to 1), the real seconds to it, and the seconds of play a bee takes at this rate. */
 export interface NextBee {
   readonly grown: number;
   readonly seconds: number;
@@ -25,10 +26,10 @@ export interface NextBee {
 export function nextBee(state: GameState): NextBee | null {
   const rate = hatchingNow(state);
   if (!(rate > 0) || !Number.isFinite(rate)) return null;
-  const { brood, carry } = state.hive;
+  const { brood } = state.hive;
   // The steps still needed: the brood a hair short of a whole bee already counts it (`wholeBees`).
   const short = wholeBees(brood) + 1 - brood;
   const steps = Math.max(1, Math.ceil((short - 1e-6) / rate));
-  const seconds = Math.max(0, steps - carry / STEP_MS);
-  return { grown: Math.min(1, Math.max(0, 1 - seconds * rate)), seconds, each: 1 / rate };
+  const left = Math.max(0, steps - state.hive.carry / STEP_MS);
+  return { grown: Math.min(1, Math.max(0, 1 - left * rate)), seconds: secondsAhead(state, steps), each: 1 / rate };
 }

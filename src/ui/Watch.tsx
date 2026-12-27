@@ -10,19 +10,19 @@
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { alarmReadout, fallsIn, frontWord, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { alarmReadout, fallsIn, frontWord, secondsAhead, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { fallTimer, timer } from './format';
 import type { View } from './App';
 import { D, fmt } from '../engine/num';
 import { capitalise, ONE } from './words';
 
-/** How many cells of the front are falling, and the seconds to the first of them; null with none. */
+/** How many cells of the front are falling, and the real seconds to the first of them; null with none. */
 export function falling(state: GameState): { readonly n: number; readonly next: number } | null {
   const times = strikePlanOf(state).front.flatMap((c) => {
     const s = c.strike + c.magic > c.recovery ? fallsIn(state.map.cells[c.key]!.hold.toNumber(), c.strike + c.magic, c.recovery) : null;
     return s === null ? [] : [s];
   });
-  return times.length === 0 ? null : { n: times.length, next: Math.min(...times) };
+  return times.length === 0 ? null : { n: times.length, next: secondsAhead(state, Math.min(...times)) };
 }
 
 /** What would move a stalled front, in words: `3 more melissae`, `raise the Shrine`, `raise the Armoury 2 levels`; null while it isn't stalled, a cell of it is falling, or nothing near would. */

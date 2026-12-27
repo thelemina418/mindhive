@@ -5,17 +5,15 @@
  * already played is carried, so the time runs as smoothly as the clock.
  * Pure.
  */
+import { secondsAhead } from './rates';
 import { workNow } from './lever-readout';
 import { leverOf, workingNow } from './levers';
 import { bees, mayTrain, spareWorkers, wantedOf } from './training';
 import type { BuildingKind, GameState, TrainedCaste } from './state';
 
-/** A step of the simulation, ms (`play.ts`). */
-const STEP_MS = 1000;
-
 /**
- * The next bee of a building's caste: the seconds of play to it and the
- * seconds each takes; or what it waits for: more
+ * The next bee of a building's caste: the real seconds to it and the
+ * seconds of play each takes; or what it waits for: more
  * room, more of the caste wanted, the training queue, whose entries claim
  * every worker to spare, or a worker to spare.
  */
@@ -29,7 +27,7 @@ export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart
   const caste = leverOf(kind).caste as TrainedCaste;
   const works = workingNow(state);
   const { room, every } = works[kind];
-  const { trained, training, carry } = state.hive;
+  const { trained, training } = state.hive;
   const queue = state.orders.queue;
   const may = mayTrain({ trained, queue }, works);
   const asked = queue.some((c, i) => c === caste && may[i]);
@@ -40,5 +38,5 @@ export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart
   if (!asked && claims.length > 0 && claims.length >= spare) return { waits: 'queue', after: claims[0]! };
   if (training[caste] >= 1 - 1e-9 && spare === 0) return { waits: 'worker' };
   const steps = Math.max(1, Math.ceil((1 - training[caste]) * every - 1e-6));
-  return { seconds: Math.max(0, steps - carry / STEP_MS), each: every };
+  return { seconds: secondsAhead(state, steps), each: every };
 }

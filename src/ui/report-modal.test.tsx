@@ -166,6 +166,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     expect(card.querySelector('[data-kind="header"]')!.nextElementSibling?.matches('.report-run')).toBe(true);
     expect(card.querySelector('.report-run .meter')!.getAttribute('aria-label')).toBe('1 min · 0 cells gained · 0 cells lost');
     expect(card.querySelector('.report-run .length')!.textContent).toBe('1:00');
-    expect(document.activeElement).toBe(buttonNamed(card, 'Tend'));
+    // The dialog takes the focus once its frame is drawn, later on a busy machine.
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(card, 'Tend')));
   });
 });

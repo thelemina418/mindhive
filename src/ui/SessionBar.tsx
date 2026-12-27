@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, fallen, habitById, pastPlanSeconds, marked, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
+import { breatherLength, breatherRate, elapsedSeconds, fallen, habitById, pastPlanSeconds, marked, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
@@ -184,7 +184,7 @@ interface ControlProps {
 
 /**
  * The session's control while a breather runs (spec 03, Breather): the mode
- * named, `Breather`, its clock counting down the time left, and its one action,
+ * named with the rate the hive plays at, `Breather · hive ×2`, its clock counting down the time left, and its one action,
  * `Return early`. It is a mode of the control, not a screen: the map,
  * ledger and Inspector stay live beneath it, and stepping away is the player's choice.
  */
@@ -197,7 +197,7 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
           <p class="clock">
             <span role="timer">{timer(b ? Math.max(0, b.length - b.elapsed) : 0)}</span>
           </p>
-          <p class="plan mode">Breather</p>
+          <p class="plan mode">{`Breather · hive ×${breatherRate()}`}</p>
           <Fell state={s} />
         </div>
         <div class="bar-main">

@@ -22,6 +22,7 @@ import {
   neighbours,
   beelineInEffect,
   shellOf,
+  secondsAhead,
   stepShare,
   strikePlanOf,
   cellWork,
@@ -210,7 +211,7 @@ export function readMap(state: GameState, still = false): MapReading {
       strike,
       magic,
       melissae: c?.melissae ?? 0,
-      falls: steps,
+      falls: steps === null ? null : secondsAhead(state, steps),
       husks: flying.filter((h) => h.target === key).length,
     });
   }
@@ -225,7 +226,7 @@ export function readMap(state: GameState, still = false): MapReading {
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
     // The steps her alarm can reach: a step for each cell nearer her heart, past Vigil's start (spec 06, Vows in levels).
-    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: Math.max(0, state.husks.next) / huskPace(state) } : null,
+    alarm: sends && cells[herHeart]?.side === 'shell' ? { steps: alarm(state), of: alarmTop(state), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) } : null,
     posts: posted,
     beeline:
       line === null

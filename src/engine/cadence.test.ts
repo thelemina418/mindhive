@@ -77,10 +77,12 @@ describe('a focus session', () => {
     expect(s.credited).toBe(420);
   });
 
-  it('banks a breather of a fifth of its credited time, within 5 to 15 minutes, and none under 10 minutes', () => {
+  it('banks a breather of a fifth of its credited time, up to 15 minutes, and none under 10 minutes (#528)', () => {
     const ended = (minutes: number) => acted(advanceTo(focusing(null), minutes * MIN), { type: 'endFocus', at: minutes * MIN }).banked;
     expect(ended(9)).toBeNull();
-    expect(ended(10)).toBe(300);
+    expect(ended(10)).toBe(120);
+    expect(ended(12)).toBe(144);
+    expect(ended(25)).toBe(300);
     expect(ended(50)).toBe(600);
     expect(ended(100)).toBe(900);
   });
@@ -98,7 +100,7 @@ describe('a focus session', () => {
   it('estimates the breather a plan banks, an untimed one once it has run 10 minutes', () => {
     expect(plannedBreather(50)).toEqual({ banks: 600 });
     expect(plannedBreather(null)).toEqual({ after: 600 });
-    expect(plannedBreather(null, 1200)).toEqual({ banks: 300 });
+    expect(plannedBreather(null, 1200)).toEqual({ banks: 240 });
     expect(sessionBreather(advanceTo(focusing(25), MIN))).toEqual({ banks: 300 });
     expect(sessionBreather(habited())).toBeNull();
   });

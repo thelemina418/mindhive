@@ -79,7 +79,9 @@ describe('the map through tending, focus and a breather (#370)', () => {
     expect(mapPlaces(app.root)).toEqual(tending);
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
     expect(panelMode(app.root)).toBe('breather');
-    expect(mapPlaces(app.root)).toEqual(tending);
+    // A falling cell's time is in real seconds, half as many as the hive plays twice as fast (#528): the one mark that differs.
+    const untimed = (places: ReturnType<typeof mapPlaces>) => JSON.parse(JSON.stringify(places).replace(/>\d+:\d\d</g, '><')) as unknown;
+    expect(untimed(mapPlaces(app.root))).toEqual(untimed(tending));
     app.redraw(s);
     expect(panelMode(app.root)).toBe('tending');
     expect(mapPlaces(app.root)).toEqual(tending);
@@ -170,7 +172,7 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     const app = draw(s);
     const length = s.breather!.length;
     expect(bar(app.root).getAttribute('data-mode')).toBe('breather');
-    expect(text(bar(app.root).querySelector('.mode'))).toBe('Breather');
+    expect(text(bar(app.root).querySelector('.mode'))).toBe('Breather · hive ×2');
     expect(app.root.querySelectorAll('[role="timer"]')).toHaveLength(1);
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe(`${Math.round(length / 60)}:00`);
     expect(cells(app.root)).toEqual(['0 gained', '0 lost']);
