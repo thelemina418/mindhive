@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by ADR-0038 (the Opening is hers, and Propylaia is passed, not banished)
 ---
 # Hekate keeps the threshold
 

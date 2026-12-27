@@ -1,5 +1,7 @@
 # 03: Cadence
 
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: a session is given to a planet and a habit is a label, the Almanac is by planet, and the Opening is Hekate's. Not built.
+
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: all of it but these.
