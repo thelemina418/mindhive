@@ -66,7 +66,7 @@ export interface StrikePlan {
   readonly resting: number;
 }
 
-/** What the arms read besides the ground: the level each cell counts as, the Works standing, the orders' aim and the beeline's cells, the cells they stop short of (`barred`: those past the thorns while the halt is set), each soldier's strike and each melissa's magic (0 without a Shrine at work), each cell's recovery and its hold now, 0 for one worn open, and what the hive's Hero does to them (a War cry is in `each` and a cell that doesn't heal in `recovery` already). */
+/** What the arms read besides the ground: the level each cell counts as, the Works standing, the orders' aim and the beeline's cells, the cells they stop short of (`barred`: those past the limit on unrest), each soldier's strike and each melissa's magic (0 without a Shrine at work), each cell's recovery and its hold now, 0 for one worn open, and what the hive's Hero does to them (a War cry is in `each` and a cell that doesn't heal in `recovery` already). */
 export interface StrikeInput {
   readonly counted: Counted;
   readonly stood: Stood;

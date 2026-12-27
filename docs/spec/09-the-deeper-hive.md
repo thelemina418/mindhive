@@ -758,7 +758,7 @@ From the author's play on 2026-12-27: with Gamaliel's jelly nearly the whole of 
 
 From the author's play on 2026-12-27.
 
-- **The two arms may be told to stop at the thorns** (`orders.halt`, `Stop at thorns` beside the aim), to gather for a push. While it is set, soldiers and melissae leave alone every cell whose taking raises unrest: those past the thorns, and one that brings a rousing Amdusias in reach. The aim still ranks the rest.
+- **The two arms may be told to stop at the thorns** (`orders.halt`, now `orders.limit`, #580; `Stop at thorns` beside the aim), to gather for a push. While it is set, soldiers and melissae leave alone every cell whose taking raises unrest: those past the thorns, and one that brings a rousing Amdusias in reach. The aim still ranks the rest.
 - **It follows the ground held.** A cell the shell takes back is not retaken if that would raise unrest again. A cell past the thorns already worn open is not walked into.
 - **With nothing left to take**, the line over the map reads `At the thorns` in place of the front's word, and soldiers wait at the Heart.
 - **It never keeps the hive from the shell's heart**: with a cell beside it held, only the heart lies past.
@@ -867,6 +867,18 @@ From the author's play on 2026-12-27. No pace moves.
 - **`Swarm` opens a sheet**, from a fallen shell too: what the hive earned (its bounty, its Hero's renown, its every cell taken, its reliquaries), what leaving leaves unearned, and what stays behind. Then the map shows where it landed.
 - **A Work is picked up and set down**. In hand, it follows the mouse, is filled with ink in the panel over a band that says what the cell pointed at would do, and veils the cells that don't take it. Escape, a right click, or a press on it again puts it back. A cell's card still sends one straight to its cell.
 - **Honey on a Work means one is free**, whatever cell is selected. All placed, one is picked up to take another's place.
+
+### #580: a limit on unrest, and its marks over the map
+
+From the author's play on 2026-12-27. No pace moves: the plain player sets no limit.
+
+- **Unrest may be given a number to go up to** (`orders.limit`), beside `Stop at thorns`: from the unrest now to the most the ground can bring it to (`unrestTop`). Soldiers and melissae take what raises unrest up to it, and leave alone every cell whose taking would raise it past.
+- **The two differ when ground is lost.** Stopped at the thorns, a cell the shell takes back isn't retaken where that would raise unrest. Under a number it is, up to the number.
+- **Unrest already past the number** is raised no further, as at the thorns. The hive never gives ground up to lower it.
+- **Setting one takes the other's place.** The number's control always reads the limit in effect: `any unrest`, `unrest at 14`, `unrest to 16`. A session reads it after the aim.
+- **With nothing left to take under a number**, the line reads `At the limit`. The shell's heart is never barred, and a swarm clears the limit.
+- **The unrest over the map is three marks with their numbers**: a whirl and its steps, a ring that fills as the next surge comes and the time to it, and a husk's dart with the wax each takes and how many come. A screen reader is given the words, and the Grimoire's Husk entry has the key.
+- **The save is version 55.**
 
 ## Order of building
 

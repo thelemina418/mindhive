@@ -27,19 +27,25 @@ describe('version 45 of the save: the hive screen’s single keys (spec 02, Keys
   });
 });
 
-describe('version 53 of the save: whether the arms stop at the thorns (#563)', () => {
-  it('gives an older save the order unset, and leaves all the rest as it was', () => {
+describe('versions 53 and 55 of the save: how far the arms may raise unrest (#563, #580)', () => {
+  it('gives an older save no limit, and leaves all the rest as it was', () => {
     const now = saved(50);
-    const { halt: _, ...orders } = now.orders;
-    expect(createSaveStore(fakeStorage({ [KEY]: text({ ...now, orders }, 52) })).load()).toEqual(now);
+    const { limit: _, ...orders } = now.orders;
+    const load = (older: object, version: number) => createSaveStore(fakeStorage({ [KEY]: text({ ...now, orders: older }, version) })).load();
+    expect(load(orders, 52)).toEqual(now);
+    expect(load({ ...orders, halt: false }, 54)).toEqual(now);
+    // One that stopped at the thorns still does.
+    expect(load({ ...orders, halt: true }, 54)).toEqual({ ...now, orders: { ...now.orders, limit: 'thorns' } });
   });
 
-  it('keeps it across a save and a load, and refuses one that is neither', () => {
+  it('keeps it across a save and a load, and refuses one that is none of them', () => {
     const s = saved(50);
     const store = createSaveStore(fakeStorage());
-    expect(store.importText(text({ ...s, orders: { ...s.orders, halt: true } }, SAVE_VERSION)).ok).toBe(true);
-    expect(store.load()!.orders.halt).toBe(true);
-    expect(store.importText(text({ ...s, orders: { ...s.orders, halt: 'yes' } }, SAVE_VERSION)).ok).toBe(false);
+    for (const limit of ['thorns', 16, null] as const) {
+      expect(store.importText(text({ ...s, orders: { ...s.orders, limit } }, SAVE_VERSION)).ok, String(limit)).toBe(true);
+      expect(store.load()!.orders.limit).toBe(limit);
+    }
+    for (const limit of [true, -1, 1.5, 'yes', undefined]) expect(store.importText(text({ ...s, orders: { ...s.orders, limit } }, SAVE_VERSION)).ok, String(limit)).toBe(false);
   });
 });
 

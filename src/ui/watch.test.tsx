@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { falling, moverWords } from './Watch';
-import { unrestReadout, advanceTo, distance, fallsIn, heartOf, initialState, shellOf, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { unrestReadout, unrestTop, advanceTo, distance, fallsIn, heartOf, initialState, shellOf, strikePlanOf, unstall, type GameState, type Limit } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld, army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
 import { D, fmt } from '../engine/num';
@@ -70,26 +70,57 @@ describe('the front over the map (#504)', () => {
   it('says the shell’s unrest, how many husks come and when, where it sends surges', () => {
     const s = seen(initialState(0, 'lilith'));
     const unrest = unrestReadout(s)!;
-    expect(text(draw(s).root.querySelector('.watch [data-slot="unrest"]'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}, ${fmt(D(unrest.takes))} wax`);
+    const line = draw(s).root.querySelector('.watch [data-slot="unrest"]')!;
+    expect(text(line.querySelector('.visually-hidden'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}, ${fmt(D(unrest.takes))} wax`);
+    // Seen, it is three marks, each with its number: the unrest, the time to the surge, and what a husk takes with how many come.
+    expect([...line.querySelectorAll('.marks > *')].map(text)).toEqual([String(unrest.unrest), timer(unrest.due), `${fmt(D(unrest.takes))} ×${unrest.size}`]);
+    expect(line.querySelectorAll('.marks svg')).toHaveLength(3);
+  });
+
+  it('fills the ring as the surge comes nearer', () => {
+    const through = (next: number): number => {
+      const s = seen(initialState(0, 'lilith'));
+      const root = draw({ ...s, husks: { ...s.husks, next } }).root;
+      return Number(root.querySelector('.surge .come')!.getAttribute('stroke-dasharray')!.split(' ')[0]);
+    };
+    const { every } = unrestReadout(seen(initialState(0, 'lilith')))!;
+    expect(through(every)).toBe(0);
+    expect(through(every / 4)).toBeCloseTo(0.75, 2);
   });
 });
 
-describe('the order to stop at the thorns (#563)', () => {
+describe('the limit on unrest (#563, #580)', () => {
   it('is offered where the shell sends surges, and says the hive stands at them', () => {
     const plain = draw(seen(initialState(5)));
-    expect(plain.root.querySelector('.watch .halt')).toBeNull();
+    expect(plain.root.querySelector('.watch .limit')).toBeNull();
     // A new hive has ground beside it as far from the heart as it has come, and may take that.
     const app = draw(seen(initialState(0, 'lilith')));
-    const halt = () => app.root.querySelector('.watch .halt');
+    const halt = () => app.root.querySelector('.watch .limit button');
     expect(halt()?.getAttribute('aria-pressed')).toBe('false');
     const s = initialState(0, 'lilith');
     const shell = shellOf(s);
     const reached = Math.min(...Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive').map((k) => distance(shell, k, heartOf(shell))));
     const all = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell' && distance(shell, k, heartOf(shell)) >= reached);
-    const stopped = alsoHeld({ ...s, orders: { ...s.orders, halt: true } }, ...all);
+    const stopped = alsoHeld({ ...s, orders: { ...s.orders, limit: 'thorns' } }, ...all);
     const there = draw(seen(stopped)).root;
     expect(text(there.querySelector('.watch [data-slot="front"]'))).toBe('At the thorns');
-    expect(there.querySelector('.watch .halt')?.getAttribute('aria-pressed')).toBe('true');
+    expect(there.querySelector('.watch .limit button')?.getAttribute('aria-pressed')).toBe('true');
+    const numbered = draw(seen({ ...stopped, orders: { ...stopped.orders, limit: 0 } })).root;
+    expect(text(numbered.querySelector('.watch [data-slot="front"]'))).toBe('At the limit');
+  });
+
+  it('takes a number from the unrest now to the most there can be, and always reads the limit set', () => {
+    const s = seen(initialState(0, 'lilith'));
+    const choice = (limit: Limit) => {
+      const select = draw({ ...s, orders: { ...s.orders, limit } }).root.querySelector<HTMLSelectElement>('.watch .limit select')!;
+      return { options: [...select.options].map(text), reads: text(select.selectedOptions[0]) };
+    };
+    const top = unrestTop(s);
+    expect(choice(null).options).toEqual(['any unrest', ...Array.from({ length: top + 1 }, (_, n) => `unrest to ${n}`)]);
+    expect([choice(null).reads, choice('thorns').reads, choice(3).reads, choice(top + 4).reads]).toEqual(['any unrest', 'unrest at 0', 'unrest to 3', `unrest to ${top + 4}`]);
+    // A session reads it after the aim.
+    const session = (limit: Limit) => text(draw(acted({ ...s, orders: { ...s.orders, limit } }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 })).root.querySelector('.watch .aim b'));
+    expect([session(null), session('thorns'), session(3)]).toEqual(['wide', 'wide, stops at thorns', 'wide, unrest to 3']);
   });
 });
 

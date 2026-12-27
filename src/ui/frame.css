@@ -76,13 +76,22 @@
   font-size: 0.875rem;
 }
 
-.watch .halt {
+/* How far unrest may be raised: the thorns by one press, and a number beside it. */
+.watch .limit {
   flex: none;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.watch .limit :is(button, select) {
   height: 1.875rem;
-  padding: 0 0.625rem;
   font-size: 0.875rem;
-  line-height: 1;
   white-space: nowrap;
+}
+
+.watch .limit button {
+  padding: 0 0.625rem;
+  line-height: 1;
 }
 
 .watch .stands {
@@ -99,8 +108,12 @@
   margin: 0;
 }
 
-/* A narrow window: the front over the shell's unrest, always two lines where it has one, so a cell beginning to fall moves nothing. */
-@media (max-width: 76.99rem) {
+/* A narrow window: the aim without its word, which its control says to a reader, and the front over the shell's unrest, always two lines where it has one, so a cell beginning to fall moves nothing. */
+@media (max-width: 84.99rem) {
+  .watch .aim .name {
+    display: none;
+  }
+
   .watch .stands {
     flex-direction: column;
     align-items: flex-end;
@@ -110,14 +123,9 @@
 }
 
 /* A phone, or a narrow map beside the panel: the front and the unrest under the views and the aim. */
-@media (max-width: 40rem), (min-width: 48rem) and (max-width: 58rem) {
+@media (max-width: 40rem), (min-width: 48rem) and (max-width: 63.99rem) {
   .watch {
     flex-wrap: wrap;
-  }
-
-  /* The aim's control names it to a reader; without its word the line's controls stand in one row. */
-  .watch .aim .name {
-    display: none;
   }
 
   .watch .stands {
@@ -130,6 +138,61 @@
 .watch .stands b {
   font-weight: 600;
   color: var(--ink);
+}
+
+/* The unrest's three marks (`unrestArt.tsx`), each with its number, each number in room of its own so the next mark keeps its place. */
+.watch .marks {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.watch .marks > * {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+/* Tighter in a narrow window, where the marks stand under the front's line. */
+@media (max-width: 84.99rem) {
+  .watch .marks {
+    gap: 0.625rem;
+  }
+
+  .watch .marks .unrest-mark {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+}
+
+.unrest-mark {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.unrest-sign {
+  fill: currentColor;
+}
+
+.unrest-sign path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.unrest-sign.surge circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.unrest-sign.surge .track {
+  stroke: var(--rule);
+}
+
+.unrest-sign.surge .come {
+  stroke: var(--ink);
 }
 
 /* The map fills the room the layout gives it, opened fitted (philosophy, Look). A drag pans it and the wheel zooms it, so the page never scrolls or selects text under one. */

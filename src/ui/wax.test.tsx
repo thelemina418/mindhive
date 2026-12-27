@@ -52,7 +52,7 @@ function play(state: GameState = initialState(0, 'lilith')) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const unrestRow = (root: Element) => root.querySelector('.watch [data-slot="unrest"]');
+const unrestRow = (root: Element) => root.querySelector('.watch [data-slot="unrest"] .visually-hidden');
 const chandlery = (root: Element) => root.querySelector('[aria-label="Buildings"] [data-building="chandlery"]');
 const mapMark = (root: Element, selector: string) => root.querySelector(`svg.map ${selector}`);
 
@@ -171,7 +171,7 @@ describe('push back on the map (spec 09, Push back)', () => {
       expect(text(husk)).toBe('');
     }
     // The time to the one after it is over the map in focus too; the session's line counts the cells lost.
-    expect(text(app.root.querySelector('.watch [data-slot="unrest"]'))).toMatch(/ in \d+:\d\d, \d+ wax each$/);
+    expect(text(app.root.querySelector('.watch [data-slot="unrest"] .visually-hidden'))).toMatch(/ in \d+:\d\d, \d+ wax each$/);
     expect([...app.root.querySelectorAll('.session-line .changes .change')].map((l) => text(l))).toEqual(['0 gained', '0 lost']);
   });
 

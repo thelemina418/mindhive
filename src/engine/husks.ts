@@ -15,7 +15,7 @@ import { crowdOn, worksAs } from './places';
 import { shellOf, type Shell } from './shells';
 import { vowUnrest } from './vows';
 import { surgeOn, rousedBy, struckAt, type Sender } from './demon-rules';
-import type { ByCaste, CellWax, GameState, ShellHusks, Husk, Vows } from './state';
+import type { ByCaste, CellWax, GameState, Limit, ShellHusks, Husk, Vows } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -59,14 +59,16 @@ export function unrestOf(shell: Shell, cells: Cells, vows: Vows, began: number |
 }
 
 /**
- * Which of `keys`, cells of the shell's, the hive would raise its unrest by
- * taking: those past the thorns, and one that brings a rousing Amdusias in
- * reach (#550, #563). None on a shell that sends no surges, and never its heart.
+ * Which of `keys`, cells of the shell's, the hive would raise its unrest past
+ * `limit` by taking (#550, #563, #580): with the limit at the thorns, those
+ * past them, and one that brings a rousing Amdusias in reach. Unrest already
+ * over a limit in numbers is raised no further. None with no limit, none on a shell that sends no surges, and never its heart.
  */
-export function pastThorns(shell: Shell, cells: Cells, vows: Vows, began: number | null, keys: readonly string[]): ReadonlySet<string> {
-  if (shell.surges === null) return new Set();
+export function pastThorns(shell: Shell, cells: Cells, vows: Vows, began: number | null, limit: Limit, keys: readonly string[]): ReadonlySet<string> {
+  if (shell.surges === null || limit === null) return new Set();
   const now = unrestOf(shell, cells, vows, began);
-  return new Set(keys.filter((key) => unrestOf(shell, { ...cells, [key]: { ...cells[key]!, side: 'hive' } }, vows, began) > now));
+  const most = limit === 'thorns' ? now : Math.max(now, limit);
+  return new Set(keys.filter((key) => unrestOf(shell, { ...cells, [key]: { ...cells[key]!, side: 'hive' } }, vows, began) > most));
 }
 
 /** The shell's surges as they come now: none on a shell that sends none, and none once its heart has fallen. */

@@ -8,6 +8,7 @@ import { importBuilt } from './built-import';
 import { withHeart, withQueue } from './heart-migration';
 import { withAutoSwarm } from './auto-swarm-migration';
 import { withHalt } from './halt-migration';
+import { withLimit } from './limit-migration';
 import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
 import { SAVE_VERSION } from './migrations';
@@ -138,7 +139,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 48's (`shell-words-save.test.ts`).
-    const was = withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept)))))) as Record<string, any>;
+    const was = withLimit(withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept))))))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks', 'hero', 'heroes', 'autoSwarm'].sort());
   });

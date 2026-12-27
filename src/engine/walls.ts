@@ -10,7 +10,7 @@ import { unrestOf, unrestZero, byWax, huskTakes, surgeEvery, surgeSize, surgesOf
 import { actingNow } from './hero-rules';
 import { distance, heartOf, neighbours } from './map';
 import { shellOf } from './shells';
-import { huskPace, secondsAhead } from './rates';
+import { huskPace, realSeconds, secondsAhead } from './rates';
 import { regnumReach } from './regnum';
 import { vowUnrest } from './vows';
 import type { GameState } from './state';
@@ -94,11 +94,12 @@ export interface UnrestStep {
   readonly price: number;
 }
 
-/** The shell's unrest as read: its step now and what it sets, what the next step would, and the real seconds to its next surge, those a Stillness holds it for among them. */
+/** The shell's unrest as read: its step now and what it sets, what the next step would, the real seconds to its next surge, those a Stillness holds it for among them, and how far through the wait for it the shell is, 0 to 1. */
 export interface UnrestReadout extends UnrestStep {
   readonly unrest: number;
   readonly next: UnrestStep;
   readonly due: number;
+  readonly through: number;
 }
 
 /** The shell's unrest now, with what its next step brings, each Vepar's husk counted among a surge's; null on a shell that sends no surges. */
@@ -112,7 +113,9 @@ export function unrestReadout(state: GameState): UnrestReadout | null {
   const { free } = actingNow(state).wax;
   const size = (n: number): number => Math.max(1, surgeOn(order, surgeSize(surges, n), vepars).length);
   const step = (n: number): UnrestStep => ({ every: surgeEvery(surges, n), size: size(n), takes: huskTakes(surges, n), price: free ? 0 : waxPrice(n) });
-  return { unrest: a, ...step(a), next: step(a + 1), due: secondsAhead(state, (state.hero?.uses.stillness?.left ?? 0) + Math.max(0, state.husks.next) / huskPace(state)) };
+  const due = secondsAhead(state, (state.hero?.uses.stillness?.left ?? 0) + Math.max(0, state.husks.next) / huskPace(state));
+  const whole = realSeconds(state, surgeEvery(surges, a) / huskPace(state));
+  return { unrest: a, ...step(a), next: step(a + 1), due, through: Math.max(0, Math.min(1, 1 - due / whole)) };
 }
 
 /** Each of the hive's cells a husk may strike, in the order a surge strikes them (`byWax`), with its walls; none on a shell that sends no surges, and none once its heart has fallen. */

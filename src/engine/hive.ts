@@ -51,14 +51,14 @@ const reachedOn = (shell: Shell, cells: GameState['map']['cells'], magic: boolea
   return magic ? [...on, ...deepOf(shell, cells, on, stood.spire)] : on;
 };
 
-/** The cells among `keys` the orders stop short of (#563): those past the thorns while the halt is set, and none otherwise, nor once the shell's heart has fallen. */
+/** The cells among `keys` the orders stop short of (#563, #580): those that would raise unrest past the limit set, and none without one, nor once the shell's heart has fallen. */
 const barredNow = (state: GameState, keys: () => readonly string[]): ReadonlySet<string> =>
-  state.orders.halt && surgesOf(state) !== null ? pastThorns(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum), keys()) : new Set();
+  state.orders.limit !== null && surgesOf(state) !== null ? pastThorns(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum), state.orders.limit, keys()) : new Set();
 
-/** Whether the hive has stopped at the thorns: the halt set, and every cell of the front past them. */
-export function atThorns(state: GameState): boolean {
+/** Whether the hive has stopped at its limit on unrest: one set, and every cell of the front past it. */
+export function atLimit(state: GameState): boolean {
   const front = frontOf(shellOf(state), state.map.cells);
-  return state.orders.halt && front.length > 0 && barredNow(state, () => front).size === front.length;
+  return state.orders.limit !== null && front.length > 0 && barredNow(state, () => front).size === front.length;
 }
 
 /** What the two arms are planned from, the buildings working as `works`: the levels of the hive's ground, the strike and the magic a bee gives, and the shell's recovery as the vows and Apertum leave it. */
