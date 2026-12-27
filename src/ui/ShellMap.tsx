@@ -51,11 +51,14 @@ import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
 import { ClassGrain, clearOf } from './classArt';
 import { CellMarks } from './CellMarks';
+import { BuerWheel } from './BuerWheel';
 import { WorkGround } from './workArt';
 import { flourish, type Flourishes } from './flourish';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { span } from './format';
 import { centre, centreOf, R } from './geometry';
+import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
+import { useWinding, VOID, WOUND, WoundGround, WoundSheet } from './heartArt';
 import { hex } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
@@ -66,7 +69,6 @@ import { keyOnCell, type Walk } from './mapKeys';
 import { cellAt, glideTo, navigationFor, navigationRef, still, type Trace } from './mapNavigation';
 import type { Tracing } from './tracing';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
-import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { FIT, reveal, viewBox, type Frame, type Viewport } from './viewport';
 
 const MASS = hex(1);
@@ -74,12 +76,13 @@ const SEAM = hex(0.985);
 
 const PAD = R * 1.2;
 
-/** The fitted frame: every cell of `shell`'s formation, padded, so all its ground and its heart are always in it; a gap is drawn as nothing. */
+/** The fitted frame: every cell of `shell`'s formation, padded, so all its ground and its heart, with the winding round it, are always in it; a gap is drawn as nothing. */
 function frameOf(shell: Shell): Frame {
   const places = mapCells(shell);
-  const xs = places.map((p) => centre(p).x);
-  const ys = places.map((p) => centre(p).y);
-  return { bounds: { x: Math.min(...xs) - PAD, y: Math.min(...ys) - PAD, width: Math.max(...xs) - Math.min(...xs) + 2 * PAD, height: Math.max(...ys) - Math.min(...ys) + 2 * PAD } };
+  const heart = centreOf(heartOf(shell));
+  const xs = [...places.flatMap((p) => [centre(p).x - PAD, centre(p).x + PAD]), heart.x - WOUND, heart.x + WOUND];
+  const ys = [...places.flatMap((p) => [centre(p).y - PAD, centre(p).y + PAD]), heart.y - WOUND, heart.y + WOUND];
+  return { bounds: { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) } };
 }
 
 const place = (key: string) => {
@@ -141,8 +144,14 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   // Read every frame: a husk in flight is drawn between its steps, still under reduced motion.
   const reading = readMap(state, still());
   const deepest = Math.max(...places.map((p) => depthOf(shell, p.key)));
-  // The shell's heart is its darkest; the rest of the shell's ground darkens with depth.
-  const fill = (key: string) => (key === heart ? heartFill(look.hue) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2)));
+  // The shell's heart is black; its ground darkens with depth, and what its unrest has woken is a dark negative (`heartArt.tsx`).
+  const fill = (key: string) => {
+    const woken = reading.cells.get(key)?.woken ?? null;
+    return key === heart ? HEART_GROUND : woken !== null ? wokenFill(look.hue, woken) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2));
+  };
+  const beats = cells[heart]?.side === 'shell';
+  const woken = places.filter((p) => (reading.cells.get(p.key)?.woken ?? null) !== null).map((p) => p.key);
+  const wound = useWinding(heart, woken, reading.unrest ? Math.min(1, reading.unrest.steps / Math.max(1, reading.unrest.of)) : 0, now, beats && work !== null && !work.paused && !still());
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
   const changed = !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
@@ -185,6 +194,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         <defs>
           <CellClip />
         </defs>
+        {beats && <WoundSheet {...wound} />}
         <g class="grounds">
           {places.map((p) => {
             const cell = cells[p.key];
@@ -193,13 +203,30 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             const c = reading.cells.get(p.key);
             return (
               <g key={p.key} transform={place(p.key)}>
-                <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
+                <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'} data-woken={(c && c.woken !== null) || undefined}>
                   <polygon points={MASS} style={held ? undefined : { fill: fill(p.key) }} />
                   {c?.work && <WorkGround kind={c.work.kind} built={c.work.built} id={`work${p.key}`} />}
-                  {c?.ground && <ClassGrain ground={c.ground} under={clearOf(c, p.key === heart)} fill={fill(p.key)} />}
                   <polygon class="seam" points={SEAM} />
                 </g>
               </g>
+            );
+          })}
+          {woken.length > 0 && <WoundGround {...wound} woken={woken} />}
+          {beats && (
+            <g transform={place(heart)}>
+              <polygon class="void" points={VOID} style={{ fill: HEART_GROUND }} />
+            </g>
+          )}
+          {/* What Buer mends, then the classes' grain over it and the winding, so a class is told on any ground. */}
+          <BuerWheel map={reading} heart={heart} />
+          {places.map((p) => {
+            const c = reading.cells.get(p.key);
+            return (
+              c?.ground && (
+                <g key={p.key} transform={place(p.key)}>
+                  <ClassGrain ground={c.ground} under={clearOf(c, p.key === heart)} fill={fill(p.key)} />
+                </g>
+              )
             );
           })}
         </g>
