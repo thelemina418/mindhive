@@ -1,3 +1,6 @@
+---
+status: superseded by ADR-0037
+---
 # ☉ holds a practice, and builds Dignity like every planet
 
 ☉ now holds at most one habit, like every other planet, and that habit builds ☉'s **Dignity**. ☉'s level still comes from all credited focus time, and ☉ is still never an **Hour**. This amends ADR 0011, which kept ☉ empty, and ADR 0012, which carried that rule over.

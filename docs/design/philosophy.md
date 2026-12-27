@@ -51,13 +51,15 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
 
 ## Words
 
+*A shell has no will and is "it": the player pushes against entropy, not against someone (ADR 0038). Where this document says "her", read the shell's.*
+
 1. **Glossary terms or plain words only.** A new noun may not appear in copy until it is in the glossary.
 2. **A readout is name · number · effect**, e.g. `Soldiers · 38 · strike 52/s`. Never use a sentence where a readout will do.
 3. **No tooltips.** Pointing previews in the fixed Inspector and a click pins it; nothing floats over the map, and no explanation appears on hover.
 4. **Banned in UI copy**: unlock, boost, enhance, powerful, synergy, seamless, journey, unleash, harness, empower, optimize, "level up" (as a verb), amazing, and exclamation marks.
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences.** Shells, planets and Queen powers may have Hebrew, Latin or alchemical names; instructions are dry and plain.
-7. **Symbolism names things and never adds a system.** Knowing what Propylaia, Lilith or Malkuth means is never needed to play. One place says more: the session planner gives the habit's planet one line of its mythology and the practices it suits (spec 09).
+7. **Symbolism names things and never adds a system.** Knowing what Propylaia, Lilith or Malkuth means is never needed to play. One place says more: the session planner gives the chosen planet one line of its mythology, and the player's own line for it or the practices it suits (spec 10).
 8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. Two exceptions: the **Opening**, a single plate shown once, and a line of **Hekate**'s, the guide, shown once when something is first met (ADR 0020; her lines are not written).
 
 ## The Grimoire
@@ -75,5 +77,5 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 - The first screen shows exactly seven things: the map (the Heart and its first ground, the bees on it), Propylaia's ground and her heart, the front between them, the honey count, the Goal (`Take Propylaia's heart`), the orders, and `Begin focus`.
 - **In the deeper hive the first screen shows nine things** *(as #475 and #477 built it; the author judges it in play)*: those seven; the Buildings section, with the four buildings of Propylaia's planets and their castes; and the Honey section, the honey whole on one bar with one row for her ×4 deposits, none held yet. The honey in hand raises all four buildings once, or two levels of one. Counted on the screen: four groups in the panel, eleven rows and the bar of honey, and 31 controls: 29 in the panel, `Begin focus` and `Fit`. Hekate's first line is hers and is not counted.
 - **A control appears when the thing it acts on exists**, and Hekate's line names it then: the wax, her alarm and the Chandlery on the first shell whose heart sends husks, never on Propylaia; the Shrine, magic and classes on Gamaliel; the Dance floor, pollen and abilities on Samael. Once met, each is there from the start in every later hive (spec 09). Built by #346: once shown, a control stays where it is while the page is open, even when its thing goes.
-- Everything else appears the first time it matters (a section appears once and never moves after): the Almanac and Grimoire after the first session, the Tree at the first defeat.
+- Everything else appears the first time it matters (a section appears once and never moves after): the Almanac and Grimoire after the first session, the Tree at the first defeat (from the start, once spec 10's third part is built).
 - Signposting comes only from the single Goal line and the visible map. The shell's heart is always in view: the player can see what they are reaching for from the first second.

@@ -11,7 +11,7 @@ The player's own colony, grown from its Heart into the ground of a shell. Only t
 _Avoid_: Base, colony, player hive
 
 **Heart**:
-The hive's fixed starting cell, where bees hatch.
+The hive's fixed starting cell, grown from the player's first drop of attention, where bees hatch.
 _Avoid_: Queen, core, base
 
 **Cell**:
@@ -63,7 +63,7 @@ The most bees of its caste a building can train and keep, which rises with its l
 _Avoid_: Cap, capacity, slots, limit, supply
 
 **Places**:
-How many bees work in full at one spot: workers at a cell, soldiers at an edge, melissae at a cell of hers. A bee past them crowds.
+How many bees work in full at one spot: workers at a cell, soldiers at an edge, melissae at a cell of the shell's. A bee past them crowds.
 _Avoid_: Cap, slots, room (that is a building's)
 
 **Crowd**:
@@ -103,15 +103,15 @@ The order that ranks which of the shell's cells soldiers and melissae work on fi
 _Avoid_: Push, strategy, direction, focus, target
 
 **Beeline**:
-A chain of the shell's cells the player draws in tending, each beside the one before, the first beside the hive's ground. While the aim is the beeline, soldiers and melissae take its cells in order, up to and including the last; those who can't reach its next cell strike wide. Tapping one cell of hers draws the shortest beeline to it, and dragging draws an exact one. It keeps its shape if she retakes ground behind it, and is cleared by the player, by its last cell falling (the aim then goes back to what it was) or by the swarm. One at a time. It replaced the rally marker, and a beeline of one cell is what the marker was.
+A chain of the shell's cells the player draws in tending, each beside the one before, the first beside the hive's ground. While the aim is the beeline, soldiers and melissae take its cells in order, up to and including the last; those who can't reach its next cell strike wide. Tapping one cell of the shell's draws the shortest beeline to it, and dragging draws an exact one. It keeps its shape if the shell retakes ground behind it, and is cleared by the player, by its last cell falling (the aim then goes back to what it was) or by the swarm. One at a time. It replaced the rally marker, and a beeline of one cell is what the marker was.
 _Avoid_: Rally marker (what it replaced), direction (an avoided word for aim), path (that is the Tree's), route (a cut word), waypoint, target, pin
 
 **Building**:
-What trains a planet's caste and strengthens its work: the Heart, the Nursery, the Lodge, the Armoury, the Chandlery, the Shrine and the Dance floor, one of each. They are the Heart's: none stands on a cell of the map or can be lost to her (ADR 0036). Raised for honey, level by level, without end. It is not an actor: bees act, buildings strengthen.
+What trains a planet's caste and strengthens its work: the Heart, the Nursery, the Lodge, the Armoury, the Chandlery, the Shrine and the Dance floor, one of each. They are the Heart's: none stands on a cell of the map or can be lost to the shell (ADR 0036). Raised for honey, level by level, without end. It is not an actor: bees act, buildings strengthen.
 _Avoid_: Tower, structure, module, glyph
 
 **Free level**:
-A level a planet's practice adds to its building in every hive, never bought: `12 + 3` works as 15 and is priced as 12. Half again in a session of that planet's own habit.
+A level a planet's practice adds to its building in every hive, never bought: `12 + 3` works as 15 and is priced as 12. Half again in a session under that planet.
 _Avoid_: Bonus level, blessing (what it replaced), buff
 
 **Ability**:
@@ -147,11 +147,11 @@ _Avoid_: Temple, altar, mage tower, sanctum (a cut word)
 _Avoid_: Scout lodge, watchtower, lookout
 
 **Wax**:
-What chandlers lay on the hive's cells of the front, in walls, against the shell's husks. It costs honey as it is laid, dearer as her alarm rises. Wax is the hive's only answer to push back.
+What chandlers lay on the hive's cells of the front, in walls, against the shell's husks. It costs honey as it is laid, dearer as the shell's unrest rises. Wax is the hive's only answer to push back.
 _Avoid_: Armor, defense, shield, recovery level, guard
 
 **Wall**:
-Wax enough to stop one husk as her alarm stands. A cell holds three, and one just taken starts with one. As her alarm rises a husk takes more, so the same wax is fewer walls.
+Wax enough to stop one husk as the shell's unrest stands. A cell holds three, and one just taken starts with one. As unrest rises a husk takes more, so the same wax is fewer walls.
 _Avoid_: Layer, ring, barrier, rampart, ward (a word of the prototype's)
 
 **Deposit**:
@@ -171,17 +171,25 @@ The hive's second resource, which lies only on the shell's ground and is brought
 _Avoid_: Rare resource, gems, mana, nectar
 
 **Pollen cell**:
-A cell of the shell's that holds pollen, part of her layout and seen from the first tending. Scouts bring from it without end while it is hers; taking it wins a lump and ends that.
+A cell of the shell's that holds pollen, part of its layout and seen from the first tending. Scouts bring from it without end while the shell holds it; taking it wins a lump and ends that.
 _Avoid_: Marked cell (a shell is marked, not a cell), node, flower
 
 ### Shells
 
 **Shell**:
-A rival hive the hive attacks, each named for a qliphah and averse to a sphere, and each drawn in its own hue with its own sigil. Taking its heart defeats it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
-_Avoid_: Enemy hive, rival hive, boss, level, stage
+A hive come apart: attention scattered and captured, where the hive is attention gathered. Each is named for a qliphah and averse to a sphere, and drawn in its own hue with its own sigil. It has no will, and a shell is always "it". Taking its heart banishes it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
+_Avoid_: She or her (of a shell), enemy hive, rival hive, boss, level, stage
+
+**Shell's heart**:
+The deepest cell of a shell: the drop of attention it swallowed, as the hive's Heart grew from the player's own. Taking it banishes the shell and pays royal jelly.
+_Avoid_: Core, boss cell
+
+**Banish**:
+What taking a shell's heart does: the shell goes back to its own habitation, and the sphere it covered is redeemed the first time. A banished shell is not destroyed. It gathers again, and may be attempted and banished again; the sphere stays redeemed. Where this glossary says a shell is defeated or falls, it is banished. Propylaia is passed, never banished.
+_Avoid_: Defeat, kill, destroy, conquer (in copy)
 
 **Demon**:
-A cell of a shell's with something of its own, standing on a site of her formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on her own ground (its cell or her cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). From Gamaliel on each kind has a class of its own. The vow Legion stands more of them on a shell. It was called an elite.
+A cell of a shell's with something of its own, standing on a site of its formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on the shell's ground (its own cell or the shell's cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). From Gamaliel on each kind has a class of its own. The vow Legion stands more of them on a shell. It was called an elite.
 _Avoid_: Elite (its old name), boss, miniboss, guardian, special cell, spirit, champion (that is the hive's)
 
 **Demon site**:
@@ -189,7 +197,7 @@ A cell of a formation where a demon may stand, each with its kind, in an order d
 _Avoid_: Spawn point, slot, elite cell
 
 **Malphas**:
-The demon that holds half as much again as her other cells. It was called stout.
+The demon that holds half as much again as the shell's other cells. It was called stout.
 _Avoid_: Stout, tough, armoured, heavy
 
 **Bael**:
@@ -197,11 +205,11 @@ The demon that few soldiers can reach: only the first at each edge into it strik
 _Avoid_: Close, narrow, tight, shielded
 
 **Buer**:
-The demon beside which her cells recover twice as fast, for as long as it stands. It does not mend itself. It was called mending.
+The demon beside which the shell's cells recover twice as fast, for as long as it stands. It does not mend itself. It was called mending.
 _Avoid_: Mending, healer, regenerating, medic
 
 **Halphas**:
-The demon that sends husks of its own, at the hive's cell of the front nearest to it. It sleeps until the hive's front comes within three cells, stops when taken, and sends again if she retakes its cell. First met on Golachab.
+The demon that sends husks of its own, at the hive's cell of the front nearest to it. It sleeps until the hive's front comes within three cells, stops when taken, and sends again if the shell retakes its cell. First met on Golachab.
 _Avoid_: Sending, spawner, turret, tower, nest
 
 **Focalor**:
@@ -209,11 +217,11 @@ The demon that chills: the hive's cells within two of it count half their levels
 _Avoid_: Chilling, dampening, dampener, frost, drain
 
 **Vepar**:
-The demon that joins every raid: it sends a husk of its own with each, at the hive's cell of the front nearest to it. First met on Gamaliel.
+The demon that joins every surge: it sends a husk of its own with each, at the hive's cell of the front nearest to it. First met on Gamaliel.
 _Avoid_: Night spawner, tide, moon demon
 
 **Amdusias**:
-The demon near which she is roused: while it stands within three cells of the hive's ground, her alarm is two steps higher. First met on Samael.
+The demon near which the shell is stirred up: while it stands within three cells of the hive's ground, the shell's unrest is two steps higher. First met on Samael.
 _Avoid_: Alarm bell, trumpet, siren
 
 **Valefor**:
@@ -229,7 +237,7 @@ The demon near which walls fail: the hive's cells within two of it hold one wall
 _Avoid_: Vine (it reads as the plant), wall breaker, sapper
 
 **Reliquary**:
-A cell of a shell's, away from the road to her heart, that pays the hive when it is taken: royal jelly the first time any attempt takes it, a large cache of honey on every attempt after. Placed by her layout and seen from the first tending.
+A cell of a shell's, away from the road to its heart, that pays the hive when it is taken: royal jelly the first time any attempt takes it, a large cache of honey on every attempt after. Placed by its layout and seen from the first tending.
 _Avoid_: Bounty (that is a defeat's jelly), cache, treasure, chest, loot cell
 
 **Front**:
@@ -241,7 +249,7 @@ Where one held cell meets one cell of a shell's beside it. Soldiers strike acros
 _Avoid_: Side, face, border, lane
 
 **Hold**:
-How much a cell of a shell's resists being taken. Strike and magic both wear it down, and it recovers by itself. A cell whose hold reaches 0 becomes the hive's. A cell a husk takes back is hers at half its full hold. The hive's own cells have no hold: wax keeps them.
+How much a cell of a shell's resists being taken. Strike and magic both wear it down, and it recovers by itself. A cell whose hold reaches 0 becomes the hive's. A cell a husk takes back is the shell's at half its full hold. The hive's own cells have no hold: wax keeps them.
 _Avoid_: HP, health, resistance (say rating), durability, ward
 
 **Strike**:
@@ -249,7 +257,7 @@ The hold soldiers take off a cell of the front each second, each from the held c
 _Avoid_: Damage, DPS, attack
 
 **Magic**:
-The hold melissae take off a cell of hers each second, up to two deep. With strike, one of the hive's two arms.
+The hold melissae take off a cell of the shell's each second, up to two deep. With strike, one of the hive's two arms.
 _Avoid_: Spell, mana, damage, ward
 
 **Rating**:
@@ -265,23 +273,23 @@ A cell of the shell's worn to no hold that the hive does not touch yet. It heals
 _Avoid_: Broken, breached, cleared, empty
 
 **Push back**:
-What a shell does against the hive's front: her heart sends husks, in raids. A shell that sends none presses nothing, as Propylaia.
+What a shell does against the hive's front: its heart sends husks, in surges. A shell that sends none presses nothing, as Propylaia.
 _Avoid_: Counterattack, damage, aggression, press (the rate it was before ADR 0023), guard
 
-**Raid**:
-Husks sent together, each at a different cell of the front, the least wax first. Raids come sooner and larger as her alarm rises.
-_Avoid_: Wave, attack, assault
+**Surge**:
+Husks sent together, each at a different cell of the front, the least wax first. Surges come sooner and larger as unrest rises.
+_Avoid_: Raid (its name before ADR 0038), wave, attack, assault
 
 **Husk**:
-A bee of the shell's. Her heart sends them in raids; each flies to one of the hive's cells of the front and strikes it once. A cell with a wall loses it, and the husk dies. A cell without is hers again, at half its levels. A waking Halphas sends its own, and so does a Vepar with every raid. The Heart and the cells beside it are never struck.
+A bee of the shell's. The shell's heart sends them in surges; each flies to one of the hive's cells of the front and strikes it once. A cell with a wall loses it, and the husk dies. A cell without is the shell's again, at half its levels. A waking Halphas sends its own, and so does a Vepar with every surge. The Heart and the cells beside it are never struck.
 _Avoid_: Enemy, enemy bee, drone, raider, wasp
 
-**Alarm**:
-How far a shell is roused: one number, a step for each cell the hive has come nearer her heart than it began (starting higher under Vigil). With each step raids come sooner, a husk takes more wax, and wax costs more. It rises with ground taken, never with time. It is shown with what the next step brings.
-_Avoid_: Heat (avoided under Vow too), threat, threat level, curse, aggro
+**Unrest**:
+How far a shell is stirred up: one number, a step for each cell the hive has come nearer its heart than it began (starting higher under Vigil). With each step surges come sooner, a husk takes more wax, and wax costs more. It rises with ground taken, never with time. It is shown with what the next step brings.
+_Avoid_: Alarm (its name before ADR 0038), heat (avoided under Vow too), threat, threat level, curse, aggro
 
 **Stall**:
-The state of a hive whose front holds still: its soldiers can beat no cell's recovery, or her husks take ground back as fast as it is taken. A stall is never a loss: what the hive holds still harvests, and its brood keeps growing.
+The state of a hive whose front holds still: its soldiers can beat no cell's recovery, or the shell's husks take ground back as fast as it is taken. A stall is never a loss: what the hive holds still harvests, and its brood keeps growing.
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
@@ -293,7 +301,7 @@ A hive's time against one shell, from the swarm that brings it there to the next
 _Avoid_: Run (in copy), round, game, life
 
 **Ladder**:
-The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten. Thaumiel is the last named one. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, who holds harder than the three supernal shells after her. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere she is averse to.
+The order in which shells open: Propylaia, the threshold; then ten named for the qliphoth, from Lilith to Thaumiel, with Choronzon between the seventh and the eighth of those ten. Thaumiel is the last named one. A shell's place on the ladder decides how hard it holds: each holds harder, and costs more, than the last, but for Choronzon, the biggest wall, which holds harder than the three supernal shells after it. A shell's size and formation are its own, not its place's. Defeating a shell for the first time opens the next, and redeems the sphere it is averse to.
 _Avoid_: Levels, tiers, progression track, map list, numbered shell (retired)
 
 **Formation**:
@@ -313,19 +321,23 @@ A shell's own mark, drawn on its heart and through its ground. It names the shel
 _Avoid_: Seal, glyph, icon, emblem, crest
 
 **Propylaia**:
-The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first few sessions, so the whole loop is seen early. She is the gate Hekate keeps. Her first defeat opens Lilith. She can be retaken like any shell.
-_Avoid_: Naamah (her name before ADR 0020), tutorial, Shell 0, practice shell, intro level
+The threshold shell, first on the ladder and open from the start, averse to no sphere: small enough to fall within the first few sessions, so the whole loop is seen early. It is the gate Hekate keeps, at the Tree's foot. Taking its heart passes the gate, and the first passing opens Lilith. It can be attempted again like any shell.
+_Avoid_: Naamah (its name before ADR 0020), tutorial, Shell 0, practice shell, intro level
 
 **Hekate**:
-The keeper of the threshold and the hive's guide. She speaks to the player at Propylaia, and afterwards when something is first met, in a line or two: imposing and friendly, guiding and never threatening. She is not a shell: she holds no ground and her heart is never taken. The Grimoire stays the reference; nothing she says is needed twice.
+The keeper of the threshold and the hive's guide: a voice, never drawn. She speaks the Opening, teaches each rite the first time it is done, and says a line or two when something is first met: imposing and friendly, guiding and never threatening. She is not a shell: she holds no ground and her heart is never taken. The Grimoire stays the reference; nothing she says is needed twice.
 _Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
 
+**Rite**:
+One of the four turns of the game's rhythm, as Hekate teaches it, once, the first time the player does it: beginning a focus session, tending, taking a breather, swarming. A word of hers alone: buttons and readouts keep their plain names.
+_Avoid_: Ritual, quest, tutorial step
+
 **Redeem**:
-What a shell's first defeat does to the sphere she is averse to. A redeemed sphere grants its virtue, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
+What a shell's first defeat does to the sphere it is averse to. A redeemed sphere grants its virtue, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
 _Avoid_: Unlock, restore, cleanse, purify, awaken
 
 **Choronzon**:
-The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's beeline: during her attempt none can be drawn, so she falls to the build alone. Her first defeat pays a larger bounty than her place would, and opens Satariel.
+The shell of Da'ath, in the Abyss between the seven lower shells and the three supernal ones: the hardest stall in the game, and the only shell with a rule of its own. It scatters the hive's beeline: while it is attempted none can be drawn, so it falls to the build alone. Its first defeat pays a larger bounty than its place would, and opens Satariel.
 _Avoid_: Abyss boss, gatekeeper, final boss
 
 **Satariel**:
@@ -337,7 +349,7 @@ The second supernal shell, averse to Chokmah, opened by Satariel's first defeat.
 _Avoid_: Shell 9, Gha'agsheblah (a different shell)
 
 **Thaumiel**:
-The last named shell, averse to Kether, opened by Ghagiel's first defeat. What comes after her is parked.
+The last named shell, averse to Kether, opened by Ghagiel's first defeat. What comes after it is parked.
 _Avoid_: Shell 10, final shell, last boss
 
 **Completion**:
@@ -345,15 +357,19 @@ The hive taking every cell of a shell whose heart has fallen, which it plays on 
 _Avoid_: Tribute (the trickle it replaced), clear, full clear, 100%
 
 **Tree**:
-The ladder drawn as the Tree of Life, each named shell on the sphere she is averse to: a panel of tending where the player marks the next shell, takes or sets aside its vows and re-attunes habits, all for the next attempt.
+The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. In tending it is where the player marks the next shell and takes or sets aside its vows, for the next attempt.
 _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
+
+**Serpent**:
+The line drawn on the Tree from Propylaia's gate up through each sphere redeemed, in the order they were. It shows the way climbed and does nothing.
+_Avoid_: Snake, progress bar, path (parked, and another thing)
 
 **Mark**:
 The player's choice, in tending, of the shell the next swarm goes to: the marked shell. Unless the player marks another or none, it is the highest open shell. With none marked the hive stays when a heart falls, and plays on to its completion. It was called scouting.
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:
-A hardship the player binds an attempt to, on a shell already beaten, in return for her bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
+A hardship the player binds an attempt to, on a shell already beaten, in return for the shell's bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -361,11 +377,11 @@ The vow under which the shell's ground recovers faster: its struck cells read fe
 _Avoid_: Hard ground, hard mode, tough shell
 
 **Vigil**:
-The vow under which the shell's alarm starts steps higher, more for each level: raids are larger, husks take more, and wax costs more, from the first cell. Not offered on a shell that sends no raids.
+The vow under which the shell's unrest starts steps higher, more for each level: surges are larger, husks take more, and wax costs more, from the first cell. Not offered on a shell that sends no surges.
 _Avoid_: Unwalled (the vow it replaced), alert, heat, hard mode
 
 **Legion**:
-The vow under which more demons stand on the shell, two more for each level, on her formation's demon sites after those already filled. A level is offered on a shell only while her sites last.
+The vow under which more demons stand on the shell, two more for each level, on its formation's demon sites after those already filled. A level is offered on a shell only while those sites last.
 _Avoid_: Horde, swarm (that is the hive's), elite vow, hard mode
 
 **Ascesis**:
@@ -375,7 +391,7 @@ _Avoid_: Thin brood, starvation, fewer bees
 ### Permanence
 
 **Royal jelly**:
-What lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, by its first completion, and by a reliquary's first taking. Kept by the swarm and spent on Queen powers in any tending.
+Attention won back from a shell, and what lasts from one attempt to the next: paid by a shell's bounty when its heart is taken, by its first completion, and by a reliquary's first taking. Kept by the swarm and spent on Queen powers in any tending.
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
@@ -395,11 +411,19 @@ Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding
 _Avoid_: Starting kit (a Queen upgrade of the game as built), head start, free cells
 
 **Habit**:
-A real-world practice the player works on during focus sessions, attuned to one planet, one habit to a planet. It is re-attuned on the Tree, moving to another planet when the hive next swarms, and planet time never moves with it. A planet freed by archiving takes a new habit at the next swarm; one that has held none since the last swarm takes one at once.
-_Avoid_: Task, activity, skill
+An optional label under a planet, for the player's own record: any number to a planet, moved to another at any time. A session may carry one, given before it or after it. Focus time belongs to the planet it was focused under, so moving a habit moves no past time, and a habit changes nothing in the hive.
+_Avoid_: Task, activity, skill, practice (a planet's focus time is that)
+
+**Focus Pillar**:
+A lasting domain of a person's life that focus time is given to: the word the Focus Engine uses, shared by every game on it. There are seven, one a planet, and the set is open to others. Mindhive shows a Pillar as its planet and never writes the word on a screen, since on the Tree of Life a pillar is Severity, Mercy or the Middle.
+_Avoid_: Pillar in Mindhive's copy, habit class, category
+
+**Own line**:
+The player's own words for what a planet means in their life, shown on the session planner in place of what the planet suits.
+_Avoid_: Description, note, bio
 
 **Planet level**:
-A planet's lifelong standing, earned by credited focus time on its habit (☉'s by all credited focus), on the game as built's thresholds. Each is a free level on the planet's building, in every hive. Never bought with honey or jelly and never lost. Derived from planet time, never stored.
+A planet's lifelong standing, earned by credited focus time under it (☉'s by all credited focus), on the game as built's thresholds. Each is a free level on the planet's building, in every hive. Never bought with honey or jelly and never lost. Derived from planet time, never stored.
 _Avoid_: Planet XP, rank, tier
 
 **Achievement**:
@@ -431,7 +455,7 @@ The achievement held only by an imported player whose built hive swarmed at leas
 _Avoid_: Old swarm (its working name), prestige, legacy
 
 **Opus**:
-The achievement held only by an imported player who made at least one Stone in the game as built. It multiplies the honey from deposits. "Stone" names the built deed here alone: in copy it is only ever a class of her ground.
+The achievement held only by an imported player who made at least one Stone in the game as built. It multiplies the honey from deposits. "Stone" names the built deed here alone: in copy it is only ever a class of a shell's ground.
 _Avoid_: Stone, Philosopher's Stone, magnum opus
 
 **Apertum**:
@@ -443,15 +467,15 @@ _Avoid_: Unsealed (its working name), unlocked, open
 Carried from the game as built (`docs/built/GLOSSARY.md`), with the meanings below.
 
 **Focus session**:
-A period of real-world focused work on one habit, or on none, planned or untimed, during which the hive plays itself out without player input.
+A period of real-world focused work under one planet, always one, planned or untimed, during which the hive plays itself out without player input.
 _Avoid_: Flow session, run, work session
 
 **Plan**:
-The habit and length the next focus session will use, kept between sessions. Never the orders.
+The planet and length the next focus session will use, and its habit if it has one, kept between sessions. Never the orders.
 _Avoid_: Preset, setup
 
 **Session planner**:
-The sheet that begins a focus session: the plan's habit and length, the planet the session feeds, and the breather it banks. Titled `Begin focus` on screen.
+The sheet that begins a focus session: the seven planets to choose from, the length, a habit if the player wants one, and the breather it banks. What a planet means comes first, and what it strengthens after. Titled `Begin focus` on screen.
 _Avoid_: Setup screen, start menu, session dialog
 
 **Untimed**:
@@ -471,11 +495,11 @@ The one question asked at the end of a focus session that held away time, before
 _Avoid_: Check-in, confirmation, audit, prompt
 
 **Breather**:
-A timed step away from the screen, banked at the end of a focus session. While it runs, the hive and her husks both play on twice as fast as in a focus session. One left early pays only the time already elapsed.
+A timed step away from the screen, banked at the end of a focus session. While it runs, the hive and the shell's husks both play on twice as fast as in a focus session. One left early pays only the time already elapsed.
 _Avoid_: Break, rest, pause
 
 **Intention**:
-A player-set daily target of focus time for a habit, tracked in the Almanac. It has no effect on the hive.
+A player-set daily target of focus time for a planet, tracked in the Almanac. It has no effect on the hive.
 _Avoid_: Daily goal, quota, streak
 
 **Tending**:
@@ -505,7 +529,7 @@ The voluntary reference where concepts are explained. Nothing forces the player 
 _Avoid_: Encyclopedia, help, tutorial, codex, wiki
 
 **Almanac**:
-The planning view: habits, intentions and focus history. Nothing in it affects the hive.
+The planning view: focus time, intentions and history by planet, each planet's habits inside it. Nothing in it affects the hive.
 _Avoid_: Planner, dashboard, stats page, journal
 
 **Inspector**:
@@ -525,7 +549,7 @@ The strip beneath the session bar that shows the hive's stores and the front's w
 _Avoid_: Resource bar, HUD, stats
 
 **Opening**:
-The quiet plate shown once, before the first screen, saying in a few dry lines what the game is. It stays as the Grimoire's first entry.
+The quiet plate shown once, before the first screen: a wilderness, one drop of honey, and Hekate's voice, with one plain line saying what the game is and how a session works. The drop is the player's attention, and becomes the Heart. It stays as the Grimoire's first entry.
 _Avoid_: Tutorial, onboarding, intro, tour
 
 **Carried plate**:

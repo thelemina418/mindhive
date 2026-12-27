@@ -1,5 +1,7 @@
 # 09: The deeper hive
 
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the planner opens on the planets, and a shell is "it", its alarm its unrest and its raids surges. Not built.
+
 What the hive is made of, how it grows, and what stops it. Decided by the author on 2026-12-23 and 24, in a design grilling after playing `t3/progression` into A'arab Zaraq and in three played rounds of a prototype (`prototypes/deeper-hive/` on the branch `prototype/deeper-hive`; Gamaliel fell at 3:04, Samael at 2:16). ADRs [0033](../adr/0033-each-planet-owns-one-lever.md), [0034](../adr/0034-only-her-shell-is-a-wall.md) and [0035](../adr/0035-some-ground-turns-strike-some-magic.md) say why.
 
 **Where this file and specs 02 to 08 differ, this file wins.** Each of those opens with what still stands in it. Until a ticket builds a part, the code plays the old rule; the ticket that builds it also takes the old section out of its spec.

@@ -1,5 +1,5 @@
 ---
-status: amended by ADR-0028
+status: superseded by ADR-0037
 ---
 # A planet holds one practice, and changes it only in the bivouac
 
