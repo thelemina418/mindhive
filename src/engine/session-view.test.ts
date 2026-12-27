@@ -121,14 +121,14 @@ describe('the run the return report draws (#512)', () => {
     expect(run.ticks).toEqual(sessionTicks(breathing));
   });
 
-  it('keeps the half on a shell that fell with another marked: its cells, her fall, then the new shell’s', () => {
+  it('keeps the half on a shell that fell with another marked: its cells, its fall, then the new shell’s', () => {
     const start = advanceTo(lastCell('gamaliel'), 0);
     const playing = advanceTo(acted(start, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 20 * MIN);
     const { half } = playing.session;
     expect(playing.ladder.shell).toBe('samael');
     const fell = half!.to.played - half!.from.played;
     expect(sessionFall(playing)).toBe(fell);
-    // Her last cell stands on the line at her fall, and points to no cell, as it is not on this map.
+    // The shell's last cell stands on the line at its fall, and points to no cell, as it is not on this map.
     expect(sessionTicks(playing)[0]).toEqual({ step: half!.to.played, won: true, at: fell });
     expect(sessionTicks(playing).slice(1).every((t) => t.at > fell && t.cell !== undefined)).toBe(true);
     const run = reportRun(acted(playing, { type: 'endFocus', at: 20 * MIN }))!;
@@ -142,7 +142,7 @@ describe('the fall on the session’s line (#400, The fall is announced)', () =>
   /** One cell from Gamaliel's heart, nothing marked, focused from 0 and `minutes` in. */
   const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(unmarked(lastCell('gamaliel')), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
 
-  it('stands where her heart was taken, and stays there, with the ticks, as the session runs on', () => {
+  it('stands where the shell’s heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);
     expect(fallen(fell)).toBe(true);
     const at = sessionFall(fell)!;
@@ -157,7 +157,7 @@ describe('the fall on the session’s line (#400, The fall is announced)', () =>
     expect(sessionTicks(later).at(-1)).toMatchObject({ won: true, at });
   });
 
-  it('is not on the line of a session begun after the fall, nor in tending, nor while she stands', () => {
+  it('is not on the line of a session begun after the fall, nor in tending, nor while the shell stands', () => {
     const ended = acted(falling(2), { type: 'endFocus', at: 2 * MIN }, { type: 'dismiss', at: 2 * MIN });
     expect(sessionFall(ended)).toBeNull();
     expect(sessionFall(acted(ended, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();

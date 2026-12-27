@@ -22,7 +22,7 @@ const NURSES = 2;
  * `nurse` with that and
  * a nursery at level 1 with two nurses, taken from the workers, and two
  * wanted, so soldiers enough to strike are trained. Past Propylaia the
- * Armoury's Queen power stands at level 1 too, as her bounty buys it: with
+ * Armoury's Queen power stands at level 1 too, as its bounty buys it: with
  * none, nothing on Lilith's front is struck (#480).
  * `fresh` itself without the parameter.
  */

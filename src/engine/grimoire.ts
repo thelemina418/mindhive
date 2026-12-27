@@ -22,7 +22,7 @@ import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Comb', 'Work', 'Nurse', 'Free level', 'Wax', 'Raid', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Comb', 'Work', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -100,7 +100,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Cell: () => true,
   Places: () => true,
   Shell: () => true,
-  // Her demons are seen from the first tending on a shell whose formation stands any: such a shell attempted, or opened, which never closes.
+  // The shell's demons are seen from the first tending on a shell whose formation stands any: such a shell attempted, or opened, which never closes.
   Demon: (s) => metDemons(s),
   // Each of the shells' own demons as Demon is, once a shell standing one is met (spec 02, The shells' demons).
   Vepar: (s) => metDemons(s, 'vepar'),
@@ -111,7 +111,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Raum: (s) => metDemons(s, 'raum'),
   Vinea: (s) => metDemons(s, 'vinea'),
   Propylaia: () => true,
-  // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened her by a fall (#305).
+  // Each later shell's entry, as the shell opens, or while it is attempted: a save on Lilith from before Propylaia has not opened it by a fall (#305).
   ...byLaterShell((shell) => (s: GameState) => opens(s.ladder.defeats, shell.id) || s.ladder.shell === shell.id),
   // One entry for every numbered shell, from Shell 11's opening.
   'Numbered shells': (s) => opens(s.ladder.defeats, shellAt(LAST_NAMED + 1).id),
@@ -119,7 +119,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Swarm: flagged('Swarm'),
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
-  // From the first defeat: the mark and her completion are planned on the Tree, which the defeats open.
+  // From the first defeat: the mark and the shell's completion are planned on the Tree, which the defeats open.
   Mark: (s) => s.ladder.defeats.length > 0,
   Completion: (s) => s.ladder.defeats.length > 0,
   // From the first tending on a shell that has them, as demons are, or once one has ever been taken.
@@ -151,12 +151,12 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   'Free level': showsPlanets,
   // Once a nursery has been raised to train one.
   Nurse: (s) => s.buildings.nursery.level > 0,
-  // Her push back (spec 09): the Chandlery, wax, her raids and their husks from the first tending on a shell that sends raids, derived from the shell attempted.
+  // The shell's push back (spec 09): the Chandlery, wax, its surges and their husks from the first tending on a shell that sends surges, derived from the shell attempted.
   Chandlery: showsWalls,
   Wax: showsWalls,
-  Raid: showsWalls,
+  Surge: showsWalls,
   Husk: showsWalls,
-  // Magic and her classes of ground: from the first tending on a shell with them, or once one is opened, which never closes.
+  // Magic and the shell's classes of ground: from the first tending on a shell with them, or once one is opened, which never closes.
   Shrine: metMagic,
   Class: metMagic,
 };

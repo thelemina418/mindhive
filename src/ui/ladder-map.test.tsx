@@ -45,7 +45,7 @@ afterEach(() => {
 });
 
 describe('a later shell on screen (spec 06, The map)', () => {
-  it('draws Gha’agsheblah’s whole formation, 101 cells and nothing on its gaps, her heart marked at the far tooth’s tip', () => {
+  it('draws Gha’agsheblah’s whole formation, 101 cells and nothing on its gaps, the shell’s heart marked at the far tooth’s tip', () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     expect(root.querySelectorAll('[data-cell]')).toHaveLength(101);
     expect(root.querySelectorAll('[data-cell].held')).toHaveLength(4);
@@ -62,12 +62,12 @@ describe('a later shell on screen (spec 06, The map)', () => {
     const ghagsheblah = viewBoxOf(draw(initialState(11, 'ghagsheblah')));
     fitted('lilith').forEach((n, i) => expect(lilith[i], `Lilith ${i}`).toBeCloseTo(n, 1));
     fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Gha'agsheblah ${i}`).toBeCloseTo(n, 1));
-    // Her larger formation is a larger view box, scaled into the plate, which never scrolls to show it.
+    // The shell's larger formation is a larger view box, scaled into the plate, which never scrolls to show it.
     expect(ghagsheblah[2]! * ghagsheblah[3]!).toBeGreaterThan(lilith[2]! * lilith[3]!);
     for (const svg of document.querySelectorAll('svg.map')) expect(svg.getAttribute('width')).toBeNull();
   });
 
-  it('gives the phone’s map box each formation’s own aspect (#319), the same however far the hive has taken her', () => {
+  it('gives the phone’s map box each formation’s own aspect (#319), the same however far the hive has taken the shell', () => {
     const aspect = (root: HTMLElement) => root.querySelector<SVGElement>('svg.map')!.style.getPropertyValue('--aspect');
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
       const [, , w, h] = fitted(shell);
@@ -83,7 +83,7 @@ describe('a later shell on screen (spec 06, The map)', () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     await click(cellAt(root, '5,3'));
     const card = () => [root.querySelector('[aria-label="Inspector"] .inspector-head')!.textContent, root.querySelector('[aria-label="Inspector"] .inspector-under')!.textContent];
-    // Her heart by her name; a cell of hers with her name under its heading.
+    // The shell's heart by its name; a cell of the shell's with its name under its heading.
     expect(card()).toEqual(["Gha'agsheblah’s heart", 'depth 29']);
     await click(cellAt(root, '5,0'));
     expect(card()).toEqual(['Cell', "Gha'agsheblah’s · depth 5"]);

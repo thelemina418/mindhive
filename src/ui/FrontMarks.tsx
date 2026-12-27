@@ -1,9 +1,9 @@
 /**
  * What the map draws across cells (`DESIGN.md`, the map):
  * on an edge of the front struck across with places free, the soldiers
- * striking against its places, on a disc of the sheet just inside her cell; her
- * husks in flight, each a dart in her hue on a dotted path from her heart,
- * and a ring in her hue round the cell it flies at. The count is one of the
+ * striking against its places, on a disc of the sheet just inside the shell's cell; the shell's
+ * husks in flight, each a dart in its hue on a dotted path from its heart,
+ * and a ring in its hue round the cell it flies at. The count is one of the
  * map's two numbers.
  * Each carries data attributes for tests and the measure script.
  */
@@ -12,18 +12,18 @@ import { centreOf, R } from './geometry';
 import { f2, hexAt } from './mapArt';
 import { counted, type HuskReading, type MapReading } from './mapReading';
 
-/** How far past the edge, into her cell, an edge's count stands: behind the middle of an edge at her cell's side, its rim on the seam (#516); on a slanted edge, less far in and this far along it, toward her cell's side. */
+/** How far past the edge, into the shell's cell, an edge's count stands: behind the middle of an edge at its cell's side, its rim on the seam (#516); on a slanted edge, less far in and this far along it, toward the shell's cell's side. */
 export const COUNT_IN = 2.5;
-/** On a slanted edge the disc stands in her cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
+/** On a slanted edge the disc stands in the shell's cell's corner, its rim on the seam, so the widest time a cell is written (`99:59`) is clear of it (#388). */
 const COUNT_SLANT = { in: 1.6, along: 3.65 };
 /** The disc's radius, in map units. */
 const COUNT_R = 2.4;
 
 /**
- * Where an edge's count is written: just inside her cell, since the edge
- * itself is the soldiers', who line it (ADR 0025). Her cell keeps its
+ * Where an edge's count is written: just inside the shell's cell, since the edge
+ * itself is the soldiers', who line it (ADR 0025). The shell's cell keeps its
  * number in its middle, or below a mark that stands there, so across a
- * slanted edge the count stands toward her cell's side, clear of it.
+ * slanted edge the count stands toward its cell's side, clear of it.
  */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];
@@ -31,7 +31,7 @@ function edgePoint(from: string, to: string): { x: number; y: number } {
   const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
   const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
   if (Math.abs(uy) < 0.1) return { x: mx + ux * COUNT_IN, y: my + uy * COUNT_IN };
-  // Along the edge, the way that leads to her cell's side: toward her middle's height.
+  // Along the edge, the way that leads to the shell's cell's side: toward its middle's height.
   const side = Math.sign(ux) * Math.sign(uy);
   return { x: mx + ux * COUNT_SLANT.in - side * uy * COUNT_SLANT.along, y: my + uy * COUNT_SLANT.in + side * ux * COUNT_SLANT.along };
 }
@@ -71,7 +71,7 @@ export function HuskFlight({ from, to, along, target, left }: { from: { x: numbe
   );
 }
 
-/** A husk in flight, from her heart (`from`) or from the demon that sent it (spec 02, The shells' demons). */
+/** A husk in flight, from the shell's heart (`from`) or from the demon that sent it (spec 02, The shells' demons). */
 function Husk({ husk, from }: { husk: HuskReading; from: { x: number; y: number } }) {
   return <HuskFlight from={husk.from === undefined ? from : centreOf(husk.from)} to={centreOf(husk.target)} along={husk.along} target={husk.target} left={husk.left} />;
 }

@@ -32,11 +32,11 @@ export const isPinned = (shell: ShellId): boolean => (PINNED as readonly ShellId
  * The plain player's falls on the shells set by play, in credited hours, as
  * pinned (#352, from `npm run pace`; every seed alike, since both formations
  * and their deposits are fixed). The ladder's cumulative targets past Lilith
- * run from hers.
+ * run from Lilith's.
  */
 export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5171 / 3600, lilith: 15375 / 3600 };
 
-/** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times her pinned fall. */
+/** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times its pinned fall. */
 export const PINNED_SLACK = 2;
 
 /** Each derived shell's own time, in credited hours (progression-map.md, The ladder: Time for it). */
@@ -71,7 +71,7 @@ function fallsAt(shell: ShellId): number {
 /** A derived shell falls within this share of its cumulative time either side (spec 06, Pace runner: ±15%). */
 export const FALL_BAND = 0.15;
 
-/** The credited hours `shell`'s first fall is due within: a shell set by play any time up to `PINNED_SLACK` × her pin. */
+/** The credited hours `shell`'s first fall is due within: a shell set by play any time up to `PINNED_SLACK` × its pin. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
   isPinned(shell) ? { from: 0, to: fallsAt(shell) * PINNED_SLACK } : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
@@ -214,7 +214,7 @@ export const into = (report: PaceReport, index: number, id: string): number | un
 /** Each per-attempt target `attempt` (`index` in the run) missed, in words (progression-map.md, Within an attempt; spec 05's guardrail; spec 06's flicker). */
 function attemptMissed(report: PaceReport, attempt: Attempt, index: number): string[] {
   const out: string[] = [];
-  // A shell set by play is held to the hard checks alone (#352): no flat stretch over 3 hours, no flicker (and her fall, judged with the ladder's).
+  // A shell set by play is held to the hard checks alone (#352): no flat stretch over 3 hours, no flicker (and its fall, judged with the ladder's).
   if (isPinned(attempt.shell)) return hardMissed(attempt).map((m) => `${shellById(attempt.shell).name}: ${m}`);
   const length = (attempt.to - attempt.from) * 60;
   const first = into(report, index, 'first-ground');

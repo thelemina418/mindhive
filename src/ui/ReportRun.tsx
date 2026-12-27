@@ -19,7 +19,7 @@ export function ReportRun({ run, hue }: { run: EndedRun; hue: string }) {
   const { seconds, ticks, falls, gained, lost } = run;
   const reads = [`${wholeMinutes(seconds)} min`, cells(gained, 'gained'), cells(lost, 'lost'), ...falls.map((at) => `heart taken at ${timer(Math.floor(at))}`)].join(' · ');
   return (
-    <div class="session-line report-run" style={{ '--her': hue }}>
+    <div class="session-line report-run" style={{ '--shell': hue }}>
       <span class="rule" style={{ '--run': '1', '--gaps': String(Math.max(1, gaps(seconds / 60))) }}>
         <span class="meter" role="img" aria-label={reads}>
           <span class="run" />

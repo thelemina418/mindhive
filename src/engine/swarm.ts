@@ -32,17 +32,17 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
  * The shell the next swarm goes to now (spec 06, Marking): the one marked
  * by hand, none, or the highest open. Read at the swarm, by itself or by
  * hand: from a shell that stands, with the mark following, a swarm by hand
- * goes to the highest open shell then, a fresh start on her while she is it
+ * goes to the highest open shell then, a fresh start on it while it is it
  * (Made exact by #443), and Swarm's asking names it (`swarmAsks`).
  */
 export const marked = (state: Pick<GameState, 'mark' | 'ladder'>): ShellId | null => (state.mark === 'highest' ? nextUp(state.ladder.defeats) : state.mark === 'none' ? null : state.mark);
 
-/** The highest open shell as it will be once the shell attempted falls: the one above her, at the least. What the mark follows, read before the fall. */
+/** The highest open shell as it will be once the shell attempted falls: the one above it, at the least. What the mark follows, read before the fall. */
 const followed = (state: GameState): ShellId => shellAt(Math.max(highestFallen(state.ladder.defeats), shellOf(state).place) + 1).id;
 
 /**
  * The shell the hive swarms to when the shell attempted falls (spec 06,
- * Guardrails): the one marked by hand, none, or the highest open as her
+ * Guardrails): the one marked by hand, none, or the highest open as its
  * fall leaves it, so a shell's first defeat marks the shell it opens. What
  * the Tree marks and the Swarm line names.
  */
@@ -60,7 +60,7 @@ export const mark = (state: GameState, shell: ShellId | null): GameState => (may
 /** Whether Swarm may be taken by hand, its cadence aside: offered, and a shell marked to fly to. With none it asks for one. */
 export const maySwarm = (state: GameState): boolean => showsSwarm(state) && marked(state) !== null;
 
-/** The shell `to` as a swarm from the shell attempted names it: `a fresh Gamaliel` for her own, else its name. */
+/** The shell `to` as a swarm from the shell attempted names it: `a fresh Gamaliel` for that one again, else its name. */
 const named = (state: GameState, to: ShellId): string => (to === state.ladder.shell ? `a fresh ${shellOf(state).name}` : shellById(to).name);
 
 /** The one line Swarm asks before leaving a shell that still stands, naming where it flies (`Swarm to Samael · Gamaliel stands · no bounty`), or null from a fallen one, which it leaves at once, and with none marked. */
@@ -72,17 +72,16 @@ export function swarmAsks(state: GameState): string | null {
 /**
  * The tending panel's Swarm line (spec 06, Guardrails, as revised: a swarm
  * by itself never surprises the player): where the hive goes and when.
- * Before the fall, `Swarms to Samael when Gamaliel falls` (`… to a fresh
- * Gamaliel …` when she is the one marked), or `Stays when Gamaliel falls`
+ * Before the fall, `Swarms to Samael after Gamaliel` (`… to a fresh
+ * Gamaliel after this one` when it is the one marked), or `Stays after Gamaliel`
  * with none; after it, `Swarm to Samael`, or `Mark a shell to swarm` with
  * none.
  */
 export function swarmLine(state: GameState): string {
   const to = swarmsTo(state);
-  const here = shellOf(state).name;
   const where = to === null ? null : named(state, to);
   if (fallen(state)) return where === null ? 'Mark a shell to swarm' : `Swarm to ${where}`;
-  return where === null ? `Stays when ${here} falls` : `Swarms to ${where} when ${here} falls`;
+  return where === null ? `Stays after ${shellOf(state).name}` : `Swarms to ${where} after ${to === state.ladder.shell ? 'this one' : shellOf(state).name}`;
 }
 
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
@@ -90,8 +89,8 @@ export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32
 
 /**
  * What an attempt on `shell` under `vows` begins with, laid out from
- * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) of her own
- * brood, Ascesis's smaller, and her own honey; and the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
+ * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) with the brood
+ * it starts with, Ascesis's smaller, and its honey; and the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
  * 04, The beeline), an aim of `beeline` going back to the aim it was drawn
  * over. Orders `state` does not hold are a new game's. The
  * swarm begins one, and so does a save whose attempt was in progress when

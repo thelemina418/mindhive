@@ -64,7 +64,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * never reaches, the Inspector's one fixed block (Hekate's lines in it while
  * it is blank, #346) and the planet row once a planet has a level (spec
  * 07); at the right the tending panel in its three groups (`Column`). The
- * caste breakdown is the panel's Bees group, the front's word and her alarm
+ * caste breakdown is the panel's Bees group, the front's word and the shell's unrest
  * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
  * beside the bees (#504). The honesty and
  * return reports, while owed, are a modal over the whole screen on every
@@ -203,7 +203,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <TreePage state={s} dispatch={dispatch} now={now} />
             ) : (
               <>
-            {/* In tending a drag draws the beeline from the hive's ground across hers (spec 04, The beeline); a drag elsewhere pans. */}
+            {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
             <ShellMap
               state={s}
               selected={selected}

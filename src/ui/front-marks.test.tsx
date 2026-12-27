@@ -14,7 +14,7 @@ import { broodOf, trained } from '../engine/ground.test-helper';
 /**
  * The strike across edges as the map marks it (`DESIGN.md`,
  * the map; #341, #367): soldiers striking against how many may on an edge
- * that is not full, her demons each by a mark of its own, and no word over any
+ * that is not full, the shell's demons each by a mark of its own, and no word over any
  * cell.
  */
 
@@ -64,7 +64,7 @@ describe('the strike on the map (#341, #367)', () => {
     expect(root.querySelectorAll('svg.map [data-edge]')).toHaveLength(0);
   });
 
-  it('marks each of her demons by a mark of its own from the first tending, and writes no word for it', () => {
+  it('marks each of the shell’s demons by a mark of its own from the first tending, and writes no word for it', () => {
     const root = draw(initialState(3));
     const demons = [...root.querySelectorAll('svg.map [data-demon]')].map((e) => [e.closest('[data-cell]')!.getAttribute('data-cell'), e.getAttribute('data-demon'), e.textContent]).sort();
     expect(demons).toEqual([

@@ -14,7 +14,7 @@ function near(state: GameState, key: string): GameState {
 
 const awake = (s: GameState, key: string): boolean => demonReadings(s).find((d) => d.key === key)?.awake ?? false;
 
-// Golachab's Halphas stands on 12,-4, her Valefor on 5,4.
+// Golachab's Halphas stands on 12,-4, its Valefor on 5,4.
 const HALPHAS = '12,-4';
 const VALEFOR = '5,4';
 

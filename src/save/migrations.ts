@@ -1,6 +1,7 @@
 import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, layOut, shellById, type Deeds, type GameState, type Orders } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
+import { OLD_AIM_ENTRY, withAim, withOnlyUsable } from './aim-migration';
 import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
 import { envelopeSeed } from './envelope-seed';
 import { withCells } from './cells-migration';
@@ -16,9 +17,10 @@ import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withPlanets } from './planet-migration';
-import { withRaids } from './wax-migration';
+import { withWaxLaid } from './wax-migration';
+import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
-import { deedsFit, isPlain, renamedEntry } from './shape';
+import { deedsFit, isPlain } from './shape';
 
 /**
  * The save's envelope and how an older one is brought up to the current version: the migrations, one per version. What is written to storage and exported, as JSON. `format` tells the
@@ -40,7 +42,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 47;
+export const SAVE_VERSION = 48;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -130,13 +132,13 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   36: (blob) => ({ ...blob, version: 37, state: withLevers(blob.state) }),
   // 38 lets cells rise without end and brings the builders' priority (spec 09, Cells; #476).
   37: (blob) => ({ ...blob, version: 38, state: withCells(blob.state) }),
-  // 39 brings her raids and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
-  38: (blob) => ({ ...blob, version: 39, state: withRaids(blob.state) }),
-  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and raids (spec 09, The two arms; #482).
+  // 39 brings her surges and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
+  38: (blob) => ({ ...blob, version: 39, state: withWaxLaid(blob.state) }),
+  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and surges (spec 09, The two arms; #482).
   39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
   // 41 brings a Queen power a lever and pays back what the old ones cost, and marks the shell it scouted (spec 09, What lasts; #480).
   40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
-  // 42 brings Gamaliel's own holds and raids, and a Vepar that sends with her raids (spec 09, Demons; #483).
+  // 42 brings Gamaliel's own holds and surges, and a Vepar that sends with her surges (spec 09, Demons; #483).
   41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
   // 43 takes the buildings off the map, into the Heart (ADR 0036; #520).
   42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
@@ -148,35 +150,14 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   45: (blob) => ({ ...blob, version: 46, state: withWorks(blob.state) }),
   // 47 gives a session to a planet, with a habit as its label (ADR 0037; #531).
   46: (blob) => ({ ...blob, version: 47, state: withPlanets(blob.state) }),
+  // 48 names a shell's raids its surges, in the counts and the Grimoire's pages read (spec 10, The shells' words; #532).
+  47: (blob) => ({ ...blob, version: 48, state: withSurges(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
 const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];
-/** The Grimoire's entry for the order before version 23. */
-const OLD_AIM_ENTRY = 'Push';
 /** The Grimoire's entry for propolis before version 26 (`withCombs` renames it). */
 const OLD_PROPOLIS_ENTRY = 'Allowance';
-
-/**
- * A version 22 state with its orders' `push` renamed `aim` (ADR 0025): a
- * save with a rally marker set aims at it, `rally`, as its soldiers already
- * did; any other keeps its choice. Orders that already hold an aim (as
- * `tendedHive` writes them, through the engine) keep it unless a marker is
- * set. The Grimoire's entry read keeps its place under its new name.
- */
-function withAim(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.orders)) return state;
-  const { push, ...orders } = state.orders;
-  const aim = typeof orders.rally === 'string' ? 'rally' : (orders.aim ?? push);
-  return { ...state, orders: { ...orders, aim }, grimoire: renamedEntry(state.grimoire, OLD_AIM_ENTRY, 'Aim') };
-}
-
-/** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */
-function withOnlyUsable(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.orders) || !('capped' in state.orders)) return state;
-  const { capped, ...orders } = state.orders;
-  return { ...state, orders: { onlyUsable: capped, ...orders } };
-}
 
 /** Nothing counted, as version 20 wrote it: a literal, whatever a new attempt's tally becomes. */
 const EMPTY_TALLY = encode({

@@ -1,10 +1,10 @@
 /**
  * The two arms (spec 09, Bees, Places; The two arms; spec 04, The beeline;
- * ADRs 0025 and 0035). Soldiers strike from a held cell into a cell of hers
+ * ADRs 0025 and 0035). Soldiers strike from a held cell into a cell of the shell's
  * beside it, each at what that held cell's level gives; an edge has places
- * for so many (`edgePlaces`). Melissae work magic on any cell of hers up to
+ * for so many (`edgePlaces`). Melissae work magic on any cell of the shell's up to
  * two deep, so many places to a cell. A cell's ratings turn a part of each
- * away. The aim ranks her cells for both, the beeline's first while it is
+ * away. The aim ranks the shell's cells for both, the beeline's first while it is
  * `beeline`. Each arm fills the places of the first cells they beat, and
  * those left over crowd the first cell the two beat together. Pure.
  */
@@ -22,7 +22,7 @@ import { crowdDoes, NO_WORKS, placesFrom, type Stood } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** One edge into a cell of hers: the held cell the soldiers stand on, what its level multiplies their strike by, how many strike in full across it (`places`), what one crowding it does (`does`), and how many do, those crowding it among them. */
+/** One edge into a cell of the shell's: the held cell the soldiers stand on, what its level multiplies their strike by, how many strike in full across it (`places`), what one crowding it does (`does`), and how many do, those crowding it among them. */
 export interface Edge {
   readonly from: string;
   readonly gives: number;
@@ -32,7 +32,7 @@ export interface Edge {
 }
 
 /**
- * A cell of hers as the two arms read it: its edges the strongest first
+ * A cell of the shell's as the two arms read it: its edges the strongest first
  * (none on a cell deeper than the front), what gets through its ratings a
  * second with every place taken (`full`), the strike and the magic getting
  * through now, the melissae working on it, and what it recovers now.
@@ -93,8 +93,8 @@ function across(edges: readonly Edge[], soldiers: number, each: number): { edges
   return { edges: stood, strike: stood.reduce((n, e) => n + worksAs(e.soldiers, e.places, e.does) * e.gives, 0) * each };
 }
 
-/** A cell of hers before the arms are sent: its edges, none struck yet, what gets through with every place taken, and what a soldier's strike (before its cell's level) and a melissa's magic come to there past its ratings. */
-export interface HerCell {
+/** A cell of the shell's before the arms are sent: its edges, none struck yet, what gets through with every place taken, and what a soldier's strike (before its cell's level) and a melissa's magic come to there past its ratings. */
+export interface ShellCell {
   readonly key: string;
   readonly edges: readonly Edge[];
   readonly full: number;
@@ -102,11 +102,11 @@ export interface HerCell {
   readonly magic: number;
 }
 
-/** What reading her cells takes: `StrikeInput` less what changes each second. */
+/** What reading the shell's cells takes: `StrikeInput` less what changes each second. */
 type Reading = Pick<StrikeInput, 'counted' | 'stood' | 'aim' | 'beeline' | 'each' | 'magic'>;
 
 /** Each of `keys` with its edges, the strongest first (ties by key), none struck yet, and what gets through with every place taken. */
-function edgesOf(shell: Shell, cells: Cells, { counted, stood, each, magic }: Omit<Reading, 'aim' | 'beeline'>, keys: readonly string[]): HerCell[] {
+function edgesOf(shell: Shell, cells: Cells, { counted, stood, each, magic }: Omit<Reading, 'aim' | 'beeline'>, keys: readonly string[]): ShellCell[] {
   return keys.map((key) => {
     const places = edgePlaces(shell, cells, key);
     const edges = neighbours(shell, key)
@@ -118,7 +118,7 @@ function edgesOf(shell: Shell, cells: Cells, { counted, stood, each, magic }: Om
   });
 }
 
-/** Her cells within `deep` of the ground `from` is the edge of, along the ground: `from` itself, and each layer past it. */
+/** The shell's cells within `deep` of the ground `from` is the edge of, along the ground: `from` itself, and each layer past it. */
 function within(shell: Shell, cells: Cells, from: readonly string[], deep: number): Set<string> {
   const seen = new Set(from);
   let edge = from;
@@ -129,7 +129,7 @@ function within(shell: Shell, cells: Cells, from: readonly string[], deep: numbe
   return seen;
 }
 
-/** Her cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground, and `works.spire` deeper from each of `spires`. */
+/** The shell's cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground, and `works.spire` deeper from each of `spires`. */
 export function deepOf(shell: Shell, cells: Cells, front: readonly string[], spires: ReadonlySet<string> = NO_WORKS.spire): string[] {
   const { deep } = TUNING.magic;
   const seen = within(shell, cells, front, deep);
@@ -141,8 +141,8 @@ export function deepOf(shell: Shell, cells: Cells, front: readonly string[], spi
 /**
  * The aim's order over `front` (spec 04, Orders; ADR
  * 0025): `wide` the cell the two arms wear hardest with every place taken, then the
- * shallowest; `heart` the nearest her heart, then the hardest worn;
- * `deposits` (as written, not played) the nearest a deposit of hers less
+ * shallowest; `heart` the nearest the shell's heart, then the hardest worn;
+ * `deposits` (as written, not played) the nearest a deposit of the shell's less
  * its yield ÷ 4, then as `wide`; `beeline` the beeline's next cell (the
  * first of its cells the hive doesn't hold) first when it is on the front,
  * then as `wide`, and `wide` alone when the soldiers can't reach it or there
@@ -161,15 +161,15 @@ function ranked<C extends { key: string; full: number }>(shell: Shell, cells: Ce
   return [...front].sort((a, b) => pull(a.key) - pull(b.key) || by(a, b) || byKey(a.key, b.key));
 }
 
-/** Her cells as the aim ranks them: the front's, and those deeper that melissae reach, none without a Shrine at work; and the order melissae take them in. */
+/** The shell's cells as the aim ranks them: the front's, and those deeper that melissae reach, none without a Shrine at work; and the order melissae take them in. */
 export interface Sighted {
-  readonly front: readonly HerCell[];
-  readonly deep: readonly HerCell[];
-  readonly forMagic: readonly HerCell[];
+  readonly front: readonly ShellCell[];
+  readonly deep: readonly ShellCell[];
+  readonly forMagic: readonly ShellCell[];
 }
 
 /**
- * Her cells as the aim ranks them, with their edges: all of the plan but
+ * The shell's cells as the aim ranks them, with their edges: all of the plan but
  * where the bees go, so a play that trains bees every second ranks them only
  * when the ground, a level or the work of each changes. Soldiers take the
  * front in this order; melissae take the beeline's cells in reach first, in
@@ -178,7 +178,7 @@ export interface Sighted {
  */
 export function sighted(shell: Shell, cells: Cells, input: Reading): Sighted {
   const on = frontOf(shell, cells);
-  const rank = (keys: readonly string[]): HerCell[] => ranked(shell, cells, edgesOf(shell, cells, input, keys), input.aim, input.beeline);
+  const rank = (keys: readonly string[]): ShellCell[] => ranked(shell, cells, edgesOf(shell, cells, input, keys), input.aim, input.beeline);
   const front = rank(on);
   if (input.magic === 0) return { front, deep: [], forMagic: [] };
   const deep = rank(deepOf(shell, cells, on, input.stood.spire));
@@ -188,7 +188,7 @@ export function sighted(shell: Shell, cells: Cells, input: Reading): Sighted {
 }
 
 /**
- * Where `soldiers` and `melissae` go on her cells (spec 09, Where they go).
+ * Where `soldiers` and `melissae` go on the shell's cells (spec 09, Where they go).
  * In the aim's order each cell of the front has its places filled, the
  * strongest edge's first, if the soldiers there beat its recovery or take it
  * outright this second; a cell they don't is passed over. Then melissae fill
@@ -201,7 +201,7 @@ export function sighted(shell: Shell, cells: Cells, input: Reading): Sighted {
  */
 export const strikePlan = (shell: Shell, cells: Cells, arms: Arms, input: StrikeInput): StrikePlan => sentOver(sighted(shell, cells, input), arms, input);
 
-/** `strikePlan`, her cells ranked already (`sighted`). */
+/** `strikePlan`, the shell's cells ranked already (`sighted`). */
 export function sentOver({ front, deep, forMagic }: Sighted, arms: Arms, input: Pick<StrikeInput, 'recovery' | 'hold'>): StrikePlan {
   const placesAt = front.map((c) => c.edges.reduce((n, e) => n + e.places, 0));
   const beats = (key: string, worn: number): boolean => worn > input.recovery(key) || worn >= input.hold(key);
@@ -209,8 +209,8 @@ export function sentOver({ front, deep, forMagic }: Sighted, arms: Arms, input: 
   const soldiers = new Map<string, number>();
   const melissae = new Map<string, number>();
   // What gets through at a cell a second, with those sent and `s` and `m` more.
-  const strikeAt = (c: HerCell, s = 0): number => across(c.edges, (soldiers.get(c.key) ?? 0) + s, c.each).strike;
-  const magicAt = (c: HerCell, m = 0): number => worksAs((melissae.get(c.key) ?? 0) + m, TUNING.places.melissae) * c.magic;
+  const strikeAt = (c: ShellCell, s = 0): number => across(c.edges, (soldiers.get(c.key) ?? 0) + s, c.each).strike;
+  const magicAt = (c: ShellCell, m = 0): number => worksAs((melissae.get(c.key) ?? 0) + m, TUNING.places.melissae) * c.magic;
   let left = arms.soldiers;
   front.forEach((c, i) => {
     const n = Math.min(left, placesAt[i]!);
@@ -238,7 +238,7 @@ export function sentOver({ front, deep, forMagic }: Sighted, arms: Arms, input: 
       over = 0;
     }
   }
-  const read = (c: HerCell): FrontStrike => ({
+  const read = (c: ShellCell): FrontStrike => ({
     key: c.key,
     full: c.full,
     recovery: input.recovery(c.key),

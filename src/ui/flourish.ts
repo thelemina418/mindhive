@@ -2,7 +2,7 @@
  * The map's flourishes (ADR 0025, Won and lost): one short mark for each
  * change on the map, under 600 ms and never looping. A cell changing side
  * (`taken` by the hive: it turns honey from the striking edge across;
- * `retaken` by the shell: it drains to her hue from the side her husk
+ * `retaken` by the shell: it drains to its hue from the side its husk
  * came), a building raised (its sign, at the Heart), a comb raised a level (its workers
  * going into it, spec 04, Combs), and a shell's heart falling. Each is
  * found by comparing the map with the last frame's, and lasts `FLOURISH_MS`
@@ -20,7 +20,7 @@ export interface Flourish {
   readonly kind: FlourishKind;
   /** Wall ms it began. */
   readonly at: number;
-  /** The edge (0–5: E SE SW W NW NE) the change came across, or -1: a cell taken, the edge from the highest-levelled held cell beside it, which the strike fills first; a cell retaken, the edge nearest her heart, where her husk flew from. */
+  /** The edge (0–5: E SE SW W NW NE) the change came across, or -1: a cell taken, the edge from the highest-levelled held cell beside it, which the strike fills first; a cell retaken, the edge nearest the shell's heart, where its husk flew from. */
   readonly edge: number;
   readonly building?: BuildingKind;
 }
@@ -80,8 +80,8 @@ export function flourish(last: Flourishes | null, state: GameState, now: number)
     if (was === undefined || was === cell.side) continue;
     changed = true;
     const beside = neighbours(shell, key).filter((n) => cells[n]?.side === cell.side);
-    const her = heartOf(shell);
-    const from = [...beside].sort((a, b) => (cell.side === 'hive' ? levelIn(state.levels, b) - levelIn(state.levels, a) : distance(shell, a, her) - distance(shell, b, her)) || byKey(a, b))[0];
+    const shellHeart = heartOf(shell);
+    const from = [...beside].sort((a, b) => (cell.side === 'hive' ? levelIn(state.levels, b) - levelIn(state.levels, a) : distance(shell, a, shellHeart) - distance(shell, b, shellHeart)) || byKey(a, b))[0];
     add(key, cell.side === 'hive' ? 'taken' : 'retaken', from === undefined ? -1 : edgeTo(key, from));
     if (key === heartOf(shell) && cell.side === 'hive') add(key, 'heart');
   }

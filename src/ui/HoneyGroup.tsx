@@ -10,7 +10,7 @@
  *                 saved too, and beside the caption how many workers the
  *                 ground still has room for (pointed at, it rings the cells
  *                 with room), or how many crowd it.
- *   The deposits  one row a yield her ground has, so no row comes or goes
+ *   The deposits  one row a yield the shell's ground has, so no row comes or goes
  *                 while a shell stands, in a building's own row (#500): the
  *                 level of the comb that gains most next, and what it gains
  *                 with every place taken; how many are held, which opens every
@@ -42,7 +42,7 @@ export interface HoneyGroupProps {
 
 const count = (n: number): string => fmt(D(Math.round(n)));
 
-/** The yields above ×1 on the shell's ground, the highest first: the rows the group keeps while she stands. */
+/** The yields above ×1 on the shell's ground, the highest first: the rows the group keeps while it stands. */
 const yieldsOf = (s: GameState): Yield[] => ([8, 4] as const).filter((y) => Object.entries(s.map.cells).some(([key, c]) => key !== HEART && c.yield === y));
 
 export function HoneyGroup({ state: s, dispatch, now }: HoneyGroupProps) {

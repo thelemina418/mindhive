@@ -1,4 +1,4 @@
-/** The two arms (spec 09, The two arms; ADR 0035; #482): her classes of ground, magic up to two deep, cells worn open ahead of the hive, and where soldiers and melissae go. */
+/** The two arms (spec 09, The two arms; ADR 0035; #482): the shell's classes of ground, magic up to two deep, cells worn open ahead of the hive, and where soldiers and melissae go. */
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, aimReadout, buildingsHere, classOf, CLASSES, defeatsOf, DEMON_CLASS, demonsOf, depthOf, fallen, fullShellHold, hasMagic, HEART, heartOf, isOpen, leverReadout, magics, mapCells, neighbours, NO_QUEEN, ratingsOf, returnReport, SHELLS, shellAt, shellById, strikePlanOf, strikes, TUNING, workingNow, type CellClass, type GameState, type Orders } from './engine';
 import { acted } from './cadence.test-helper';
@@ -14,27 +14,27 @@ const cellsOf = (c: CellClass): string[] => mapCells(GAMALIEL).map((p) => p.key)
 /** The rim on Gamaliel, whole: the front runs along the Veiled arch above and the Stone one below. */
 const RIM = ['2,-1', '2,-2', '1,1', '0,2', '3,-2', '3,-3', '1,2', '0,3'];
 
-/** The Armoury's and the Shrine's Queen powers a hive that beats her cells one by one has: each arm × 9. */
+/** The Armoury's and the Shrine's Queen powers a hive that beats the shell's cells one by one has: each arm × 9. */
 const POWERS = { ...NO_QUEEN, Mars: 2, Moon: 2 };
 
-/** A hive on Gamaliel with its rim, `soldiers` and `melissae` trained and every cell of hers at full hold, on `orders`. */
+/** A hive on Gamaliel with its rim, `soldiers` and `melissae` trained and every cell of the shell's at full hold, on `orders`. */
 function hive(arms: { soldiers?: number; melissae?: number }, orders: Partial<Orders> = {}, more: readonly string[] = []): GameState {
   const s = trained(alsoHeld(crafted({}, 200, 'gamaliel'), ...RIM, ...more), arms);
   return { ...s, queen: POWERS, orders: { ...s.orders, ...orders } };
 }
 
-/** `state` with `key` of hers at `hold`. */
+/** `state` with `key` of the shell's at `hold`. */
 const at = (state: GameState, key: string, hold: number): GameState => ({ ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...state.map.cells[key]!, hold: D(hold) } } } });
 
 /** What one soldier strikes for and one melissa's magic comes to a second, before a rating. */
 const each = (s: GameState) => ({ strike: workingNow(s).armoury.each, magic: workingNow(s).shrine.each });
 
-const onHer = (s: GameState) => {
+const onShell = (s: GameState) => {
   const plan = strikePlanOf(s);
   return [...plan.front, ...plan.deep].filter((c) => c.melissae > 0).map((c) => [c.key, c.melissae]);
 };
 
-describe('her classes of ground (spec 09, The two arms)', () => {
+describe('the shell’s classes of ground (spec 09, The two arms)', () => {
   it('each turn away what spec 09 says', () => {
     expect(CLASSES.map((c) => [c, TUNING.classes[c].strike, TUNING.classes[c].magic])).toEqual([
       ['plain', 0, 0],
@@ -55,13 +55,13 @@ describe('her classes of ground (spec 09, The two arms)', () => {
     expect(SHELLS.filter((s) => !hasMagic(s)).map((s) => s.id)).toEqual(['propylaia', 'lilith']);
   });
 
-  it('are drawn on Gamaliel’s formation in regions: Plain near the Heart, Veiled above, Stone below, and Shrouded before her heart', () => {
+  it('are drawn on Gamaliel’s formation in regions: Plain near the Heart, Veiled above, Stone below, and Shrouded before its heart', () => {
     for (const { key } of mapCells(GAMALIEL)) if (depthOf(GAMALIEL, key) <= 3) expect(classOf(GAMALIEL, key), key).toBe('plain');
     expect(classOf(GAMALIEL, '7,-5')).toBe('veiled');
     expect(classOf(GAMALIEL, '3,5')).toBe('stone');
     for (const c of ['veiled', 'stone'] as const) expect(cellsOf(c).length, c).toBeGreaterThan(15);
     for (const key of neighbours(GAMALIEL, heartOf(GAMALIEL))) expect(classOf(GAMALIEL, key), key).toBe('shrouded');
-    // Every cell named is hers, and none is named Plain or beside the Heart (`flaw`).
+    // Every cell named is the shell's, and none is named Plain or beside the Heart (`flaw`).
     expect(Object.keys(FORMATIONS.gamaliel.classes!).every((k) => GAMALIEL.formation.cells.includes(k))).toBe(true);
   });
 
@@ -75,7 +75,7 @@ describe('her classes of ground (spec 09, The two arms)', () => {
     expect([turn('strike'), turn('magic')]).toEqual([5, 5]);
   });
 
-  it('stands Gamaliel’s demons to suit her regions: on the arches, each falls to the arm that opens the ground round it (#483)', () => {
+  it('stands Gamaliel’s demons to suit its regions: on the arches, each falls to the arm that opens the ground round it (#483)', () => {
     const { strike, magic } = { strike: (k: string) => ratingsOf(GAMALIEL, k).strike >= 90, magic: (k: string) => ratingsOf(GAMALIEL, k).magic >= 90 };
     for (const key of Object.keys(demonsOf(GAMALIEL))) {
       const region = GAMALIEL.formation.classes![key]!;
@@ -85,7 +85,7 @@ describe('her classes of ground (spec 09, The two arms)', () => {
     for (const { key } of mapCells(GAMALIEL)) if (depthOf(GAMALIEL, key) <= 7) expect(neighbours(GAMALIEL, key).some((n) => demonsOf(GAMALIEL)[n] === 'buer'), key).toBe(false);
   });
 
-  it('bar every way to her heart to either arm alone: no path there keeps off what turns strike, nor off what turns magic past the arches', () => {
+  it('bar every way to the shell’s heart to either arm alone: no path there keeps off what turns strike, nor off what turns magic past the arches', () => {
     const reach = (from: readonly string[], arm: 'strike' | 'magic'): boolean => {
       const seen = new Set(from);
       const queue = [...from];
@@ -145,8 +145,8 @@ describe('magic', () => {
       expect(front).not.toContain(key);
       expect(neighbours(GAMALIEL, key).some((n) => front.includes(n)), key).toBe(true);
     }
-    for (const [key] of onHer(s)) expect([...front, ...deep]).toContain(key);
-    expect(onHer(s).some(([key]) => deep.includes(key as string))).toBe(true);
+    for (const [key] of onShell(s)) expect([...front, ...deep]).toContain(key);
+    expect(onShell(s).some(([key]) => deep.includes(key as string))).toBe(true);
   });
 
   it('grows ×1.08 a level of the Shrine and ×1.16 a level of the Heart’s cell, in full', () => {
@@ -164,11 +164,11 @@ describe('a cell worn open ahead (spec 09, The two arms)', () => {
   const s = hive({ melissae: 8 }, { aim: 'beeline', beeline: { cells: ['4,-4', '5,-4'], was: 'wide' } });
   const deep = '5,-4';
 
-  it('is at nothing, still hers, heals nothing, and is sent no one', () => {
+  it('is at nothing, still the shell’s, heals nothing, and is sent no one', () => {
     const open = advance(at(at(s, '4,-4', 1e9), deep, 0), 120, 'focus');
     expect(open.map.cells[deep]).toMatchObject({ yield: 1 });
     expect(isOpen(open, deep)).toBe(true);
-    expect(onHer(open).map(([k]) => k)).not.toContain(deep);
+    expect(onShell(open).map(([k]) => k)).not.toContain(deep);
   });
 
   it('opens under magic alone, before the hive touches it', () => {
@@ -194,7 +194,7 @@ describe('a cell worn open ahead (spec 09, The two arms)', () => {
     expect(isOpen(played, far)).toBe(true);
   });
 
-  it('may be her heart: she falls when the hive touches it', () => {
+  it('may be the shell’s heart: it falls when the hive touches it', () => {
     const heart = heartOf(GAMALIEL);
     const beside = '13,0';
     expect(neighbours(GAMALIEL, heart)).toContain(beside);
@@ -234,11 +234,11 @@ describe('where each arm goes (spec 09, Where they go)', () => {
   it('on the beeline, melissae work its cells in reach in its order, the next first', () => {
     const cells = ['4,-4', '5,-4', '6,-5'];
     const s = hive({ melissae: 16 }, { aim: 'beeline', beeline: { cells, was: 'heart' } });
-    expect(onHer(s)).toEqual([['4,-4', 8], ['5,-4', 8]]);
+    expect(onShell(s)).toEqual([['4,-4', 8], ['5,-4', 8]]);
     // The third is three deep.
-    expect(onHer(hive({ melissae: 60 }, { aim: 'beeline', beeline: { cells, was: 'heart' } })).map(([k]) => k)).not.toContain('6,-5');
+    expect(onShell(hive({ melissae: 60 }, { aim: 'beeline', beeline: { cells, was: 'heart' } })).map(([k]) => k)).not.toContain('6,-5');
     // An open cell of it is passed over.
-    const past = onHer(at(s, '4,-4', 0));
+    const past = onShell(at(s, '4,-4', 0));
     expect(past).toContainEqual(['5,-4', 8]);
     expect(past.map(([k]) => k)).not.toContain('4,-4');
   });
@@ -253,7 +253,7 @@ describe('where each arm goes (spec 09, Where they go)', () => {
   });
 
   it('sends what is left of both to the first cell the two beat together', () => {
-    // Nothing but her heart left, Guarded, too strong for either arm.
+    // Nothing but the shell's heart left, Guarded, too strong for either arm.
     const heart = heartOf(GAMALIEL);
     const all = Object.fromEntries(mapCells(GAMALIEL).filter(({ key }) => key !== heart).map(({ key }) => [key, { side: 'hive' as const, yield: 1 as const }]));
     const both = { ...trained(crafted(all, 200, 'gamaliel'), { soldiers: 16, melissae: 12 }), queen: { ...NO_QUEEN, Mars: 5, Moon: 5 } };
@@ -277,7 +277,7 @@ describe('the Shrine (spec 09, The shape)', () => {
     const all = (brood: number) => leverReadout({ ...s, hive: { ...s.hive, brood } }).find((r) => r.kind === 'shrine')!;
     const row = all(40);
     expect(row.all).toBe(2 * strikePlanOf(s).front.length);
-    // The author's hive at her last ground: a front of two cells, and 2,487 bees. It wanted four.
+    // The author's hive at the shell's last ground: a front of two cells, and 2,487 bees. It wanted four.
     expect(all(2487).all).toBe(155);
     expect(row.room).toBeGreaterThan(row.all!);
     // A number set by hand may go past it, up to the room.

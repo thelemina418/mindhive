@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe('the map opens fitted (#298)', () => {
-  it("frames the shell's whole ground, her heart in view", () => {
+  it("frames the shell's whole ground, its heart in view", () => {
     const s = tending();
     const { root } = draw(s);
     const [x, y, w, h] = view(root) as [number, number, number, number];
@@ -82,7 +82,7 @@ describe('a click or a drag on the map (#298)', () => {
     const { root, dispatched } = draw(tending());
     await wheel(root, -100);
     const before = view(root);
-    // The Heart: no cell of hers beside it, so a drag from it draws no beeline.
+    // The Heart: no cell of the shell's beside it, so a drag from it draws no beeline.
     press(root.querySelector('[data-cell="0,0"] .hit')!, 40);
     await settle();
     expect(inspector(root)).toBeNull();
@@ -105,7 +105,7 @@ describe('a drag that draws the beeline (spec 04, The beeline)', () => {
     start.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   }
 
-  it('from the hive’s ground beside hers across her cells, in tending, draws that exact one and pans nothing', async () => {
+  it('from the hive’s ground beside the shell’s across its cells, in tending, draws that exact one and pans nothing', async () => {
     const { root, dispatched } = draw(tending());
     await wheel(root, -100);
     const before = view(root);
@@ -116,7 +116,7 @@ describe('a drag that draws the beeline (spec 04, The beeline)', () => {
     expect(inspector(root)).toBeNull();
   });
 
-  it('draws none when it crosses none of her cells, and pans in focus instead', async () => {
+  it('draws none when it crosses none of the shell’s cells, and pans in focus instead', async () => {
     const { root, dispatched } = draw(tending());
     trace(root, '1,0', ['0,1']);
     await settle();

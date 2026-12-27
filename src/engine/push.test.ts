@@ -22,15 +22,15 @@ describe('a hive that takes no ground (spec 02, The tended hive)', () => {
 });
 
 describe('the strike on the front (spec 02, The tended hive, Each step 3)', () => {
-  it('may strike her heart once the hive is beside it, its strike enough to beat its recovery', () => {
-    // Every cell of Propylaia's but her heart held and built up; her heart at full hold.
+  it('may strike the shell’s heart once the hive is beside it, its strike enough to beat its recovery', () => {
+    // Every cell of Propylaia's but its heart held and built up; the shell's heart at full hold.
     const last = lastCell('propylaia');
     const s = { ...last, map: { ...last.map, cells: { ...last.map.cells, [PROPYLAIA_HEART]: { ...last.map.cells[PROPYLAIA_HEART]!, hold: fullShellHold(shellOf(last), PROPYLAIA_HEART) } } } };
     expect(Object.keys(strikes(s))).toEqual([PROPYLAIA_HEART]);
   });
 
   it('strikes the front however deep, since nothing is pushed back', () => {
-    // Propylaia's court held to her door, 3,0, by hand, built up on the way: her Malphas door cell 4,0 (depth 4) is the
+    // Propylaia's court held to its door, 3,0, by hand, built up on the way: its Malphas door cell 4,0 (depth 4) is the
     // whole front, and 4 soldiers of an armoury at level 6 strike it.
     const court = alsoHeld(raised(army(crafted({}, 35, 'propylaia'), 4), { armoury: 5 }), '2,-2', '3,-2', '2,-1', '2,0', '1,1', '0,2', '1,2', '3,0');
     const s = { ...court, levels: Object.fromEntries(['1,0', '2,0', '3,0'].map((k) => [k, { level: 5, work: 0 }])) };
@@ -49,7 +49,7 @@ describe('the front’s word (spec 02, Drawing it)', () => {
   const gained = () => advance(army(crafted({ '2,-1': { hold: D(1) } }, 300)), 1, 'focus');
 
   it('reads Advancing for 10 minutes after ground is gained, then Stalled with nothing else changing hands', () => {
-    // Her next raid put off, since she sends one each 90 s.
+    // The shell's next surge put off, since it sends one each 90 s.
     const taken = gained();
     const s = { ...taken, husks: { ...taken.husks, next: 1e6 } };
     expect(held(s)).toContain('2,-1');

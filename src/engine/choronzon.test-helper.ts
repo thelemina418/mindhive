@@ -1,4 +1,4 @@
-/** Test helper: an attempt on Choronzon, reached through play with a beeline drawn on the shell before her (spec 08). */
+/** Test helper: an attempt on Choronzon, reached through play with a beeline drawn on the shell before it (spec 08). */
 import { depthOf, initialState, mapCells, shellById, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
@@ -11,7 +11,7 @@ export const MARK = mapCells(shellById('ghagsheblah')).find(({ key }) => depthOf
 /** `state`'s last cell taken in a minute's untimed session from `at`, the hive swarming by itself to the next shell: its attempt, at `at` + 1 minute. */
 export const fallInto = (state: GameState, at: number): GameState => fallAndSwarm(state, at, at + MIN);
 
-/** Gha'agsheblah's last cell, every shell below her fallen once, with a beeline drawn to `MARK` over the aim heart while it was her ground, and the ground then held by hand. */
+/** Gha'agsheblah's last cell, every shell below it fallen once, with a beeline drawn to `MARK` over the aim heart while it was its ground, and the ground then held by hand. */
 export function lastOfGhagsheblah(): GameState {
   const climbed = climbedTo('ghagsheblah');
   const fresh = { ...climbed, map: initialState(5, 'ghagsheblah').map };

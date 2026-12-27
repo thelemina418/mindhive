@@ -70,7 +70,7 @@ export interface Purchase {
   readonly action: Action;
 }
 
-/** Each building's next level (`leverReadout`), the armoury first, then the shrine and the chandlery: with every price alike, an attempt takes ground from its first session, and where she sends raids it keeps it on a first ground with room for three buildings. */
+/** Each building's next level (`leverReadout`), the armoury first, then the shrine and the chandlery: with every price alike, an attempt takes ground from its first session, and where the shell sends surges it keeps it on a first ground with room for three buildings. */
 export function purchases(state: GameState): Purchase[] {
   const at = state.clock!;
   const rows = leverReadout(state).map(({ kind, price, affordable }): Purchase => ({ what: kind, price: toNumber(price), affordable, action: { type: 'raise', building: kind, at } }));

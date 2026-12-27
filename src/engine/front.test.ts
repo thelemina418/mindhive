@@ -5,11 +5,11 @@ import { army, crafted, held, lastCell, propylaiaHold, STING, unmarked } from '.
 
 describe('the front (spec 02, The simulation, step 3)', () => {
   it('finds the front: the shell’s cells beside the hive’s', () => {
-    // The hive holds 0,0 1,0 1,-1 0,1; beside them on Lilith's ground (0,-1, -1,1, -1,2 and 1,-2 are off her formation) are five cells.
+    // The hive holds 0,0 1,0 1,-1 0,1; beside them on Lilith's ground (0,-1, -1,1, -1,2 and 1,-2 are off its formation) are five cells.
     expect([...front(initialState(5, 'lilith'))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
   });
 
-  it('reads the front the same on Propylaia: her cells beside a new game’s', () => {
+  it('reads the front the same on Propylaia: its cells beside a new game’s', () => {
     expect([...front(initialState(5))].sort()).toEqual(['0,2', '1,1', '2,-1', '2,-2', '2,0']);
   });
 });
@@ -24,7 +24,7 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 3–5)',
     expect(s.map.cells['1,1']!.hold.toNumber()).toBeCloseTo(600 - 8 * STING + 0.0025 * full, 9);
   });
 
-  it('recovers her cells up to their full hold and no further', () => {
+  it('recovers the shell’s cells up to their full hold and no further', () => {
     // No bees: nothing strikes. 2,0 at 600 gains its second's; 2,-1 a point short stops at its full hold.
     const s = advance(crafted({ '2,0': { hold: D(600) }, '2,-1': { hold: D(full - 1) } }, 0, 'propylaia'), 1, 'focus');
     expect(s.map.cells['2,0']!.hold.toNumber()).toBeCloseTo(600 + 0.0025 * full, 9);
@@ -37,13 +37,13 @@ describe('strike, take and recover (spec 02, The tended hive, Each step 3–5)',
     expect(s.map.cells['1,1']!.hold.toNumber()).toBe(100);
   });
 
-  it('grows the hive’s ground over an advance, an armoury’s first 5 soldiers outstriking her recovery', () => {
+  it('grows the hive’s ground over an advance, an armoury’s first 5 soldiers outstriking the shell’s recovery', () => {
     const start = army(initialState(5), 5);
     const s = advance(start, 3600, 'focus');
     expect(held(s).length).toBeGreaterThan(held(start).length);
   });
 
-  it('with nothing marked, stays fallen when her heart is taken, and later time gives her back no cell', () => {
+  it('with nothing marked, stays fallen when the shell’s heart is taken, and later time gives it back no cell', () => {
     const s = advance(unmarked(lastCell('propylaia')), 1, 'focus');
     expect(fallen(s)).toBe(true);
     const later = advance(s, 3600, 'focus');

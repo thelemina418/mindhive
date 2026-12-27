@@ -48,7 +48,7 @@ afterEach(() => {
 function waxOnScreen(p: ReturnType<typeof page>, cells: readonly string[]): string[] {
   const found: string[] = [];
   // Tags read as spaces, so words in neighbouring elements stay two.
-  const look = () => found.push(...(p.root.innerHTML.replace(/<[^>]+>/g, ' ').match(/\b(wax|husks?|alarm|walls?|chandlery)\b/gi) ?? []));
+  const look = () => found.push(...(p.root.innerHTML.replace(/<[^>]+>/g, ' ').match(/\b(wax|husks?|unrest|walls?|chandlery)\b/gi) ?? []));
   look();
   for (const cell of cells) {
     p.selected.value = cell;
@@ -61,23 +61,23 @@ function waxOnScreen(p: ReturnType<typeof page>, cells: readonly string[]): stri
 describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
   const onShell = (shell: ShellId) => page(lastCell(shell));
 
-  it('shows no wax section, alarm or walls on a grown hive on Propylaia', () => {
+  it('shows no wax section, unrest or walls on a grown hive on Propylaia', () => {
     const p = onShell('propylaia');
     expect(waxOnScreen(p, [HEART, '1,0', '2,0'])).toEqual([]);
   });
 
-  it('shows them on Lilith, the first shell whose heart sends raids', () => {
+  it('shows them on Lilith, the first shell whose heart sends surges', () => {
     const p = onShell('lilith');
     const words = waxOnScreen(p, []).map((w) => w.toLowerCase());
-    expect(p.root.querySelector('[aria-label="Front"] .alarm-row')).not.toBeNull();
+    expect(p.root.querySelector('[aria-label="Front"] .unrest-row')).not.toBeNull();
     expect(p.root.querySelector('[data-building="chandlery"]')).not.toBeNull();
-    expect(words).toEqual(expect.arrayContaining(['wax', 'alarm']));
+    expect(words).toEqual(expect.arrayContaining(['wax', 'unrest']));
   });
 });
 
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
 const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
-const LINES = { threshold: 'The gate is open.', wax: 'She sends husks.' };
+const LINES = { threshold: 'The gate is open.', wax: 'The shell sends husks.' };
 /** A new game on Lilith, the first shell whose heart sends husks. */
 const onLilith = () => acted(advanceTo(initialState(5, 'lilith'), 0), { type: 'seeOpening', at: 0 });
 
@@ -112,7 +112,7 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
     // Lilith attacked, set by hand: the wax is met.
     p.state.value = onLilith();
     p.draw();
-    expect(hekate(p.root)).toEqual(['She sends husks.']);
+    expect(hekate(p.root)).toEqual(['The shell sends husks.']);
   });
 
   it('shows no line for what was already there when the page opened on a save', () => {

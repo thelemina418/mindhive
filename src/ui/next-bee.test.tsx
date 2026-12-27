@@ -64,7 +64,7 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
     expect(heart(app.root)!.getAttribute('data-paused')).toBe('true');
   });
 
-  it('goes on once the shell has fallen with nothing marked: the hive stays on her and plays on, hatching', () => {
+  it('goes on once the shell has fallen with nothing marked: the hive stays on it and plays on, hatching', () => {
     const app = play(unmarked(lastCell()));
     app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 });
     app.pass(10 * 60_000);

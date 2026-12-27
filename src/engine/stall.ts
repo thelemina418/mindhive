@@ -14,7 +14,7 @@ import { sentOver, sighted, type Arms, type StrikePlan } from './strike';
 import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
-/** The castes that wear her ground. */
+/** The castes that wear the shell's ground. */
 export type Arm = keyof Arms;
 
 /** What would move the front: so many more of a caste, or its building so many levels higher. */

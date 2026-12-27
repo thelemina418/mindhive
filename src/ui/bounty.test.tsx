@@ -72,13 +72,13 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     const app = play(lastCell());
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
-    expect(report(app.root)).toContain('Lilith falls · 1 min in');
+    expect(report(app.root)).toContain('Lilith banished · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 30');
-    expect(text(app.root.querySelector('.goal .value'))).toBe("Take Gamaliel's heart");
+    expect(text(app.root.querySelector('.goal .value'))).toBe("Banish Gamaliel");
   });
 
-  it('with nothing marked, reports her completion’s royal jelly and the Goal reads Swarm', () => {
+  it('with nothing marked, reports the shell’s completion’s royal jelly and the Goal reads Swarm', () => {
     const app = play(unmarked(lastCell()));
     app.session(10);
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');

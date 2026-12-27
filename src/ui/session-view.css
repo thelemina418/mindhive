@@ -113,7 +113,7 @@
 /*
  * A cell that changed hands while the session ran (ADR 0025, Won and lost):
  * a tick where the run then stood. Won, an upright bar in honey standing on
- * the line; lost, a wedge in her hue hanging under it. Side is read from
+ * the line; lost, a wedge in the shell's hue hanging under it. Side is read from
  * place and shape, and from colour last. A tick that keeps its cell is a
  * button (#400) whose hit area is the line's whole row and wider than its
  * mark, centred on the line; it draws no outline of its own.
@@ -194,7 +194,7 @@
   transform: translateX(calc(-100% + 0.5rem));
 }
 
-/* The fall (#400): the heart's own mark, a ring round a dot, centred on the line where the run stood when her heart was taken; over the ticks, as the moment the run turned on. */
+/* The fall (#400): the heart's own mark, a ring round a dot, centred on the line where the run stood when the shell's heart was taken; over the ticks, as the moment the run turned on. */
 .session-line .fall {
   position: absolute;
   top: 50%;
@@ -241,7 +241,7 @@
 }
 
 .change-mark[data-change='lost'] {
-  fill: var(--her, var(--ink));
+  fill: var(--shell, var(--ink));
 }
 
 /* The cell a tick on the session's line points to (#400): a true circle in ink with four short marks out from it, cased in the sheet's ground. Drawn on the map, and on the Grimoire's map plate. */
@@ -262,7 +262,7 @@
 
 /*
  * The line that names a deposit, a demon or a heart taken or lost, for
- * about four seconds, and holds `<Shell>’s heart is taken` once she has fallen (#400): in the map's own line, at `Fit`'s left, which the band
+ * about four seconds, and holds `Lilith is banished` once it has fallen (#400): in the map's own line, at `Fit`'s left, which the band
  * under the map never reaches here. On a wide window, where the band is
  * drawn up over that line, it stands beside the Inspector (below). It is
  * laid over room that is always there, so it moves nothing; empty, it draws

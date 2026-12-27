@@ -1,7 +1,7 @@
 /**
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
- * the hexagon's sides, her bite, a struck cell's hold round its edge and its
+ * the hexagon's sides, the shell's bite, a struck cell's hold round its edge and its
  * rings, a reliquary, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
@@ -75,7 +75,7 @@ export function Walls({ full, part, holds }: WaxWalls) {
   );
 }
 
-/** Her bite, on a cell her next raid would strike: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), in outline where a wall stands the husk, and filled in her hue where none does and the cell would fall. */
+/** The shell's bite, on a cell its next surge would strike: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), in outline where a wall stands the husk, and filled in its hue where none does and the cell would fall. */
 export function Bite({ edge, falls = false }: { edge: number; falls?: boolean }) {
   const [a, b] = [corner(edge, 1), corner(edge + 1, 1)];
   const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -111,10 +111,10 @@ const RING_ROUND = [0.775, 0.705, 0.635].map(round);
 /**
  * A cell the hive wears (#505, #516). Round its edge, the hold left; inside
  * it three hexagons, one in another, lit inward for how fast the strike and
- * the magic, less what she recovers, wear the whole of its hold (`ringsOf`):
+ * the magic, less what the shell recovers, wear the whole of its hold (`ringsOf`):
  * one slow, two steady, three strong, none lit while it won't fall. `over`
  * draws them close under its edge, where a demon, a reliquary, a pennant or
- * her heart has the middle. A cell nothing works on, short of its hold, draws
+ * the shell's heart has the middle. A cell nothing works on, short of its hold, draws
  * the hold alone.
  */
 export function Traces({ hold, rings, over = false }: Struck & { over?: boolean }) {
@@ -133,7 +133,7 @@ export function Traces({ hold, rings, over = false }: Struck & { over?: boolean 
   );
 }
 
-/** A cell of hers worn open (spec 09, The two arms): the hive's honey all the way round, where her hold was. The hive takes it as soon as it touches it. */
+/** A cell of the shell's worn open (spec 09, The two arms): the hive's honey all the way round, where its hold was. The hive takes it as soon as it touches it. */
 export const Opened = () => <path class="opened" d={OUTER} />;
 
 /* ---------- A reliquary (spec 06, Between shells; #516): a casket in the middle and a pale corner at each of its six, as a deposit has honey's; all filled while its first take pays royal jelly, all in outline once it pays honey. ---------- */
@@ -232,7 +232,7 @@ export function Focused() {
   );
 }
 
-/** The cell a tick on the session's line points to (#400): a true circle in ink set well off the cell, with four short marks out from it like a sight, cased in the sheet's ground. Never the pencil's loose ring nor her husk's ring in her hue. */
+/** The cell a tick on the session's line points to (#400): a true circle in ink set well off the cell, with four short marks out from it like a sight, cased in the sheet's ground. Never the pencil's loose ring nor the shell's husk's ring in its hue. */
 export function ChangeRing() {
   const r = R * 1.1;
   const marks = [0, 90, 180, 270].map((deg) => <path key={deg} d={`M0 ${f2(-r)}V${f2(-r - R * 0.17)}`} transform={`rotate(${deg})`} />);

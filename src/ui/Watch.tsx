@@ -1,16 +1,16 @@
 /**
  * The line over the map (#504): at its left the two views of the hive, `Map`
  * and `Tree`, once a shell has fallen; at its right what stands at a glance,
- * the front and her alarm. The front reads how it goes (`frontWord`), and
+ * the front and the shell's unrest. The front reads how it goes (`frontWord`), and
  * while any cell of it is falling, how many and the time to the next, or,
  * stalled, the least that would move it (`unstall`; #525); the
- * alarm its steps and the raid coming, on a shell that sends raids. It keeps
+ * unrest its steps and the surge coming, on a shell that sends surges. It keeps
  * its place and its height on both views and in every mode, so nothing under
  * it moves.
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { alarmReadout, fallsIn, frontWord, secondsAhead, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { unrestReadout, fallsIn, frontWord, secondsAhead, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { fallTimer, timer } from './format';
 import type { View } from './App';
 import { D, fmt } from '../engine/num';
@@ -38,7 +38,7 @@ export function Watch({ state: s, view, tree }: { state: GameState; view: Signal
   const falls = falling(s);
   // Worked out once a second played, or as something is changed in tending: never on every frame.
   const mover = useMemo(() => moverWords(s), [s.hive.played, s.hive.trained, s.map, s.levels, s.buildings, s.orders, s.session.mode]);
-  const alarm = alarmReadout(s);
+  const unrest = unrestReadout(s);
   const at = (to: 'hive' | 'tree', name: string) => (
     <button type="button" aria-pressed={(view.value === 'tree') === (to === 'tree')} onClick={() => (view.value = to)}>
       {name}
@@ -58,10 +58,10 @@ export function Watch({ state: s, view, tree }: { state: GameState; view: Signal
           {falls !== null && <span>{` · ${falls.n} falling · next ${fallTimer(falls.next)}`}</span>}
           {falls === null && mover !== null && <span>{` · ${mover}`}</span>}
         </p>
-        {alarm !== null && (
-          <p data-slot="alarm">
-            <b>{`Alarm ${alarm.alarm}`}</b>
-            <span>{` · ${alarm.size === 1 ? 'a husk' : `${alarm.size} husks`} in ${timer(alarm.due)}`}</span>
+        {unrest !== null && (
+          <p data-slot="unrest">
+            <b>{`Unrest ${unrest.unrest}`}</b>
+            <span>{` · ${unrest.size === 1 ? 'a husk' : `${unrest.size} husks`} in ${timer(unrest.due)}`}</span>
           </p>
         )}
       </div>

@@ -1,6 +1,6 @@
 /**
  * The ladder drawn as the Tree of Life (spec 06, The Tree, Between shells; #327): each
- * named shell on the cell of the sphere she is averse to, Choronzon on
+ * named shell on the cell of the sphere it is averse to, Choronzon on
  * Da'ath, Propylaia on a cell below Malkuth as the threshold, and one cell above
  * Kether that the numbered shells share. The cells sit on the map's own
  * pointy-top lattice (`centre`); the paths between the spheres are plain
@@ -13,7 +13,7 @@
  * (`ladderReadout`, `shellReadout`), and Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
-import { highestNumberedOpen, LAST_NAMED, ladderReadout, permits, shellById, shellReadout, type GameState, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
+import { timesBanished, highestNumberedOpen, LAST_NAMED, ladderReadout, permits, shellById, shellReadout, type GameState, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
 import { centre, R } from './geometry';
 import { Sigil } from './mapArt';
 import { lookOf } from './sigils';
@@ -72,8 +72,8 @@ const SPAN = (() => {
 /** The sphere line of a readout: `averse to Malkuth`, Propylaia `the threshold`, a numbered shell `averse to no sphere`. */
 export const sphereLine = (r: ShellReadout): string => (r.averse ? `averse to ${r.averse}` : r.shell === 'propylaia' ? 'the threshold' : 'averse to no sphere');
 
-/** The defeats line of a readout: `defeated 1 · bounty 3`, `not yet defeated · bounty 18`, or `not yet open · bounty 32`. */
-export const defeatsLine = (r: ShellReadout): string => `${!r.open ? 'not yet open' : r.defeats === 0 ? 'not yet defeated' : `defeated ${r.defeats}`} · bounty ${r.bounty}`;
+/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`. */
+export const defeatsLine = (r: ShellReadout): string => `${r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty ${r.bounty}`;
 
 export function ShellTree({ state: s, send }: { state: GameState; send: Send }) {
   const cells = ladderReadout(s);

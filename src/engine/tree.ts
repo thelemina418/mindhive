@@ -14,8 +14,8 @@ import type { GameState } from './state';
 /**
  * One shell as the Tree reads it: its id and name, the sphere it is averse
  * to (Propylaia and a numbered shell none), whether it is open, its defeats
- * so far, what it would pay (on the shell attempted, her fall under the vows
- * bound now; on any other, or once she has fallen, under those taken for the
+ * so far, what it would pay (on the shell attempted, its fall under the vows
+ * bound now; on any other, or once the shell has fallen, under those taken for the
  * next attempt), whether it is marked, whether it is the shell attempted now, and on
  * Lilith Regnum's line (`regnumLine`), null on every other.
  */

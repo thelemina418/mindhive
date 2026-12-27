@@ -3,11 +3,11 @@
  * one virtue: Lilith's first defeat redeems Malkuth, which grants it at rank
  * 1, and all credited focus deepens it at its milestones. A rank is read from
  * the defeats and planet time, never stored, so nothing takes it away. Every
- * attempt starts holding one more of her shallowest ground for each rank,
- * nearest the Heart first, never a deposit, a demon, a reliquary or her
+ * attempt starts holding one more of the shell's shallowest ground for each rank,
+ * nearest the Heart first, never a deposit, a demon, a reliquary or the shell's
  * heart, ties by key; each starts with the wax of a cell just
- * taken. They raise no alarm, since the hive begins there: her alarm counts
- * from the nearest of them to her heart, as from the hive's first ground.
+ * taken. They raise no unrest, since the hive begins there: the shell's unrest counts
+ * from the nearest of them to the shell's heart, as from the hive's first ground.
  * Pure.
  */
 import { struckAt, thinnedBy, wallsHeld } from './demon-rules';
@@ -16,7 +16,7 @@ import { demonsOf } from './demons';
 import { depthOf, distance, heartOf, HEART, mapCells, type ShellMap } from './map';
 import { reliquariesOf } from './reliquaries';
 import { shellById, shellOf, type Shell } from './shells';
-import { alarmOf, takenWax } from './husks';
+import { unrestOf, takenWax } from './husks';
 import { TUNING } from './tuning';
 import { D } from './num';
 import type { GameState } from './state';
@@ -39,17 +39,17 @@ export function regnumRank(state: Ranked): number {
   return Math.max(1, n);
 }
 
-/** Regnum's line on the Tree: `Malkuth · Regnum · 2 starting cells · the next at 50h`; before, `Malkuth · Regnum · opens when Lilith falls`. */
+/** Regnum's line on the Tree: `Malkuth · Regnum · 2 starting cells · the next at 50h`; before, `Malkuth · Regnum · opens when Lilith is banished`. */
 export function regnumLine(state: Ranked): string {
   const rank = regnumRank(state);
-  if (rank === 0) return `Malkuth · Regnum · opens when ${shellById('lilith').name} falls`;
+  if (rank === 0) return `Malkuth · Regnum · opens when ${shellById('lilith').name} is banished`;
   return `Malkuth · Regnum · ${rank} ${rank === 1 ? 'starting cell' : 'starting cells'} · the next at ${regnumMilestone(rank + 1)}h`;
 }
 
 /**
  * The cells Regnum at `rank` begins an attempt on `shell` holding, laid out
- * as `map`: her shallowest ground nearest the Heart, never a deposit, a
- * demon, a reliquary or her heart, ties by key.
+ * as `map`: its shallowest ground nearest the Heart, never a deposit, a
+ * demon, a reliquary or its heart, ties by key.
  */
 export function regnumCells(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, rank: number): string[] {
   if (rank <= 0) return [];
@@ -63,10 +63,10 @@ export function regnumCells(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>,
     .slice(0, rank);
 }
 
-/** How far the nearest of `cells`, Regnum's, lies from her heart, or null with none: her alarm's zero, where it is nearer than the hive's first ground. */
+/** How far the nearest of `cells`, Regnum's, lies from the shell's heart, or null with none: its unrest's zero, where it is nearer than the hive's first ground. */
 export const regnumReach = (shell: Shell, cells: readonly string[]): number | null => (cells.length === 0 ? null : Math.min(...cells.map((k) => distance(shell, k, heartOf(shell)))));
 
-/** `state`, an attempt just begun, holding Regnum's cells, each with a cell just taken's wax at her alarm as it stands (on a shell that sends raids). */
+/** `state`, an attempt just begun, holding Regnum's cells, each with a cell just taken's wax at the shell's unrest as it stands (on a shell that sends surges). */
 export function begunWithRegnum(state: GameState): GameState {
   const shell = shellOf(state);
   const regnum = regnumCells(shell, state.map, regnumRank(state));
@@ -74,11 +74,11 @@ export function begunWithRegnum(state: GameState): GameState {
   const cells = { ...state.map.cells };
   for (const k of regnum) cells[k] = { ...cells[k]!, side: 'hive', hold: D(TUNING.holds.hive) };
   let { wax } = state;
-  const { raids } = shell;
-  if (raids !== null) {
-    const alarm = alarmOf(shell, cells, state.vows, regnumReach(shell, regnum));
+  const { surges } = shell;
+  if (surges !== null) {
+    const unrest = unrestOf(shell, cells, state.vows, regnumReach(shell, regnum));
     const thinned = thinnedBy(shell, cells);
-    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(raids, alarm, wallsHeld(thinned, k))])) };
+    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(surges, unrest, wallsHeld(thinned, k))])) };
   }
   return { ...state, map: { ...state.map, cells }, wax, regnum };
 }

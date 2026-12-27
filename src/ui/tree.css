@@ -127,11 +127,11 @@
 
 /*
  * The ladder drawn as the Tree of Life (#327): the ladder on the Tree of Life's cells, the paths
- * plain ink line. Each cell is her ground in small: filled with her hue, her
- * sigil on it in the mark colour of her ground (hue means side). An unopened
- * shell is unavailable: no fill, a dashed outline in her hue and her sigil in soft ink.
- * The shell marked is on: filled with ink, her sigil in the sheet's ground;
- * the shell attempted now carries a small ink dot under her cell.
+ * plain ink line. Each cell is the shell's ground in small: filled with its hue, its
+ * sigil on it in the mark colour of its ground (hue means side). An unopened
+ * shell is unavailable: no fill, a dashed outline in its hue and its sigil in soft ink.
+ * The shell marked is on: filled with ink, its sigil in the sheet's ground;
+ * the shell attempted now carries a small ink dot under its cell.
  * The cell selected for the readout takes a full ink outline round it; the
  * one pointed at, the pencil's thin line.
  */
@@ -168,7 +168,7 @@
 
 .tree-cell .sigil path {
   fill: none;
-  stroke: var(--on-her);
+  stroke: var(--on-shell);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -184,7 +184,7 @@
   stroke-dasharray: 2.2 1.6;
 }
 
-/* Her sigil on the bare sheet is drawn in the sheet's ink, soft as whatever is unavailable: her hue on the dark sheet would not carry so fine a line. The dashed outline keeps her hue. */
+/* The shell's sigil on the bare sheet is drawn in the sheet's ink, soft as whatever is unavailable: its hue on the dark sheet would not carry so fine a line. The dashed outline keeps the shell's hue. */
 .tree-cell[data-open='false'] .sigil path {
   stroke: var(--soft);
 }

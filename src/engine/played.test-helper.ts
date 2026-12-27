@@ -28,7 +28,7 @@ export function raiseAll(state: GameState, wanted: (building: BuildingKind) => b
 /** The same player with no `building`. */
 export const without = (building: BuildingKind) => (state: GameState): GameState => raiseAll(state, (b) => b !== building);
 
-/** What a scripted run reports: the played time to her fall (or null), the cells lost, the cells lost by key, the share of the honey made that went to wax, and whether her raids ever struck the Heart. */
+/** What a scripted run reports: the played time to the shell's fall (or null), the cells lost, the cells lost by key, the share of the honey made that went to wax, and whether its surges ever struck the Heart. */
 export interface Played {
   readonly fellAt: number | null;
   readonly lost: number;
@@ -39,7 +39,7 @@ export interface Played {
   readonly sessions: number;
 }
 
-/** Plays sessions of 25 minutes from `arrived`, which has a habit `h1`, tending before each with `tending`, until she falls or `MAX_SESSIONS` are played. */
+/** Plays sessions of 25 minutes from `arrived`, which has a habit `h1`, tending before each with `tending`, until the shell falls or `MAX_SESSIONS` are played. */
 export function playedFrom(arrived: GameState, tending: (s: GameState) => GameState, sessions = MAX_SESSIONS): Played {
   let state = arrived;
   let at = 0;

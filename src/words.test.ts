@@ -24,7 +24,7 @@ const READS_BUILT = new Set(['src/save/built-import.ts', 'src/save/built-import.
 
 /**
  * Files that read a save from before ADR 0020 renamed the threshold shell
- * Propylaia, so name her by her old id: the migration and its test.
+ * Propylaia, so name it by its old id: the migration and its test.
  */
 const READS_OLD_THRESHOLD = new Set(['src/save/propylaia-migration.ts', 'src/save/propylaia-save.test.ts']);
 
@@ -56,7 +56,7 @@ const READS_OLD_ELITE = new Set(['src/save/demons-migration.ts', 'src/save/demon
  * Files that read a save from before #455 replaced the rally marker with the
  * beeline, so name it: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #474 took out the layers the deeper hive
@@ -128,11 +128,11 @@ const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans
 const ALLOWED = ['stonesMade'];
 
 /**
- * Files that name her class Stone (GLOSSARY.md, Class; spec 09, The two arms;
+ * Files that name the shell's class Stone (GLOSSARY.md, Class; spec 09, The two arms;
  * #482). The word was cut with the built game's deed, and stays cut
  * everywhere else; these may write it in the singular alone.
  */
-const NAMES_HER_CLASS = new Set([
+const NAMES_STONE = new Set([
   'src/engine/classes.ts',
   'src/engine/formation.ts',
   'src/engine/formation.test.ts',
@@ -231,6 +231,39 @@ describe('no word of the Queen powers a lever each replaced (#480: Fecund, Viati
   });
 });
 
+/**
+ * Files that read a save from before #532 renamed a shell's alarm and raids,
+ * so name them: the migrations that wrote them, the tests of those saves, and
+ * this test.
+ */
+const READS_OLD_SHELL_WORDS = (f: string): boolean => /^src\/save\/(migrations|.*-migration|.*-save\.test)\.ts$/.test(f) || f === 'src/words.test.ts';
+
+/** What gave a shell a mind, which ADR 0038 took out, whole words in any case: its unrest was an alarm, a surge a raid. */
+const OLD_SHELL_WORDS = /^(alarms?|alarmed|raids?|raided|raiding|raiders?)$/i;
+
+/** A shell is "it" (ADR 0038). */
+const SHE = /^(she|hers?|herself)$/i;
+
+/** Files that tell a goddess's myth, or write a person's name for her: Venus and the Moon are "she". */
+const TELLS_A_MYTH = new Set(['src/ui/planetLines.ts', 'src/ui/begin-sheet.test.tsx']);
+
+describe('a shell is “it”, and has no mind (#532: unrest and surges for the alarm and the raids)', () => {
+  const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_SHELL_WORDS(f));
+  const found = (cut: RegExp, among: readonly string[]) => among.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => cut.test(w)).map((w) => `${f}: ${w}`));
+
+  it('names no alarm and no raid in any source file, string, identifier or comment', () => {
+    expect(found(OLD_SHELL_WORDS, files)).toEqual([]);
+  });
+
+  it('calls none “she”, but for the goddesses of the planets’ myths', () => {
+    expect(found(SHE, files.filter((f) => !TELLS_A_MYTH.has(f)))).toEqual([]);
+  });
+
+  it('finds them, split from camelCase', () => {
+    expect(words("alarmReadout(s); 'Her raids'; onHer; heroes; where; shed").filter((w) => OLD_SHELL_WORDS.test(w) || SHE.test(w))).toEqual(['alarm', 'Her', 'raids', 'Her']);
+  });
+});
+
 describe('no word of a cut system', () => {
   const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_BUILT.has(f) && !READS_OLD_THRESHOLD.has(f) && !READS_OLD_ALLOWANCE.has(f) && !READS_OLD_PAUSE.has(f) && !READS_OLD_VIGIL.has(f) && !READS_OLD_ELITE.has(f) && !READS_OLD_RALLY.has(f) && !READS_OLD_LAYERS.has(f));
 
@@ -239,7 +272,7 @@ describe('no word of a cut system', () => {
   });
 
   it('in any source file, string, identifier or comment', () => {
-    const offending = files.flatMap((f) => cutWords(readFileSync(join(ROOT, f), 'utf8')).filter((w) => !(NAMES_HER_CLASS.has(f) && /^stone$/i.test(w))).map((w) => `${f}: ${w}`));
+    const offending = files.flatMap((f) => cutWords(readFileSync(join(ROOT, f), 'utf8')).filter((w) => !(NAMES_STONE.has(f) && /^stone$/i.test(w))).map((w) => `${f}: ${w}`));
     expect(offending).toEqual([]);
   });
 
@@ -293,9 +326,9 @@ describe('UI copy', () => {
  * Files that read a save from before ADR 0025 named the order the aim, so
  * name its field by its old word: the migration and this file.
  */
-const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/words.test.ts']);
+const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/words.test.ts']);
 
-/** The order's old name, as a word of copy: `Push`, `push`, `pushes`. Her push back and the front's `Pushed back` are other words, and stay. */
+/** The order's old name, as a word of copy: `Push`, `push`, `pushes`. The shell's push back and the front's `Pushed back` are other words, and stay. */
 const OLD_AIM = /\bpush(?:es)?\b(?!\s+back)/i;
 
 describe('the order is the aim (ADR 0025; GLOSSARY.md, Aim)', () => {
@@ -309,9 +342,9 @@ describe('the order is the aim (ADR 0025; GLOSSARY.md, Aim)', () => {
     expect(offending).toEqual([]);
   });
 
-  it('finds the old name, and passes her push back and the front’s word', () => {
+  it('finds the old name, and passes the shell’s push back and the front’s word', () => {
     expect(['Push', 'Push · wide · striking depth 2', 'on top of the push', 'a row of pushes'].every((c) => OLD_AIM.test(c))).toBe(true);
-    expect(['Her push back: a husk', 'Pushed back', 'spec 02, Push back', 'pushBack.base'].some((c) => OLD_AIM.test(c))).toBe(false);
+    expect(['The shell’s push back: a husk', 'Pushed back', 'spec 02, Push back', 'pushBack.base'].some((c) => OLD_AIM.test(c))).toBe(false);
   });
 
   it('is no field, action or identifier of the engine or the UI either', () => {

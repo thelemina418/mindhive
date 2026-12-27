@@ -1,6 +1,6 @@
 # 06: The ladder (framework)
 
-> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the Tree is there from the start, and a shell is banished, with new words for its alarm and raids (not built). Habits are no longer re-attuned; #531 took that out of here.
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the Tree is there from the start, and a shell is banished, with new words for its alarm and raids (built by #532). Habits are no longer re-attuned; #531 took that out of here.
 
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >

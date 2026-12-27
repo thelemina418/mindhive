@@ -1,56 +1,56 @@
 /**
- * The hive's wax against her raids (spec 09, Push back; #479): her alarm,
+ * The hive's wax against the shell's surges (spec 09, Push back; #479): the shell's unrest,
  * the chandlers' laying and what it costs, the Chandlery's row, and the wall a
  * cell just taken starts with.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, alarm, alarmReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, frontWalls, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHer, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
+import { advance, unrest, unrestReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, frontWalls, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHeart, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, army, raised } from './ground.test-helper';
 import { onFront, waxIn } from './laying.test-helper';
 import { D } from './num';
 
 const LILITH = shellById('lilith');
-const HER_HEART = heartOf(LILITH);
+const SHELL_HEART = heartOf(LILITH);
 
 /** `state` after `seconds` of visible focus played. */
 const played = (state: GameState, seconds: number): GameState => advance(state, seconds, 'focus');
 
-describe('her alarm (spec 09, Push back)', () => {
-  it('starts at 0, the hive’s first ground 16 cells from her heart along the ground', () => {
-    expect(startToHer(LILITH)).toBe(16);
-    expect(alarm(initialState(5, 'lilith'))).toBe(0);
+describe('the shell’s unrest (spec 09, Push back)', () => {
+  it('starts at 0, the hive’s first ground 16 cells from the shell’s heart along the ground', () => {
+    expect(startToHeart(LILITH)).toBe(16);
+    expect(unrest(initialState(5, 'lilith'))).toBe(0);
   });
 
-  it('rises a step for each cell nearer her heart the hive holds, and falls when she takes the ground back', () => {
+  it('rises a step for each cell nearer the shell’s heart the hive holds, and falls when it takes the ground back', () => {
     const s = initialState(5, 'lilith');
-    const near = mapCells(LILITH).map((p) => p.key).find((k) => distance(LILITH, k, HER_HEART) === 13 && s.map.cells[k]!.side === 'shell')!;
+    const near = mapCells(LILITH).map((p) => p.key).find((k) => distance(LILITH, k, SHELL_HEART) === 13 && s.map.cells[k]!.side === 'shell')!;
     const held = alsoHeld(s, near);
-    expect(alarm(held)).toBe(3);
-    expect(alarm(s)).toBe(0);
+    expect(unrest(held)).toBe(3);
+    expect(unrest(s)).toBe(0);
   });
 
-  it('reaches at most 15, beside her heart: every 1:30 a husk for each cell they may strike, each taking 801', () => {
+  it('reaches at most 15, beside the shell’s heart: every 1:30 a husk for each cell they may strike, each taking 801', () => {
     const s0 = initialState(5, 'lilith');
-    const all = alsoHeld(s0, ...mapCells(LILITH).map((p) => p.key).filter((k) => k !== HER_HEART));
-    const r = alarmReadout(all)!;
-    expect(r.alarm).toBe(15);
+    const all = alsoHeld(s0, ...mapCells(LILITH).map((p) => p.key).filter((k) => k !== SHELL_HEART));
+    const r = unrestReadout(all)!;
+    expect(r.unrest).toBe(15);
     expect(r.every).toBe(90);
-    // The cells beside her heart are all her husks may strike: 31 would come, and each strikes one of its own.
+    // The cells beside the shell's heart are all its husks may strike: 31 would come, and each strikes one of its own.
     const struck = struckable(LILITH, all.map.cells).length;
     expect(struck).toBeLessThan(31);
     expect([r.size, r.takes]).toEqual([struck, 801]);
     expect(r.next).toEqual({ every: 90, size: struck, takes: 961, price: waxPrice(16) });
   });
 
-  it('is none on Propylaia, who sends no raids', () => {
-    expect(alarmReadout(initialState(5))).toBeNull();
-    expect(alarm(alsoHeld(initialState(5), '3,0', '4,0'))).toBe(0);
+  it('is none on Propylaia, who sends no surges', () => {
+    expect(unrestReadout(initialState(5))).toBeNull();
+    expect(unrest(alsoHeld(initialState(5), '3,0', '4,0'))).toBe(0);
   });
 });
 
 describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
-  const takes = (s: GameState): number => huskTakes(LILITH.raids!, alarm(s));
+  const takes = (s: GameState): number => huskTakes(LILITH.surges!, unrest(s));
 
   it('is laid by chandlers alone, the least wax first, three to a cell, at 0.25 a second × their building’s and the cell’s levels', () => {
     const s = onFront(4);
@@ -70,7 +70,7 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
 
   it('finishes a wall before the next is begun, so chandlers do not fly between cells every second (#503)', () => {
     const s = { ...onFront(3), honey: D(1e9), wax: {} };
-    // Where the three chandlers lay, second by second, over half an hour before her raids come.
+    // Where the three chandlers lay, second by second, over half an hour before the shell's surges come.
     const at: string[] = [];
     let now: GameState = { ...s, husks: { ...s.husks, next: 1e9 } };
     const wall = takes(now);
@@ -89,11 +89,11 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
     expect(Math.max(...walls) - Math.min(...walls)).toBeLessThanOrEqual(1);
   });
 
-  it('is paid in honey as it is laid, dearer with her alarm: what the readout says is what the next second takes', () => {
+  it('is paid in honey as it is laid, dearer with the shell’s unrest: what the readout says is what the next second takes', () => {
     const s = onFront(6);
     const { laid, cost } = waxNow(s);
     expect(laid).toBeGreaterThan(0);
-    expect(cost).toBeCloseTo(laid * waxPrice(alarm(s)), 9);
+    expect(cost).toBeCloseTo(laid * waxPrice(unrest(s)), 9);
     const next = played(s, 1);
     expect(waxIn(next)).toBeCloseTo(laid, 9);
     expect(next.honey.toNumber()).toBeCloseTo(s.honey.toNumber() + honeyRate(s).toNumber() - cost, 6);
@@ -115,9 +115,9 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
     expect(layingNow(full)).toEqual([]);
     expect(waxNow(full)).toEqual({ wax: full.wax, laid: 0, cost: 0 });
     expect(frontWalls(full).every((w) => w.full === 3 && w.part === null && w.stands)).toBe(true);
-    // Walls thin as she is roused: the same wax is fewer of them.
+    // Walls thin as the shell is roused: the same wax is fewer of them.
     const roused = { ...full, vows: { vigil: 1 } };
-    expect(alarm(roused)).toBe(alarm(full) + 2);
+    expect(unrest(roused)).toBe(unrest(full) + 2);
     expect(frontWalls(roused).every((w) => w.full === 2 && w.part !== null)).toBe(true);
   });
 
@@ -130,7 +130,7 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
 });
 
 describe('the Chandlery (spec 09, Push back)', () => {
-  it('is raised on Lilith, and not on Propylaia, who sends no raids: neither offered nor allowed there', () => {
+  it('is raised on Lilith, and not on Propylaia, who sends no surges: neither offered nor allowed there', () => {
     expect(buildingsHere(initialState(5, 'lilith'))).toEqual(BUILDING_KINDS.filter((k) => k !== 'shrine'));
     const propylaia = initialState(5);
     expect(buildingsHere(propylaia)).toEqual(['heart', 'nursery', 'lodge', 'armoury']);
@@ -154,7 +154,7 @@ describe('the Chandlery (spec 09, Push back)', () => {
 describe('all the chandlers (spec 09, Push back)', () => {
   const row = (s: GameState) => leverReadout(s).find((r) => r.kind === 'chandlery')!;
 
-  it('are two for each cell her raids may strike, however many there is room for', () => {
+  it('are two for each cell the shell’s surges may strike, however many there is room for', () => {
     const s = raised(onFront(0), { chandlery: 9, armoury: 9 });
     const front = byWax(LILITH, s.map.cells, {}).length;
     expect(row(s).room!).toBeGreaterThan(2 * front);
@@ -169,7 +169,7 @@ describe('all the chandlers (spec 09, Push back)', () => {
     expect(bees(later).soldiers).toBeGreaterThan(bees(later).chandlers);
   });
 
-  it('are none while no cell of hers can be struck, and a number set by hand is trained whatever the front', () => {
+  it('are none while no cell of the shell’s can be struck, and a number set by hand is trained whatever the front', () => {
     const s = raised(initialState(5, 'lilith'), { chandlery: 9 });
     expect(row(s)).toMatchObject({ wanted: 0, all: 0 });
     expect(bees(played(s, 300)).chandlers).toBe(0);
@@ -179,11 +179,11 @@ describe('all the chandlers (spec 09, Push back)', () => {
   });
 });
 
-/** What a husk takes at `s`'s alarm. */
-const takesOf = (s: GameState): number => huskTakes(LILITH.raids!, alarm(s));
+/** What a husk takes at `s`'s unrest. */
+const takesOf = (s: GameState): number => huskTakes(LILITH.surges!, unrest(s));
 
 describe('a cell just taken (spec 09, Push back)', () => {
-  /** `s` with her cell `key`, on the front, struck down by hand to a hold the soldiers take in the next second. */
+  /** `s` with the shell's cell `key`, on the front, struck down by hand to a hold the soldiers take in the next second. */
   const nearly = (state: GameState, key: string): GameState => {
     const s = army(state, 4);
     // A beeline of that one cell, so the soldiers strike it first.
@@ -191,28 +191,28 @@ describe('a cell just taken (spec 09, Push back)', () => {
     return { ...r, map: { ...r.map, cells: { ...r.map.cells, [key]: { ...r.map.cells[key]!, hold: D(0.01) } } } };
   };
 
-  it('starts with one wall, the wax a husk takes at her alarm as it then stands, for no honey', () => {
+  it('starts with one wall, the wax a husk takes at the shell’s unrest as it then stands, for no honey', () => {
     const s = onFront();
     const key = frontCellNearest(s);
     const taken = played(nearly(s, key), 1);
     expect(taken.map.cells[key]!.side).toBe('hive');
-    expect(alarm(taken)).toBeGreaterThan(alarm(s));
+    expect(unrest(taken)).toBeGreaterThan(unrest(s));
     expect(taken.wax[key]).toBe(takesOf(taken));
     expect(frontWalls(taken).find((w) => w.key === key)).toMatchObject({ full: 1, part: null, stands: true });
     expect(taken.hive.tally.waxHoney.toNumber()).toBe(0);
   });
 
-  it('starts with one at her alarm as Vigil raises it (spec 06, Vows in levels)', () => {
+  it('starts with one at the shell’s unrest as Vigil raises it (spec 06, Vows in levels)', () => {
     const s = { ...onFront(), vows: { vigil: 1 } };
-    expect(alarm(s)).toBe(alarm(onFront()) + 2);
+    expect(unrest(s)).toBe(unrest(onFront()) + 2);
     const key = frontCellNearest(s);
     const taken = played(nearly(s, key), 1);
     expect(taken.wax[key]).toBe(takesOf(taken));
   });
 });
 
-/** The cell of hers on the front nearest her heart, then by key. */
+/** The cell of the shell's on the front nearest its heart, then by key. */
 function frontCellNearest(s: GameState): string {
   const front = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell' && hiveFront(s).some((h) => distance(LILITH, h, k) === 1));
-  return front.sort((a, b) => distance(LILITH, a, HER_HEART) - distance(LILITH, b, HER_HEART) || (a < b ? -1 : 1))[0]!;
+  return front.sort((a, b) => distance(LILITH, a, SHELL_HEART) - distance(LILITH, b, SHELL_HEART) || (a < b ? -1 : 1))[0]!;
 }

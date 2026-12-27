@@ -5,7 +5,7 @@ import { acted, focusing, habited } from './cadence.test-helper';
 import { alsoHeld, army, LILITH, raised, trained } from './ground.test-helper';
 import { D } from './num';
 
-/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of her court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge is at level 1: each does 1.08 a second. The deposits first, of which it holds none, so the level alone orders the cells. */
+/** A new game on Propylaia (seed 5), its clock started at 0, holding `extra` cells of its court as well, and its cell levels as given, with `builders` of them wanted and trained, and no soldiers, so the front stands still while they work. Their lodge is at level 1: each does 1.08 a second. The deposits first, of which it holds none, so the level alone orders the cells. */
 function court(extra: readonly string[] = [], levels: GameState['levels'] = {}, builders = 2): GameState {
   const s = advanceTo(initialState(5), 0);
   const many = trained({ ...s, hive: { ...s.hive, brood: 40 } }, { builders });
@@ -76,7 +76,7 @@ describe('a cell’s level (spec 09, Cells)', () => {
   });
 
   it('is kept by ground taken back that the hive held before, and new ground is at level 0', () => {
-    // 2,0 and 2,-1, two of her front cells, struck down to almost nothing; 28 soldiers fill every edge of the front. The hive held 2,0 before, at level 2.
+    // 2,0 and 2,-1, two of the shell's front cells, struck down to almost nothing; 28 soldiers fill every edge of the front. The hive held 2,0 before, at level 2.
     const c = court([], { '2,0': at(2, 30) }, 0);
     const s = army({ ...c, hive: { ...c.hive, brood: 100 } }, 28);
     const cells = { ...s.map.cells, '2,0': { ...s.map.cells['2,0']!, hold: D(0.001) }, '2,-1': { ...s.map.cells['2,-1']!, hold: D(0.002) } };
@@ -146,7 +146,7 @@ describe('the builders’ priority (spec 09, Cells)', () => {
 });
 
 describe('Propylaia never pushes back (spec 09, Push back)', () => {
-  it('never takes a held cell back, deep in her or at her door: she sends no raids, and the hive has no wax', () => {
+  it('never takes a held cell back, deep in the shell or at its door: Propylaia sends no surges, and the hive has no wax', () => {
     const deep = ['2,-1', '2,0', '1,1', '0,2', '2,-2'];
     const s = session(alsoHeld(court(), ...deep), 0, 3600);
     expect(s.ladder.shell).toBe('propylaia');

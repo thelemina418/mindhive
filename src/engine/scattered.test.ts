@@ -6,24 +6,24 @@ import { army, lastCell } from './ground.test-helper';
 
 const MIN = 60_000;
 
-/** `state` holding a beeline to `MARK` by hand, as no play on Choronzon can (a save written by hand): the shortest one on her ground. */
+/** `state` holding a beeline to `MARK` by hand, as no play on Choronzon can (a save written by hand): the shortest one on that ground. */
 const lined = (state: GameState): GameState => ({ ...state, orders: { ...state.orders, aim: 'beeline', beeline: { cells: shortestBeeline(state, MARK)!, was: 'wide' } } });
 
 describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal shells)', () => {
-  it('arrives with none: the swarm into her clears it, and the aim goes back to what it was drawn over', () => {
+  it('arrives with none: the swarm to the shell clears it, and the aim goes back to what it was drawn over', () => {
     const s = onChoronzon();
     expect(s.ladder.shell).toBe('choronzon');
     expect(s.orders).toMatchObject({ aim: 'heart', beeline: null });
   });
 
-  it('refuses drawing one, or choosing the aim beeline, on her', () => {
+  it('refuses drawing one, or choosing the aim beeline, on the shell', () => {
     const s = onChoronzon();
     expect(shortestBeeline(s, MARK)).not.toBeNull();
     expect(permits(s, { type: 'setBeeline', beeline: shortestBeeline(s, MARK) })).not.toBe(true);
     expect(permits(s, { type: 'setAim', aim: 'beeline' })).toEqual({ refused: true });
   });
 
-  it('a beeline held on her has no effect: none is in effect, the aim acts as wide, and a session plays as without it', () => {
+  it('a beeline held on the shell has no effect: none is in effect, the aim acts as wide, and a session plays as without it', () => {
     const s = lined(army(onChoronzon(), 8));
     expect(beelineInEffect(s)).toBeNull();
     expect(aimInEffect(s)).toBe('wide');
@@ -37,7 +37,7 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
     expect(a).toEqual({ ...b, orders: { ...b.orders, beeline: s.orders.beeline } });
   });
 
-  it('past her fall a beeline can be drawn again', () => {
+  it('past the shell’s fall a beeline can be drawn again', () => {
     const s = onChoronzon();
     const last = lastCell('choronzon');
     const satariel = fallInto({ ...last, clock: s.clock, orders: s.orders }, MIN);

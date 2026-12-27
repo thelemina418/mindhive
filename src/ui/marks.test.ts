@@ -174,7 +174,7 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
   });
 
   it('splits a cell striking two cells between its two edges, by the strike plan’s numbers', () => {
-    // 120 bees on Lilith’s cold front can strike nothing; on Propylaia a cell beside two of her cells strikes both.
+    // 120 bees on Lilith’s cold front can strike nothing; on Propylaia a cell beside two of its cells strikes both.
     const s = army(crafted({ '1,1': { side: 'hive' } }, 120, 'propylaia'));
     const two = [...aims(s).lines].find(([, lines]) => lines.length > 1);
     expect(two).toBeDefined();

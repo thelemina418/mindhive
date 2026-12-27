@@ -30,7 +30,7 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
   return { id, label, target, hours, attempt };
 };
 
-/** A 3-hour run of one attempt on Gamaliel, every target met; Propylaia's fall, before it, is reached (she is set by play, #352). */
+/** A 3-hour run of one attempt on Gamaliel, every target met; Propylaia's fall, before it, is reached (it is set by play, #352). */
 export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   hours: 3,
   credited: 3,

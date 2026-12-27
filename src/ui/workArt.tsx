@@ -1,6 +1,6 @@
 /**
  * The Works as the map draws them (spec 09, Works; DESIGN.md, the map): the
- * hive's side of what a class is on hers, a shape laid in the ground of its
+ * hive's side of what a class is on the shell's, a shape laid in the ground of its
  * cell under every other mark, so it is told from afar and takes no mark's
  * place. In outline while it is built, filled from its foot as far as the
  * work has landed, and whole once it stands. The same shapes stand before

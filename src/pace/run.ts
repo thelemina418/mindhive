@@ -307,7 +307,7 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
     state = advanceTo(state, at);
     // The 5 minutes of tending are judged before the plain player's own move, which is a decision, not the hive playing.
     if (JSON.stringify({ ...state, clock: null }) !== JSON.stringify({ ...before, clock: null })) tendingChanged = true;
-    // The first swarm is the player's own (#503): the plain player takes it in the first tending after her fall.
+    // The first swarm is the player's own (#503): the plain player takes it in the first tending after the shell's fall.
     if (permits(state, { type: 'swarm' }) === true && fallen(state)) {
       state = act(state, { type: 'swarm', at });
       note();

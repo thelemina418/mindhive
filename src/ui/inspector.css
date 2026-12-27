@@ -3,7 +3,7 @@
  * the sheet, always on the hive screen at one fixed size whatever it holds
  * (The No-Shift Rule; `--inspector`, frame.css). At its left a plate in the
  * side's colour with the side's symbol, honey for the hive's cell, paint for
- * the Heart, her hue for hers, the sheet itself for a planet; the same symbol
+ * the Heart, the shell's hue for the shell's, the sheet itself for a planet; the same symbol
  * large and faint behind the card. The line under the heading names the side
  * in words. With nothing selected it is blank at the same size. Imported
  * after frame.css.
@@ -46,8 +46,8 @@
 }
 
 .inspector[data-side='shell'] .plate {
-  background: var(--her);
-  color: var(--on-her);
+  background: var(--shell);
+  color: var(--on-shell);
 }
 
 /* A planet is no side: its symbol in ink on the sheet, as the planet row draws it. */
@@ -75,7 +75,7 @@
 }
 
 .inspector[data-side='shell'] .ghost {
-  color: var(--her);
+  color: var(--shell);
   opacity: 0.14;
 }
 

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
-/** The line over the map (#504): the hive's two views, and the front and her alarm at a glance. */
+/** The line over the map (#504): the hive's two views, and the front and the shell's unrest at a glance. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { falling, moverWords } from './Watch';
-import { alarmReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { unrestReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
 import { fallTimer, timer } from './format';
@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 describe('the front over the map (#504)', () => {
-  it('reads the front’s word alone while nothing is falling, on a shell that sends no raids', () => {
+  it('reads the front’s word alone while nothing is falling, on a shell that sends no surges', () => {
     const s = seen(initialState(5));
     expect(falling(s)).toBeNull();
     expect(text(draw(s).root.querySelector('.watch'))).toBe('Holding');
@@ -66,10 +66,10 @@ describe('the front over the map (#504)', () => {
     expect(read(still({ ...armed, hive: { ...armed.hive, trained: { ...armed.hive.trained, soldiers: n } } }))).toMatch(/^Stalled · 1 falling · next /);
   });
 
-  it('says her alarm, how many husks come and when, where she sends raids', () => {
+  it('says the shell’s unrest, how many husks come and when, where it sends surges', () => {
     const s = seen(initialState(0, 'lilith'));
-    const alarm = alarmReadout(s)!;
-    expect(text(draw(s).root.querySelector('.watch [data-slot="alarm"]'))).toBe(`Alarm ${alarm.alarm} · a husk in ${timer(alarm.due)}`);
+    const unrest = unrestReadout(s)!;
+    expect(text(draw(s).root.querySelector('.watch [data-slot="unrest"]'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}`);
   });
 });
 

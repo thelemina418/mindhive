@@ -25,7 +25,7 @@ import { Named, SessionLine } from './SessionLine';
 // Propylaia with 60 bees: soldiers strike 1,1 across both its edges, from 0,1 and 1,0 (#341).
 const striking = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
 const focusing = advanceTo(acted(trained(striking, { builders: 2 }), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 0);
-const hers = Object.keys(strikes(striking))[0]!;
+const struck = Object.keys(strikes(striking))[0]!;
 
 function draw(initial: GameState) {
   const root = document.createElement('div');
@@ -62,9 +62,9 @@ describe('soldiers at the edge, on the map', () => {
     const { root } = draw(striking);
     const lined = [...root.querySelectorAll('svg.map .bee.soldier[data-strikes]')];
     expect(lined.length).toBeGreaterThan(0);
-    expect(new Set(lined.map((b) => b.getAttribute('data-strikes')))).toContain(hers);
+    expect(new Set(lined.map((b) => b.getAttribute('data-strikes')))).toContain(struck);
     expect(label(root, '1,0')).toMatch(/\d+ soldiers striking across \d edges?/);
-    expect(label(root, hers)).toContain('soldiers striking');
+    expect(label(root, struck)).toContain('soldiers striking');
   });
 });
 
@@ -77,7 +77,7 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
     expect(screen.root.querySelector('svg.map .bee[data-motion]')).toBeNull();
     const playing = draw(focusing);
     await show(playing, advanceTo(focusing, 1000), 1000);
-    const line = () => [...playing.root.querySelectorAll(`svg.map .bee.soldier[data-strikes="${hers}"]`)] as SVGElement[];
+    const line = () => [...playing.root.querySelectorAll(`svg.map .bee.soldier[data-strikes="${struck}"]`)] as SVGElement[];
     await vi.waitFor(() => expect(line().length).toBeGreaterThan(0));
     for (const b of line()) {
       expect(b.getAttribute('data-motion')).toBe('lean');
@@ -143,17 +143,17 @@ describe('a level is seen building (ADR 0025)', () => {
 });
 
 describe('won and lost (ADR 0025)', () => {
-  it('turns a taken cell honey from the striking edge across with one ring out, and drains a lost cell from the side her husk came with none', () => {
+  it('turns a taken cell honey from the striking edge across with one ring out, and drains a lost cell from the side the shell’s husk came with none', () => {
     const first = flourish(null, focusing, 0);
-    const took = flourish(first, withCells(focusing, { [hers]: { side: 'hive', hold: D(100) } }), 10);
+    const took = flourish(first, withCells(focusing, { [struck]: { side: 'hive', hold: D(100) } }), 10);
     const taken = took.running[0]!;
     expect(taken.kind).toBe('taken');
     // 0,1 and 1,0 are at the same level: the strike fills 0,1's edge first, by key.
-    expect(taken.edge).toBe(edgeTo(hers, '0,1'));
+    expect(taken.edge).toBe(edgeTo(struck, '0,1'));
     const lost = flourish(took, focusing, 20).running.find((f) => f.kind === 'retaken')!;
     const heart = heartOf(shellOf(focusing));
     expect(lost.edge).toBeGreaterThanOrEqual(0);
-    expect(heart).not.toBe(hers);
+    expect(heart).not.toBe(struck);
     const root = document.createElement('div');
     render(
       <svg>
@@ -207,7 +207,7 @@ describe('won and lost (ADR 0025)', () => {
     // 1,1 made a deposit by hand, then taken.
     const played = advanceTo(focusing, 1000);
     // As play would record it: the cell won at the step just played.
-    const taken = withCells({ ...played, hive: { ...played.hive, changes: [...played.hive.changes, { step: played.hive.played, won: true }] } }, { [hers]: { side: 'hive', hold: D(100), yield: 8 } });
+    const taken = withCells({ ...played, hive: { ...played.hive, changes: [...played.hive.changes, { step: played.hive.played, won: true }] } }, { [struck]: { side: 'hive', hold: D(100), yield: 8 } });
     await show(screen, taken, 1000);
     await vi.waitFor(() => expect(named().textContent).toBe('Took a deposit ×8'));
     expect(screen.root.querySelectorAll('.session-line .tick[data-tick="won"]')).toHaveLength(1);

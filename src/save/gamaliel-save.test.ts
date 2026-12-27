@@ -5,9 +5,10 @@ import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { withPlanets } from './planet-migration';
 import { withHeart, withQueue } from './heart-migration';
+import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
 import { SAVE_VERSION } from './migrations';
-import { advanceTo, alarm, alarmReadout, depthOf, frontWalls, fullShellHold, heartOf, initialState, returnReport, shellById, type GameState } from '../engine/engine';
+import { advanceTo, unrest, unrestReadout, depthOf, frontWalls, fullShellHold, heartOf, initialState, returnReport, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
@@ -58,19 +59,19 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
 
   it('keeps the walls each of the hive’s cells had, though a husk takes more wax now', () => {
     const s = load()!;
-    const took = Math.round(40 * 1.13 ** alarm(s));
+    const took = Math.round(40 * 1.13 ** unrest(s));
     const walls = frontWalls(s);
     expect(walls.length).toBeGreaterThan(3);
     expect(walls.some((w) => w.full > 0)).toBe(true);
     expect(walls.map((w) => [w.key, w.full])).toEqual(walls.map((w) => [w.key, Math.min(3, Math.floor(before.wax[w.key] / took + 1e-9))]));
   });
 
-  it('drops a Vepar’s clock, lets the husks on their way fly on, and brings her next raid as soon as raids come now', () => {
+  it('drops a Vepar’s clock, lets the husks on their way fly on, and brings her next surge as soon as surges come now', () => {
     const s = load()!;
     expect(s.husks.demons).toEqual({});
     expect(s.husks.flying).toEqual(before.husks.flying);
     expect(before.husks.next).toBeGreaterThan(120);
-    expect(s.husks.next).toBe(alarmReadout(s)!.every);
+    expect(s.husks.next).toBe(unrestReadout(s)!.every);
   });
 
   it('keeps a Halphas’s clock on a shell that stands one', () => {
@@ -93,8 +94,8 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
 
   it('keeps all the rest exactly: the hive, its bees and honey, and all real time', () => {
     const s = load() as unknown as Record<string, any>;
-    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), and the Works are version 46's (`works-save.test.ts`).
-    const was = withWorks(withQueue(withHeart(kept))) as Record<string, any>;
+    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 48's (`shell-words-save.test.ts`).
+    const was = withSurges(withWorks(withQueue(withHeart(kept)))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
     expect(Object.keys(s).sort()).toEqual([...Object.keys(kept), 'keys', 'groundworks'].sort());
   });

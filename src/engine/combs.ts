@@ -1,7 +1,7 @@
 /**
  * Combs (spec 04, Combs): every held deposit's own build-up,
  * raised in tending by giving up workers to it, with no top level. A cell
- * she takes back keeps its comb; the swarm clears them all (`attempt`). The
+ * the shell takes back keeps its comb; the swarm clears them all (`attempt`). The
  * numbers are `comb-levels.ts`'s. Pure.
  */
 import { bees } from './training';

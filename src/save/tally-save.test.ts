@@ -40,7 +40,7 @@ describe('version 20 of the save: the tally (#348)', () => {
   it('refuses a tally of the wrong shape, in the hive or in a start', () => {
     const state = midSession();
     const { husksCame: _, ...short } = state.hive.tally;
-    for (const tally of [short, { ...state.hive.tally, made: 12 }, { ...state.hive.tally, waxHoney: 3 }, { ...state.hive.tally, raids: '3' }]) {
+    for (const tally of [short, { ...state.hive.tally, made: 12 }, { ...state.hive.tally, waxHoney: 3 }, { ...state.hive.tally, surges: '3' }]) {
       const text = JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode({ ...state, hive: { ...state.hive, tally } }) });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }

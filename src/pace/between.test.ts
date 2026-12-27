@@ -9,7 +9,7 @@ const MIN = 60_000;
 
 /**
  * Lilith fallen in a 15-minute session, the hive swarmed by itself to
- * Gamaliel, back in tending, with `jelly` royal jelly: more than her one
+ * Gamaliel, back in tending, with `jelly` royal jelly: more than its one
  * bounty pays, spread over the state so the buying has several powers to
  * choose between.
  */

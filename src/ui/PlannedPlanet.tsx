@@ -48,7 +48,7 @@ function strengthens(state: GameState, planet: Planet): string {
 
 export function PlannedPlanet({ state, planet, minutes, writing, onOwn }: PlannedPlanetProps) {
   const { level, hours: done, next, share } = levelProgress(state, planet);
-  // Its building, where the hive may raise it: the Chandlery waits for a shell that sends raids.
+  // Its building, where the hive may raise it: the Chandlery waits for a shell that sends surges.
   const kind = buildingsHere(state).find((k) => k === buildingOf(planet)) ?? null;
   // `share` is of the way from this level to the next: the bar's whole is that way.
   const whole = (next - done) / (1 - share);

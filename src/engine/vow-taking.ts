@@ -43,9 +43,9 @@ export const roman = (n: number): string => ['', 'I', 'II', 'III', 'IV', 'V', 'V
  * One vow as the Tree reads it, on the shell marked: its name; the level
  * taken for the next attempt and the level the attempt now is bound to (0 for
  * none); the highest level open; what it does at the level taken (before one is, the level
- * bound, else level I), and the royal jelly that pays, 0 once fulfilled on her;
+ * bound, else level I), and the royal jelly that pays, 0 once fulfilled on the shell;
  * what its next level opens on (`III opens when fulfilled at II`) while one
- * is left; and whether it is a hardship on her at all.
+ * is left; and whether it is a hardship on the shell at all.
  */
 export interface VowReadout {
   readonly vow: VowId;
@@ -66,7 +66,7 @@ const factor = (x: number): number => Math.round(x * 1000) / 1000;
 
 const EFFECTS: Readonly<Record<VowId, (level: number) => string>> = {
   adamant: (n) => `shell recovery ×${factor(TUNING.vows.recovery ** n)}`,
-  vigil: (n) => `alarm starts at ${TUNING.vows.alarm * n}`,
+  vigil: (n) => `unrest starts at ${TUNING.vows.unrest * n}`,
   ascesis: (n) => `brood ×${factor(TUNING.vows.brood ** n)}`,
 };
 

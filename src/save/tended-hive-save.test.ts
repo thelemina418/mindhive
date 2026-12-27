@@ -68,7 +68,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.jelly).toEqual(D(15));
     expect(loaded.honey).toEqual(D(540));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
-    // Lilith sends raids, and none strikes the first ground: no wax on it, none on their way.
+    // Lilith sends surges, and none strikes the first ground: no wax on it, none on their way.
     expect(loaded.wax).toEqual({});
     expect(loaded.husks.flying).toEqual([]);
   });

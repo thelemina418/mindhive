@@ -5,10 +5,10 @@ import { crafted, trained } from '../engine/ground.test-helper';
 import type { Row } from './pointing';
 
 /**
- * Lilith's ground (she sends raids) with 2,0 and 2,-1 taken, 60 bees, two of
+ * Lilith's ground (it sends surges) with 2,0 and 2,-1 taken, 60 bees, two of
  * them builders, twenty soldiers and two chandlers, set by hand,
  * and a building of each kind there. `lined` draws a beeline of the
- * second cell of her front.
+ * second cell of the shell's front.
  */
 export function busy(lined = false): GameState {
   const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
@@ -17,4 +17,4 @@ export function busy(lined = false): GameState {
 }
 
 /** The rows the ticket names, and the two more that act on cells. */
-export const ROWS: readonly Row[] = ['soldiers', 'workers', 'nurses', 'builders', 'chandlers', 'aim', 'alarm', 'building:heart', 'building:nursery', 'building:lodge', 'building:armoury', 'building:chandlery'];
+export const ROWS: readonly Row[] = ['soldiers', 'workers', 'nurses', 'builders', 'chandlers', 'aim', 'unrest', 'building:heart', 'building:nursery', 'building:lodge', 'building:armoury', 'building:chandlery'];

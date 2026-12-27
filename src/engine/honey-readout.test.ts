@@ -25,7 +25,7 @@ describe('the panel’s honey (spec 09, Honey; #477)', () => {
     expect(crowded.made).toBeGreaterThan(crowded.ground);
   });
 
-  it('puts none to wax on Propylaia, whose heart sends no raids', () => {
+  it('puts none to wax on Propylaia, whose heart sends no surges', () => {
     const r = honeyReadout(advanceTo(initialState(0), 0));
     expect(r.wax).toBe(0);
     expect(r.kept).toBe(r.made);

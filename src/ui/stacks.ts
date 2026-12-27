@@ -41,7 +41,7 @@ export interface Point {
   readonly y: number;
 }
 
-/** One edge a post strikes across: her cell beyond it, the way to it as a unit vector, and the soldiers that stand in its line. */
+/** One edge a post strikes across: the shell's cell beyond it, the way to it as a unit vector, and the soldiers that stand in its line. */
 export interface Line {
   readonly to: string;
   readonly dir: Point;
@@ -55,7 +55,7 @@ export interface Aims {
 
 export const NO_AIMS: Aims = { lines: new Map() };
 
-/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks lean that way), the size it is drawn at, and her cell it strikes at (null in the middle). */
+/** A mark a post wants: its caste and tier, its place from the cell's centre, the way it faces (degrees clockwise from east: a dart is turned to it, and a line's marks lean that way), the size it is drawn at, and the shell's cell it strikes at (null in the middle). */
 export interface Want {
   readonly post: string;
   readonly caste: Caste;

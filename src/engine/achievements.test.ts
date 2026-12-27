@@ -91,7 +91,7 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
   };
 
   it('Triplex: each soldier’s strike (Votum leaves it alone)', () => {
-    // On a new attempt on Propylaia, 400 bees with soldiers on every edge of her front, so the hold falls.
+    // On a new attempt on Propylaia, 400 bees with soldiers on every edge of its front, so the hold falls.
     const striking = (state: GameState): GameState => army({ ...state, ladder: { ...state.ladder, shell: 'propylaia' }, map: initialState(5).map, hive: { ...state.hive, ...broodOf(400) } });
     const plain = struck(striking(habited()));
     const votum = struck(striking(withDefeats(VOTUM)));
@@ -129,7 +129,7 @@ describe('each achievement multiplies its one rate ×1.05, and the readout agree
     expect(held.played).toBeCloseTo(held.read);
   });
 
-  it('Corona: her husks’ rate during a breather ÷ (#425; it was the breather’s rate)', () => {
+  it('Corona: the shell’s husks’ rate during a breather ÷ (#425; it was the breather’s rate)', () => {
     const breathing = (state: GameState): GameState => {
       const ended = acted(advanceTo(focused(state), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
       return acted(ended, { type: 'takeBreather', at: 50 * MIN });
@@ -148,7 +148,7 @@ describe('the return report names an achievement first held during it', () => {
 
   it('after its fall line and the bounty, one line each', () => {
     const lines = returnReport(ended(onLast('samael', { adamant: 1, vigil: 1, ascesis: 1 }, ['lilith', 'gamaliel'])));
-    expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael falls' });
+    expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael banished' });
     const earned = lines.filter((l) => l.kind === 'achievement');
     expect(earned).toEqual([
       { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'wax ×1.05' },
@@ -199,7 +199,7 @@ describe('the built save’s deeds award their achievements (spec 08, The achiev
     expect(achievementsHeld(carrying({ abyssCrossed: true, vowsFulfilled: ['Wards'] }, withDefeats([...VOTUM, ...TRANSITUS])))).toEqual(['votum', 'transitus']);
   });
 
-  it('Examen: her husks’ rate during a breather ÷; Opus: honey from deposits; Apertum: the shell’s recovery ÷', () => {
+  it('Examen: the shell’s husks’ rate during a breather ÷; Opus: honey from deposits; Apertum: the shell’s recovery ÷', () => {
     const plain = habited();
     const examen = carrying({ swarms: 1 });
     expect(huskPace({ ...examen, session: { ...examen.session, mode: 'breather' } })).toBeCloseTo(1 / 1.05);

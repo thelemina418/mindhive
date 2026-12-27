@@ -6,16 +6,16 @@ import { advance, initialState, type GameState } from '../engine/engine';
 import { onFront } from '../engine/laying.test-helper';
 import { fakeStorage } from './store.test-helper';
 
-/** Lilith's front held and a minute played: wax laid by chandlers, a raid on its way. */
-function raided(): GameState {
+/** Lilith's front held and a minute played: wax laid by chandlers, a surge on its way. */
+function surged(): GameState {
   const s = advance(onFront(3), 60, 'focus');
   const target = Object.keys(s.wax)[0]!;
   return { ...s, husks: { ...s.husks, next: 17, flying: [{ target, left: 5 }, { target, left: 5 }] } };
 }
 
 describe('push back in the save (spec 09, Push back)', () => {
-  it('writes at the version now, and round-trips the wax, her husks on their way and the raids counted exactly', () => {
-    const state = raided();
+  it('writes at the version now, and round-trips the wax, her husks on their way and the surges counted exactly', () => {
+    const state = surged();
     expect(Object.values(state.wax).some((w) => w % 1 !== 0)).toBe(true);
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);

@@ -243,8 +243,8 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a cell’s level', '.pip', 'Cell'],
     ['a wall the cell could hold', '.walls .room', 'Wax'],
     ['a wall being laid', '.walls .laying', 'Wax'],
-    ['a cell her next raid strikes', '.bite:not(.falls)', 'Raid'],
-    ['a cell that falls to her next raid', '.bite.falls', 'Raid'],
+    ['a cell the next surge strikes', '.bite:not(.falls)', 'Surge'],
+    ['a cell that falls to the next surge', '.bite.falls', 'Surge'],
     ['a husk', '.husk .dart', 'Husk'],
     ['a deposit', '.corner', 'Deposit'],
     ['malphas', '.demon.malphas', 'Demon'],
@@ -265,9 +265,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the beeline', '.beeline-end', 'Beeline'],
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
-    ['her heart taken', '.shell-heart.fallen', 'Shell'],
+    ['the shell’s heart taken', '.shell-heart.fallen', 'Shell'],
     ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
-    ['a comb on her ground', '.building.comb.lost', 'Comb'],
+    ['a comb on the shell’s ground', '.building.comb.lost', 'Comb'],
   ];
 
   it('explains each of the map’s marks once, on the page of the thing it marks, drawn through the map’s own functions', () => {
@@ -282,7 +282,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
     expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(2 * (3 + 6));
-    // Her ground by depth, and each named shell's own sigil in her own hue, on her page.
+    // The shell's ground by depth, and each named shell's own sigil in its own hue, on its page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
     expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();
     expect(on('Lilith').innerHTML).toContain('#a74696');

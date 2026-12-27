@@ -16,7 +16,7 @@ export const realSeconds = (state: Pick<GameState, 'session'>, seconds: number):
 /** The real seconds to what comes `steps` of the hive's whole seconds from the last one it played, less the part of the next already carried: every time ahead the player reads. */
 export const secondsAhead = (state: Pick<GameState, 'session' | 'hive'>, steps: number): number => realSeconds(state, Math.max(0, steps - state.hive.carry / 1000));
 
-/** Her husks' pace against the hive's played seconds: ÷ Corona's and Examen's factor during a breather; 1 otherwise. */
+/** The shell's husks' pace against the hive's played seconds: ÷ Corona's and Examen's factor during a breather; 1 otherwise. */
 export const huskPace = (state: DeedsOf & Pick<GameState, 'session'>): number => (state.session.mode === 'breather' ? 1 / achievementFactor(state, 'breathers') : 1);
 
 /** What the achievements make of the honey workers make: Iterum's on every cell, Opus's on a deposit's (yield ×4 and ×8). */

@@ -20,11 +20,11 @@ export interface Work {
   readonly hatching: boolean;
   /** Whether wax is laid: the honey covers some. */
   readonly laying: boolean;
-  /** Whether the melissae work magic on a cell of hers. */
+  /** Whether the melissae work magic on a cell of the shell's. */
   readonly magic: boolean;
 }
 
-/** The hive's work now, or null in tending, where the hive is still. A fallen shell's hive plays on toward her completion (spec 06, Between shells), so it works on. */
+/** The hive's work now, or null in tending, where the hive is still. A fallen shell's hive plays on toward its completion (spec 06, Between shells), so it works on. */
 export function workOf(state: GameState): Work | null {
   const { mode, paused } = state.session;
   if (mode !== 'focus' && mode !== 'breather') return null;

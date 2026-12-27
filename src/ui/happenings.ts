@@ -30,7 +30,7 @@ export const NAMED_MS = 4000;
 /** How far the session has run, in seconds: a focus session's running time, a breather's elapsed; 0 in tending. */
 export const ranFor = (state: GameState): number => (state.session.mode === 'breather' ? (state.breather?.elapsed ?? 0) : elapsedSeconds(state));
 
-/** What a cell that changed hands is, if it is worth naming: a heart, a demon of hers, a deposit, or both of those. Null for plain ground. */
+/** What a cell that changed hands is, if it is worth naming: a heart, a demon of the shell's, a deposit, or both of those. Null for plain ground. */
 export function nameOf(state: GameState, key: string): string | null {
   const shell = shellOf(state);
   if (key === HEART) return 'the Heart';

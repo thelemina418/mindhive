@@ -2,7 +2,7 @@ import { advance, honeyRate, initialState, waxOn, workingNow, type GameState } f
 import { alsoHeld, trained } from './ground.test-helper';
 import { D } from './num';
 
-/** Cells of Lilith's past those beside the Heart: held, the front runs through them and her husks strike it. */
+/** Cells of Lilith's past those beside the Heart: held, the front runs through them and its husks strike it. */
 export const FRONT = ['2,-2', '2,-1', '2,0', '1,1', '0,2', '3,-2', '3,-1', '2,1'];
 
 /** A new Lilith attempt (seed 5) holding `FRONT` too, none of it walled, with `chandlers` trained, set by hand, and `honey` in hand. */

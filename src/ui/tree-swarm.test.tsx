@@ -40,10 +40,10 @@ describe('the Swarm row on the Tree (#471)', () => {
   it('stands under the marked shell’s readout, its line following the mark and its asking in its place', async () => {
     const page = opened(onGamaliel());
     const row = () => page.root.querySelector('.tree-group[aria-label="Shells"] > .shell-tree + .swarm-row')!;
-    expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Samael when Gamaliel falls');
+    expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Samael after Gamaliel');
     await page.click('Lilith', '.tree');
     await page.click('Mark Lilith', '.tree-readout');
-    expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Lilith when Gamaliel falls');
+    expect(text(row().querySelector('.swarm-line'))).toBe('Swarms to Lilith after Gamaliel');
     await page.click('Swarm', '.swarm-row');
     expect(text(row().querySelector('.readout'))).toBe('Swarm to Lilith · Gamaliel stands · no bounty');
     await page.click('Stay', '.swarm-row');
@@ -51,7 +51,7 @@ describe('the Swarm row on the Tree (#471)', () => {
     await page.click('Swarm', '.swarm-row');
     await page.click('Swarm', '.swarm-row');
     expect(page.state.ladder.shell).toBe('lilith');
-    // The Tree marks her as the shell attempted now.
+    // The Tree marks the shell as the shell attempted now.
     expect(page.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Lilith');
   });
 });

@@ -3,7 +3,7 @@
  * wheel and pinch input, and the glide back to fit. The numbers live in
  * `viewport.ts`. It works in every mode of play, and nothing here is saved
  * or dispatched: pan and zoom are never tending actions. A drag that starts
- * on a cell the map says traces (the hive's ground beside hers, in tending;
+ * on a cell the map says traces (the hive's ground beside the shell's, in tending;
  * spec 04, The beeline) hands each cell it passes over to `trace.over`, and
  * its end to `trace.end`, instead of panning.
  */

@@ -13,7 +13,7 @@ import { trainedOn, wantedOf, trainable, type Classes, type Trainers } from './t
 
 const WAY = ['2,-2', '2,-1', '2,0', '1,1', '0,2', '3,-3', '3,-2', '3,-1', '2,1', '1,2', '0,3', '4,-2'];
 
-/** A hive of `brood` bees on Lilith, sixteen cells held, its buildings raised as far as they have room for three in five of them, and its cells at `level`. Her cells hold past any strike, set by hand: a billion bees would take her heart in the first second, and leave no such hive to play. */
+/** A hive of `brood` bees on Lilith, sixteen cells held, its buildings raised as far as they have room for three in five of them, and its cells at `level`. The shell's cells hold past any strike, set by hand: a billion bees would take its heart in the first second, and leave no such hive to play. */
 function hive(brood: number, level: number): GameState {
   const ground = alsoHeld({ ...habited(), hive: { ...habited().hive, ...broodOf(brood) } }, ...WAY);
   // 5 × 1.36^(n − 1) is a fifth of them.

@@ -1,6 +1,6 @@
 /**
  * The side hues (ADR 0024, Hue means side; #366): the hive is warm, its honey
- * and its paint; each shell is her own cold hue (`sigils.ts`), the same on
+ * and its paint; each shell is its own cold hue (`sigils.ts`), the same on
  * both sheets. By CIEDE2000 colour difference every shell's hue stands well
  * off the honey, the paint, the ink and the sheet's ground, on both sheets,
  * so a mark a few pixels across is still told apart. Only one shell is ever
@@ -61,7 +61,7 @@ describe('the side hues (ADR 0024; #366)', () => {
 
   // A planet's hue may be near a shell's (Jupiter's blue, Gamaliel's), so the two never share a place: the panel's rows and bars draw no shell's hue.
   it('no stylesheet of the panel’s rows and bars draws a shell’s hue, so a caste’s is never read as a side (#497)', () => {
-    for (const file of ['panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'buildings.css', 'honey.css']) expect(readFileSync(join(import.meta.dirname, file), 'utf8'), file).not.toMatch(/var\(--(shell|her)\b/);
+    for (const file of ['panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'buildings.css', 'honey.css']) expect(readFileSync(join(import.meta.dirname, file), 'utf8'), file).not.toMatch(/var\(--shell\b/);
   });
 
   it('every shell’s hue is cold: from green round through blue to violet, never between red and yellow', () => {
@@ -91,7 +91,7 @@ describe('the side hues (ADR 0024; #366)', () => {
       for (const other of ['ground', 'ink']) expect(deltaE(token(warm, sheet), token(other, sheet)), `${warm} ${other}`).toBeGreaterThanOrEqual(20);
   });
 
-  it('gives every named shell her own hue and look, and the numbered shells one', () => {
+  it('gives every named shell its own hue and look, and the numbered shells one', () => {
     expect(LOOKS.map(([id]) => id)).toEqual([...SHELLS.map((s) => s.id), 'numbered']);
     expect(lookOf({ id: 'propylaia' })).toBe(LOOKS[0]![1]);
     expect(lookOf({ id: 'shell-12' })).toBe(LOOKS.at(-1)![1]);

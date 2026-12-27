@@ -9,10 +9,10 @@ import { TUNING } from './tuning';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Lilith fallen with nothing beaten before her: the first tending on Gamaliel, with her bounty of 30 jelly. */
+/** Lilith fallen with nothing beaten before it: the first tending on Gamaliel, with Lilith's bounty of 30 jelly. */
 const tended = (): GameState => fallAndSwarm(lastCell());
 
-/** Propylaia fallen the same way: the first tending on Lilith, with her first bounty of 15 jelly. */
+/** Propylaia fallen the same way: the first tending on Lilith, with Propylaia's first bounty of 15 jelly. */
 const firstTended = (): GameState => fallAndSwarm(lastCell('propylaia'));
 
 /** `tended()` with `jelly` royal jelly: a store many defeats would bring, which no cheap play reaches. */

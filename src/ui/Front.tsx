@@ -12,8 +12,8 @@
  *          (`… · Beeline · 6 cells · 2 taken · ends at depth 9`), and
  *          its readout stands in the map's line (`ShellMap`).
  *          Pointing at a choice rings the cells it would rank first.
- *   Alarm  on a shell that sends raids (`wax`): its number, with her next
- *          raid small beside it: when it comes, its husks and the wax each
+ *   Unrest  on a shell that sends surges (`wax`): its number, with its next
+ *          surge small beside it: when it comes, its husks and the wax each
  *          takes. Pointing at it rings the cells it would strike.
  *
  * A cell's own walls and wax are that cell's reading, in the Inspector
@@ -22,10 +22,10 @@
  * keeps the panel; #386): the numbers stay live, and the aim in effect is
  * one word where its choices were.
  */
-import { aimInEffect, aimReadout, AIMS, alarmReadout, beelineReadout, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
+import { aimInEffect, aimReadout, AIMS, unrestReadout, beelineReadout, permits, waitsFor, type Action, type GameState, type Intent } from '../engine/engine';
 import { CasteMark } from './CasteMark';
 import { D, fmt } from '../engine/num';
-import { BELL } from './lineMarks';
+import { UNREST_MARK } from './lineMarks';
 import { inSession } from './MarkRow';
 import { useRows } from './PanelRows';
 import { Pennant } from './Pennant';
@@ -35,14 +35,14 @@ export interface FrontProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
-  /** Whether her alarm shows: once the page has disclosed it; unnamed, on a shell that sends raids. */
+  /** Whether the shell's unrest shows: once the page has disclosed it; unnamed, on a shell that sends surges. */
   wax?: boolean;
 }
 
 /** Whole seconds, as the group writes them. */
 const seconds = (s: number) => `${Math.ceil(s)} s`;
 
-export function Front({ state: s, dispatch, now, wax = alarmReadout(s) !== null }: FrontProps) {
+export function Front({ state: s, dispatch, now, wax = unrestReadout(s) !== null }: FrontProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="group front" aria-label="Front">
@@ -50,7 +50,7 @@ export function Front({ state: s, dispatch, now, wax = alarmReadout(s) !== null 
         Front
       </h2>
       <AimRow state={s} send={send} />
-      {wax && <Alarm state={s} />}
+      {wax && <Unrest state={s} />}
     </section>
   );
 }
@@ -96,21 +96,21 @@ function AimRow({ state: s, send }: { state: GameState; send: (intent: Intent) =
   );
 }
 
-/** Her alarm, with her next raid: when it comes, its husks, and the wax each takes (spec 09, Push back). Pointing at it rings the cells the raid would strike. */
-function Alarm({ state: s }: { state: GameState }) {
+/** The shell's unrest, with its next surge: when it comes, its husks, and the wax each takes (spec 09, Push back). Pointing at it rings the cells the surge would strike. */
+function Unrest({ state: s }: { state: GameState }) {
   const ring = useRows();
-  const a = alarmReadout(s);
+  const a = unrestReadout(s);
   if (a === null) return null;
   const husks = (n: number) => `${n} ${n === 1 ? 'husk' : 'husks'}`;
   const wax = (n: number) => `${fmt(D(n))} wax`;
   const next = `the next step brings ${husks(a.next.size)} every ${seconds(a.next.every)}, ${wax(a.next.takes)} each`;
   return (
-    <div class="mark-row alarm-row" role="group" aria-label={`Alarm · ${a.alarm} · next raid in ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)} each · ${next}`} data-alarm={a.alarm} {...ring('alarm')}>
-      <span class="mark">{BELL}</span>
-      <span class="name">Alarm</span>
-      <span class="husk">{`raid ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)}${a.size === 1 ? '' : ' each'}`}</span>
+    <div class="mark-row unrest-row" role="group" aria-label={`Unrest · ${a.unrest} · next surge in ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)} each · ${next}`} data-unrest={a.unrest} {...ring('unrest')}>
+      <span class="mark">{UNREST_MARK}</span>
+      <span class="name">Unrest</span>
+      <span class="husk">{`surge ${seconds(a.due)} · ${husks(a.size)}, ${wax(a.takes)}${a.size === 1 ? '' : ' each'}`}</span>
       <span class="count">
-        <b>{a.alarm}</b>
+        <b>{a.unrest}</b>
       </span>
     </div>
   );

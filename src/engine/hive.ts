@@ -10,7 +10,7 @@ import { beelineInEffect } from './beeline';
 import { byKey, shellRecovery } from './front';
 import { magicIn, strikePlan, struckIn, type StrikeInput, type StrikePlan } from './strike';
 import { queenGives, workingNow, type Workings } from './levers';
-import { alarmOf, huskTakes, laid, layingOn, raidsOf, struckable, waxPrice, type Laid, type Laying } from './husks';
+import { unrestOf, huskTakes, laid, layingOn, surgesOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { bees } from './training';
 import { combHoney, combIn } from './comb-levels';
 import { cellGives, countedOn, type Counted } from './cell-levels';
@@ -44,7 +44,7 @@ export const strikePerSoldier = (state: DeedsOf, works: Workings): number => wor
 /** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised. */
 export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 ? works.shrine.each : 0);
 
-/** What the two arms are planned from, the buildings working as `works`: the levels of the hive's ground, the strike and the magic a bee gives, and her recovery as the vows and Apertum leave it. */
+/** What the two arms are planned from, the buildings working as `works`: the levels of the hive's ground, the strike and the magic a bee gives, and the shell's recovery as the vows and Apertum leave it. */
 export function armsInput(state: GameState, works: Workings): StrikeInput {
   const shell = shellOf(state);
   const cells = state.map.cells;
@@ -71,7 +71,7 @@ export const strikes = (state: GameState): Record<string, number> => struckIn(st
 /** The melissae's magic getting through per second on each cell they work on now, the front's first, in the aim's order. */
 export const magics = (state: GameState): Record<string, number> => magicIn(strikePlanOf(state));
 
-/** Whether her cell `key` is open: worn to nothing before the hive touched it, recovering nothing, and taken as soon as it does (spec 09, The two arms). */
+/** Whether the shell's cell `key` is open: worn to nothing before the hive touched it, recovering nothing, and taken as soon as it does (spec 09, The two arms). */
 export const isOpen = (state: Pick<GameState, 'map'>, key: string): boolean => state.map.cells[key]?.side === 'shell' && state.map.cells[key]!.hold.lte(0);
 
 /** A shell cell's recovery per second now: a share of its full hold, × a Buer's beside it, under the vows the attempt is bound to, ÷ Apertum's. */
@@ -210,17 +210,17 @@ export function buildersNow(state: GameState): BuilderPost[] {
   return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each, state.groundworks);
 }
 
-/** Her alarm now, or null where none of her raids come (`raidsOf`). */
-const roused = (state: GameState): number | null => (raidsOf(state) === null ? null : alarmOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum)));
+/** The shell's unrest now, or null where none of its surges come (`surgesOf`). */
+const roused = (state: GameState): number | null => (surgesOf(state) === null ? null : unrestOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum)));
 
-/** Where the hive's chandlers lay wax now (`layingOn`), and how much a second: none where none of her raids come, and none where every wall stands. */
+/** Where the hive's chandlers lay wax now (`layingOn`), and how much a second: none where none of the shell's surges come, and none where every wall stands. */
 export function layingNow(state: GameState): Laying[] {
   const shell = shellOf(state);
   const { cells } = state.map;
   const now = roused(state);
   if (now === null) return [];
   const works = workingNow(state);
-  const takes = huskTakes(shell.raids!, now);
+  const takes = huskTakes(shell.surges!, now);
   const thinned = thinnedBy(shell, cells);
   const stood = stoodIn(state.groundworks);
   return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers, {

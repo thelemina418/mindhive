@@ -78,7 +78,7 @@ describe('the keys of the hive screen', () => {
     expect(at()).toBe('1,0');
   });
 
-  it('h goes to the Heart, then hers', async () => {
+  it('h goes to the Heart, then the shell’s', async () => {
     const app = playing(rich());
     await press(app, 'h');
     expect(at()).toBe(HEART);
@@ -98,7 +98,7 @@ describe('the keys of the hive screen', () => {
     expect(at()).toBe(front[0]);
   });
 
-  it('d goes to her next demon standing, the shallowest first', async () => {
+  it('d goes to the shell’s next demon standing, the shallowest first', async () => {
     const app = playing(rich());
     const s = app.host.state.value;
     const stops = stopsOf(s, 'demon');

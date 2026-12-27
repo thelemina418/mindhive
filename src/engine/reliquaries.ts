@@ -1,10 +1,10 @@
 /**
  * Reliquaries (spec 06, Between shells; GLOSSARY.md, Reliquary): a few
  * cells of each shell from Lilith on, laid out by the attempt's seed off the
- * straight road to her heart, seen from the first tending as demons are.
+ * straight road to its heart, seen from the first tending as demons are.
  * Taking one pays royal jelly the first time any attempt takes it, and a
  * cache of honey on every attempt after; each pays once an attempt. A
- * reliquary is never a demon's cell, a deposit or her heart. Derived, never
+ * reliquary is never a demon's cell, a deposit or the shell's heart. Derived, never
  * stored: what the state keeps is which were taken (`ladder.reliquaries`,
  * `hive.reliquaries`), by their place in the list. Pure.
  */
@@ -27,7 +27,7 @@ const OFF = 2;
 /** How many reliquaries `shell` holds: none on Propylaia, Lilith's `count[0]`, every shell after `count[1]`. */
 export const reliquaryCount = (shell: Shell): number => (shell.place < 0 ? 0 : (TUNING.reliquary.count[Math.min(shell.place, TUNING.reliquary.count.length - 1)] ?? 0));
 
-/** The cells on a shortest way along the ground from the Heart to her heart: the straight road. */
+/** The cells on a shortest way along the ground from the Heart to the shell's heart: the straight road. */
 function roadOf(shell: Shell): Set<string> {
   const heart = heartOf(shell);
   const far = depthOf(shell, heart);
@@ -54,11 +54,11 @@ const LAID = new WeakMap<Shell, Map<number, readonly string[]>>();
 
 /**
  * `shell`'s reliquaries on `map`, nearest the Heart first (then by key):
- * `reliquaryCount` of her cells past the cells beside the Heart, each ×1 and
- * no demon's or her heart, off the straight road (`OFF` cells where she has
+ * `reliquaryCount` of the shell's cells past the cells beside the Heart, each ×1 and
+ * no demon's or its heart, off the straight road (`OFF` cells where it has
  * room, else one), drawn by the map's seed in a roll of their own (the
  * deposits' roll is untouched), each `APART` cells or more from the others.
- * Fewer where her ground has no room for them.
+ * Fewer where the shell's ground has no room for them.
  */
 export function reliquariesOf(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>): readonly string[] {
   let bySeed = LAID.get(shell);
@@ -99,13 +99,13 @@ function lay(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, count: number)
 /** The reliquaries of the shell `state` attempts, on its map. */
 export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'map'>): readonly string[] => reliquariesOf(shellOf(state), state.map);
 
-/** The royal jelly a reliquary of `shell` pays on its first take ever: `reliquary.jelly` × her first bounty, at least 1, rounded. */
+/** The royal jelly a reliquary of `shell` pays on its first take ever: `reliquary.jelly` × the shell's first bounty, at least 1, rounded. */
 export const reliquaryJelly = (shell: Shell): number => Math.round(Math.max(1, TUNING.reliquary.jelly * firstBounty(shell)));
 
-/** The honey a reliquary of `shell` pays on every take after its first: raising a building to level `reliquary.level`, × her prices, rounded. */
+/** The honey a reliquary of `shell` pays on every take after its first: raising a building to level `reliquary.level`, × the shell's prices, rounded. */
 export const reliquaryHoney = (shell: Shell): number => Math.round(toNumber(levelPrice(TUNING.reliquary.level - 1)) * shell.prices);
 
-/** What the reliquary on `key` is to `state`: its place in her list, whether it was taken before by any attempt, and whether this attempt has taken it; null where none is. */
+/** What the reliquary on `key` is to `state`: its place in the shell's list, whether it was taken before by any attempt, and whether this attempt has taken it; null where none is. */
 export function reliquaryAt(state: Pick<GameState, 'ladder' | 'map' | 'hive'>, key: string): { readonly index: number; readonly ever: boolean; readonly now: boolean } | null {
   const index = reliquariesNow(state).indexOf(key);
   if (index < 0) return null;
@@ -122,7 +122,7 @@ export function reliquaryLine(state: GameState, key: string): string | null {
 }
 
 /**
- * What taking `taken` pays in reliquaries of `shell` (`relics`, her list), each
+ * What taking `taken` pays in reliquaries of `shell` (`relics`, the shell's list), each
  * once an attempt (`taking`, its places taken already): royal jelly on a
  * reliquary's first take ever, recorded on `ladder`; a cache
  * of honey on a take after. Null when none of `taken` is one not yet taken.

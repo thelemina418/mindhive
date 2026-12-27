@@ -55,7 +55,7 @@ describe('flourishes (#307)', () => {
     ]);
   });
 
-  it('marks her heart falling', () => {
+  it('marks the shell’s heart falling', () => {
     const heart = heartOf(shellOf(initialState(3)));
     const first = flourish(null, game(), 0);
     expect(kinds(flourish(first, game({ [heart]: { side: 'hive', hold: D(100) } }), 10))).toEqual([

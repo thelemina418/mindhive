@@ -8,7 +8,7 @@ import { playedFrom, raiseAll, say, without, type Played } from './played.test-h
 /**
  * Lilith as played (spec 02, The tended hive, Lilith as played; spec 06,
  * Lilith, as played; #344): a scripted player played against the engine
- * second by second in 25-minute sessions, with her raids and the chandlers'
+ * second by second in 25-minute sessions, with the shell's surges and the chandlers'
  * wax of spec 09 (Push back; #479).
  *
  * The reference player holds the first level of three Queen powers, the
@@ -55,7 +55,7 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
   });
 
   it('takes the same few cells back again and again from a player that raises one armoury and never tends again, never striking the Heart', () => {
-    // Played: she stands after 16 sessions (6:40); the cells just past the Heart's ring go back and forth. (Before #475 a hive with no armoury had soldiers; now one that never tends at all holds its first ground, which no raid strikes.)
+    // Played: the shell stands after 16 sessions (6:40); the cells just past the Heart's ring go back and forth. (Before #475 a hive with no armoury had soldiers; now one that never tends at all holds its first ground, which no surge strikes.)
     const p = run((s) => (s.buildings.armoury.level > 0 ? s : raiseAll(s, (building) => building === 'armoury')), 16);
     say('tends once', p);
     expect(p.fellAt).toBeNull();

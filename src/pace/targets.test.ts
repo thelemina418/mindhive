@@ -61,7 +61,7 @@ describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
 describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   const fell = (...falls: ReturnType<typeof at>[]) => report({ reached: [...report().reached, ...falls], credited: Math.max(...falls.map((f) => f.hours)) });
 
-  it('pin Propylaia and Lilith, set by play, judging only that each falls within twice her pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
+  it('pin Propylaia and Lilith, set by play, judging only that each falls within twice its pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
     expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5171) / 3600 });
     expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 15375) / 3600 });
     expect(fallTarget('lilith')).toBe('set by play, pinned at 4:16:15');
@@ -166,7 +166,7 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
   it('wait on Shell 11 until its ratio’s band has closed, then name it never fallen', () => {
     expect(fallMissed(ladder({ 'shell-11': null }, 291), 'shell-11')).toBe(false);
     expect(named(missed(ladder({ 'shell-11': null }, 296)), 'Shell 11')).toEqual(['Shell 11 never fell']);
-    // Thaumiel never fell: her own miss is named, Shell 11 not judged.
+    // Thaumiel never fell: its own miss is named, Shell 11 not judged.
     expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Shell 11', 'Thaumiel')).toEqual(['Thaumiel never fell', 'Thaumiel’s own time over the 1.35× trend from Gha’agsheblah’s (59:47:14): it never fell']);
   });
 

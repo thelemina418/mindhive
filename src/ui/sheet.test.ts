@@ -2,7 +2,7 @@
  * The sheet's colours (ADR 0024; DESIGN.md, the sheet; #366):
  * every pair of text and the ground it is set on meets WCAG AA (4.5:1) on the
  * light sheet and on the dark one, each mark that is not text stands 3:1 off
- * its ground, and her ground stands off the sheet at every depth. Read from
+ * its ground, and the shell's ground stands off the sheet at every depth. Read from
  * style.css's tokens and sigils.ts's hues, as the page draws them.
  */
 import { readFileSync } from 'node:fs';
@@ -24,8 +24,8 @@ const on = (name: string, sheet: DrawnOn): string => {
   return token![sheet];
 };
 
-/** Her ground on `sheet`, shallowest to deepest, then her heart. */
-const hers = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
+/** A shell's ground on `sheet`, shallowest to deepest, then its heart. */
+const shades = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
 
 /** The planets whose hues the Almanac draws flat (#411, #412). */
 const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['mercury'], ['moon']] as const;
@@ -39,20 +39,20 @@ const CASTES = [
   ['workers', 'worker', 'honey', 'on-honey'],
   ['nurses', 'nurse', 'planet-venus', 'on-honey'],
   ['builders', 'builder', 'planet-jupiter', 'on-honey'],
-  ['soldiers', 'soldier', 'planet-mars', 'on-her'],
-  ['chandlers', 'chandler', 'planet-saturn', 'on-her'],
+  ['soldiers', 'soldier', 'planet-mars', 'on-shell'],
+  ['chandlers', 'chandler', 'planet-saturn', 'on-shell'],
   ['melissae', 'melissa', 'planet-moon', 'on-honey'],
 ] as const;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
-    // Honey, and the marks on honey and on her ground, are the same on both sheets.
+    // Honey, and the marks on honey and on the shell's ground, are the same on both sheets.
     // So are the planets' hues, in the Almanac and on the castes.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'on-honey', 'on-shell']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
   it('fills each caste’s bar, mix segment and mark with its planet’s hue, the workers’ with honey, no texture (#497)', () => {
@@ -98,11 +98,11 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       }
     });
 
-    it('the marks on every shell’s ground meet AA at every depth and on her heart', () => {
-      for (const [id, look] of LOOKS) for (const ground of hers(look.hue, sheet)) expect(contrast(on('on-her', sheet), ground), `${id} ${ground}`).toBeGreaterThanOrEqual(AA);
+    it('the marks on every shell’s ground meet AA at every depth and on its heart', () => {
+      for (const [id, look] of LOOKS) for (const ground of shades(look.hue, sheet)) expect(contrast(on('on-shell', sheet), ground), `${id} ${ground}`).toBeGreaterThanOrEqual(AA);
     });
 
-    it('her words on the honey (a wall that won’t stand, her husk) meet AA, in her hue at its darkest', () => {
+    it('the shell’s words on the honey (a wall that won’t stand, its husk) meet AA, in its hue at its darkest', () => {
       for (const [id, look] of LOOKS) expect(contrast(shellDark(look.hue), on('honey', sheet)), id).toBeGreaterThanOrEqual(AA);
     });
 
@@ -129,20 +129,20 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       for (const [caste, , fill] of CASTES) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('her classes’ grain stands off her ground at every depth (2:1), and every mark in full stands off the grain (1.5:1): it lies under them (#482)', () => {
+    it('the shell’s classes’ grain stands off its ground at every depth (2:1), and every mark in full stands off the grain (1.5:1): it lies under them (#482)', () => {
       const opacity = Number(/\.grain path \{[^}]*stroke-opacity: ([\d.]+);/.exec(css('map-classes.css'))![1]);
       for (const [id, look] of LOOKS)
-        for (const ground of hers(look.hue, sheet)) {
-          const grain = mix(on('on-her', sheet), ground, opacity);
+        for (const ground of shades(look.hue, sheet)) {
+          const grain = mix(on('on-shell', sheet), ground, opacity);
           expect(contrast(grain, ground), `${id} ${ground}`).toBeGreaterThanOrEqual(2);
-          expect(contrast(on('on-her', sheet), grain), `${id} ${ground}`).toBeGreaterThanOrEqual(1.5);
+          expect(contrast(on('on-shell', sheet), grain), `${id} ${ground}`).toBeGreaterThanOrEqual(1.5);
         }
     });
 
-    it('every shell’s hue stands off the sheet (3:1), and her ground darkens with depth to her heart', () => {
+    it('every shell’s hue stands off the sheet (3:1), and its ground darkens with depth to its heart', () => {
       for (const [id, look] of LOOKS) {
         expect(contrast(look.hue, on('ground', sheet)), id).toBeGreaterThanOrEqual(MARK);
-        const [first, ...deeper] = hers(look.hue, sheet).map((c) => contrast(c, '#000000'));
+        const [first, ...deeper] = shades(look.hue, sheet).map((c) => contrast(c, '#000000'));
         let last = first!;
         for (const next of deeper) {
           expect(next, id).toBeLessThan(last);
@@ -152,7 +152,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     });
   });
 
-  it('on the dark sheet her deepest ground and her heart still stand off the sheet (2.5:1 and 2:1): her hue sinks less there', () => {
+  it('on the dark sheet the shell’s deepest ground and its heart still stand off the sheet (2.5:1 and 2:1): its hue sinks less there', () => {
     for (const [id, look] of LOOKS) {
       expect(contrast(groundOn(look.hue, 1, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
       expect(contrast(heartOn(look.hue, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2);

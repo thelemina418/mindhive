@@ -82,7 +82,7 @@ describe('the planet row (spec 07, UI)', () => {
     app.host.dispatch({ type: 'setOwnLine', planet: 'Moon', line: 'dreams, and the journal', at: 0 });
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
     app.draw();
-    // ☽’s building comes on Gamaliel, and is named nowhere before her.
+    // ☽’s building comes on Gamaliel, and is named nowhere before it.
     expect(inspector(app.root)).toEqual(['Moon · level 3 · dreams, and the journal', 'To level 4 · 4.5 / 5 h']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();

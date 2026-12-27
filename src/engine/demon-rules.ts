@@ -1,9 +1,9 @@
 /**
  * What the seven shells' demons do (spec 02, The shells' demons), each read
  * from the ground as it stands, so `play` and every readout read the same:
- * on her own ground, Amdusias near which her alarm stands higher; on
+ * on the shell's own ground, Amdusias near which its unrest stands higher; on
  * the hive's ground near it, Focalor that halves its cells' levels and Vinea that leaves
- * them a wall fewer; reaching, Vepar that joins every raid, Halphas that sends husks of its own, Valefor
+ * them a wall fewer; reaching, Vepar that joins every surge, Halphas that sends husks of its own, Valefor
  * that steals a deposit's honey and Raum that throws the hive's highest building down. A
  * reaching demon but Vepar sleeps until the hive's front comes within
  * `demons.wakes`, and once woken stays awake for the rest of the attempt
@@ -24,7 +24,7 @@ type Cells = Readonly<Record<string, Cell>>;
 /** The kinds that sleep and wake (spec 02, The shells' demons, Three shapes): the reaching ones but Vepar, which is awake wherever it stands (spec 09, Demons). */
 export const SLEEPERS: readonly DemonKind[] = ['halphas', 'valefor', 'raum'];
 
-/** Her standing demons of `kind` in `cells`, by key: on her cells, never on one the hive holds. */
+/** The shell's standing demons of `kind` in `cells`, by key: on the shell's cells, never on one the hive holds. */
 export const standing = (shell: Shell, cells: Cells, kind: DemonKind): string[] =>
   Object.entries(demonsOf(shell))
     .filter(([k, d]) => d === kind && cells[k]?.side === 'shell')
@@ -56,7 +56,7 @@ export function isAwake(shell: Shell, cells: Cells, key: string, woken: Woken): 
   return !SLEEPERS.includes(kind) || woken.includes(key) || wakes(shell, cells, key);
 }
 
-/** Her demons of `kind` awake now, by key. */
+/** The shell's demons of `kind` awake now, by key. */
 export const awake = (shell: Shell, cells: Cells, kind: DemonKind, woken: Woken): string[] =>
   standing(shell, cells, kind).filter((k) => isAwake(shell, cells, k, woken));
 
@@ -105,14 +105,14 @@ export function thrownBy(shell: Shell, cells: Cells, buildings: Buildings, woken
   return BUILDING_KINDS.reduce<BuildingKind | null>((top, k) => (buildings[k].level > (top === null ? 0 : buildings[top].level) ? k : top), null);
 }
 
-/** The steps a standing Amdusias adds to her alarm in `cells` (spec 09, Demons): `demons.amdusias` while one stands within `demons.rouses` of the hive's ground, once however many do. */
+/** The steps a standing Amdusias adds to the shell's unrest in `cells` (spec 09, Demons): `demons.amdusias` while one stands within `demons.rouses` of the hive's ground, once however many do. */
 export const rousedBy = (shell: Shell, cells: Cells): number =>
   standing(shell, cells, 'amdusias').some((key) => nearestHive(shell, cells, key) <= TUNING.demons.rouses) ? TUNING.demons.amdusias : 0;
 
-/** Whether her husks may ever strike the hive's cell `key` (spec 09, Push back): never the Heart, nor a cell beside it. */
+/** Whether the shell's husks may ever strike the hive's cell `key` (spec 09, Push back): never the Heart, nor a cell beside it. */
 export const struckAt = (shell: Shell, key: string): boolean => depthOf(shell, key) > 1;
 
-/** A demon sending husks of its own (`HerHusks.demons`): its cell and the hive's cell of the front it sends at. */
+/** A demon sending husks of its own (`ShellHusks.demons`): its cell and the hive's cell of the front it sends at. */
 export interface Sender {
   readonly from: string;
   readonly kind: DemonKind;
@@ -120,8 +120,8 @@ export interface Sender {
 }
 
 /**
- * Her demons sending husks of their own now: each awake Halphas, on its own
- * clock, and each Vepar, with every raid (`raidOn`), at the hive's cell of
+ * The shell's demons sending husks of their own now: each awake Halphas, on its own
+ * clock, and each Vepar, with every surge (`surgeOn`), at the hive's cell of
  * the front nearest to it that a husk may strike (`struckAt`), ties by key.
  * Two of a kind picking the same cell send as one, the first by key.
  */
@@ -136,8 +136,8 @@ export function sendersOf(shell: Shell, cells: Cells, woken: Woken): Sender[] {
   return out;
 }
 
-/** The cells a raid strikes (spec 09, Push back, Raids; Demons), each once: the first `size` of `order`, the front's cells as a raid ranks them (`byWaxIn`), by her heart's husks, and by each Vepar's its own target, unless the raid strikes it already. */
-export function raidOn(order: readonly string[], size: number, senders: readonly Sender[]): Pick<Sender, 'target'>[] {
-  const hers = order.slice(0, size);
-  return [...hers.map((target) => ({ target })), ...senders.filter((s) => s.kind === 'vepar' && !hers.includes(s.target))];
+/** The cells a surge strikes (spec 09, Push back, Surges; Demons), each once: the first `size` of `order`, the front's cells as a surge ranks them (`byWaxIn`), by the heart's husks, and by each Vepar's its own target, unless the surge strikes it already. */
+export function surgeOn(order: readonly string[], size: number, senders: readonly Sender[]): Pick<Sender, 'target'>[] {
+  const ranked = order.slice(0, size);
+  return [...ranked.map((target) => ({ target })), ...senders.filter((s) => s.kind === 'vepar' && !ranked.includes(s.target))];
 }

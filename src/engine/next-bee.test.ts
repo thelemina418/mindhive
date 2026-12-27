@@ -27,7 +27,7 @@ describe('nextBee (spec #400, A bee hatching is seen)', () => {
     expect(nextBee(s)!.seconds).toBeCloseTo(first - 1, 6);
   });
 
-  it('reads on once the shell has fallen: a hive that stays on her plays on and hatches (spec 06, Between shells)', () => {
+  it('reads on once the shell has fallen: a hive that stays on it plays on and hatches (spec 06, Between shells)', () => {
     const s = initialState(5);
     const heart = heartOf(shellOf(s));
     const taken = { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' as const } } } };

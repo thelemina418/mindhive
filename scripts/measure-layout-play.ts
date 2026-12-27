@@ -26,15 +26,15 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
   const heart = page.locator(`svg.map [data-cell="${HEART}"]`);
   /**
-   * Points the mouse at a cell of the hive's front, one of hers the soldiers
-   * strike and one deep in her ground, each previewed in the Inspector, then
+   * Points the mouse at a cell of the hive's front, one of the shell's the soldiers
+   * strike and one deep in its ground, each previewed in the Inspector, then
    * moves it off the map, watching each (#302).
    */
   const point = async (mode: string) => {
     const cells = [
       ['the hive’s front', 'svg.map .cell.held[data-front]'],
       ['a struck cell', 'svg.map [data-struck]'],
-      ['her ground', 'svg.map .cell.shell:not(:has(.traces))'],
+      ['the shell’s ground', 'svg.map .cell.shell:not(:has(.traces))'],
     ] as const;
     for (const [name, selector] of cells) {
       const cell = page.locator(selector).last();

@@ -60,7 +60,7 @@
   opacity: 0.9;
 }
 
-/* The strike of the Inspector's cell: an arrow across each edge struck over, heavier for more soldiers. Ink, cased in the sheet's ground, so it reads over honey and over her hue on both sheets. */
+/* The strike of the Inspector's cell: an arrow across each edge struck over, heavier for more soldiers. Ink, cased in the sheet's ground, so it reads over honey and over the shell's hue on both sheets. */
 :is(.map, .map-key) .arrow {
   fill: var(--ink);
   stroke: var(--ground);

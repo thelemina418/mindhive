@@ -41,14 +41,14 @@ export interface TreeGroup {
  * A vow's readout (spec 09, What lasts) on the shell marked: `Adamant · II ·
  * pays 30 jelly · shell recovery ×1.96 · III opens when fulfilled at II`,
  * level I's pay and hardship before one is taken (`not taken`). A level
- * fulfilled on her pays nothing more and says so; a vow that is no hardship
- * on her says why instead. While the attempt now is bound to it, `bound now at
+ * fulfilled on the shell pays nothing more and says so; a vow that is no hardship
+ * on the shell says why instead. While the attempt now is bound to it, `bound now at
  * I` stands where `not taken` would, and after a level taken for the next.
  */
 export const vowLine = (r: VowReadout, shell: string): { readonly number: string; readonly effect: string } => {
   const now = r.bound === 0 ? null : `bound now at ${roman(r.bound)}`;
   const bound = now !== null && r.level > 0 ? [now] : [];
-  if (!r.acts) return { number: 'not on her', effect: [`${shell} sends no raids`, ...(now ? [now] : [])].join(' · ') };
+  if (!r.acts) return { number: 'not on it', effect: [`${shell} sends no surges`, ...(now ? [now] : [])].join(' · ') };
   const pays = r.pays === 0 ? `fulfilled on ${shell}, pays nothing more` : `pays ${r.pays} jelly`;
   return { number: r.level === 0 ? (now ?? 'not taken') : roman(r.level), effect: [pays, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
 };
@@ -137,7 +137,7 @@ function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent
         <h2 class="label">Vows</h2>
         <p class="tree-note">
           {bound === null ? '' : `Bound now · ${bound}. `}
-          Taken on a shell already beaten: mark one to take her again under a vow.
+          Taken on a shell already banished: mark one to take it again under a vow.
         </p>
       </section>
     );

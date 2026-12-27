@@ -13,7 +13,7 @@ import { saved } from './saved.test-helper';
 
 const MIN = 60_000;
 
-/** A new game on Lilith (seed 0) with the Armoury's Queen power, an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: she sends raids, the hive takes cells and its chandlers wall them. */
+/** A new game on Lilith (seed 0) with the Armoury's Queen power, an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: it sends surges, the hive takes cells and its chandlers wall them. */
 function hourOnLilith(): GameState {
   return acted(advanceTo(acted(raised(army(armed(habited()), 5), { chandlery: 1 }), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
 }
@@ -25,14 +25,14 @@ const lineOf = (s: GameState, kind: ReportLineKind): ReportLine | undefined => r
 const from = (s: GameState) => s.report!.from!;
 
 describe('the return report of the tended hive (spec 03, Made exact #348)', () => {
-  it('after an hour on Lilith says her husks died on the wax and what the wax laid took of the honey', () => {
+  it('after an hour on Lilith says its husks died on the wax and what the wax laid took of the honey', () => {
     const s = hourOnLilith();
     const t = s.hive.tally;
     const was = from(s).tally;
     const came = t.husksCame - was.husksCame;
     const died = t.husksDied - was.husksDied;
     expect(died).toBeGreaterThan(0);
-    expect(lineOf(s, 'raids')).toEqual({ kind: 'raids', name: 'Her raids', value: `${t.raids - was.raids}`, detail: `${came} husks struck, ${died} died on the wax` });
+    expect(lineOf(s, 'surges')).toEqual({ kind: 'surges', name: 'Surges', value: `${t.surges - was.surges}`, detail: `${came} husks struck, ${died} died on the wax` });
     const honey = sub(t.waxHoney, was.waxHoney);
     const made = sub(t.made, was.made);
     const wax = Math.floor(t.waxLaid - was.waxLaid);
@@ -52,7 +52,7 @@ function session(state: GameState, minutes: number): GameState {
 /**
  * A first 50 minutes saved on Lilith, then the Armoury's Queen power, an armoury with soldiers and a
  * lodge with builders set by hand, no chandlers and every wall bare, for a
- * 50-minute session: her raids take cells back.
+ * 50-minute session: its surges take cells back.
  */
 function bare(): { start: GameState; end: GameState } {
   const s = trained(army(armed(saved(50)), 5), { builders: 2 });
@@ -60,7 +60,7 @@ function bare(): { start: GameState; end: GameState } {
   return { start, end: session(start, 50) };
 }
 
-/** The levels of the hive's cells, added up: a cell she takes back keeps half. */
+/** The levels of the hive's cells, added up: a cell the shell takes back keeps half. */
 const levelsSum = (s: GameState): number => Object.values(s.levels).reduce((n, l) => n + l.level, 0);
 
 describe('readouts equal play (#348)', () => {
@@ -72,7 +72,7 @@ describe('readouts equal play (#348)', () => {
     expect(sub(sub(t.made, was.made), spent).toNumber()).toBeCloseTo(sub(s.honey, from(s).honey).toNumber(), 6);
   });
 
-  it('counts the cells lost by cell, her husks, the levels and the bees as the state holds them', () => {
+  it('counts the cells lost by cell, the shell’s husks, the levels and the bees as the state holds them', () => {
     const { start, end } = bare();
     const lines = returnReport(end);
     const value = (kind: ReportLineKind) => lines.find((l) => l.kind === kind);
@@ -86,9 +86,9 @@ describe('readouts equal play (#348)', () => {
     // Each a cell of the map; the hive may have taken it again since.
     for (const [key] of named) expect(end.map.cells[key!]).toBeDefined();
     // Every husk that struck died on the wax or took a cell.
-    const [, struck, died] = /^(\d+) husks struck, (\d+) died on the wax$/.exec(value('raids')!.detail!)!;
+    const [, struck, died] = /^(\d+) husks struck, (\d+) died on the wax$/.exec(value('surges')!.detail!)!;
     expect(Number(struck)).toBe(Number(died) + lost);
-    // The levels the builders raised: what the cells have more of, and what she took off those she took back.
+    // The levels the builders raised: what the cells have more of, and what the shell took off those it took back.
     let [s, taken] = [start, 0];
     while (s.hive.played < end.hive.played) {
       const next = advance(s, 1, 'focus');

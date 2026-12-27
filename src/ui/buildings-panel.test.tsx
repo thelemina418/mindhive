@@ -11,7 +11,7 @@ import { opened, playing, textOf, type Playing } from './panel-play.test-helper'
 
 const MIN = 60_000;
 
-/** The buildings Propylaia's panel lists: every one but the Chandlery, which trains nobody where no raids come (spec 09, Push back). */
+/** The buildings Propylaia's panel lists: every one but the Chandlery, which trains nobody where no surges come (spec 09, Push back). */
 const HERE = buildingsHere(opened());
 
 const group = (app: Playing) => app.root.querySelector('.panel > [aria-label="Buildings"]')!;

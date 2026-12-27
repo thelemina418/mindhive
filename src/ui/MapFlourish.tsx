@@ -3,10 +3,10 @@
  * lost): under 600 ms, never looping, never a flash. A cell taken: the
  * ground it had is drawn back over it and drawn off from the striking edge
  * across, so the cell turns honey that way, and one ring in honey goes out
- * from it. A cell lost: the honey it had is drawn off from the side her husk
- * came, so it drains to her hue, with no ring. A building raised a level: its
- * planet's symbol swells from the Heart, over its sun, and fades. Her heart
- * falling: a ring widens from it as her sigil sinks. A comb raised a level: its workers, five dots from round the
+ * from it. A cell lost: the honey it had is drawn off from the side the shell's husk
+ * came, so it drains to its hue, with no ring. A building raised a level: its
+ * planet's symbol swells from the Heart, over its sun, and fades. The shell's heart
+ * falling: a ring widens from it as its sigil sinks. A comb raised a level: its workers, five dots from round the
  * cell, go into it and are gone. Under reduced motion map-motion.css draws none of them.
  */
 import { R } from './geometry';

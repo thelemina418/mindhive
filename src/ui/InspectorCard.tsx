@@ -3,7 +3,7 @@
  * at its left a plate in the side's colour with the side's one symbol, the
  * same symbol large and faint behind the card; the heading with its note,
  * and under it, small, whose the cell is, its depth and a short fact, on a
- * line of its own her class of ground, and on a demon's cell what it does; what
+ * line of its own the shell's class of ground, and on a demon's cell what it does; what
  * may be done there at the heading's right; the lead with its label and
  * numbers over its bar; at most four facts on one line; and the second line. The plate and the symbol behind are drawing only: the line under
  * the heading says the side in words (`inspect.ts`).
@@ -12,10 +12,10 @@ import type { ComponentChildren } from 'preact';
 import { PLANET_SYMBOL, type Planet } from '../engine/engine';
 import type { Readout } from './inspect';
 
-/** What a card's plate shows: her sigil's strokes, the Heart's ring and dot (on honey for the hive's cells, on paint for the Heart), or a planet's symbol. */
+/** What a card's plate shows: the shell's sigil's strokes, the Heart's ring and dot (on honey for the hive's cells, on paint for the Heart), or a planet's symbol. */
 export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive' | 'heart' } | { readonly side: 'planet'; readonly planet: Planet };
 
-/** The side's symbol in a 100-unit box: her sigil in line, or the Heart's ring and dot. */
+/** The side's symbol in a 100-unit box: the shell's sigil in line, or the Heart's ring and dot. */
 function Symbol({ mark, width }: { mark: Mark; width: number }) {
   if (mark.side === 'planet') return null;
   return (
