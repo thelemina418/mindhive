@@ -208,7 +208,7 @@
  * The shells on the Tree of Life's cells (#327, #557), sharing their edges
  * with the seam the map draws between its own. Each is the shell's ground in
  * small: filled with its hue, its sigil on it in the mark colour of its
- * ground (hue means side). One not open yet is a faint tint of its hue, its
+ * ground (hue means side). One not open yet is a faint wash of its hue, its
  * sigil soft. The shell marked is on: filled with ink, its sigil in the
  * sheet's ground; the shell attempted now carries a small dot in its
  * left corner. The one chosen takes a line inside its edge.
@@ -268,7 +268,7 @@
   fill: color-mix(in srgb, var(--hue) 20%, var(--ground));
 }
 
-/* On so faint a tint the sigil is the sheet's soft ink: its hue on the dark sheet would not carry so fine a line. */
+/* On so faint a ground the sigil is the sheet's soft ink: its hue on the dark sheet would not carry so fine a line. */
 .tree-cell[data-open='false'] .sigil path {
   stroke: var(--soft);
 }

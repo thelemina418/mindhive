@@ -153,10 +153,6 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[2],
       caste('Soldiers'),
       raise[3],
-      'wide',
-      'deposits',
-      'heart',
-      'beeline',
     ]);
     for (const g of groups) g.remove();
     expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus']);

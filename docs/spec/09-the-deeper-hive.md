@@ -85,7 +85,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 
 A **Work** is one improvement on a held cell the player chooses. It is what the Lodge's level is for beside its builders.
 
-- **Ordered in tending**, from the cell's card in the Inspector, and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
+- **Ordered in tending**, from the panel's row of Works, for the cell selected (#556), and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
 - **It asks twice what the cell's next level does**, and no honey.
 - **One for every three levels raised of the Lodge**, those under way counted. Free levels don't count, so none is lost when a session ends.
 - **One a cell**, on any held cell but the Heart. It may be taken down in tending, at once and for nothing, and another put in its place.
@@ -197,9 +197,10 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm.
 
 - **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with two abilities, both slots filled for nothing *(the author, 2026-12-26)*. Its **tree** sells the third, to swap in, a third slot, and two **upgrades** for each ability, each bought by itself. An ability takes one of its upgrades at a time.
-- **Royal jelly** buys the tree, the same jelly Queen powers cost. Using an ability never costs any.
+- **Renown** buys the tree, and nothing else does *(the author, 2026-12-27; it was royal jelly)*. Each Hero has its own. A shell banished gives it to the Hero that led the hive, once a shell for each Hero, and more further up the ladder: 1 on Propylaia, 2 on Lilith and Gamaliel, 3 on Samael and A'arab Zaraq, and so on by 1 every second shell. So a tree opens over several shells, and royal jelly is left for the Queen powers.
+- **It costs** 3 for the third ability, 2 for each upgrade and 4 for the third slot: 19 for a Hero in full, which one that leads every hive has at the seventh shell past the gate. Using an ability costs none.
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
-- **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other.
+- **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other, and for an aimed one that acts for 50 minutes: Keystone, and Sanctuary with its longer upgrade *(the author, 2026-12-27)*.
 - **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
 - **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and never on the map.
 
@@ -452,7 +453,7 @@ What the build settled:
 
 What the build settled:
 
-- **The panel's order** is Bees, Honey, Buildings, Front.
+- **The panel's order** is Bees, Honey, Buildings, Front *(the Hero, Bees, Honey, Buildings, Works since #556)*.
 - **The honey bar** ends at what the ground held would make with every place taken. Beside its name it says how many workers the ground still has room for, `room for 46 workers`, or how many crowd it; pointed at, it rings the cells with room *(#512: it read `46 places free`, which the author took for ground to win)*. That whole is written as `ground full`. Where workers crowd past it the bar is full, with a tick at the places' part. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
 - **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once (on the button, #500), which may be less than nothing while the hive cannot fill its places, and with every place taken.
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
@@ -547,9 +548,9 @@ The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of a
 
 From the author's play of Lilith, each picked from drawn options. `src/ui/Watch.tsx`, `mapArt.tsx` (`Corners`), `frontArt.tsx` (`Traces`), `mapReading.ts` (`ringsOf`).
 
-- **The royal jelly is in the header**, after the honey and the bees, on every screen. The Swarm row no longer says it, nor does the Tree.
+- **The royal jelly is in the header**, after the honey and the bees, on every screen. The Swarm row no longer says it, nor does the Tree *(over the Queen powers again, which it buys: #557)*.
 - **The Tree is a view of the hive screen**, not a screen of its own: `Map` and `Tree` stand at the left over the map, and the panel stays beside either.
-- **The front and her alarm are read at a glance**, at the right of the same line: `Advancing · 2 falling · next 21 s` and `Alarm 9 · 4 husks in 3:29`. The panel's Alarm row keeps what each husk takes.
+- **The front and her alarm are read at a glance**, at the right of the same line: `Advancing · 2 falling · next 21 s` and `Alarm 9 · 4 husks in 3:29`. The panel's Alarm row keeps what each husk takes *(on this line too since #556)*.
 - **A deposit fills its cell's corners**, three for ×4 and all six for ×8, on either side's ground and under a comb. The two or three small hexagons at a cell's head are gone.
 - **A struck cell says how fast it falls against its whole hold**: the line round it is the hold left, and one to three rings lit (darts until #516) are the net wear, from full in 3 minutes or less, in 10 or less, or slower. The second line, its tick for her recovery and magic's dashes are gone; the Inspector still gives every number.
 
@@ -668,7 +669,7 @@ The rules are above, under **Works**. The plain player orders none, so no pin mo
 - **What one is worth there**, 5:24 into the shell, set by hand on the best cell for it: a Granary on a ×8 deposit makes 37% more honey, nearly all from the 1,800 workers crowding. A Gatehouse at the front lets 79 soldiers beat ground that needs 131 without it, and the shell falls after 24 minutes more, not 28; ordered as that session begins, after 27. A Spire takes the cells in reach of melissae from 2 to 5.
 - **What the builders do past a finished Work** in its last second goes on to the cell's level.
 - **On the map** a Work is a shape in the ground of its cell, under every other mark (`src/ui/workArt.tsx`). The card says what it does, or how long it still takes.
-- **They are ordered on a sheet**, from the card's `Build a Work` (`Works` once the cell has one) or by `w`. The card shows the button once the Lodge allows one.
+- **They are ordered on a sheet** *(on the panel since #556)*, from the card's `Build a Work` (`Works` once the cell has one) or by `w`. The card shows the button once the Lodge allows one.
 - **The Lodge's row counts them**: `449/s · Works 0/3`. `raising cells` gives way there, for the room.
 - **The return report** counts those built.
 - **The save is version 46**: an older hive plays on with no Work.
@@ -678,7 +679,7 @@ The rules are above, under **Works**. The plain player orders none, so no pin mo
 The rules are above, under **Heroes**. The plain player has no Hero, so no pin moves. How they are won and grown is #538, below.
 
 - **A Hero is chosen from the panel**, for the hive under way until it has played a second. A hive that has none may take one at any time in tending, so one begun before this may too. The same Hero leads the next hive, every ability ready, unless another is chosen before it plays.
-- **The panel's last group is `Hero`**: the Hero's name, which opens its sheet, and a button for each slot, the same size in every state. Ready, it is outlined; acting, filled with ink and counting down; cooling down, dashed, with the focus time left and a line along its foot. In a session the same boxes are read, not pressed.
+- **The panel's last group is `Hero`** *(its head since #556)*: the Hero's name, which opens its sheet, and a button for each slot, the same size in every state. Ready, it is outlined; acting, filled with ink and counting down; cooling down, dashed, with the focus time left and a line along its foot. In a session the same boxes are read, not pressed.
 - **One that is aimed goes to the selected cell, by its button only**, so a click on the map never spends it. The map marks the cells it acts on at their six corners, in ink, and the cell's card says for how long.
 - **The cooldown starts as an ability is set off** and runs in credited focus alone. The Warrior's five minutes count for each cell taken, in a breather too.
 - **Sanctuary**: no husk takes the cell or its wax. What demons do to it stands. It isn't offered on the Heart or beside it, where no husk strikes.
@@ -705,7 +706,7 @@ The rules are above, under **Heroes**. The plain player has no Hero, so no pin m
 
 That hive loses no ground while its walls stand, so Sanctuary, Stillness and the wax show nothing there. Without wax or chandlers it loses 13 cells in 25 minutes: 9 with Sanctuary, none with its first fork, 6 with Stillness, none with either of its forks, 4 with Call to arms laying wax.
 
-**To judge by playing**: Keystone, and Sanctuary's second fork, act for 50 minutes on a 50-minute cooldown, so they never stop. Stillness's second fork does what the plain form does and wins the ground as well.
+**To judge by playing**: Keystone, and Sanctuary's second fork, act for 50 minutes on a 50-minute cooldown, so they never stop *(100 minutes since #555)*. Stillness's second fork does what the plain form does and wins the ground as well.
 
 ### #538: Heroes won, grown and planned
 
@@ -723,13 +724,29 @@ From the author's short sessions on Samael, 2026-12-26.
 
 - **The Heroes' page is the one place for them.** The Tree's list is gone; the panel's group, beside the Tree too, opens the page.
 - **An upgrade says what it does and has its own button**: its price, then `Pick` or `Picked`. The row of three forms read as a multiple choice.
-- **The tree's prices** now: the third ability 10, each upgrade 5, the third slot 25. One Hero in full is 65. A fork was 10 for both its forms, so two upgrades cost what it did.
+- **The tree's prices** now *(renown since #555)*: the third ability 10, each upgrade 5, the third slot 25. One Hero in full is 65. A fork was 10 for both its forms, so two upgrades cost what it did.
 - **An upgrade may be given to the hive under way**, as an empty slot may be filled, but not to an ability while it acts. It stays to the swarm.
 - **A swarm lands with buildings standing**, as **What lasts** has it.
 - **Samael fell in 15 minutes** to the plain player, on numbers derived before this hive. It has numbers of its own now: 3:51 in 25-minute sessions, 3:25 in 15, 5:14 in 50, losing 4 to 21 cells. Its target is 5.5 hours, with ☿ still to come (#485).
 - **The shells past Samael hold a stand-in** until #490: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
 - **The game may be started over with the focus kept** (`keepingFocus`): time, planet levels, habits, history, plan, own lines and settings stay, and the hive and all it won goes.
 - **The save is version 51.** A second ability bought before is had for nothing now, so its 5 jelly come back; a fork bought is both upgrades.
+
+### #555, #556 and #557: renown, the panel led by the Hero, and the Tree as one figure
+
+From the author's play on 2026-12-27: with Gamaliel's jelly nearly the whole of one Hero could be bought; the panel's Front said what the line over the map says; the Works were hard to find; and the Tree was one of the weaker surfaces. It moves no pace: the plain player has no Hero.
+
+- **Renown is counted from the defeats**, each keeping the Hero that led (`Defeat.hero`, `src/engine/hero-trees.ts`), less what the tree has cost, so it is never stored. The return report says what was given: `Renown · +2 · Warrior`.
+- **The Hero's page** (`HeroSheet.tsx`, `hero-page.css`) is a figure of cells sharing their edges: the portrait, and the three slots down its right. The abilities in no slot are a row of smaller cells under it, one not had yet with a lock. Choosing any cell reads it beside the figure: what it does, its cooldown, its two upgrades, and where it may be put.
+- **The panel opens with the Hero** (`HeroGroup.tsx`), under no caption: its emblem and its slots in one course of cells, and beside them the words of the one pointed at or focused. A slot fills from its foot as its cooldown runs down. A first touch reads an ability, a second sets it off.
+- **The Front group is gone.** The aim is a choice on the line over the map, the one control it held that nothing else has, and the wax each husk takes stands beside the unrest there.
+- **Works are the panel's last group** (`WorksGroup.tsx`), from the Lodge's first level. Each Work is a button with its shape, ghosted unless the selected cell can have it, and read either way. The caption counts them and says which level of the Lodge brings the next. The sheet is gone; `w` and the card's button go to the row.
+- **By keyboard**: `p` goes to the panel and back, `t` to the Tree or the map, `m` or Esc to the map. The arrows walk the panel and the Tree by where things stand, as they do the map.
+- **The Tree** (`ShellTree.tsx`) is eleven cells sharing their edges, flat side up: the middle pillar half a cell off the two beside it. No paths are drawn. Propylaia and the numbered shells are off it. Past Thaumiel a button under it reads the highest numbered shell open, which nothing else could mark again.
+- **The Queen powers are a table** at its right, each a building's sign and name, what it multiplies now and with one level more, what the hive makes with each, and the price.
+- **The save is version 52.** What a tree cost in royal jelly comes back, and the trees begin again. Who led a hive was not kept before, so each shell banished past the gate counts for every Hero. A Hero leading now goes on with the two abilities it starts with.
+
+**To judge by playing**: whether 2 renown a shell is slow or fast, whether each Hero needs more than three abilities for the row to be worth swapping from, and the aim's place on the line.
 
 ### #531: a session is given to a planet
 

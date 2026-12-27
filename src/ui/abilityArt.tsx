@@ -67,7 +67,7 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       <path class="solid" d={cell(0, 0, 12)} />
     </>
   ),
-  // An arch of five stones, the one at its head the largest: it holds the rest.
+  // An arch of five blocks, the one at its head the largest: it holds the rest.
   keystone: (
     <>
       <path class="solid" d="M-31,11 H-16 V28 H-31Z M31,11 H16 V28 H31Z" />

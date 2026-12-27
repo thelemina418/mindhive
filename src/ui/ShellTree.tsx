@@ -8,7 +8,7 @@
  * a quarter, flat side up, which is how the three pillars stand. Propylaia,
  * the threshold, and the numbered shells are not spheres, and are not on it;
  * past Thaumiel a button under the figure reads the highest of them open.
- * A shell not open yet is a faint tint of its hue. Choosing a cell reads it
+ * A shell not open yet is a faint wash of its hue. Choosing a cell reads it
  * beside the figure: its name, the sphere, its defeats and bounty, and on
  * Lilith Regnum with its rank (spec 06, Virtues), with `Mark`, or `Marked`
  * on the shell marked, which one tap sets aside. The shell attempted now

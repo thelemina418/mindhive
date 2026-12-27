@@ -166,15 +166,15 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Work: {
     title: 'Work',
     body: [
-      `One improvement on a cell the hive holds, any but the Heart. Order it from the cell in tending; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
+      `One improvement on a cell the hive holds, any but the Heart. Order it in tending, from the panel, for the cell selected; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
       'A Work is lost with its cell. One may be taken down in tending, and another ordered in its place.',
     ],
   },
   Hero: {
     title: 'Hero',
     body: [
-      `Who leads the hive, chosen as it begins and won by an item: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always, and starts with two abilities. Royal jelly buys more.`,
-      `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} minutes of focus if it is aimed at a cell, ${TUNING.heroes.cooldown.other} if not. It costs nothing else.`,
+      `Who leads the hive, chosen as it begins and won by an item: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always, and starts with two abilities. Each shell its hives banish gives it renown, which buys more.`,
+      `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} or ${TUNING.heroes.cooldown.other} minutes of focus. It costs nothing else.`,
     ],
   },
   Warrior: hero('warrior'),
