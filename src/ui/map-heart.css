@@ -2,25 +2,17 @@
  * The shell's heart, the ground its unrest has woken, and what Buer mends
  * (`heartArt.tsx`, `BuerWheel.tsx`; DESIGN.md, the map; #545). The heart is a
  * negative, black on both sheets with its sigil lit; the winding turns into
- * it, in the shell's hue on the bare sheet and lit on woken ground, where it
- * stays fainter than a class's grain. Its turning is worked out with the map's
+ * it on the bare sheet, in the shell's hue, under every cell. Its turning is worked out with the map's
  * frames, not here, so a change of speed never jumps. Imported after
  * map-classes.css.
  */
-:is(.map, .map-key) .winding {
+.map .winding {
   fill: none;
-  stroke: color-mix(in oklab, var(--shell), white 30%);
-  stroke-width: 0.5;
-  stroke-opacity: 0.72;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
-
-.map .winding.on-sheet {
   stroke: var(--shell);
   stroke-width: 0.72;
-  stroke-opacity: 1;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 /* On the dark sheet woken ground is near the sheet's own dark: its seams are inked in the shell's hue, and the heart's edge with them. */
