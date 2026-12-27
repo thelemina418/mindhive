@@ -6,6 +6,7 @@ import { decode, encode } from './codec';
 import { withPlanets } from './planet-migration';
 import { importBuilt } from './built-import';
 import { withHeart, withQueue } from './heart-migration';
+import { withWorks } from './works-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, bees, depthOf, fullShellHold, heartOf, initialState, NO_QUEEN, permits, returnReport, shellById, vowReadout, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
@@ -63,7 +64,7 @@ describe('the Queen powers in the save', () => {
  */
 const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v40-mid-session.save.json'), 'utf8');
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
-/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
@@ -131,10 +132,10 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
   it('keeps all the rest exactly: the hive and all real time', () => {
     // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
-    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`).
-    const was = withQueue(withHeart(kept)) as Record<string, any>;
+    // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), and the Works are version 46's (`works-save.test.ts`).
+    const was = withWorks(withQueue(withHeart(kept))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks'].sort());
   });
 
   it('keeps the share of its hold each of Lilith’s cells had, on what she holds now, and her next raid comes as soon as raids do', () => {

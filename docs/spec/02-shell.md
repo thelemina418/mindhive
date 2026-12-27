@@ -486,10 +486,11 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 | `d`, `Shift` `d` | Her next demon standing, the shallowest first, or the one before |
 | `+` (or `=`), `-`, `0` | Closer, further (1.4×, about the focused cell), the whole map |
 | `b` | Draw the beeline to the Inspector's cell, or clear it |
+| `w` | Open the Works on the Inspector's cell, one the hive holds |
 | `1` to `9` | Raise that building, in the panel's order |
 | `?` | The sheet that lists the keys, as the map's `Keys` button |
 
-- **A key does what a control does**, and asks `permits` as it does: `b` and the digits do nothing in a session.
+- **A key does what a control does**, and asks `permits` as it does: `b`, `w` and the digits do nothing in a session.
 - **None acts** while a dialog is open, on a key a focused control has used, in a field typed into, or with Ctrl, Alt or Meta held. A slider keeps its arrows. A key held down walks, jumps and zooms on, and never raises or draws again.
 - **They can be turned off**, on the sheet or in the Settings (`Single keys · on`, `keys` in the save, version 45), for a screen reader or a voice that types letters. The arrows stay.
 - **What was used last points**: focus on a cell by keyboard takes the pointing from a mouse lying on the map, and the mouse takes it back when it moves.

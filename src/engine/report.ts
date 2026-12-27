@@ -34,6 +34,7 @@ export type ReportLineKind =
   | 'completion'
   | 'bees'
   | 'levels'
+  | 'works'
   | 'wax'
   | 'raids'
   | 'heart'
@@ -184,7 +185,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
  * and the workers trained into each caste, the cell levels raised, the
- * wax laid (with the honey it took
+ * Works built, the wax laid (with the honey it took
  * and its share of the `made`), and her raids, with their husks and those
  * that died on the wax.
  */
@@ -197,6 +198,8 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => (n === 1 ? `1 ${c.slice(0, -1)}` : `${n} ${c}`)).join(', ')}` : null)));
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
+  const works = t.works - was.works;
+  if (works > 0) out.push(line('works', 'Works', `+${works}`, 'built'));
   const wax = Math.floor(t.waxLaid - was.waxLaid + 1e-6);
   const waxHoney = sub(t.waxHoney, was.waxHoney);
   const share = made.gt(0) ? `${Math.round(waxHoney.div(made).toNumber() * 100)}% of the honey made` : null;

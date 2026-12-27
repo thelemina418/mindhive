@@ -9,3 +9,6 @@ export const levelWords = ({ level, free, own }: { level: number; free: number; 
 
 /** One bee of each trained caste. */
 export const ONE: Readonly<Record<TrainedCaste, string>> = { nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
+
+/** A small count in a word: `eight`. */
+export const word = (n: number): string => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] ?? String(n);

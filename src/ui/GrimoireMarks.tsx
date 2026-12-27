@@ -9,7 +9,7 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { CLASSES, shellOf, SHELLS, TUNING, type CellClass, type DemonKind, type GameState, type Shell, type Yield } from '../engine/engine';
+import { CLASSES, shellOf, SHELLS, TUNING, WORK_KINDS, type CellClass, type DemonKind, type GameState, type Shell, type WorkKind, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
@@ -22,6 +22,8 @@ import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { heartFill, lookOf, shellDark, shellFill } from './sigils';
 import { capitalise } from './words';
+import { WorkGround } from './workArt';
+import { WORK_LINES, workName } from './workWords';
 
 /** One mark as a page explains it: its drawing, `cells` wide, its name and what it reads. */
 export interface Mark {
@@ -77,6 +79,15 @@ const GRAIN_READS: Readonly<Record<CellClass, string>> = {
   bulwark: 'scales, each with a ridge',
   shrouded: 'scales, each with an eye',
   guarded: 'bare scales',
+};
+/** What each Work is drawn as, in the ground of its cell (`WorkGround`). */
+const WORK_READS: Readonly<Record<WorkKind, string>> = {
+  granary: 'a round-headed barn',
+  yard: 'six wedges, one toward each cell beside it',
+  gatehouse: 'two roofed towers and the gate between them',
+  rampart: 'a battlement',
+  trench: 'a ditch dug to and fro',
+  spire: 'one tall point',
 };
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },
@@ -243,6 +254,11 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · in honey on her ground`, cells: 2, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="hers" at={1} yield={y} hue={hue} />] }));
     case 'Building':
       return [{ name: 'A building raised', reads: 'its planet’s symbol swells from the Heart, once, and is gone', draw: <Cell held heart hue={hue}><g class="building"><Sign kind="nursery" /></g></Cell> }];
+    case 'Work':
+      return [
+        ...WORK_KINDS.map((kind) => ({ name: workName(kind), reads: `${WORK_READS[kind]} · ${WORK_LINES[kind]}`, draw: <Cell held hue={hue}><WorkGround kind={kind} built={1} id={`plate-${kind}`} /></Cell> })),
+        { name: 'Being built', reads: 'its line dashed · filled from its foot as far as the work has landed', draw: <Cell held hue={hue}><WorkGround kind="granary" built={0.5} id="plate-under-way" /></Cell> },
+      ];
     case 'Wax':
       return [
         { name: 'A wall', reads: 'one side of the hexagon inked thick, counted clockwise from the top', draw: <Cell held hue={hue}><Walls full={2} part={null} holds={2} /></Cell> },

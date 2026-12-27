@@ -22,6 +22,7 @@ import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { regnumReach } from './regnum';
 import { vowBrood } from './vows';
 import type { Combs, GameState, Queen, Vows } from './state';
+import { crowdDoes, laidFaster, NO_WORKS, stoodIn, workerPlaces, type Stood } from './work-rules';
 
 export type { Bees } from './training';
 
@@ -51,6 +52,7 @@ export function armsInput(state: GameState, works: Workings): StrikeInput {
   const expansion = achievementFactor(state, 'expansion');
   return {
     counted: countedOn(shell, cells, state.levels),
+    stood: stoodIn(state.groundworks),
     aim: state.orders.aim,
     beeline: beelineInEffect(state)?.cells ?? null,
     each: strikePerSoldier(state, works),
@@ -75,11 +77,12 @@ export const isOpen = (state: Pick<GameState, 'map'>, key: string): boolean => s
 /** A shell cell's recovery per second now: a share of its full hold, × a Buer's beside it, under the vows the attempt is bound to, ÷ Apertum's. */
 export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), state.map.cells, key, state.vows, achievementFactor(state, 'expansion'));
 
-/** A held cell as workers take posts on it: its worth, what a worker makes there in its lever's honey, and its places. */
+/** A held cell as workers take posts on it: its worth, what a worker makes there in its lever's honey, its places, and what one crowding it does. */
 export interface Worked {
   readonly key: string;
   readonly worth: number;
   readonly places: number;
+  readonly does: number;
 }
 
 /**
@@ -88,23 +91,23 @@ export interface Worked {
  * yield × what its level gives (`counted`), × the achievements on
  * the harvest (`honey.harvest`, Iterum's), and a deposit × Opus's too (`honey.deposits`); the yield
  * itself never changes. Its places are
- * `places.workers`. A
+ * `places.workers`, and a Granary's more (`stood`). A
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs). The deposit an awake Valefor robs is worth ×
  * `demons.valefor` (spec 02, The shells' demons).
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken, stood: Stood = NO_WORKS): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   const robbed = robbedBy(shell, cells, woken);
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
     const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) : honey.harvest;
-    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: TUNING.places.workers, depth: depthOf(shell, key) });
+    held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: workerPlaces(stood, key), does: crowdDoes(stood.granary, key), depth: depthOf(shell, key) });
   }
-  return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, places }) => ({ key, worth, places }));
+  return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, places, does }) => ({ key, worth, places, does }));
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken);
+export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodIn(state.groundworks));
 
 /** The brood's growth per second (spec 09, Bees): `brood.hatch` × `queen`'s power on the hatching, plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
 export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
@@ -115,12 +118,13 @@ export const nursedNow = (state: GameState): number => state.hive.trained.nurses
 /** The brood's growth per second now, `nursed` of it the nurses' (as they work now unless given), under the vows the attempt is bound to. */
 export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, state.queen, state.vows, achievementFactor(state, 'hatching'));
 
-/** Workers at one cell: those in its places, and those crowding it. A share of the crowd need not be a whole bee; `posts` counts whole ones. */
+/** Workers at one cell: those in its places, and those crowding it, each doing `does`. A share of the crowd need not be a whole bee; `posts` counts whole ones. */
 export interface AtWork {
   readonly key: string;
   readonly worth: number;
   readonly full: number;
   readonly crowd: number;
+  readonly does: number;
 }
 
 /**
@@ -131,10 +135,10 @@ export interface AtWork {
  */
 export function workersOn(order: readonly Worked[], workers: number): AtWork[] {
   let left = workers;
-  const filled = order.map(({ key, worth, places }) => {
+  const filled = order.map(({ key, worth, places, does }) => {
     const full = Math.min(left, places);
     left -= full;
-    return { key, worth, full, crowd: 0 };
+    return { key, worth, full, crowd: 0, does };
   });
   const richest = filled.slice(0, TUNING.crowd.richest);
   const all = richest.reduce((n, c) => n + c.worth, 0);
@@ -143,9 +147,9 @@ export function workersOn(order: readonly Worked[], workers: number): AtWork[] {
 }
 
 /** What the workers at a cell make a second there, in what one worker makes on plain ground at level 0. */
-const madeAt = (c: AtWork): number => (c.full + c.crowd * TUNING.crowd.does) * c.worth;
+const madeAt = (c: AtWork): number => (c.full + c.crowd * c.does) * c.worth;
 
-/** The honey per second `workers` make posted in `order` (`workersOn`), each `each` (its lever's) × the cell's worth, those crowding `crowd.does` of it. */
+/** The honey per second `workers` make posted in `order` (`workersOn`), each `each` (its lever's) × the cell's worth, those crowding `does` of it. */
 export const harvestRate = (order: readonly Worked[], workers: number, each: number): number => workersOn(order, workers).reduce((n, c) => n + madeAt(c), 0) * each;
 
 /** `n` whole bees shared among `weights` in proportion, the odd ones to the largest parts left over, ties to the first. */
@@ -203,7 +207,7 @@ export function buildersNow(state: GameState): BuilderPost[] {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const works = workingNow(state);
-  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each);
+  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each, state.groundworks);
 }
 
 /** Her alarm now, or null where none of her raids come (`raidsOf`). */
@@ -218,9 +222,11 @@ export function layingNow(state: GameState): Laying[] {
   const works = workingNow(state);
   const takes = huskTakes(shell.raids!, now);
   const thinned = thinnedBy(shell, cells);
+  const stood = stoodIn(state.groundworks);
   return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers, {
     takes,
-    most: (key) => wallsHeld(thinned, key) * takes,
+    most: (key) => wallsHeld(thinned, key, stood.rampart) * takes,
+    faster: (key) => laidFaster(stood, key),
     counted: countedOn(shell, cells, state.levels),
     each: works.chandlery.each * achievementFactor(state, 'wax'),
   });

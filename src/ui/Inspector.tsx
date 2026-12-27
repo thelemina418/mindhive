@@ -7,7 +7,8 @@
  * about the cell, one lead with a bar, a line of short facts. At the
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of hers, with the pennant before it, which draws the shortest
- * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last. A comb is raised from
+ * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last; on a held cell, once the
+ * Lodge allows one, the sheet of Works (`WorkSheet.tsx`). A comb is raised from
  * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
  * `permits`. During focus and breathers it shows the card alone. A planet
  * clicked in the planet row has a card in the same grammar, its symbol on the
@@ -19,12 +20,13 @@
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, type Action, type Between, type GameState, type Intent } from '../engine/engine';
+import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, workOn, type Action, type Between, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
 import { planetInspection } from './inspectPlanet';
 import { Card, type Mark } from './InspectorCard';
 import { Pennant } from './Pennant';
+import { ordersWork } from './WorkSheet';
 import { lookOf } from './sigils';
 
 export interface InspectorProps {
@@ -33,6 +35,8 @@ export interface InspectorProps {
   cell: string | null;
   /** The totals between the hive's steps, while it plays. */
   run?: Between | null;
+  /** Opens the sheet of Works on the cell (`WorkSheet.tsx`). */
+  onWork?: (cell: string) => void;
   dispatch: (action: Action) => void;
   now: () => number;
 }
@@ -49,7 +53,7 @@ export function beelineTo(s: GameState, cell: string): { readonly end: boolean; 
   return { end, intent, may: (end || intent.beeline !== null) && permits(s, intent) === true };
 }
 
-export function Inspector({ state: s, cell, run = null, dispatch, now }: InspectorProps) {
+export function Inspector({ state: s, cell, run = null, onWork, dispatch, now }: InspectorProps) {
   // Nothing selected: blank, at the same size.
   if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
   // A planet clicked in the planet row (spec 07): its readout.
@@ -68,10 +72,16 @@ export function Inspector({ state: s, cell, run = null, dispatch, now }: Inspect
   const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : { side };
   const actions = tending && (
     <div class="inspector-actions">
-      <button type="button" disabled={!may} onClick={() => send(intent)}>
-        <Pennant />
-        {end ? 'Clear beeline' : 'Beeline'}
-      </button>
+      {onWork && ordersWork(s, cell) ? (
+        <button type="button" onClick={() => onWork(cell)}>
+          {workOn(s, cell) === null ? 'Build a Work' : 'Works'}
+        </button>
+      ) : (
+        <button type="button" disabled={!may} onClick={() => send(intent)}>
+          <Pennant />
+          {end ? 'Clear beeline' : 'Beeline'}
+        </button>
+      )}
     </div>
   );
   return (

@@ -9,7 +9,7 @@ import { beforePlanets, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 const text = (state: unknown, version: number): string => JSON.stringify({ format: 'hive', version, revision: 1, savedAt: 0, state: encode(state as GameState) });
-const load = (state: unknown): GameState => createSaveStore(fakeStorage({ [KEY]: text(state, 45) })).load()!;
+const load = (state: unknown): GameState => createSaveStore(fakeStorage({ [KEY]: text(state, 46) })).load()!;
 /** UTC days, so the tests read no timezone. */
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -21,20 +21,20 @@ const lived = (): GameState => {
   const sun = acted(advanceTo(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at }), end), { type: 'endFocus', at: end }, { type: 'dismiss', at: end });
   return acted(sun, { type: 'createHabit', name: 'Letters', planet: 'Moon', at: end }, { type: 'archiveHabit', habit: 'h3', at: end });
 };
-/** `lived` as version 45 saved it, with `change` over it. */
-const v45 = (change: Record<string, unknown> = {}, state = lived()): Record<string, unknown> => ({ ...beforePlanets(state), heldSinceSwarm: ['Moon', 'Mars'], ...change });
+/** `lived` as version 46 saved it, with `change` over it. */
+const v46 = (change: Record<string, unknown> = {}, state = lived()): Record<string, unknown> => ({ ...beforePlanets(state), heldSinceSwarm: ['Moon', 'Mars'], ...change });
 
-describe('version 46 of the save: a session is given to a planet (ADR 0037; spec 10, part 1; #531)', () => {
+describe('version 47 of the save: a session is given to a planet (ADR 0037; spec 10, part 1; #531)', () => {
   it('finds every planet’s time and the history as they were, and leaves all the rest', () => {
     const was = lived();
     // The last session had no habit, so no planet is chosen.
-    expect(load(v45())).toEqual({ ...was, plan: { planet: null, habit: null, length: 25 } });
+    expect(load(v46())).toEqual({ ...was, plan: { planet: null, habit: null, length: 25 } });
     expect(was.planetTime).toEqual({ Sun: 75 * 60, Moon: 50 * 60 });
   });
 
   it('moves a habit that waited for the swarm at once, and no credited second with it', () => {
     const was = lived();
-    const s = load(v45({ attuning: { h1: 'Venus' }, plan: { habit: 'h1', length: 50 } }));
+    const s = load(v46({ attuning: { h1: 'Venus' }, plan: { habit: 'h1', length: 50 } }));
     expect(s.habits[0]).toMatchObject({ id: 'h1', planet: 'Venus' });
     expect(s.planetTime).toEqual(was.planetTime);
     expect(s.history).toEqual(was.history);
@@ -48,19 +48,19 @@ describe('version 46 of the save: a session is given to a planet (ADR 0037; spec
   it('records its habit’s planet on a very old session that kept none, ☉ for none, before any habit moves', () => {
     const was = lived();
     const history = was.history.map((e) => (e.kind === 'session' ? (({ planet: _, ...old }) => old)(e) : e));
-    expect(load(v45({ history, attuning: { h1: 'Mars' } })).history).toEqual(was.history);
+    expect(load(v46({ history, attuning: { h1: 'Mars' } })).history).toEqual(was.history);
   });
 
   it('gives each planet its active habits’ intentions, added, a day at most, and drops an archived habit’s', () => {
     const habits = [['h1', 'Moon', false], ['h2', 'Moon', false], ['h3', 'Moon', true], ['h4', 'Mars', false], ['h5', 'Mars', false]].map(([id, planet, archived]) => ({ id, name: `${id}`, planet, archived }));
-    const s = load(v45({ habits, habitCount: 5, intentions: { h1: 30, h2: 20, h3: 500, h4: 1000, h5: 1000 } }));
+    const s = load(v46({ habits, habitCount: 5, intentions: { h1: 30, h2: 20, h3: 500, h4: 1000, h5: 1000 } }));
     expect(s.intentions).toEqual({ Moon: 50, Mars: 1440 });
   });
 
   it.each([['h1', 'Moon'], [null, 'Sun']] as const)('goes on with a session under way on %s, given to %s, though its habit waited to move', (habit, planet) => {
     const s = lived();
     const begun = advanceTo(acted(s, { type: 'beginFocus', planet, habit, minutes: 50, at: s.clock! }), s.clock! + 20 * MIN);
-    const loaded = load(v45({ attuning: { h1: 'Venus' } }, begun));
+    const loaded = load(v46({ attuning: { h1: 'Venus' } }, begun));
     expect(loaded.session).toEqual(begun.session);
     const end = loaded.clock! + 10 * MIN;
     const ended = acted(advanceTo(loaded, end), { type: 'endFocus', at: end });

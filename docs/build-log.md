@@ -8053,3 +8053,11 @@ Nothing in the simulation moves, so no time does. No save version: the one new f
 | 25 min, 60 h of ☽ | 4:29, 21 lost | 3:43, 45 lost |
 
 An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hours of ☽, whose Shrine then trains bees the front needs early. No pin is re-recorded (#490).
+
+### #531 A session is given to a planet
+
+**Built**: spec 10, part 1. The planner opens on the seven planets, what the chosen one means before what it gives; the player's own line for each; habits as labels, any number to a planet, moved at any time, and set, changed or cleared on a past session in the Almanac's history; the Almanac by planet, intentions with it. Re-attuning is out, with its rows on the Tree. The save is version 47. What the build settled is under **As built** in the spec.
+
+**Why**: the author does not want to pick a task's name but a meaningful thing to colour the time with, and the habit stood between the player and the planet (ADR 0037).
+
+**Pace**: the plain player gives its sessions to the seven in turn where it worked seven habits, and every fall to Thagirion's comes at the minute it did (1:18, 4:28, 7:24, 7:36, 8:22, 9:11). A player who focused on no habit gains ☉'s half again. No pin is re-recorded (#490).

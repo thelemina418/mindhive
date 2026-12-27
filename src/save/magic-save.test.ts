@@ -20,7 +20,7 @@ const GAMALIEL = shellById('gamaliel');
 
 /** The fixture's state as version 39 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
-/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
@@ -98,7 +98,7 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
     const s = load() as unknown as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'map', 'wax', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(kept[field]);
     // Version 41 marks the shell version 39 scouted.
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks'].sort());
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);
     expect({ ...s.session, from: null }).toEqual({ ...kept.session, from: null });
     expect(s.session.from.tally.trained).toEqual({ ...before.session.from.tally.trained, melissae: 0 });

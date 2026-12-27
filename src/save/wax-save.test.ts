@@ -20,7 +20,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v38-mid-session.sa
 
 /** The fixture's state as version 38 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
-/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
@@ -81,7 +81,7 @@ describe('version 39 of the save: her raids, and chandlers’ wax (spec 09, Push
   it('keeps all the rest exactly: the ground, the honey, the bees, the levels, the combs and all real time', () => {
     const s = load() as unknown as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'map', 'walls', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(kept[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'walls' && k !== 'scout'), 'wax', 'mark', 'keys'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'walls' && k !== 'scout'), 'wax', 'mark', 'keys', 'groundworks'].sort());
     for (const [kind, { level }] of Object.entries(before.buildings as GameState['buildings'])) expect(s.buildings[kind], kind).toEqual({ level });
     for (const [key, cell] of Object.entries(before.map.cells as GameState['map']['cells'])) expect(s.map.cells[key].side, key).toBe(cell.side);
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);

@@ -16,7 +16,7 @@ import { fakeStorage, KEY } from './store.test-helper';
  */
 const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v42-mid-session.save.json'), 'utf8');
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
-/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
@@ -57,8 +57,10 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
     for (const field of Object.keys(kept)) if (!['buildings', 'orders', 'hive', 'session'].includes(field)) expect(s[field], field).toEqual(kept[field]);
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
-    expect(s.hive).toEqual(hive);
-    expect(s.session).toEqual({ ...kept.session, from });
+    // The Works built are version 46's count (`works-save.test.ts`).
+    const none = (was: any) => ({ ...was, tally: { ...was.tally, works: 0 } });
+    expect(s.hive).toEqual(none(hive));
+    expect(s.session).toEqual({ ...kept.session, from: none(from) });
   });
 
   it('takes the count from a report’s start and its first half’s too', () => {

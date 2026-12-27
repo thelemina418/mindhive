@@ -296,6 +296,16 @@ export const TUNING = {
   cells: { gives: 1.16, work: 300, dearer: 1.55, kept: 0.5 },
   /** Builders (spec 09, Cells): they raise the `cells` lowest held cells, a cell of the priority counted `ahead` levels lower. */
   builders: { cells: 6, ahead: 4 },
+  /**
+   * Works (spec 09, Works): the hive may have one for each `each` levels
+   * raised of the Lodge; one asks `asks` × the builders' work its cell's next
+   * level does. A Granary adds `granary` workers' places, a Gatehouse
+   * multiplies the soldiers' at its edges by `gatehouse`, and a bee crowding
+   * at either does `crowd`, not `crowd.does`; a Rampart holds `rampart` walls
+   * more; wax is laid × `trench` as fast on a Trench; melissae reach `spire`
+   * cells deeper from a Spire; builders work × `yard` as fast beside a Yard.
+   */
+  works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, rampart: 2, trench: 2, spire: 1, yard: 2 },
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },
   /**

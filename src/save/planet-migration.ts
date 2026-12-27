@@ -1,5 +1,5 @@
 /**
- * Version 46 of the save (ADR 0037; spec 10, part 1; #531): a session is given
+ * Version 47 of the save (ADR 0037; spec 10, part 1; #531): a session is given
  * to a planet and a habit is its label. Apart from `migrations.ts` for its
  * length; the import from the game as built reads its plan and intentions the
  * same way. What doesn't fit is passed on for the shape check to reject.
@@ -29,7 +29,7 @@ export function planetPlan(habit: string | null, habits: Habits): Pick<GameState
 }
 
 /**
- * A version 45 state at version 46. Every session ended keeps the planet it
+ * A version 46 state at version 47. Every session ended keeps the planet it
  * was credited to, or records its habit's where a very old one kept none; one
  * running is given to its habit's planet, ☉ for none; only then do the habits
  * that waited for the swarm move. So no credited second changes planet. The

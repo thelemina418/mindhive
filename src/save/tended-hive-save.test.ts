@@ -30,7 +30,7 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 /** What nothing that begins again may touch (spec 04, Disclosure); the jelly and the Queen's powers are version 41's to pay back (`queen-save.test.ts`). */
 const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
 
-/** What a save keeps, as version 46 gives its sessions to planets (`planet-save.test.ts`). */
+/** What a save keeps, as version 47 gives its sessions to planets (`planet-save.test.ts`). */
 const kept = (before: unknown) => withPlanets(before) as Record<string, unknown>;
 
 /** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */

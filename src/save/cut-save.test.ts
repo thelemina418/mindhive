@@ -23,7 +23,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v35-mid-session.sa
 
 /** The fixture's state as version 35 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
-/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 

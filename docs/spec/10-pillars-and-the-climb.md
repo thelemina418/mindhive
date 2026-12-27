@@ -17,7 +17,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 - **The Almanac is by planet**: its focus time, its days and its intention, with its habits as a breakdown inside. History names the planet, then the label if there is one.
 - **The return report's header** names the planet, then the label: `50 min of focus · ☿ Mercury · Writing`.
 - **The save.** The plan's planet is its habit's, or none chosen where it had no habit. An intention moves from its habit to its planet, those of several active habits added; an archived habit's is dropped. A habit waiting to move at the swarm moves at once. A session running in the save keeps its habit's planet, ☉ for none. No second of credited time changes planet.
-- **The plain player** chooses the seven in turn, as its seven habits were worked. Its times stand, but for what ☉'s half again gives.
+- **The plain player** chooses the seven in turn, as its seven habits were worked. Its times stand.
 
 ### As built
 

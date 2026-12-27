@@ -52,7 +52,7 @@ export const played: GameState = {
 };
 
 /**
- * `state` as any version before 46 saved it (#531): its session and plan with
+ * `state` as any version before 47 saved it (#531): its session and plan with
  * no planet, its intentions each on its planet's first habit, no own lines,
  * and what waited for the swarm: nothing.
  */

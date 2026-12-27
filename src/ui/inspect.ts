@@ -10,10 +10,11 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, TUNING, workingNow, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { alarmReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodIn, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { capitalise, levelWords } from './words';
+import { workLine, workName } from './workWords';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
 export interface Row {
@@ -37,7 +38,7 @@ export interface Readout {
   readonly note: string | null;
   /** Under the heading, small: whose it is, its depth, a short fact. */
   readonly under: readonly string[];
-  /** Her class of ground and what it turns, on a shell where magic is met. */
+  /** Her class of ground and what it turns, on a shell where magic is met; or the Work on a held cell. */
   readonly ground?: string;
   /** What a demon does, on a line of its own that wraps and is never cut (#471). */
   readonly rule?: string;
@@ -158,15 +159,17 @@ function under(state: GameState, key: string, title: string): string[] {
 
 /**
  * A held cell's lead: the work toward its next level, the builders on it and
- * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`.
+ * their work a second beside the label: `To level 3` · `120 / 600` · `2 builders · 2/s`; or the Work under way there.
  */
 function levelLead(state: GameState, key: string, run: Between | null): Lead {
   const level = levelIn(state.levels, key);
-  const work = run?.work(key) ?? state.levels[key]?.work ?? 0;
-  const need = cellWork(level);
+  const under = workOn(state, key);
+  const building = under !== null && !under.stands;
+  const work = run?.work(key) ?? (building ? under.work : (state.levels[key]?.work ?? 0));
+  const need = building ? workAsks(level) : cellWork(level);
   const at = buildersNow(state).find((b) => b.key === key);
   return {
-    label: `To level ${level + 1}`,
+    label: building ? `${workName(under.kind)} built` : `To level ${level + 1}`,
     beside: at === undefined ? null : `${count(at.builders, 'builder')} · ${perSecond(at.rate)}`,
     value: `${fmt(D(Math.floor(work)))} / ${fmt(D(Math.ceil(need)))}`,
     fill: Math.min(1, work / need),
@@ -199,7 +202,7 @@ const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(p
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
-  out.push({ label: 'Workers', value: against(post?.workers ?? 0, TUNING.places.workers) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(stoodIn(state.groundworks), key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   if (post?.melissae) out.push({ label: 'Melissae', value: fmt(D(post.melissae)) });
   const w = frontWalls(state).find((f) => f.key === key);
@@ -284,9 +287,10 @@ export function inspection(state: GameState, key: string, run: Between | null = 
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  const ground = side === 'shell' ? classLine(shellOf(state), key) : null;
-  if (side === 'shell') return { ...head, ...(ground === null ? {} : { ground }), lead: holdLead(state, key, run), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
+  const ground = side === 'shell' ? classLine(shellOf(state), key) : workLine(state, key);
+  const said = { ...head, ...(ground === null ? {} : { ground }) };
+  if (side === 'shell') return { ...said, lead: holdLead(state, key, run), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
+  return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */

@@ -76,8 +76,31 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 *Played.*
 
 - **A held cell's level rises without end**, raised by builders. Each level strengthens whatever happens on the cell by 16%: workers' honey there, soldiers' strike from it, wax laid on it. The Heart's own cell strengthens every caste as well, as above. Warmth goes: distance from the Heart changes nothing.
-- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `The Heart`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. A new game starts on `The Heart` *(#520; `Under the buildings` before it, the author's setting in every hive)*. The player never sends them to a single cell.
+- **The builders' priority** is one order for the hive: `Deposits`, `The front` or `The Heart`. Builders work on the six lowest held cells, the least first, a cell of the priority counted four levels lower than it is. A new game starts on `The Heart` *(#520; `Under the buildings` before it, the author's setting in every hive)*. The player sends them to a single cell only by giving it a Work, below.
 - **Combs** stay as spec 04 has them, with these numbers: a level asks 5 bees, × 2.6 for each it has, and multiplies the deposit's honey by 1.3. They add no room.
+
+### Works
+
+*Agreed by the author on 2026-12-26 (ADR 0039). Built (#536); not played.*
+
+A **Work** is one improvement on a held cell the player chooses. It is what the Lodge's level is for beside its builders.
+
+- **Ordered in tending**, from the cell's card in the Inspector, and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
+- **It asks twice what the cell's next level does**, and no honey.
+- **One for every three levels raised of the Lodge**, those under way counted. Free levels don't count, so none is lost when a session ends.
+- **One a cell**, on any held cell but the Heart. It may be taken down in tending, at once and for nothing, and another put in its place.
+- **It goes with its cell**, and at the swarm.
+
+| Work | Does | Offered |
+|---|---|---|
+| **Granary** | Eight more workers have a place here, and those crowding do half, not a quarter | everywhere |
+| **Yard** | Builders work twice as fast on the cells beside it | everywhere |
+| **Gatehouse** | Twice as many soldiers have a place at each of its edges, and those crowding do half, not a quarter | everywhere |
+| **Rampart** | It holds two walls more | where the shell sends raids |
+| **Trench** | Chandlers lay wax here twice as fast | where the shell sends raids |
+| **Spire** | Melissae reach a cell deeper from it | where magic is met |
+
+The half for those crowding is there so that a Granary and a Gatehouse count late in a shell, when eight places are nothing to two thousand workers (ADR 0034: nothing tops out).
 
 ## Honey
 
@@ -164,6 +187,61 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 | Dance floor | **Contraband**: scouts bring honey too, from her deposits in reach | **Guides**: the beeline's cells heal half as fast |
 
 **Open**: the pairs from level 25 on, designed once the first three generations have been played.
+
+**Levels 10 and 15 wait** (#487) until Heroes have been played *(the author, 2026-12-26)*.
+
+## Heroes
+
+*Agreed by the author on 2026-12-26 (ADR 0039). Not built; every number is a first guess.*
+
+A **Hero** leads a hive. It is picked on the Tree, with the shell and the vows, for the next hive.
+
+- **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with one ability. Its **tree** sells the other two, a third slot, and a **fork** for each ability. Buying a fork gives both forms, and one is chosen at the start of each hive.
+- **Royal jelly** buys the tree, the same jelly Queen powers cost. Using an ability never costs any.
+- **An ability is set off in tending only**, and acts from the next session's first second.
+- **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other.
+- **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The other two lie in reliquaries, on Lilith and on Gamaliel.
+- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and never on the map.
+
+### The Warrior · the Broken Sting
+
+> You were the last guard standing when the old hive fell. You pulled the sting from the gate and walked out with it, and you’ve never defended anything since.
+
+Passive: each cell taken cuts five minutes off its cooldowns.
+
+| Ability | Does | Fork: one | Or |
+|---|---|---|---|
+| **War cry** | All strike doubled for 10 minutes | 20 minutes | Tripled, for 5 |
+| **Mark** | One cell of the shell's takes double for 25 minutes | It doesn't heal | The mark moves on when it falls |
+| **Charge** | Soldiers crowding strike in full for 10 minutes | 20 minutes | Melissae too |
+
+### The Architect · the First Cell
+
+> The old queen asked for a hive and you drew her a city. She laughed, so you left at night with the plans and everyone who had read them.
+
+Passive: Works are built twice as fast.
+
+| Ability | Does | Fork: one | Or |
+|---|---|---|---|
+| **Sanctuary** | Nothing can harm one held cell for 25 minutes | The cells beside it too | 50 minutes |
+| **Raising day** | Every builder works on one cell, in full, for 25 minutes | The cells beside it gain half as much | It ends with a Work built there |
+| **Keystone** | One Work does double for 50 minutes | Two Works | It does triple |
+
+### The Matriarch · the Cradle
+
+> You never raised a sting. You raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark for you.
+
+Passive: each hive begins with half as many bees again.
+
+| Ability | Does | Fork: one | Or |
+|---|---|---|---|
+| **High summer** | Bees hatch four times as fast for 10 minutes | 20 minutes | Training is as much faster |
+| **Call to arms** | Workers crowding the honey strike at the front for 10 minutes | 20 minutes | They lay wax |
+| **Stillness** | The shell sends no surge for 15 minutes | 25 minutes | Its cells don't heal either |
+
+**Later**: an **Oracle** from Gamaliel (ratings weakened, all magic stronger) and a **Smuggler** from Samael (scouts and pollen).
+
+**Two words to settle when they are built.** Mark is what the player does to the next shell, and so is the Warrior's ability; one of them needs another word. "Ability" alone is a building's.
 
 ## Push back
 
@@ -297,7 +375,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 
 **Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played her in the app. The one ticket that re-derives them runs last, and replaces #435. ADR 0005's method stands: her shells move, not the hive.
 
-**Known, and not solved**: the ground does not yet steer what is raised. A level costs 3.5 times the last, so keeping buildings close together is nearly always right, and Queen powers count for more than her classes. The later generations of abilities are where a build should come to differ. Judge it again when they have been played.
+**Known, and not solved**: the ground does not yet steer what is raised. Works are the first answer to it (2026-12-26); judge them when played. A level costs 3.5 times the last, so keeping buildings close together is nearly always right, and Queen powers count for more than her classes. The later generations of abilities are where a build should come to differ. Judge it again when they have been played.
 
 ## Saves
 
@@ -574,11 +652,24 @@ From the author's play of Gamaliel. The rules are in spec 03, **Breather**, and 
 - **Times ahead are in real seconds** in a breather. They ran at the hive's ×2, two seconds a second.
 - **Totals run on between the steps**, at the cost of one more step played a second.
 
+### #536: Works
+
+The rules are above, under **Works**. The plain player orders none, so no pin moves.
+
+- **A Work asks twice the cell's next level**, so a near cell the builders have raised far asks much more than one at the front. On the author's Gamaliel, with 79 builders, one takes 7 to 10 minutes on most ground and up to an hour beside the Heart.
+- **What one is worth there**, 5:24 into the shell, set by hand on the best cell for it: a Granary on a ×8 deposit makes 37% more honey, nearly all from the 1,800 workers crowding. A Gatehouse at the front lets 79 soldiers beat ground that needs 131 without it, and the shell falls after 24 minutes more, not 28; ordered as that session begins, after 27. A Spire takes the cells in reach of melissae from 2 to 5.
+- **What the builders do past a finished Work** in its last second goes on to the cell's level.
+- **On the map** a Work is a shape in the ground of its cell, under every other mark (`src/ui/workArt.tsx`). The card says what it does, or how long it still takes.
+- **They are ordered on a sheet**, from the card's `Build a Work` (`Works` once the cell has one) or by `w`. The card shows the button once the Lodge allows one.
+- **The Lodge's row counts them**: `449/s · Works 0/3`. `raising cells` gives way there, for the room.
+- **The return report** counts those built.
+- **The save is version 46**: an older hive plays on with no Work.
+
 ### #531: a session is given to a planet
 
-Spec 10, part 1, which holds the rule and what the build settled. It moves no pace but by ☉'s half again: a session given to ☉ counts the Heart's free levels half again, where one on no habit strengthened nothing.
+Spec 10, part 1, which holds the rule and what the build settled. It moves no pin: the plain player had a habit on each planet, and its times to Thagirion's fall are the same to the minute. Only a player who focused on no habit gains, whose sessions are given to ☉ now and count the Heart's free levels half again.
 
-- **The save is version 46.**
+- **The save is version 47.**
 
 ## Order of building
 

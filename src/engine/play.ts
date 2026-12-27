@@ -35,11 +35,12 @@ import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
 import { alarmOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, raidsOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
-import { TRAINED, unlined, type CellLevels, type CellWax, type GameState } from './state';
+import { TRAINED, unlined, type CellLevels, type CellWax, type GameState, type Groundworks } from './state';
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './her-again';
 import { sendersOf, thinnedBy, wallsHeld, wokenOn, type Sender } from './demon-rules';
+import { laidFaster, stoodIn, type Stood } from './work-rules';
 
 const STEP_MS = 1000;
 
@@ -93,6 +94,9 @@ function playMs(state: GameState, ms: number): GameState {
   const changes: HandChange[] = [...state.hive.changes];
   let honey = state.honey;
   let levels: CellLevels = state.levels;
+  // The Works, and those standing, read again with the ground and as one is finished.
+  let groundworks: Groundworks = state.groundworks;
+  let stood: Stood = stoodIn(groundworks);
   // The milliseconds left to play after the step her heart is taken in, or null while it stands.
   let rest: number | null = null;
   // What the hive does by itself, counted for the return report (`tally.ts`).
@@ -110,13 +114,13 @@ function playMs(state: GameState, ms: number): GameState {
   let edge: string[] = [];
   let thinned: ReadonlySet<string> = new Set();
   let senders: Sender[] = [];
-  const most = (key: string): number => wallsHeld(thinned, key) * takes;
+  const most = (key: string): number => wallsHeld(thinned, key, stood.rampart) * takes;
   // The chandlers at work, and the wax each lays a second on a cell at level 0.
   const votum = achievementFactor(state, 'wax');
   let chandlers = 0;
   // What holds until a cell's level rises: what each cell counts as, and the harvest order.
   let counted: Counted = countedOn(shell, cells, levels);
-  let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken);
+  let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood);
   // What holds until ground changes hands: the front, the cells worked, and the cells of the builders' priority.
   let front: string[] = [];
   let worked: ShellCell[] = [];
@@ -134,6 +138,7 @@ function playMs(state: GameState, ms: number): GameState {
     if (sight === null) {
       const input: StrikeInput = {
         counted,
+        stood,
         aim: orders.aim,
         beeline: scattered(state) ? null : (beeline?.cells ?? null),
         each: strikePerSoldier(state, works),
@@ -149,7 +154,7 @@ function playMs(state: GameState, ms: number): GameState {
   const cast = (): void => {
     const at = classes.trained;
     hatch = hatchRate(at.nurses * works.nursery.each, state.queen, state.vows, hatching);
-    posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each);
+    posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks);
     if (planned.soldiers !== at.soldiers || planned.melissae !== at.melissae) plan = null;
     planned = at;
     chandlers = at.chandlers;
@@ -158,7 +163,7 @@ function playMs(state: GameState, ms: number): GameState {
   const relevel = (): void => {
     works = read();
     counted = countedOn(shell, cells, levels);
-    order = harvestOrder(shell, cells, harvest, counted, state.combs, woken);
+    order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood);
     plan = null;
     sight = null;
     workers = -1;
@@ -166,8 +171,9 @@ function playMs(state: GameState, ms: number): GameState {
   };
   const survey = (): void => {
     woken = wokenOn(shell, cells, woken);
+    stood = stoodIn(groundworks);
     front = frontOf(shell, cells);
-    worked = shellCells(shell, cells, magicPerMelissa(read()) > 0 ? [...front, ...deepOf(shell, cells, front)] : front, state.vows, expansion);
+    worked = shellCells(shell, cells, magicPerMelissa(read()) > 0 ? [...front, ...deepOf(shell, cells, front, stood.spire)] : front, state.vows, expansion);
     first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
     open = front.filter((key) => onKey.get(key)!.hold <= 0);
@@ -188,7 +194,7 @@ function playMs(state: GameState, ms: number): GameState {
     const bees = castesOf({ brood, trained: classes.trained });
     plan ??= aimed(planned);
     const struck = plan;
-    const laying = raids === null ? [] : layingOn(shell, edge, wax, chandlers, { takes, most, counted, each: works.chandlery.each * votum });
+    const laying = raids === null ? [] : layingOn(shell, edge, wax, chandlers, { takes, most, counted, faster: (key) => laidFaster(stood, key), each: works.chandlery.each * votum });
     const price = waxPrice(alarm);
     // 1. Workers make honey; bees hatch, each a worker; buildings train.
     if (bees.workers !== workers) {
@@ -202,12 +208,17 @@ function playMs(state: GameState, ms: number): GameState {
     const now = trainedOn(classes, spareWorkers(bees.total, bees.workers), { orders, works, work: frontWork(edge, front, bees.total) });
     const joined = now.trained !== classes.trained && TRAINED.some((c) => now.trained[c] !== classes.trained[c]);
     if (joined) t.trained = Object.fromEntries(TRAINED.map((c) => [c, t.trained[c] + now.trained[c] - classes.trained[c]])) as unknown as ByCaste;
-    // 2. Builders raise cells.
-    const up = builtUp(levels, posts);
-    levels = up.levels;
+    // 2. Builders raise cells, and build Works.
+    const up = builtUp(levels, posts, groundworks);
+    ({ levels, groundworks } = up);
     t.levels += up.risen;
+    t.works += up.finished;
     classes = now;
-    if (up.risen > 0) relevel();
+    if (up.finished > 0) {
+      // A Work may reach new ground: all of it is read again.
+      writeBack(cells, worked);
+      survey();
+    } else if (up.risen > 0) relevel();
     else if (joined) cast();
     // 3. Chandlers lay wax, as far as the honey covers it.
     if (laying.length > 0) {
@@ -285,7 +296,7 @@ function playMs(state: GameState, ms: number): GameState {
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
         // Too little wax: hers again at part of its full hold, its wax gone and half its levels.
         writeBack(cells, worked);
-        ({ wax, levels } = takenBack(shell, cells, key, raids.back, { wax, levels }));
+        ({ wax, levels, groundworks } = takenBack(shell, cells, key, raids.back, { wax, levels, groundworks }));
         lost = played;
         cellsLost++;
         changes.push({ step: played, won: false, cell: key });
@@ -305,6 +316,7 @@ function playMs(state: GameState, ms: number): GameState {
     honey,
     orders: newOrders,
     levels,
+    groundworks,
     map: { ...state.map, cells },
     woken,
     wax,
