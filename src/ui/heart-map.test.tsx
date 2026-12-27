@@ -6,6 +6,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { distance, heartOf, initialState, neighbours, shellById, unrest, type GameState, type ShellId } from '../engine/engine';
 import { reachedTo, turnedTo, WOUND } from './heartArt';
+import { CELL } from './mapArt';
 import { readMap } from './mapReading';
 import { ShellMap } from './ShellMap';
 import { HEART_GROUND } from './sigils';
@@ -85,20 +86,37 @@ describe('the winding', () => {
   /** How far from the heart its longest arm ends. */
   const reach = (root: Element) => Math.max(...[...root.querySelector('.winding')!.getAttribute('d')!.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => Math.hypot(Number(m[1]), Number(m[2]))));
 
-  it('lies on the bare sheet under every cell, never on one, and reaches further behind them with unrest (#561)', () => {
+  it('lies on the bare sheet under the ground, and over the shell’s cells beside its heart and no others (#564)', () => {
+    const s = pressed('lilith', 8);
+    const shell = shellById('lilith');
+    const heart = heartOf(shell);
+    const { root, view } = drawn(s);
+    const [sheet, over] = [root.querySelector('.winding:not(.on-ground)')!, root.querySelector('.winding.on-ground')!];
+    expect(sheet.closest('.grounds')).toBeNull();
+    expect(sheet.compareDocumentPosition(root.querySelector('.grounds')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(over.closest('[clip-path="url(#beside-heart)"]')).not.toBeNull();
+    const beside = neighbours(shell, heart);
+    expect(root.querySelectorAll('#beside-heart polygon')).toHaveLength(beside.filter((k) => s.map.cells[k]!.side === 'shell').length);
+    view(alsoHeld(s, beside[0]!));
+    expect(root.querySelectorAll('#beside-heart polygon')).toHaveLength(beside.length - 1);
+  });
+
+  it('reaches a little farther with unrest, a few cells at the most, however much ground is woken', () => {
     const reaches = [0, 4, 8].map((steps) => {
-      const { root } = drawn(pressed('lilith', steps));
-      expect(root.querySelectorAll('.winding')).toHaveLength(1);
-      const [winding, grounds] = [root.querySelector('.winding')!, root.querySelector('.grounds')!];
-      expect(winding.closest('.grounds')).toBeNull();
-      expect(winding.compareDocumentPosition(grounds) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      const far = reach(root);
+      const far = reach(drawn(pressed('lilith', steps)).root);
       document.body.innerHTML = '';
       return far;
     });
-    expect(reaches[0]).toBeLessThanOrEqual(WOUND);
+    expect(reaches[0]).toBeLessThanOrEqual(WOUND + 1);
     expect(reaches[1]).toBeGreaterThan(reaches[0]!);
     expect(reaches[2]).toBeGreaterThan(reaches[1]!);
+    expect(reaches[2]).toBeLessThan(WOUND * 3);
+  });
+
+  it('leaves the gap between two cells to the sheet, so what lies behind shows through it', () => {
+    const { root } = drawn(pressed('lilith', 4));
+    expect(root.querySelector('.seam')).toBeNull();
+    for (const p of root.querySelectorAll('.ground > polygon')) expect(p.getAttribute('points')).toBe(CELL);
   });
 
   it('spreads and draws back at an even speed while it turns, and is there at once otherwise', () => {
@@ -137,7 +155,7 @@ describe('the winding', () => {
     expect(by(0.5)).toBeGreaterThan(by(0));
     expect(by(1)).toBeGreaterThan(by(0.5));
     expect(turnedTo({ at: 0, by: 10 }, 0, 1, true).by).toBe(10);
-    expect(turnedTo({ at: 0, by: 10 }, 3_600_000, 1, true).by - 10).toBeCloseTo(15);
+    expect(turnedTo({ at: 0, by: 10 }, 3_600_000, 1, true).by - 10).toBeCloseTo(7.5);
   });
 });
 

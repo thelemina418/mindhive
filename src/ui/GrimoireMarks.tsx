@@ -302,7 +302,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Woken ground',
-          reads: 'dark · one more ring out from the heart for each step of unrest, the winding behind it reaching as far',
+          reads: 'dark · one more ring out from the heart for each step of unrest',
           cells: 2,
           draw: [1, 0].map((near, at) => <Cell key={near} woken={near} at={at} hue={hue} />),
         },

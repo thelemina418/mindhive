@@ -21,6 +21,9 @@ export const hexAt = (x: number, y: number, r: number, start = -30): string =>
 /** A pointy-top hex round the cell's centre at `k` × its radius. */
 export const hex = (k: number): string => hexAt(0, 0, R * k);
 
+/** A cell's ground: short of the cell's own edge, so the gap between two is the bare sheet, and what lies on it shows through (#564). */
+export const CELL = hex(0.956);
+
 /** Corner `i` of the cell (0 at the upper right, clockwise; 5 at the top), at `k` × its radius. */
 export const corner = (i: number, k: number) => {
   const a = (Math.PI / 180) * (60 * i - 30);

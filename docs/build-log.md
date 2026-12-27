@@ -8127,3 +8127,11 @@ The plain player has no Hero and builds no Work, so no time moves. The save is v
 **Why**: the author found it noise on the cells, and flavour rather than a reading: the dark ground already says how stirred the shell is. Its even spiral, drawn that far, read as the grooves of a record; one that opens reads as a pull toward the heart, with little of it near the front.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #564 The whirl keeps to the heart
+
+**Built**: the winding as a whirl round the heart, its arms thinning to points, over the cells beside the heart and on the sheet a few cells round; slower; the gaps between cells left open, not painted.
+
+**Why**: the author found it noise over the whole ground (#545) and a distraction behind it (#561), and right beside the heart. The dark ground carries unrest by itself.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

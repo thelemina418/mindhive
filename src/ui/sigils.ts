@@ -139,7 +139,7 @@ export const HEART_GROUND = '#0d0d0b';
 /** How far a woken cell sinks toward its heart's black: `near` 1 beside the heart, 0 at the farthest cell unrest has woken. */
 const WOKEN = { far: 0.46, near: 0.86 } as const;
 
-/** The colour of ground its unrest has woken, the darker the nearer the heart, on either sheet: the seams tell it from the dark sheet. */
+/** The colour of ground its unrest has woken, the darker the nearer the heart, on either sheet: its edges tell it from the dark sheet. */
 export const wokenFill = (hue: string, near: number): string => mix(groundOn(hue, 1, 'light'), HEART_GROUND, WOKEN.far + (WOKEN.near - WOKEN.far) * Math.max(0, Math.min(1, near)));
 
 /** The shell's marks on the hive's honey (its bite, its husks' words): its hue at its darkest, to read on honey, which is the same on both sheets. */
