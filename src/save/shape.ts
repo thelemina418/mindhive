@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -210,6 +210,20 @@ const worksFit = (works: unknown, cells: Readonly<Record<string, unknown>>): boo
     ([key, w]) => key !== HEART && isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && isPlain(w) && (WORK_KINDS as readonly unknown[]).includes(w.kind) && typeof w.work === 'number' && Number.isFinite(w.work) && w.work >= 0 && typeof w.stands === 'boolean',
   );
 
+const isTime = (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+
+/** Whether `hero` is none, or a Hero with its slots filled with its own abilities, each use of one with its cells of `cells` and the time it has left. */
+const heroFits = (hero: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  hero === null ||
+  (isPlain(hero) &&
+    (HERO_IDS as readonly unknown[]).includes(hero.id) &&
+    Array.isArray(hero.slots) &&
+    hero.slots.every(isPlain) &&
+    slotsFit(hero.id as HeroId, hero.slots as unknown as HeroSlot[]) &&
+    (hero.own === null || (typeof hero.own === 'string' && Object.hasOwn(cells, hero.own))) &&
+    isPlain(hero.uses) &&
+    Object.entries(hero.uses).every(([a, u]) => (hero.slots as HeroSlot[]).some((s) => s.ability === a) && isPlain(u) && Array.isArray(u.cells) && u.cells.every((c) => typeof c === 'string' && Object.hasOwn(cells, c)) && isTime(u.left) && isTime(u.wait)));
+
 /** Whether `counts` is a whole count for each trained caste. */
 const byCasteFits = (counts: unknown): boolean => isPlain(counts) && TRAINED.every((c) => isCount(counts[c]));
 
@@ -287,6 +301,7 @@ export function isGameState(state: unknown): state is GameState {
     buildingsFit(s.buildings) &&
     levelsFit(s.levels, s.map.cells) &&
     worksFit(s.groundworks, s.map.cells) &&
+    heroFits(s.hero, s.map.cells) &&
     waxFits(s.wax, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&

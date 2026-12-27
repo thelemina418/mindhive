@@ -173,6 +173,8 @@ export interface Sending {
   readonly front: () => readonly string[];
   readonly pace: number;
   readonly senders: readonly Sender[];
+  /** Whether a Stillness holds every clock that sends one (spec 09, Heroes): those in flight fly on. */
+  readonly still?: boolean;
 }
 
 /**
@@ -185,12 +187,13 @@ export interface Sending {
  * cell when due; and the husks that arrive this second. With no cell to
  * strike when one is due, none is sent and `surged` is false.
  */
-export function flown(shell: Shell, husks: ShellHusks, { surges, unrest, front, pace, senders }: Sending): { husks: ShellHusks; arriving: Husk[]; surged: boolean } {
-  let next = husks.next - pace;
+export function flown(shell: Shell, husks: ShellHusks, { surges, unrest, front, pace, senders, still = false }: Sending): { husks: ShellHusks; arriving: Husk[]; surged: boolean } {
+  const held = still ? 0 : pace;
+  let next = husks.next - held;
   let surged = false;
   const flying = [...husks.flying];
   const sent = (from: string, to: string): number => Math.max(1, Math.round(surges.fly * distance(shell, from, to)));
-  if (next <= 0) {
+  if (!still && next <= 0) {
     next += surgeEvery(surges, unrest);
     for (const { target, from } of surgeOn(front(), surgeSize(surges, unrest), senders) as Pick<Husk, 'target' | 'from'>[]) {
       surged = true;
@@ -201,8 +204,8 @@ export function flown(shell: Shell, husks: ShellHusks, { surges, unrest, front, 
   for (const s of senders) {
     if (s.kind !== 'halphas') continue;
     const every = surgeEvery(surges, unrest) * TUNING.demons.halphas;
-    let due = (husks.demons[s.from] ?? every) - pace;
-    if (due <= 0) {
+    let due = (husks.demons[s.from] ?? every) - held;
+    if (!still && due <= 0) {
       due += every;
       flying.push({ target: s.target, left: sent(s.from, s.target), from: s.from });
     }

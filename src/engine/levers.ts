@@ -7,6 +7,7 @@
  */
 import { thrownBy, type Woken } from './demon-rules';
 import { countedOn } from './cell-levels';
+import { actingNow } from './hero-rules';
 import { levelOf } from './levels';
 import { HEART, type Cell } from './map';
 import { mul, pow, type Num } from './num';
@@ -75,8 +76,8 @@ export type Workings = Readonly<Record<BuildingKind, Working>>;
 /** The room a building of `level` and `free` levels has for its caste: none before its first, and never the session's own half, since a bee trained for that would have no room after it. */
 const roomAt = (level: number, free: number): number => (level < 1 ? 0 : Math.floor(TUNING.levers.room * TUNING.levers.roomGrowth ** (level + free - 1) + 1e-9));
 
-/** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers held. */
-export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen): Workings {
+/** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers held, training × `faster` as fast (a High summer's). */
+export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen, faster = 1): Workings {
   const thrown = thrownBy(ground.shell, ground.cells, buildings, ground.woken);
   // The Heart's cell strengthens every caste, wherever its bees work (spec 09, Buildings).
   const core = countedOn(ground.shell, ground.cells, ground.levels)(HEART);
@@ -94,7 +95,7 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
       own,
       acts,
       room: kind === 'heart' ? Infinity : roomAt(level, free),
-      every: train / trainGrowth ** (acts - 1),
+      every: train / trainGrowth ** (acts - 1) / faster,
       each: lever.each * queenGives(queen, PLANET_OF[kind]) * lever.work ** acts * lever.heart ** core,
     };
   };
@@ -102,10 +103,10 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
 }
 
 /** `state` as `workings` reads it. */
-export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen'>;
+export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen' | 'hero'>;
 
 /** Each building as it works now. */
-export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen);
+export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen, actingNow(state).train);
 
 /** The honey the level after `level` costs (spec 09, Starting numbers): `price × priceGrowth^level`, rounded, the same on every shell and never less for a free level. */
 export const levelPrice = (level: number): Num => mul(TUNING.levers.price, pow(TUNING.levers.priceGrowth, level)).round();

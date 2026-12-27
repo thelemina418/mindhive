@@ -15,6 +15,7 @@ import { play } from './play';
 import { setAim } from './orders';
 import { setPriority } from './builders';
 import { orderWork, takeWorkDown } from './groundworks';
+import { lead, setOff } from './heroes';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
@@ -53,7 +54,9 @@ export { bestComb, depositReadout, honeyReadout, type DepositReadout, type Honey
 export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './cell-levels';
 export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
 export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
-export { besideYards, crowdDoes, NO_WORKS, stoodIn, workAsks, workerPlaces, type Stood } from './work-rules';
+export { aimsAt, maySetOff, picksHero, showsHeroes, slotReadouts, slotsFit, type SlotReadout } from './heroes';
+export { actingNow, actsFor, cooldownOf, formOf, isAimed, type Acting } from './hero-rules';
+export { besideYards, crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { magicIn, strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
@@ -165,6 +168,10 @@ export function apply(state: GameState, action: Action): GameState {
       return orderWork(state, action.cell, action.kind);
     case 'takeWorkDown':
       return takeWorkDown(state, action.cell);
+    case 'lead':
+      return lead(state, action.hero, action.slots);
+    case 'setOff':
+      return setOff(state, action.ability, action.cell);
     case 'setAim':
       return setAim(state, action.aim);
     case 'setBeeline':

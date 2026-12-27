@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodIn, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { capitalise, levelWords } from './words';
@@ -202,7 +202,7 @@ const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(p
 function heldFacts(state: GameState, key: string): Row[] {
   const post = posts(state)[key];
   const out: Row[] = [];
-  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(stoodIn(state.groundworks), key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
+  out.push({ label: 'Workers', value: against(post?.workers ?? 0, workerPlaces(stoodOf(state), key)) }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
   if (post?.nurses) out.push({ label: 'Nurses', value: fmt(D(post.nurses)) });
   if (post?.melissae) out.push({ label: 'Melissae', value: fmt(D(post.melissae)) });
   const w = frontWalls(state).find((f) => f.key === key);

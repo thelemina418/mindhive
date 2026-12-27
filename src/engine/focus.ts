@@ -8,6 +8,7 @@
 import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import { habitsUnder } from './habit-lookups';
+import { cooled } from './hero-rules';
 import { levelThreshold, planetLevel } from './levels';
 import { play } from './play';
 import { NONE_AWAY, session, type Away, type GameState, type SessionReport } from './state';
@@ -128,13 +129,13 @@ export function join(a: Away, b: Away): Away {
  * Credits `seconds` of focus time to `credited` and to ☉, which levels from
  * all credited focus (ADR 0011), and to each other planet its share in
  * `planets`: the seconds given to it. A ☉ share is already in
- * `seconds`, so it is not counted twice.
+ * `seconds`, so it is not counted twice. The Hero's cooldowns run down by it.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const planetTime = { ...state.planetTime };
   if (seconds > 0) planetTime.Sun = (planetTime.Sun ?? 0) + seconds;
   for (const [p, s] of Object.entries(planets) as [Planet, number][]) if (p !== 'Sun') planetTime[p] = (planetTime[p] ?? 0) + s;
-  return { ...state, credited: state.credited + seconds, planetTime };
+  return { ...state, credited: state.credited + seconds, planetTime, hero: cooled(state.hero, seconds) };
 }
 
 /**
