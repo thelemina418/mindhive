@@ -44,7 +44,7 @@ function takes(el: Element | null, act: KeyAct): boolean {
 }
 
 /** Moves focus to the map's one stop in the tab order: the cell last focused, else the one selected, else the Heart. */
-const toMap = (): void => document.querySelector<SVGElement>('svg.map [data-cell][tabindex="0"]')?.focus();
+export const toMap = (): void => document.querySelector<SVGElement>('svg.map [data-cell][tabindex="0"]')?.focus();
 
 /** Moves focus to the Tree's shell chosen. */
 const toTree = (): void => document.querySelector<SVGElement>('.tree-page .tree-cell[aria-pressed="true"]')?.focus();

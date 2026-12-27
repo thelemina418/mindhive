@@ -53,6 +53,9 @@ export function WorkGround({ kind, built, id }: { kind: WorkKind; built: number;
   );
 }
 
+/** A Work's shape alone, for a drawing that has its own `svg`. */
+export const WorkShape = ({ kind }: { kind: WorkKind }) => <path class="work-shape" d={SHAPES[kind]} />;
+
 /** A Work's shape alone, before its name. */
 export function WorkMark({ kind }: { kind: WorkKind }) {
   return (

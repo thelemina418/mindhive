@@ -111,8 +111,9 @@ export const Emblem = ({ hero }: { hero: HeroId }) => (
   </svg>
 );
 
-export const Portrait = ({ hero }: { hero: HeroId }) => (
-  <svg class="portrait" viewBox={BOX} aria-hidden="true">
-    <PortraitMark hero={hero} id={`portrait-${hero}`} />
+/** A portrait in its cell, cut to the size a cell with an emblem is (`CellEmblem.tsx`). `id` names it, one a page. */
+export const Portrait = ({ hero, id }: { hero: HeroId; id: string }) => (
+  <svg class="portrait" viewBox="-45.5 -52.5 91 105" aria-hidden="true">
+    <PortraitMark hero={hero} id={`${id}-${hero}`} />
   </svg>
 );

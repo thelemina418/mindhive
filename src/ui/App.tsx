@@ -31,8 +31,10 @@ import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { HeroSheet } from './HeroSheet';
-import { HiveKeys } from './HiveKeys';
+import { HiveKeys, toMap } from './HiveKeys';
 import { focusWorks } from './WorksGroup';
+import { cellsFor, type Held } from './heldWork';
+import { HeldWork } from './HeldWork';
 
 /** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
 export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
@@ -95,9 +97,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
-  // A Work is ordered in the panel, on the cell selected: from a cell's card or by its key, that cell is selected and the panel's Works take focus.
+  // The Work in hand, picked up in the panel and set down on a cell (#579), and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the panel's Works take focus. UI state, never saved.
+  const held = useSignal<Held | null>(null);
+  const forCell = useSignal<string | null>(null);
   const onWork = (cell: string) => {
-    selected.value = cell;
+    selected.value = forCell.value = cell;
     requestAnimationFrame(() => focusWorks());
   };
   // A drag drawing the beeline, while it is drawn: UI state, never saved.
@@ -108,7 +112,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = null;
+    selected.value = tickCell.value = held.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -123,6 +127,28 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tree = showsSwarm(s);
   const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
   const onHive = screen === 'hive' || screen === 'tree';
+  // It is in hand only where it can be set down: on the map, in tending.
+  const mayHold = screen === 'hive' && waitsFor(s, 'orderWork') === null;
+  const inHand = mayHold ? held.value : null;
+  const takes = useMemo(() => (inHand === null ? null : cellsFor(s, inHand.kind)), [inHand, s.map, s.groundworks, s.buildings, s.hero]);
+  useLayoutEffect(() => {
+    if (!mayHold) held.value = null;
+  }, [mayHold]);
+  /** Picked up, from either view: the map is shown to set it down on, and by keyboard or touch goes to its cell. */
+  const hold = (to: Held | null) => {
+    held.value = to;
+    if (to === null) return;
+    view.value = 'hive';
+    if (to.at === null) requestAnimationFrame(toMap);
+  };
+  /** A cell of the map pressed: the Work in hand is set down on it where it takes one, and its card opened; else the cell is selected. */
+  const press = (cell: string) => {
+    if (inHand === null) return clickCell(cell, selected);
+    if (takes?.has(cell) !== true) return;
+    send({ type: 'orderWork', cell, kind: inHand.kind });
+    held.value = null;
+    selected.value = cell;
+  };
   // The totals run on between the hive's steps while it plays (#528): one step is played ahead, once a step.
   const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
   const run = between(s, ahead);
@@ -214,7 +240,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <main class="hive">
             <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} />
             {screen === 'tree' ? (
-              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} />
+              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -226,10 +252,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               pointing={pointing}
               tickCell={tickCell}
               onKeys={() => (keysOpen.value = true)}
-              onCell={(key) => clickCell(key, selected)}
+              onCell={press}
+              placing={inHand === null || takes === null ? null : { kind: inHand.kind, cells: takes }}
               tracing={tracing.value}
               trace={{
-                starts: (key) => tracesFrom(s, key),
+                starts: (key) => inHand === null && tracesFrom(s, key),
                 start: (key) => (tracing.value = { from: key, cells: [] }),
                 over: (key) => tracing.value && (tracing.value = traceOver(s, tracing.value, key)),
                 end: (letGo) => {
@@ -254,7 +281,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} view={view} tree={tree} open={keysOpen} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
-          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />
+          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} held={inHand} onHold={hold} forCell={forCell} />
+          {inHand !== null && <HeldWork held={inHand} refused={pointing.mouse.value !== null && 'cell' in pointing.mouse.value && takes?.has(pointing.mouse.value.cell) !== true} onPutBack={() => (held.value = null)} />}
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}

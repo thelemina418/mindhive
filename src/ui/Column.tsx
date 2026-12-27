@@ -1,13 +1,14 @@
 /**
  * The hive screen's column (#301, #322; ADR 0024, #368): one fixed column at
  * the right of the map (under it on a phone), holding the tending panel in
- * its groups, in this order: the `Hero` who leads, with its Hero abilities
- * and no heading, once a first shell has fallen (#537, #555); `Bees` (the
+ * its groups, in this order: this hive, the Hero who leads it set against the
+ * shell it attempts, with its Hero abilities under them and no heading, once
+ * a first shell has fallen (#537, #555, #579); `Bees` (the
  * mix, and the next bee); `Honey` (what is kept, what goes to wax and what
  * the ground could make, and the deposits with their combs; #477);
  * `Buildings` (spec 09, The panel: a building's levels, its caste and what is
- * wanted of it); and `Works`, for the cell selected, once the Lodge is
- * raised (#556). The swarm is on the Tree alone (#577). The front, its aim and the shell's
+ * wanted of it); and `Works`, picked up here and set down on the map, once the Lodge is
+ * raised (#556, #579). The swarm is on the Tree alone (#577). The front, its aim and the shell's
  * unrest are over the map (`Watch`). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs
  * the panel is the same panel (ADR 0025, Focus keeps the panel; #386): the
@@ -24,8 +25,9 @@ import type { Signal } from '@preact/signals';
 import type { Action, GameState, HeroId } from '../engine/engine';
 import type { Num } from '../engine/num';
 import { Bees } from './Bees';
+import type { Held } from './heldWork';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
-import { usePointing, type Pointing } from './pointing';
+import { pointedCell, usePointing, type Pointing } from './pointing';
 import { Buildings } from './Buildings';
 import { HeroGroup } from './HeroGroup';
 import { HoneyGroup } from './HoneyGroup';
@@ -49,18 +51,23 @@ export interface ColumnProps {
   selected?: Signal<string | null>;
   /** Opens the Hero's sheet (`HeroSheet.tsx`). */
   onHero?: ((hero: HeroId) => void) | undefined;
+  /** The Work in hand (`heldWork.ts`), and the cell a card asked for one for. Neither when not given. */
+  held?: Held | null;
+  onHold?: (held: Held | null) => void;
+  forCell?: Signal<string | null>;
 }
 
-export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, onHero }: ColumnProps) {
+export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, onHero, held, onHold, forCell }: ColumnProps) {
   const props = { state: s, dispatch, now };
   const own = usePointing();
   const at = pointing ?? own;
   const cell = selected?.value ?? null;
+  const asked = cell !== null && forCell?.value === cell ? cell : null;
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees state={s} dispatch={dispatch} now={now} />,
     honey: () => <HoneyGroup {...props} />,
     buildings: () => <Buildings {...props} honey={honey} />,
-    works: () => <WorksGroup {...props} cell={cell} />,
+    works: () => <WorksGroup {...props} cell={cell} forCell={asked} held={held} onHold={onHold} over={pointedCell(at)} onOrdered={() => forCell && (forCell.value = null)} />,
     hero: () => <HeroGroup {...props} cell={cell} onHero={onHero} />,
   };
   return (

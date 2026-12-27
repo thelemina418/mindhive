@@ -28,7 +28,74 @@
   fill: currentColor;
 }
 
-/* The panel's group: a button for each Work, as wide as the next, ghosted until the cell selected takes one. */
+/* With one in hand (#579): the cells that don't take it lie under a veil of the sheet, and the one pointed at that does shows it as it would lie, in ink. */
+.map .placing {
+  pointer-events: none;
+}
+
+.map .veil {
+  fill: var(--ground);
+  fill-opacity: 0.6;
+}
+
+.map .laid-down polygon {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.map .laid-down .work-shape {
+  fill: var(--on-honey);
+}
+
+.map[data-placing] .cell {
+  cursor: not-allowed;
+}
+
+.map[data-placing] .cell[data-takes] {
+  cursor: pointer;
+}
+
+/* The one in hand, at the mouse: a cell of honey with its shape, up and to the right of it. Over all but a dialog, and it takes no press. */
+.held-work {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.held-work svg {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0.75rem;
+  width: 3rem;
+  height: 3.4615rem;
+}
+
+.held-work .cell {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.held-work .work-shape {
+  fill: var(--on-honey);
+}
+
+.held-work[data-refused] .cell {
+  fill: var(--ground);
+  stroke: var(--soft);
+  stroke-dasharray: 9 7;
+}
+
+.held-work[data-refused] .work-shape {
+  fill: var(--soft);
+}
+
+/* The panel's group: a button for each Work, as wide as the next. */
 .works-count {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums lining-nums;
@@ -48,6 +115,7 @@
   margin-top: 0.375rem;
 }
 
+/* One is free: honey, to pick up, as all that may be pressed now is. */
 .panel .work-pick {
   position: relative;
   box-sizing: border-box;
@@ -57,33 +125,33 @@
   padding: 0;
   border: 1.5px solid var(--ink);
   border-radius: 3px;
-}
-
-/* One may be placed on the cell selected: honey, as all that may be pressed now is. */
-.panel .work-pick[aria-disabled='false'] {
   background: var(--honey);
   color: var(--on-honey);
 }
 
-.panel .work-pick:is([aria-disabled='true'], span):not([data-here]) {
+.panel .work-pick:is([aria-disabled='true'], span) {
   border: 1.5px dashed var(--faint);
+  background: none;
   color: var(--faint);
   cursor: default;
 }
 
-/* One is free, and wants a cell: the shapes whole, in ink. */
-.panel .works[data-standing='free'] .work-pick:not([data-here]) {
-  border-color: var(--soft);
-  color: var(--ink);
-}
-
 /* All are placed: no box to fill. Those the hive has stand in ink. */
-.panel .works[data-standing='full'] .work-pick:not([data-here]) {
+.panel .works[data-standing='full'] .work-pick {
   border-color: transparent;
+  background: none;
+  color: var(--faint);
 }
 
-.panel .works[data-standing='full'] .work-pick[data-placed]:not([data-here]) {
+.panel .works[data-standing='full'] .work-pick[data-placed] {
   color: var(--ink);
+}
+
+/* In hand: filled with ink, as what is on is. */
+.panel .works .work-pick[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 /* How many of it the hive has, past one. */
@@ -98,7 +166,7 @@
 }
 
 /* Ghosted, it is still read: pointed at, its shape comes up to soft ink. */
-.panel .work-pick:is([aria-disabled='true'], span):not([data-here]):is(:hover, :focus-visible) {
+.panel .work-pick:is([aria-disabled='true'], span):is(:hover, :focus-visible) {
   color: var(--soft);
 }
 
@@ -106,21 +174,14 @@
   content: none;
 }
 
-/* The one the cell selected has. */
-.panel .work-pick[data-here] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--ground);
-  cursor: default;
-}
-
 /* Two lines' room, whatever is read there. */
 .works-line {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 2.125rem;
+  height: 2.125rem;
   margin: 0.25rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.0625rem;
@@ -133,4 +194,27 @@
   padding: 0.125rem 0.5rem;
   font-size: 0.8125rem;
   line-height: 1.125rem;
+}
+
+/* One in hand: the line is a band of ink. */
+.works-held {
+  gap: 0.625rem;
+  padding: 0 0.5rem;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.works-held > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.works-held .work-mark {
+  flex: none;
+}
+
+.panel .works-held button {
+  border-color: currentColor;
+  color: inherit;
 }

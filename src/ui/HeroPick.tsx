@@ -1,15 +1,18 @@
 /**
- * Who leads, on the Tree (spec 09, Heroes; #577): the three Heroes as cells
- * that share their edges, each by its emblem, the one chosen filled with ink;
- * and beside them the one chosen, by name, with what it always gives and the
- * abilities in its slots. Pressing a Hero won chooses it for the next hive,
- * or for this one while it has played nothing. One not won has a lock and opens its page, where
- * its story is, as `Abilities` does for the one chosen. `permits` answers for each.
+ * Who leads, on the Tree (spec 09, Heroes; #577, #579): the three Heroes as
+ * cells that share their edges, each by its emblem, the one chosen filled
+ * with ink; and beside them one Hero, by its portrait and its name, with what
+ * it always gives and its abilities. Pressing a cell shows its Hero, in every
+ * mode; in tending it also chooses one won, for the next hive, or for this one
+ * while it has played nothing. The one shown and not chosen, in a session or
+ * not won yet, has a heavy line round its cell, and says why. `Abilities` opens its
+ * page. `permits` answers for each.
  */
-import { useRef } from 'preact/hooks';
-import { asGrown, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
+import { useRef, useState } from 'preact/hooks';
+import { abilitiesOf, asGrown, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
-import { EmblemMark } from './heroArt';
+import { EmblemMark, Portrait } from './heroArt';
+import { inSession } from './MarkRow';
 import { ABILITY_NAMES, HERO_NAMES, PASSIVE_LINES } from './heroWords';
 import { slotsAtFirst } from './heroSlots';
 
@@ -30,12 +33,26 @@ export interface HeroPickProps {
 export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
   // The slots each was last chosen with while the Tree is open: looking at another and coming back loses none.
   const kept = useRef<Partial<Record<HeroId, readonly HeroSlot[]>>>({});
+  // The Hero looked at, until one is chosen; the one chosen when none is.
+  const [looked, look] = useState<HeroId | null>(null);
   if (!showsHeroes(s)) return null;
   const here = picksHero(s);
   const chosen = here ? s.hero : leadsNext(s);
   if (chosen !== null) kept.current[chosen.id] = chosen.slots;
   const won = heroesWon(s);
   const hive = here ? 'this hive' : 'the next hive';
+  const shown = looked ?? chosen?.id ?? won[0] ?? 'warrior';
+  const slots = (id: HeroId) => asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id));
+  const stands = !won.includes(shown)
+    ? itemsOwed(s) > 0
+      ? 'Not won yet: an item waits to be picked'
+      : 'Not won yet: a reliquary holds its item'
+    : chosen?.id === shown
+      ? `Leads ${hive}`
+      : inSession(s)
+        ? `Not leading ${hive}: chosen in tending`
+        : `Choose who leads ${hive}`;
+  const abilities = won.includes(shown) ? slots(shown).map((t) => t.ability) : abilitiesOf(s.heroes.trees[shown], shown);
   return (
     <section class="tree-group hero-chosen" aria-label="Hero">
       <div class="tree-head">
@@ -47,8 +64,6 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
           {PLACES.map(([id, place]) => {
             const has = won.includes(id);
             const on = chosen?.id === id;
-            const intent: Intent = { type: here ? 'lead' : 'planHero', hero: id, slots: asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id)) };
-            const may = !has || (!on && permits(s, intent) === true);
             return (
               <button
                 key={id}
@@ -56,11 +71,15 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
                 class="hex-cell"
                 data-place={place}
                 data-won={has || undefined}
+                data-shown={id === shown || undefined}
                 aria-pressed={has ? on : undefined}
-                aria-disabled={!may}
-                aria-haspopup={has ? undefined : 'dialog'}
                 aria-label={has ? HERO_NAMES[id] : `${HERO_NAMES[id]}, not won yet`}
-                onClick={() => (!has ? onHero?.(id) : may && send(intent))}
+                onClick={() => {
+                  const intent: Intent = { type: here ? 'lead' : 'planHero', hero: id, slots: slots(id) };
+                  const may = has && !on && permits(s, intent) === true;
+                  look(may ? null : id);
+                  if (may) send(intent);
+                }}
               >
                 <Face>
                   <g transform={has ? 'scale(.72)' : 'translate(0 -6) scale(.56)'}>
@@ -72,11 +91,13 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
             );
           })}
         </div>
+        <Portrait hero={shown} id="shown" />
         <div class="hero-chose" aria-live="polite">
-          <p class="hero-who">{chosen === null ? 'No Hero yet' : HERO_NAMES[chosen.id]}</p>
-          <p class="hero-gives">{chosen === null ? (won.length > 0 ? `Choose who leads ${hive}.` : itemsOwed(s) > 0 ? 'An item to pick, one of three.' : 'A reliquary holds the item that brings one.') : `${PASSIVE_LINES[chosen.id]}.`}</p>
+          <p class="hero-who">{HERO_NAMES[shown]}</p>
+          <p class="hero-stand">{stands}</p>
+          <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
           <ul>
-            {(chosen?.slots ?? []).map(({ ability }) => (
+            {abilities.map((ability) => (
               <li key={ability}>
                 <svg viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
                   <AbilityMark ability={ability} />
@@ -85,8 +106,8 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
               </li>
             ))}
           </ul>
-          <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(chosen?.id ?? won[0] ?? 'warrior')}>
-            {chosen === null && itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
+          <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
+            {itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
           </button>
         </div>
       </div>

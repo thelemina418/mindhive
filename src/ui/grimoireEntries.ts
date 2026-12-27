@@ -166,8 +166,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Work: {
     title: 'Work',
     body: [
-      `One improvement on a cell the hive holds, any but the Heart. Order it in tending, from the panel, for the cell selected; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
-      'A Work is lost with its cell. One may be taken down in tending, and another ordered in its place.',
+      `One improvement on a cell the hive holds, any but the Heart. In tending, pick one up in the panel and click its cell; the builders build it in the session, before they raise any cell, and it costs no honey. The hive may have one for every ${word(TUNING.works.each)} levels raised of the Lodge, and one a cell.`,
+      'A Work is lost with its cell. One may be taken down in tending, and another set down in its place.',
     ],
   },
   Hero: {
@@ -276,13 +276,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, from the top of the Tree, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
+      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, from the foot of the Tree, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Mark: {
     title: 'Mark',
-    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The top of the Tree says where the next hive goes, and who leads it.'],
+    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The foot of the Tree says where the next hive goes, and who leads it.'],
   },
   Ladder: {
     title: 'Ladder',

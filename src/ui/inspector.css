@@ -26,49 +26,11 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.cell-emblem {
+.inspector .cell-emblem {
   position: absolute;
   top: 0.625rem;
   left: 0.875rem;
   width: var(--emblem);
-  aspect-ratio: 91 / 105;
-  color: var(--on-honey);
-}
-
-.cell-emblem .cell {
-  fill: var(--honey);
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
-.cell-emblem .line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.cell-emblem .dot {
-  fill: currentColor;
-}
-
-/* A Hero's honey would be lost on the cell's: here it is the pale of the sheet's words on a shell. */
-.cell-emblem .hero-emblem .honey-in {
-  fill: var(--on-shell);
-}
-
-.inspector[data-side='heart'] .cell {
-  fill: var(--paint);
-}
-
-.inspector[data-side='shell'] .cell-emblem {
-  color: var(--on-shell);
-}
-
-.inspector[data-side='shell'] .cell {
-  fill: var(--shell);
 }
 
 .inspector-read {
@@ -272,7 +234,7 @@
     height: 9.5rem;
   }
 
-  .cell-emblem {
+  .inspector .cell-emblem {
     top: 50%;
     translate: 0 -50%;
   }

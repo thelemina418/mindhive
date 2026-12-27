@@ -89,12 +89,12 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 
-  it('after the first fall, holds the Hero and the Works, and nothing of the swarm (#577)', () => {
+  it('after the first fall, holds this hive at its head and the Works, and nothing of the swarm (#577)', () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
-    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with the Hero at its head (#537, #555) and the Works at its foot.
+    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with this hive at its head, its Hero against its shell (#537, #579) and the Works at its foot.
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
-    expect(shown(root)).toEqual(['Hero', 'Bees', 'Honey', 'Buildings', 'Works']);
+    expect(shown(root)).toEqual(['This hive', 'Bees', 'Honey', 'Buildings', 'Works']);
     // The swarm is on the Tree alone (#577), and the royal jelly in the header (#504), beside the bees.
     expect(root.querySelector('.column')?.textContent).not.toMatch(/swarm/i);
     expect(text(root.querySelector('.top .ledger[data-slot="bees"] + .ledger'))).toBe('Royal jelly · 30');

@@ -1,124 +1,86 @@
 /**
- * The swarm, across the top of the Tree (spec 06, Between shells; #577): two
- * rows read across, this hive and the next, each with its shell, who leads it
- * and the vows it is under. This hive's are locked until it swarms, and it
- * says so with a lock; the next hive's are chosen under it, on the Tree.
- * Under them, whether auto-swarm is on, what will happen when the shell's
- * heart falls (`swarmLine`), and Swarm by hand, drawn disabled while a report
- * is owed and in a session. From a fallen shell it swarms at once. From one
- * still standing it asks once, in the line's place, naming where it flies
- * (`Swarm to Samael · Gamaliel stands · no bounty`), with `Swarm` and `Stay`:
- * the asking is UI state, never saved. Nothing here moves as any of it changes.
+ * The foot of the Tree (spec 06, Between shells; #577, #579): always in view
+ * under the page. At its left the next hive, its shell, who leads it and its
+ * vows, all chosen on the page above; under them whether auto-swarm is on and
+ * what will happen when the shell's heart falls (`swarmLine`). At its right
+ * `Swarm`, the page's main action: in honey once the shell is banished,
+ * outlined while it stands, for leaving then earns nothing, and disabled in a
+ * session or while a report is owed. It opens the sheet that says what the
+ * hive earned and confirms it (`SwarmSheet.tsx`). Nothing here moves as any of
+ * it changes. This hive is on the panel's head (`HeroGroup.tsx`).
  */
 import { useSignal } from '@preact/signals';
-import { boundOn, boundWords, leadsNext, permits, picksHero, shellById, shellOf, showsHeroes, swarmAsks, swarmLine, swarmsTo, type Action, type GameState, type HeroId, type Vows } from '../engine/engine';
-import { Lock } from './abilityArt';
+import { boundOn, boundWords, fallen, leadsNext, permits, shellById, shellOf, showsHeroes, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, type Action, type GameState } from '../engine/engine';
+import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
+import { lookOf } from './sigils';
+import { SwarmSheet } from './SwarmSheet';
 
 export interface SwarmProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** The hive has swarmed. */
+  onSwarmed?: (() => void) | undefined;
 }
 
-/** One hive's row: its shell, who leads it, and its vows. */
-function Hive({ name, note, locked, shell, hero, vows, heroes }: { name: string; note: string; locked: boolean; shell: string; hero: HeroId | null; vows: Vows; heroes: boolean }) {
-  return (
-    <tr data-hive={locked ? 'this' : 'next'}>
-      <th scope="row">
-        {name}
-        <span class="note">
-          {locked && (
-            <svg class="lock" viewBox="-12 19 24 24" aria-hidden="true" focusable="false">
-              <Lock />
-            </svg>
-          )}
-          {note}
-        </span>
-      </th>
-      <td class="shell">{shell}</td>
-      {heroes && (
-        <td class="led">
-          {hero === null ? (
-            'no Hero'
-          ) : (
-            <>
-              <Emblem hero={hero} />
-              {HERO_NAMES[hero]}
-            </>
-          )}
-        </td>
-      )}
-      <td class="vows">{boundWords(vows) ?? 'no vows'}</td>
-    </tr>
-  );
-}
-
-export function Swarm({ state: s, dispatch, now }: SwarmProps) {
-  const asking = useSignal(false);
+export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
+  const open = useSignal(false);
+  if (!showsSwarm(s)) return null;
   const send = sender(s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
-  const ask = swarmAsks(s);
-  const asks = asking.value && may && ask !== null;
-  const to = swarmsTo(s);
-  const heroes = showsHeroes(s);
+  const fell = fallen(s);
+  const to = shellById(swarmsTo(s));
+  const look = lookOf(to);
+  const hero = leadsNext(s)?.id ?? null;
   return (
-    <section class="tree-plan" aria-label="The swarm">
-      <table>
-        <colgroup>
-          <col class="which" />
-        </colgroup>
-        <thead class="visually-hidden">
-          <tr>
-            <th scope="col">Hive</th>
-            <th scope="col">Shell</th>
-            {heroes && <th scope="col">Hero</th>}
-            <th scope="col">Vows</th>
-          </tr>
-        </thead>
-        <tbody>
-          <Hive name="This hive" note={picksHero(s) ? 'only its Hero is open' : 'locked until it swarms'} locked shell={shellOf(s).name} hero={s.hero?.id ?? null} vows={s.vows} heroes={heroes} />
-          <Hive name="Next hive" note="chosen below" locked={false} shell={shellById(to).name} hero={leadsNext(s)?.id ?? null} vows={boundOn(to, s.ladder.defeats, s.nextVows)} heroes={heroes} />
-        </tbody>
-      </table>
-      <div class="swarm-row">
-        <div class="auto-swarm" role="group" aria-label="Auto-swarm">
-          <span class="name">Auto-swarm</span>
-          <span class="choice">
-            {[false, true].map((on) => (
-              <button key={String(on)} type="button" aria-pressed={s.autoSwarm === on} disabled={s.autoSwarm !== on && permits(s, { type: 'setAutoSwarm', on }) !== true} onClick={() => send({ type: 'setAutoSwarm', on })}>
-                {on ? 'On' : 'Off'}
-              </button>
-            ))}
+    <section class="swarm-foot" aria-label="The swarm">
+      <div class="foot-row">
+      <div class="next-hive" style={{ '--shell': look.hue }}>
+        <h2 class="label">Next hive</h2>
+        <span class="shell">
+          <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
+          <b>{to.name}</b>
+        </span>
+        {showsHeroes(s) && (
+          <span class="led">
+            {hero !== null && <Emblem hero={hero} />}
+            {hero === null ? 'no Hero' : HERO_NAMES[hero]}
           </span>
-        </div>
-        <p class="swarm-line" aria-live="polite">
-          {asks ? ask : swarmLine(s)}
-        </p>
-        <div class="swarm-acts">
-          {asks && (
-            <button type="button" onClick={() => (asking.value = false)}>
-              Stay
-            </button>
-          )}
-          <button
-            type="button"
-            class="swarm"
-            disabled={!may}
-            onClick={() => {
-              if (ask !== null && !asks) asking.value = true;
-              else {
-                asking.value = false;
-                send({ type: 'swarm' });
-              }
-            }}
-          >
-            Swarm
-          </button>
-        </div>
+        )}
+        <span class="vows">{boundWords(boundOn(to.id, s.ladder.defeats, s.nextVows)) ?? 'no vows'}</span>
       </div>
+      <div class="auto-swarm" role="group" aria-label="Auto-swarm">
+        <span class="name">Auto-swarm</span>
+        <span class="choice">
+          {[false, true].map((on) => (
+            <button key={String(on)} type="button" aria-pressed={s.autoSwarm === on} disabled={s.autoSwarm !== on && permits(s, { type: 'setAutoSwarm', on }) !== true} onClick={() => send({ type: 'setAutoSwarm', on })}>
+              {on ? 'On' : 'Off'}
+            </button>
+          ))}
+        </span>
+      </div>
+      <p class="swarm-line" aria-live="polite">
+        {swarmLine(s)}
+      </p>
+      <button type="button" class="swarm" data-fell={fell || undefined} aria-label="Swarm" aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
+        <b>Swarm</b>
+        <span>{fell ? `to ${swarmsNowTo(s)}` : `${shellOf(s).name} still stands`}</span>
+      </button>
+      </div>
+      {open.value && may && (
+        <SwarmSheet
+          state={s}
+          onStay={() => (open.value = false)}
+          onSwarm={() => {
+            open.value = false;
+            send({ type: 'swarm' });
+            onSwarmed?.();
+          }}
+        />
+      )}
     </section>
   );
 }

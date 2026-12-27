@@ -1,25 +1,28 @@
 /**
- * The Hero at the head of the tending panel (spec 09, Heroes; #537, #555),
- * from the first shell banished: its emblem, large and in no cell, which opens
- * the Heroes' page (`HeroSheet.tsx`); its name; and at the right, over the
- * upgrades' column, its slots, cells that share their edges, each ability by
- * its icon. It has no heading: the emblem says who leads. A slot not had yet
+ * This hive, at the head of the tending panel (spec 09, Heroes; #537, #555,
+ * #579), from the first shell banished: the Hero who leads it set against the
+ * shell it attempts, each in a cell of its side's colour with the cells it
+ * holds, and between them one bar shared as the ground is. The Hero's opens
+ * the Heroes' page (`HeroSheet.tsx`). Under them, on a row of their own, the
+ * Hero's slots, cells that share their edges, each ability by
+ * its icon. It has no heading. A slot not had yet
  * is on the page alone. A cell that pressing sets off is filled with honey;
  * one ready that is aimed and waits for a cell has a line of honey inside its
  * edge. An aimed one goes to the cell selected on the map, so a click on the
  * map alone never spends it. Acting, it is filled with ink and counts down. Cooling
- * down it is soft, and fills from its foot as the focus brings it. Between
- * the emblem and the cells and under them, in room always kept, stand the name, how it
- * stands and what it does, of the one pointed at or focused, else the
- * Hero's own. A touch reads a cell first and sets it off at the second. While
+ * down it is soft, and fills from its foot as the focus brings it. Beside
+ * the cells, in room always kept, stand the name, how it
+ * stands and what it does, of the one pointed at or focused, else what the
+ * Hero always gives. A touch reads a cell first and sets it off at the second. While
  * a session runs the same cells are read, not pressed. Pointing at one
  * rings the cells it acts on.
  */
 import { useRef, useState } from 'preact/hooks';
-import { cooldownOf, heroesWon, isAimed, itemsOwed, permits, picksHero, secondsAhead, showsHeroes, slotReadouts, slotsOf, type Action, type GameState, type HeroAbilityId, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
+import { cooldownOf, fallen, heroesWon, isAimed, itemsOwed, permits, picksHero, secondsAhead, showsHeroes, shellOf, slotReadouts, slotsOf, type Action, type GameState, type HeroAbilityId, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
 import { inSession } from './MarkRow';
 import { AbilityMark, Face } from './abilityArt';
-import { Emblem } from './heroArt';
+import { CellEmblem } from './CellEmblem';
+import { lookOf } from './sigils';
 import { useRows } from './PanelRows';
 import { sender } from './send';
 import { abilityLine, ABILITY_NAMES, asksFor, HERO_NAMES, PASSIVE_LINES, slotWords, waitWords } from './heroWords';
@@ -35,7 +38,7 @@ export interface HeroGroupProps {
   onHero?: ((hero: HeroId) => void) | undefined;
 }
 
-/** What the words beside the cells are of: a Hero ability, a slot with none, or the Hero. */
+/** What the words beside the cells are of: a Hero ability, a slot with none, or what the Hero always gives. */
 type Read = HeroAbilityId | 'empty' | null;
 
 export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupProps) {
@@ -44,10 +47,12 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
   const { hero } = s;
   if (hero === null)
     return (
-      <section class="group hero" aria-label="Hero">
-        <button type="button" class="hero-pick" aria-haspopup="dialog" disabled={inSession(s) || !picksHero(s)} onClick={() => onHero?.(heroesWon(s)[0] ?? 'warrior')}>
-          {heroesWon(s).length === 0 ? 'Pick one item of three' : 'Choose who leads this hive'}
-        </button>
+      <section class="group hero" aria-label="This hive">
+        <Versus state={s}>
+          <button type="button" class="hero-pick" aria-haspopup="dialog" disabled={inSession(s) || !picksHero(s)} onClick={() => onHero?.(heroesWon(s)[0] ?? 'warrior')}>
+            {heroesWon(s).length === 0 ? 'Pick an item' : 'Choose a Hero'}
+          </button>
+        </Versus>
       </section>
     );
   const slots = slotReadouts(s);
@@ -59,17 +64,16 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
       ? [ABILITY_NAMES[slot.ability], standsAs(s, slot, cell).words, `${abilityLine(slot.ability, slot.form)}.`]
       : read === 'empty'
         ? ['Empty slot', 'fill it', 'Holds one Hero ability more, in this hive too.']
-        : [HERO_NAMES[hero.id], itemsOwed(s) > 0 ? 'an item to pick' : 'leads this hive', `${PASSIVE_LINES[hero.id]}.`];
+        : ['Always', '', `${PASSIVE_LINES[hero.id]}.`];
   return (
-    <section class="group hero" aria-label="Hero">
-      <div class="hero-strip" onPointerLeave={(e) => e.pointerType !== 'touch' && setRead(null)} onFocusOut={() => setRead(null)}>
-        <button type="button" class="hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={itemsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)} {...reads(null)}>
-          <Emblem hero={hero.id} />
+    <section class="group hero" aria-label="This hive">
+      <Versus state={s}>
+        <button type="button" class="hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={itemsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)}>
+          <CellEmblem mark={{ side: 'hive', hero: hero.id }} />
         </button>
-        <p class="hero-reads">
-          <b>{name}</b>
-          <span class="hero-stands">{stands}</span>
-        </p>
+        <b>{HERO_NAMES[hero.id]}</b>
+      </Versus>
+      <div class="hero-strip" onPointerLeave={(e) => e.pointerType !== 'touch' && setRead(null)} onFocusOut={() => setRead(null)}>
         <div class="hero-slots">
           {slots.map((t) => (
             <Slot key={t.ability} state={s} slot={t} cell={cell} send={sender(s, dispatch, now)} read={read === t.ability} reads={reads(t.ability)} />
@@ -80,9 +84,33 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
             </button>
           ))}
         </div>
-        <p class="hero-does">{does}</p>
+        <p class="hero-reads">
+          <b>{name}</b> <span class="hero-stands">{stands}</span>
+          <span class="hero-does">{does}</span>
+        </p>
       </div>
     </section>
+  );
+}
+
+/** The hive and the shell, one against the other: `children`, who leads the hive, at the left, the shell at the right, the cells each holds under its name and the ground shared between them on one bar. */
+function Versus({ state: s, children }: { state: GameState; children: preact.ComponentChildren }) {
+  const shell = shellOf(s);
+  const look = lookOf(shell);
+  const cells = Object.values(s.map.cells);
+  const held = cells.filter((c) => c.side === 'hive').length;
+  const left = cells.length - held;
+  return (
+    <div class="versus" style={{ '--shell': look.hue }}>
+      {children}
+      <span class="holds">{held === 1 ? '1 cell' : `${held} cells`}</span>
+      <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
+      <b class="against">{shell.name}</b>
+      <span class="holds against">{fallen(s) ? 'banished' : `${left} left`}</span>
+      <span class="ground" aria-hidden="true">
+        <i style={{ width: `${((held / cells.length) * 100).toFixed(2)}%` }} />
+      </span>
+    </div>
   );
 }
 

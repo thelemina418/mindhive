@@ -145,10 +145,11 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     const app = await onLilithAgain();
     await app.choose('Ascesis level', '1');
     expect(app.tab.state.value.vows).toEqual({});
-    // Swarmed by hand to a fresh Lilith, asked once since it stands.
+    // Swarmed by hand to a fresh Lilith, confirmed on its sheet.
     await app.click('Swarm');
-    await app.click('Swarm');
+    await app.click('Swarm to a fresh Lilith');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
+    await app.click('Tree');
     expect(vowRows(group(app.root, 'Vows'))[2]).toMatchObject({ readout: 'Ascesis · bound now at I · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I', chosen: 'not taken' });
     // The shell attempted reads what its fall pays now, under the vow bound: its first in full, not a retake's 2.
     await app.tap('Lilith');

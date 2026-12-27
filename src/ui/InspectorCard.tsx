@@ -16,40 +16,11 @@
  * say the same (`inspect.ts`).
  */
 import { Fragment, type ComponentChildren } from 'preact';
-import type { HeroId } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { CasteMark } from './CasteMark';
-import { CELL, EmblemMark } from './heroArt';
+import { CellEmblem, type Mark } from './CellEmblem';
 import type { Readout, Row } from './inspect';
 import { crowding, type Crew, type Sum, type Walls } from './inspectWork';
-
-/** Whose emblem a card shows: the shell's sigil's strokes on its hue; on honey the Hero that leads the hive, or with none the Heart's ring and dot; and those on paint for the Heart itself. */
-export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] } | { readonly side: 'hive'; readonly hero: HeroId | null } | { readonly side: 'heart' };
-
-/** The cell and the emblem in it. Sigils and Heroes' emblems reach past 50 units, so they are drawn at a scale that keeps every stroke inside the cell's edges. */
-function CellEmblem({ mark }: { mark: Mark }) {
-  return (
-    <svg class="cell-emblem" viewBox="-45.5 -52.5 91 105" aria-hidden="true" focusable="false">
-      <path class="cell" d={CELL} />
-      {mark.side === 'shell' ? (
-        <g class="line" transform="scale(.66)">
-          {mark.sigil.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
-        </g>
-      ) : mark.side === 'hive' && mark.hero !== null ? (
-        <g transform="scale(.8)">
-          <EmblemMark hero={mark.hero} />
-        </g>
-      ) : (
-        <g class="line" transform="scale(.66)">
-          <circle r={34} />
-          <circle class="dot" r={9} />
-        </g>
-      )}
-    </svg>
-  );
-}
 
 /** A line's parts with ` · ` between them, each part unbroken, the line breaking after a dot. */
 function Parts({ parts }: { parts: readonly string[] }) {

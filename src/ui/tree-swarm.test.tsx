@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The top of the Tree (#577): this hive and the next, following what is marked and who is chosen. */
+/** The foot of the Tree and who leads on it (#577, #579): the next hive, following what is marked and who is chosen. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { TreePage } from './Tree';
@@ -36,21 +36,20 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the top of the Tree (#577)', () => {
-  it('follows the mark, and its asking stands in its line’s place', async () => {
+describe('the foot of the Tree (#579)', () => {
+  it('follows the mark, and swarms where its sheet says', async () => {
     const page = opened(onGamaliel());
-    const next = () => text(page.root.querySelector('.tree-plan [data-hive="next"] .shell'));
+    const next = () => text(page.root.querySelector('.next-hive .shell'));
     const line = () => text(page.root.querySelector('.swarm-line'));
     expect([next(), line()]).toEqual(['Samael', 'The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.']);
     await page.click('Lilith', '.tree');
     await page.click('Mark Lilith', '.tree-readout');
     expect([next(), line()]).toEqual(['Lilith', 'The moment Gamaliel is banished, mid-session too, the hive swarms to Lilith.']);
-    await page.click('Swarm', '.swarm-row');
-    expect(line()).toBe('Swarm to Lilith · Gamaliel stands · no bounty');
-    await page.click('Stay', '.swarm-row');
+    await page.click('Swarm', '.foot-row');
+    await page.click('Stay', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('gamaliel');
-    await page.click('Swarm', '.swarm-row');
-    await page.click('Swarm', '.swarm-row');
+    await page.click('Swarm', '.foot-row');
+    await page.click('Swarm to Lilith', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('lilith');
     // The Tree marks the shell as the shell attempted now.
     expect(page.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Lilith');
@@ -65,7 +64,8 @@ describe('who leads, on the Tree (#577)', () => {
     return { ...s, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {}, own: null }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
   };
   const chosen = (root: Element) => [...root.querySelectorAll('.hero-cells [aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
-  const hero = (root: Element, hive: string) => text(root.querySelector(`.tree-plan [data-hive="${hive}"] .led`));
+  const next = (root: Element) => text(root.querySelector('.next-hive .led'));
+  const shown = (root: Element) => [text(root.querySelector('.hero-who')), text(root.querySelector('.hero-stand'))];
 
   it('shows the Hero chosen, and pressing another plans it for the next hive, this one led as it was', async () => {
     const page = opened(led());
@@ -73,18 +73,22 @@ describe('who leads, on the Tree (#577)', () => {
     expect(text(page.root.querySelector('.hero-who'))).toBe('Warrior');
     await page.click('Architect', '.hero-cells');
     expect(chosen(page.root)).toEqual(['Architect']);
-    expect([hero(page.root, 'this'), hero(page.root, 'next')]).toEqual(['Warrior', 'Architect']);
+    expect(shown(page.root)).toEqual(['Architect', 'Leads the next hive']);
+    expect(page.root.querySelector('.hero-pair .portrait')).not.toBeNull();
+    expect(next(page.root)).toBe('Architect');
     expect(page.state.hero?.id).toBe('warrior');
     // Back to the first, with the slots it had.
     await page.click('Warrior', '.hero-cells');
     expect(page.state.heroes.next).toMatchObject({ id: 'warrior', slots: [{ ability: 'breach' }, { ability: 'charge' }] });
   });
 
-  it('opens the page of one not won, and of the one chosen by its button, choosing nothing', async () => {
+  it('shows one not won, choosing nothing, and opens the page of the one shown', async () => {
     const page = opened(led());
     await page.click('Matriarch, not won yet', '.hero-cells');
+    expect(shown(page.root)).toEqual(['Matriarch', 'Not won yet: a reliquary holds its item']);
+    expect(chosen(page.root)).toEqual(['Warrior']);
     await page.click('Abilities', '.hero-chose');
-    expect(page.heroes).toEqual(['matriarch', 'warrior']);
+    expect(page.heroes).toEqual(['matriarch']);
     expect(page.state.heroes.next).toBeNull();
   });
 
@@ -94,14 +98,15 @@ describe('who leads, on the Tree (#577)', () => {
     expect(text(page.root.querySelector('.hero-chosen .tree-head'))).toBe('Herofor this hive');
     await page.click('Architect', '.hero-cells');
     expect(page.state.hero?.id).toBe('architect');
-    expect(text(page.root.querySelector('.tree-plan [data-hive="this"] .note'))).toBe('only its Hero is open');
+    expect(shown(page.root)).toEqual(['Architect', 'Leads this hive']);
   });
 
-  it('waits in a session', async () => {
+  it('shows any of them in a session, choosing none', async () => {
     const s = led();
     const page = opened(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! }));
     await page.click('Architect', '.hero-cells');
+    expect(shown(page.root)).toEqual(['Architect', 'Not leading the next hive: chosen in tending']);
+    expect(chosen(page.root)).toEqual(['Warrior']);
     expect(page.state.heroes.next).toBeNull();
-    expect(page.root.querySelector('.hero-cells [aria-label="Architect"]')?.getAttribute('aria-disabled')).toBe('true');
   });
 });

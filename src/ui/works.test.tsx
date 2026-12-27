@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** Ordering a Work in the panel on the cell selected, and the Works on the map (spec 09, Works; #536), drawn through the App. */
+/** Picking a Work up in the panel and setting it down on a cell, and the Works on the map (spec 09, Works; #536, #579), drawn through the App. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { workOn, type GameState, type WorkKind } from '../engine/engine';
@@ -31,6 +31,12 @@ const pick = (app: Playing, cell: string) => {
 };
 const works = (app: Playing) => app.root.querySelector('.panel .works');
 const kind = (app: Playing, name: WorkKind) => works(app)!.querySelector<HTMLElement>(`[data-work=${name}]`)!;
+const on = (app: Playing, cell: string) => app.root.querySelector(`svg.map [data-cell="${cell}"]`)!;
+/** The mouse on a cell of the map. */
+const point = (app: Playing, cell: string) => {
+  on(app, cell).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', clientX: 5, clientY: 5 }));
+  app.pass(16);
+};
 const said = (app: Playing) => textOf(works(app)!.querySelector('.works-line span'));
 
 describe('ordering a Work', () => {
@@ -42,31 +48,60 @@ describe('ordering a Work', () => {
     expect([...works(early)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-disabled'))).toEqual(Array(5).fill('true'));
     expect(said(early)).toBe('The Lodge allows the first at level 3.');
     expect(card(early, 'Build a Work')).toBeNull();
-    const app = playing(hive(3));
-    expect(said(app)).toBe('Pick a held cell on the map to build one there.');
-    // The Heart takes none, nor a cell of the shell's.
-    for (const cell of ['0,0', '2,0']) {
-      pick(app, cell);
-      expect(kind(app, 'granary').getAttribute('aria-disabled'), cell).toBe('true');
-    }
+    expect(said(playing(hive(3)))).toBe('Pick one up, then click a cell for it.');
   });
 
-  it('lists each with what it does, and orders the one pressed on the cell selected', () => {
+  it('is picked up, says what the cell pointed at would do, and is set down on the one clicked', () => {
     const app = playing(hive(3));
-    pick(app, '1,0');
-    expect(said(app)).toMatch(/^About \d+ min to build one on this cell\.$/);
     expect([...works(app)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-label')!.split(' · ')[1])).toEqual(['Granary', 'Yard', 'Gatehouse', 'Rampart', 'Trench']);
-    kind(app, 'yard').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
-    app.pass(16);
     app.click(kind(app, 'granary'));
+    expect(kind(app, 'granary').getAttribute('aria-pressed')).toBe('true');
+    expect(app.root.querySelector('.held-work')).not.toBeNull();
+    expect(said(app)).toBe('Granary in hand. Click a cell for it.');
+    expect(app.host.state.value.groundworks).toEqual({});
+    // Veiled: every cell of the shell's, and the Heart, which takes none. Clicked, they take nothing and it stays in hand.
+    const cells = Object.values(app.host.state.value.map.cells);
+    expect(app.root.querySelectorAll('.map .veil')).toHaveLength(cells.filter((c) => c.side === 'shell').length + 1);
+    for (const [cell, why] of [['0,0', 'Not on the Heart.'], ['2,0', 'Not on the shell’s ground.']] as const) {
+      app.click(on(app, cell));
+      point(app, cell);
+      expect(said(app), cell).toBe(`Granary in hand. ${why}`);
+      expect(app.root.querySelector('.held-work')!.hasAttribute('data-refused')).toBe(true);
+    }
+    expect(app.host.state.value.groundworks).toEqual({});
+    point(app, '1,0');
+    expect(said(app)).toMatch(/^Granary in hand\. About \d+ min to build it here\.$/);
+    expect(app.root.querySelector('.map [data-laid-down="1,0"] .work-shape')).not.toBeNull();
+    app.click(on(app, '1,0'));
     expect(workOn(app.host.state.value, '1,0')).toEqual({ kind: 'granary', work: 0, stands: false });
-    expect(kind(app, 'granary').hasAttribute('data-here')).toBe(true);
+    expect(app.root.querySelector('.held-work, .map .placing')).toBeNull();
+    // Its card is open, and its way out is under the row.
+    expect(app.selected.value).toBe('1,0');
     const lines = inspectorText(app.root)!;
     expect(textOf(app.root.querySelector('.inspector-ground'))).toMatch(/^Granary · being built · about \d+ min$/);
     expect(lines[1]).toMatch(/^Granary built · 0 \/ 600 · 2\.5\/s · in \d+ s/);
   });
 
-  it('is gone to from the cell’s card and by w, the cell kept', async () => {
+  it('is put back by a press on it, its button, Escape or a right click, and as a session begins', () => {
+    const app = playing(hive(3));
+    const back: readonly (() => void)[] = [
+      () => app.click(kind(app, 'yard')),
+      () => app.click([...works(app)!.querySelectorAll('button')].find((b) => textOf(b) === 'Put back')),
+      () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+      () => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+      () => app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: app.at() }),
+    ];
+    for (const [i, put] of back.entries()) {
+      app.click(kind(app, 'yard'));
+      expect(app.root.querySelector('.held-work'), String(i)).not.toBeNull();
+      put();
+      app.pass(16);
+      expect(app.root.querySelector('.held-work, .works-held'), String(i)).toBeNull();
+    }
+    expect(app.host.state.value.groundworks).toEqual({});
+  });
+
+  it('is gone to from the cell’s card and by w, and the one pressed then goes to that cell', async () => {
     const app = playing(hive(3));
     pick(app, '1,0');
     app.click(card(app, 'Build a Work'));
@@ -77,34 +112,35 @@ describe('ordering a Work', () => {
     await new Promise((r) => setTimeout(r, 40));
     expect(document.activeElement).toBe(kind(app, 'granary'));
     expect(app.selected.value).toBe('1,0');
-  });
-
-  it('orders nothing past what the Lodge allows', () => {
-    const app = playing(has(hive(3), '0,1', 'yard', true));
-    pick(app, '1,0');
+    expect(said(app)).toMatch(/^(Granary: |Choose one for this cell: about \d+ min to build\.)/);
     app.click(kind(app, 'granary'));
-    expect(workOn(app.host.state.value, '1,0')).toBeNull();
-    expect(said(app)).toBe('Select a Work on the map to change it.');
+    expect(workOn(app.host.state.value, '1,0')?.kind).toBe('granary');
+    expect(app.root.querySelector('.held-work')).toBeNull();
   });
 
-  it('stands four ways: none allowed yet, one free and wanting a cell, one to press, all placed (#577)', () => {
+  it('past what the Lodge allows, goes only in another’s place', () => {
+    const app = playing(has(hive(3), '0,1', 'yard', true));
+    expect(said(app)).toBe('Pick one up to put it in place of another.');
+    app.click(kind(app, 'granary'));
+    expect([...app.root.querySelectorAll('.map [data-takes]')].map((c) => c.getAttribute('data-cell'))).toEqual(['0,1']);
+    app.click(on(app, '1,0'));
+    point(app, '1,0');
+    expect(said(app)).toBe('Granary in hand. None is free: set it down on another Work.');
+    point(app, '0,1');
+    expect(said(app)).toBe('Granary in hand. It takes the place of the Yard here.');
+    app.click(on(app, '0,1'));
+    expect(app.host.state.value.groundworks).toEqual({ '0,1': { kind: 'granary', work: 0, stands: false } });
+  });
+
+  it('stands three ways: none allowed yet, one free to pick up, all placed (#577, #579)', () => {
     const stands = (app: Playing) => works(app)!.getAttribute('data-standing');
-    const early = playing(hive(2));
-    pick(early, '1,0');
-    expect(stands(early)).toBe('none');
+    expect(stands(playing(hive(2)))).toBe('none');
     const app = playing(hive(3));
     expect(stands(app)).toBe('free');
-    pick(app, '1,0');
-    expect(stands(app)).toBe('ready');
     expect(kind(app, 'granary').getAttribute('aria-disabled')).toBe('false');
     const full = playing(has(hive(3), '0,1', 'yard', true));
     expect(stands(full)).toBe('full');
-    pick(full, '1,0');
-    expect(stands(full)).toBe('full');
     expect([...works(full)!.querySelectorAll('[data-placed]')].map((b) => b.getAttribute('data-work'))).toEqual(['yard']);
-    // The Work's own cell takes another in its place.
-    pick(full, '0,1');
-    expect(stands(full)).toBe('ready');
   });
 
   it('takes one down', () => {

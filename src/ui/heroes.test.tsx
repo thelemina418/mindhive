@@ -39,7 +39,8 @@ const pick = (app: Playing, cell: string) => {
 const marked = (app: Playing) => app.root.querySelectorAll('.map .acted').length;
 const focus = { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: 0 } as const;
 
-const reads = (app: Playing) => textOf(group(app)!.querySelector('.hero-reads'));
+/** The name read beside the cells and how it stands, without what it does under them. */
+const reads = (app: Playing) => [...group(app)!.querySelectorAll('.hero-reads > :not(.hero-does)')].map(textOf).join(' ');
 /** The mouse on a slot of the panel's. */
 const over = (app: Playing, el: Element) => {
   el.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
@@ -74,7 +75,7 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
     expect(group(app)!.querySelector('.section-head')).toBeNull();
-    expect(reads(app)).toBe('Architectleads this hive');
+    expect(reads(app)).toBe('Always ');
     expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready']);
   });
 
@@ -168,7 +169,7 @@ describe('setting a Hero ability off', () => {
   it('fills its cell and counts it down in the session, where it is read', () => {
     const app = playing(led('warrior', 'warCry', 'charge'));
     over(app, slot(app, 'warCry'));
-    expect(reads(app)).toBe('War cryset off');
+    expect(reads(app)).toBe('War cry set off');
     expect(textOf(group(app)!.querySelector('.hero-does'))).toBe('Soldiers strike twice as hard for 10 minutes.');
     app.click(slot(app, 'warCry'));
     expect(slot(app, 'warCry').dataset.state).toBe('acting');
@@ -190,15 +191,15 @@ describe('setting a Hero ability off', () => {
     const button = () => slot(app, 'sanctuary');
     const may = () => button().getAttribute('aria-disabled') === 'false';
     over(app, button());
-    expect([may(), reads(app)]).toEqual([false, 'Sanctuarypick a held cell']);
+    expect([may(), reads(app)]).toEqual([false, 'Sanctuary pick a held cell']);
     app.click(button());
     expect(app.host.state.value.hero!.uses).toEqual({});
     // Beside the Heart no husk strikes.
     pick(app, '1,0');
-    expect([may(), reads(app)]).toEqual([false, 'Sanctuaryno husk strikes here']);
+    expect([may(), reads(app)]).toEqual([false, 'Sanctuary no husk strikes here']);
     pick(app, '2,0');
     expect(app.host.state.value.hero!.uses).toEqual({});
-    expect([may(), reads(app)]).toEqual([true, 'Sanctuaryset off here']);
+    expect([may(), reads(app)]).toEqual([true, 'Sanctuary set off here']);
     app.click(button());
     expect(app.host.state.value.hero!.uses.sanctuary!.cells).toEqual(['2,0']);
     // The cell and the held ones beside it: marked, spoken and on the card.
@@ -216,7 +217,7 @@ describe('setting a Hero ability off', () => {
     };
     tap();
     expect(app.host.state.value.hero!.uses).toEqual({});
-    expect(reads(app)).toBe('War cryset off');
+    expect(reads(app)).toBe('War cry set off');
     tap();
     expect(app.host.state.value.hero!.uses.warCry).toBeDefined();
   });
@@ -230,20 +231,20 @@ describe('setting a Hero ability off', () => {
       over(app, slot(app, ability));
       return reads(app);
     };
-    expect(says(at('breach', 'warCry', 'warrior', 'lilith'), 'breach')).toBe('Breachno cell here turns anything away');
+    expect(says(at('breach', 'warCry', 'warrior', 'lilith'), 'breach')).toBe('Breach no cell here turns anything away');
     const breach = at('breach', 'warCry', 'warrior', 'gamaliel');
-    expect(says(breach, 'breach')).toBe('Breachpick a cell of the shell’s');
+    expect(says(breach, 'breach')).toBe('Breach pick a cell of the shell’s');
     const shell = shellOf(breach.host.state.value);
     const cells = Object.keys(breach.host.state.value.map.cells).filter((k) => breach.host.state.value.map.cells[k]!.side === 'shell');
     pick(breach, cells.find((k) => !turnsAny(shell, k))!);
-    expect(reads(breach)).toBe('Breachthis cell turns nothing away');
+    expect(reads(breach)).toBe('Breach this cell turns nothing away');
     const demon = Object.keys(demonsOf(shell))[0]!;
     pick(breach, demon);
     breach.click(slot(breach, 'breach'));
     expect(marked(breach)).toBe(1);
     expect(textOf(breach.root.querySelector('.inspector'))).toMatch(/, breached · turns nothing/);
     const lullaby = at('lullaby', 'highSummer', 'matriarch', 'gamaliel');
-    expect(says(lullaby, 'lullaby')).toBe('Lullabypick a demon');
+    expect(says(lullaby, 'lullaby')).toBe('Lullaby pick a demon');
     pick(lullaby, demon);
     lullaby.click(slot(lullaby, 'lullaby'));
     expect(textOf(lullaby.root.querySelector('.inspector'))).toMatch(/asleep.*Lullaby acts 25:00/);

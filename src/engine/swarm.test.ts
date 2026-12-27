@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmAsks, swarmLine, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell, staysOn } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
@@ -94,16 +94,15 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(permits(breather, { type: 'swarm' })).toEqual({ waits: 'breather' });
   });
 
-  it('asks once from a shell that stands, naming where it flies: the highest open shell then, a fresh start on it while it is it (spec 06, Made exact by #443)', () => {
+  it('names where a swarm by hand flies from a shell that stands: the highest open shell then, a fresh start on it while it is it (spec 06, Made exact by #443)', () => {
     const s = standing();
-    expect(swarmAsks(s)).toBe('Swarm to Gamaliel · Lilith stands · no bounty');
-    expect(swarmAsks(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('Swarm to a fresh Lilith · Lilith stands · no bounty');
+    expect(swarmsNowTo(s)).toBe('Gamaliel');
+    expect(swarmsNowTo(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('a fresh Lilith');
     // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
     const on = swarmedOn();
     expect(swarmLine(on)).toBe('The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.');
-    expect(swarmAsks(on)).toBe('Swarm to a fresh Gamaliel · Gamaliel stands · no bounty');
+    expect(swarmsNowTo(on)).toBe('a fresh Gamaliel');
     expect(swarmAt(on).ladder.shell).toBe('gamaliel');
-    expect(swarmAsks(fallenLilith())).toBeNull();
   });
 
   it('flies to the shell marked, Lilith again included', () => {
