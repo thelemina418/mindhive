@@ -12,7 +12,7 @@ import { seeCarried } from './carried';
 import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
-import { setAim } from './orders';
+import { setAim, setHalt } from './orders';
 import { setPriority } from './builders';
 import { orderWork, takeWorkDown } from './groundworks';
 import { lead, setOff } from './heroes';
@@ -44,7 +44,7 @@ export type { CellClass } from './formation';
 export { buildingsHere, mayRaise } from './buildings';
 export { buildingOf, leverOf, levelPrice, planetOf, queenGives, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
-export { bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
+export { atThorns, bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
 export { castesOf, mayQueue, mayTrain, mayWant, spareWorkers, trainable, wantedOf, wholeBees } from './training';
 export { edgesOf, frontPlaces, groundPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';
@@ -181,6 +181,8 @@ export function apply(state: GameState, action: Action): GameState {
       return planHero(state, action.hero, action.slots);
     case 'setOff':
       return setOff(state, action.ability, action.cell);
+    case 'setHalt':
+      return setHalt(state, action.on);
     case 'setAim':
       return setAim(state, action.aim);
     case 'setBeeline':

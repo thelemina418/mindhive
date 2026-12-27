@@ -47,7 +47,7 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
   it('has no Shrine yet, all the melissae it has work for wanted, and may raise one', () => {
     const s = load()!;
     for (const [kind, { level }] of Object.entries({ ...(before.buildings as GameState['buildings']), shrine: { level: 0 } })) expect(s.buildings[kind as 'shrine'], kind).toEqual({ level });
-    expect(s.orders).toEqual({ ...before.orders, queue: [], wants: { ...before.orders.wants, melissae: 'all' } });
+    expect(s.orders).toEqual({ ...before.orders, halt: false, queue: [], wants: { ...before.orders.wants, melissae: 'all' } });
     expect(bees(s)).toMatchObject({ melissae: 0, total: 108 });
     expect(leverReadout(s).map((r) => r.kind)).toContain('shrine');
   });

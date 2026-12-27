@@ -172,7 +172,7 @@ const beelineFits = (beeline: unknown, cells: Readonly<Record<string, unknown>>)
 /** Whether `x` is what is wanted of a caste: all there is room for, or a whole number. */
 const isWant = (x: unknown): boolean => x === 'all' || isCount(x);
 
-/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes, no longer than it may be, an aim, a beeline (`beelineFits`) or none, and the builders' priority. */
+/** Whether `orders` are the orders: what is wanted of each caste, a training queue of castes, no longer than it may be, an aim, a beeline (`beelineFits`) or none, whether the arms stop at the thorns, and the builders' priority. */
 const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
   isPlain(orders) &&
   isPlain(orders.wants) &&
@@ -182,6 +182,7 @@ const ordersFit = (orders: unknown, cells: Readonly<Record<string, unknown>>): b
   orders.queue.length <= TUNING.levers.queue &&
   (AIMS as readonly unknown[]).includes(orders.aim) &&
   (orders.beeline === null || beelineFits(orders.beeline, cells)) &&
+  typeof orders.halt === 'boolean' &&
   (PRIORITIES as readonly unknown[]).includes(orders.priority);
 
 /** Whether `wax` is the wax on each held cell of `cells`, from 0. */

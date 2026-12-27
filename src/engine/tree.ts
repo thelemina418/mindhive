@@ -13,7 +13,8 @@ import type { GameState } from './state';
 
 /**
  * One shell as the Tree reads it: its id and name, the sphere it is averse
- * to (Propylaia and a numbered shell none), whether it is open, its defeats
+ * to (Propylaia and a numbered shell none), whether it is open, whether
+ * the player has met it (`known`: open, or the one after those), its defeats
  * so far, what it would pay (on the shell attempted, its fall under the vows
  * bound now; on any other, or once the shell has fallen, under those taken for the
  * next attempt), whether it is marked, whether it is the shell attempted now, and on
@@ -24,6 +25,7 @@ export interface ShellReadout {
   readonly name: string;
   readonly averse: string | null;
   readonly open: boolean;
+  readonly known: boolean;
   readonly defeats: number;
   readonly bounty: number;
   readonly marked: boolean;
@@ -38,7 +40,7 @@ export function shellReadout(state: GameState, shell: ShellId): ShellReadout {
   const before = defeatsOf(defeats, s.id);
   const here = s.id === state.ladder.shell;
   const vows = here && !fallen(state) ? state.vows : boundOn(s.id, defeats, state.nextVows);
-  return { shell: s.id, name: s.name, averse: s.averse, open: opens(defeats, s.id), defeats: before, bounty: bounty(s, defeats, vows), marked: s.id === swarmsTo(state), here, virtue: s.id === 'lilith' ? regnumLine(state) : null };
+  return { shell: s.id, name: s.name, averse: s.averse, open: opens(defeats, s.id), known: s.place <= highestFallen(defeats) + 2, defeats: before, bounty: bounty(s, defeats, vows), marked: s.id === swarmsTo(state), here, virtue: s.id === 'lilith' ? regnumLine(state) : null };
 }
 
 /** The highest numbered shell open (`Shell 11` and up), or null while Thaumiel has not fallen. Every numbered shell below it has fallen. */

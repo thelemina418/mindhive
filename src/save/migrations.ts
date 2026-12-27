@@ -18,6 +18,7 @@ import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
 import { withPlanets } from './planet-migration';
 import { withHeroes, withRenown, withUpgrades } from './hero-migration';
+import { withHalt } from './halt-migration';
 import { withWaxLaid } from './wax-migration';
 import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
@@ -43,7 +44,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 52;
+export const SAVE_VERSION = 53;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -161,6 +162,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   50: (blob) => ({ ...blob, version: 51, state: withUpgrades(blob.state) }),
   // 52 grows a Hero with its own renown (#555): the jelly its tree cost comes back.
   51: (blob) => ({ ...blob, version: 52, state: withRenown(blob.state) }),
+  // 53 adds the order to stop at the thorns, which no hive had been given.
+  52: (blob) => ({ ...blob, version: 53, state: withHalt(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

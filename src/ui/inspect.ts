@@ -250,6 +250,7 @@ function shellFacts(state: GameState, key: string): Row[] {
   out.push(recovers);
   const { front, deep } = strikePlanOf(state);
   const here = front.find((c) => c.key === key);
+  if (here?.barred) return [{ label: 'past the thorns', value: 'left alone' }, recovers];
   if (out.length === 1 && here !== undefined && [...front, ...deep].some((c) => c.strike + c.magic > 0)) out.push({ label: here.full > here.recovery ? 'waits' : 'passed over', value: `every place taken wears ${perSecond(here.full)}` });
   return out;
 }

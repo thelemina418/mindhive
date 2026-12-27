@@ -8,7 +8,11 @@
  * a quarter, flat side up, which is how the three pillars stand. Propylaia,
  * the threshold, and the numbered shells are not spheres, and are not on it;
  * past Thaumiel a button under the figure reads the highest of them open.
- * A shell not open yet is a faint wash of its hue. Choosing a cell reads it
+ * The shells open stand in their hues, the one after them, not open yet, in a
+ * faint wash of its own; every one past that is undiscovered: a bare cell with a
+ * question mark, its name kept back. The cell chosen has one heavy ink line
+ * round it, cased in the sheet's ground, and the one pointed at a lighter one,
+ * the same on whatever stands under them. Choosing a cell reads it
  * beside the figure: its name, the sphere, its defeats and bounty, and on
  * Lilith Regnum with its rank (spec 06, Virtues), with `Mark`, or `Marked`
  * on the shell marked, which one tap sets aside. The shell attempted now
@@ -62,6 +66,13 @@ const SPAN = `${-2.5 * R - 1} ${-SIDE - 1} ${5 * R + 2} ${10 * SIDE + 2}`;
 /** The sphere line of a readout: `averse to Malkuth`. */
 export const sphereLine = (r: ShellReadout): string => (r.averse ? `averse to ${r.averse}` : r.shell === 'propylaia' ? 'the threshold' : 'averse to no sphere');
 
+/** What opens a shell not met yet: the one before it, named once it is known itself. */
+function opensAfter(s: GameState, r: ShellReadout): string {
+  const all = ladderReadout(s);
+  const before = all[all.findIndex((c) => c.shell === r.shell) - 1];
+  return before?.known ? `opens once ${before.name} is banished` : 'opens once the shells before it are banished';
+}
+
 /** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`. */
 export const defeatsLine = (r: ShellReadout): string => `${r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty ${r.bounty}`;
 
@@ -79,6 +90,7 @@ function opensOn(s: GameState): ShellId {
 
 export function ShellTree({ state: s, send, children }: { state: GameState; send: Send; children?: preact.ComponentChildren }) {
   const [selected, select] = useState<ShellId>(() => opensOn(s));
+  const [pointed, point] = useState<ShellId | null>(null);
   const past = beyond(s);
   const cells = ladderReadout(s).filter((r) => isSphere(r.shell));
   return (
@@ -94,15 +106,20 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
               class="tree-cell"
               data-tree-cell={shell}
               data-open={r.open}
+              data-known={r.known}
               data-marked={r.marked}
               data-here={r.here || undefined}
               transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
               style={{ '--hue': hue }}
               role="button"
               tabIndex={0}
-              aria-label={r.name}
+              aria-label={r.known ? r.name : `Undiscovered, ${sphereLine(r)}`}
               aria-pressed={selected === shell}
               onClick={() => select(shell)}
+              onPointerEnter={(e) => e.pointerType !== 'touch' && point(shell)}
+              onPointerLeave={() => point(null)}
+              onFocus={() => point(shell)}
+              onBlur={() => point(null)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault();
@@ -110,12 +127,20 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
               }}
             >
               <polygon class="hex" points={hex(1)} />
-              <Sigil strokes={sigil} size={R * 1.12} width={1} />
-              {r.here && <circle class="here" cx={-R * 0.78} r={R * 0.09} />}
-              <polygon class="ring" points={hex(0.93)} />
+              {r.known ? (
+                <Sigil strokes={sigil} size={R * 1.12} width={1} />
+              ) : (
+                <text class="unmet" dy="0.36em">
+                  ?
+                </text>
+              )}
+              {r.here && <circle class="here" cx={-R * 0.7} r={R * 0.09} />}
             </g>
           );
         })}
+        {/* Over every cell, so no neighbour covers them: the one pointed at or focused, then the one chosen. */}
+        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" />}
+        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} />}
       </svg>
       {past !== null && (
         // Off the Tree, and still where a hive may go: marked from here, as nothing else would mark it again.
@@ -131,19 +156,30 @@ export function ShellTree({ state: s, send, children }: { state: GameState; send
   );
 }
 
-/** The readout of the shell chosen: its name and sphere, its defeats and bounty, Regnum's line on Lilith (spec 06, Virtues), and Mark (`Marked`, which sets the mark aside). Every line's room is always kept, so choosing or marking moves nothing. */
+/** A line round a cell, along the edges it shares, cased in the sheet's ground. */
+function Ring({ of, look }: { of: Sphere; look: string }) {
+  const { x, y } = placeOf(of);
+  return (
+    <g class={`tree-ring ${look}`} data-ring={of} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} aria-hidden="true">
+      <polygon class="case" points={hex(0.99)} />
+      <polygon class="line" points={hex(0.99)} />
+    </g>
+  );
+}
+
+/** The readout of the shell chosen: its name and sphere, its defeats and bounty, Regnum's line on Lilith (spec 06, Virtues), or that it is undiscovered and what opens it, and Mark (`Marked`, which sets the mark aside). Every line's room is always kept, so choosing or marking moves nothing. */
 function Readout({ state, reading: r, send }: { state: GameState; reading: ShellReadout; send: Send }) {
   const intent = { type: 'mark', shell: r.marked ? null : r.shell } as const;
   return (
     <div class="tree-readout" aria-live="polite">
-      <p class="tree-name">{r.name}</p>
+      <p class="tree-name">{r.known ? r.name : 'Undiscovered'}</p>
       <p class="tree-sphere">
         {sphereLine(r)}
         {r.here && ' · here now'}
       </p>
-      <p class="tree-defeats">{defeatsLine(r)}</p>
+      <p class="tree-defeats">{r.known ? defeatsLine(r) : opensAfter(state, r)}</p>
       <p class="tree-virtue">{r.virtue ?? ''}</p>
-      <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}, set aside` : `Mark ${r.name}`} aria-pressed={r.marked} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
+      <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}, set aside` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={permits(state, intent) !== true} onClick={() => send(intent)}>
         {r.marked ? 'Marked' : 'Mark'}
       </button>
     </div>

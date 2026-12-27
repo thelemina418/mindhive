@@ -78,6 +78,15 @@
   font-size: 0.875rem;
 }
 
+.watch .halt {
+  flex: none;
+  height: 1.875rem;
+  padding: 0 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .watch .stands {
   margin-left: auto;
   display: flex;
@@ -106,6 +115,11 @@
 @media (max-width: 40rem) {
   .watch {
     flex-wrap: wrap;
+  }
+
+  /* The aim's control names it to a reader; without its word the line's controls stand in one row. */
+  .watch .aim .name {
+    display: none;
   }
 
   .watch .stands {

@@ -39,8 +39,8 @@ const EMBLEMS: Readonly<Record<HeroId, preact.JSX.Element>> = {
   ),
   matriarch: (
     <>
-      <path class="wall" d="M-38,-20 L-38,22 L0,44 L38,22 L38,-20" />
-      <g transform="translate(0 -2)">
+      <path class="wall" d="M-38,-31 L-38,11 L0,33 L38,11 L38,-31" />
+      <g transform="translate(0 -13)">
         <path class="honey-in" d="M17,-12 C10,-27 -14,-25 -20,-7 C-26,13 -8,28 10,23 C19,20 23,12 20,4 C15,9 6,10 1,5 C-4,-1 0,-9 8,-8 C12,-7 15,-9 17,-12Z" />
       </g>
     </>

@@ -64,8 +64,33 @@
 
 .hero-strip {
   display: grid;
-  grid-template-columns: repeat(4, 3.25rem) minmax(0, 1fr);
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
   align-items: center;
+}
+
+/* The emblem in no cell: who leads, not a thing to set off. */
+.panel .hero-name {
+  position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.hero-name .emblem {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The slots over the column of the upgrades: two are as wide as one of its buttons. */
+.hero-slots {
+  display: flex;
+}
+
+.hero-slots .hex-cell {
+  --hex: calc(var(--upgrade-place) / 2);
 }
 
 .hero-reads {
@@ -77,9 +102,9 @@
 }
 
 .hero-reads b {
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.25rem;
+  line-height: 1.375rem;
 }
 
 .hero-reads .hero-stands {
@@ -104,11 +129,11 @@
 }
 
 /* Not to be set off now: soft, but for one ready that waits for a cell, which keeps its ink. */
-.hero-slot:is([data-state='waiting'], [data-state='empty'], [data-state='locked']) {
+.hero-slot:is([data-state='waiting'], [data-state='empty']) {
   color: var(--soft);
 }
 
-.hero-slot:is([data-state='waiting'], [data-state='empty'], [data-state='locked']) .face > .edge {
+.hero-slot:is([data-state='waiting'], [data-state='empty']) .face > .edge {
   stroke: var(--faint);
 }
 
@@ -116,9 +141,19 @@
   cursor: default;
 }
 
-/* Ready, and pressing it sets it off: the line a step heavier. */
-.hero-slot[data-state='ready'][aria-disabled='false'] .face > .edge {
-  stroke-width: 9;
+/* Ready, and pressing it sets it off: honey, as an upgrade that can be bought. */
+.hero-slot[data-state='ready'][aria-disabled='false'] {
+  color: var(--on-honey);
+}
+
+.hero-slot[data-state='ready'][aria-disabled='false'] .face > .ground {
+  fill: var(--honey);
+}
+
+/* Ready, and waiting for a cell to be picked: a band of honey inside its edge. */
+.hero-slot[data-state='ready'][aria-disabled='true'] .face > .ground {
+  stroke: var(--honey);
+  stroke-width: 20;
 }
 
 /* Cooling down: filled from its foot as far as the focus has brought it. */
@@ -144,9 +179,16 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* An item waits: the unread's quiet dot, inside the cell. */
-.panel .hero-name[data-unseen] .face > .ground {
-  fill: color-mix(in srgb, var(--ink) 14%, var(--ground));
+/* An item waits: the unread's quiet dot, at the emblem's corner. */
+.panel .hero-name[data-unseen]::before {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--ink);
 }
 
 /* ---------- On the map: the six corners of a cell a Hero ability acts on. ---------- */

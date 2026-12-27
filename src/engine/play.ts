@@ -33,7 +33,7 @@ import { afterFall, awaitsFirstSwarm } from './after-fall';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
-import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
+import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, pastThorns, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
 import { TRAINED, unlined, type CellLevels, type CellWax, type GameState, type Groundworks } from './state';
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
@@ -134,6 +134,8 @@ function playMs(state: GameState, ms: number): GameState {
   // The cells worked by key, and the front's cells worn open before the hive touched them, kept with the ground; the two arms' plan, kept until the ground, an arm or an open cell changes.
   let onKey = new Map<string, ShellCell>();
   let open: string[] = [];
+  // The cells the orders stop short of: those past the thorns while the halt is set (#563).
+  let barred: ReadonlySet<string> = new Set();
   let plan: StrikePlan | null = null;
   let planned: Arms = { soldiers: -1, melissae: -1 };
   // What the arms read but the bees of each, kept until the ground or a level changes.
@@ -144,6 +146,7 @@ function playMs(state: GameState, ms: number): GameState {
         counted,
         stood,
         aim: orders.aim,
+        barred,
         beeline: scattered(state) ? null : (beeline?.cells ?? null),
         each: strikePerSoldier(state, works) * acting.strike,
         magic: magicPerMelissa(works),
@@ -188,7 +191,8 @@ function playMs(state: GameState, ms: number): GameState {
     worked = shellCells(shell, cells, magicPerMelissa(read()) > 0 ? [...front, ...deepOf(shell, cells, front, stood.spire)] : front, state.vows, expansion, (key) => heals(acting, key));
     first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
-    open = front.filter((key) => onKey.get(key)!.hold <= 0);
+    if (orders.halt && surges !== null) barred = pastThorns(shell, cells, state.vows, began, worked.map((c) => c.key));
+    open = front.filter((key) => onKey.get(key)!.hold <= 0 && !barred.has(key));
     relevel();
     if (surges === null) return;
     unrest = unrestOf(shell, cells, state.vows, began);

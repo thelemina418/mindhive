@@ -65,7 +65,7 @@ describe('version 39 of the save: her surges, and chandlers’ wax (spec 09, Pus
     expect(s.buildings.chandlery).toEqual({ level: 0 });
     expect(bees(s).chandlers).toBe(0);
     const { keep: _, ...orders } = before.orders;
-    expect(s.orders).toEqual({ ...orders, queue: [], wants: { ...orders.wants, chandlers: 'all', melissae: 'all' } });
+    expect(s.orders).toEqual({ ...orders, halt: false, queue: [], wants: { ...orders.wants, chandlers: 'all', melissae: 'all' } });
   });
 
   it('counts the honey its scaffolds took as honey that went to wax, in the hive and in the session’s start', () => {

@@ -78,7 +78,8 @@ export const FIRST = 3;
 /** The cells `aim` ranks first on the front now, as both arms would take them: under `beeline`, its next cell first when the soldiers can reach it. */
 const ranksFirst = (state: GameState, aim: Aim): string[] =>
   strikePlanOf({ ...state, orders: { ...state.orders, aim } })
-    .front.slice(0, FIRST)
+    .front.filter((c) => !c.barred)
+    .slice(0, FIRST)
     .map((c) => c.key);
 
 const isPriority = (word: string): word is Priority => (PRIORITIES as readonly string[]).includes(word);

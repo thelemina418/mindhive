@@ -21,7 +21,7 @@ export type Arm = keyof Arms;
 export type Unstall = { readonly caste: Arm; readonly more: number } | { readonly raise: BuildingKind; readonly levels: number };
 
 /** Whether any cell of the front is falling, or worn open, under `plan`: bees are sent only to cells they beat. */
-const moves = (plan: StrikePlan, hold: (key: string) => number): boolean => plan.front.some((c) => c.strike + c.magic > 0 || hold(c.key) <= 0);
+const moves = (plan: StrikePlan, hold: (key: string) => number): boolean => plan.front.some((c) => !c.barred && (c.strike + c.magic > 0 || hold(c.key) <= 0));
 
 /**
  * The fewest from 1 to `most` that `works`; null when `most` itself doesn't.

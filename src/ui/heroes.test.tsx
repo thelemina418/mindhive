@@ -70,12 +70,12 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(inSheet(app, 'Architect'));
     app.click(inSheet(app, 'Take the First Cell'));
     expect(app.host.state.value.heroes.picked).toEqual(['architect']);
-    // It may lead at once, with the two abilities it starts with, its third slot still locked.
+    // It may lead at once, with the two abilities it starts with; the slot not had yet is on its page alone.
     app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
     expect(group(app)!.querySelector('.section-head')).toBeNull();
     expect(reads(app)).toBe('Architectleads this hive');
-    expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready', 'locked']);
+    expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready']);
   });
 
   it('shows the Hero and its slots as cells, those in no slot under them, and tells the one chosen', () => {

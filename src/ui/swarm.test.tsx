@@ -230,10 +230,16 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(reading(app.root)).toEqual(['Gamaliel', 'averse to Yesod · here now', 'not yet banished · bounty 60', '', 'Mark']);
     await app.tap('Lilith');
     expect(reading(app.root)).toEqual(['Lilith', 'averse to Malkuth', 'banished 1 · bounty 8', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Mark']);
-    // An unopened shell reads as one, faint, and can't be marked.
-    await app.tap('Thaumiel');
-    expect(reading(app.root)).toEqual(['Thaumiel', 'averse to Kether', 'not yet open · bounty 30720', '', 'Mark']);
-    expect(buttonNamed(app.root, 'Mark Thaumiel')?.disabled).toBe(true);
+    // One past the next is undiscovered: there, with no name or sigil, saying what opens it, and it can't be marked (#563).
+    expect([...app.root.querySelectorAll('.tree-cell[data-known="false"]')]).toHaveLength(8);
+    expect(app.root.querySelector('.tree-cell[data-known="false"] .sigil')).toBeNull();
+    await app.tap('Undiscovered, averse to Netzach');
+    expect(reading(app.root)).toEqual(['Undiscovered', 'averse to Netzach', 'opens once Samael is banished', '', 'Mark']);
+    await app.tap('Undiscovered, averse to Kether');
+    expect(reading(app.root)).toEqual(['Undiscovered', 'averse to Kether', 'opens once the shells before it are banished', '', 'Mark']);
+    expect(buttonNamed(app.root, 'Mark it')?.disabled).toBe(true);
+    // One line round the one chosen, over every cell.
+    expect([...app.root.querySelectorAll('.tree-ring.chosen')].map((r) => r.getAttribute('data-ring'))).toEqual(['thaumiel']);
   });
 
   it('marks a shell, which the Swarm line names, sets the mark aside in one tap, and keeps it across a reload', async () => {

@@ -11,7 +11,7 @@ import { showsOpening } from './opening';
 import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
-import { mayAim } from './orders';
+import { mayAim, mayHalt } from './orders';
 import { mayPrioritise } from './builders';
 import { mayOrderWork, workOn } from './groundworks';
 import { mayLead, maySetOff } from './heroes';
@@ -101,6 +101,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   growHero: { waits: TENDING, legal: (s, a) => mayGrow(s, a.hero, a.grows) },
   planHero: { waits: TENDING, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
   setOff: { waits: TENDING, legal: (s, a) => maySetOff(s, a.ability, a.cell) },
+  setHalt: { waits: TENDING, legal: (s, a) => mayHalt(s, a.on) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
   // In tending only: no building rises during a session.

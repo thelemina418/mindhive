@@ -208,10 +208,10 @@
  * The shells on the Tree of Life's cells (#327, #557), sharing their edges
  * with the seam the map draws between its own. Each is the shell's ground in
  * small: filled with its hue, its sigil on it in the mark colour of its
- * ground (hue means side). One not open yet is a faint wash of its hue, its
- * sigil soft. The shell marked is on: filled with ink, its sigil in the
+ * ground (hue means side). The next one, not open yet, is a faint wash of its hue, its
+ * sigil soft; those past it are bare, with a question mark. The shell marked is on: filled with ink, its sigil in the
  * sheet's ground; the shell attempted now carries a small dot in its
- * left corner. The one chosen takes a line inside its edge.
+ * left corner. The one chosen has a heavy line round it, drawn over its neighbours.
  */
 .shell-tree {
   display: flex;
@@ -257,13 +257,6 @@
   stroke-linejoin: round;
 }
 
-.tree-cell .ring {
-  fill: none;
-  stroke: none;
-  stroke-linejoin: miter;
-  pointer-events: none;
-}
-
 .tree-cell[data-open='false'] .hex {
   fill: color-mix(in srgb, var(--hue) 20%, var(--ground));
 }
@@ -289,40 +282,59 @@
   fill: var(--ground);
 }
 
-.tree-cell:hover .ring {
-  stroke: var(--on-shell);
-  stroke-width: 0.4;
+/* One not met yet: the sheet's ground a shade darker, no hue and no sigil. */
+.tree-cell[data-known='false'] .hex {
+  fill: color-mix(in srgb, var(--ink) 9%, var(--ground));
 }
 
-.tree-cell[data-open='false']:hover .ring {
+.tree-cell .unmet {
+  fill: color-mix(in srgb, var(--ink) 38%, var(--ground));
+  font-size: 7px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+/* The rings, over every cell: ink cased in the sheet's ground, so each reads the same on a hue, on ink and on a bare cell. */
+.tree-ring {
+  pointer-events: none;
+}
+
+.tree-ring polygon {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.tree-ring .case {
+  stroke: var(--ground);
+  stroke-width: 3.4;
+}
+
+.tree-ring .line {
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.tree-ring.pointed:not(.chosen) .case {
+  stroke-width: 2.2;
+}
+
+.tree-ring.pointed:not(.chosen) .line {
   stroke: var(--pencil);
+  stroke-width: 0.8;
 }
 
-.tree-cell[aria-pressed='true'] .ring {
-  stroke: var(--on-shell);
-  stroke-width: 0.7;
-}
-
-.tree-cell[data-open='false'][aria-pressed='true'] .ring {
+/* By keyboard: the one focused has the focus ring's weight. */
+.tree:has(.tree-cell:focus-visible) .tree-ring.pointed .line {
   stroke: var(--ink);
+  stroke-width: 1.4;
 }
 
-.tree-cell[data-marked='true']:is(:hover, [aria-pressed='true']) .ring {
-  stroke: var(--ground);
+.tree:has(.tree-cell:focus-visible) .tree-ring.chosen.pointed .line {
+  stroke-width: 2.3;
 }
 
-/* By keyboard: the focus ring, inside the cell, on whatever ground it has. */
-.tree-cell:focus-visible .ring {
-  stroke: var(--on-shell);
-  stroke-width: 1.3;
-}
-
-.tree-cell[data-open='false']:focus-visible .ring {
-  stroke: var(--ink);
-}
-
-.tree-cell[data-marked='true']:focus-visible .ring {
-  stroke: var(--ground);
+.tree:has(.tree-cell:focus-visible) .tree-ring.pointed .case {
+  stroke-width: 3.6;
 }
 
 /* The readout of the shell chosen: fixed lines, so choosing or marking moves nothing. */
