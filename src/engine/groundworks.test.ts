@@ -72,7 +72,7 @@ describe('building a Work', () => {
 
   it('is counted in the return report', () => {
     let s = trained(order({ ...hive(3), habits: habited().habits, clock: 0 }, '1,0', 'granary'), { builders: 40 });
-    s = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    s = acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     s = acted(advanceTo(s, 25 * 60_000), { type: 'endFocus', at: 25 * 60_000 });
     expect(returnReport(s).find((l) => l.kind === 'works')).toMatchObject({ name: 'Works', value: '+1', detail: 'built' });
   });

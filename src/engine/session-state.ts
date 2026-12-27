@@ -11,9 +11,9 @@ import type { ShellId } from './shells';
 export type Mode = 'focus' | 'breather' | 'tending';
 
 /**
- * A real-world practice: a name, its attuned planet, and whether it is
- * archived. An archived habit leaves the plan sheet and the Almanac's rows but
- * keeps its history and planet time (ADR 0002), and can be restored.
+ * An optional label under a planet (ADR 0037): a name, the planet it is under,
+ * and whether it is archived. An archived habit is offered no longer, but the
+ * sessions it labels keep it (ADR 0002), and it can be restored.
  */
 export interface Habit {
   readonly id: string;
@@ -25,9 +25,11 @@ export interface Habit {
 /** A focus length: minutes, or untimed. */
 export type Length = number | 'untimed';
 
-/** The Plan (GLOSSARY.md): the habit and length the next focus session uses, kept between sessions. */
+/** The Plan (GLOSSARY.md): the planet, label and length the next focus session uses, kept between sessions. */
 export interface Plan {
-  /** A habit id, or null for none (or not yet chosen). */
+  /** The planet, or null while none has been chosen. */
+  readonly planet: Planet | null;
+  /** The label: the id of a habit under the planet, or null for none. */
   readonly habit: string | null;
   /** The length, or null while none has been chosen. */
   readonly length: Length | null;
@@ -46,7 +48,7 @@ export const NONE_AWAY: Away = { seconds: 0, planets: {} };
 
 /**
  * What the player is doing now, and since when (wall-clock ms). A focus
- * session records its habit and planned length in minutes (null for an
+ * session records the planet it is given to (null outside focus), its label and planned length in minutes (null for an
  * untimed session, and outside focus), its trusted seconds (already
  * credited), its provisional seconds (hidden, held for the honesty report),
  * an untimed session's current hidden stretch, and whether it is paused (a
@@ -55,6 +57,7 @@ export const NONE_AWAY: Away = { seconds: 0, planets: {} };
 export interface Session {
   readonly mode: Mode;
   readonly since: number | null;
+  readonly planet: Planet | null;
   readonly habit: string | null;
   readonly minutes: number | null;
   readonly trusted: number;
@@ -87,14 +90,19 @@ export interface FirstHalf {
   readonly changes?: readonly HandChange[];
 }
 
-export const session = (mode: Mode, since: number | null, habit: string | null = null, minutes: number | null = null, from: ReportStart | null = null): Session => ({
+/** What a session is given as it begins; a breather is given only `from`, tending nothing. */
+export type SessionGiven = Partial<Pick<Session, 'planet' | 'habit' | 'minutes' | 'from'>>;
+
+export const session = (mode: Mode, since: number | null, given: SessionGiven = {}): Session => ({
   mode,
   since,
-  habit,
-  minutes,
+  planet: null,
+  habit: null,
+  minutes: null,
   trusted: 0,
   provisional: NONE_AWAY,
   stretch: NONE_AWAY,
   paused: false,
-  from,
+  from: null,
+  ...given,
 });

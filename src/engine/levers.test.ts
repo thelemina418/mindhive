@@ -132,17 +132,18 @@ describe('free levels (spec 09, Buildings)', () => {
     expect(row(s, 'armoury')).toMatchObject({ level: 0, free: 3 });
   });
 
-  it('counts half again in a focus session of the planet’s habit, but never for room', () => {
+  it('counts half again in a focus session given to the planet, ☉ among them, but never for room', () => {
     const made = practised(raised(habited(), { armoury: 4 }), 'Mars', 1.5);
-    const begin = (habit: string): GameState => acted(made, { type: 'beginFocus', habit, minutes: 50, at: 0 });
+    const begin = (planet: Planet): GameState => acted(made, { type: 'beginFocus', planet, habit: null, minutes: 50, at: 0 });
     const tending = workingNow(made).armoury;
     expect(tending).toMatchObject({ free: 2, own: false, acts: 6 });
-    const own = workingNow(begin('h2')).armoury;
+    const own = workingNow(begin('Mars')).armoury;
     expect(own).toMatchObject({ free: 2, own: true, acts: 7, room: tending.room });
     expect(own.each / tending.each).toBeCloseTo(1.08, 9);
     expect(own.every).toBeCloseTo(tending.every / 1.2, 9);
     // Another planet's session leaves it be.
-    expect(workingNow(begin('h1')).armoury).toMatchObject({ own: false, acts: 6 });
+    expect(workingNow(begin('Moon')).armoury).toMatchObject({ own: false, acts: 6 });
+    expect([workingNow(begin('Sun')).heart.own, workingNow(begin('Moon')).heart.own]).toEqual([true, false]);
   });
 });
 

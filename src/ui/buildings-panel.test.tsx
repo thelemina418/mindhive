@@ -36,7 +36,7 @@ const working = (): GameState => trained(raised({ ...rich(), hive: { ...rich().h
 /** `state` in a session on `habit`, a second into it. */
 const inFocus = (state: GameState, habit = 'h1'): Playing => {
   const app = playing(state);
-  app.host.dispatch({ type: 'beginFocus', habit, minutes: 50, at: 0 });
+  app.host.dispatch({ type: 'beginFocus', planet: state.habits.find((h) => h.id === habit)!.planet, habit, minutes: 50, at: 0 });
   app.pass(1000);
   return app;
 };
@@ -94,7 +94,7 @@ describe('the Buildings group (spec 09, The panel)', () => {
     const app = playing({ ...opened(), honey: D(price / 4) });
     const saved = () => entry(app, 'heart').querySelector<HTMLElement>('.lever-price .saved')!.style.width;
     expect(parseFloat(saved())).toBeCloseTo(25, 0);
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
     app.pass(5000);
     expect(parseFloat(saved())).toBeGreaterThan(26);
     expect(entry(app, 'heart').querySelector('.lever-price')!.hasAttribute('data-ready')).toBe(false);
@@ -200,7 +200,7 @@ describe('a caste’s settings (#500)', () => {
   it('stay open into a session, their controls gone', () => {
     const app = playing(working());
     set(app, 'soldiers');
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: app.at() });
     app.pass(1000);
     const at = entry(app, 'armoury').querySelector('.caste-set')!;
     expect(at.querySelectorAll('button, input')).toHaveLength(0);
@@ -256,7 +256,7 @@ describe('places and the builders’ priority in the panel (spec 09, Cells)', ()
   it('reads the priority in a session as the one word set', () => {
     const app = playing({ ...working(), orders: { ...working().orders, priority: 'front' } });
     set(app, 'builders');
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: app.at() });
     app.pass(16);
     const choice = entry(app, 'lodge').querySelector('.aim-row .choice')!;
     expect([textOf(choice), choice.getAttribute('aria-label')]).toEqual(['front', 'Priority · the front']);

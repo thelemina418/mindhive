@@ -59,7 +59,7 @@ describe('a comb, a deposit’s own build-up (spec 09, Honey)', () => {
   });
 
   it('waits for tending', () => {
-    const s = acted(deposit(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    const s = acted(deposit(), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     expect(permits(s, raise())).toEqual({ waits: 'focus' });
   });
 

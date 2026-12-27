@@ -138,7 +138,7 @@ describe('a row rings its cells (#369)', () => {
   it('in focus the rows that show still ring their cells', async () => {
     const { root, host } = draw();
     host.dispatch({ type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-    host.dispatch({ type: 'beginFocus', habit: host.state.value.habits[0]!.id, minutes: 50, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: host.state.value.habits[0]!.id, minutes: 50, at: 0 });
     await settle();
     const shown = ROWS.filter((name) => root.querySelector(`.panel [data-row="${name}"]`) !== null);
     for (const name of shown) {

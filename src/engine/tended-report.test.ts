@@ -15,7 +15,7 @@ const MIN = 60_000;
 
 /** A new game on Lilith (seed 0) with the Armoury's Queen power, an armoury and its 5 soldiers and a chandlery, its hour-long focus session played and ended: she sends raids, the hive takes cells and its chandlers wall them. */
 function hourOnLilith(): GameState {
-  return acted(advanceTo(acted(raised(army(armed(habited()), 5), { chandlery: 1 }), { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+  return acted(advanceTo(acted(raised(army(armed(habited()), 5), { chandlery: 1 }), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
 }
 
 /** The report's line of `kind`, or undefined. */
@@ -46,7 +46,7 @@ describe('the return report of the tended hive (spec 03, Made exact #348)', () =
 function session(state: GameState, minutes: number): GameState {
   const at = state.clock!;
   const end = at + minutes * MIN;
-  return acted(advanceTo(acted(state, { type: 'beginFocus', habit: 'h1', minutes, at }), end), { type: 'endFocus', at: end });
+  return acted(advanceTo(acted(state, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes, at }), end), { type: 'endFocus', at: end });
 }
 
 /**

@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, bestComb, depositReadout, isSession, leverReadout, type Action, type BuildingKind, type GameState } from '../engine/engine';
+import { apply, bestComb, depositReadout, isSession, leverReadout, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -96,20 +96,24 @@ export interface Cycled {
   readonly stopped: boolean;
 }
 
-/** The habit the plain player's next session is on: its active habits in turn, in the order made, by the sessions played so far (null with none). */
-export function nextHabit(state: GameState): string | null {
-  const habits = state.habits.filter((h) => !h.archived);
-  return habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
-}
+/**
+ * The planets the plain player gives its sessions to, in turn: ☉ first and
+ * the rest in Tree order (spec 07, Settled; ADR 0005; spec 10, part 1). ☉
+ * levels from all of it, every other planet from about a seventh.
+ */
+export const ROTATION: readonly Planet[] = ['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon'];
+
+/** The planet the plain player's next session is given to: the seven in turn, by the sessions played so far. */
+export const nextPlanet = (state: GameState): Planet => ROTATION[state.history.filter(isSession).length % ROTATION.length]!;
 
 /**
- * From tending at `at`: a session of `minutes` on the next habit in rotation,
+ * From tending at `at`: a session of `minutes` given to the next planet in turn,
  * ended at its plan, the way back to tending (`backToTending`), then the
  * banked breather in full and the way back again. Each stretch is played by
  * `walk`; when one stops short, so does the cycle.
  */
 export function sessionAndBreather(state: GameState, at: number, walk: Walk, minutes = FOCUS_MINUTES): Cycled {
-  state = act(state, { type: 'beginFocus', habit: nextHabit(state), minutes, at });
+  state = act(state, { type: 'beginFocus', planet: nextPlanet(state), habit: null, minutes, at });
   at += minutes * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };

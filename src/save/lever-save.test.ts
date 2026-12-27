@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode } from './codec';
+import { withPlanets } from './planet-migration';
 import { advanceTo, beganAgainLines, bees, initialState, layOut, planetLevel, PLANETS, returnReport, shellOf, showsBeganAgain, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
@@ -20,6 +21,8 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v36-mid-session.sa
 
 /** The fixture's state as version 36 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** The fixture with its state changed by `change`. */
@@ -39,8 +42,8 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
 
   it('keeps planet time, habits, intentions, history, settings, and the ladder with its vows exactly', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
-      expect(loaded[field], field).toEqual(before[field]);
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
+      expect(loaded[field], field).toEqual(kept[field]);
     }
     expect(PLANETS.map((p) => planetLevel(load().planetTime[p] ?? 0, p)).every((level) => level > 0)).toBe(true);
   });
@@ -82,10 +85,10 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
 
   it('goes on with the session under way, its report without the start it kept', () => {
     const loaded = load();
-    expect(loaded.session).toEqual({ ...before.session, from: null });
+    expect(loaded.session).toEqual({ ...kept.session, from: null });
     const later = advanceTo(loaded, loaded.clock! + 10 * 60_000);
     const ended = acted(later, { type: 'endFocus', at: later.clock! });
-    expect(returnReport(ended)[0]).toMatchObject({ kind: 'header', name: '17 min of focus', value: 'Writing' });
+    expect(returnReport(ended)[0]).toMatchObject({ kind: 'header', name: '17 min of focus', value: '☽ Moon', detail: 'Writing' });
   });
 
   it('loads one in tending with a report owed, and one never drawn a beeline', () => {

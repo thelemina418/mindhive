@@ -43,7 +43,7 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
     // In tending nothing plays: the next bee is read, at its full time, and no bee rises.
     expect(line(app.root).textContent).toBe('next in 5:34');
     expect(grown(line(app.root))).toBe(0);
-    app.host.dispatch({ type: 'beginFocus', habit: null, minutes: null, at: app.at() });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: app.at() });
     // Halfway, and between steps: the fill follows the clock, not the step.
     app.pass(166_500);
     expect(line(app.root).textContent).toBe('next in 2:48');
@@ -66,7 +66,7 @@ describe('a bee’s hatching is seen (spec #400, item 1)', () => {
 
   it('goes on once the shell has fallen with nothing marked: the hive stays on her and plays on, hatching', () => {
     const app = play(unmarked(lastCell()));
-    app.host.dispatch({ type: 'beginFocus', habit: null, minutes: 10, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 });
     app.pass(10 * 60_000);
     expect(fallen(app.host.state.value)).toBe(true);
     expect(line(app.root).getAttribute('data-none')).toBeNull();

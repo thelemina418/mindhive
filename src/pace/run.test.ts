@@ -5,7 +5,7 @@ import { broodOf, lastCell, unmarked } from '../engine/ground.test-helper';
 import { bought, saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
-import { backToTending, nextHabit } from './cycle';
+import { backToTending, nextPlanet, ROTATION } from './cycle';
 import { groundEvents } from './ground-events';
 import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 
@@ -24,17 +24,17 @@ const grown = (): GameState => {
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
 
-  it('makes seven habits, one a planet, ☉ first and the rest in Tree order, and works them in turn', () => {
-    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
-    expect(report.state.history.filter(isSession).map((e) => e.habit)).toEqual(['h1', 'h2', 'h3']);
+  it('gives its sessions to the seven planets in turn, ☉ first and the rest in Tree order, with no habits', () => {
+    expect(ROTATION).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
+    expect(report.state.history.filter(isSession).map((e) => e.planet)).toEqual(['Sun', 'Saturn', 'Jupiter']);
+    expect(report.state.habits).toEqual([]);
   });
 
-  it('rotates evenly: after the seventh habit, back to the first', () => {
-    // Seven sessions played: the eighth is on h1 again, and each habit has had one.
-    const seven = Array.from({ length: 7 }, (_, i) => ({ kind: 'session' as const, at: i, habit: `h${i + 1}`, planet: report.state.habits[i]!.planet, credited: 3000 }));
+  it('comes back to ☉ after the seventh', () => {
+    const seven = ROTATION.map((planet, i) => ({ kind: 'session' as const, at: i, habit: null, planet, credited: 3000 }));
     const s = { ...report.state, history: seven };
-    expect(nextHabit(s)).toBe('h1');
-    expect(nextHabit({ ...s, history: seven.slice(0, 4) })).toBe('h5');
+    expect(nextPlanet(s)).toBe('Sun');
+    expect(nextPlanet({ ...s, history: seven.slice(0, 4) })).toBe('Venus');
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {

@@ -53,7 +53,7 @@ describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
     const app = playing(state());
     const rows = () => [...app.root.querySelectorAll('.column .panel .mark-row')].map((r) => r.getAttribute('data-row') ?? r.className);
     const tending = rows();
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     app.pass(1000);
     expect(app.host.state.value.session.mode).toBe('focus');
     expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);

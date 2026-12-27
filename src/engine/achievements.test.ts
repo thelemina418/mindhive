@@ -14,7 +14,7 @@ const onLast = (shell: ShellId, vows: Vows = {}, before: readonly ShellId[] = []
 };
 
 /** `s` falling in the first second of a minute's untimed session, its report left up. */
-const fell = (s: GameState): GameState => advanceTo(acted(advanceTo(s, 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), MIN);
+const fell = (s: GameState): GameState => advanceTo(acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), MIN);
 
 describe('achievements held (spec 08, The achievements)', () => {
   it('holds none in a new game, nor on a shell fallen plainly the first time', () => {
@@ -80,7 +80,7 @@ const TRANSITUS = [plainly('choronzon')];
 const CORONA = [plainly('thaumiel')];
 
 /** `state` in an untimed focus session on ♂'s habit (h2), begun at 0. */
-const focused = (state: GameState): GameState => acted(state, { type: 'beginFocus', habit: 'h2', minutes: null, at: 0 });
+const focused = (state: GameState): GameState => acted(state, { type: 'beginFocus', planet: 'Mars', habit: 'h2', minutes: null, at: 0 });
 
 describe('each achievement multiplies its one rate ×1.05, and the readout agrees with play', () => {
   /** The cell the soldiers strike hardest in `state`, its strike and recovery as read, and its hold's fall over the next played second. */

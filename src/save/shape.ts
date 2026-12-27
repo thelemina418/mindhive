@@ -46,7 +46,7 @@ const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => ty
 const isVows = (x: unknown): boolean =>
   isPlain(x) && Object.entries(x).every(([v, n]) => isVowId(v) && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= TUNING.vows.levels);
 
-/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `credited`, and `start` and `planet` when kept) or a breather's (`at`, `seconds`). */
+/** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `planet`, `credited`, and `start` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>
   Array.isArray(history) &&
   history.every((e) => {
@@ -56,7 +56,7 @@ export const historyFits = (history: unknown): boolean =>
         (e.habit === null || typeof e.habit === 'string') &&
         typeof e.credited === 'number' &&
         (e.start === undefined || typeof e.start === 'number') &&
-        (e.planet === undefined || isPlanet(e.planet))
+        isPlanet(e.planet)
       );
     }
     return e.kind === 'breather' && typeof e.seconds === 'number';
@@ -67,9 +67,10 @@ export const habitsFit = (habits: unknown): boolean =>
   Array.isArray(habits) &&
   habits.every((h) => isPlain(h) && typeof h.id === 'string' && typeof h.name === 'string' && isPlanet(h.planet) && typeof h.archived === 'boolean');
 
-/** Whether `plan` is a plan: its habit null or an id, its length null, `untimed` or a number. */
+/** Whether `plan` is a plan: its planet null or one of the seven, its habit null or an id, its length null, `untimed` or a number. */
 const planFits = (plan: unknown): boolean =>
   isPlain(plan) &&
+  (plan.planet === null || isPlanet(plan.planet)) &&
   (plan.habit === null || typeof plan.habit === 'string') &&
   (plan.length === null || plan.length === 'untimed' || typeof plan.length === 'number');
 
@@ -228,9 +229,8 @@ export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShe
 /** Whether `mark` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Marking). */
 const markFits = (mark: unknown): boolean => mark === 'highest' || mark === 'none' || isShellId(mark);
 
-/** Whether `attuning` is each a habit of `habits` waiting for the swarm to move it to a planet (ADR 0028). */
-const attuningFits = (attuning: unknown, habits: unknown): boolean =>
-  isPlain(attuning) && Array.isArray(habits) && Object.entries(attuning).every(([id, p]) => isPlanet(p) && habits.some((h) => isPlain(h) && h.id === id));
+/** Whether `held` holds something of each planet it names, each as `each` asks: the intentions, and the own lines. */
+const byPlanet = (held: unknown, each: (x: unknown) => boolean): boolean => isPlain(held) && Object.entries(held).every(([p, x]) => isPlanet(p) && each(x));
 
 /** Whether `changes` are cells that changed hands, none after the step `played`. */
 const changesFit = (changes: unknown, played: number): boolean =>
@@ -271,10 +271,10 @@ export function isGameState(state: unknown): state is GameState {
     markFits(s.mark) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
-    attuningFits(s.attuning, s.habits) &&
+    byPlanet(s.intentions, isCount) &&
+    byPlanet(s.ownLines, (line) => typeof line === 'string') &&
+    (s.session.mode === 'focus' ? isPlanet(s.session.planet) : s.session.planet === null) &&
     isCount(s.habitCount) &&
-    Array.isArray(s.heldSinceSwarm) &&
-    s.heldSinceSwarm.every(isPlanet) &&
     cellsFit(s.regnum, s.map.cells) &&
     cellsFit(s.woken, s.map.cells) &&
     planFits(s.plan) &&

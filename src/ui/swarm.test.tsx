@@ -43,7 +43,7 @@ function inBrowser(state: GameState) {
       },
       /** Begins a 25-minute focus session on h1, as Begin focus does from that plan, and redraws. */
       begin() {
-        tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+        tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
         drawn.redraw();
       },
       /** Taps the Tree's cell named `name`, and redraws. */
@@ -111,7 +111,7 @@ describe('the fall, announced (#400)', () => {
     expect(app.root.querySelector('.named .fall-mark')).not.toBeNull();
     // The strip says so under the plan, the plan kept: the hive plays on toward her completion.
     expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Lilith has fallen · plays on to her every cell');
-    expect(text(app.root.querySelector('.session-bar .plan'))).toBe('Writing ☽ · 25 min');
+    expect(text(app.root.querySelector('.session-bar .plan'))).toBe('☽ Writing · 25 min');
     // The session's line marks the moment, near its start, and says it.
     const fall = app.root.querySelector<HTMLElement>('.session-line .fall');
     expect(parseFloat(fall!.style.getPropertyValue('--at'))).toBeLessThan(0.01);

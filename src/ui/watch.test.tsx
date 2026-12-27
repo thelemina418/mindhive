@@ -30,7 +30,7 @@ function draw(state: GameState, view = signal<View>('hive')) {
 
 /** Lilith fallen in a session just ended, the hive tending on Gamaliel. */
 const fell = (): GameState =>
-  acted(advanceTo(acted(seen(lastCell()), { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN });
+  acted(advanceTo(acted(seen(lastCell()), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN });
 
 afterEach(() => {
   document.body.innerHTML = '';

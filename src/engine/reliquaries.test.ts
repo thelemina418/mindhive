@@ -22,7 +22,7 @@ const besideRelic = (): GameState => {
   return { ...s, map: { ...s.map, cells } };
 };
 
-const played = (s: GameState): GameState => advance(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: s.clock ?? 0 }), 1, 'focus');
+const played = (s: GameState): GameState => advance(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock ?? 0 }), 1, 'focus');
 
 describe('reliquaries (spec 06, Between shells)', () => {
   it('are none on Propylaia, two on Lilith and three on every shell from Gamaliel on', () => {

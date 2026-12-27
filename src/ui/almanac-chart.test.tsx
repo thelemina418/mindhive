@@ -33,6 +33,9 @@ const axis = (root: Element) => [...root.querySelectorAll('.chart-axis span')].m
 const caption = (root: Element) => root.querySelector('.chart figcaption')?.textContent;
 const label = (root: Element) => root.querySelector('.chart-bars')?.getAttribute('aria-label');
 
+/** The Moon's 30 days, in its row. */
+const moonStrip = (root: Element) => [...root.querySelectorAll('.almanac-planet .strip')].find((s) => s.getAttribute('data-planet') === 'Moon');
+
 /** The game as built's save, imported: three days of sessions, the last its today. */
 const imported = (): GameState => acted(importBuilt(JSON.parse(BUILT_V30)), { type: 'seeOpening', at: 0 }, { type: 'seeCarried', at: 0 });
 
@@ -46,7 +49,7 @@ const earlier = (days: number): GameState => {
 
 describe('the 30-day chart fills from the left (#412)', () => {
   it('on a new player’s first day is today alone at the left, the 29 days to come empty', () => {
-    const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+    const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const root = almanacOf(acted(advanceTo(begun, 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN }));
     expect(slots(root)).toEqual(['day', ...Array(29).fill('to-come')]);
     expect(root.querySelector('.chart-bars button i')?.className).toBe('today week');
@@ -60,10 +63,10 @@ describe('the 30-day chart fills from the left (#412)', () => {
     expect([...root.querySelectorAll('.chart-bars button i')].map((i) => i.classList.contains('week'))).toEqual([true, true, true]);
     expect([caption(root), axis(root)]).toEqual(['First 3 days', ['first day → today']]);
     expect(label(root)).toMatch(/^Focus per day, the first 3 days, 2026-12-01 to today\./);
-    // Each habit's strip runs from its own first session the same way.
-    const strip = root.querySelector('li.habit .strip')!;
+    // Each planet's strip runs from its own first session the same way.
+    const strip = moonStrip(root)!;
     expect([...strip.querySelectorAll('i')].map((i) => i.className)).toEqual(['week', 'week', 'week', ...Array(27).fill('to-come')]);
-    expect(strip.getAttribute('aria-label')).toBe('Reading, 3 days from its first session: 7 days · 2h 30m · 3 days · 2h 30m');
+    expect(strip.getAttribute('aria-label')).toBe('Moon, 3 days from its first session: 7 days · 2h 30m · 3 days · 2h 30m');
   });
 
   it('names the first day at the left and today under its column once they stand apart, the older days paler', () => {
@@ -78,7 +81,7 @@ describe('the 30-day chart fills from the left (#412)', () => {
     const root = almanacOf(earlier(40));
     expect(slots(root)).toEqual(Array(30).fill('day'));
     expect([caption(root), axis(root)]).toEqual(['Last 30 days', ['30 days ago', 'today']]);
-    expect(root.querySelector('li.habit .strip')?.getAttribute('aria-label')).toBe('Reading, last 30 days: 7 days · 0 min · 30 days · 0 min');
+    expect(moonStrip(root)?.getAttribute('aria-label')).toBe('Moon, last 30 days: 7 days · 0 min · 30 days · 0 min');
   });
 });
 
@@ -87,7 +90,7 @@ describe('today’s strip (#471)', () => {
   /** Writing on the Moon from 9:20 to 9:45 on the first day, the breather it banked taken from 9:50, `ms` into the day. */
   const rested = (ms: number): GameState => {
     const at = 9 * HOUR + 20 * MIN;
-    const s = acted(advanceTo(initialState(5), at), { type: 'seeOpening', at }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at }, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
+    const s = acted(advanceTo(initialState(5), at), { type: 'seeOpening', at }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at });
     const ended = acted(advanceTo(s, at + 25 * MIN), { type: 'endFocus', at: at + 25 * MIN }, { type: 'dismiss', at: at + 25 * MIN });
     return advanceTo(acted(advanceTo(ended, at + 30 * MIN), { type: 'takeBreather', at: at + 30 * MIN }), ms);
   };

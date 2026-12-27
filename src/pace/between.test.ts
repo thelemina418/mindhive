@@ -14,7 +14,7 @@ const MIN = 60_000;
  * choose between.
  */
 function tendedWith(jelly: number): GameState {
-  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const back = acted(advanceTo(s, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
   return { ...back, jelly: D(jelly) };
 }

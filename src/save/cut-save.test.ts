@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode } from './codec';
+import { withPlanets } from './planet-migration';
 import { NO_QUEEN, advanceTo, bees, initialState, returnReport, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D, sub, type Num } from '../engine/num';
@@ -22,6 +23,8 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v35-mid-session.sa
 
 /** The fixture's state as version 35 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** The fixture with its state changed by `change`. */
@@ -47,8 +50,8 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
 
   it('keeps everything real time and the ladder earned', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'attuning', 'heldSinceSwarm', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
-      expect(loaded[field], field).toEqual(before[field]);
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun']) {
+      expect(loaded[field], field).toEqual(kept[field]);
     }
     expect((loaded.ladder as GameState['ladder']).defeats.length).toBeGreaterThan(3);
     expect((loaded.ladder as GameState['ladder']).completions).toHaveLength(1);
@@ -90,7 +93,7 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     const loaded = load();
     const later = advanceTo(loaded, loaded.clock! + 10 * 60_000);
     const ended = acted(later, { type: 'endFocus', at: later.clock! });
-    expect(returnReport(ended).find((l) => l.kind === 'header')).toMatchObject({ name: '17 min of focus', value: 'Writing' });
+    expect(returnReport(ended).find((l) => l.kind === 'header')).toMatchObject({ name: '17 min of focus', value: '☽ Moon', detail: 'Writing' });
   });
 
   it('loads a save whose session and report kept a half of another shell', () => {

@@ -32,7 +32,7 @@ const leftAt = (vows: Vows, by: Vows = {}): GameState => swarmed(take(fulfilled(
 const leftUnder = (...vows: VowId[]): GameState => leftAt(Object.fromEntries(vows.map((v) => [v, 1])));
 
 /** `s` played for `seconds` of a focus session. */
-const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: s.clock! }), seconds, 'focus');
+const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! }), seconds, 'focus');
 
 /** The jelly Lilith pays falling under `vows` with `defeats` before. */
 const pays = (vows: Vows, defeats: readonly Defeat[]): number => {
@@ -63,7 +63,7 @@ describe('the vows offered (spec 09, What lasts)', () => {
     const aside = acted(taken, { type: 'setAsideVow', vow: 'adamant', at: AT });
     expect(aside.nextVows).toEqual({});
     expect(permits(aside, { type: 'setAsideVow', vow: 'adamant' })).toEqual({ refused: true });
-    const focus = acted(b, { type: 'beginFocus', habit: null, minutes: null, at: AT });
+    const focus = acted(b, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: AT });
     expect(permits(focus, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ waits: 'focus' });
   });
 

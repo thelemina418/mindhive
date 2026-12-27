@@ -287,7 +287,7 @@ describe('the Shrine (spec 09, The shape)', () => {
   it('names one melissa and several melissae in the return report', () => {
     const told = (n: number): string | null | undefined => {
       const s = raised(advanceTo(crafted({}, 60, 'gamaliel'), 0), { shrine: 1 });
-      const begun = acted({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, melissae: n } } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+      const begun = acted({ ...s, orders: { ...s.orders, wants: { ...s.orders.wants, melissae: n } } }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
       return returnReport(acted(advanceTo(begun, 1_500_000), { type: 'endFocus', at: 1_500_000 })).find((l) => l.kind === 'bees')?.detail;
     };
     expect(told(1)).toMatch(/1 melissa(,|$)/);

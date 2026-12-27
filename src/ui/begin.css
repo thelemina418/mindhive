@@ -4,7 +4,7 @@
  * A modal over the whole screen, as the reports are (report.css): the scrim
  * dims everything behind it and the sheet stands centred on it, in the
  * dialog's ink outline (controls.css). It hangs from one height, so opening
- * a new habit's fields grows it downward and nothing above them moves.
+ * a new habit's field grows it downward and nothing above them moves.
  */
 .begin-modal {
   position: fixed;
@@ -49,7 +49,7 @@
   margin-bottom: 0.5rem;
 }
 
-/* ---------- Habits: chips, each with its planet's symbol. They wrap, and never scroll sideways. ---------- */
+/* ---------- Habits: chips, the chosen planet's own. They wrap, and never scroll sideways. ---------- */
 
 .begin-focus .chips {
   display: flex;
@@ -71,18 +71,12 @@
   white-space: nowrap;
 }
 
-/* A long name is clipped; its planet never is. */
+/* A long name is clipped. */
 .begin-focus .chip .name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.375;
-}
-
-.begin-focus .chip .planet {
-  flex: none;
-  font-size: 1.125rem;
-  font-weight: 400;
 }
 
 /* New habit: the plus is drawn, not said, and its outline is the pencil's dashes, a place not yet filled. */
@@ -100,30 +94,13 @@
     linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
 }
 
-/* The chip opened in its place: the name, then the planets free to take a habit, one segment each. Beside the chips where there is room, else on the next line. */
-.begin-focus .new-habit {
-  flex: 1 1 19rem;
+/* The chip opened in its place: the new habit's name. Beside the chips where there is room, else on the next line. */
+.begin-focus input.new-habit {
+  flex: 1 1 11rem;
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.begin-focus .new-habit input {
-  flex: 1 1 7rem;
-  min-width: 0;
+  max-width: 19rem;
   height: 2.375rem;
   font-size: 0.9375rem;
-}
-
-.begin-focus .new-habit .choice button {
-  box-sizing: border-box;
-  width: 2.125rem;
-  height: 2.375rem;
-  padding: 0;
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1;
 }
 
 /* ---------- Lengths: five large choices, one row, each its figure over its word. ---------- */
@@ -192,82 +169,6 @@
 .begin-focus .length-mark {
   width: 2.625rem;
   height: 1.5rem;
-}
-
-/* ---------- The planet the session feeds (PlannedPlanet.tsx): a group under its rule, the same lines for every planet. ---------- */
-
-.planned-planet {
-  margin-top: 1.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--rule);
-  font-size: 0.875rem;
-  line-height: 1.375rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.planned-planet p {
-  margin: 0;
-}
-
-.planned-planet .who {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-}
-
-.planned-planet .planet-name {
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-.planned-planet .planet {
-  margin-right: 0.4375rem;
-  font-weight: 400;
-}
-
-.planned-planet .building {
-  margin-left: auto;
-}
-
-.planned-planet .myth {
-  margin-bottom: 0.25rem;
-}
-
-.planned-planet .name {
-  color: var(--soft);
-}
-
-.planned-planet :is(.suits, .strengthens, .way) {
-  display: grid;
-  grid-template-columns: 5.75rem minmax(0, 1fr);
-}
-
-.planned-planet .way .hours {
-  display: flex;
-  gap: 0.75rem;
-  white-space: nowrap;
-}
-
-/* The way to the next free level: the hours credited in ink, and past them this session's in the pencil's hatching. */
-.planned-planet .meter {
-  position: relative;
-  flex: 1 1 1rem;
-  align-self: center;
-  height: 0.5rem;
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
-}
-
-.planned-planet .meter i {
-  position: absolute;
-  inset: 0 auto 0 0;
-}
-
-.planned-planet .meter .done {
-  background: var(--ink);
-}
-
-.planned-planet .meter .ahead {
-  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 4px);
 }
 
 /* ---------- The one line: what the session banks, or why Begin waits, in one place of one height. ---------- */
@@ -367,10 +268,5 @@
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 0.5rem;
-  }
-
-  /* A line that wraps on a narrow sheet keeps two lines for every planet, so none moves Begin. */
-  .planned-planet :is(.myth, .suits, .strengthens) {
-    min-height: 2.75rem;
   }
 }

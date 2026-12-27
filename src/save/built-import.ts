@@ -6,6 +6,7 @@
 import { attempt, carriedDeedsOn, carriedOn, initialState, isPlanet, type Deeds, type GameState, type HistoryEntry, type Planet } from '../engine/engine';
 import { Unreadable } from './codec';
 import { envelopeSeed } from './envelope-seed';
+import { planetIntentions, planetPlan } from './planet-migration';
 import { habitsFit, isPlain, type Plain } from './shape';
 
 /** The game as built's final save version: the only one imported. */
@@ -55,10 +56,10 @@ function planetTimeOf(planetTime: unknown): Partial<Record<Planet, number>> {
   return out;
 }
 
-/** The intentions kept exactly: minutes per habit id. */
-function intentionsOf(intentions: unknown): Record<string, number> {
+/** Each planet's intention, from its active habits' as built. */
+function intentionsOf(intentions: unknown, habits: GameState['habits']): GameState['intentions'] {
   if (!isPlain(intentions) || !Object.values(intentions).every(isCount)) throw new Unreadable('built intentions');
-  return intentions as Record<string, number>;
+  return planetIntentions(intentions as Record<string, number>, habits);
 }
 
 /** The shells fallen in the built save's last hive: each planetary and zodiacal shell whose cell is open. */
@@ -83,12 +84,11 @@ function deedsOf(s: Plain): Deeds {
   };
 }
 
-/** The built plan's habit and length; its Hour is dropped. */
-function planOf(plan: unknown): GameState['plan'] {
-  if (!isPlain(plan)) return { habit: null, length: null };
-  const habit = typeof plan.habit === 'string' ? plan.habit : null;
+/** The built plan's planet, its habit's, and its length; its Hour is dropped. */
+function planOf(plan: unknown, habits: GameState['habits']): GameState['plan'] {
+  if (!isPlain(plan)) return { planet: null, habit: null, length: null };
   const length = plan.length === 'untimed' || typeof plan.length === 'number' ? plan.length : null;
-  return { habit, length };
+  return { ...planetPlan(typeof plan.habit === 'string' ? plan.habit : null, habits), length };
 }
 
 /**
@@ -105,6 +105,7 @@ export function importBuilt(blob: Plain): GameState {
   const s = blob.state;
   if (!isPlain(s) || !isSeconds(s.credited) || !habitsFit(s.habits) || !isCount(s.habitCount)) throw new Unreadable('built state');
   const fresh = initialState();
+  const habits = s.habits as GameState['habits'];
   const planetTime = planetTimeOf(s.planetTime);
   const deeds = deedsOf(s);
   return {
@@ -112,12 +113,11 @@ export function importBuilt(blob: Plain): GameState {
     credited: s.credited,
     planetTime,
     carried: carriedOn({ planetTime }),
-    habits: s.habits as GameState['habits'],
+    habits,
     habitCount: s.habitCount,
-    heldSinceSwarm: Array.isArray(s.heldSinceBivouac) ? s.heldSinceBivouac.filter(isPlanet) : [],
-    intentions: intentionsOf(s.intentions),
-    history: historyOf(s.history, s.habits as GameState['habits']),
-    plan: planOf(s.plan),
+    intentions: intentionsOf(s.intentions, habits),
+    history: historyOf(s.history, habits),
+    plan: planOf(s.plan, habits),
     mute: s.mute === true,
     // The game as built had one sheet: its import follows the system, as a new game does.
     sheet: 'system',

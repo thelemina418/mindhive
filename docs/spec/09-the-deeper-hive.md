@@ -1,6 +1,6 @@
 # 09: The deeper hive
 
-> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the planner opens on the planets, and a shell is "it", its alarm its unrest and its raids surges. Not built.
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the planner opens on the planets (built by #531), and a shell is "it", its alarm its unrest and its raids surges (not built).
 
 What the hive is made of, how it grows, and what stops it. Decided by the author on 2026-12-23 and 24, in a design grilling after playing `t3/progression` into A'arab Zaraq and in three played rounds of a prototype (`prototypes/deeper-hive/` on the branch `prototype/deeper-hive`; Gamaliel fell at 3:04, Samael at 2:16). ADRs [0033](../adr/0033-each-planet-owns-one-lever.md), [0034](../adr/0034-only-her-shell-is-a-wall.md) and [0035](../adr/0035-some-ground-turns-strike-some-magic.md) say why.
 
@@ -64,7 +64,7 @@ The caste mix, the soldiers' share, bees moved by hand between castes, harrying 
 - **One of each kind, and they are the Heart's** *(#520, ADR 0036; each stood on a held cell before)*. None stands on the map, takes a cell from the workers, or can be lost. The Heart is ☉'s building, raised as the rest are.
 - **Raised for honey, at once, in tending**, from its row in the panel, without end.
 - **A level** gives its caste more room, trains it faster, and strengthens each bee's work a little. Room is the most of it: bees stay the scarce thing.
-- **Free levels.** A planet's level is free levels on its building, in every hive, once it has been raised to level 1. `12 + 3` works as 15 and is priced as 12. During a focus session of that planet's habit they count half again (ADR 0022); room does not, so no bee is trained for room that goes when the session ends.
+- **Free levels.** A planet's level is free levels on its building, in every hive, once it has been raised to level 1. `12 + 3` works as 15 and is priced as 12. During a focus session given to that planet they count half again (ADR 0022); room does not, so no bee is trained for room that goes when the session ends.
 - **The Heart's cell.** Its level strengthens every caste, by 7% a level, wherever the bees work. **The melissae's work it strengthens in full** (16%), since they never stand on the front's cells.
 
 **No building rises during a session** *(agreed)*. What changes while the player works is ground, cell levels, bees, honey and pollen.
@@ -294,7 +294,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 - **What is seldom set is one step off**: the exact number wanted, behind `All`, and the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`25 wanted`, `to the front`).
 - **The training queue is one line under the bar of all the castes** *(#521)*: the next bees, first at the left, each a block in its caste's fill, those of one caste in a row together with their number. A button for each caste whose building is raised adds one at the end, and pressing a block takes one out. It plays itself out in a session, in sight.
 - **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
-- **The session planner shows the habit's planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
+- **The session planner shows the planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
 - **On the map**: a cell's class must be readable without selecting it, and so must pollen. The author could not tell the prototype's first marks for these apart. The marks are `DESIGN.md`'s, drawn by the ticket that brings each.
 
@@ -406,7 +406,7 @@ What the build settled:
 - **Sharing evenly** goes by proportion: of the castes that may be trained, the one with the least of what is wanted of it, ties nurses, builders, soldiers. All their buildings train side by side.
 - **Where the share of two in five** would be broken, a bee that is ready waits for a free worker.
 - **Moving and stopping.** A building on ground she took may be raised, and stays stopped until its cell is retaken or it is moved. Its caste is kept and is not counted by the queue as short.
-- **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session on the planet's own habit, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
+- **A free level acts from the second practice earns it**, in the middle of a session too. The half again acts only through a focus session given to the planet, not in the breather after it, and not on time the honesty report credits later. In that session the row reads `12 + 4.5`.
 - **The Heart** has no `room`: its workers have the ground's places. It starts at level 0, and its workers work at the plain rate until it is raised.
 - **The gain a row promises** is read by raising a copy of the hive and measuring what its next second makes (`levers.test.ts` tests each lever against `play`). Since #477 it is read with the bees the next level would come to have, named in the row (`with 6`), so a first level no longer reads `0 → 0`.
 - **On the map** a level is a long bar for each five and a short one for each over; a stopped building is drawn faint. A plain click still only selects: a building moves by drag or by `Move` on its card.
@@ -450,7 +450,7 @@ What the build settled:
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
 - **A building's gain** counts the bees the next level would come to have: those wanted, that it has room for, that the workers to spare can become. The button says what is gained, `+1.65/s`, and the caste's settings the whole of it, `strike 7.05/s with 6 soldiers, room +3` (#500). An armoury whose front would still hold says so.
 - **A number that rises** by the player's doing is written up into its place once. In a session none is marked.
-- **The planner's planet** is ☉ with no habit, which strengthens nothing: only a session of a planet's own habit counts its free levels half again. ☽ and ☿ say that their building comes on a later shell, and how many free levels wait; so does ♄ on Propylaia.
+- **The planner's planet** is the one chosen (spec 10, part 1), ☉ like any other: a session given to it counts the Heart's free levels half again. ☽ and ☿ say that their building comes on a later shell, and how many free levels wait; so does ♄ on Propylaia.
 - **The plain player** buys first, then raises combs one after another while one gains honey now.
 
 ### #479: her raids, and chandlers' wax
@@ -664,6 +664,12 @@ The rules are above, under **Works**. The plain player orders none, so no pin mo
 - **The Lodge's row counts them**: `449/s · Works 0/3`. `raising cells` gives way there, for the room.
 - **The return report** counts those built.
 - **The save is version 46**: an older hive plays on with no Work.
+
+### #531: a session is given to a planet
+
+Spec 10, part 1, which holds the rule and what the build settled. It moves no pin: the plain player had a habit on each planet, and its times to Thagirion's fall are the same to the minute. Only a player who focused on no habit gains, whose sessions are given to ☉ now and count the Heart's free levels half again.
+
+- **The save is version 47.**
 
 ## Order of building
 

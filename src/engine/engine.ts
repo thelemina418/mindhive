@@ -2,7 +2,7 @@
  * The engine's one door: `apply` for actions, `advance` and `advanceTo` for
  * time. The engine is pure: it never reads a clock, and is handed every time.
  */
-import { archiveHabit, createHabit, reattuneHabit, renameHabit, restoreHabit, setIntention } from './habits';
+import { archiveHabit, createHabit, moveHabit, renameHabit, restoreHabit, setIntention, setLabel, setOwnLine } from './habits';
 import { answerHonesty, away, closeStretch, creditAndPlay, elapsedSeconds, endFocus, endsAfter, holdsAway, holdsInStretch, join, levelledPlanet, pauseFocus } from './focus';
 import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
@@ -61,15 +61,15 @@ export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type D
 export { SLEEPERS, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsHeld, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
-export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacHabit, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
+export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacLabel, type AlmanacPlanet, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
 export { breatherRate, huskPace, realSeconds, secondsAhead } from './rates';
 export { between, stepAhead, type Between } from './between';
 export { begunWithRegnum, regnumReach, regnumLine, regnumMilestone, regnumRank } from './regnum';
 export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
-export { attunablePlanets, attuningTo, isIntention, mayReattune, mayRestore, nameTaken, nextHabitId } from './habits';
+export { isIntention, mayOwn, nameTaken, nextHabitId, OWN_LINE_MOST } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
-export { isFocusLength, isNewHabit, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
+export { isFocusLength, isNewHabit, lastLabel, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
 export { breatherLength } from './breather';
 export { stepShare } from './play';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
@@ -99,7 +99,7 @@ export function apply(state: GameState, action: Action): GameState {
   if (permits(state, action) !== true) return state;
   switch (action.type) {
     case 'beginFocus':
-      return beginFocus(state, action.habit, action.minutes, action.at);
+      return beginFocus(state, action.planet, action.habit, action.minutes, action.at);
     case 'setPlan':
       return setPlan(state, action);
     case 'endFocus':
@@ -122,13 +122,17 @@ export function apply(state: GameState, action: Action): GameState {
     case 'renameHabit':
       return renameHabit(state, action.habit, action.name);
     case 'setIntention':
-      return setIntention(state, action.habit, action.minutes);
+      return setIntention(state, action.planet, action.minutes);
+    case 'setOwnLine':
+      return setOwnLine(state, action.planet, action.line);
+    case 'setLabel':
+      return setLabel(state, action.entry, action.habit);
     case 'archiveHabit':
       return archiveHabit(state, action.habit);
     case 'restoreHabit':
       return restoreHabit(state, action.habit);
-    case 'reattuneHabit':
-      return reattuneHabit(state, action.habit, action.planet);
+    case 'moveHabit':
+      return moveHabit(state, action.habit, action.planet);
     case 'hide':
       return { ...state, visible: false };
     // Showing the tab closes an untimed session's hidden stretch, judged by its length.
@@ -184,7 +188,7 @@ export function apply(state: GameState, action: Action): GameState {
 
 /**
  * Passes `seconds` of time in `mode`. Tending changes nothing: the hive is
- * frozen. Visible focus is trusted: credited (to the habit's planet too) and
+ * frozen. Visible focus is trusted: credited (to the session's planet too) and
  * played at once. Hidden focus past the plan is held for the honesty report,
  * neither credited nor played. A breather plays the hive faster and credits
  * no time. Zero, negative or non-finite `seconds` change nothing, so credited
@@ -206,7 +210,7 @@ function pass(state: GameState, seconds: number, mode: Mode): GameState {
 function passWithin(state: GameState, seconds: number, mode: Mode): GameState {
   if (mode === 'breather') return state.session.mode === 'breather' ? breathe(state, seconds) : play(state, seconds);
   const s = state.session;
-  const planet = levelledPlanet(state, s.habit);
+  const planet = levelledPlanet(state);
   if (mode === 'focus' && holdsAway(state)) {
     const held = away(seconds, planet);
     if (holdsInStretch(state)) return { ...state, session: { ...s, stretch: join(s.stretch, held) } };

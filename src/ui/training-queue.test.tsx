@@ -68,7 +68,7 @@ describe('the training queue’s line', () => {
   it('has no control in a session, and plays itself out', () => {
     const app = playing(queued('soldiers', 'soldiers'));
     const had = bees(app.host.state.value).soldiers;
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 50, at: app.at() });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: app.at() });
     app.pass(1000);
     expect(line(app).querySelectorAll('button')).toHaveLength(0);
     expect(textOf(line(app).querySelector('.run'))).toBe('2');

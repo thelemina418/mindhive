@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { signal } from '@preact/signals';
 import { render } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CLASSES, classOf, fullShellHold, grimoireEntries, heartOf, isOpen, leverReadout, magics, neighbours, shellById, shellOf, strikePlanOf, strikes, TUNING, type GameState, type ShellId } from '../engine/engine';
@@ -20,7 +21,7 @@ const listedPages = (s: GameState): string[] => grimoireEntries(s).map((e) => e.
 /** The planner's lines for the Moon, on `shell` with `hours` of it practised. */
 const planned = (state: GameState, hours: number): string => {
   const el = document.createElement('div');
-  render(<PlannedPlanet state={{ ...state, planetTime: { Moon: hours * 3600 } }} planet="Moon" habit minutes={25} />, el);
+  render(<PlannedPlanet state={{ ...state, planetTime: { Moon: hours * 3600 } }} planet="Moon" minutes={25} writing={signal<string | null>(null)} onOwn={() => {}} />, el);
   return textOf(el)!;
 };
 
@@ -188,7 +189,7 @@ describe('magic on a cell of hers', () => {
     expect(cellsOf(s, 'building:shrine')).toEqual(['0,0']);
     expect(rowsOn(s, Object.keys(magics(s))[0]!)).toContain('melissae');
     expect(readMap(s).posts.get('0,0')!.melissa).toBe(12);
-    const focus = acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const focus = acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     const melissa = { caste: 'melissa', edge: null, path: [] };
     expect(motionOf(workOf(focus), { ...melissa, post: '0,0' })).toBe('swell');
     expect(workOf(s)).toBeNull();

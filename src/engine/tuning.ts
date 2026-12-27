@@ -60,7 +60,7 @@ export const TUNING = {
    * A building's next level costs `price × priceGrowth^level` honey, the same
    * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
    * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
-   * planet's free levels count × `own` in a focus session of its habit, but
+   * planet's free levels count × `own` in a focus session given to it, but
    * never for room. `workers` is the share of the bees that stays workers;
    * `queue` is the most bees the training queue holds.
    * A planet whose lever is not built yet is null: ☿ is #485's.
@@ -101,7 +101,7 @@ export const TUNING = {
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
    * ☉'s level thresholds, in hours of all credited focus time (ADR 0011): ☉
-   * levels from every session, whatever its habit. Beyond the table each gap
+   * levels from every session, whichever planet it is given to. Beyond the table each gap
    * is one hour longer than the last, as `planetLevels`.
    */
   sunLevels: [0.5, 2, 5.5, 9, 15.5, 24, 34, 45.5, 59, 80.5, 108, 140, 190, 250] as readonly number[],

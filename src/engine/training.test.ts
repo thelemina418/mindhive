@@ -70,7 +70,7 @@ describe('what is wanted (spec 09, Bees)', () => {
     const s = trainers(30);
     for (const want of [0, 3, 5]) expect(permits(s, { type: 'setWant', caste: 'soldiers', want }), `${want}`).toBe(true);
     for (const want of [6, -1, 1.5, Number.NaN, 'all'] as const) expect(permits(s, { type: 'setWant', caste: 'soldiers', want }), `${want}`).toEqual({ refused: true });
-    const focused = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    const focused = acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
     expect(permits(focused, { type: 'setWant', caste: 'soldiers', want: 3 })).toEqual({ waits: 'focus' });
     expect(permits(focused, { type: 'setQueue', queue: ['nurses'] })).toEqual({ waits: 'focus' });
   });

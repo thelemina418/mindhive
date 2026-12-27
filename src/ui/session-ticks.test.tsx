@@ -33,7 +33,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const seen = (): GameState => acted(advanceTo(army({ ...initialState(5), hive: { ...initialState(5).hive, ...broodOf(30) } }), 0), { type: 'seeOpening', at: 0 });
 /** An untimed session half an hour in, the hive having taken some cells; one older change, from before version 25, kept with no cell. */
 function playing(): GameState {
-  const s = advanceTo(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 0), 30 * MIN);
+  const s = advanceTo(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 0), 30 * MIN);
   const first = s.hive.changes.find((c) => c.step > s.session.from!.played)!;
   return { ...s, hive: { ...s.hive, changes: [{ step: first.step, won: false }, ...s.hive.changes] } };
 }

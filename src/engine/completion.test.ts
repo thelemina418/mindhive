@@ -10,7 +10,7 @@ const jelly = (s: GameState): number => s.jelly.toNumber();
 
 /** `state`, its clock at `at` (ms), focused for `minutes` untimed and ended, the report left showing. */
 const sessionFrom = (state: GameState, at: number, minutes: number): GameState => {
-  const s = acted(advanceTo(state, at), { type: 'beginFocus', habit: null, minutes: null, at });
+  const s = acted(advanceTo(state, at), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at });
   const end = at + minutes * MIN;
   return acted(advanceTo(s, end), { type: 'endFocus', at: end });
 };
@@ -57,7 +57,7 @@ describe('her completion (spec 06, Between shells)', () => {
   });
 
   it('with cells of hers left at the fall, the hive plays on to them, the Goal and the Swarm line saying so', () => {
-    const s = advance(acted(advanceTo(oneLeft(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 1, 'focus');
+    const s = advance(acted(advanceTo(oneLeft(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 1, 'focus');
     expect(fallen(s)).toBe(true);
     expect(completed(s, 'lilith')).toBe(false);
     expect(goal(s)).toBe(`Take every cell of ${shellOf(s).name}`);

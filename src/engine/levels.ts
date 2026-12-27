@@ -1,10 +1,9 @@
 /**
  * Planet levels: real-life progress earned by credited focus time, ☉ from
- * all of it and every other planet from its habit's sessions. Levels never
+ * all of it and every other planet from the sessions given to it. Levels never
  * reset (ADR 0002). A level gives nothing yet (spec 09). Pure.
  */
 import { TUNING } from './tuning';
-import { activeHabits } from './habit-lookups';
 import { PLANETS, type Planet } from './planets';
 import type { GameState } from './state';
 
@@ -63,13 +62,11 @@ export interface PlanetReadout {
   readonly hours: number;
   /** The credited hours its next level still needs. */
   readonly toNext: number;
-  /** The id of the active habit attuned to it, or null with none. */
-  readonly habit: string | null;
 }
 
 /** Each planet in Tree order, as `PlanetReadout` reads it. */
-export const planetReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): PlanetReadout[] =>
+export const planetReadout = (state: Pick<GameState, 'planetTime'>): PlanetReadout[] =>
   PLANETS.map((planet) => {
     const { level, hours, next } = levelProgress(state, planet);
-    return { planet, level, hours, toNext: next - hours, habit: activeHabits(state).find((h) => h.planet === planet)?.id ?? null };
+    return { planet, level, hours, toNext: next - hours };
   });

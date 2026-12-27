@@ -11,7 +11,7 @@ import { begunAgain, fakeStorage, KEY } from './store.test-helper';
 function midSession(): GameState {
   const s = saved(50);
   const at = s.clock!;
-  return advanceTo(acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at }), at + 10 * 60_000);
+  return advanceTo(acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at }), at + 10 * 60_000);
 }
 
 /** `state` as version 19 saved it: no tally in the hive or in the session's start. */

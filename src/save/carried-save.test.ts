@@ -3,14 +3,14 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { initialState, type GameState } from '../engine/engine';
-import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 
 const H = 3600;
 
 /** `state` as version 9 saved it: no `carried`. */
 const v9 = (state: GameState) => {
-  const { carried: _, ...old } = state;
+  const { carried: _, ...old } = beforePlanets(state);
   return JSON.stringify({ format: 'hive', version: 9, revision: 1, savedAt: 0, state: encode(old) });
 };
 

@@ -1,11 +1,11 @@
 /**
  * The Almanac (GLOSSARY.md): a planning view over real-life progress, built purely
- * from the history, the habits and the intentions. It has no effect on the
- * hive, and holds no streaks and no penalties.
+ * from the history, the habits and the intentions, by planet (spec 10, part
+ * 1). It has no effect on the hive, and holds no streaks and no penalties.
  */
 import { PLANETS, type Planet } from './planets';
-import { habitById } from './habit-lookups';
-import { isSession, type GameState, type Habit, type HistoryEntry, type SessionEntry } from './state';
+import { habitById, habitsUnder } from './habit-lookups';
+import { isSession, type GameState, type HistoryEntry, type SessionEntry } from './state';
 
 /**
  * The host's local day for a wall-clock time (ms), as a key that is equal for
@@ -14,12 +14,22 @@ import { isSession, type GameState, type Habit, type HistoryEntry, type SessionE
  */
 export type LocalDay = (ms: number) => string;
 
-/** One habit as the Almanac shows it. Times are credited seconds. */
-export interface AlmanacHabit {
-  readonly id: string;
-  readonly name: string;
+/** A label's part of a planet's focus time: a habit's, or the sessions with none. Times are credited seconds. */
+export interface AlmanacLabel {
+  /** The habit's id, or null for the sessions with no label. */
+  readonly id: string | null;
+  /** The habit's name, or null for the sessions with no label. */
+  readonly name: string | null;
+  /** Whether it is an active habit under the planet now, so offered as a label; a moved or archived one keeps its past here. */
+  readonly offered: boolean;
+  /** The credited time of the planet's sessions it labels. */
+  readonly total: number;
+}
+
+/** One planet as the Almanac shows it, from the sessions given to it: ☉'s are its own, not all the focus that levels it. Times are credited seconds. */
+export interface AlmanacPlanet {
   readonly planet: Planet;
-  /** All credited time on the habit. */
+  /** All credited time given to it. */
   readonly total: number;
   /** Credited time today. */
   readonly today: number;
@@ -35,16 +45,22 @@ export interface AlmanacHabit {
   readonly toCome: number;
   /** The daily target in minutes, or null when none is set. */
   readonly intention: number | null;
+  /** Its time by label: its habits in the order made, then those it has time of but holds no longer, then the sessions with none, if any. */
+  readonly labels: readonly AlmanacLabel[];
 }
 
-/** One ended session or breather. A breather has no habit and credits no time. */
+/** One ended session or breather. A breather has no planet and credits no time. */
 export interface AlmanacRow {
+  /** Its place in the history: what `setLabel` names it by. */
+  readonly entry: number;
   readonly kind: HistoryEntry['kind'];
   readonly at: number;
   /** The local day it ended on. */
   readonly day: string;
-  /** The habit's name, or null for a breather or a session with no habit. */
-  readonly habit: string | null;
+  /** The planet it was given to, or null for a breather. */
+  readonly planet: Planet | null;
+  /** Its label: the habit's id and name, or null with none. */
+  readonly label: { readonly id: string; readonly name: string } | null;
   /** Credited seconds: none for a breather. */
   readonly credited: number;
   /** The time it ran, in seconds: a session's credited time, a breather's time run. */
@@ -54,7 +70,7 @@ export interface AlmanacRow {
 /** One local day's credited focus time, for the 30-day chart. */
 export interface AlmanacDay {
   readonly day: string;
-  /** Credited seconds, all habits together. */
+  /** Credited seconds, all planets together. */
   readonly seconds: number;
 }
 
@@ -70,8 +86,6 @@ export interface AlmanacStats {
   readonly sessions: number;
   /** The longest session's credited time; 0 before any. */
   readonly longest: number;
-  /** Planet time per planet, in Tree order, leaving out a planet with none. */
-  readonly planets: readonly { readonly planet: Planet; readonly seconds: number }[];
   /**
    * The 30-day chart's days, oldest first, ending today: from the player's
    * first day (the day their first focus session began; today before any),
@@ -83,10 +97,8 @@ export interface AlmanacStats {
 }
 
 export interface Almanac {
-  /** The habits not archived: the Almanac's rows. */
-  readonly habits: readonly AlmanacHabit[];
-  /** The archived habits, their time still counted (ADR-0002). */
-  readonly archived: readonly AlmanacHabit[];
+  /** The seven planets, in Tree order. */
+  readonly planets: readonly AlmanacPlanet[];
   readonly stats: AlmanacStats;
   /** Sessions and breathers, oldest first. */
   readonly history: readonly AlmanacRow[];
@@ -146,58 +158,58 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
   };
   const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
-  const ofHabit = (h: Habit): AlmanacHabit => {
-    const own = sessions.filter((e) => e.habit === h.id);
+  const ofPlanet = (planet: Planet): AlmanacPlanet => {
+    const own = sessions.filter((e) => e.planet === planet);
     const perOwn = perDay(own);
     const chart = chartDays(now, localDay, own[0] ? beganAt(own[0]) : null);
+    const label = (id: string | null, offered: boolean): AlmanacLabel => ({
+      id,
+      name: habitById(state, id)?.name ?? null,
+      offered,
+      total: sum(own.filter((e) => e.habit === id).map((e) => e.credited)),
+    });
+    const offered = habitsUnder(state, planet).map((h) => h.id);
+    const past = state.habits.map((h) => h.id).filter((id) => !offered.includes(id) && own.some((e) => e.habit === id));
     return {
-      id: h.id,
-      name: h.name,
-      planet: h.planet,
+      planet,
       total: sum(own.map((e) => e.credited)),
       today: perOwn.get(localDay(now)) ?? 0,
       last7: month.map((d) => perOwn.get(d) ?? 0),
       days: chart.days.map((d) => perOwn.get(d) ?? 0),
       toCome: chart.toCome,
-      intention: state.intentions[h.id] ?? null,
+      intention: state.intentions[planet] ?? null,
+      labels: [...offered.map((id) => label(id, true)), ...past.map((id) => label(id, false)), ...(own.some((e) => e.habit === null) ? [label(null, false)] : [])],
     };
   };
 
   const all = perDay(sessions);
   const chart = chartDays(now, localDay, sessions[0] ? beganAt(sessions[0]) : null);
   const days = chart.days.map((day) => ({ day, seconds: all.get(day) ?? 0 }));
-  const planets = PLANETS.filter((p) => (state.planetTime[p] ?? 0) > 0).map((planet) => ({ planet, seconds: state.planetTime[planet]! }));
   const stats: AlmanacStats = {
     total: sum(sessions.map((e) => e.credited)),
     week: sum(month.map((d) => all.get(d) ?? 0)),
     today: all.get(localDay(now)) ?? 0,
     sessions: sessions.length,
     longest: Math.max(0, ...sessions.map((e) => e.credited)),
-    planets,
     days,
     toCome: chart.toCome,
   };
 
-  const row = (e: HistoryEntry): AlmanacRow => {
+  const row = (e: HistoryEntry, entry: number): AlmanacRow => {
     const day = localDay(e.at);
-    if (e.kind === 'breather') return { kind: e.kind, at: e.at, day, habit: null, credited: 0, seconds: e.seconds };
-    return { kind: e.kind, at: e.at, day, habit: habitById(state, e.habit)?.name ?? null, credited: e.credited, seconds: e.credited };
+    if (e.kind === 'breather') return { entry, kind: e.kind, at: e.at, day, planet: null, label: null, credited: 0, seconds: e.seconds };
+    const habit = habitById(state, e.habit);
+    return { entry, kind: e.kind, at: e.at, day, planet: e.planet, label: habit ? { id: habit.id, name: habit.name } : null, credited: e.credited, seconds: e.credited };
   };
-  const history = state.history.map(row);
 
-  return {
-    habits: state.habits.filter((h) => !h.archived).map(ofHabit),
-    archived: state.habits.filter((h) => h.archived).map(ofHabit),
-    stats,
-    history,
-  };
+  return { planets: PLANETS.map(ofPlanet), stats, history: state.history.map(row) };
 }
 
 /** One mark on the day view's strip. Times are wall-clock ms. */
 export type DayBlock =
   /**
-   * A focus session: its habit's name (null for none), the planet whose
-   * treatment it wears (its habit's, ☉ for none) and its credited seconds.
+   * A focus session: its label (null for none), the planet it was given to,
+   * whose treatment it wears, and its credited seconds.
    */
   | {
       readonly kind: 'session';
@@ -253,14 +265,12 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
   const start = firstWhere(inDay - SPAN, inDay, (ms) => localDay(ms) === shown);
   const end = firstWhere(inDay, inDay + SPAN, (ms) => localDay(ms) !== shown);
 
-  // The planet it was credited to, which re-attuning leaves where it was; else its habit's now.
-  const planetOf = (e: SessionEntry): Planet => e.planet ?? habitById(state, e.habit)?.planet ?? 'Sun';
   const sessionBlock = (e: SessionEntry, from: number, to: number, credited: number): DayBlock => ({
     kind: 'session',
     start: from,
     end: to,
     habit: habitById(state, e.habit)?.name ?? null,
-    planet: planetOf(e),
+    planet: e.planet,
     credited,
   });
   const blocks: DayBlock[] = [];
@@ -276,10 +286,9 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
     if (r.at - away > from) blocks.push(sessionBlock(r, from, r.at - away, r.credited));
     blocks.push({ kind: 'held', start: r.at - away, end: r.at });
   }
-  const { mode, since, habit: on } = state.session;
+  const { mode, since, planet, habit: on } = state.session;
   if (mode !== 'tending' && since !== null) {
-    const habit = mode === 'focus' ? habitById(state, on) : null;
-    blocks.push({ kind: 'running', start: since, end: Math.max(since, now), habit: habit?.name ?? null, planet: mode === 'focus' ? (habit?.planet ?? 'Sun') : null });
+    blocks.push({ kind: 'running', start: since, end: Math.max(since, now), habit: habitById(state, on)?.name ?? null, planet });
   }
   return {
     day: localDay(inDay),

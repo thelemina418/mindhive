@@ -128,22 +128,6 @@ export interface PaceReport {
   readonly state: GameState;
 }
 
-/**
- * The plain player's habits, made before its first session and worked in
- * turn: seven, one a planet, ☉ first and the rest in Tree order (spec 07,
- * Settled; ADR 0005 amends ADR 0013's ☉, then ☽). ☉ levels from all of it,
- * every other planet from about a seventh.
- */
-export const HABITS = [
-  { name: 'Writing', planet: 'Sun' },
-  { name: 'Study', planet: 'Saturn' },
-  { name: 'Teaching', planet: 'Jupiter' },
-  { name: 'Running', planet: 'Mars' },
-  { name: 'Drawing', planet: 'Venus' },
-  { name: 'Languages', planet: 'Mercury' },
-  { name: 'Reading', planet: 'Moon' },
-] as const;
-
 /** The credited hours a run is capped at, should Shell 11 not fall first (spec 08, Pace runner: about 330, past Shell 11's target of about 285). */
 export const LADDER_HOURS = 330;
 
@@ -180,8 +164,8 @@ interface Rules {
 
 /**
  * Plays the plain player for `hours` credited hours (spec 03 to spec 06, Pace
- * runner): it makes its habits (`HABITS`), then plays a session of `minutes`,
- * ended at its plan, on its habits in rotation, goes back to tending
+ * runner): it plays a session of `minutes`,
+ * ended at its plan, given to the seven planets in turn (`ROTATION`), goes back to tending
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it does the rest of its tending (`tend`), and spends its
  * honey on the cheapest building levels (`buyLevels`), after its Queen
@@ -202,9 +186,6 @@ export const runPace = (hours: number, start: GameState = initialState(), last: 
 function playLadder(start: GameState, { hours, minutes, until, farming }: Rules): PaceReport {
   let at = start.clock ?? 0;
   let state = advanceTo(start, at);
-  for (const { name, planet } of HABITS) {
-    if (!state.habits.some((h) => !h.archived && h.planet === planet)) state = act(state, { type: 'createHabit', name, planet, at });
-  }
   const reached: ReachedMilestone[] = [];
   const fell: Fell[] = [];
   const achievements: Held[] = [];

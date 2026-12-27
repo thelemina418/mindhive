@@ -47,7 +47,7 @@ export function playedFrom(arrived: GameState, tending: (s: GameState) => GameSt
   let played = 0;
   for (; played < sessions && !fallen(state); played++) {
     state = tending(state);
-    state = act(state, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
+    state = act(state, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at });
     const end = at + SESSION_MS;
     while (state.clock! < end && !fallen(state)) {
       state = advanceTo(state, state.clock! + 1000);

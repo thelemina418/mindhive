@@ -34,7 +34,7 @@ export interface GameState {
   readonly session: Session;
   /** All credited focus time, in seconds. */
   readonly credited: number;
-  /** Credited seconds per planet: ☉ from all focus, every other planet from its habit's sessions. */
+  /** Credited seconds per planet: ☉ from all focus, every other planet from the sessions given to it. */
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   /** Whether the game's tab is visible: hidden focus time may be held. */
   readonly visible: boolean;
@@ -45,13 +45,6 @@ export interface GameState {
   readonly habits: readonly Habit[];
   /** How many habits have ever been made: the next one's id. */
   readonly habitCount: number;
-  /**
-   * The planets that have held a habit since the last swarm (ADR 0011, 0028):
-   * a planet freed by archiving takes a new habit only at the swarm.
-   */
-  readonly heldSinceSwarm: readonly Planet[];
-  /** The habits re-attuned on the Tree, each to its planet, waiting for the swarm to move them (ADR 0028). */
-  readonly attuning: Readonly<Record<string, Planet>>;
   readonly plan: Plan;
   /** The end of the last session or breather, until it is dismissed. */
   readonly report: SessionReport | BreatherReport | null;
@@ -60,8 +53,10 @@ export interface GameState {
   readonly banked: number | null;
   /** The breather running, or null. */
   readonly breather: Breather | null;
-  /** Daily intentions in minutes, per habit id. */
-  readonly intentions: Readonly<Record<string, number>>;
+  /** Daily intentions in minutes, per planet. */
+  readonly intentions: Readonly<Partial<Record<Planet, number>>>;
+  /** The player's own words for what a planet means (GLOSSARY.md, Own line), each planet that has them. */
+  readonly ownLines: Readonly<Partial<Record<Planet, string>>>;
   /** Overrun (GLOSSARY.md): a planned session runs on past its length. */
   readonly overrun: boolean;
   /** Whether the end of a session or breather sounds no chime. */
@@ -190,14 +185,13 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   clock: null,
   habits: [],
   habitCount: 0,
-  heldSinceSwarm: [],
-  attuning: {},
-  plan: { habit: null, length: null },
+  plan: { planet: null, habit: null, length: null },
   report: null,
   history: [],
   banked: null,
   breather: null,
   intentions: {},
+  ownLines: {},
   overrun: true,
   mute: false,
   keys: true,

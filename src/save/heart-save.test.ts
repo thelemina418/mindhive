@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, bees, BUILDING_KINDS, posts, returnReport, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { decode } from './codec';
+import { withPlanets } from './planet-migration';
 import { SAVE_VERSION } from './migrations';
 import { createSaveStore } from './store';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -15,6 +16,8 @@ import { fakeStorage, KEY } from './store.test-helper';
  */
 const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v42-mid-session.save.json'), 'utf8');
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
+/** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */
@@ -51,13 +54,13 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
 
   it('keeps all the rest exactly, but the count of buildings stopped', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['buildings', 'orders', 'hive', 'session'].includes(field)) expect(s[field], field).toEqual(before[field]);
+    for (const field of Object.keys(kept)) if (!['buildings', 'orders', 'hive', 'session'].includes(field)) expect(s[field], field).toEqual(kept[field]);
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
     // The Works built are version 46's count (`works-save.test.ts`).
-    const none = (kept: any) => ({ ...kept, tally: { ...kept.tally, works: 0 } });
+    const none = (was: any) => ({ ...was, tally: { ...was.tally, works: 0 } });
     expect(s.hive).toEqual(none(hive));
-    expect(s.session).toEqual({ ...before.session, from: none(from) });
+    expect(s.session).toEqual({ ...kept.session, from: none(from) });
   });
 
   it('takes the count from a report’s start and its first half’s too', () => {
