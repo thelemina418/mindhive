@@ -8,7 +8,7 @@
 export const HERO_IDS = ['warrior', 'architect', 'matriarch'] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
-/** Each Hero's three Hero abilities, the one it starts with first. */
+/** Each Hero's three Hero abilities, the two it starts with first. */
 export const HERO_ABILITIES = {
   warrior: ['warCry', 'quarry', 'charge'],
   architect: ['raisingDay', 'sanctuary', 'keystone'],
@@ -16,7 +16,7 @@ export const HERO_ABILITIES = {
 } as const;
 export type HeroAbilityId = (typeof HERO_ABILITIES)[HeroId][number];
 
-/** The forms a Hero ability comes in: as it starts, or one side of its fork. */
+/** The forms a Hero ability comes in: as it starts, or in one of its two upgrades. */
 export const FORMS = ['plain', 'first', 'second'] as const;
 export type Form = (typeof FORMS)[number];
 
@@ -26,15 +26,21 @@ export interface HeroSlot {
   readonly form: Form;
 }
 
-/** What a Hero's tree has grown (#538): its abilities past the one it starts with, the abilities forked, and the third slot. */
+/** One of a Hero ability's two upgrades. */
+export interface HeroUpgrade {
+  readonly ability: HeroAbilityId;
+  readonly form: Exclude<Form, 'plain'>;
+}
+
+/** What a Hero's tree has grown (#538): its abilities past the two it starts with, the upgrades bought, and the third slot. */
 export interface HeroTree {
   readonly abilities: readonly HeroAbilityId[];
-  readonly forks: readonly HeroAbilityId[];
+  readonly upgrades: readonly HeroUpgrade[];
   readonly slot: boolean;
 }
 
 /** One thing a Hero's tree grows, for royal jelly. */
-export type Growth = { readonly kind: 'ability' | 'fork'; readonly ability: HeroAbilityId } | { readonly kind: 'slot' };
+export type Growth = { readonly kind: 'ability'; readonly ability: HeroAbilityId } | ({ readonly kind: 'upgrade' } & HeroUpgrade) | { readonly kind: 'slot' };
 
 /** What the player keeps of the Heroes from hive to hive: those whose item was picked, in order, every tree, and who leads the next hive (null: whoever leads this one). */
 export interface Heroes {
@@ -43,7 +49,7 @@ export interface Heroes {
   readonly next: { readonly id: HeroId; readonly slots: readonly HeroSlot[] } | null;
 }
 
-export const NO_TREE: HeroTree = { abilities: [], forks: [], slot: false };
+export const NO_TREE: HeroTree = { abilities: [], upgrades: [], slot: false };
 export const NO_HEROES: Heroes = { picked: [], trees: { warrior: NO_TREE, architect: NO_TREE, matriarch: NO_TREE }, next: null };
 
 /** A use of a Hero ability: the cells it is aimed at (none of one that isn't), the hive's seconds it still acts, and the credited focus seconds before it may be set off again. */

@@ -149,12 +149,14 @@ export const TUNING = {
    * deposits. The shell's surges come each 120 s at every unrest, a husk more a step,
    * and each takes five times what Lilith's do, against wax laid at three
    * times the rate; two Vepars add a husk each. An attempt on it starts with
-   * the honey for three buildings and a second level of one of them.
+   * the honey for three buildings and a second level of one of them. Samael
+   * holds 20,000 × 2 a depth: with a power on every building, only as steep a climb lasts hours (a first setting, until ☿ is built).
    */
   played: {
     propylaia: { holds: { base: 1190, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
     gamaliel: { holds: { base: 4500, growth: 1.3, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 280, harder: 1.18, back: 0.5 } },
+    samael: { holds: { base: 20000, growth: 2, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 3000, harder: 1.3, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Surges (spec 09, Push back): what every shell's past Gamaliel derive from
@@ -198,17 +200,18 @@ export const TUNING = {
    * holds Thaumiel's × `numbered.holds`, each numbered shell after its
    * × `numbered.step` more a place, and each grows by `numbered.growth` a
    * depth, gentler, since its heart lies deeper. Each
-   * shell's hold beside the Heart is harder than the last's, Choronzon's the
-   * hardest of the named (the Ladder rule, `shells.test.ts`).
+   * shell's hold beside the Heart is harder than the last's
+   * (`shells.test.ts`). Past Samael these stand in until #490: each place ×
+   * 1,000, about what a bounty's powers multiply a hive by, or it would run up the ladder in one session.
    * What the shell's reliquaries pay in honey past Lilith is Lilith's × `prices^place`
    * (Lilith 0). Past Lilith its surges
    * come `surges.every^place` further apart and its husks take
    * `surges.takes^place` more wax than `TUNING.surges` (`shells.ts`, `derivedSurges`).
    */
   ladder: {
-    holds: [0.4283, 0.4489, 0.05572, 0.05768, 0.05559, 0.05798, 0.10637, 0.14141, 0.13295, 0.14706, 0.15736, 0.16708] as readonly number[],
-    growth: [1.2, 1.2253, 1.125, 1.09766, 1.15039, 1.114, 1.106, 1.04, 1.021, 1.04, 1.028, 1.021] as readonly number[],
-    numbered: { holds: 0.5, step: 1.1, growth: 1.01 },
+    holds: [0.4283, 0.4489, 0.05572, 0.05768, 1e1, 1e4, 1e7, 1e10, 1e13, 1e16, 1e19, 1e22] as readonly number[],
+    growth: [1.2, 1.2253, 1.125, 1.09766, 3, 3, 3, 2.6, 1.8, 2.2, 2, 1.8] as readonly number[],
+    numbered: { holds: 1000, step: 1.1, growth: 1.6 },
     prices: 1.35,
     surges: { every: 1.2, takes: 1 },
   },
@@ -314,7 +317,7 @@ export const TUNING = {
    * `warrior` minutes shorter for each cell taken, an Architect's Works built
    * × `architect` as fast, a Matriarch's hive begun with × `matriarch` the
    * bees. Each ability acts for `minutes` of the hive's time. A table of
-   * three is its plain form, then the two of its fork. War cry strikes ×
+   * three is its plain form, then its two upgrades. War cry strikes ×
    * `warCry`; a Quarry takes × `quarry`; the cells beside a Raising day gain
    * `raisingDay` of it; what a Work adds is × `keystone`; bees hatch (and
    * train) × `highSummer` as fast; a Call to arms takes `callToArms` of the
@@ -344,7 +347,7 @@ export const TUNING = {
     keystone: [2, 2, 3] as [number, number, number],
     highSummer: 4,
     callToArms: 0.25,
-    tree: { abilities: [5, 10], fork: 10, slot: 25 },
+    tree: { ability: 10, upgrade: 5, slot: 25 },
   },
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },

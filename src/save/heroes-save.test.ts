@@ -3,6 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import type { GameState, HeroAbilityId } from '../engine/engine';
+import { D, toNumber } from '../engine/num';
 import { NO_HEROES, type Heroes } from '../engine/state';
 import { crafted } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
@@ -18,6 +19,20 @@ const architect = {
   own: '0,1',
 };
 
+describe('version 51 of the save: two abilities from the start, and upgrades by themselves', () => {
+  it('pays back a second ability bought, and keeps both upgrades of a fork', () => {
+    const bare = { abilities: [], forks: [], slot: false };
+    const heroes = { picked: ['warrior', 'architect'], trees: { warrior: { abilities: ['quarry', 'charge'], forks: ['warCry'], slot: true }, architect: { ...bare, abilities: ['keystone'] }, matriarch: bare }, next: null };
+    const back = createSaveStore(fakeStorage({ [KEY]: text({ ...crafted({}), jelly: D(3), heroes }, 50) })).load()!;
+    expect(toNumber(back.jelly)).toBe(8);
+    expect(back.heroes.trees).toEqual({
+      warrior: { abilities: ['charge'], upgrades: [{ ability: 'warCry', form: 'first' }, { ability: 'warCry', form: 'second' }], slot: true },
+      architect: { abilities: ['keystone'], upgrades: [], slot: false },
+      matriarch: { abilities: [], upgrades: [], slot: false },
+    });
+  });
+});
+
 describe('version 50 of the save: the Heroes won and their trees (#538)', () => {
   it('counts the Hero that leads a version 49 hive as won, and leaves it as it is', () => {
     const { heroes: _, ...v49 } = { ...saved(50), hero: { ...architect, uses: {}, own: null } };
@@ -28,7 +43,7 @@ describe('version 50 of the save: the Heroes won and their trees (#538)', () => 
 
   it('keeps what is won, grown and planned across a save and a load', () => {
     const store = createSaveStore(fakeStorage());
-    const heroes: Heroes = { picked: ['matriarch'], trees: { ...NO_HEROES.trees, matriarch: { abilities: ['stillness'], forks: ['highSummer'], slot: false } }, next: { id: 'matriarch', slots: [{ ability: 'highSummer', form: 'second' }] } };
+    const heroes: Heroes = { picked: ['matriarch'], trees: { ...NO_HEROES.trees, matriarch: { abilities: ['stillness'], upgrades: [{ ability: 'highSummer', form: 'second' }], slot: false } }, next: { id: 'matriarch', slots: [{ ability: 'highSummer', form: 'second' }] } };
     const s: GameState = { ...crafted({}), heroes };
     expect(store.importText(store.exportText(s))).toEqual({ ok: true, state: s });
   });
@@ -53,8 +68,9 @@ describe('version 49 of the save: the Hero (spec 09, Heroes; #537)', () => {
       missing: undefined,
       'one picked twice': { ...good, picked: ['warrior', 'warrior'] },
       'a tree short': { ...good, trees: { warrior, architect: warrior } },
-      'the ability it starts with grown': { ...good, trees: { ...good.trees, warrior: { ...warrior, abilities: ['warCry'] } } },
-      'another Hero’s fork': { ...good, trees: { ...good.trees, warrior: { ...warrior, forks: ['keystone'] } } },
+      'an ability it starts with grown': { ...good, trees: { ...good.trees, warrior: { ...warrior, abilities: ['quarry'] } } },
+      'another Hero’s upgrade': { ...good, trees: { ...good.trees, warrior: { ...warrior, upgrades: [{ ability: 'keystone', form: 'first' }] } } },
+      'an upgrade of no kind': { ...good, trees: { ...good.trees, warrior: { ...warrior, upgrades: [{ ability: 'warCry', form: 'plain' }] } } },
       'one planned with no ability': { ...good, next: { id: 'warrior', slots: [] } },
     };
     expect(createSaveStore(fakeStorage()).importText(text({ ...crafted({}), heroes: good }, SAVE_VERSION)).ok).toBe(true);

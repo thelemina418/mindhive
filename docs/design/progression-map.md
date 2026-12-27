@@ -29,7 +29,7 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:26, pinned as played (#352); 1:11 on the deeper hive in 25-minute sessions and 1:20 in 50 (#480, not pinned); the author, 1:03 (#478) |
 | 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4:16, pinned as played (#352); 4:10 on the deeper hive in 25-minute sessions, her own 2:59 (#480, not pinned) |
 | 2 | Gamaliel | Yesod | about 3:00, set for the author to play (#483); 4h before the deeper hive | 8.3h; 6:50 on the deeper hive in 25-minute sessions, her own 2:40, and 3:00 on average over sessions of 15 to 50 minutes (#483, not pinned) |
-| 3 | Samael | Hod | 5.5h | 13.8h |
+| 3 | Samael | Hod | 5.5h; about 3:50 on the deeper hive in 25-minute sessions, until ☿ is built (not pinned) | 13.8h |
 | 4 | A'arab Zaraq | Netzach | 7.5h | 21.3h |
 | 5 | Thagirion | Tiphareth | 10h | 31.3h |
 | 6 | Golachab | Geburah | 13.5h | 44.8h |

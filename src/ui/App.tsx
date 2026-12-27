@@ -47,7 +47,7 @@ export interface AppProps {
   view: Signal<View>;
   /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
   selected: Signal<string | null>;
-  saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
+  saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
   hekate?: HekateTable | undefined;
 }
@@ -204,7 +204,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <main class="hive">
             <Watch state={s} view={view} tree={tree} />
             {screen === 'tree' ? (
-              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} />
+              <TreePage state={s} dispatch={dispatch} now={now} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}

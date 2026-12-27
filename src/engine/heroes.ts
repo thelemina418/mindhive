@@ -21,21 +21,24 @@ export const showsHeroes = (state: Pick<GameState, 'ladder' | 'hero'>): boolean 
 /** Whether the hive may still take a Hero, or another: before it has played a second, or while none leads it. */
 export const picksHero = (state: Pick<GameState, 'ladder' | 'hero' | 'hive'>): boolean => showsHeroes(state) && (state.hero === null || state.hive.played === 0);
 
-/** Whether `slots` are the hive's own Hero's as they are, with an empty slot of it filled: allowed at any time, and what is under way goes on. */
-export const fillsSlot = (state: Pick<GameState, 'hero'>, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  state.hero?.id === hero && slots.length > state.hero.slots.length && sameSlots(slots.slice(0, state.hero.slots.length), state.hero.slots);
+/** Whether `slots` are the hive's own Hero's with only more to them: an empty slot filled, or an ability that is not acting upgraded. Allowed at any time in tending, and what is under way goes on. */
+export function addsTo(state: Pick<GameState, 'hero'>, hero: HeroId, slots: readonly HeroSlot[]): boolean {
+  if (state.hero?.id !== hero || slots.length < state.hero.slots.length || sameSlots(slots, state.hero.slots)) return false;
+  const { slots: had, uses } = state.hero;
+  return had.every((was, i) => was.ability === slots[i]!.ability && (was.form === slots[i]!.form || (was.form === 'plain' && !isActing(uses[was.ability]))));
+}
 
-/** Whether `lead` would act: a Hero won, `slots` as its tree allows and not as they are now, and the hive one that may take a Hero, or an empty slot being filled. */
+/** Whether `lead` would act: a Hero won, `slots` as its tree allows and not as they are now, and the hive one that may take a Hero, or its own Hero given more. */
 export const mayLead = (state: GameState, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  heroesWon(state).includes(hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (fillsSlot(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
+  heroesWon(state).includes(hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (addsTo(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
 
 /** The bees a hive begins with past its own where `hero` leads it: the Matriarch's. */
 const moreBees = (state: Pick<GameState, 'ladder' | 'vows'>, hero: HeroId | undefined): number => (hero === 'matriarch' ? attemptBees(state.ladder.shell) * vowBrood(state.vows) * (T.matriarch - 1) : 0);
 
-/** `state` led by `hero` with `slots`, nothing set off yet, or its own Hero's empty slot filled. A Matriarch’s bees come with the choice, and go when another is chosen instead. */
+/** `state` led by `hero` with `slots`, nothing set off yet, or its own Hero given more (`addsTo`). A Matriarch’s bees come with the choice, and go when another is chosen instead. */
 export function lead(state: GameState, hero: HeroId, slots: readonly HeroSlot[]): GameState {
   const set = slots.map(({ ability, form }) => ({ ability, form }));
-  if (fillsSlot(state, hero, slots)) return { ...state, hero: { ...state.hero!, slots: set } };
+  if (addsTo(state, hero, slots)) return { ...state, hero: { ...state.hero!, slots: set } };
   const brood = state.hive.brood + moreBees(state, hero) - moreBees(state, state.hero?.id);
   return { ...state, hero: { id: hero, slots: set, uses: {}, own: null }, hive: { ...state.hive, brood } };
 }

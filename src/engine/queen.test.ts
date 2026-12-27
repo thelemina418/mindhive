@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NO_BUILDINGS } from './state';
 import { advance, advanceTo, apply, grimoireEntries, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
@@ -160,9 +161,10 @@ describe('the Queen powers’ readout (spec 09, What lasts)', () => {
 
   it('says which wait for their building', () => {
     const waits = (s: GameState) => queenReadout(s).filter((r) => !r.raised).map((r) => r.kind);
-    // The Heart always stands, and the hive hatches with no Nursery.
-    expect(waits(tended())).toEqual(['lodge', 'armoury', 'chandlery', 'shrine']);
-    expect(waits(working())).toEqual(['lodge', 'shrine']);
+    // A swarm raises each building as it lands, so none waits.
+    expect(waits(tended())).toEqual([]);
+    // The Heart always stands, and a hive hatches with no Nursery.
+    expect(waits({ ...tended(), buildings: NO_BUILDINGS })).toEqual(['lodge', 'armoury', 'chandlery', 'shrine']);
   });
 
   it('reads the powers held in one line', () => {

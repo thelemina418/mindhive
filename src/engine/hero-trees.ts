@@ -5,7 +5,7 @@
  * Leading a hive by one is `heroes.ts`'s. Pure.
  */
 import { gte, sub } from './num';
-import { FORMS, HERO_ABILITIES, HERO_IDS, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type HeroTree } from './state';
+import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type HeroTree } from './state';
 import { TUNING } from './tuning';
 
 const T = TUNING.heroes;
@@ -30,49 +30,55 @@ export const mayPick = (state: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroI
 
 export const pickItem = (state: GameState, hero: HeroId): GameState => ({ ...state, heroes: { ...state.heroes, picked: [...state.heroes.picked, hero] } });
 
-/** The Hero abilities `hero` has: the one it starts with, and those its tree has grown. */
-export const abilitiesOf = (tree: HeroTree, hero: HeroId): readonly HeroAbilityId[] => HERO_ABILITIES[hero].filter((a, i) => i === 0 || tree.abilities.includes(a));
+/** The Hero abilities `hero` starts with: as many as it has slots. */
+export const startsWith = (hero: HeroId): readonly HeroAbilityId[] => HERO_ABILITIES[hero].slice(0, T.slots);
+
+/** The Hero abilities `hero` has: those it starts with, and those its tree has grown. */
+export const abilitiesOf = (tree: HeroTree, hero: HeroId): readonly HeroAbilityId[] => HERO_ABILITIES[hero].filter((a) => startsWith(hero).includes(a) || tree.abilities.includes(a));
+
+/** Whether `tree` allows `ability` in `form`: as it starts, or in an upgrade bought. */
+export const hasForm = (tree: HeroTree, ability: HeroAbilityId, form: Form): boolean => form === 'plain' || tree.upgrades.some((u) => u.ability === ability && u.form === form);
 
 /** How many slots `tree` gives. */
 export const slotsOf = (tree: HeroTree): number => T.slots + (tree.slot ? 1 : 0);
 
-/** The royal jelly `grows` costs on `tree`: an ability more the second time, a fork and the slot each their one price. */
-export const growthPrice = (tree: HeroTree, grows: Growth): number => (grows.kind === 'ability' ? T.tree.abilities[Math.min(tree.abilities.length, T.tree.abilities.length - 1)]! : grows.kind === 'fork' ? T.tree.fork : T.tree.slot);
+/** The royal jelly `grows` costs: an ability, an upgrade and the slot each have one price. */
+export const growthPrice = (grows: Growth): number => T.tree[grows.kind];
 
-/** Whether `tree` may grow `grows`, its price aside: an ability not had, the fork of one that is, or the third slot once there are three abilities to fill it. */
+/** Whether `tree` may grow `grows`, its price aside: an ability not had, an upgrade of one that is, or the third slot once there are three abilities to fill it. */
 export function growsNext(tree: HeroTree, hero: HeroId, grows: Growth): boolean {
   const has = abilitiesOf(tree, hero);
   if (grows.kind === 'slot') return !tree.slot && has.length > T.slots;
   if (!(HERO_ABILITIES[hero] as readonly string[]).includes(grows.ability)) return false;
-  return grows.kind === 'ability' ? !has.includes(grows.ability) : has.includes(grows.ability) && !tree.forks.includes(grows.ability);
+  return grows.kind === 'ability' ? !has.includes(grows.ability) : has.includes(grows.ability) && !hasForm(tree, grows.ability, grows.form);
 }
 
 /** Whether `hero`'s tree may grow `grows` now: won, next on its tree, and the jelly covers it. */
 export const mayGrow = (state: Pick<GameState, 'ladder' | 'heroes' | 'jelly'>, hero: HeroId, grows: Growth): boolean =>
-  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && gte(state.jelly, growthPrice(state.heroes.trees[hero], grows));
+  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && gte(state.jelly, growthPrice(grows));
 
 /** `state` with `grows` paid for in jelly and kept. */
 export function growHero(state: GameState, hero: HeroId, grows: Growth): GameState {
   const was = state.heroes.trees[hero];
-  const tree: HeroTree = grows.kind === 'slot' ? { ...was, slot: true } : grows.kind === 'ability' ? { ...was, abilities: [...was.abilities, grows.ability] } : { ...was, forks: [...was.forks, grows.ability] };
-  return { ...state, jelly: sub(state.jelly, growthPrice(was, grows)), heroes: { ...state.heroes, trees: { ...state.heroes.trees, [hero]: tree } } };
+  const tree: HeroTree = grows.kind === 'slot' ? { ...was, slot: true } : grows.kind === 'ability' ? { ...was, abilities: [...was.abilities, grows.ability] } : { ...was, upgrades: [...was.upgrades, { ability: grows.ability, form: grows.form }] };
+  return { ...state, jelly: sub(state.jelly, growthPrice(grows)), heroes: { ...state.heroes, trees: { ...state.heroes.trees, [hero]: tree } } };
 }
 
 /** Whether `slots` make sense for `hero`, whatever its tree: one to three of its own abilities, no two the same. */
 export const slotsFit = (hero: HeroId, slots: readonly HeroSlot[]): boolean =>
   slots.length > 0 && slots.length <= HERO_ABILITIES[hero].length && new Set(slots.map((s) => s.ability)).size === slots.length && slots.every((s) => (HERO_ABILITIES[hero] as readonly string[]).includes(s.ability) && FORMS.includes(s.form));
 
-/** Whether `hero`'s tree allows `slots`: no more than its slots, each an ability it has, and a fork's form only of a fork it has. */
+/** Whether `hero`'s tree allows `slots`: no more than its slots, each an ability it has, in a form it has. */
 export const treeAllows = (tree: HeroTree, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  slotsFit(hero, slots) && slots.length <= slotsOf(tree) && slots.every((s) => abilitiesOf(tree, hero).includes(s.ability) && (s.form === 'plain' || tree.forks.includes(s.ability)));
+  slotsFit(hero, slots) && slots.length <= slotsOf(tree) && slots.every((s) => abilitiesOf(tree, hero).includes(s.ability) && hasForm(tree, s.ability, s.form));
 
-/** `slots` as `hero`'s tree allows them: an ability it doesn't have left out, a form it doesn't have plain, its first ability alone where none is left. */
+/** `slots` as `hero`'s tree allows them: an ability it doesn't have left out, a form it doesn't have plain, the abilities it starts with where none is left. */
 export function asGrown(tree: HeroTree, hero: HeroId, slots: readonly HeroSlot[]): readonly HeroSlot[] {
   const kept = slots
     .filter((s) => abilitiesOf(tree, hero).includes(s.ability))
     .slice(0, slotsOf(tree))
-    .map((s): HeroSlot => (tree.forks.includes(s.ability) ? s : { ability: s.ability, form: 'plain' }));
-  return kept.length > 0 ? kept : [{ ability: HERO_ABILITIES[hero][0], form: 'plain' }];
+    .map((s): HeroSlot => (hasForm(tree, s.ability, s.form) ? s : { ability: s.ability, form: 'plain' }));
+  return kept.length > 0 ? kept : startsWith(hero).map((ability) => ({ ability, form: 'plain' }));
 }
 
 export const sameSlots = (a: readonly HeroSlot[], b: readonly HeroSlot[]): boolean => a.length === b.length && a.every((s, i) => s.ability === b[i]!.ability && s.form === b[i]!.form);

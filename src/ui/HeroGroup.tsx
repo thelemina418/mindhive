@@ -10,7 +10,7 @@
  * brought it. While a session runs the same boxes are read, not pressed.
  * Pointing at one rings the cells it acts on.
  */
-import { abilitiesOf, cooldownOf, heroesWon, isAimed, itemsOwed, permits, picksHero, secondsAhead, showsHeroes, slotReadouts, slotsOf, type Action, type GameState, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
+import { cooldownOf, heroesWon, isAimed, itemsOwed, permits, picksHero, secondsAhead, showsHeroes, slotReadouts, slotsOf, type Action, type GameState, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
 import { inSession } from './MarkRow';
 import { Emblem } from './heroArt';
 import { useRows } from './PanelRows';
@@ -57,7 +57,7 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
             {Array.from({ length: slotsOf(s.heroes.trees[hero.id]) - hero.slots.length }, (_, i) => (
               <button key={i} type="button" class="hero-slot" data-state="empty" aria-haspopup="dialog" disabled={inSession(s)} onClick={() => onHero?.(hero.id)}>
                 <b>Empty slot</b>
-                <span class="hero-stands">{abilitiesOf(s.heroes.trees[hero.id], hero.id).length > hero.slots.length ? 'fill it' : 'grow an ability'}</span>
+                <span class="hero-stands">fill it</span>
               </button>
             ))}
           </>

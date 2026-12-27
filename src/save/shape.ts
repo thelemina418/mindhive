@@ -215,6 +215,10 @@ const isTime = (x: unknown): boolean => typeof x === 'number' && Number.isFinite
 /** Whether `list` holds only `among`, none twice. */
 const someOf = (list: unknown, among: readonly string[]): boolean => Array.isArray(list) && new Set(list).size === list.length && list.every((x) => among.includes(x as string));
 
+/** Whether `upgrades` holds only upgrades of `hero`'s abilities, none twice. */
+const upgradesFit = (upgrades: unknown, hero: HeroId): boolean =>
+  Array.isArray(upgrades) && upgrades.every(isPlain) && someOf(upgrades.map((u) => `${String(u.ability)}:${String(u.form)}`), HERO_ABILITIES[hero].flatMap((a) => [`${a}:first`, `${a}:second`]));
+
 /** Whether `heroes` holds the Heroes picked, a tree for each with its own abilities, and none planned or one with slots that make sense. */
 const heroesFit = (heroes: unknown): boolean =>
   isPlain(heroes) &&
@@ -222,7 +226,7 @@ const heroesFit = (heroes: unknown): boolean =>
   isPlain(heroes.trees) &&
   HERO_IDS.every((id) => {
     const tree = (heroes.trees as Record<string, unknown>)[id];
-    return isPlain(tree) && someOf(tree.abilities, HERO_ABILITIES[id].slice(1)) && someOf(tree.forks, HERO_ABILITIES[id]) && typeof tree.slot === 'boolean';
+    return isPlain(tree) && someOf(tree.abilities, HERO_ABILITIES[id].slice(2)) && upgradesFit(tree.upgrades, id) && typeof tree.slot === 'boolean';
   }) &&
   (heroes.next === null || (isPlain(heroes.next) && (HERO_IDS as readonly unknown[]).includes(heroes.next.id) && slotsOk(heroes.next.id as HeroId, heroes.next.slots)));
 

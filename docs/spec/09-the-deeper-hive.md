@@ -196,7 +196,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 
 A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm.
 
-- **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with one ability. Its **tree** sells the other two, a third slot, and a **fork** for each ability. Buying a fork gives both forms, and one is chosen at the start of each hive.
+- **A Hero has** a passive, three Hero abilities, and two slots for them. It starts with two abilities, both slots filled for nothing *(the author, 2026-12-26)*. Its **tree** sells the third, to swap in, a third slot, and two **upgrades** for each ability, each bought by itself. An ability takes one of its upgrades at a time.
 - **Royal jelly** buys the tree, the same jelly Queen powers cost. Using an ability never costs any.
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other.
@@ -205,11 +205,11 @@ A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm
 
 ### The Warrior · the Broken Sting
 
-> You were the last guard standing when the old hive fell. You pulled the sting from the gate and walked out with it, and you’ve never defended anything since.
+> The last guard standing when the old hive fell. Pulled the sting from the gate and walked out with it, and has defended nothing since.
 
 Passive: each cell taken cuts five minutes off its cooldowns.
 
-| Ability | Does | Fork: one | Or |
+| Ability | Does | Upgrade | Or |
 |---|---|---|---|
 | **War cry** | All strike doubled for 10 minutes | 20 minutes | Tripled, for 5 |
 | **Quarry** | One cell of the shell's takes double for 25 minutes | It doesn't heal | It moves on when it falls |
@@ -217,11 +217,11 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 
 ### The Architect · the First Cell
 
-> The old queen asked for a hive and you drew her a city. She laughed, so you left at night with the plans and everyone who had read them.
+> The old queen asked for a hive and was drawn a city. She laughed, so the plans left at night, and so did everyone who had read them.
 
 Passive: Works are built twice as fast.
 
-| Ability | Does | Fork: one | Or |
+| Ability | Does | Upgrade | Or |
 |---|---|---|---|
 | **Sanctuary** | Nothing can harm one held cell for 25 minutes | The cells beside it too | 50 minutes |
 | **Raising day** | Every builder works on one cell, in full, for 25 minutes | The cells beside it gain half as much | It ends with a Work built there |
@@ -229,11 +229,11 @@ Passive: Works are built twice as fast.
 
 ### The Matriarch · the Cradle
 
-> You never raised a sting. You raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark for you.
+> Never raised a sting. Raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark if asked.
 
 Passive: each hive begins with half as many bees again.
 
-| Ability | Does | Fork: one | Or |
+| Ability | Does | Upgrade | Or |
 |---|---|---|---|
 | **High summer** | Bees hatch four times as fast for 10 minutes | 20 minutes | Training is as much faster |
 | **Call to arms** | A quarter of the workers crowding the honey strike at the front for 10 minutes | 20 minutes | They lay wax |
@@ -278,7 +278,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 
 - **Practice.** A planet's level is free levels on its building. Hours logged before a planet's building is first met count, and wait. Once met, a planet stays open in every later hive.
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
-- **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's.
+- **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
 - **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
@@ -344,6 +344,14 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A husk takes | 52 wax, × 1.2 a step |
 | First bounty | 30 jelly |
 
+| Samael's in the app *(for the author to judge by play)* | Value |
+|---|---|
+| Start | 36 bees, 900 honey |
+| Hold | 20,000, × 2 a depth; its heart × 2.5 |
+| Surges | every 180 s, × 0.98 a step; one husk more each step |
+| A husk takes | 3,000 wax, × 1.3 a step |
+| First bounty | 120 jelly |
+
 | Every shell's *(set by #480)* | Value |
 |---|---|
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
@@ -359,7 +367,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A husk takes | 280 wax, × 1.18 a step |
 | First bounty | 60 jelly |
 
-Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. Samael's in the table above were played, and are not in the code.
+Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. The prototype's Samael, first of the tables above, is not in the code: its hold fell in about an hour there.
 
 - **Gamaliel was played on an earlier set of the hive's numbers** (round 2: hold 700, × 1.3 a depth; a husk × 1.29 a step; one husk more each three steps; first bounty 60). Hers are set again on the numbers above by #483, to fall at about 3:00 on a first attempt, losing three to eight cells.
 - **Propylaia is played, and Lilith not yet.** Propylaia's numbers are #477's (spec 02, **Propylaia as played**): the author took her in 62:49 of play on 2026-12-25 and kept them. Lilith's are #480's, a start for the author to play from (ADR 0019, as amended). Her target stands: about 3:10, within 2:45 to 3:30, in sessions of 25 minutes, losing three to eight cells.
@@ -702,12 +710,26 @@ That hive loses no ground while its walls stand, so Sanctuary, Stillness and the
 ### #538: Heroes won, grown and planned
 
 - **An item met is counted from the ladder**: one for the gate, one for each shell after with a reliquary ever taken, three at most. So a save already past them is owed what it would have won, and one that missed Lilith's reliquary finds the item on a later shell. The last item has nothing to pick between, so its Hero is won as it is found. The reliquary's card says when it would bring one.
-- **The tree's prices**, in royal jelly: the second ability 5, the third 10, each fork 10, the third slot 25 once there are three abilities to fill it. One Hero in full is 70, all three 210. The first shells pay 15, 30 and 60, so a Hero's second ability comes with the gate and most of its tree by Gamaliel. **The bounties stay as they are**: raising them would speed the plain player, who has no Hero.
-- **A Hero is led by on its page**, opened from the panel or from the Tree's `Heroes`. It leads this hive while the hive may take one, else the next. The Hero planned leads on at the swarm, and with none planned the same one does.
+- **The tree's prices**, in royal jelly *(changed below, After the first play with Heroes)*: the second ability 5, the third 10, each fork 10, the third slot 25 once there are three abilities to fill it. One Hero in full is 70, all three 210. The first shells pay 15, 30 and 60, so a Hero's second ability comes with the gate and most of its tree by Gamaliel. **The bounties stay as they are**: raising them would speed the plain player, who has no Hero.
+- **A Hero is led by on its page**, opened from the panel. It leads this hive while the hive may take one, else the next. The Hero planned leads on at the swarm, and with none planned the same one does.
 - **A slot left empty may be filled at any time in tending**, with what is set off going on, so an ability bought during a long shell can be used on it. What fills a slot stays to the swarm.
 - **Emblems** (`src/ui/heroArt.tsx`): the sting snapped in the gate it was pulled from, one cell with the lines it was drawn from, a grub curled in its open cell. The author's choice of six.
 - **The portraits don't turn over with the sheet.** Each is a honey cell with the head in the dark that marks honey and its eyes in the pale that marks the shell's ground, as on the map. An emblem's lines are the ink of the words beside it.
 - **The save is version 50.** A Hero leading a hive from before keeps it as it is to its swarm, and counts as won. The next hive has only what its tree has grown.
+
+### After the first play with Heroes
+
+From the author's short sessions on Samael, 2026-12-26.
+
+- **The Heroes' page is the one place for them.** The Tree's list is gone; the panel's group, beside the Tree too, opens the page.
+- **An upgrade says what it does and has its own button**: its price, then `Pick` or `Picked`. The row of three forms read as a multiple choice.
+- **The tree's prices** now: the third ability 10, each upgrade 5, the third slot 25. One Hero in full is 65. A fork was 10 for both its forms, so two upgrades cost what it did.
+- **An upgrade may be given to the hive under way**, as an empty slot may be filled, but not to an ability while it acts. It stays to the swarm.
+- **A swarm lands with buildings standing**, as **What lasts** has it.
+- **Samael fell in 15 minutes** to the plain player, on numbers derived before this hive. It has numbers of its own now: 3:51 in 25-minute sessions, 3:25 in 15, 5:14 in 50, losing 4 to 21 cells. Its target is 5.5 hours, with ☿ still to come (#485).
+- **The shells past Samael hold a stand-in** until #490: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
+- **The game may be started over with the focus kept** (`keepingFocus`): time, planet levels, habits, history, plan, own lines and settings stay, and the hive and all it won goes.
+- **The save is version 51.** A second ability bought before is had for nothing now, so its 5 jelly come back; a fork bought is both upgrades.
 
 ### #531: a session is given to a planet
 

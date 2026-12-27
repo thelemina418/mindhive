@@ -8,7 +8,7 @@ import { D } from '../engine/num';
 import { NO_HEROES } from '../engine/state';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type HeroAbilityId, type HeroId } from '../engine/engine';
-import { ABILITY_NAMES, abilityLine, FORM_WORDS, HERO_STORIES } from './heroWords';
+import { ABILITY_NAMES, abilityLine, HERO_STORIES, upgradeLine } from './heroWords';
 import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
 
 const up: Playing[] = [];
@@ -52,25 +52,41 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(inSheet(app, 'Architect'));
     app.click(inSheet(app, 'Take the First Cell'));
     expect(app.host.state.value.heroes.picked).toEqual(['architect']);
-    // It may lead at once, with the one ability it starts with.
+    // It may lead at once, with the two abilities it starts with.
     app.click(inSheet(app, 'Lead as the Architect'));
-    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }]);
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
     expect(textOf(group(app)!.querySelector('.hero-name'))).toBe('Architect');
-    expect(textOf(group(app)!.querySelector('[data-state=empty]'))).toBe('Empty slotgrow an ability');
+    expect(group(app)!.querySelector('[data-state=empty]')).toBeNull();
   });
 
-  it('buys an ability where it stands, puts it in the empty slot, and forks one', () => {
+  it('says what each upgrade does, sells it by itself and picks it', () => {
     const app = playing({ ...fresh(16), heroes: { ...NO_HEROES, picked: ['architect'] } });
     app.click(group(app)!.querySelector('button'));
-    expect(inSheet(app, 'Third slot')).toBeNull();
-    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, 5"]'));
+    const rows = () => [...sheet(app)!.querySelectorAll('.hero-upgrades li')].map(textOf);
+    expect(rows().slice(0, 4)).toEqual([
+      'The cells beside it gain half as much5 jelly',
+      'The Work ordered there stands at the end, and the Lodge doesn’t count it5 jelly',
+      'Keeps the cells beside it too5 jelly',
+      'Acts for 50 minutes5 jelly',
+    ]);
+    app.click(sheet(app)!.querySelector('[aria-label^="Sanctuary: Acts for 50"]'));
     expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('11 royal jelly');
-    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Raising day', 'Keystone']);
-    expect(inSheet(app, 'two Works')!.disabled).toBe(true);
-    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, its fork, 10"]'));
-    app.click(inSheet(app, 'two Works'));
+    expect(rows()[3]).toBe('Acts for 50 minutesPicked');
+    app.click(sheet(app)!.querySelector('[aria-label^="Sanctuary: Keeps"]'));
+    expect(rows().slice(2, 4)).toEqual(['Keeps the cells beside it tooPicked', 'Acts for 50 minutesPick']);
     app.click(inSheet(app, 'Lead as the Architect'));
-    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'keystone', form: 'first' }]);
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'first' }]);
+  });
+
+  it('buys a third ability to choose from, whose upgrades come after it', () => {
+    const app = playing({ ...fresh(16), heroes: { ...NO_HEROES, picked: ['architect'] } });
+    app.click(group(app)!.querySelector('button'));
+    expect(sheet(app)!.querySelector('[aria-label^="Keystone: "]')).toBeNull();
+    app.click(sheet(app)!.querySelector('[aria-label^="Keystone, 10"]'));
+    expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('6 royal jelly');
+    expect(sheet(app)!.querySelectorAll('[aria-label^="Keystone: "]')).toHaveLength(2);
+    app.click(inSheet(app, 'Keystone'));
+    expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Sanctuary', 'Keystone']);
   });
 
   it('gives a third ability the place of the first taken, while there are two slots', () => {
@@ -81,7 +97,7 @@ describe('winning, growing and choosing a Hero', () => {
     expect([...sheet(app)!.querySelectorAll('.hero-take[aria-pressed=true]')].map(textOf)).toEqual(['Call to arms', 'Stillness']);
   });
 
-  it('once the hive has played, chooses for the next, from the Tree too', () => {
+  it('once the hive has played, chooses for the next, with the Tree open too', () => {
     const app = playing(led('warrior', 'warCry', 'charge'));
     app.host.dispatch(focus);
     app.pass(15 * 60_000);
@@ -89,11 +105,13 @@ describe('winning, growing and choosing a Hero', () => {
     app.host.dispatch({ type: 'dismiss', at: app.at() });
     app.pass(16);
     app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => textOf(b) === 'Tree'));
-    app.click(app.root.querySelector('[aria-label="Matriarch, its page"]'));
+    // The panel beside it is the one way in: the Tree has no list of its own.
+    expect(app.root.querySelector('.tree-page [aria-label=Heroes]')).toBeNull();
+    app.click(group(app)!.querySelector('.hero-name'));
+    app.click(inSheet(app, 'Matriarch'));
     app.click(inSheet(app, 'Lead the next hive'));
     expect(app.host.state.value.hero!.id).toBe('warrior');
     expect(app.host.state.value.heroes.next!.id).toBe('matriarch');
-    expect(textOf(app.root.querySelector('.tree-page [aria-label=Heroes] li:last-child .value'))).toBe('leads the next hive');
   });
 
   it('is only read in a session', () => {
@@ -155,14 +173,18 @@ describe('the words', () => {
         const lines = FORMS.map((form) => abilityLine(ability, form));
         expect(new Set(lines).size, ABILITY_NAMES[ability]).toBe(3);
         expect(lines.join(' '), ABILITY_NAMES[ability]).not.toMatch(/undefined|NaN/);
-        expect(new Set(FORM_WORDS[ability]).size, ABILITY_NAMES[ability]).toBe(3);
+        expect(upgradeLine(ability, 'first'), ABILITY_NAMES[ability]).not.toBe(upgradeLine(ability, 'second'));
       }
   });
 
-  it('agree with the numbers played where a form is named by its minutes', () => {
+  it('tell each Hero’s story in the third person', () => {
+    for (const hero of HERO_IDS) expect(HERO_STORIES[hero]).not.toMatch(/\byou/i);
+  });
+
+  it('agree with the numbers played where an upgrade is named by its minutes', () => {
     for (const ability of Object.values(HERO_ABILITIES).flat())
-      FORMS.forEach((form, i) => {
-        const minutes = FORM_WORDS[ability][i]!.match(/(\d+) min/)?.[1];
+      (['first', 'second'] as const).forEach((form) => {
+        const minutes = upgradeLine(ability, form).match(/(\d+) min/)?.[1];
         if (minutes !== undefined) expect(abilityLine(ability, form), ABILITY_NAMES[ability]).toContain(`for ${minutes} minutes`);
       });
   });

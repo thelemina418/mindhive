@@ -8061,3 +8061,11 @@ An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hour
 **Why**: the author does not want to pick a task's name but a meaningful thing to colour the time with, and the habit stood between the player and the planet (ADR 0037).
 
 **Pace**: the plain player gives its sessions to the seven in turn where it worked seven habits, and every fall to Thagirion's comes at the minute it did (1:18, 4:28, 7:24, 7:36, 8:22, 9:11). A player who focused on no habit gains ☉'s half again. No pin is re-recorded (#490).
+
+### Heroes after their first play, a swarm that lands working, and Samael's numbers
+
+**Built**: spec 09, After the first play with Heroes. Two abilities and both slots from the start; each upgrade says what it does and is bought and picked by itself; one page of the Heroes, not two; the stories in the third person; each building with work at level 1 as a swarm lands; Samael's own numbers, and stand-in holds past it; a way to start the game over with the focus kept.
+
+**Why**: the author took Samael in a couple of short sessions. No playtest had inflated the hive: Samael and every shell past it still held what was derived before the deeper hive, and fell to the plain player in 15 to 25 minutes each.
+
+**Pace** (the plain player, 25-minute sessions, seed 0, its own time, before → after): Propylaia 0:58 → 0:58, Lilith 2:46 → 2:45, Gamaliel 1:57 → 2:00, Samael 0:15 → 3:51. No pin is re-recorded (#490).

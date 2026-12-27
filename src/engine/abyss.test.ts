@@ -84,15 +84,15 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     // Holds × the shell's place's entries in ladder.holds and ladder.growth (#308), Choronzon's × abyss.holds besides.
     const entry = (place: number) => TUNING.holds.shell * TUNING.ladder.holds[place + 1]! * TUNING.ladder.growth[place + 1]!;
     expect(TUNING.abyss.holds).toBe(1.3);
-    expect(base('ghagsheblah')).toBeCloseTo(entry(6), 6);
-    expect(base('choronzon')).toBeCloseTo(entry(7) * 1.3, 6);
-    expect(base('satariel')).toBeCloseTo(entry(8), 6);
-    expect(base('thaumiel')).toBeCloseTo(entry(10), 6);
-    // The Ladder rule: each harder than the last, Choronzon hardest of all.
+    expect(base('ghagsheblah') / entry(6)).toBeCloseTo(1, 9);
+    expect(base('choronzon') / entry(7)).toBeCloseTo(1.3, 9);
+    expect(base('satariel') / entry(8)).toBeCloseTo(1, 9);
+    expect(base('thaumiel') / entry(10)).toBeCloseTo(1, 9);
+    // Each harder than the last (stand-ins until #490, which sets Choronzon's against them).
     expect(base('satariel')).toBeGreaterThan(base('ghagsheblah'));
     expect(base('ghagiel')).toBeGreaterThan(base('satariel'));
     expect(base('thaumiel')).toBeGreaterThan(base('ghagiel'));
-    expect(base('choronzon')).toBeGreaterThan(base('thaumiel'));
+    expect(base('choronzon')).toBeGreaterThan(base('ghagsheblah'));
     expect(heartOf(shellById('thaumiel'))).toBe('-12,11');
   });
 
