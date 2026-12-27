@@ -15,7 +15,7 @@ This amends [ADR 0018](0018-buildings-are-placed-on-the-map.md), whose last rema
 - **One order does the work of six**: builders sent to the Heart strengthen the whole hive. The hive is faster for it, so Propylaia holds more.
 - **Losing ground costs ground, its levels and its honey**, never a caste. Raids press on what the hive holds, not on what it has bought.
 - **A demon that struck a building where it stood needs another rule.** Raum throws down the building raised highest.
-- **The map has room again** for something the player would want to place. Nothing is planned for it.
+- **The map has room again** for something the player would want to place. Nothing is planned for it. *(Works, since [ADR 0039](0039-a-hive-is-led-by-a-hero.md).)*
 
 ## Considered options
 

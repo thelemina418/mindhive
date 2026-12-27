@@ -3,7 +3,8 @@
  * they raise, the order that says which kind comes first (the priority), and
  * a second of their work. They raise the six lowest held cells, a cell of
  * the priority counted lower than it is, two in full on each and the rest
- * crowding all six. Pure.
+ * crowding all six. A cell with a Work under way comes before them all, and
+ * their work there goes to the Work (spec 09, Works). Pure.
  */
 import { levelIn, workedOn } from './cell-levels';
 import { byKey, hiveFrontOf } from './front';
@@ -11,7 +12,8 @@ import { depthOf, HEART, type Cell } from './map';
 import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
-import { PRIORITIES, type CellLevels, type GameState, type OrderReadout, type Priority } from './state';
+import { PRIORITIES, type CellLevels, type GameState, type Groundworks, type OrderReadout, type Priority } from './state';
+import { besideYards, stoodIn, workAsks } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -35,37 +37,61 @@ export interface BuilderPost {
  * counted `builders.ahead` levels lower than it is. Ties go to the cell with
  * the most work done, so a cell begun is finished, then to the nearest the
  * Heart, then by key. Each takes its places in that order, and the rest
- * crowd all of them evenly.
+ * crowd all of them evenly. The cells of `groundworks` with a Work under way
+ * come before the lowest, and beside a Yard the work is faster.
  */
-export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number): BuilderPost[] {
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number, groundworks: Groundworks = {}): BuilderPost[] {
   if (builders <= 0) return [];
+  const yards = besideYards(shell, stoodIn(groundworks));
+  const waits = (key: string): number => (groundworks[key]?.stands === false ? 0 : 1);
   const { cells: most, ahead } = TUNING.builders;
   const places = TUNING.places.builders;
   const spots = Object.keys(cells)
     .filter((k) => cells[k]!.side === 'hive')
-    .map((key) => ({ key, low: levelIn(levels, key) - (first.has(key) ? ahead : 0), work: levels[key]?.work ?? 0 }))
-    .sort((a, b) => a.low - b.low || b.work - a.work || depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key))
+    .map((key) => ({ key, low: levelIn(levels, key) - (first.has(key) ? ahead : 0), work: levels[key]?.work ?? 0, waits: waits(key) }))
+    .sort((a, b) => a.waits - b.waits || a.low - b.low || b.work - a.work || depthOf(shell, a.key) - depthOf(shell, b.key) || byKey(a.key, b.key))
     .slice(0, most);
   const over = Math.max(0, builders - places * spots.length);
   return spots
     .map(({ key }, i): BuilderPost => {
       const n = Math.max(0, Math.min(places, builders - i * places)) + crowdOn(over, spots.length, i);
-      return { key, builders: n, rate: worksAs(n, places) * each };
+      return { key, builders: n, rate: worksAs(n, places) * each * (yards.has(key) ? TUNING.works.yard : 1) };
     })
     .filter((p) => p.builders > 0);
 }
 
-/** `levels` once each cell of `posts` has had a second's work, with how many levels `risen` in all. */
-export function builtUp(levels: CellLevels, posts: readonly BuilderPost[]): { levels: CellLevels; risen: number } {
-  if (posts.length === 0) return { levels, risen: 0 };
+/** What a second's building leaves: the cells' levels and the Works, with how many levels rose in all and how many Works were finished. */
+export interface Built {
+  readonly levels: CellLevels;
+  readonly groundworks: Groundworks;
+  readonly risen: number;
+  readonly finished: number;
+}
+
+/** `levels` and `groundworks` once each cell of `posts` has had a second's work: to its Work while one is under way, what is left past it to its level. */
+export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groundworks: Groundworks = {}): Built {
+  if (posts.length === 0) return { levels, groundworks, risen: 0, finished: 0 };
   const out: Record<string, { level: number; work: number }> = { ...levels };
+  let works = groundworks;
   let risen = 0;
+  let finished = 0;
   for (const { key, rate } of posts) {
     const was = out[key] ?? { level: 0, work: 0 };
-    out[key] = workedOn(was.level, was.work, rate);
+    let left = rate;
+    const at = works[key];
+    if (at !== undefined && !at.stands) {
+      const work = at.work + rate;
+      left = work - workAsks(was.level);
+      const stands = left >= -1e-9 * work;
+      works = { ...works, [key]: { ...at, work: stands ? 0 : work, stands } };
+      if (!stands) continue;
+      finished++;
+      left = Math.max(0, left);
+    }
+    out[key] = workedOn(was.level, was.work, left);
     risen += out[key].level - was.level;
   }
-  return { levels: out, risen };
+  return { levels: out, groundworks: works, risen, finished };
 }
 
 /** The priority as it reads: `deposits`, `the front`, `the Heart`. */

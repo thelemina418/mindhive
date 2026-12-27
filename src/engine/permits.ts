@@ -13,6 +13,7 @@ import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
 import { mayAim } from './orders';
 import { mayPrioritise } from './builders';
+import { mayOrderWork, workOn } from './groundworks';
 import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayRaise } from './buildings';
@@ -90,6 +91,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
   setQueue: { waits: TENDING, legal: (s, a) => mayQueue(s, a.queue) },
   setPriority: { waits: TENDING, legal: (s, a) => mayPrioritise(s, a.priority) },
+  orderWork: { waits: TENDING, legal: (s, a) => mayOrderWork(s, a.cell, a.kind) },
+  takeWorkDown: { waits: TENDING, legal: (s, a) => workOn(s, a.cell) !== null },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
   setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
   // In tending only: no building rises during a session.

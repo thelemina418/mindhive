@@ -12,6 +12,7 @@ import { huskPace, secondsAhead } from './rates';
 import { regnumReach } from './regnum';
 import { vowAlarm } from './vows';
 import type { GameState } from './state';
+import { stoodIn } from './work-rules';
 
 /** Whether her alarm, her raids and the hive's wax show: the shell attempted sends raids (spec 09, The panel). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).raids !== null;
@@ -72,11 +73,12 @@ export function frontWalls(state: GameState): FrontWalls[] {
   const a = alarm(state);
   const takes = huskTakes(raids, a);
   const thinned = thinnedBy(shell, state.map.cells);
+  const { rampart: ramparts } = stoodIn(state.groundworks);
   const order = byWax(shell, state.map.cells, state.wax);
   const struck = new Set(raidOn(order, raidSize(raids, a), sendersOf(shell, state.map.cells, state.woken)).map((h) => h.target));
   return order.map((key) => {
     const wax = waxOn(state.wax, key);
-    const holds = wallsHeld(thinned, key);
+    const holds = wallsHeld(thinned, key, ramparts);
     const full = wallsIn(wax, takes, holds);
     const part = full >= holds ? 0 : wax / takes - full;
     return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: stands(wax, takes), next: struck.has(key) };

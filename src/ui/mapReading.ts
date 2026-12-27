@@ -36,6 +36,8 @@ import {
   type DemonKind,
   type GameState,
   type Side,
+  type WorkKind,
+  workBuilt,
 } from '../engine/engine';
 import { edgeTo } from './flourish';
 import { D, fmt } from '../engine/num';
@@ -44,6 +46,7 @@ import type { Struck, WaxWalls } from './frontArt';
 import { turnsLine } from './classWords';
 import { cellLine } from './inspect';
 import { counts, type Caste } from './marks';
+import { workName } from './workWords';
 
 /** One cell as the map draws it. What a side never carries is null, false or 0. */
 export interface CellReading {
@@ -53,6 +56,8 @@ export interface CellReading {
   readonly level: number | null;
   /** The share of a held cell's next level built (0–1), while it is being built: work done toward it, or builders on it; null otherwise, and on hers. */
   readonly next: number | null;
+  /** The Work on a held cell, and how far it is built, 1 once it stands (spec 09, Works); null with none. */
+  readonly work: { readonly kind: WorkKind; readonly built: number } | null;
   /** Whether it is one of the hive's cells of the front (`data-front`). */
   readonly front: boolean;
   /** The hive's walls on a cell of the front, on a shell that sends raids. */
@@ -190,11 +195,13 @@ export function readMap(state: GameState, still = false): MapReading {
     const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
     const level = held ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
+    const under = state.groundworks[key];
     out.set(key, {
       key,
       side: cell.side,
       level,
-      next: level !== null && (work > 0 || raised.has(key)) ? Math.min(1, work / cellWork(level)) : null,
+      next: level !== null && (work > 0 || (raised.has(key) && under?.stands !== false)) ? Math.min(1, work / cellWork(level)) : null,
+      work: under === undefined ? null : { kind: under.kind, built: workBuilt(state, key)! },
       front: held && front.has(key),
       walls: w ? { full: w.full, part: w.part, holds: w.holds, wax: w.wax, stands: w.stands } : null,
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
@@ -257,6 +264,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   const out = [cellLine(state, key)];
   if (c.level !== null) out.push(`level ${c.level}`);
   if (c.next !== null) out.push(`next level ${Math.round(c.next * 100)}% built`);
+  if (c.work !== null) out.push(`${workName(c.work.kind)}${c.work.built >= 1 ? '' : `, ${Math.floor(c.work.built * 100)}% built`}`);
   if (c.walls) {
     out.push(`${c.walls.full} of ${plural(c.walls.holds, 'wall')}${c.walls.part === null ? '' : `, the next ${Math.floor(c.walls.part * 100)}% laid`}`);
     if (c.bite !== null) out.push(c.walls.stands ? 'her next raid strikes it' : 'falls to her next raid');

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, type GameState } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -129,7 +129,7 @@ const hiveFits = (hive: unknown): boolean =>
 const tallyFits = (tally: unknown): boolean =>
   isPlain(tally) &&
   fits(tally, NO_TALLY) &&
-  ['hatched', 'levels', 'raids', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
+  ['hatched', 'levels', 'works', 'raids', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
   byCasteFits(tally.trained) &&
@@ -202,6 +202,13 @@ const levelsFit = (levels: unknown, cells: Readonly<Record<string, unknown>>): b
   isPlain(levels) &&
   Object.entries(levels).every(([key, l]) => isPlain(cells[key]) && isPlain(l) && isCount(l.level) && typeof l.work === 'number' && Number.isFinite(l.work) && l.work >= 0);
 
+/** Whether `works` are the hive's Works (spec 09, Works): each on a held cell of `cells`, of a kind there is, the work done on it, and whether it stands. */
+const worksFit = (works: unknown, cells: Readonly<Record<string, unknown>>): boolean =>
+  isPlain(works) &&
+  Object.entries(works).every(
+    ([key, w]) => key !== HEART && isPlain(cells[key]) && (cells[key] as Plain).side === 'hive' && isPlain(w) && (WORK_KINDS as readonly unknown[]).includes(w.kind) && typeof w.work === 'number' && Number.isFinite(w.work) && w.work >= 0 && typeof w.stands === 'boolean',
+  );
+
 /** Whether `counts` is a whole count for each trained caste. */
 const byCasteFits = (counts: unknown): boolean => isPlain(counts) && TRAINED.every((c) => isCount(counts[c]));
 
@@ -250,8 +257,8 @@ function templateOf(s: GameState): GameState {
   const cells = isPlain(s.map) && isPlain(s.map.cells) ? s.map.cells : {};
   // What is wanted is a number or `all`, so `ordersFit` checks it, not the template.
   const orders = { ...fresh.orders, wants: null } as unknown as GameState['orders'];
-  // Wax is kept by cell, as levels are: `waxFits` checks it.
-  return { ...fresh, orders, wax: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
+  // Wax and Works are kept by cell, as levels are: `waxFits` and `worksFit` check them.
+  return { ...fresh, orders, wax: {}, groundworks: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
 /** Whether a decoded `state` has a game state's shape. */
@@ -279,6 +286,7 @@ export function isGameState(state: unknown): state is GameState {
     ordersFit(s.orders, s.map.cells) &&
     buildingsFit(s.buildings) &&
     levelsFit(s.levels, s.map.cells) &&
+    worksFit(s.groundworks, s.map.cells) &&
     waxFits(s.wax, s.map.cells) &&
     husksFit(s.husks, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&

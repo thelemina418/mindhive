@@ -11,11 +11,12 @@ import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
+import { placesFrom, stoodIn, workerPlaces } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** The work `bees` do at a spot of `places`, in bees working in full: those past the places each count `crowd.does`. */
-export const worksAs = (bees: number, places: number): number => Math.min(bees, places) + Math.max(0, bees - places) * TUNING.crowd.does;
+/** The work `bees` do at a spot of `places`, in bees working in full: those past the places each count `does`, `crowd.does` where no Work eases it (`crowdDoes`). */
+export const worksAs = (bees: number, places: number, does: number = TUNING.crowd.does): number => Math.min(bees, places) + Math.max(0, bees - places) * does;
 
 /** How many of `over` bees crowding `spots` spots evenly stand at spot `i`, from 0: whole bees, the first spots taking the odd ones. */
 export const crowdOn = (over: number, spots: number, i: number): number => Math.floor(over / spots) + (i < over % spots ? 1 : 0);
@@ -30,13 +31,17 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The soldiers' places along the front now: `places.soldiers` at each of its edges, and a Bael's at each into a Bael (`edgePlaces`). */
-export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder'>): number => {
+/** The soldiers' places along the front now: `places.soldiers` at each of its edges, and a Bael's at each into a Bael (`edgePlaces`), twice as many from a Gatehouse. */
+export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder' | 'groundworks'>): number => {
   const shell = shellOf(state);
   const { cells } = state.map;
-  return frontOf(shell, cells).reduce((n, key) => n + neighbours(shell, key).filter((b) => cells[b]?.side === 'hive').length * edgePlaces(shell, cells, key), 0);
+  const stood = stoodIn(state.groundworks);
+  const into = (key: string): number => neighbours(shell, key).reduce((n, b) => (cells[b]?.side === 'hive' ? n + placesFrom(stood, b, edgePlaces(shell, cells, key)) : n), 0);
+  return frontOf(shell, cells).reduce((n, key) => n + into(key), 0);
 };
 
-/** The workers' places on all the hive's ground now: `places.workers` on each held cell. */
-export const groundPlaces = (state: Pick<GameState, 'map'>): number =>
-  Object.values(state.map.cells).reduce((n, cell) => (cell.side === 'hive' ? n + TUNING.places.workers : n), 0);
+/** The workers' places on all the hive's ground now: `places.workers` on each held cell, and a Granary's more (`workerPlaces`). */
+export const groundPlaces = (state: Pick<GameState, 'map' | 'groundworks'>): number => {
+  const stood = stoodIn(state.groundworks);
+  return Object.entries(state.map.cells).reduce((n, [key, cell]) => (cell.side === 'hive' ? n + workerPlaces(stood, key) : n), 0);
+};

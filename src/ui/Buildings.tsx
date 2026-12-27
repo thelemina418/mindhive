@@ -26,7 +26,7 @@
  * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
  * they are.
  */
-import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, waitsFor, worksOf, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
@@ -39,6 +39,7 @@ import { useRows } from './PanelRows';
 import { Rising } from './Rising';
 import { sender } from './send';
 import { capitalise, levelWords } from './words';
+import { worksLine } from './workWords';
 
 export interface BuildingsProps {
   state: GameState;
@@ -71,6 +72,24 @@ export function nowLine({ makes, unit, now, next, staff, kind, idle }: LeverRead
   if (idle !== null) return idle === 'full' ? 'every wall stands' : 'no cell to wall yet';
   if (kind === 'armoury' && staff > 0 && next === 0) return 'her front holds';
   return `${makes} ${figure(now)}/${unit}`;
+}
+
+/** The Works beside what the builders do, on the Lodge's row, once it allows any: `Works 1/3`; null elsewhere and until then. */
+const worksNow = (s: GameState, kind: BuildingKind): string | null => {
+  const { has, may } = worksOf(s);
+  return kind === 'lodge' && may > 0 ? `Works ${has}/${may}` : null;
+};
+
+/** What a building's row says under its name. With the Works beside it the line has room for the rate alone, and `raising cells` is for a screen reader. */
+function Makes({ s, r }: { s: GameState; r: LeverReadout }) {
+  const works = worksNow(s, r.kind);
+  if (works === null) return <span class="makes">{nowLine(r)}</span>;
+  return (
+    <span class="makes">
+      <span class="visually-hidden">{r.makes} </span>
+      {nowLine(r).replace(`${r.makes} `, '')} · {works}
+    </span>
+  );
 }
 
 /** What the next level gains, on its button: what the caste makes more (`+1.65/s`); where that is nothing, the room it adds (`+3 room`). */
@@ -120,7 +139,7 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
             </Rising>
           </span>
         </span>
-        <span class="makes">{nowLine(r)}</span>
+        <Makes s={s} r={r} />
         {trained === null ? <Workers s={s} r={r} /> : <Staff s={s} r={r} caste={trained} open={open} toggle={toggle} />}
         <Upgrade
           s={s}
@@ -145,6 +164,7 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
           <p class="caste-notes">
             <span>Training: {nextWords(s, r.kind as Exclude<BuildingKind, 'heart'>)}</span>
             <span>Next level: {nextLine(r)}</span>
+            {r.kind === 'lodge' && <span>Works: {worksLine(s)}</span>}
             {takesLine(r) !== null && <span>{takesLine(r)}</span>}
             {allLine(r) !== null && <span>{allLine(r)}</span>}
           </p>

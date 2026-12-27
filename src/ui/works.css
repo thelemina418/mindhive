@@ -1,0 +1,120 @@
+/* The sheet a Work is ordered on (`WorkSheet.tsx`; #536), on the reports' scrim and card (report.css), and the Works in the map's ground (`workArt.tsx`). Imported after map.css, report.css and keys.css. */
+
+/* A Work on the map: a darker honey laid in the cell's ground, under every mark, in an ink line thinned; dashed until it stands. */
+:is(.map, .map-key) .work path {
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .work .laid {
+  fill: color-mix(in srgb, var(--on-honey) 26%, var(--honey));
+}
+
+:is(.map, .map-key) .work .shape {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-opacity: 0.62;
+  stroke-width: 0.45;
+}
+
+:is(.map, .map-key) .work.under-way .shape {
+  stroke-dasharray: 1 0.8;
+}
+
+/* Its shape before its name, off the map: ink. */
+.work-mark {
+  width: 2rem;
+  height: 2rem;
+  fill: var(--ink);
+}
+
+.works h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.works-count {
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: right;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.report .works-cell {
+  margin-bottom: 0.5rem;
+  color: var(--soft);
+}
+
+.works-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.works-list li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 8rem;
+  align-items: center;
+  column-gap: 0.875rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.works-list li:first-child {
+  border-top: 0;
+}
+
+.works-list .work-mark {
+  grid-row: 1 / span 2;
+}
+
+.works-name {
+  font-weight: 600;
+}
+
+.works-does {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 0.875rem;
+  line-height: 1.1875rem;
+  color: var(--soft);
+}
+
+.works-list button {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.works-list li[data-here] button {
+  grid-row: 1;
+}
+
+.works-built {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.works-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.875rem;
+  color: var(--soft);
+}

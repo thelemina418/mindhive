@@ -14,6 +14,7 @@ import { noteConcepts, readEntry } from './grimoire';
 import { play } from './play';
 import { setAim } from './orders';
 import { setPriority } from './builders';
+import { orderWork, takeWorkDown } from './groundworks';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
@@ -51,6 +52,8 @@ export { combAsks, combHoney } from './comb-levels';
 export { bestComb, depositReadout, honeyReadout, type DepositReadout, type HoneyReadout, type YieldReadout } from './honey-readout';
 export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './cell-levels';
 export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
+export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
+export { besideYards, crowdDoes, NO_WORKS, stoodIn, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
 export { magicIn, strikeOrder, strikePlan, struckIn, type Sights, type Edge, type FrontStrike, type StrikePlan } from './strike';
@@ -154,6 +157,10 @@ export function apply(state: GameState, action: Action): GameState {
       return setQueue(state, action.queue);
     case 'setPriority':
       return setPriority(state, action.priority);
+    case 'orderWork':
+      return orderWork(state, action.cell, action.kind);
+    case 'takeWorkDown':
+      return takeWorkDown(state, action.cell);
     case 'setAim':
       return setAim(state, action.aim);
     case 'setBeeline':

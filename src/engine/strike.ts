@@ -18,14 +18,16 @@ import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import type { Aim, CellLevels } from './state';
 import { TUNING } from './tuning';
+import { crowdDoes, NO_WORKS, placesFrom, type Stood } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
-/** One edge into a cell of hers: the held cell the soldiers stand on, what its level multiplies their strike by, how many strike in full across it (`places`) and how many do, those crowding it among them. */
+/** One edge into a cell of hers: the held cell the soldiers stand on, what its level multiplies their strike by, how many strike in full across it (`places`), what one crowding it does (`does`), and how many do, those crowding it among them. */
 export interface Edge {
   readonly from: string;
   readonly gives: number;
   readonly places: number;
+  readonly does: number;
   readonly soldiers: number;
 }
 
@@ -61,9 +63,10 @@ export interface StrikePlan {
   readonly resting: number;
 }
 
-/** What the arms read besides the ground: the level each cell counts as, the orders' aim and the beeline's cells, each soldier's strike and each melissa's magic (0 without a Shrine at work), and each cell's recovery and its hold now, 0 for one worn open. */
+/** What the arms read besides the ground: the level each cell counts as, the Works standing, the orders' aim and the beeline's cells, each soldier's strike and each melissa's magic (0 without a Shrine at work), and each cell's recovery and its hold now, 0 for one worn open. */
 export interface StrikeInput {
   readonly counted: Counted;
+  readonly stood: Stood;
   readonly aim: Aim;
   readonly beeline: readonly string[] | null;
   readonly each: number;
@@ -87,7 +90,7 @@ function across(edges: readonly Edge[], soldiers: number, each: number): { edges
     return n;
   });
   const stood = edges.map((e, i): Edge => ({ ...e, soldiers: full[i]! + crowdOn(left, edges.length, i) }));
-  return { edges: stood, strike: stood.reduce((n, e) => n + worksAs(e.soldiers, e.places) * e.gives, 0) * each };
+  return { edges: stood, strike: stood.reduce((n, e) => n + worksAs(e.soldiers, e.places, e.does) * e.gives, 0) * each };
 }
 
 /** A cell of hers before the arms are sent: its edges, none struck yet, what gets through with every place taken, and what a soldier's strike (before its cell's level) and a melissa's magic come to there past its ratings. */
@@ -100,30 +103,39 @@ export interface HerCell {
 }
 
 /** What reading her cells takes: `StrikeInput` less what changes each second. */
-type Reading = Pick<StrikeInput, 'counted' | 'aim' | 'beeline' | 'each' | 'magic'>;
+type Reading = Pick<StrikeInput, 'counted' | 'stood' | 'aim' | 'beeline' | 'each' | 'magic'>;
 
 /** Each of `keys` with its edges, the strongest first (ties by key), none struck yet, and what gets through with every place taken. */
-function edgesOf(shell: Shell, cells: Cells, { counted, each, magic }: Omit<Reading, 'aim' | 'beeline'>, keys: readonly string[]): HerCell[] {
+function edgesOf(shell: Shell, cells: Cells, { counted, stood, each, magic }: Omit<Reading, 'aim' | 'beeline'>, keys: readonly string[]): HerCell[] {
   return keys.map((key) => {
     const places = edgePlaces(shell, cells, key);
     const edges = neighbours(shell, key)
       .filter((n) => cells[n]?.side === 'hive')
-      .map((from) => ({ from, gives: cellGives(counted(from)), places, soldiers: 0 }))
+      .map((from) => ({ from, gives: cellGives(counted(from)), places: placesFrom(stood, from, places), does: crowdDoes(stood.gatehouse, from), soldiers: 0 }))
       .sort((a, b) => b.gives - a.gives || byKey(a.from, b.from));
     const mine = { each: each * through(shell, key, 'strike'), magic: magic * through(shell, key, 'magic') };
     return { key, edges, full: edges.reduce((n, e) => n + e.places * e.gives, 0) * mine.each + TUNING.places.melissae * mine.magic, ...mine };
   });
 }
 
-/** Her cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground. */
-export function deepOf(shell: Shell, cells: Cells, front: readonly string[]): string[] {
-  const seen = new Set(front);
-  let edge = front;
-  for (let i = 1; i < TUNING.magic.deep; i++) {
+/** Her cells within `deep` of the ground `from` is the edge of, along the ground: `from` itself, and each layer past it. */
+function within(shell: Shell, cells: Cells, from: readonly string[], deep: number): Set<string> {
+  const seen = new Set(from);
+  let edge = from;
+  for (let i = 1; i < deep; i++) {
     edge = [...new Set(edge.flatMap((key) => neighbours(shell, key)))].filter((n) => cells[n]?.side === 'shell' && !seen.has(n));
     for (const key of edge) seen.add(key);
   }
-  return [...seen].slice(front.length).sort(byKey);
+  return seen;
+}
+
+/** Her cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground, and `works.spire` deeper from each of `spires`. */
+export function deepOf(shell: Shell, cells: Cells, front: readonly string[], spires: ReadonlySet<string> = NO_WORKS.spire): string[] {
+  const { deep } = TUNING.magic;
+  const seen = within(shell, cells, front, deep);
+  for (const spire of spires) for (const key of within(shell, cells, neighbours(shell, spire).filter((n) => cells[n]?.side === 'shell'), deep + TUNING.works.spire)) seen.add(key);
+  const on = new Set(front);
+  return [...seen].filter((key) => !on.has(key)).sort(byKey);
 }
 
 /**
@@ -169,7 +181,7 @@ export function sighted(shell: Shell, cells: Cells, input: Reading): Sighted {
   const rank = (keys: readonly string[]): HerCell[] => ranked(shell, cells, edgesOf(shell, cells, input, keys), input.aim, input.beeline);
   const front = rank(on);
   if (input.magic === 0) return { front, deep: [], forMagic: [] };
-  const deep = rank(deepOf(shell, cells, on));
+  const deep = rank(deepOf(shell, cells, on, input.stood.spire));
   const all = [...front, ...deep];
   const chain = input.aim === 'beeline' ? (input.beeline ?? []).flatMap((key) => all.filter((c) => c.key === key)) : [];
   return { front, deep, forMagic: [...new Set([...chain, ...all])] };
@@ -252,4 +264,4 @@ export interface Sights {
 
 /** The front cells of `cells` in the aim's order (`strikePlan`'s, every place taken): the first is the cell the aim points at. */
 export const strikeOrder = (shell: Shell, cells: Cells, { aim, beeline, levels = {} }: Sights): string[] =>
-  sighted(shell, cells, { counted: countedOn(shell, cells, levels), aim, beeline, each: 1, magic: 0 }).front.map((c) => c.key);
+  sighted(shell, cells, { counted: countedOn(shell, cells, levels), aim, beeline, stood: NO_WORKS, each: 1, magic: 0 }).front.map((c) => c.key);
