@@ -66,6 +66,8 @@ export interface CellReading {
   readonly front: boolean;
   /** The hive's walls on a cell of the front, on a shell that sends surges. */
   readonly walls: (WaxWalls & { readonly wax: number; readonly stands: boolean }) | null;
+  /** Whether it is a cell of the shell's in the hive's reach, beside a held one (#547): what it pays is lit there, and quiet deeper in. */
+  readonly reached: boolean;
   /** The Hero abilities acting on it now (spec 09, Heroes). */
   readonly acted: readonly HeroAbilityId[];
   /** The edge (0–5: E SE SW W NW NE) the shell's bite is cut into, on a cell its next surge would strike. */
@@ -210,7 +212,8 @@ export function readMap(state: GameState, still = false): MapReading {
     const wears = strike + magic;
     const open = isOpen(state, key);
     const steps = c && wears > c.recovery ? fallsIn(cell.hold.toNumber(), wears, c.recovery) : null;
-    const facing = neighbours(shell, key).find((n) => cells[n]?.side === 'shell');
+    const beside = neighbours(shell, key);
+    const facing = beside.find((n) => cells[n]?.side === 'shell');
     const level = held ? levelIn(state.levels, key) : null;
     const work = state.levels[key]?.work ?? 0;
     const under = state.groundworks[key];
@@ -222,6 +225,7 @@ export function readMap(state: GameState, still = false): MapReading {
       work: under === undefined ? null : { kind: under.kind, built: workBuilt(state, key)! },
       front: held && front.has(key),
       walls: w ? { full: w.full, part: w.part, holds: w.holds, wax: w.wax, stands: w.stands } : null,
+      reached: !held && beside.some((n) => cells[n]?.side === 'hive'),
       acted: acting.filter((a) => a.on.has(key)).map((a) => a.ability),
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
@@ -297,6 +301,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
+  if (c.reached && (c.reliquary !== null || (state.map.cells[key]?.yield ?? 1) > 1)) out.push('in reach');
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
   if (c.struck) {
     if (c.struck.hold < WHOLE) out.push(`hold ${Math.round(c.struck.hold * 100)}%`);

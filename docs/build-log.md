@@ -8072,6 +8072,14 @@ An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hour
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
 
+### #547 A deposit is quiet until the hive is beside it
+
+**Built**: on the shell's ground a deposit's corners are a lighter tone of the shell's hue, and honey on a cell beside a held one; a reliquary's corners are quiet and lit the same way, its casket always pale. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the deposits were the only honey in the shell's ground, so they led the eye there, the more so once its ground woke dark (#545), and honey is the hive's side.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
 ### Heroes after their first play, a swarm that lands working, and Samael's numbers
 
 **Built**: spec 09, After the first play with Heroes. Two abilities and both slots from the start; each upgrade says what it does and is bought and picked by itself; one page of the Heroes, not two; the stories in the third person; each building with work at level 1 as a swarm lands; Samael's own numbers, and stand-in holds past it; a way to start the game over with the focus kept.

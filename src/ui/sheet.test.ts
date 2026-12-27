@@ -139,6 +139,15 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
         }
     });
 
+    it('a deposit out of the hive’s reach is a tone of the shell’s hue that stands off its ground at every depth (2:1), and off woken ground (3:1) (#547)', () => {
+      const white = Number(/\.shell \.corner \{[^}]*var\(--shell\), white (\d+)%/.exec(css('map.css'))![1]) / 100;
+      for (const [id, look] of LOOKS) {
+        const tone = mix('#ffffff', look.hue, white);
+        for (const ground of shades(look.hue, sheet)) expect(contrast(tone, ground), `${id} ${ground}`).toBeGreaterThanOrEqual(2);
+        for (const near of [0, 0.5, 1]) expect(contrast(tone, wokenFill(look.hue, near)), id).toBeGreaterThanOrEqual(MARK);
+      }
+    });
+
     it('every shell’s hue stands off the sheet (3:1), and its ground darkens with depth to its heart', () => {
       for (const [id, look] of LOOKS) {
         expect(contrast(look.hue, on('ground', sheet)), id).toBeGreaterThanOrEqual(MARK);
