@@ -52,11 +52,12 @@ export interface Heroes {
 export const NO_TREE: HeroTree = { abilities: [], upgrades: [], slot: false };
 export const NO_HEROES: Heroes = { picked: [], trees: { warrior: NO_TREE, architect: NO_TREE, matriarch: NO_TREE }, next: null };
 
-/** A use of a Hero ability: the cells it is aimed at (none of one that isn't), the hive's seconds it still acts, and the credited focus seconds before it may be set off again. */
+/** A use of a Hero ability: the cells it is aimed at (none of one that isn't), the hive's seconds it still acts, the credited focus seconds before it may be set off again, and whether it has gone on from the cell it was aimed at. */
 export interface HeroUse {
   readonly cells: readonly string[];
   readonly left: number;
   readonly wait: number;
+  readonly moved?: true;
 }
 
 /** The Hero leading a hive. `own` is the cell whose Work the Lodge doesn't count: the last a Raising day in its second form was set off on. */

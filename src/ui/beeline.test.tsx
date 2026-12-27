@@ -179,7 +179,7 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
     await click(app.root.querySelector(`[data-cell="${MARK}"]`));
     app.pass(16);
     // Under the card's heading, on every cell during the shell's attempt.
-    expect(lines(app.root)[0]).toMatch(/ · beeline scattered$/);
+    expect(lines(app.root)[0]).toMatch(/ · beeline scattered( · |$)/);
     expect(action(app.root, 'Beeline')?.disabled).toBe(true);
     await click(action(app.root, 'Beeline'));
     app.pass(16);

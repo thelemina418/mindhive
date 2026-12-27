@@ -44,8 +44,8 @@ describe('the top strip (#368)', () => {
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+ · \+[\d.]+\/min$/);
     expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^workers \d+/);
     expect(text(root.querySelector('.top [data-slot="honey"]'))).toMatch(/^Honey · [\d\s]+ · \+[\d.]+\/s$/);
-    // The front's word, the Inspector and the planet row left it.
-    expect(root.querySelector('.top [data-slot="front"], .top .inspector, .top .planet-row')).toBeNull();
+    // The front's word and the Inspector left it.
+    expect(root.querySelector('.top [data-slot="front"], .top .inspector')).toBeNull();
     expect([...root.querySelectorAll('.top .views button')].map((b) => text(b))).toEqual(['Hive', 'Almanac', 'Grimoire']);
   });
 
@@ -83,10 +83,9 @@ describe('the Inspector with the map (#368)', () => {
     expect(text(block.querySelector('.inspector-under'))).toBe('the hive’s · depth 0');
     const held = draw(seen(), '1,0').querySelector('.inspector')!;
     expect(held.getAttribute('data-side')).toBe('hive');
-    // The plate and the symbol behind the card are drawing only: the line under the heading says the side.
+    // The plate is drawing only: the line under the heading says the side.
     for (const card of [block, held]) {
       expect(card.querySelector('.plate[aria-hidden="true"] svg circle')).not.toBeNull();
-      expect(card.querySelector('.ghost[aria-hidden="true"] svg circle')).not.toBeNull();
     }
     // The shell's cell: its sigil's strokes on the plate, and its hue handed to the card.
     const card = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
@@ -98,14 +97,6 @@ describe('the Inspector with the map (#368)', () => {
   it('writes what may be done on the cell beside its heading, in tending', () => {
     const root = draw(seen(), '1,0');
     expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Beeline']);
-  });
-
-  it('seats the planet row beside it once a planet has a level', () => {
-    expect(draw(seen()).querySelector('.planet-row')).toBeNull();
-    // ♀ credited an hour and a half by hand: the shell's level 2. No play reaches it in a test's time.
-    const s = seen();
-    const root = draw({ ...s, planetTime: { ...s.planetTime, Venus: 5400 } });
-    expect(root.querySelector('.map-foot > .inspector + .planet-row')).not.toBeNull();
   });
 });
 

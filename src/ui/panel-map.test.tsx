@@ -163,13 +163,6 @@ describe('a selected cell rings its rows (#369)', () => {
     expect(ringed(root).sort()).toEqual([...rowsOn(host.state.value, '0,0')].sort());
     expect(root.querySelector('.inspector')!.textContent).toContain('Heart');
   });
-
-  it('a planet selected in the planet row rings none', async () => {
-    const { root, selected } = draw();
-    selected.value = 'Moon';
-    await settle();
-    expect(ringed(root)).toEqual([]);
-  });
 });
 
 describe('the ring is one mark (#369)', () => {

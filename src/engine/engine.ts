@@ -33,7 +33,7 @@ export * from './planets';
 export * from './state';
 export * from './action';
 export * from './habit-lookups';
-export { TUNING } from './tuning';
+export { TUNING, type Ratings } from './tuning';
 export { axialOf, neighbours, depthOf, distance, fullShellHold, HEART, heartOf, hexDistance, keyOf, layOut, malphasHolds, mapCells, type Cell, type Place, type ShellMap, type Side, type Yield } from './map';
 export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLACE, SHELLS, shellAt, shellById, shellOf, type NamedShellId, type NumberedShellId, type Shell, type ShellId } from './shells';
 export { toSeed } from './rng';

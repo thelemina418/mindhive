@@ -8,7 +8,7 @@
  * given to a planet is its time here: ☉'s is its own, not all of it.
  */
 import { signal } from '@preact/signals';
-import { isIntention, nameTaken, PLANET_SYMBOL, PLANETS, type Action, type AlmanacLabel, type AlmanacPlanet, type GameState, type Habit, type Planet } from '../engine/engine';
+import { isIntention, levelOf, nameTaken, PLANET_SYMBOL, PLANETS, showsPlanets, type Action, type AlmanacLabel, type AlmanacPlanet, type GameState, type Habit, type Planet } from '../engine/engine';
 import { FocusBar, Strip, Symbol } from './AlmanacStats';
 import { span, wholeMinutes as minutes } from './format';
 
@@ -121,7 +121,7 @@ function LabelLine({ label: l, state, dispatch, now }: Sends & { label: AlmanacL
 
 /** One planet's row, and what it opens on. */
 function PlanetRow({ planet: p, most, ...sends }: Sends & { planet: AlmanacPlanet; most: number }) {
-  const { dispatch, now } = sends;
+  const { state, dispatch, now } = sends;
   const id = `intention-${p.planet}`;
   const today = p.intention === null ? `${minutes(p.today)} min today` : `${minutes(p.today)} / ${p.intention} min today`;
   return (
@@ -137,6 +137,7 @@ function PlanetRow({ planet: p, most, ...sends }: Sends & { planet: AlmanacPlane
         <summary>
           <span class="planet-label">
             <Symbol planet={p.planet} /> {p.planet}
+            {showsPlanets(state) && <span class="planet-level"> level {levelOf(state, p.planet)}</span>}
           </span>
           <FocusBar share={most > 0 ? p.total / most : 0} planet={p.planet} />
           <span class="value">{p.total > 0 ? span(p.total) : '–'}</span>

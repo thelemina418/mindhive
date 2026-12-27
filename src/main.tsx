@@ -15,6 +15,7 @@ import './ui/layout.css';
 import './ui/strip.css';
 import './ui/frame.css';
 import './ui/inspector.css';
+import './ui/inspector-groups.css';
 import './ui/map.css';
 import './ui/beeline.css';
 import './ui/map-classes.css';

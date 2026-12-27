@@ -15,7 +15,7 @@
 
 .almanac .almanac-planet summary {
   display: grid;
-  grid-template-columns: 0.75rem 6.5rem minmax(2rem, 1fr) 5rem;
+  grid-template-columns: 0.75rem 9.5rem minmax(2rem, 1fr) 5rem;
   align-items: center;
   grid-template-rows: 2.25rem;
   column-gap: 0.75rem;
@@ -49,6 +49,14 @@
   font-weight: 500;
   text-align: right;
   white-space: nowrap;
+}
+
+/* Its level, at the end of the name's column, one under another. */
+.almanac .planet-label .planet-level {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--soft);
 }
 
 /* Today: its words under the name, across the row; its bar under the bar. */

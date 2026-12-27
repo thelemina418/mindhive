@@ -1,4 +1,4 @@
-/* The top strip, the Opening and the planet row. The frame and the column are in frame.css, the session's control in session.css, the map's drawing in map.css; tokens are on :root in style.css. */
+/* The top strip and the Opening. The frame and the column are in frame.css, the session's control in session.css, the map's drawing in map.css; tokens are on :root in style.css. */
 
 /*
  * The top strip (ADR 0024; DESIGN.md, the hive screen; #368), at one
@@ -362,30 +362,4 @@
   min-width: 7rem;
   min-height: 2.5rem;
   font-size: 1rem;
-}
-
-/* The planet row (spec 07): the seven planets in the map's foot, beside the Inspector that reads them, ink line only, the next session's planet marked by a lozenge before it. */
-.planet-row {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 0.25rem;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.planet-row .planet {
-  border-color: transparent;
-  padding: 0.2rem 0.3rem;
-  white-space: nowrap;
-}
-
-.planet-row .planet[data-next]::before {
-  content: '';
-  display: inline-block;
-  width: 0.34rem;
-  height: 0.34rem;
-  margin-right: 0.3rem;
-  border: 1.2px solid currentColor;
-  transform: rotate(45deg);
-  vertical-align: 0.12em;
 }

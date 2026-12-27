@@ -167,6 +167,7 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
     >
       <h2 class="title">Begin focus</h2>
       <PlanetChoice
+        state={state}
         chosen={planet}
         onChoose={(p) => {
           writing.value = null;

@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, PLANET_SYMBOL, type Action, type GameState, type Planet } from '../engine/engine';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';
 
@@ -67,7 +67,7 @@ const writing = (): GameState => {
 };
 
 /** `planet`'s row, folded or not. */
-const planetRow = (root: Element, planet: string) => [...root.querySelectorAll('li.almanac-planet')].find((li) => li.querySelector('.planet-label')?.textContent?.endsWith(` ${planet}`))!;
+const planetRow = (root: Element, planet: string) => [...root.querySelectorAll('li.almanac-planet')].find((li) => li.querySelector('.planet-label')?.textContent?.startsWith(`${PLANET_SYMBOL[planet as Planet]} ${planet}`))!;
 const summary = (root: Element, planet: string) => [...planetRow(root, planet).querySelectorAll('summary .planet-label, summary .value, summary .today')].map((e) => e.textContent);
 const habitLines = (root: Element, planet: string) => [...planetRow(root, planet).querySelectorAll('.habits li')].map((li) => [li.querySelector('.habit-name')?.textContent, li.querySelector('.habit-time')?.textContent]);
 const field = (root: Element, name: string) => root.querySelector<HTMLInputElement>(`[aria-label="${name}"]`)!;
@@ -79,9 +79,9 @@ const type = (el: HTMLInputElement, value: string, event = 'input') => {
 describe('the Almanac by planet (spec 10, part 1)', () => {
   it('lists the seven in Tree order, each its focus time, and today against its intention', () => {
     const { root } = almanacOf(writing());
-    expect([...root.querySelectorAll('.planet-label')].map((l) => l.textContent)).toEqual(['♄ Saturn', '♃ Jupiter', '♂ Mars', '☉ Sun', '♀ Venus', '☿ Mercury', '☽ Moon']);
-    expect(summary(root, 'Moon')).toEqual(['☽ Moon', '40 min', '40 / 60 min today']);
-    expect(summary(root, 'Mars')).toEqual(['♂ Mars', '–']);
+    expect([...root.querySelectorAll('.planet-label')].map((l) => l.textContent)).toEqual(['♄ Saturn level 0', '♃ Jupiter level 0', '♂ Mars level 0', '☉ Sun level 1', '♀ Venus level 0', '☿ Mercury level 0', '☽ Moon level 1']);
+    expect(summary(root, 'Moon')).toEqual(['☽ Moon level 1', '40 min', '40 / 60 min today']);
+    expect(summary(root, 'Mars')).toEqual(['♂ Mars level 0', '–']);
   });
 
   it('reads today’s time alone while no intention is set', () => {

@@ -5,7 +5,6 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
-import { inspectorText } from './inspector.test-helper';
 
 const MIN = 60_000;
 
@@ -45,59 +44,35 @@ function play(planetTime: GameState['planetTime'] = {}) {
 }
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
-const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
-const planets = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].map((b) => text(b));
-const marked = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].filter((b) => b.hasAttribute('data-next')).map((b) => text(b));
 const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('.report-line') ?? [])].map((p) => text(p));
-const inspector = (root: Element) => inspectorText(root) ?? [];
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the planet row (spec 07, UI)', () => {
-  it('is not on a fresh first screen', () => {
-    expect(row(play().root)).toBeNull();
-  });
-
-  it('appears as a session brings the first level, seven planets in Tree order, the next session’s planet marked', () => {
-    const app = play({ Sun: 0.5 * 3600 - 2 * 60 });
-    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
-    app.pass(MIN);
-    expect(row(app.root)).toBeNull();
-    app.pass(2 * MIN);
-    expect(planets(app.root)).toEqual(['♄ 0', '♃ 0', '♂ 0', '☉ 1', '♀ 0', '☿ 0', '☽ 0']);
-    expect(marked(app.root)).toEqual(['☽ 0']);
-  });
-
-  it('a click on a planet fills the Inspector with its card: its level, what it means, its hours against the next level’s, and the free levels it gives its building', () => {
-    const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
-    row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[3]!.click();
+describe('the planets’ levels in the session planner (spec 07, UI; #569)', () => {
+  /** The planner opened: each planet's words on its segment, and how full its band is. */
+  const segments = (planetTime: GameState['planetTime']) => {
+    const app = play(planetTime);
+    app.root.querySelector<HTMLButtonElement>('[aria-label="Change plan"]')?.click();
+    if (app.root.querySelector('.planet-choice') === null) [...app.root.querySelectorAll('button')].find((b) => text(b)?.startsWith('Begin focus'))!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['Sun · level 3 · your main work, whatever feeds the rest', 'To level 4 · 6 / 9 h', 'Free levels · Heart + 3']);
-    // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
-    expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
-    expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
-    // Its own line, once the player has written one.
-    app.host.dispatch({ type: 'setOwnLine', planet: 'Moon', line: 'dreams, and the journal', at: 0 });
-    row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
-    app.draw();
-    // ☽’s building comes on Gamaliel, and is named nowhere before it.
-    expect(inspector(app.root)).toEqual(['Moon · level 3 · dreams, and the journal', 'To level 4 · 4.5 / 5 h']);
-    // A planet offers nothing to do: the Inspector's cell actions stay off it.
-    expect(app.root.querySelector('.inspector-actions')).toBeNull();
+    const all = [...app.root.querySelectorAll('.planet-choice button')];
+    return { words: all.map((b) => text(b)), bands: all.map((b) => b.querySelector<HTMLElement>('.band i')!.style.width) };
+  };
+
+  it('are not there before the first', () => {
+    const { words, bands } = segments({});
+    expect(words).toEqual(['♄Saturn', '♃Jupiter', '♂Mars', '☉Sun', '♀Venus', '☿Mercury', '☽Moon']);
+    expect(new Set(bands)).toEqual(new Set(['100%']));
   });
 
-  it('stays through a breather', () => {
-    const app = play({ Sun: SUN_3 });
-    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
-    app.pass(25 * MIN);
-    app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
-    app.host.dispatch({ type: 'dismiss', at: 25 * MIN });
-    app.host.dispatch({ type: 'takeBreather', at: 25 * MIN });
-    app.pass(MIN);
-    expect(app.root.querySelector('[aria-label="Session"][data-mode="breather"]')).not.toBeNull();
-    expect(planets(app.root)).toHaveLength(7);
+  it('are each on its planet once any has one, its band as full as the way to the next', () => {
+    const { words, bands } = segments({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
+    expect(words).toEqual(['♄Saturnlevel 0', '♃Jupiterlevel 0', '♂Marslevel 0', '☉Sunlevel 3', '♀Venuslevel 0', '☿Mercurylevel 0', '☽Moonlevel 3']);
+    // ☉ from 5.5 hours to 9: half an hour of three and a half.
+    expect(bands[3]).toBe('14.3%');
+    expect(bands[0]).toBe('0.0%');
   });
 });
 
@@ -127,7 +102,7 @@ describe('the Grimoire’s Planet level (spec 07, UI)', () => {
     return [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
   };
 
-  it('appears with the planet row, after Habit', () => {
+  it('appears with the first level, after Habit', () => {
     // 25 minutes reach no level: ☉'s first is at half an hour.
     expect(titlesAfter({})).toContain('Habit');
     expect(titlesAfter({})).not.toContain('Planet level');

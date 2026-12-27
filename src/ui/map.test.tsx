@@ -108,7 +108,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
     expect(inspector(root)).toEqual([]);
     await click(cellAt(root, '2,1'));
-    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 6\u2009047 / 6\u2009047', 'recovers · 15.1/s']);
+    expect(inspector(root)).toEqual(['Deposit ×4 · Lilith’s · depth 3', 'Hold · 6\u2009047 / 6\u2009047', 'Recovers · 15.1/s']);
     await click(cellAt(root, '1,0'));
     // 36 bees, every one a worker: the ×8 cell ranks first and fills its 4 places, making 4 × 0.1 × 8 = 3.2 honey/s, and of the 20 past the ground's 16 places 14.5 crowd it at a quarter, 2.9 more. No hold row: the hive's ground isn't pushed back.
     // Beside the Heart, where no surge strikes, it has no walls. Its second line is its comb (#442).
@@ -118,7 +118,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
   it('names no deposit on a ×1 cell, and names both hearts', async () => {
     const root = draw(withCells({ '3,2': { yield: 1 } }));
     await click(cellAt(root, '3,2'));
-    expect(inspector(root)).toEqual(['Cell · Lilith’s · depth 5', 'Hold · 8\u2009709 / 8\u2009709', 'recovers · 21.7/s']);
+    expect(inspector(root)).toEqual(['Cell · Lilith’s · depth 5', 'Hold · 8\u2009709 / 8\u2009709', 'Recovers · 21.7/s']);
     await click(cellAt(root, LILITH_HEART));
     // Along the ground, round the slit and out along the spine to the hook: 17 (12 straight).
     expect(inspector(root)?.[0]).toBe('Lilith’s heart · depth 17');
@@ -353,41 +353,40 @@ describe('levels on the map (DESIGN.md, the map)', () => {
 });
 
 describe('a shell cell in the Inspector (spec 02, Ledger and Inspector)', () => {
-  it('leads with its hold, then the strike on it, when it falls and what it recovers, and its edges on a second line', async () => {
+  it('leads with its hold, then the sum of the strike on it and what it recovers, when it falls, and the soldiers there', async () => {
     // Propylaia, 20 bees: 8 soldiers strike 1,1 across both its edges, 4 on each, 1.08 a soldier: 8.64/s. Full hold 1 325,
     // recovering 3.31/s: falls on strike ⌈(100 − 3.31) ÷ (8.64 − 3.31)⌉ = ⌈18.1⌉ = 19.
     const s = withBrood(initialState(3), 20);
     const root = draw({ ...s, map: { ...s.map, cells: { ...s.map.cells, '1,1': { ...s.map.cells['1,1']!, hold: D(100) } } } });
     await click(cellAt(root, '1,1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009324', 'Strike · 8.6/s', 'falls in · 19 s', 'recovers · 3.3/s', 'Edges · 4 of 4 · 4 of 4']);
-    // #382: the lead's bar is as full as the shell's hold of its full hold; the facts stand on one line, the edges on the second.
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 2', 'Hold · 100 / 1\u2009324', 'Strike 8.6 − Recovers 3.3 = 5.3/s · falls in 19 s', 'Soldiers · 8/8']);
+    // #382: the lead's bar is as full as the shell's hold of its full hold.
     expect(root.querySelector<HTMLElement>('.inspector .inspector-lead .meter i')!.style.width).toBe('7.6%');
-    expect([...root.querySelectorAll('.inspector .inspector-facts .fact dt')].map((d) => d.textContent)).toEqual(['Strike', 'falls in', 'recovers']);
-    expect(root.querySelector('.inspector .inspector-more dt')?.textContent).toBe('Edges');
+    // A soldier's mark stands by its strike in the sum, and by its name among the bees.
+    expect(root.querySelectorAll('.inspector .caste-mark[data-caste="soldier"]')).toHaveLength(2);
     // The plate at the card's left is the cell's side: the shell's, in its hue.
     expect(root.querySelector('.inspector')?.getAttribute('data-side')).toBe('shell');
   });
 
-  it('gives a front cell it doesn’t strike no strike and no edges, but why it waits (#483); a cell mended or a demon says so', async () => {
+  it('gives a front cell it doesn’t strike what every place taken would do there (#483); a cell mended or a demon says so', async () => {
     // 25 bees: 10 soldiers. 8 strike 1,1; 2,-1 and 2,0 have none. Deep in the shell's ground, 7,0: no strike, no edges.
     const root = draw(withBrood(initialState(3), 25));
     await click(cellAt(root, '2,-1'));
-    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009324 / 1\u2009324', 'recovers · 3.3/s', 'waits · every place taken wears 8.6/s']);
+    expect(inspector(root)!.slice(1)).toEqual(['Hold · 1\u2009324 / 1\u2009324', 'Every place taken 8.6 − Recovers 3.3 = 5.3/s · waits · would fall in 248 s', 'Soldiers · 0/8']);
     await click(cellAt(root, '7,0'));
     expect(inspector(root)).toHaveLength(3);
     // The shell's Malphas door is its card's heading, never a row; the Buer's neighbour says so under its heading.
     await click(cellAt(root, '4,0'));
-    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×3', 'Hold · 4\u2009422 / 4\u2009422', 'recovers · 11/s']);
+    expect(inspector(root)).toEqual(['Malphas · demon · Propylaia’s · depth 4 · holds ×3', 'Hold · 4\u2009422 / 4\u2009422', 'Recovers · 11/s']);
     await click(cellAt(root, '5,-1'));
-    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009555 / 1\u2009555', 'recovers · 7.7/s']);
+    expect(inspector(root)).toEqual(['Cell · Propylaia’s · depth 5 · a Buer beside it', 'Hold · 1\u2009555 / 1\u2009555', 'Recovers · 7.7/s']);
   });
 
-  it('shows at most four facts and one second line for any cell', async () => {
+  it('shows at most four facts, its second line among them, for any cell', async () => {
     const root = draw(deepFront());
     for (const key of ['0,0', '1,0', '4,1', '5,0', LILITH_HEART]) {
       await click(cellAt(root, key));
       expect(root.querySelectorAll('.inspector .inspector-facts .fact').length, key).toBeLessThanOrEqual(4);
-      expect(root.querySelectorAll('.inspector .inspector-more .fact').length, key).toBeLessThanOrEqual(1);
     }
   });
 });

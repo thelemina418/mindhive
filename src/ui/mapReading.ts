@@ -96,6 +96,8 @@ export interface CellReading {
   readonly onBeeline: number | null;
   /** The shell's class of ground, on a cell of the shell's still standing, on a shell where magic is met; null elsewhere. */
   readonly ground: CellClass | null;
+  /** The share less it turns away under a Breach (`Acting.breached`), 0 without one. */
+  readonly less: number;
   /** Whether it is a cell of the shell's worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
   /** A cell of the shell's struck, worked on, or short of its hold: the hold left, and how many of its rings are lit. */
@@ -247,7 +249,8 @@ export function readMap(state: GameState, still = false): MapReading {
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
-      ground: held || open || !hasMagic(shell) ? null : breached.has(key) ? 'plain' : classOf(shell, key),
+      less: breached.get(key) ?? 0,
+      ground: held || open || !hasMagic(shell) ? null : breached.get(key) === 1 ? 'plain' : classOf(shell, key),
       open,
       struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, rings: c && wears > 0 ? ringsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
       strike,
@@ -307,7 +310,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (c.bite !== null) out.push(c.walls.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
-  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground)}`);
+  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground, c.less)}`);
   if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);

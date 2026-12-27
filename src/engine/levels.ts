@@ -51,10 +51,10 @@ export function levelProgress(state: Pick<GameState, 'planetTime'>, planet: Plan
   return { planet, level, hours, next, share: (hours - from) / (next - from) };
 }
 
-/** Whether the planet row is disclosed (spec 07, Disclosure): any planet has reached a level. Derived: no flag. */
+/** Whether the planets' levels are disclosed (spec 07, Disclosure): any planet has reached a level. Derived: no flag. */
 export const showsPlanets = (state: Pick<GameState, 'planetTime'>): boolean => PLANETS.some((p) => levelOf(state, p) > 0);
 
-/** One planet as the planet row and its Inspector read it. */
+/** One planet as its level is read. */
 export interface PlanetReadout {
   readonly planet: Planet;
   readonly level: number;

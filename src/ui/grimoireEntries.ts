@@ -328,7 +328,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Planet level',
     body: [
       'A planet’s lifelong standing, earned by the focus sessions given to it; ☉’s by every session. Levels never fall: no swarm takes one away.',
-      'Each level is a free level on the building of that planet’s lever, in every hive. Click a planet for its hours.',
+      'Each level is a free level on the building of that planet’s lever, in every hive. Begin focus and the Almanac give each planet’s level.',
     ],
   },
   Virtue: {
