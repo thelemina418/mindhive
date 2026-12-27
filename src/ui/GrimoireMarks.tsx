@@ -22,7 +22,7 @@ import { HERO_ITEMS, HERO_NAMES } from './heroWords';
 import { BeeFigure, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
-import { heartFill, lookOf, shellDark, shellFill } from './sigils';
+import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
 import { capitalise } from './words';
 import { WorkGround } from './workArt';
 import { WORK_LINES, workName } from './workWords';
@@ -40,12 +40,17 @@ const MASS = hex(1);
 /** A figure's cell: 26 map units square, the cell's 20 across with air for what lies round it. */
 const BOX = 26;
 
+/** The winding as it crosses one cell of a figure. */
+const WOUND_CELL = 'M-5.2 -6.6Q-7.6 0 -5.2 6.6M0.2 -9Q-2.6 0 0.2 9M5.6 -6.2Q3.2 0 5.6 6.2';
+
 interface CellProps {
   held?: boolean;
   /** The shell's ground's depth, 0 to 1. */
   depth?: number;
+  /** How near its heart, 0 to 1, on ground its unrest has woken. */
+  woken?: number;
   yield?: Yield;
-  /** The Heart (painted) on the hive's, the shell's heart (its darkest) on the shell's. */
+  /** The Heart (painted) on the hive's, the shell's heart (black) on the shell's. */
   heart?: boolean;
   /** Which cell of the figure, from the left. */
   at?: number;
@@ -54,12 +59,13 @@ interface CellProps {
 }
 
 /** One cell's ground and what is drawn on it, the hive's or the shell's, as the map lays them. */
-function Cell({ held = false, depth = 0, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
-  const fill = held ? undefined : heart ? heartFill(hue) : shellFill(hue, depth);
+function Cell({ held = false, depth = 0, woken, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
+  const fill = held ? undefined : heart ? HEART_GROUND : woken !== undefined ? wokenFill(hue, woken) : shellFill(hue, depth);
   return (
     <g transform={at === 0 ? undefined : `translate(${at * BOX} 0)`}>
       <g class={held ? (heart ? 'ground comb painted' : 'ground comb') : 'ground mass'}>
         <polygon points={MASS} style={fill === undefined ? undefined : { fill }} />
+        {woken !== undefined && <path class="winding" d={WOUND_CELL} />}
       </g>
       <g class={held ? 'cell held' : 'cell shell'}>
         <Corners yield={y} />
@@ -301,11 +307,17 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
             <HuskFlight key="husk" from={{ x: 0, y: 0 }} to={{ x: FLIGHT, y: 0 }} along={0.55} />,
           ],
         },
+        {
+          name: 'Woken ground',
+          reads: 'dark, the winding of the shell’s heart over it · one more ring out from the heart for each step of unrest',
+          cells: 2,
+          draw: [1, 0].map((near, at) => <Cell key={near} woken={near} at={at} hue={hue} />),
+        },
       ];
     case 'Shell':
       return [
         { name: 'The shell’s ground', reads: 'the shell’s hue · darker with depth', cells: 2, draw: [0, 1].map((depth) => <Cell key={depth} depth={depth} at={depth} hue={hue} />) },
-        { name: 'The shell’s heart', reads: 'the shell’s darkest cell · its sigil filling it', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
+        { name: 'The shell’s heart', reads: 'black, its sigil lit · a winding turns into it as the hive plays', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
         // A heart taken is drawn once one has been.
         ...(state.ladder.defeats.length > 0 ? [{ name: 'The shell’s heart, taken', reads: 'the shell’s sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];

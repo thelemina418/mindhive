@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { axialOf, heartOf, initialState, shellById, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
+import { WOUND } from './heartArt';
 import { centre, R } from './geometry';
 
 /** Draws the App for `state`, its Opening seen, into a fresh container. */
@@ -32,12 +33,14 @@ const click = async (el: Element) => {
 };
 /** The map's view box, as x, y, width and height in map units. */
 const viewBoxOf = (root: HTMLElement) => root.querySelector('svg.map')!.getAttribute('viewBox')!.split(' ').map(Number);
-/** `shell`'s formation's bounds as the map fits them: its cells' centres, padded 1.2 cell radii (`ShellMap.tsx`). */
+/** `shell`'s formation's bounds as the map fits them: its cells' centres, padded 1.2 cell radii, and the winding round its heart (`ShellMap.tsx`). */
 const fitted = (shell: ShellId) => {
   const at = shellById(shell).formation.cells.map((key) => centre(axialOf(key)));
-  const [xs, ys] = [at.map((p) => p.x), at.map((p) => p.y)];
+  const heart = centre(axialOf(heartOf(shellById(shell))));
   const pad = R * 1.2;
-  return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
+  const span = (axis: 'x' | 'y') => [Math.min(heart[axis] - WOUND, ...at.map((p) => p[axis] - pad)), Math.max(heart[axis] + WOUND, ...at.map((p) => p[axis] + pad))] as const;
+  const [[left, right], [top, bottom]] = [span('x'), span('y')];
+  return [left, top, right - left, bottom - top];
 };
 
 afterEach(() => {

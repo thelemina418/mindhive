@@ -715,6 +715,15 @@ Spec 10, part 1, which holds the rule and what the build settled. It moves no pi
 
 - **The save is version 47.**
 
+### #545: the shell's heart wakes its ground, and Buer reaches
+
+From the author's play of Samael: the shell's heart should stand out as a threat, unrest be seen on the map, and Buer be read by what it does. Drawn four ways each and chosen by the author. `DESIGN.md`, the map, has the drawing. It moves no pace.
+
+- **Unrest is read from the ground**: each step wakes one more ring of the shell's cells round its heart, along the ground. So Vigil starts with ground woken, and an Amdusias in reach of the hive wakes two rings more until it is taken.
+- **Past about half the unrest a shell reaches**, the dark has met the front, and all the ground between it and the heart is woken.
+- **Propylaia has no unrest**: its heart is wound, its ground never wakes.
+- **Buer's legs stop short** in a cell whose middle holds something: a demon, a reliquary, a struck cell's rings, the heart.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

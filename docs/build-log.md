@@ -8061,3 +8061,13 @@ An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hour
 **Why**: the author does not want to pick a task's name but a meaningful thing to colour the time with, and the habit stood between the player and the planet (ADR 0037).
 
 **Pace**: the plain player gives its sessions to the seven in turn where it worked seven habits, and every fall to Thagirion's comes at the minute it did (1:18, 4:28, 7:24, 7:36, 8:22, 9:11). A player who focused on no habit gains ☉'s half again. No pin is re-recorded (#490).
+
+### #545 The shell's heart wakes its ground, and Buer reaches
+
+**Built**: the shell's heart as a black negative with a winding that turns into it while the hive plays; its unrest drawn as rings of woken ground out from the heart; Buer as a wheel with a leg in each cell it mends, on a pale disc. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: unrest was a number over the map and nothing on it, and Buer's five legs said nothing of what it does. The prototype is `prototypes/deeper-hive/heart-and-buer.html` on `prototype/deeper-hive`: void, whirl, waking ground and the two together for the heart; disc, reaching wheel and ripples for Buer.
+
+**Frames**: 60 a second on Samael and Golachab in play, before and after; the page's own work a frame goes from 9.6 to 9.7 ms and from 10.5 to 11.2 ms.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
