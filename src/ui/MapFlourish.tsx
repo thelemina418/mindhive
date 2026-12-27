@@ -11,7 +11,7 @@
  */
 import { R } from './geometry';
 import type { Flourish } from './flourish';
-import { hex, Sigil, Sign } from './mapArt';
+import { CELL, hex, Sigil, Sign } from './mapArt';
 
 /** The id of the clip a cell's ground is drawn inside: one cell's hexagon round its centre (`CellClip`, once a map). */
 export const CELL_CLIP = 'cell-clip';
@@ -20,7 +20,7 @@ export const CELL_CLIP = 'cell-clip';
 export function CellClip() {
   return (
     <clipPath id={CELL_CLIP}>
-      <polygon points={hex(1)} />
+      <polygon points={CELL} />
     </clipPath>
   );
 }

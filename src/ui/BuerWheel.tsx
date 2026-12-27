@@ -8,10 +8,9 @@
  */
 import { WHEEL } from './demonArt';
 import { centreOf, R } from './geometry';
-import { f2, hex } from './mapArt';
+import { CELL, f2 } from './mapArt';
 import type { CellReading, MapReading } from './mapReading';
 
-const SEAM = hex(0.985);
 /** The disc's reach: past the middle of the cells beside it. */
 const DISC = R * 2.25;
 /** How far a leg reaches: to the middle of a bare cell, and short of what stands in the middle of any other. */
@@ -45,7 +44,7 @@ export function BuerWheel({ map, heart }: { map: MapReading; heart: string }) {
       {buers.map((b, i) => (
         <clipPath key={b.key} id={`mends${i}`}>
           {[b.key, ...b.mends.filter((key) => key !== heart)].map((key) => (
-            <polygon key={key} points={SEAM} transform={at(key)} />
+            <polygon key={key} points={CELL} transform={at(key)} />
           ))}
         </clipPath>
       ))}
