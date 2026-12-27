@@ -3,10 +3,14 @@
  * tending panel once the Lodge is raised: how many the hive has of those the
  * Lodge allows, a button for each Work offered here, by its shape as the map
  * draws it, and one line under them. A Work goes on the cell selected on the
- * map: until that is a held one that may take it, the shapes are ghosted,
- * still to be read. The line says what the one pointed at does, else what the
- * selected cell has or would ask, else what is wanted first. The one the
- * cell has is filled, and is taken down from the line. While a session runs
+ * map. How the shapes stand says which of four it is (`standing`; #577):
+ * the cell selected takes one, and they are filled with honey, to press; one
+ * is free and no such cell is selected, and they are outlined; all are
+ * placed, and they lose their boxes, those the hive has in ink and the rest
+ * faint; the Lodge allows none yet, and all are ghosted. Any may still be
+ * read. The line says what the one pointed at does, else what the
+ * selected cell has or would ask, else what to do first. The one the
+ * cell has is filled with ink, and is taken down from the line. While a session runs
  * they are read, not pressed.
  */
 import { useState } from 'preact/hooks';
@@ -26,6 +30,15 @@ export function focusWorks(root: ParentNode = document): void {
   to?.focus();
 }
 
+/** How the Works stand for the cell selected: one may be placed there, one is free and wants a cell, all are placed, or none is allowed yet. */
+type Standing = 'ready' | 'free' | 'full' | 'none';
+
+function standing(s: GameState, at: string | null): Standing {
+  const { has, may } = worksOf(s);
+  if (at !== null && ordersWork(s, at) && worksHere(s).some((kind) => permits(s, { type: 'orderWork', cell: at, kind }) === true)) return 'ready';
+  return may === 0 ? 'none' : has >= may ? 'full' : 'free';
+}
+
 export interface WorksGroupProps {
   state: GameState;
   dispatch: (action: Action) => void;
@@ -41,8 +54,9 @@ export function WorksGroup({ state: s, dispatch, now, cell }: WorksGroupProps) {
   const { has, may } = worksOf(s);
   const at = cell !== null && takesWork(s, cell) ? cell : null;
   const here = at === null ? null : workOn(s, at);
+  const placed = (kind: WorkKind) => Object.values(s.groundworks).filter((w) => w.kind === kind).length;
   return (
-    <section class="group works" aria-label="Works">
+    <section class="group works" aria-label="Works" data-standing={standing(s, at)}>
       <div class="group-head">
         <h2 class="section-head">Works</h2>
         <span class="works-count">
@@ -57,16 +71,23 @@ export function WorksGroup({ state: s, dispatch, now, cell }: WorksGroupProps) {
           const order: Intent = { type: 'orderWork', cell: at ?? '', kind };
           const allowed = at !== null && permits(s, order) === true;
           const on = here?.kind === kind;
+          const n = placed(kind);
+          const shape = (
+            <>
+              <WorkMark kind={kind} />
+              {n > 1 && <span class="work-n">{n}</span>}
+            </>
+          );
           const reads = { onPointerEnter: () => setRead(kind), onFocus: () => setRead(kind) };
           if (inSession(s))
             return (
-              <span key={kind} class="work-pick" role="img" aria-label={workName(kind)} data-work={kind} data-here={on || undefined} {...reads}>
-                <WorkMark kind={kind} />
+              <span key={kind} class="work-pick" role="img" aria-label={workName(kind)} data-work={kind} data-placed={n > 0 || undefined} data-here={on || undefined} {...reads}>
+                {shape}
               </span>
             );
           return (
-            <button key={kind} type="button" class="work-pick" data-work={kind} data-here={on || undefined} aria-disabled={!allowed} aria-label={`${on ? 'Here' : here === null ? 'Build' : 'Build instead'} · ${workName(kind)} · ${WORK_LINES[kind]}`} onClick={() => allowed && send(order)} {...reads}>
-              <WorkMark kind={kind} />
+            <button key={kind} type="button" class="work-pick" data-work={kind} data-placed={n > 0 || undefined} data-here={on || undefined} aria-disabled={!allowed} aria-label={`${on ? 'Here' : here === null ? 'Build' : 'Build instead'} · ${workName(kind)} · ${WORK_LINES[kind]}`} onClick={() => allowed && send(order)} {...reads}>
+              {shape}
             </button>
           );
         })}
@@ -90,7 +111,7 @@ export function wants(s: GameState, cell: string | null): string {
   if (here !== null) return here.stands ? `${workName(here.kind)} stands here.` : `${workName(here.kind)} here, ${Math.floor(workBuilt(s, cell!)! * 100)}% built, ${workTime(s, cell!)} more.`;
   const own = cell !== null && isOwnWork(s, cell);
   if (may === 0 && !own) return `The Lodge allows the first at level ${nextWorkAt(s)}.`;
-  if (has >= may && !own) return `All the Lodge allows are placed. The next comes at level ${nextWorkAt(s)}.`;
+  if (has >= may && !own) return inSession(s) ? '' : 'Select a Work on the map to change it.';
   if (inSession(s)) return 'Placed in tending, and built by the builders in a session.';
   return cell === null ? 'Pick a held cell on the map to build one there.' : `${capitalise(workTime(s, cell))} to build one on this cell.`;
 }

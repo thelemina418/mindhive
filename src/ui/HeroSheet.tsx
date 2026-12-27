@@ -16,12 +16,13 @@
 import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
-  abilitiesOf, addsTo, asGrown, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, leadsNext, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
+  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { Emblem, PortraitMark } from './heroArt';
 import { Modal } from './Modal';
+import { slotsAtFirst } from './heroSlots';
 import { sender } from './send';
 import { abilityLine, ABILITY_NAMES, HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES, standing, upgradeLine } from './heroWords';
 
@@ -45,17 +46,6 @@ const PLACES = ['ne', 'e', 'se'] as const;
 
 /** The cell chosen: the Hero, one of its abilities, or a slot with none. */
 type Chosen = 'hero' | 'slot' | HeroAbilityId;
-
-/** The slots a Hero's page opens with: this hive's while it leads it and may be changed, has a slot empty or has nothing else planned, else as it would lead the next, else its first abilities. */
-function slotsAtFirst(s: GameState, hero: HeroId): readonly HeroSlot[] {
-  const tree = s.heroes.trees[hero];
-  if (s.hero?.id === hero && (picksHero(s) || s.hero.slots.length < slotsOf(tree) || s.heroes.next === null)) return picksHero(s) ? asGrown(tree, hero, s.hero.slots) : s.hero.slots;
-  const next = leadsNext(s);
-  if (next?.id === hero) return next.slots;
-  return abilitiesOf(tree, hero)
-    .slice(0, slotsOf(tree))
-    .map((ability) => ({ ability, form: 'plain' }));
-}
 
 function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: HeroId }) {
   const [hero, setHero] = useState<HeroId>(at);

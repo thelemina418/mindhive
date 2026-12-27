@@ -30,6 +30,7 @@ import './ui/session-view.css';
 import './ui/buildings.css';
 import './ui/honey.css';
 import './ui/tree.css';
+import './ui/tree-plan.css';
 import './ui/session.css';
 import './ui/begin.css';
 import './ui/planner.css';

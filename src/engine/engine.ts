@@ -23,7 +23,7 @@ import { raise } from './buildings';
 import { raiseComb } from './combs';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
-import { mark, swarm } from './swarm';
+import { mark, setAutoSwarm, swarm } from './swarm';
 import { buyPower } from './queen';
 import { setAsideVow, takeVow } from './vow-taking';
 import type { Action } from './action';
@@ -83,7 +83,7 @@ export { reportRun, sessionCells, sessionFall, sessionRun, sessionTicks, type En
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly } from './ladder';
-export { arrive, begin, maySwarm, mayMark, nextSeed, nextUp, marked, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
+export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, showsSwarm, swarm, swarmAsks, swarmLine, swarmsTo } from './swarm';
 export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
@@ -195,6 +195,8 @@ export function apply(state: GameState, action: Action): GameState {
       return swarm(state);
     case 'mark':
       return mark(state, action.shell);
+    case 'setAutoSwarm':
+      return setAutoSwarm(state, action.on);
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':

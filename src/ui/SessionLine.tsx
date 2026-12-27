@@ -26,6 +26,7 @@
  */
 import { isBanished, fallen, pastPlanSeconds, plannedBegin, sessionCells, sessionFall, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { inSession } from './MarkRow';
 import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
 import { ChangeMark, placedAt, SessionTicks } from './SessionTicks';
@@ -41,7 +42,7 @@ const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'c
  * a screen reader hears what it comes to hold; empty, it draws nothing and
  * takes no room.
  */
-export function Named({ state, named }: { state: GameState; named: NamedChange | null }) {
+export function Named({ state, named, onTree }: { state: GameState; named: NamedChange | null; onTree?: () => void }) {
   const shell = shellOf(state);
   // Once the shell's heart is taken the line holds the fall, not a change: nothing more plays until the swarm (#400).
   const fell = fallen(state);
@@ -51,6 +52,12 @@ export function Named({ state, named }: { state: GameState; named: NamedChange |
         <span key={`fell ${shell.id}`} class="named-line">
           <FallMark />
           {isBanished(shell)}
+          {/* The swarm is on the Tree, and by hand (#577). */}
+          {!inSession(state) && (
+            <button type="button" onClick={onTree}>
+              To the Tree
+            </button>
+          )}
         </span>
       ) : (
         named && (

@@ -15,7 +15,7 @@ import { VOWS, type GameState, type VowId, type Vows } from './state';
 /** The shell the vows are taken on: the one the hive swarms to next, if beaten already; else null. */
 export function vowedShell(state: GameState): ShellId | null {
   const to = swarmsTo(state);
-  return to !== null && state.ladder.defeats.some((d) => d.shell === to) ? to : null;
+  return state.ladder.defeats.some((d) => d.shell === to) ? to : null;
 }
 
 /** The highest level of `vow` open: one past the highest fulfilled on any shell, at most `vows.levels`. */

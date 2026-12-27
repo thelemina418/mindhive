@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, goal, hasUnseen, stepAhead, permits, showsSwarm, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HeroId, type HekateTable, type Intent } from '../engine/engine';
+import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HeroId, type HekateTable, type Intent } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -22,7 +22,7 @@ import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
-import { Jelly } from './Swarm';
+import { Jelly } from './Jelly';
 import { TreePage } from './Tree';
 import { Watch } from './Watch';
 import { disclose, pageDisclosure } from './disclosure';
@@ -168,7 +168,16 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <p class="goal">
             <span class="name">Goal</span>
             <span class="sep"> · </span>
-            <span class="value">{goal(s)}</span>
+            <span class="value">
+              {goal(s)}
+              {/* On every view: the hive will leave by itself, and where to (#577). */}
+              {s.autoSwarm && !fallen(s) && (
+                <>
+                  {'\u00a0· '}
+                  <span class="then">auto-swarm {swarmsTo(s) === s.ladder.shell ? 'again' : `to ${shellById(swarmsTo(s)).name}`}</span>
+                </>
+              )}
+            </span>
           </p>
           {almanac && (
             <nav class="views" aria-label="Screens">
@@ -205,7 +214,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <main class="hive">
             <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} />
             {screen === 'tree' ? (
-              <TreePage state={s} dispatch={dispatch} now={now} />
+              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -240,7 +249,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <div class="map-foot">
             {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
-            <Named state={s} named={happenings.named} />
+            <Named state={s} named={happenings.named} onTree={() => (view.value = 'tree')} />
           </div>
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} view={view} tree={tree} open={keysOpen} />

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { advance, unrest, byWax, demonsOf, depthOf, distance, frontWalls, fullShellHold, HEART, heartOf, hiveFront, huskTakes, initialState, layOut, neighbours, surgeEvery, surgeSize, shellById, startToHeart, struckable, TUNING, waxPrice, type GameState } from './engine';
-import { unmarked } from './ground.test-helper';
+import { staysOn } from './ground.test-helper';
 import { onFront } from './laying.test-helper';
 
 const LILITH = shellById('lilith');
@@ -146,7 +146,7 @@ describe('the shell’s surges (spec 09, Push back, Surges)', () => {
   });
 
   it('stop once the shell’s heart has fallen', () => {
-    const s = due(unmarked(onFront()), 1);
+    const s = due(staysOn(onFront()), 1);
     const heart = heartOf(LILITH);
     const fallen = { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' as const } } } };
     expect(played(fallen, 600).husks.flying).toEqual([]);
@@ -155,7 +155,7 @@ describe('the shell’s surges (spec 09, Push back, Surges)', () => {
 
   it('on Propylaia, none: no surge in ten hours, and no wax', () => {
     // Nothing marked, so the hive stays on the shell after its fall.
-    const later = played(unmarked(initialState(5)), 10 * 3600);
+    const later = played(staysOn(initialState(5)), 10 * 3600);
     expect(later.husks.flying).toEqual([]);
     expect(later.wax).toEqual({});
     expect(later.hive.cellsLost).toBe(0);

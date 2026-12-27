@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, unrestReadout, between, nextBee, secondsAhead, stepAhead, type GameState } from './engine';
+import { advanceTo, frontWalls, unrestReadout, between, nextBee, secondsAhead, stepAhead, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { D } from './num';
 import { crafted, trained } from './ground.test-helper';
@@ -32,6 +32,15 @@ describe('the totals between the hive’s steps (spec 02, Between steps; #528)',
     expect(at(s, 500).hold(worn).toNumber()).toBeCloseTo(half(s.map.cells[worn]!.hold.toNumber(), on.map.cells[worn]!.hold.toNumber()), 6);
     const raised = Object.keys(on.levels).find((k) => on.levels[k]!.work > (s.levels[k]?.work ?? 0))!;
     expect(at(s, 500).work(raised)).toBeCloseTo(half(s.levels[raised]?.work ?? 0, on.levels[raised]!.work), 6);
+  });
+
+  it('runs on the wall being laid, and keeps one struck down until the step', () => {
+    const s = trained(focusing(), { nurses: 0, builders: 2, soldiers: 20, chandlers: 8 });
+    const now = (state: GameState, key: string) => { const w = frontWalls(state).find((f) => f.key === key)!; return w.full + (w.part ?? 0); };
+    const on = advanceTo(s, 1000);
+    const laid = frontWalls(s).map((w) => w.key).find((k) => now(on, k) > now(s, k))!;
+    expect(at(s, 500).walls(laid)).toBeCloseTo((now(s, laid) + now(on, laid)) / 2, 6);
+    expect(at(s, 500).walls('0,0')).toBeNull();
   });
 
   it('is never behind the total before it, through a session', () => {

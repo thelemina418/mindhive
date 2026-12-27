@@ -8185,3 +8185,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: in the card's two-column layout, on a small desktop window, a long list of powers ran over the bees under it. The row between them could shrink below its own text, so the card neither grew nor scrolled. The earlier check looked for text cut off, not for text over text.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #577 Auto-swarm as a switch, off at first, and the swarm and the Hero chosen on the Tree
+
+**Built**: auto-swarm, a setting of its own, off until turned on, in place of marking no shell; the top of the Tree, which reads this hive and the next across and holds auto-swarm and `Swarm`; the three Heroes as cells on the Tree; the header's word that auto-swarm is on. The tending panel holds nothing of the swarm. The Works' row looks different in each of its four states. The card's bars move with the clock, and the header's figures stand still as they tick. The rules are in spec 09.
+
+**Why**: the author wanted the swarm out of the tending panel, the Hero chosen in sight on the Tree, and no doubt about whether the hive would leave by itself or what was locked for which hive. The bars moved once a second because they read the state, which steps once a second, and not what lies between two steps. The header shifted because a figure written with an exponent dropped its last zero, and its place was narrower than its longest run.
+
+**How**: the header's places were measured with the longest figures at nine window sizes: nothing beside the honey moves, but on a phone. The panel was measured full at the same sizes. To fit at 720 px of height the air over each group and between rows gives way first.
+
+No time moves: the pace runner's plain player turns auto-swarm on as it takes the first swarm by hand. The save is version 54.

@@ -1,10 +1,10 @@
 /**
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
  * screen in the map's place, the panel kept beside it (#504), where the next
- * attempt is planned. At its left the shells as one figure (`ShellTree`,
- * #557) with the one chosen read under it, where the next is marked, and on a
- * phone the Swarm row (`Swarm`, #471). At its right, each under a caption:
- * the Queen powers (ADR 0028), a table read across, each power's building,
+ * attempt is planned. Across its top, this hive and the next, auto-swarm and
+ * Swarm (`Swarm`, #577). At its left the shells as one figure (`ShellTree`,
+ * #557) with the one chosen read under it, where the next is marked. At its
+ * right, each under a caption: who leads (`HeroPick`); the Queen powers (ADR 0028), a table read across, each power's building,
  * what it multiplies now and next, what the hive makes with each, and its
  * price; the vows for the next attempt (once a shell has fallen), each at a
  * level its control chooses; and the achievements held, read-only, once any
@@ -12,10 +12,11 @@
  * `permits`, so it is drawn disabled where the engine would refuse it. No
  * control acts on more than one row.
  */
-import { achievementReadout, boundWords, permits, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, boundWords, permits, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type HeroId, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { KindMark } from './buildArt';
 import { figures } from './figures';
+import { HeroPick } from './HeroPick';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
 import { Swarm } from './Swarm';
@@ -49,20 +50,21 @@ export interface TreeProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** Opens the Heroes' page. */
+  onHero?: ((hero: HeroId) => void) | undefined;
 }
 
-export function TreePage({ state: s, dispatch, now }: TreeProps) {
+export function TreePage({ state: s, dispatch, now, onHero }: TreeProps) {
   const send = sender(s, dispatch, now);
   return (
     <section class="tree-page" aria-label="Tree">
       <div class="tree-sheet">
+        <Swarm state={s} dispatch={dispatch} now={now} />
         <section class="tree-group" aria-label="Shells">
-          <ShellTree state={s} send={send}>
-            {/* Where the marked shell is read, the swarm that goes there (#471). */}
-            <Swarm state={s} dispatch={dispatch} now={now} onTree />
-          </ShellTree>
+          <ShellTree state={s} send={send} />
         </section>
         <div class="tree-rest">
+          <HeroPick state={s} send={send} onHero={onHero} />
           <QueenPowers state={s} send={send} />
           <VowsTaken state={s} send={send} />
           <AchievementsHeld state={s} />

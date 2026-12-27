@@ -20,7 +20,7 @@ import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayRaise } from './buildings';
 import { mayRaiseComb } from './combs';
-import { mayMark, maySwarm } from './swarm';
+import { mayMark, showsSwarm } from './swarm';
 import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vow-taking';
 import { mayArchive, mayCreate, mayIntend, mayLabel, mayMove, mayOwn, mayRename, mayRestore } from './habits';
@@ -108,8 +108,9 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raise: { waits: TENDING, legal: (s, a) => mayRaise(s, a.building) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   // As Begin focus: tending, with the reports answered and closed.
-  swarm: { waits: SETTLED, legal: (s) => maySwarm(s) },
+  swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
   mark: { waits: TENDING, legal: (s, a) => mayMark(s, a.shell) },
+  setAutoSwarm: { waits: TENDING, legal: (s, a) => showsSwarm(s) && s.autoSwarm !== a.on },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },

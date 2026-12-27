@@ -7,8 +7,7 @@
  * the ground could make, and the deposits with their combs; #477);
  * `Buildings` (spec 09, The panel: a building's levels, its caste and what is
  * wanted of it); and `Works`, for the cell selected, once the Lodge is
- * raised (#556). At its foot is the Swarm line, where the next swarm goes,
- * with Swarm once any shell has fallen. The front, its aim and the shell's
+ * raised (#556). The swarm is on the Tree alone (#577). The front, its aim and the shell's
  * unrest are over the map (`Watch`). No group collapses, and at
  * 1280×800 an ordinary tending needs no scrolling. While a focus session or a breather runs
  * the panel is the same panel (ADR 0025, Focus keeps the panel; #386): the
@@ -30,7 +29,6 @@ import { usePointing, type Pointing } from './pointing';
 import { Buildings } from './Buildings';
 import { HeroGroup } from './HeroGroup';
 import { HoneyGroup } from './HoneyGroup';
-import { Swarm } from './Swarm';
 import { WorksGroup } from './WorksGroup';
 
 /** One of the tending panel's groups. */
@@ -74,7 +72,6 @@ export function Column({ state: s, honey = s.honey, dispatch, now, pointing, sel
               <Fragment key={group}>{groups[group]()}</Fragment>
             ))}
           </RingedRows>
-          <Swarm {...props} />
         </div>
       </div>
     </div>

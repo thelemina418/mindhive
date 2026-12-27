@@ -27,9 +27,9 @@ import { deepOf, sentOver, sighted, type Arms, type Sighted, type StrikeInput, t
 import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './beeline';
-import { complete, defeat } from './ladder';
+import { complete, defeat, pastTheGate } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
-import { afterFall, awaitsFirstSwarm } from './after-fall';
+import { afterFall } from './after-fall';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
@@ -298,7 +298,7 @@ function playMs(state: GameState, ms: number): GameState {
         break;
       }
       // The shell's last cell taken, its heart gone: its completion (spec 06, Between shells).
-      if (cells[heart]!.side === 'hive' && !awaitsFirstSwarm(state) && !Object.values(cells).some((c) => c.side === 'shell')) {
+      if (cells[heart]!.side === 'hive' && !pastTheGate(state) && !Object.values(cells).some((c) => c.side === 'shell')) {
         const done = complete({ ...state, ladder, jelly });
         ({ ladder, jelly } = done);
         t.completionJelly += done.paid;

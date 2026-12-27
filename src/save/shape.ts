@@ -259,8 +259,8 @@ const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boole
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
 export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0 && (defeat.hero === undefined || defeat.hero === 'every' || (HERO_IDS as readonly unknown[]).includes(defeat.hero));
 
-/** Whether `mark` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Marking). */
-const markFits = (mark: unknown): boolean => mark === 'highest' || mark === 'none' || isShellId(mark);
+/** Whether `mark` follows the highest open shell, or names a shell of the ladder (spec 06, Marking). */
+const markFits = (mark: unknown): boolean => mark === 'highest' || isShellId(mark);
 
 /** Whether `held` holds something of each planet it names, each as `each` asks: the intentions, and the own lines. */
 const byPlanet = (held: unknown, each: (x: unknown) => boolean): boolean => isPlain(held) && Object.entries(held).every(([p, x]) => isPlanet(p) && each(x));
@@ -302,6 +302,7 @@ export function isGameState(state: unknown): state is GameState {
     ladderFits(state.ladder) &&
     fits(state, templateOf(s)) &&
     markFits(s.mark) &&
+    typeof s.autoSwarm === 'boolean' &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     byPlanet(s.intentions, isCount) &&

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, BUILDING_KINDS, initialState, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
-import { broodOf, lastCell, unmarked } from '../engine/ground.test-helper';
+import { broodOf, lastCell, staysOn } from '../engine/ground.test-helper';
 import { bought, saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -189,7 +189,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
   // Nothing marked: the hive stays on Propylaia at its fall, so the run ends on the ground it counted.
-  const report = runPace(2.5, unmarked(grown()), 'propylaia');
+  const report = runPace(2.5, staysOn(grown()), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deposit taken, not only the first', () => {

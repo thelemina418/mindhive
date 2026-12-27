@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, fallen, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, unmarked } from '../engine/ground.test-helper';
+import { lastCell, staysOn } from '../engine/ground.test-helper';
 import { flourish } from './flourish';
 import { happen } from './happenings';
 import { settle } from './marks';
@@ -18,8 +18,8 @@ const falling = (shell: ShellId): GameState => {
 
 /** Swarmed by hand in tending: fallen Lilith left for `shell`. */
 function inTending(shell: ShellId): [GameState, GameState] {
-  const begun = acted(advanceTo(unmarked(lastCell()), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-  const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, { type: 'mark', shell, at: 15 * MIN });
+  const begun = acted(advanceTo(staysOn(lastCell()), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+  const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, ...(shell === 'gamaliel' ? [] : [{ type: 'mark' as const, shell, at: 15 * MIN }]));
   expect(fallen(fell)).toBe(true);
   return [fell, acted(fell, { type: 'swarm', at: 15 * MIN })];
 }

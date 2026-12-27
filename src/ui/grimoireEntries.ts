@@ -269,20 +269,20 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Completion: {
     title: 'Completion',
     body: [
-      'With no shell marked when its heart falls, the hive stays and plays on: its husks stop, and the hive goes on taking its cells. Taking every one is the shell’s completion.',
+      'With auto-swarm off, the hive stays when a heart falls and plays on: the shell’s husks stop, and the hive goes on taking its cells. Taking every one is the shell’s completion.',
       `A shell's first completion pays ×${TUNING.completion.jelly} its first bounty in royal jelly; a later one pays nothing.`,
     ],
   },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. When a heart falls with a shell marked, it swarms by itself at that moment, mid-session if need be. Once any shell is banished you may swarm by hand in tending, even from one still standing, which pays no bounty.',
+      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, from the top of the Tree, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Mark: {
     title: 'Mark',
-    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another or none, it is the highest open shell, so a first banishing leads on to the shell it opens. With none marked the hive stays when a heart falls. The Swarm line at the foot of the panel always says where it goes.'],
+    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The top of the Tree says where the next hive goes, and who leads it.'],
   },
   Ladder: {
     title: 'Ladder',

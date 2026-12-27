@@ -4,7 +4,7 @@ import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { achievementsHeld, advanceTo, permits, vowReadout, type Defeat, type GameState, type Vows } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell } from '../engine/ground.test-helper';
+import { lastCell, staysOn } from '../engine/ground.test-helper';
 import { begunAgain, everyHero, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
@@ -14,7 +14,8 @@ const AT = 15 * MIN;
 const onSamael = (): GameState => {
   const gamaliel = { ...lastCell('gamaliel'), ladder: { shell: 'gamaliel' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
   const s = acted(advanceTo(gamaliel, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
+  // Auto-swarm, version 54's, is off in every older save.
+  return staysOn(acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT }));
 };
 
 /** `vows` as version 27 kept them: a list of ids, Vigil's place held by Unwalled. */

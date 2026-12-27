@@ -55,7 +55,7 @@
 /*
  * The ledger's fixed slots (The No-Shift Rule): each reserves the width of
  * its number's realistic run, so a digit gained moves no other slot. Honey to
- * `999 999 · +999.9/s` and its `1.23e45` form; bees to four digits and
+ * `999 999 · +999 999/s` and its `1.23e45` form (#577); bees to four digits and
  * their hatching rate. A longer run widens its slot rather than overflow it.
  */
 .ledgers {
@@ -85,7 +85,7 @@
 }
 
 .top .ledger[data-slot='honey'] {
-  min-width: calc(3.9 * var(--figure) + 8.75rem);
+  min-width: calc(3.9 * var(--figure) + 9.9rem);
 }
 
 .top .ledger .value {
@@ -122,6 +122,11 @@
   height: 0.5625rem;
   display: flex;
   border: 1.5px solid var(--ink);
+}
+
+/* Where the hive leaves for by itself, on a line of its own where it must break (#577). */
+.goal .then {
+  white-space: nowrap;
 }
 
 /* The Goal (spec 03, The Goal): its caption, then its words on two lines at most, taking what the slots leave. */
@@ -245,6 +250,17 @@
   /* Room under the bee count for the mix of castes that hangs there, so it never lies over the Goal. */
   .top .ledger[data-slot='bees'] {
     margin-bottom: 0.625rem;
+  }
+}
+
+/* Where such a window has the room, the slots are still fixed. */
+@media (min-width: 60rem) and (max-width: 77.99rem) {
+  .top .ledger[data-slot='honey'] {
+    min-width: calc(3.9 * var(--figure) + 9.6rem);
+  }
+
+  .top .ledger[data-slot='bees'] {
+    min-width: calc(2.4 * var(--figure) + 8.4rem);
   }
 }
 

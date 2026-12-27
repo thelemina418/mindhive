@@ -5,7 +5,7 @@
  */
 import { toBanish } from './shell-words';
 import { fallen } from './front';
-import { shellOf } from './shells';
+import { shellById, shellOf } from './shells';
 import { marked } from './swarm';
 import type { GameState } from './state';
 
@@ -31,12 +31,8 @@ const banish = (s: GameState): string => toBanish(shellOf(s));
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
   [() => 'Raise a comb on a deposit', (s) => !anyFallen(s) && depositHeld(s) && !combRaised(s) && !fallen(s)],
   [banish, (s) => !fallen(s)],
-  // Fallen with a shell marked, the hive waits only for the player: the first swarm is by hand (#503).
-  [() => 'Swarm', (s) => marked(s) !== null],
-  // Fallen with no shell marked, the hive plays on to its completion (spec 06, Between shells): its every cell, until none of the shell's is left.
-  [(s) => `Take every cell of ${shellOf(s).name}`, (s) => Object.values(s.map.cells).some((c) => c.side === 'shell')],
-  // Once the shell has fallen, or been completed: the swarm leads on to the next (spec 06, Goal lines).
-  [() => 'Swarm', () => true],
+  // Once the shell has fallen, the hive waits for the player (#577): the swarm leads on to the next (spec 06, Goal lines).
+  [(s) => `Swarm to ${shellById(marked(s)).name}`, () => true],
 ];
 
 /** The one Goal line `state` shows. */

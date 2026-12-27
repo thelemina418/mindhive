@@ -102,7 +102,7 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
 
   it('list each vow as name · level · what it pays · effect · what opens its next, after the Queen powers', async () => {
     const app = await onLilithAgain();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Queen powers', 'Vows', 'Achievements']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Hero', 'Queen powers', 'Vows', 'Achievements']);
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · not taken · pays 30 jelly · shell recovery ×1.4 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
       { readout: 'Vigil · not taken · pays 30 jelly · unrest starts at 2 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
@@ -146,11 +146,9 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     await app.choose('Ascesis level', '1');
     expect(app.tab.state.value.vows).toEqual({});
     // Swarmed by hand to a fresh Lilith, asked once since it stands.
-    await app.click('Hive');
     await app.click('Swarm');
     await app.click('Swarm');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
-    await app.click('Tree');
     expect(vowRows(group(app.root, 'Vows'))[2]).toMatchObject({ readout: 'Ascesis · bound now at I · pays 30 jelly · brood ×0.65 · II opens when fulfilled at I', chosen: 'not taken' });
     // The shell attempted reads what its fall pays now, under the vow bound: its first in full, not a retake's 2.
     await app.tap('Lilith');

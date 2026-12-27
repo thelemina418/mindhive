@@ -1,5 +1,5 @@
 ---
-status: amended by spec 09 (no kit; the act of scouting is called marking)
+status: amended by spec 09 (no kit; the act of scouting is called marking) and by #577 (the hive swarms by itself only with auto-swarm on, which is off until turned on)
 ---
 # The next attempt is planned in tending
 
