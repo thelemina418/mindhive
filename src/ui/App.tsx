@@ -28,7 +28,6 @@ import { Watch } from './Watch';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
-import { PlanetRow } from './PlanetRow';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { HeroSheet } from './HeroSheet';
@@ -45,7 +44,7 @@ export interface AppProps {
   /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
   wall?: () => number;
   view: Signal<View>;
-  /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
+  /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
   saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
@@ -63,8 +62,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * panel's column, the session's control (`SessionBar`). Under it the hive
  * screen's frame: the map at the left, and under the map, in a band the map
  * never reaches, the Inspector's one fixed block (Hekate's lines in it while
- * it is blank, #346) and the planet row once a planet has a level (spec
- * 07); at the right the tending panel in its three groups (`Column`). The
+ * it is blank, #346); at the right the tending panel in its three groups (`Column`). The
  * caste breakdown is the panel's Bees group, the front's word and the shell's unrest
  * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
  * beside the bees (#504). The honesty and
@@ -240,9 +238,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
-            <PlanetRow state={s} selected={selected} />
-            {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
+            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onCell={(key) => (selected.value = key)} onWork={onWork} dispatch={dispatch} now={now} />}
+            {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} />
           </div>
           )}

@@ -544,6 +544,8 @@ Alarm       4 · 3 husks every 258 s · each takes 70 wax
 
 ### Made exact: the Inspector is a card (#382)
 
+> **Changed by #569** ([spec 09](09-the-deeper-hive.md), The card): the strike, the magic, what the cell recovers and when it falls are one sum; the bees at a cell are a table; what is happening to it is a line each; the second line of a struck cell and the planet's card are gone. Where the table below differs, spec 09 wins.
+
 *Built by #382 (ADR 0025). This wins over every example above: the Inspector no longer writes rows.* The card has, top to bottom: a **heading** that is what is particular about the cell, with a short note beside it; a small line **under** it with whose the cell is, its depth and a few words where there is something to say; one **lead** with its label and numbers over a bar; **at most four facts** on one line; a **second line** only where it is the point of the cell; `Ground`, and a shell's name as a kind of cell, are never written. At the card's left a plate in the side's colour holds the side's one symbol (her sigil in her hue; the Heart's ring and dot on honey for the hive's cells, on paint for the Heart; a planet's symbol in ink), and the same symbol stands large and faint behind the card.
 
 | Kind of cell | Heading, and its note | Under it | Lead and its bar | Facts (at most four) | Second line |

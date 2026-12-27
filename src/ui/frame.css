@@ -1,7 +1,7 @@
 /*
  * The hive screen's frame (#301; ADR 0024, #368): the top strip fixed over
  * it; the map takes everything at the left, down to a band at its foot that
- * holds the Inspector's block, the planet row and `Fit`; one fixed column at
+ * holds the Inspector's block; one fixed column at
  * the right holds the tending panel. From 768×600 the page never scrolls; on
  * a phone the band falls under the map, and the column under it. Nothing
  * here changes size when a number, mode, selection or a group's disclosure
@@ -14,8 +14,6 @@
   --strip: 4.25rem;
   /* The ledger's figures: large, and a step larger on a wide window. */
   --figure: clamp(1.75rem, 2.5vw, 2.375rem);
-  /* The Inspector's card (inspector.css): its heading and the line under it, the lead and its bar, a line of facts, the second line and the line of kinds to place. */
-  --inspector: 10rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -111,8 +109,8 @@
   }
 }
 
-/* A phone: the front and the unrest under the views and the aim. */
-@media (max-width: 40rem) {
+/* A phone, or a narrow map beside the panel: the front and the unrest under the views and the aim. */
+@media (max-width: 40rem), (min-width: 48rem) and (max-width: 58rem) {
   .watch {
     flex-wrap: wrap;
   }
@@ -177,7 +175,7 @@
   }
 }
 
-/* The map's foot: the Inspector's block, and the planet row once a planet has a level. */
+/* The map's foot: the Inspector's block, under the map's own line. */
 .map-foot {
   min-width: 0;
   display: flex;
@@ -261,35 +259,6 @@
 }
 
 /*
- * A wide window, from 1088 px: the band is one line. The Inspector's block
- * at its left, at its one width; at its right `Fit`, the map's own line
- * drawn down into the band, over the planet row.
- */
-@media (min-width: 68rem) and (min-height: 37.5rem) {
-  .map-foot {
-    position: relative;
-    display: block;
-    height: var(--inspector);
-    margin-top: -2rem;
-    /* The band lies over the foot of the map's room, where only `Fit` stands: it takes no press meant for the map's line. */
-    pointer-events: none;
-  }
-
-  .map-foot > * {
-    pointer-events: auto;
-  }
-
-  .map-foot .planet-row {
-    position: absolute;
-    right: 1rem;
-    bottom: 0.75rem;
-    max-width: calc(100% - 35rem);
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-}
-
-/*
  * A phone, or a short window: the column under the map, the page scrolling.
  * The map's box takes the formation's own aspect (`--aspect`, set by the map
  * from its fitted frame; #319), so a fitted shell leaves no bands; it changes
@@ -303,10 +272,6 @@
     aspect-ratio: var(--aspect, 2 / 1);
     min-height: 11rem;
     max-height: min(32rem, 70svh);
-  }
-
-  .map-foot .planet-row {
-    flex-wrap: wrap;
   }
 
   .frame {

@@ -91,11 +91,9 @@ describe('the shells\' demons in the Inspector', () => {
     const s = trained(alsoHeld(initialState(5, 'gamaliel'), '1,1', '2,-1'), { soldiers: 4 });
     const idle = strikePlanOf(s).front;
     expect(idle.every((c) => c.strike === 0)).toBe(true);
-    // With no bee at work anywhere the front's own word says it.
-    expect(inspectorLines(s, idle[0]!.key).join()).not.toContain('every place');
     const soft = { ...s, map: { ...s.map, cells: { ...s.map.cells, '0,2': { ...s.map.cells['0,2']!, hold: D(1) } } } };
     const other = strikePlanOf(soft).front.find((c) => c.key !== '0,2' && c.full < c.recovery)!;
-    expect(inspectorLines(soft, other.key).at(-1)).toMatch(/^passed over · every place taken wears [\d.]+\/s$/);
+    expect(inspectorLines(soft, other.key)[2]).toMatch(/^Every place taken [\d.]+ − Recovers [\d.]+ = −[\d.]+\/s · passed over$/);
   });
 
   it('gives the rule a line of its own on the card, apart from the line that is cut short (#471)', () => {

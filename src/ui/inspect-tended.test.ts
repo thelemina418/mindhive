@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, unrestReadout, heartOf, HEART, initialState, shellById, workingNow, type GameState } from '../engine/engine';
-import { raised } from '../engine/ground.test-helper';
+import { army, crafted, raised, trained } from '../engine/ground.test-helper';
+import { D } from '../engine/num';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { inspection, inspectorLines } from './inspect';
+import { sumOn } from './inspectWork';
 
 /**
  * The Inspector's card for the tended hive (#348; a card since #382): a held
@@ -64,7 +66,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     const s0 = lilith();
     const s = { ...s0, hive: { ...s0.hive, brood: 12.25 } };
     expect(inspection(s, HEART).lead).toMatchObject({ label: 'Hatching', fill: 0.25 });
-    expect(inspection(s, HEART).facts.map((f) => f.label)).toEqual(['Workers', 'Honey']);
+    expect([inspection(s, HEART).crews.map((c) => c.name), inspection(s, HEART).facts.map((f) => f.label)]).toEqual([['Workers'], ['Honey']]);
   });
 
   it('reads the shell’s heart by its name, with its unrest as its second line', () => {
@@ -79,6 +81,34 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
     expect(rowOf(inspectorLines(lilith(), '1,0'), 'Unrest')).toBeUndefined();
     const propylaia = advanceTo(initialState(0), 0);
     expect(rowOf(inspectorLines(propylaia, heartOf(shellById('propylaia'))), 'Unrest')).toBeUndefined();
+  });
+
+  it('writes a sum that adds up as read, whatever the numbers are rounded to, on every cell being worn', () => {
+    const number = (t: string): number => Number(t.replace(/\s/g, '').replace('−', '-').replace('/s', ''));
+    for (const [soldiers, hold] of [[40, 40], [90, 400], [150, 4000]] as const) {
+      const s0 = army(crafted({}, 200), soldiers);
+      const s = { ...s0, map: { ...s0.map, cells: Object.fromEntries(Object.entries(s0.map.cells).map(([k, c]) => [k, c.side === 'shell' ? { ...c, hold: D(hold) } : c])) } };
+      const sums = Object.keys(s.map.cells).flatMap((key) => sumOn(s, key) ?? []);
+      expect(sums.some((x) => !x.idle)).toBe(true);
+      for (const { terms, net } of sums) expect(terms.reduce((n, t) => n + (t.sign === '−' ? -1 : 1) * number(t.value), 0)).toBeCloseTo(number(net), 6);
+    }
+  });
+
+  it('says when a cell worn less than it recovers is whole again, and nothing of the kind of one that is', () => {
+    const s = lilith();
+    const [key, cell] = Object.entries(s.map.cells).find(([, c]) => c.side === 'shell')!;
+    const worn = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...cell, hold: cell.hold.div(2) } } } };
+    expect(inspection(s, key).lead.beside).toBeNull();
+    expect(inspection(worn, key).lead.beside).toMatch(/^whole in (\d+ s|\d+:\d\d)$/);
+  });
+
+  it('gives a wall part laid its share, and when it stands while chandlers lay it', () => {
+    const s = walled({ ...Object.fromEntries(FRONT.map((k) => [k, 3])), '3,-1': 1.6 });
+    const bare = inspection(s, '3,-1').walls!;
+    expect([bare.full, bare.holds, bare.next]).toEqual([1, 3, null]);
+    expect(bare.part).toBeCloseTo(0.6, 9);
+    const laid = trained(s, { chandlers: 4 });
+    expect(inspection(raised(laid, { chandlery: 1 }), '3,-1').walls!.next).toMatch(/^next in /);
   });
 
   it('heads the Heart with its level once raised', () => {

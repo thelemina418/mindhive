@@ -8,7 +8,6 @@ import { alsoHeld, broodOf, raised, trained } from '../engine/ground.test-helper
 import { D } from '../engine/num';
 import { Marks } from './GrimoireMarks';
 import { inspection, inspectorLines } from './inspect';
-import { planetInspection } from './inspectPlanet';
 import { ringsOf, readMap, spoken } from './mapReading';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
 import { PlannedPlanet } from './PlannedPlanet';
@@ -98,12 +97,6 @@ describe('the Moon’s practice in the session planner', () => {
     expect(planned(s, 4.5)).toContain('magic, once the Shrine is raised');
     expect(planned(raised(s, { shrine: 2 }), 4.5)).toMatch(/magic: the Shrine works at 2 \+ 4/);
   });
-
-  it('is on the planet’s card as levels of the Shrine, from Gamaliel on', () => {
-    const at = (shell: ShellId) => planetInspection({ ...opened(shell), planetTime: { Moon: 4.5 * 3600 } }, 'Moon').facts;
-    expect(at('lilith')).toEqual([]);
-    expect(at('gamaliel')).toEqual([{ label: 'Free levels', value: 'Shrine + 3' }]);
-  });
 });
 
 describe('the shell’s classes of ground on the map', () => {
@@ -176,10 +169,9 @@ describe('magic on a cell of the shell’s', () => {
     const s = armed();
     const both = strikePlanOf(s).front.find((c) => c.strike > 0 && c.magic > 0)!;
     const lines = inspectorLines(s, both.key).join('\n');
-    expect(lines).toMatch(/^Strike · /m);
-    expect(lines).toMatch(/^Magic · /m);
-    expect(lines).toMatch(/^Melissae · \d+ of 8(, \d+ crowding)? · edges \d+ of 4/m);
-    expect(inspection(s, both.key).facts.length).toBeLessThanOrEqual(4);
+    expect(lines).toMatch(/^Strike \S+ \+ Magic \S+ − Recovers \S+ = \S+\/s · falls in /m);
+    expect(lines).toMatch(/^Soldiers · \d+\/\d+/m);
+    expect(lines).toMatch(/^Melissae · \d+\/8(, \d+ crowding)?$/m);
   });
 
   it('is what the melissae’s row points at, and the Shrine’s row at the Heart, where they stand and work', () => {

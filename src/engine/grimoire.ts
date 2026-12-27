@@ -152,7 +152,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Breather: (s) => s.session.mode === 'breather' || s.history.some((e) => e.kind === 'breather'),
   // Habits are archived, never removed.
   Habit: (s) => s.habits.length > 0,
-  // With the planet row: from the first level reached, derived from planet time, which never falls.
+  // With the planets' levels: from the first level reached, derived from planet time, which never falls.
   'Planet level': showsPlanets,
   'Free level': showsPlanets,
   // Once a nursery has been raised to train one.

@@ -8151,3 +8151,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: with three abilities and two slots a Hero had one choice to make. The dot on the Tree did not say what it meant.
 
 **How**: a demon a Lullaby has asleep is marked on its cell of the map, where every demon's rule already looks, so no rule takes a word more. A free Work is marked on the Work. Both are optional in the save, which stays version 53. The Heroes' numbers have a file of their own (`src/engine/hero-tuning.ts`).
+
+### #569 The card as wide as the foot, and a weaker Breach
+
+**Built**: the Inspector's card across the whole foot of the map, in four groups; on the shell's cells the sum of what wears them, with its answer; the bees by caste in a table with their marks and places; walls as blocks that fill; the cells being worn listed while none is inspected; the planet row out, each planet's level in the session planner and the Almanac. Breach's upgrades weaker. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the card cut short exactly when a cell was busiest, its numbers there but not what they come to, and most of the foot empty on a large screen.
+
+**How**: the card's columns follow the foot's own width (`@container foot`), not the window's, since the panel beside it takes a share. Every cell of three hives was clicked through at eight sizes to see that nothing is cut.
+
+The plain player has no Hero, so no time moves, and the save is as it was: a Breach that has moved on is marked on its use, optional in version 53.

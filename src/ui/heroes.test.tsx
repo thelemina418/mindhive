@@ -246,7 +246,7 @@ describe('setting a Hero ability off', () => {
     expect(says(lullaby, 'lullaby')).toBe('Lullabypick a demon');
     pick(lullaby, demon);
     lullaby.click(slot(lullaby, 'lullaby'));
-    expect(textOf(lullaby.root.querySelector('.inspector'))).toMatch(/asleep · Lullaby acts 25:00/);
+    expect(textOf(lullaby.root.querySelector('.inspector'))).toMatch(/asleep.*Lullaby acts 25:00/);
   });
 
   it('marks nothing on the map for one that isn’t aimed', () => {

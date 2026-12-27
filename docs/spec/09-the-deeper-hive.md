@@ -816,14 +816,26 @@ What each is worth on the author's Gamaliel, 27 minutes from its end with no Her
 
 | Ability | Plain | First | Second |
 |---|---|---|---|
-| Breach | 20 | 4.5 | 3 |
+| Breach (as built; weaker since #569) | 20 | 4.5 | 3 |
 | Riposte | 16 | 16 | 16 |
 | Footings | 18 | 18 | 12 |
 | Buttress | 23.5 | 23.5 | 23.5 |
 | Honeyflow | 27, twice the honey | 27, three times | 27, three times |
 | Lullaby | 27 | 27 | 24 |
 
-**To judge by playing**: a Breach with either upgrade is the strongest thing a Hero does at the end of a shell, where only hard ground is left. Buttress shows nothing on a hive whose walls stand.
+**To judge by playing**: Buttress shows nothing on a hive whose walls stand.
+
+### #569: the card as wide as the foot, and a weaker Breach
+
+From the author's play on 2026-12-27. Nothing the plain player does changes, so it moves no pace, and the save keeps its version.
+
+- **The card** is as wide as the map's foot, in four groups: who the cell is, what decides it, the bees there, and what is happening to it (`DESIGN.md` has how it is laid out). Nothing on it is cut short.
+- **The sum** (`sumOn`, `src/ui/inspectWork.ts`) is on every cell of the shell's the two arms reach: `Strike 16 198 + Magic 173 − Recovers 973 = 15 398/s · falls in 26 s`, or `won’t fall`. Each number is rounded alike before they are added, so what is read adds up. On a cell of the front no bee is at, it is what every place taken would do, at work elsewhere or not: `waits · would fall in 4:10`, or `passed over`. Past the thorns under the halt, and out of the arms' reach, the card gives only what the cell recovers.
+- **The bees** are a table: each caste at the cell, its places taken, and those crowding. The soldiers' places are those of all its edges together; how they stand edge by edge is the map's.
+- **What mends or is built says when**: a worn cell of the shell's falling to no one, `whole in 3:20`; a wall being laid, `next in 24 s`; a held cell's next level, `in 209 s`.
+- **With no cell inspected** the card lists the cells being worn, the first to fall first, each with its sum. One pressed is selected.
+- **The planet row is gone**, and a planet's card with it. A planet's level is on its segment in the session planner, whose band fills with the way to the next, and on its row in the Almanac.
+- **Breach**: the cell it is aimed at still turns nothing away. The cells beside it in its first form, and those it moves on to in its second, turn away a fifth less (`TUNING.heroes.breach`): a Veiled cell 72% of strike, not 90%. On the author's Gamaliel its upgrades take 6.3 and 11.2 minutes to the banishing where they took 4.5 and 3, beside 7 for Charge's best and 9 for Quarry's; plain it is as it was, 20. Shorter minutes were tried first and changed nothing: both upgrades won in under five.
 
 ## Order of building
 

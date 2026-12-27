@@ -30,6 +30,7 @@ Real hours raise the planets. Each planet's level is earned by the focus given t
 
 ### Disclosure
 
+- *Changed by #569: the planet row and a planet's card are gone. Each planet's level is on its segment in the session planner, whose band fills with the way to the next, and on its row in the Almanac, both from the first level any planet reaches (`showsPlanets`). The next two rules are as they stood before.*
 - **The planet row is disclosed when any planet first has a level** (`showsPlanets`; until #474, when the first option was granted). ☉ reaches level 1 at 0:30 of credited focus. Each planet shows its symbol and level, the next session's planet marked; a click opens it in the Inspector.
 - **A planet's card** in the Inspector: its name and level, what it means (the player's own line, else what it suits), and the hours toward the next level (`To level 4` · `6 / 9 h`). What a level gives is read on its building's row (`12 + 3`).
 - **An imported player, or a save that already holds a planet's level when chunk 07 arrives, is shown one quiet plate**, once, listing its planets' levels. A new game never sees it.

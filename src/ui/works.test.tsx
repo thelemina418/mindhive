@@ -63,7 +63,7 @@ describe('ordering a Work', () => {
     expect(kind(app, 'granary').hasAttribute('data-here')).toBe(true);
     const lines = inspectorText(app.root)!;
     expect(textOf(app.root.querySelector('.inspector-ground'))).toMatch(/^Granary · being built · about \d+ min$/);
-    expect(lines[1]).toMatch(/^Granary built · 0 \/ 600 · 2 builders/);
+    expect(lines[1]).toMatch(/^Granary built · 0 \/ 600 · 2\.5\/s · in \d+ s/);
   });
 
   it('is gone to from the cell’s card and by w, the cell kept', async () => {

@@ -2,28 +2,27 @@
  * The Inspector (spec 02, Drawing it; spec 04, UI; ADR 0024, #368; ADR 0025,
  * #382): the one boxed block with the map, in the band under it that the
  * map's box stops short of, so it covers no cell however the map is panned.
- * It is a card for the clicked cell (`InspectorCard.tsx`, `inspect.ts`): a
- * plate of the cell's side at its left, a heading that is what is particular
- * about the cell, one lead with a bar, a line of short facts. At the
+ * It is a card for the clicked cell (`InspectorCard.tsx`, `inspect.ts`), as
+ * wide as the foot: who the cell is, what decides it, the bees there and what
+ * is happening to it. At the
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of the shell's, with the pennant before it, which draws the shortest
  * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last; on a held cell, once the
  * Lodge allows one, the way to the panel's Works (`WorksGroup.tsx`). A comb is raised from
  * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
- * `permits`. During focus and breathers it shows the card alone. A planet
- * clicked in the planet row has a card in the same grammar, its symbol on the
- * plate (spec 07). It is always on the hive screen, at one fixed size
- * whatever it shows (The No-Shift Rule); with nothing selected it is blank.
+ * `permits`. During focus and breathers it shows the card alone. It is always on the hive screen, at one fixed size
+ * whatever it shows (The No-Shift Rule); with nothing selected it lists the
+ * cells being worn (`FrontRest.tsx`), and is blank while none is.
  * A click on the cell already inspected clears it. On desktop the frame
  * hands it the cell a mouse points at, over the one clicked (#302; The
  * Pointing Rule), so pointing previews and a click pins. It is never a
  * tooltip: it does not move to the pointer.
  */
 import type { Signal } from '@preact/signals';
-import { isPlanet, permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, workOn, type Action, type Between, type GameState, type Intent } from '../engine/engine';
+import { permits, beelineInEffect, shellOf, shortestBeeline, waitsFor, workOn, type Action, type Between, type GameState, type Intent } from '../engine/engine';
 import { sender } from './send';
 import { inspection, sideOf } from './inspect';
-import { planetInspection } from './inspectPlanet';
+import { FrontRest } from './FrontRest';
 import { Card, type Mark } from './InspectorCard';
 import { Pennant } from './Pennant';
 import { ordersWork } from './WorksGroup';
@@ -31,10 +30,12 @@ import { lookOf } from './sigils';
 
 export interface InspectorProps {
   state: GameState;
-  /** The cell inspected, a planet clicked in the planet row, or null: the Inspector is empty. */
+  /** The cell inspected, or null: none is pointed at or selected. */
   cell: string | null;
   /** The totals between the hive's steps, while it plays. */
   run?: Between | null;
+  /** Selects a cell of the list shown while none is inspected. */
+  onCell?: (cell: string) => void;
   /** Goes to the panel's Works with the cell selected (`WorksGroup.tsx`). */
   onWork?: (cell: string) => void;
   dispatch: (action: Action) => void;
@@ -53,17 +54,14 @@ export function beelineTo(s: GameState, cell: string): { readonly end: boolean; 
   return { end, intent, may: (end || intent.beeline !== null) && permits(s, intent) === true };
 }
 
-export function Inspector({ state: s, cell, run = null, onWork, dispatch, now }: InspectorProps) {
-  // Nothing selected: blank, at the same size.
-  if (cell === null) return <aside class="inspector" aria-label="Inspector" data-empty="true" />;
-  // A planet clicked in the planet row (spec 07): its readout.
-  if (isPlanet(cell)) {
+export function Inspector({ state: s, cell, run = null, onCell, onWork, dispatch, now }: InspectorProps) {
+  // Nothing selected: what the hive wears now, or blank, at the same size.
+  if (cell === null)
     return (
-      <aside class="inspector" aria-label="Inspector" data-side="planet">
-        <Card readout={planetInspection(s, cell)} mark={{ side: 'planet', planet: cell }} />
+      <aside class="inspector" aria-label="Inspector" data-empty="true">
+        {onCell && <FrontRest state={s} run={run} onCell={onCell} />}
       </aside>
     );
-  }
   const tending = waitsFor(s, 'setBeeline') === null;
   const { end, intent, may } = beelineTo(s, cell);
   const send = sender(s, dispatch, now);
