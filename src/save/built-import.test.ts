@@ -19,9 +19,8 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
     expect(game.planetTime).toEqual(built.state.planetTime);
   });
 
-  it('keeps the intentions and the planets held since the bivouac, as held since the swarm', () => {
-    expect(game.intentions).toEqual({ h1: 60 });
-    expect(game.heldSinceSwarm).toEqual(built.state.heldSinceBivouac);
+  it('gives each planet its habits’ intention', () => {
+    expect(game.intentions).toEqual({ Moon: 60 });
   });
 
   it('keeps every session’s credited minutes and every breather, dropping the Hour and the honey', () => {
@@ -31,7 +30,7 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
     for (const e of game.history) expect(Object.keys(e).sort()).toEqual(e.kind === 'session' ? ['at', 'credited', 'habit', 'kind', 'planet', 'start'] : ['at', 'kind', 'seconds']);
   });
 
-  it('records on each session its habit’s planet as imported, ☉ for none, so re-attuning leaves it there', () => {
+  it('records on each session its habit’s planet as imported, ☉ for none, so moving the habit leaves it there', () => {
     const planets: Record<string, string> = { h1: 'Moon', h2: 'Sun', h3: 'Saturn' };
     for (const e of game.history) if (e.kind === 'session') expect(e.planet).toBe(e.habit === null ? 'Sun' : planets[e.habit]);
   });
@@ -39,16 +38,16 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
   it('gives the Almanac the totals the game as built gave', () => {
     // Read from the built game's own Almanac when the fixture was made (`store.test-helper.ts`).
     const a = almanac(game, day);
-    expect(a.habits.map((h) => [h.name, h.total])).toEqual([
-      ['Reading', 9000],
-      ['Writing', 9000],
-      ['Study', 9000],
+    expect(a.planets.filter((p) => p.total > 0).map((p) => [p.planet, p.labels.map((l) => [l.name, l.total])])).toEqual([
+      ['Saturn', [['Study', 9000]]],
+      ['Sun', [['Writing', 9000], [null, 9000]]],
+      ['Moon', [['Reading', 9000]]],
     ]);
     expect(a.stats).toMatchObject({ total: 36000, sessions: 12, longest: 4500 });
   });
 
-  it('keeps the plan’s habit and length, dropping its Hour, and the settings', () => {
-    expect(game.plan).toEqual({ habit: null, length: 75 });
+  it('keeps the plan’s length, dropping its Hour, with no planet chosen where it had no habit, and the settings', () => {
+    expect(game.plan).toEqual({ planet: null, habit: null, length: 75 });
     expect(game).toMatchObject({ overrun: true, mute: false });
   });
 

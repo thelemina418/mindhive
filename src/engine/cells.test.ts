@@ -17,7 +17,7 @@ function court(extra: readonly string[] = [], levels: GameState['levels'] = {}, 
 
 /** `state` played through an untimed focus session from `from` to `to` seconds, ended, and its report closed. */
 function session(state: GameState, from: number, to: number): GameState {
-  const ended = acted(advanceTo(acted(state, { type: 'beginFocus', habit: null, minutes: null, at: from * 1000 }), to * 1000), { type: 'endFocus', at: to * 1000 });
+  const ended = acted(advanceTo(acted(state, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: from * 1000 }), to * 1000), { type: 'endFocus', at: to * 1000 });
   return ended.report ? acted(ended, { type: 'dismiss', at: to * 1000 }) : ended;
 }
 

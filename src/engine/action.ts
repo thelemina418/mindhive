@@ -9,20 +9,24 @@ import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
 export type Action =
-  /** Begins a focus session on a habit (null for none, or a new one, made first) for `minutes` (null for untimed). */
-  | { readonly type: 'beginFocus'; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly at: number }
-  /** Changes the plan as the Begin focus sheet changes it. */
-  | { readonly type: 'setPlan'; readonly habit?: string | null | NewHabit | undefined; readonly length?: Length | undefined; readonly at: number }
+  /** Begins a focus session given to a planet, labelled with a habit under it (null for none, or a new one, made first) for `minutes` (null for untimed). */
+  | { readonly type: 'beginFocus'; readonly planet: Planet; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly at: number }
+  /** Changes the plan as the session planner changes it. */
+  | { readonly type: 'setPlan'; readonly planet?: Planet | undefined; readonly habit?: string | null | NewHabit | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'renameHabit'; readonly habit: string; readonly name: string; readonly at: number }
-  | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'setIntention'; readonly planet: Planet; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
-  /** Re-attunes a habit to another planet on the Tree: it moves at the next swarm (ADR 0028); its own planet sets a waiting one aside. */
-  | { readonly type: 'reattuneHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  /** Moves a habit to another planet, at once; no past session moves with it (ADR 0037). */
+  | { readonly type: 'moveHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  /** Sets a planet's own line, or clears it with an empty one. */
+  | { readonly type: 'setOwnLine'; readonly planet: Planet; readonly line: string; readonly at: number }
+  /** Labels the history's entry at `entry` with a habit under its planet, or clears its label with null. */
+  | { readonly type: 'setLabel'; readonly entry: number; readonly habit: string | null; readonly at: number }
   /** The tab hidden or shown: hidden focus time may be held. */
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }

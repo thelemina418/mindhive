@@ -28,9 +28,9 @@ function draw(first: GameState) {
 /** A new game with 30 bees, 12 of them soldiers of its armoury. */
 const seen = (): GameState => acted(advanceTo(army({ ...initialState(5), hive: { ...initialState(5).hive, ...broodOf(30) } }), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 /** Tending after an untimed half hour, its report dismissed: a breather banked, the hive some way on. */
-const tended = (): GameState => acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 30 * MIN), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
+const tended = (): GameState => acted(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 30 * MIN), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
 /** A 25-minute session on Writing, `played` minutes in. */
-const inFocus = (played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), played * MIN);
+const inFocus = (played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }), played * MIN);
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 /** The mode the panel is drawn in. */
@@ -74,7 +74,7 @@ describe('the map through tending, focus and a breather (#370)', () => {
     expect(tending.bees.length).toBeGreaterThan(0);
     expect(tending.room).toEqual(['div.watch', 'svg.map', 'div.map-tools', 'div.session-line']);
     // Each mode is entered with no time played, so any difference is the mode's own.
-    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
+    app.redraw(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 30 * MIN }));
     expect(panelMode(app.root)).toBe('focus');
     expect(mapPlaces(app.root)).toEqual(tending);
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
@@ -101,7 +101,7 @@ describe('the time played in this attempt (#471)', () => {
     app.redraw({ ...s, hive: { ...s.hive, played: 13_140 } });
     expect(played(app.root)).toBe('3h 39m in Propylaia');
     // Lilith falls in the session's first second, and the rest of it is played on Gamaliel.
-    const swarmed = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const swarmed = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     app.redraw(advanceTo(swarmed, 10 * MIN));
     expect(played(app.root)).toBe('10 min in Gamaliel');
   });
@@ -118,10 +118,10 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     panel.querySelector('.next-bee')!.remove();
     expect(panel.textContent).not.toMatch(/\d:\d\d/);
     expect(line(app.root).textContent).not.toMatch(/\d:\d\d/);
-    expect([...app.root.querySelectorAll('.plan')].map((p) => text(p))).toEqual(['Writing ☽ · 25 min']);
+    expect([...app.root.querySelectorAll('.plan')].map((p) => text(p))).toEqual(['☽ Writing · 25 min']);
     expect(app.root.querySelector('.frame')?.textContent).not.toContain('Writing');
-    // A long name is the part that clips: the planet and the length stand after it, apart.
-    expect([...bar(app.root).querySelectorAll('.plan > *')].map((p) => [p.className, p.textContent])).toEqual([['habit', 'Writing'], ['rest', ' ☽ · 25 min']]);
+    // A long name is the part that clips: the planet's symbol stands before it and the length after it, apart.
+    expect([...bar(app.root).querySelectorAll('.plan > *')].map((p) => [p.className, p.textContent])).toEqual([['rest', '☽ '], ['what', 'Writing'], ['rest', ' · 25 min']]);
   });
 
   it('reads the cells gained and lost on the session’s line, there from the first second, and leaves the strip to the clock and the plan', () => {
@@ -129,13 +129,13 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect(cells(app.root)).toEqual(['0 gained', '0 lost']);
     // The full tally is the report's; the strip keeps the clock, the plan and End.
     expect([...bar(app.root).querySelectorAll('.bar-row > *')].map((el) => el.className)).toEqual(['bar-side', 'bar-main']);
-    app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 30 * MIN));
+    app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 30 * MIN));
     expect(cells(app.root)[0]).toMatch(/^([2-9]|\d\d) gained$/);
     expect(cells(app.root)[1]).toBe('0 lost');
   });
 
   it('counts one cell', () => {
-    const one = Array.from({ length: 40 }, (_, m) => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), m * MIN)).find((s) => sessionCells(s).gained === 1);
+    const one = Array.from({ length: 40 }, (_, m) => advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), m * MIN)).find((s) => sessionCells(s).gained === 1);
     expect(one).toBeDefined();
     expect(cells(draw(one!).root)[0]).toBe('1 gained');
   });
@@ -159,9 +159,9 @@ describe('a session on the strip (ADR 0025, Focus keeps the panel; #386)', () =>
     expect(bar(app.root).getAttribute('data-mode')).toBe('paused');
     expect(bar(app.root).querySelector('button.clock')?.getAttribute('aria-label')).toBe('Resume');
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('15:00');
-    app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 10 * MIN));
+    app.redraw(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 10 * MIN));
     expect(text(bar(app.root).querySelector('[role="timer"]'))).toBe('10:00');
-    expect(text(bar(app.root).querySelector('.plan'))).toBe('No habit · untimed');
+    expect(text(bar(app.root).querySelector('.plan'))).toBe('☉ Sun · untimed');
     expect(text(line(app.root).querySelector('.length'))).toBe('untimed');
     expect(meter(app.root).hasAttribute('aria-valuenow')).toBe(false);
     expect(line(app.root).querySelector<HTMLElement>('.rule')?.style.getPropertyValue('--run')).toBe('0');
@@ -203,18 +203,18 @@ describe('the mix of castes on the strip (ADR 0025, Focus keeps the panel; #386)
   it('is there in tending, in focus and in a breather alike, and on the first tending after a swarm', () => {
     const s = tended();
     const app = draw(s);
-    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: 25, at: 30 * MIN }));
+    app.redraw(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 30 * MIN }));
     expect(strip(app.root)).not.toBeNull();
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
     expect(strip(app.root)).not.toBeNull();
-    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
+    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     expect(strip(draw(acted(fell, { type: 'dismiss', at: 10 * MIN })).root)).not.toBeNull();
   });
 });
 
 describe('the session’s line in tending (#370)', () => {
   it('is there, empty, ruled for the plan, in the map’s room and out of its foot', () => {
-    const app = draw(acted(seen(), { type: 'setPlan', habit: 'h1', length: 50, at: 0 }));
+    const app = draw(acted(seen(), { type: 'setPlan', planet: 'Moon', habit: 'h1', length: 50, at: 0 }));
     const l = line(app.root);
     expect(l.closest('.map-foot')).toBeNull();
     expect([l.getAttribute('data-mode'), meter(app.root).getAttribute('aria-valuenow'), text(l.querySelector('.name')), text(l.querySelector('.length'))]).toEqual(['tending', '0', 'Session', '50 min']);

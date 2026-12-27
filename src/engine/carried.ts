@@ -36,13 +36,13 @@ export const seeCarried = (state: GameState): GameState => ({ ...state, carried:
 const awardedLines = (deeds: Deeds | null): string[] => deedsReadout(deeds).map((a) => `${a.name} · ${a.effect}`);
 
 /** Each planet at a level, in Tree order: `☉ Sun · level 8`. */
-export const carriedReadout = (state: Pick<GameState, 'planetTime' | 'habits'>): string[] =>
+export const carriedReadout = (state: Pick<GameState, 'planetTime'>): string[] =>
   planetReadout(state)
     .filter((p) => p.level > 0)
     .map((p) => `${PLANET_SYMBOL[p.planet]} ${p.planet} · level ${p.level}`);
 
 /** The plate's lines: each planet at a level when `carried` is owed, then each achievement the built deeds award when `carriedDeeds` is. */
-export const carriedLines = (state: Pick<GameState, 'planetTime' | 'habits' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
+export const carriedLines = (state: Pick<GameState, 'planetTime' | 'carried' | 'carriedDeeds' | 'deeds'>): string[] => [
   ...(state.carried === 'owed' ? carriedReadout(state) : []),
   ...(state.carriedDeeds === 'owed' ? awardedLines(state.deeds) : []),
 ];

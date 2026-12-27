@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { decode, encode } from './codec';
+import { withPlanets } from './planet-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { SAVE_VERSION } from './migrations';
 import { advanceTo, alarm, alarmReadout, depthOf, frontWalls, fullShellHold, heartOf, initialState, returnReport, shellById, type GameState } from '../engine/engine';
@@ -19,6 +20,8 @@ import { fakeStorage, KEY } from './store.test-helper';
  */
 const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v41-breather.save.json'), 'utf8');
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
+/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 const changed = (change: (state: Record<string, any>) => void): string => {
   const blob = JSON.parse(TEXT);
@@ -90,9 +93,9 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
   it('keeps all the rest exactly: the hive, its bees and honey, and all real time', () => {
     const s = load() as unknown as Record<string, any>;
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`).
-    const was = withQueue(withHeart(before)) as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(before), 'keys'].sort());
+    const was = withQueue(withHeart(kept)) as Record<string, any>;
+    for (const field of Object.keys(kept)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept), 'keys'].sort());
   });
 
   it('plays on where it stood, its report reads, and round-trips', () => {

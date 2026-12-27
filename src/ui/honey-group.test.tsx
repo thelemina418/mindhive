@@ -66,7 +66,7 @@ describe('the Honey group (spec 09, Honey; The panel; #477)', () => {
     app.click(rows[1]!.querySelector('.buy'));
     expect(Object.keys(app.host.state.value.combs)).toEqual([depositReadout(deposits())[1]!.deposits[1]!.key]);
     // It stays open into a session, where the prices are read and nothing is pressed.
-    app.host.dispatch({ type: 'beginFocus', habit: null, minutes: 25, at: app.at() });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: app.at() });
     app.pass(16);
     expect(row(app, 4).querySelectorAll('.each-deposit > li')).toHaveLength(2);
     expect(group(app).querySelectorAll('button')).toHaveLength(0);

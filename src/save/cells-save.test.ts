@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { advanceTo, bees, cellWork, posts, shellOf, type GameState } from '../engine/engine';
 import { decode } from './codec';
+import { withPlanets } from './planet-migration';
 import { SAVE_VERSION } from './migrations';
 import { createSaveStore } from './store';
 import { fakeStorage, KEY } from './store.test-helper';
@@ -17,6 +18,8 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v37-mid-session.sa
 
 /** The fixture's state as version 37 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
+/** The fixture as version 46 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
+const kept = withPlanets(before) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */
@@ -57,9 +60,9 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
 
   it('keeps all the rest: the ground, the bees, the buildings, the combs and the session, but for the wax, her husks and their counts, which version 39 makes anew', () => {
     const loaded = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(before)) if (!['queen', 'jelly', 'scout', 'levels', 'orders', 'grimoire', 'walls', 'husks', 'buildings', 'hive', 'session'].includes(field)) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'levels', 'orders', 'grimoire', 'walls', 'husks', 'buildings', 'hive', 'session'].includes(field)) expect(loaded[field], field).toEqual(kept[field]);
     for (const [kind, { level }] of Object.entries(before.buildings as GameState['buildings'])) expect(loaded.buildings[kind], kind).toEqual({ level });
-    const { from, ...session } = before.session;
+    const { from, ...session } = kept.session;
     expect(loaded.session).toMatchObject(session);
     expect(loaded.session.from).toMatchObject({ honey: from.honey, bees: from.bees, played: from.played, ground: from.ground });
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(loaded.hive[field], field).toEqual(before.hive[field]);

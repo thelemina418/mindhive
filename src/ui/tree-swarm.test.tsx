@@ -28,7 +28,7 @@ function opened(state: GameState) {
 
 /** Tending on Gamaliel, Lilith fallen in the session before. */
 const onGamaliel = (): GameState => {
-  const s = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: null, at: 0 });
+  const s = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(s, 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN });
 };
 

@@ -56,8 +56,8 @@
   line-height: 1;
 }
 
-/* A habit's name too long for the plan's place is clipped; its planet and the length after it never are. */
-.session-bar .plan .habit {
+/* A habit's name too long for the plan's place is clipped; its planet's symbol before it and the length after it never are. */
+.session-bar .plan .what {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

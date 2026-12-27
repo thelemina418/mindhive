@@ -8,7 +8,7 @@ const MIN = 60_000;
 /** A new game with an armoury and its 5 soldiers, its Opening seen. */
 const seen = (): GameState => acted(advanceTo(army(initialState(5), 5), 0), { type: 'seeOpening', at: 0 });
 /** A session of `minutes` planned (null: untimed), begun at 0 and `played` minutes in. */
-const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes, at: 0 }), played * MIN);
+const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes, at: 0 }), played * MIN);
 
 describe('the cells a session has gained and lost (#370, #386)', () => {
   it('reads 0 and 0 as the session begins', () => {
@@ -123,7 +123,7 @@ describe('the run the return report draws (#512)', () => {
 
   it('keeps the half on a shell that fell with another marked: its cells, her fall, then the new shell’s', () => {
     const start = advanceTo(lastCell('gamaliel'), 0);
-    const playing = advanceTo(acted(start, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 20 * MIN);
+    const playing = advanceTo(acted(start, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 20 * MIN);
     const { half } = playing.session;
     expect(playing.ladder.shell).toBe('samael');
     const fell = half!.to.played - half!.from.played;
@@ -140,7 +140,7 @@ describe('the run the return report draws (#512)', () => {
 
 describe('the fall on the session’s line (#400, The fall is announced)', () => {
   /** One cell from Gamaliel's heart, nothing marked, focused from 0 and `minutes` in. */
-  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(unmarked(lastCell('gamaliel')), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(unmarked(lastCell('gamaliel')), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
 
   it('stands where her heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);
@@ -160,7 +160,7 @@ describe('the fall on the session’s line (#400, The fall is announced)', () =>
   it('is not on the line of a session begun after the fall, nor in tending, nor while she stands', () => {
     const ended = acted(falling(2), { type: 'endFocus', at: 2 * MIN }, { type: 'dismiss', at: 2 * MIN });
     expect(sessionFall(ended)).toBeNull();
-    expect(sessionFall(acted(ended, { type: 'beginFocus', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();
+    expect(sessionFall(acted(ended, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();
     expect(sessionFall(inFocus(null, 30))).toBeNull();
   });
 });

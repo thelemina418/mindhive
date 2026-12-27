@@ -170,7 +170,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Free level',
     body: [
       'A level a building has from practice, not honey: as many as its planet’s level, in every hive, once it has been raised to level 1. A building at 12 + 3 works as one at 15, and its next level is priced as the 13th.',
-      'During a focus session of that planet’s own habit they count half again, in all but room.',
+      'During a focus session given to that planet they count half again, in all but room.',
     ],
   },
   Wax: {
@@ -294,7 +294,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   'Focus session': {
     title: 'Focus session',
     body: [
-      'A stretch of real work on one habit, or on none, planned or untimed. While it runs the hive plays itself out; between sessions it is frozen, and you decide what it does next.',
+      'A stretch of real work given to one of the seven planets, planned or untimed. While it runs the hive plays itself out; between sessions it is frozen, and you decide what it does next.',
       'Time while the game’s tab is hidden may be held until you say whether you were working.',
     ],
   },
@@ -304,12 +304,12 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Habit: {
     title: 'Habit',
-    body: ['A real-world practice: a name and one planet. Each planet holds at most one habit. Its sessions’ minutes count toward that planet’s time, and every session’s toward ☉’s. Archive a habit to set it aside; its history stays.'],
+    body: ['A name for part of what you give a planet: writing, under ☿, say. A session may carry one, set before it or after it in the Almanac. A planet takes any number, and a habit moves to another planet at any time; the time already focused stays where it was.'],
   },
   'Planet level': {
     title: 'Planet level',
     body: [
-      'A planet’s lifelong standing, earned by credited focus on its habit; ☉’s by every session. Levels never fall: no swarm, re-attunement or archive takes one away.',
+      'A planet’s lifelong standing, earned by the focus sessions given to it; ☉’s by every session. Levels never fall: no swarm takes one away.',
       'Each level is a free level on the building of that planet’s lever, in every hive. Click a planet for its hours.',
     ],
   },

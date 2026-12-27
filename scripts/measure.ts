@@ -19,7 +19,7 @@
  * armoury standing (`?standing=armoury`, spec 09: with none, nothing strikes; past
  * Propylaia its Queen power too, #480),
  * and with `--nurse` a nursery and two nurses too (`?standing=nurse`). As the hive is frozen in tending (spec 03), it begins an
- * untimed focus session on no habit first. It samples the map every frame for `minutes` of play
+ * untimed focus session given to ☉ first. It samples the map every frame for `minutes` of play
  * (minutes × 60 ÷ speed seconds of wall time) and checks, by
  * `scripts/measure-record.ts`, that no bee mark moves more than one cell between
  * consecutive frames and that every struck cell is bitten from the first
@@ -102,9 +102,10 @@ async function main(): Promise<number> {
 
 /** The glance (`--record`): begins an untimed focus session, records `minutes` of play, and checks it. */
 async function recordGlance(page: Page, args: Extract<Args, { ok: true }>): Promise<{ ok: boolean; text: string }> {
-  // The hive is frozen in tending (spec 03): begin an untimed session on no habit, which runs up to 180 minutes, before recording.
+  // The hive is frozen in tending (spec 03): begin an untimed session given to ☉, which runs up to 180 minutes, before recording.
   await page.getByRole('button', { name: 'Begin focus' }).click();
   const sheet = page.getByRole('dialog', { name: 'Begin focus' });
+  await sheet.getByRole('button', { name: 'Sun' }).click();
   await sheet.getByRole('button', { name: 'untimed' }).click();
   await sheet.getByRole('button', { name: 'Begin', exact: true }).click();
   await page.getByRole('button', { name: 'End', exact: true }).waitFor();

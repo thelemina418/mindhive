@@ -8,7 +8,7 @@ const MIN = 60_000;
 const GHA = shellById('ghagsheblah');
 
 /** `state` with its clock started, in a 25-minute focus session on no habit, begun at 0. */
-const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+const focused = (state: GameState): GameState => acted(advanceTo(state, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
 
 /** Gha'agsheblah's last cell (`lastCell`): she falls in the first second struck. */
 const lastCell = (): GameState => lastCellOf('ghagsheblah');

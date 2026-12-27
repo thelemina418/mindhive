@@ -6,13 +6,13 @@
  * under that (`Swarm`, #471); then its groups, each
  * under a rule and a caption, a row its name and number over its effect with
  * its one control at the right (#371): the vows for the next attempt (once
- * a shell has fallen), each at a level its control chooses, the Queen powers, the habits to re-attune at the swarm
+ * a shell has fallen), each at a level its control chooses, the Queen powers
  * (ADR 0028), and the achievements held, read-only, once any is held. Every
  * number is a pure engine readout, and every control asks `permits`, so it
  * is drawn disabled where the engine would refuse it. No control acts on
  * more than one row.
  */
-import { achievementReadout, activeHabits, attuningTo, boundWords, mayReattune, permits, PLANET_SYMBOL, PLANETS, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type Planet, type PowerReadout, type VowReadout } from '../engine/engine';
+import { achievementReadout, boundWords, permits, queenReadout, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type Intent, type PowerReadout, type VowReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { figures } from './figures';
 import { sender } from './send';
@@ -115,7 +115,6 @@ export function TreePage({ state: s, dispatch, now }: TreeProps) {
           </section>
         );
       })}
-      <Habits state={s} send={send} />
       <AchievementsHeld state={s} />
     </section>
   );
@@ -172,47 +171,6 @@ function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent
                   <option key={n} value={String(n)} selected={n === r.level}>
                     {roman(n)}
                   </option>
-                ))}
-              </select>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/**
- * The habits to re-attune (ADR 0028): each active habit with its planet to
- * change, offering its own planet and those holding no other habit and
- * awaited by none, in Tree order. A change waits for the swarm, and says so
- * (`moves to ♂ Mars at the swarm`); its own planet sets it aside. Planet
- * time stays where it is.
- */
-function Habits({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
-  const habits = activeHabits(s);
-  if (habits.length === 0) return null;
-  return (
-    <section class="tree-group" aria-label="Habits">
-      <h2 class="label">Habits</h2>
-      <ul>
-        {habits.map((h) => {
-          const waiting = attuningTo(s, h.id);
-          const planets = PLANETS.filter((p) => p === h.planet || p === waiting || mayReattune(s, h.id, p));
-          return (
-            <li key={h.id} class="tree-row">
-              <span class="readout">
-                <span class="name">{h.name}</span>
-                <span class="dot"> · </span>
-                <span class="effect">{waiting ? `moves to ${PLANET_SYMBOL[waiting]} ${waiting} at the swarm` : `${PLANET_SYMBOL[h.planet]} ${h.planet}`}</span>
-              </span>
-              <select
-                aria-label={`${h.name} planet`}
-                value={waiting ?? h.planet}
-                disabled={waitsFor(s, 'reattuneHabit') !== null || planets.length <= 1}
-                onChange={(e) => send({ type: 'reattuneHabit', habit: h.id, planet: (e.currentTarget as HTMLSelectElement).value as Planet })}>
-                {planets.map((p) => (
-                  <option key={p} value={p} selected={p === (waiting ?? h.planet)}>{`${PLANET_SYMBOL[p]} ${p}`}</option>
                 ))}
               </select>
             </li>

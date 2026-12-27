@@ -111,11 +111,6 @@
   font-size: 1rem;
 }
 
-/* A session with no habit wears ☉'s stipple, its symbol quieter: no habit chose it. */
-.almanac .day-symbol.no-habit {
-  fill: var(--soft);
-}
-
 .almanac .day-mark {
   cursor: pointer;
   outline: none;

@@ -71,7 +71,7 @@ describe('a comb on screen (spec 04, Combs)', () => {
     expect(text(row(app.root, 4))).toContain('too few');
     // ×8 is on Lilith's ground, and none of it held.
     expect(text(row(app.root, 8))).toBe('Deposits ×8 · none held');
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 16 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 16 });
     app.pass(16);
     expect(raise(app.root)).toBeUndefined();
     expect(text(row(app.root, 4)?.querySelector('.lever-price'))).toMatch(/^5(?:[+−][\d.]+\/s|too few) workers the next level$/);

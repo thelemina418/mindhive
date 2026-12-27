@@ -28,7 +28,7 @@ function draw(first: GameState) {
 const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
 /** `seen()` after an untimed focus session of `minutes`, ended; the return report still open unless `dismissed`. */
 const after = (minutes: number, dismissed = true): GameState => {
-  const ended = acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), minutes * MIN), { type: 'endFocus', at: minutes * MIN });
+  const ended = acted(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), minutes * MIN), { type: 'endFocus', at: minutes * MIN });
   return dismissed ? acted(ended, { type: 'dismiss', at: minutes * MIN }) : ended;
 };
 
@@ -67,7 +67,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     const tending = places();
     expect(tending.length).toBeGreaterThan(15);
     expect(controls().length).toBeGreaterThan(5);
-    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    app.redraw(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('focus');
     expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
     expect(places()).toEqual(tending);
@@ -91,7 +91,7 @@ describe("the hive screen's column (#301, #322, #368)", () => {
   });
 
   it('after the first fall, closes the panel with the Swarm row, the line saying where the next swarm goes, and Swarm', () => {
-    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
+    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
     // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel.
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');

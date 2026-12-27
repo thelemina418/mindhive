@@ -34,23 +34,35 @@ export const played: GameState = {
     { id: 'h3', name: 'Reading', planet: 'Moon', archived: true },
   ],
   habitCount: 3,
-  heldSinceSwarm: ['Mercury', 'Moon'],
   planetTime: { Sun: 1500, Mercury: 600 },
   credited: 1500,
   visible: false,
-  session: { mode: 'focus', since: 1_700_000_000_000, habit: 'h1', minutes: 50, trusted: 600, provisional: { seconds: 90, planets: { Mercury: 90 } }, stretch: { seconds: 0, planets: {} }, paused: false, from: null },
+  session: { mode: 'focus', since: 1_700_000_000_000, planet: 'Mercury', habit: 'h1', minutes: 50, trusted: 600, provisional: { seconds: 90, planets: { Mercury: 90 } }, stretch: { seconds: 0, planets: {} }, paused: false, from: null },
   honesty: { seconds: 300, planets: {} },
   clock: 1_700_000_600_000,
   history: [
     { kind: 'session', at: 1_699_999_000_000, start: 1_699_997_500_000, habit: 'h1', planet: 'Mercury', credited: 1500 },
     { kind: 'breather', at: 1_699_999_300_000, seconds: 300 },
   ],
-  intentions: { h1: 40 },
-  plan: { habit: 'h1', length: 50 },
+  intentions: { Mercury: 40 },
+  plan: { planet: 'Mercury', habit: 'h1', length: 50 },
   deeds: { swarms: 3, abyssCrossed: true, stonesMade: 1, unsealed: ['Mercury'], vowsFulfilled: ['Wards'], shellsFallen: ['Mars'] },
   // Its deeds award achievements, so the carried plate owes them (spec 08).
   carriedDeeds: 'owed',
 };
+
+/**
+ * `state` as any version before 46 saved it (#531): its session and plan with
+ * no planet, its intentions each on its planet's first habit, no own lines,
+ * and what waited for the swarm: nothing.
+ */
+export function beforePlanets(state: GameState): Record<string, unknown> {
+  const { ownLines: _own, intentions, session, plan, ...rest } = state;
+  const { planet: _s, ...oldSession } = session;
+  const { planet: _p, ...oldPlan } = plan;
+  const byHabit = Object.fromEntries(Object.entries(intentions).map(([p, minutes]) => [state.habits.find((h) => h.planet === p && !h.archived)!.id, minutes]));
+  return { ...rest, session: oldSession, plan: oldPlan, intentions: byHabit, attuning: {}, heldSinceSwarm: [] };
+}
 
 /** Stored or imported text that is not a readable save. */
 export const UNREADABLE: Record<string, string> = {

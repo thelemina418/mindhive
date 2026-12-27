@@ -11,7 +11,7 @@ describe('the holding tab announces the end of a session or breather', () => {
   function focusing() {
     const b = browser();
     const tab = b.open();
-    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     /** Passes `ms` in frames a minute apart, as the clock would. */
     const run = (ms: number) => {
       for (let left = ms; left > 0; left -= MIN) {
@@ -88,7 +88,7 @@ describe('the holding tab announces the end of a session or breather', () => {
     expect(tab.page.notices).toEqual(['sessionEnd', 'breatherEnd']);
 
     tab.dispatch({ type: 'dismiss', at: b.now() });
-    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     run(25 * MIN);
     tab.dispatch({ type: 'endFocus', at: b.now() });
     tab.dispatch({ type: 'dismiss', at: b.now() });
@@ -110,7 +110,7 @@ describe('the holding tab announces the end of a session or breather', () => {
     const tab = b.open();
     const asked: number[] = [];
     tab.page.askToNotify = () => void asked.push(1);
-    tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     expect(asked).toEqual([1]);
   });
 });

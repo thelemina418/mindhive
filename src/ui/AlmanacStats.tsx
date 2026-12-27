@@ -128,24 +128,24 @@ function Axis({ days, toCome }: { days: number; toCome: number }) {
 }
 
 /**
- * A habit's 30 days as a small bar strip (spec 03, Almanac): a column a day
- * in its planet's hue, oldest first, scaled to its fullest day, from its first
+ * A planet's 30 days as a small bar strip (spec 03, Almanac): a column a day
+ * in its hue, oldest first, scaled to its fullest day, from its first
  * session's day, the days not yet come a fainter tick at the right, until it
  * spans the last 30 (#412); the last 7 in the full hue, the older paler; a day
  * with no time a faint tick. Its label reads the 7-day total and the strip's.
  */
-export function Strip({ name, planet, last7, days, toCome }: { name: string; planet: Planet; last7: readonly number[]; days: readonly number[]; toCome: number }) {
+export function Strip({ planet, last7, days, toCome }: { planet: Planet; last7: readonly number[]; days: readonly number[]; toCome: number }) {
   const most = Math.max(0, ...days);
   const week = days.length - 7;
   const n = days.length;
   const label =
     toCome === 0
-      ? `${name}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(days))}`
+      ? `${planet}, last 30 days: 7 days · ${span(sum(last7))} · 30 days · ${span(sum(days))}`
       : most === 0
-        ? `${name}, no time yet`
+        ? `${planet}, no time yet`
         : n === 1
-          ? `${name}, its first day, today: ${span(sum(days))}`
-          : `${name}, ${n} days from its first session: 7 days · ${span(sum(last7))} · ${n} days · ${span(sum(days))}`;
+          ? `${planet}, its first day, today: ${span(sum(days))}`
+          : `${planet}, ${n} days from its first session: 7 days · ${span(sum(last7))} · ${n} days · ${span(sum(days))}`;
   return (
     <p class="strip" data-planet={planet} role="img" aria-label={label}>
       {days.map((seconds, i) => (
@@ -157,32 +157,9 @@ export function Strip({ name, planet, last7, days, toCome }: { name: string; pla
 }
 
 /**
- * Each planet's time as a row of the panel's grammar: its symbol as the
- * mark, its name, a bar against the fullest planet flat in the planet's
- * hue, and its time as the count.
- */
-function PlanetRows({ planets }: { planets: AlmanacStats['planets'] }) {
-  const most = Math.max(0, ...planets.map((p) => p.seconds));
-  return (
-    <ul class="planet-rows">
-      {planets.map(({ planet, seconds }) => (
-        <li key={planet} class="stat planet">
-          <span class="label">
-            <Symbol planet={planet} /> {planet}
-          </span>
-          <FocusBar share={most > 0 ? seconds / most : 0} planet={planet} />
-          <span class="value">{span(seconds)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/**
  * The focus time as a whole: the three totals as large ledger figures under
  * their captions, the session count and the longest session beside the
- * group's caption as its fact; then each planet's time as a row of marks and
- * bars; then the 30-day chart and the day view beneath it.
+ * group's caption as its fact; then the 30-day chart and the day view beneath it.
  */
 export function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
   const totals: [string, string][] = [
@@ -215,12 +192,6 @@ export function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: 
           </div>
         ))}
       </div>
-      {stats.planets.length > 0 && (
-        <div class="planets">
-          <h3>Planets</h3>
-          <PlanetRows planets={stats.planets} />
-        </div>
-      )}
       <DaysChart days={stats.days} toCome={stats.toCome} />
       <DayView state={state} localDay={localDay} />
     </section>

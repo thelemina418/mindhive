@@ -151,7 +151,7 @@ describe('push back on the map (spec 09, Push back)', () => {
     expect(falls).toEqual(['1,1']);
     // Hers, once it has struck: the raid takes what the map said it would.
     app.host.dispatch({ type: 'setWant', caste: 'chandlers', want: 0, at: 0 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     const { due, size } = alarmReadout(app.host.state.value)!;
     app.pass(due * 1000);
     expect(app.root.querySelectorAll('svg.map [data-husk] .dart')).toHaveLength(size);
@@ -162,7 +162,7 @@ describe('push back on the map (spec 09, Push back)', () => {
 
   it('draws a raid in flight as a dart on a dotted path for each husk, and a ring round the cell it flies at', () => {
     const app = play(walled());
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     const { due, size } = alarmReadout(app.host.state.value)!;
     app.pass((Math.ceil(due) + 1) * 1000);
     const husks = [...app.root.querySelectorAll('svg.map [data-husk]')];
@@ -186,7 +186,7 @@ describe('push back on the map (spec 09, Push back)', () => {
 
   it('flies each husk in one even motion, from her heart as it leaves to its cell as it lands, held by a pause (#400)', () => {
     const app = play(soon());
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     const husk = () => app.root.querySelector('svg.map [data-husk]');
     const along = () => Number(husk()?.getAttribute('data-along'));
     const dart = () => husk()!.querySelector('.dart')!;
@@ -222,7 +222,7 @@ describe('push back on the map (spec 09, Push back)', () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce') }));
     try {
       const app = play(soon());
-      app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+      app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
       app.pass(10_000);
       app.pass(750);
       expect(app.root.querySelector('svg.map [data-husk]')?.getAttribute('data-along')).toBe('0.000');

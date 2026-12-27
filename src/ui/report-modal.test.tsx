@@ -12,7 +12,7 @@ const MIN = 60_000;
 function inSession() {
   let t = 0;
   const begun = apply(apply(advanceTo(initialState(0), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  const host = createHost(apply(begun, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 0);
+  const host = createHost(apply(begun, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }), 0);
   const root = document.createElement('div');
   document.body.append(root);
   const view = signal<View>('hive');

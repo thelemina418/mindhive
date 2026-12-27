@@ -34,7 +34,7 @@ describe('raising a building (spec 09, Buildings)', () => {
     const spent = bought({ ...s, honey: D(180) }, ['lodge']); // 60 left
     expect(permits(spent, { type: 'raise', building: 'lodge' })).toEqual({ refused: true });
     expect(permits(spent, { type: 'raise', building: 'nursery' })).toEqual({ refused: true });
-    const focused = acted(rich(s), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    const focused = acted(rich(s), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
     expect(permits(focused, { type: 'raise', building: 'lodge' })).toEqual({ waits: 'focus' });
   });
 
@@ -45,7 +45,7 @@ describe('raising a building (spec 09, Buildings)', () => {
   });
 
   it('no building rises in a session', () => {
-    const begun = acted(rich(habited()), { type: 'beginFocus', habit: 'h1', minutes: 50, at: 0 });
+    const begun = acted(rich(habited()), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
     expect(advance(begun, 3000, 'focus').buildings).toEqual(begun.buildings);
   });
 });

@@ -5,7 +5,7 @@ import { almanacNow, dayView, PLANET_SYMBOL, PLANETS, type DayBlock, type DayVie
  * The Almanac's day view: a strip of one local day, opened by
  * clicking a day in the 30-day chart: its 24 hours, or today's from the hour
  * of its first mark to the hour it has come to (`hoursOf`, #471). Each session is a block at the time it
- * ran, flat in its habit's planet's hue in an ink outline, under that planet's
+ * ran, flat in its planet's hue in an ink outline, under that planet's
  * symbol, so the hue is never the only sign of the planet (#412). A breather is a
  * lower block at its real length, with no hue; away time held for
  * the honesty report is hollow until answered. The session or breather
@@ -41,7 +41,8 @@ function describe(b: DayBlock, day: Day): string {
   if (b.kind === 'breather') return `${time} · Breather · ${mins}`;
   if (b.kind === 'held') return `${time} · Away, not yet answered · ${mins}`;
   if (b.kind === 'running' && b.planet === null) return `${time} · Breather · ${mins} so far`;
-  const who = b.habit ? `${b.habit} ${PLANET_SYMBOL[b.planet ?? 'Sun']}` : `No habit · ${PLANET_SYMBOL.Sun}`;
+  const planet = b.planet ?? 'Sun';
+  const who = [`${PLANET_SYMBOL[planet]} ${planet}`, ...(b.habit ? [b.habit] : [])].join(' · ');
   return `${time} · ${who} · ${mins}${b.kind === 'running' ? ' so far' : ''}`;
 }
 
@@ -153,7 +154,7 @@ function Strip({ day }: { day: Day }) {
           <g {...mark} data-planet={b.planet ?? undefined}>
             <rect class="day-block" x={x0} y={LANE_TOP + 0.5} width={width} height={LANE_H - 1} />
             {edge}
-            <text class={b.habit ? 'day-symbol' : 'day-symbol no-habit'} x={mid} y={LANE_TOP - 6} text-anchor="middle">
+            <text class="day-symbol" x={mid} y={LANE_TOP - 6} text-anchor="middle">
               {PLANET_SYMBOL[b.planet ?? 'Sun']}
             </text>
           </g>

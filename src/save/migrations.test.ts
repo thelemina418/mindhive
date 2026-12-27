@@ -8,7 +8,7 @@ import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, sho
 import { acted, focusing } from '../engine/cadence.test-helper';
 
 const MIN = 60_000;
-import { begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { LILITH } from '../engine/ground.test-helper';
 
 /** `state` as text saved at the version now, for the shape check alone: a save older than 37 begins its attempt again (#475). */
@@ -16,7 +16,7 @@ const now = (state: unknown): string => JSON.stringify({ format: 'hive', version
 
 /** `played` as version 1 saved it: no map, and no hive life. */
 const v1 = (savedAt: number, revision: number) => {
-  const { map: _, hive: __, ...state } = played;
+  const { map: _, hive: __, ...state } = beforePlanets(played);
   return JSON.stringify({ format: 'hive', version: 1, revision, savedAt, state: encode(state) });
 };
 
@@ -63,7 +63,7 @@ describe('version 2 of the save: the map', () => {
 describe('version 3 of the save: the hive’s life', () => {
   /** `played` with its brood grown, as version 2 saved it: no hive life. */
   const v2 = () => {
-    const { hive: _, ...state } = played;
+    const { hive: _, ...state } = beforePlanets(played);
     return JSON.stringify({ format: 'hive', version: 2, revision: 1, savedAt: 0, state: encode(state) });
   };
 
@@ -104,7 +104,7 @@ describe('version 5 of the save: the return report', () => {
     const { cellsTaken: _, cellsLost: __, fellAt: ___, ...hive } = state.hive;
     const { from: ____, ...session } = state.session;
     const report = state.report && (({ from: _____, ...r }) => r)(state.report);
-    return JSON.stringify({ format: 'hive', version: 4, revision: 1, savedAt: 0, state: encode({ ...state, hive, session, report }) });
+    return JSON.stringify({ format: 'hive', version: 4, revision: 1, savedAt: 0, state: encode({ ...beforePlanets({ ...state, session: session as GameState['session'] }), hive, report }) });
   };
 
   it('keeps a report as its header and the breather it banked, and a session under way with no start', () => {
@@ -130,7 +130,7 @@ describe('version 5 of the save: the return report', () => {
 describe('version 6 of the save: the Grimoire', () => {
   /** `state` as version 5 saved it: no Grimoire. */
   const v5 = (state: GameState) => {
-    const { grimoire: _, ...rest } = state;
+    const { grimoire: _, ...rest } = beforePlanets(state);
     return JSON.stringify({ format: 'hive', version: 5, revision: 1, savedAt: 0, state: encode(rest) });
   };
 

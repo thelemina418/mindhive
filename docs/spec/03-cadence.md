@@ -1,30 +1,22 @@
 # 03: Cadence
 
-> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: a session is given to a planet and a habit is a label, the Almanac is by planet, and the Opening is Hekate's. Not built.
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: a session is given to a planet, a habit is a label under one, and the Almanac is by planet (built by #531, which took the habits' and the Almanac's old rules out of here); the Opening is Hekate's (not built).
 
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
 > - **Still stands**: all of it but these.
-> - **Changed by spec 09**: the session planner shows the habit's planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained. #477 took out the scaffolds' line: what wax cost is on the wax's own. #479 put raids in the place of husks and of walls emptied. Pollen's line comes with #485.
+> - **Changed by spec 09**: the session planner shows the planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained. #477 took out the scaffolds' line: what wax cost is on the wax's own. #479 put raids in the place of husks and of walls emptied. Pollen's line comes with #485.
 
 Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
 Recover the built screens from the tag as starting points (`SessionBar`, `BeginFocusDialog`, `Almanac`, `Grimoire`, `SessionSummary`, `BreatherNote`, `Opening`, `SaveControls`, `Settings`), and keep their rules unless this spec changes them.
 
-## Habits
-
-- A habit is a name and one planet, and nothing else: that planet's one practice (ADRs 0011, 0013). ☉ holds a habit too.
-- A habit is offered only the planets that hold none. A name another habit has is refused.
-- Re-attuning a habit waits for the bivouac, which comes in chunk 06; until then a habit's planet doesn't change. Archiving can happen at any time. A planet with no habit takes one at any time, and a planet freed by archiving takes one only at the bivouac.
-- A focus session may run on no habit.
-- Habits are created in the Begin focus sheet and in the Almanac's `New habit` row.
-
 ## Focus session
 
-- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the habits as chips, the lengths as five large choices, the planet the session feeds (spec 09, **The panel**; #477), one line for the breather it banks, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
+- The plan is a planet, a habit under it (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the seven planets, what the chosen one means and strengthens (spec 10, part 1), its habits as chips, the lengths as five large choices, one line for the breather it banks, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
 - An untimed session counts up and ends by itself at 180 minutes. Overrun (on by default) lets a planned session run on past its length, counting up, to 180 minutes.
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
-- Credited minutes go to the habit's planet's time, and to ☉'s time whatever the habit. Planet levels aren't shown until chunk 07.
+- Credited minutes go to the planet the session is given to, and to ☉ whatever it is.
 - The hive plays at ×1: one simulated second per credited second.
 - **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
@@ -132,10 +124,8 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 
 A planning view with no effect on the hive:
 
-- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet.
-- **New habit**: a name, and a planet free to take one.
-- **Intentions**: an optional daily minutes target per habit, shown as `Writing · 40 / 60 min today`.
-- **History**: sessions and breathers, each with its date, habit and credited minutes.
+- **Planets and their habits, intentions, and what history names**: spec 10, part 1.
+- **History**: sessions and breathers, each with its date and credited minutes.
 
 Imported history (chunk 01) shows exactly as the rewrite's own.
 
@@ -148,7 +138,7 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 ## Pace runner
 
-The plain player now plays the real cadence: a 50-minute session on its habits in rotation, the report answered as working, the breather taken in full, then tending (nothing to do yet). It reports the hour the front first stalls and the ground held at each hour, and checks that tending time never changes the hive.
+The plain player now plays the real cadence: a 50-minute session given to each planet in turn, the report answered as working, the breather taken in full, then tending (nothing to do yet). It reports the hour the front first stalls and the ground held at each hour, and checks that tending time never changes the hive.
 
 ## Acceptance
 
@@ -159,4 +149,4 @@ The plain player now plays the real cadence: a 50-minute session on its habits i
 - With no session yet begun, the screen holds exactly the six things above.
 - Nothing on the focus screen is enabled except the clock (pause), `End` and, once disclosed, the views.
 - The return report leaves out every line that would read `+0`, and puts `Lilith falls` first when she fell.
-- An imported save shows its habits, intentions and history in the Almanac with the same totals the built game showed.
+- An imported save shows its habits and history in the Almanac with the same totals the built game showed, each habit's intention on its planet.

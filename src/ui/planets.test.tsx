@@ -47,7 +47,7 @@ function play(planetTime: GameState['planetTime'] = {}) {
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const row = (root: Element) => root.querySelector('[aria-label="Planets"]');
 const planets = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].map((b) => text(b));
-const marked = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].filter((b) => b.hasAttribute('data-habit')).map((b) => text(b));
+const marked = (root: Element) => [...(row(root)?.querySelectorAll('button.planet') ?? [])].filter((b) => b.hasAttribute('data-next')).map((b) => text(b));
 const reportLines = (root: Element) => [...(root.querySelector('[aria-label="Return report"]')?.querySelectorAll('.report-line') ?? [])].map((p) => text(p));
 const inspector = (root: Element) => inspectorText(root) ?? [];
 
@@ -60,9 +60,9 @@ describe('the planet row (spec 07, UI)', () => {
     expect(row(play().root)).toBeNull();
   });
 
-  it('appears as a session brings the first level, seven planets in Tree order, the next session’s habit planet marked', () => {
+  it('appears as a session brings the first level, seven planets in Tree order, the next session’s planet marked', () => {
     const app = play({ Sun: 0.5 * 3600 - 2 * 60 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     app.pass(MIN);
     expect(row(app.root)).toBeNull();
     app.pass(2 * MIN);
@@ -70,25 +70,27 @@ describe('the planet row (spec 07, UI)', () => {
     expect(marked(app.root)).toEqual(['☽ 0']);
   });
 
-  it('a click on a planet fills the Inspector with its card: its level, its habit, its hours against the next level’s, and the free levels it gives its building', () => {
+  it('a click on a planet fills the Inspector with its card: its level, what it means, its hours against the next level’s, and the free levels it gives its building', () => {
     const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[3]!.click();
     app.draw();
-    expect(inspector(app.root)).toEqual(['Sun · level 3 · no habit', 'To level 4 · 6 / 9 h', 'Free levels · Heart + 3']);
+    expect(inspector(app.root)).toEqual(['Sun · level 3 · your main work, whatever feeds the rest', 'To level 4 · 6 / 9 h', 'Free levels · Heart + 3']);
     // The planet's symbol on the plate, and behind the card: drawing only, the heading names it.
     expect([...app.root.querySelectorAll('.inspector[data-side="planet"] :is(.plate, .ghost)[aria-hidden="true"]')].map((e) => e.textContent)).toEqual(['☉', '☉']);
     expect(app.root.querySelector<HTMLElement>('.inspector .meter i')!.style.width).toBe('66.7%');
+    // Its own line, once the player has written one.
+    app.host.dispatch({ type: 'setOwnLine', planet: 'Moon', line: 'dreams, and the journal', at: 0 });
     row(app.root)!.querySelectorAll<HTMLButtonElement>('button.planet')[6]!.click();
     app.draw();
     // ☽’s building comes on Gamaliel, and is named nowhere before her.
-    expect(inspector(app.root)).toEqual(['Moon · level 3 · habit Writing', 'To level 4 · 4.5 / 5 h']);
+    expect(inspector(app.root)).toEqual(['Moon · level 3 · dreams, and the journal', 'To level 4 · 4.5 / 5 h']);
     // A planet offers nothing to do: the Inspector's cell actions stay off it.
     expect(app.root.querySelector('.inspector-actions')).toBeNull();
   });
 
   it('stays through a breather', () => {
     const app = play({ Sun: SUN_3 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     app.pass(25 * MIN);
     app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
     app.host.dispatch({ type: 'dismiss', at: 25 * MIN });
@@ -103,7 +105,7 @@ describe('the return report (spec 07, UI)', () => {
   it('names the level a session reached', () => {
     const app = play({ Venus: 1.5 * 3600 - 2 * 60 });
     app.host.dispatch({ type: 'createHabit', name: 'Singing', planet: 'Venus', at: 0 });
-    app.host.dispatch({ type: 'beginFocus', habit: 'h2', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Venus', habit: 'h2', minutes: 25, at: 0 });
     app.pass(25 * MIN);
     app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
     app.draw();
@@ -115,7 +117,7 @@ describe('the Grimoire’s Planet level (spec 07, UI)', () => {
   /** The Grimoire's titles after a 25-minute session on ☽'s habit with `planetTime` credited before it, its report closed. */
   const titlesAfter = (planetTime: GameState['planetTime']) => {
     const app = play(planetTime);
-    app.host.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     app.pass(25 * MIN);
     app.host.dispatch({ type: 'endFocus', at: 25 * MIN });
     app.host.dispatch({ type: 'dismiss', at: 25 * MIN });

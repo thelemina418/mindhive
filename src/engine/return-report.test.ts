@@ -25,7 +25,7 @@ function stalledFocus(minutes: number): GameState {
   const propylaia = shellById('propylaia');
   const cells: Record<string, Partial<Cell>> = {};
   for (const { key } of mapCells(propylaia)) if (depthOf(propylaia, key) <= 3) cells[key] = { side: 'hive', hold: D(100) };
-  return acted(advanceTo(crafted(cells, 6, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes, at: 0 });
+  return acted(advanceTo(crafted(cells, 6, 'propylaia'), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes, at: 0 });
 }
 
 describe('the return report (spec 03, The return report)', () => {
@@ -33,7 +33,7 @@ describe('the return report (spec 03, The return report)', () => {
     // A minute of focus: no ground changes hands, no bee hatches whole, no breather banked; only honey moves.
     const s = acted(advanceTo(focusing(25), MIN), { type: 'endFocus', at: MIN });
     expect(returnReport(s)).toEqual([
-      { kind: 'header', name: '1 min of focus', value: 'Writing', detail: null },
+      { kind: 'header', name: '1 min of focus', value: '☽ Moon', detail: 'Writing' },
       { kind: 'honey', name: 'Honey', value: expect.stringMatching(/^\+\d/), detail: 'made' },
     ]);
   });
@@ -41,9 +41,9 @@ describe('the return report (spec 03, The return report)', () => {
   it('names what changed in an hour-long session, and what the tended hive did by itself (#348)', () => {
     // From a new game on Lilith (seed 0) with the Armoury's Queen power, an armoury and a chandlery, their first bees trained in the session, and a lodge and 2 builders.
     const start = trained(raised(armed(habited()), { armoury: 1, chandlery: 1 }), { builders: 2 });
-    const s = acted(advanceTo(acted(start, { type: 'beginFocus', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
+    const s = acted(advanceTo(acted(start, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
-      { kind: 'header', name: '60 min of focus', value: 'Writing', detail: null },
+      { kind: 'header', name: '60 min of focus', value: '☽ Moon', detail: 'Writing' },
       { kind: 'ground', name: 'Ground', value: '4 → 9', detail: '+8 taken · 3 lost' },
       { kind: 'lostToHusks', name: 'Lost to her husks', value: '3', detail: '2,-2 · 2,0 · 2,1' },
       { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
@@ -71,7 +71,7 @@ describe('the return report (spec 03, The return report)', () => {
       if (d >= 2) cells[key] = { side: 'hive', hold: D(100) };
       else if (d === 1) cells[key] = { hold: D(0.01) };
     }
-    const s = acted(advanceTo(army(crafted(cells, 12, 'propylaia'), 4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: null, at: 0 });
+    const s = acted(advanceTo(army(crafted(cells, 12, 'propylaia'), 4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
     expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to her heart', detail: 'was 2' });
   });
@@ -83,14 +83,14 @@ describe('the return report (spec 03, The return report)', () => {
 
   it('caps the stall at the time the report played', () => {
     // Stalled from the start of the first session: the second, 20 minutes long, stalled all of it.
-    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 20, at: 50 * MIN });
     s = acted(advanceTo(s, 70 * MIN), { type: 'endFocus', at: 70 * MIN });
     expect(returnReport(s).find((l) => l.kind === 'stall')).toMatchObject({ value: '20 min', detail: 'at depth 4' });
   });
 
   it('leaves out a stall whose minutes round to 0', () => {
     // Stalled from the start of the first session: the second runs 20 seconds, all of them stalled.
-    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', habit: 'h1', minutes: 20, at: 50 * MIN });
+    let s = acted(advanceTo(stalledFocus(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 20, at: 50 * MIN });
     s = acted(advanceTo(s, 50 * MIN + 20_000), { type: 'endFocus', at: 50 * MIN + 20_000 });
     expect(kinds(s)).not.toContain('stall');
   });
@@ -113,10 +113,10 @@ describe('the return report (spec 03, The return report)', () => {
   });
 
   it('puts Lilith falls first when she fell during it, and leaves out the distance to her heart', () => {
-    const s = acted(besieged(1), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const s = acted(besieged(1), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith falls', value: '1 min in', detail: null });
-    expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: null, detail: null });
+    expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: '☉ Sun', detail: null });
     expect(kinds(ended)).not.toContain('heart');
   });
 });
@@ -127,11 +127,11 @@ describe('the report kept until Tend (spec 03, The return report)', () => {
 
   it('makes Begin focus and Take breather wait for Tend', () => {
     const s = ended();
-    expect(permits(s, { type: 'beginFocus', habit: 'h1', minutes: 25 })).toEqual({ waits: 'report' });
+    expect(permits(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25 })).toEqual({ waits: 'report' });
     expect(permits(s, { type: 'takeBreather' })).toEqual({ waits: 'report' });
     const tended = acted(s, { type: 'dismiss', at: 50 * MIN });
     expect(tended.report).toBeNull();
-    expect(permits(tended, { type: 'beginFocus', habit: 'h1', minutes: 25 })).toBe(true);
+    expect(permits(tended, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25 })).toBe(true);
     expect(permits(tended, { type: 'takeBreather' })).toBe(true);
   });
 

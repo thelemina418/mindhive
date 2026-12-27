@@ -38,7 +38,7 @@ const v8 = (state: GameState) => {
 
 /** A game on `shell` (seed 5, a shape no play reaches yet), focused for 20 minutes and ended. */
 const playedOn = (shell: GameState['ladder']['shell']): GameState => {
-  const start = acted({ ...habited(), map: initialState(5, shell).map, ladder: { shell, defeats: [], completions: [], reliquaries: {} } }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+  const start = acted({ ...habited(), map: initialState(5, shell).map, ladder: { shell, defeats: [], completions: [], reliquaries: {} } }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
   return acted(advanceTo(start, 20 * MIN), { type: 'endFocus', at: 20 * MIN });
 };
 
@@ -58,7 +58,7 @@ describe('version 9 of the save: the ladder', () => {
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
-    const ended = acted(playedOn('lilith'), { type: 'dismiss', at: 20 * MIN }, { type: 'beginFocus', habit: null, minutes: 25, at: 20 * MIN });
+    const ended = acted(playedOn('lilith'), { type: 'dismiss', at: 20 * MIN }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 20 * MIN });
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(acted(advanceTo(ended, 30 * MIN), { type: 'endFocus', at: 30 * MIN })) })).load()!;
     expect(loaded.history.map((e) => e.kind === 'session' && e.planet)).toEqual(['Moon', 'Sun']);
   });
@@ -137,7 +137,7 @@ describe('version 9 of the save: the ladder', () => {
   });
 
   it('round-trips a session’s start with its royal jelly', () => {
-    const fell = acted(advance(advanceTo(lastCell(), 0), 1, 'breather'), { type: 'beginFocus', habit: null, minutes: 25, at: 0 });
+    const fell = acted(advance(advanceTo(lastCell(), 0), 1, 'breather'), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     expect(fell.session.from?.jelly.toNumber()).toBe(30);
     const text = createSaveStore(fakeStorage()).exportText(fell);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: fell });
