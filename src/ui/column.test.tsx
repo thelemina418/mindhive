@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #368)", () => {
-  it('opens with the Inspector blank in the map’s foot, out of the column and of the top strip (#368), and one panel holding the four groups, Bees, Honey, Buildings and Front, under their captions: no tab strip', () => {
+  it('opens with the Inspector blank in the map’s foot, out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
@@ -53,9 +53,9 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // All four from the first screen (spec 09, The panel).
-    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
-    expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    // All three from the first screen (spec 09, The panel).
+    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings']);
+    expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings']);
   });
 
   it('keeps the tending panel in focus and in a breather: the same groups and rows in the same places, with no control in it, and the controls again in tending (ADR 0025, #386)', () => {
@@ -69,13 +69,13 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(controls().length).toBeGreaterThan(5);
     app.redraw(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('focus');
-    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(places()).toEqual(tending);
     expect(controls()).toHaveLength(0);
     // The breather the first session banked, taken: the same panel.
     app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('breather');
-    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front']);
+    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(places()).toEqual(tending);
     expect(controls()).toHaveLength(0);
     expect(app.root.querySelectorAll('.column .panel')).toHaveLength(1);
@@ -93,9 +93,9 @@ describe("the hive screen's column (#301, #322, #368)", () => {
   it('after the first fall, closes the panel with the Swarm row, the line saying where the next swarm goes, and Swarm', () => {
     const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
-    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with the Hero's group last (#537).
+    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with the Hero at its head (#537, #555) and the Works at its foot.
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
-    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings', 'Front', 'Hero']);
+    expect(shown(root)).toEqual(['Hero', 'Bees', 'Honey', 'Buildings', 'Works']);
     const row = root.querySelector('.column .panel > .swarm-row');
     // The royal jelly is the header's (#504), beside the bees.
     expect(row?.querySelector('.ledger')).toBeNull();

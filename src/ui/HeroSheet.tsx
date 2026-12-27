@@ -1,28 +1,29 @@
 /**
- * The page of the Heroes (spec 09, Heroes; #537, #538), a sheet on the
- * reports' scrim and card, opened from the panel's Hero group, the one place
- * for them. The three stand by their emblems at its head; the one shown is told
- * under them, its emblem leading and its portrait beside it. One not won is
- * read, and picked here while an item waits. One that is won is grown here
- * for royal jelly (a third ability, two upgrades for each and a third slot,
- * each priced where it stands), and its slots are filled, for this hive while
- * it may still take a Hero or is only given more (`addsTo`), else for the
- * next. Under each ability stand both its upgrades, what each does and a
- * button: its price until it is bought, then whether it is picked. Every
+ * The page of the Heroes (spec 09, Heroes; #537, #538, #555), a sheet on the
+ * reports' scrim and card, opened from the Hero at the panel's head, the one
+ * place for them. The three stand by their emblems at its top. The one shown
+ * is a figure of large cells that share their edges: its portrait, and its
+ * three slots round it, each with the icon of the ability it holds. Under
+ * them stand the abilities in no slot, those not had yet with a lock. One
+ * cell is chosen at a time, and what it is stands beside the figure: the
+ * Hero's story and what it always gives; an ability, what it does, its
+ * cooldown and its two upgrades, to buy or change; a slot and its price. A
+ * Hero not won is read, and picked here while an item waits. All that grows is
+ * paid in its own renown. Slots are filled for this hive while it may still
+ * take a Hero or is only given more (`addsTo`), else for the next. Every
  * control asks `permits`.
  */
 import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
-  abilitiesOf, addsTo, asGrown, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, slotsOf, TUNING, waitsFor,
-  type Action, type Form, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
+  abilitiesOf, addsTo, asGrown, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, leadsNext, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
+  type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
-import { fmt } from '../engine/num';
-import { Emblem, Portrait } from './heroArt';
+import { AbilityMark, Face, Lock } from './abilityArt';
+import { Emblem, PortraitMark } from './heroArt';
 import { Modal } from './Modal';
 import { sender } from './send';
 import { abilityLine, ABILITY_NAMES, HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES, standing, upgradeLine } from './heroWords';
-import { word } from './words';
 
 export interface HeroSheetProps {
   state: GameState;
@@ -39,6 +40,12 @@ export function HeroSheet(props: HeroSheetProps) {
 /** A Hero ability's two upgrades, as they are listed. */
 const UPGRADES = ['first', 'second'] as const;
 
+/** Where the three slots stand, round the portrait's right. */
+const PLACES = ['ne', 'e', 'se'] as const;
+
+/** The cell chosen: the Hero, one of its abilities, or a slot with none. */
+type Chosen = 'hero' | 'slot' | HeroAbilityId;
+
 /** The slots a Hero's page opens with: this hive's while it leads it and may be changed, has a slot empty or has nothing else planned, else as it would lead the next, else its first abilities. */
 function slotsAtFirst(s: GameState, hero: HeroId): readonly HeroSlot[] {
   const tree = s.heroes.trees[hero];
@@ -53,6 +60,7 @@ function slotsAtFirst(s: GameState, hero: HeroId): readonly HeroSlot[] {
 function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: HeroId }) {
   const [hero, setHero] = useState<HeroId>(at);
   const [slots, setSlots] = useState(() => slotsAtFirst(s, at));
+  const [chosen, choose] = useState<Chosen>('hero');
   const close = () => (open.value = null);
   const send = sender(s, dispatch, now);
   const waits = waitsFor(s, 'lead') !== null;
@@ -63,35 +71,41 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
   const show = (id: HeroId) => {
     setHero(id);
     setSlots(slotsAtFirst(s, id));
+    choose('hero');
   };
-  // With every slot filled, the one taken first gives its place.
-  const toggle = (ability: HeroAbilityId) => setSlots(slots.some((t) => t.ability === ability) ? slots.filter((t) => t.ability !== ability) : [...slots.slice(slots.length >= places ? 1 : 0), { ability, form: 'plain' }]);
-  /** Picks `form` of `ability`, which takes a slot if it has none. */
-  const shape = (ability: HeroAbilityId, form: Form) =>
-    setSlots(slots.some((t) => t.ability === ability) ? slots.map((t) => (t.ability === ability ? { ...t, form } : t)) : [...slots.slice(slots.length >= places ? 1 : 0), { ability, form }]);
+  /** Puts `ability` in the slot at `i`, or in the first empty one. */
+  const put = (ability: HeroAbilityId, i = slots.length) => setSlots([...slots.slice(0, i), { ability, form: 'plain' }, ...slots.slice(i + 1)]);
+  const shape = (ability: HeroAbilityId, form: HeroSlot['form']) => setSlots(slots.map((t) => (t.ability === ability ? { ...t, form } : t)));
   /** Buys `grows`: an ability goes into a slot that is empty, an upgrade of one in a slot is picked. */
   const grow = (grows: Growth) => {
     send({ type: 'growHero', hero, grows });
-    if (grows.kind === 'ability' && slots.length < places) setSlots([...slots, { ability: grows.ability, form: 'plain' }]);
-    if (grows.kind === 'upgrade' && slots.some((t) => t.ability === grows.ability)) shape(grows.ability, grows.form);
+    if (grows.kind === 'ability' && slots.length < places) put(grows.ability);
+    if (grows.kind === 'upgrade') shape(grows.ability, grows.form);
   };
-  const priced = (grows: Growth, what: string) => {
-    const price = growthPrice(grows);
-    return (
-      <button type="button" class="hero-grow" aria-label={`${what}, ${price} royal jelly`} disabled={permits(s, { type: 'growHero', hero, grows }) !== true} onClick={() => grow(grows)}>
-        {price} jelly
-      </button>
-    );
-  };
+  const priced = (grows: Growth, what: string) => (
+    <button type="button" class="hero-grow" aria-label={`${what}, ${growthPrice(grows)} renown`} disabled={permits(s, { type: 'growHero', hero, grows }) !== true} onClick={() => grow(grows)}>
+      {growthPrice(grows)} renown
+    </button>
+  );
   const thisHive = picksHero(s) || addsTo(s, hero, slots);
   const lead: Intent = { type: thisHive ? 'lead' : 'planHero', hero, slots };
   const pick: Intent = { type: 'pickItem', hero };
-  const third: Growth = { kind: 'slot' };
+  const resting = HERO_ABILITIES[hero].filter((a) => !slots.some((t) => t.ability === a));
+  const cellOf = (ability: HeroAbilityId) => {
+    const had = !won || has.includes(ability);
+    return (
+      <button key={ability} type="button" class="hex-cell" data-ability={ability} data-had={had || undefined} aria-pressed={chosen === ability} aria-label={`${ABILITY_NAMES[ability]}${had ? '' : ', not had yet'}`} onClick={() => choose(ability)}>
+        <Face>
+          <g transform={had ? undefined : 'translate(0 -5) scale(.86)'}>
+            <AbilityMark ability={ability} />
+          </g>
+          {!had && <Lock />}
+        </Face>
+      </button>
+    );
+  };
   return (
     <Modal class="report-modal" card="report hero-sheet" label="Heroes" kind="hero" onDismiss={close} opensOn=".hero-choice [aria-pressed=true]">
-      <h2>
-        Heroes <span class="works-count">{fmt(s.jelly)} royal jelly</span>
-      </h2>
       <div class="choice hero-choice" role="group" aria-label="Hero">
         {HERO_IDS.map((id) => (
           <button key={id} type="button" aria-pressed={id === hero} data-won={heroesWon(s).includes(id) || undefined} onClick={() => show(id)}>
@@ -100,64 +114,65 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
           </button>
         ))}
       </div>
-      <div class="hero-told">
-        <Emblem hero={hero} />
-        <Portrait hero={hero} />
-        <div>
-          <p class="hero-item">
-            {HERO_ITEMS[hero]} · {standing(s, hero)}
-          </p>
-          <p class="hero-story">{HERO_STORIES[hero]}</p>
+      <div class="hero-body">
+        <div class="hero-figure" role="group" aria-label={`${HERO_NAMES[hero]}, its slots`}>
+          <button type="button" class="hex-cell" data-place="hero" aria-pressed={chosen === 'hero'} aria-label={HERO_NAMES[hero]} onClick={() => choose('hero')}>
+            <Face>
+              <PortraitMark hero={hero} id={`portrait-${hero}`} />
+            </Face>
+          </button>
+          {PLACES.map((place, i) => {
+            const slot = slots[i];
+            return (
+              <div key={place} class="hero-place" data-place={place}>
+                {slot !== undefined ? (
+                  cellOf(slot.ability)
+                ) : (
+                  <button type="button" class="hex-cell" aria-pressed={chosen === 'slot'} aria-label={i < places ? 'Empty slot' : 'Third slot, not had yet'} onClick={() => choose('slot')}>
+                    <Face>{i >= places && <Lock />}</Face>
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <div class="hero-told">
+          {chosen === 'hero' ? (
+            <>
+              <h2>
+                {HERO_NAMES[hero]} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+              </h2>
+              <p class="hero-item">
+                {HERO_ITEMS[hero]} · {standing(s, hero)}
+              </p>
+              <p class="hero-story">{HERO_STORIES[hero]}</p>
+              <p class="hero-passive">{PASSIVE_LINES[hero]}.</p>
+              {won && <p class="hero-item">{earns(s, hero)}</p>}
+            </>
+          ) : chosen === 'slot' ? (
+            <>
+              <h2>
+                {slots.length < places ? 'Empty slot' : 'Third slot'} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+              </h2>
+              <p class="hero-does">{slots.length < places ? 'Choose an ability below to put here.' : 'A hive takes three abilities, not two.'}</p>
+              {won && !tree.slot && slots.length >= places && (
+                <div class="hero-acts">
+                  {priced({ kind: 'slot' }, 'Third slot')}
+                  {has.length <= places && <span>once it has a third ability</span>}
+                </div>
+              )}
+            </>
+          ) : (
+            <Told s={s} hero={hero} ability={chosen} won={won} slots={slots} places={places} waits={waits} put={put} shape={shape} priced={priced} />
+          )}
         </div>
       </div>
-      <p class="hero-passive">{PASSIVE_LINES[hero]}.</p>
-      <ul class="hero-abilities">
-        {HERO_ABILITIES[hero].map((ability) => {
-          const slot = slots.find((t) => t.ability === ability);
-          const mine = won && has.includes(ability);
-          const form = slot?.form ?? 'plain';
-          return (
-            <li key={ability} data-taken={(won && slot !== undefined) || undefined}>
-              {mine ? (
-                <button type="button" class="hero-take" aria-pressed={slot !== undefined} disabled={waits} onClick={() => toggle(ability)}>
-                  {ABILITY_NAMES[ability]}
-                </button>
-              ) : (
-                <b class="hero-take">{ABILITY_NAMES[ability]}</b>
-              )}
-              <p class="hero-does">{abilityLine(ability, form)}.</p>
-              {won && growsNext(tree, hero, { kind: 'ability', ability }) && priced({ kind: 'ability', ability }, ABILITY_NAMES[ability])}
-              <ul class="hero-upgrades" aria-label={`${ABILITY_NAMES[ability]}, its upgrades`}>
-                {UPGRADES.map((up) => {
-                  const what = upgradeLine(ability, up);
-                  return (
-                    <li key={up} data-picked={(mine && slot?.form === up) || undefined}>
-                      <span>{what}</span>
-                      {mine &&
-                        (hasForm(tree, ability, up) ? (
-                          <button type="button" class="hero-grow" aria-pressed={slot?.form === up} aria-label={`${ABILITY_NAMES[ability]}: ${what}`} disabled={waits} onClick={() => shape(ability, slot?.form === up ? 'plain' : up)}>
-                            {slot?.form === up ? 'Picked' : 'Pick'}
-                          </button>
-                        ) : (
-                          priced({ kind: 'upgrade', ability, form: up }, `${ABILITY_NAMES[ability]}: ${what}`)
-                        ))}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          );
-        })}
-        {won && (
-          <li data-taken={tree.slot || undefined}>
-            <b class="hero-take">Third slot</b>
-            <p class="hero-does">{tree.slot ? 'All three go into a hive.' : `A hive takes all three, not ${word(TUNING.heroes.slots)}${has.length > TUNING.heroes.slots ? '' : ', once it has them'}.`}</p>
-            {!tree.slot && priced(third, 'Third slot')}
-          </li>
-        )}
-      </ul>
+      <div class="hero-rest" role="group" aria-label="In no slot">
+        {resting.map(cellOf)}
+        <p>{resting.length === 0 ? 'Every ability is in a slot.' : 'In no slot'}</p>
+      </div>
       <div class="hero-foot">
-        <p>{won ? `Slots ${slots.length} of ${places}. ${thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.'}` : itemsOwed(s) > 0 ? 'One item to pick. The others are still to be found.' : 'A reliquary holds its item, the first taken on each shell past the gate.'}</p>
+        <p>{won ? (thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : itemsOwed(s) > 0 ? 'One item to pick. The others are still to be found.' : 'A reliquary holds its item, the first taken on each shell past the gate.'}</p>
         <button type="button" class="hero-close" onClick={close}>
           Close
         </button>
@@ -182,5 +197,73 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
         )}
       </div>
     </Modal>
+  );
+}
+
+/** What banishing the shell attempted would earn `hero`: `Earns 2 renown as its hive banishes Gamaliel.` */
+function earns(s: GameState, hero: HeroId): string {
+  const { id, name } = shellOf(s);
+  const more = renownFrom(s, hero, id);
+  return more === 0 ? `Has banished ${name}, which gives no more renown. Each shell gives it once.` : `Earns ${more} renown as a hive it leads banishes ${name}, once.`;
+}
+
+/** An ability chosen: what it does in the form it has, its cooldown, its place in the slots, and its two upgrades. */
+function Told({ s, hero, ability, won, slots, places, waits, put, shape, priced }: { s: GameState; hero: HeroId; ability: HeroAbilityId; won: boolean; slots: readonly HeroSlot[]; places: number; waits: boolean; put: (ability: HeroAbilityId, i?: number) => void; shape: (ability: HeroAbilityId, form: HeroSlot['form']) => void; priced: (grows: Growth, what: string) => preact.JSX.Element }) {
+  const tree = s.heroes.trees[hero];
+  const slot = slots.find((t) => t.ability === ability);
+  const mine = won && abilitiesOf(tree, hero).includes(ability);
+  const form = slot?.form ?? 'plain';
+  const name = ABILITY_NAMES[ability];
+  return (
+    <>
+      <h2>
+        {name} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+      </h2>
+      <p class="hero-does">{abilityLine(ability, form)}.</p>
+      <p class="hero-item">
+        {isAimed(ability) ? 'Aimed at a cell' : 'For the whole hive'} · {cooldownOf(ability, form) / 60} min of focus to come back
+      </p>
+      {won && slot === undefined && (
+        <div class="hero-acts">
+          {!mine && growsNext(tree, hero, { kind: 'ability', ability }) && (
+            <>
+              <span>Not had yet</span>
+              {priced({ kind: 'ability', ability }, name)}
+            </>
+          )}
+          {mine && slots.length < places && (
+            <button type="button" disabled={waits} onClick={() => put(ability)}>
+              Put in the empty slot
+            </button>
+          )}
+          {mine &&
+            slots.length >= places &&
+            slots.map((t, i) => (
+              <button key={t.ability} type="button" disabled={waits} onClick={() => put(ability, i)}>
+                In place of {ABILITY_NAMES[t.ability]}
+              </button>
+            ))}
+        </div>
+      )}
+      <ul class="hero-upgrades" aria-label={`${name}, its upgrades`} data-had={mine || undefined}>
+        {UPGRADES.map((up) => {
+          const what = upgradeLine(ability, up);
+          const on = mine && slot?.form === up;
+          return (
+            <li key={up} data-picked={on || undefined}>
+              <span>{what}</span>
+              {mine &&
+                (hasForm(tree, ability, up) ? (
+                  <button type="button" class="hero-grow" aria-pressed={on} aria-label={`${name}: ${what}`} disabled={waits || slot === undefined} onClick={() => shape(ability, on ? 'plain' : up)}>
+                    {on ? 'Picked' : 'Pick'}
+                  </button>
+                ) : (
+                  priced({ kind: 'upgrade', ability, form: up }, `${name}: ${what}`)
+                ))}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

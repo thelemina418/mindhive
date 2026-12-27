@@ -1,21 +1,26 @@
-/** The Heroes kept from hive to hive (spec 09, Heroes; #538): won by items, grown with royal jelly, planned for the next hive. */
+/** The Heroes kept from hive to hive (spec 09, Heroes; #538): won by items, grown with renown, planned for the next hive. */
 import { describe, expect, it } from 'vitest';
-import { abilitiesOf, bringsItem, heroesWon, initialState, itemsOwed, leadsNext, permits, reliquaryLine, swarm, TUNING, type GameState, type Intent } from './engine';
+import { abilitiesOf, bringsItem, heroesWon, initialState, itemsOwed, leadsNext, permits, reliquaryLine, renown, renownFrom, swarm, TUNING, type GameState, type Intent } from './engine';
+import { renownAt } from './hero-trees';
+import { defeat } from './ladder';
 import { reliquariesNow } from './reliquaries';
 import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
 import { crafted } from './ground.test-helper';
-import { D, toNumber } from './num';
 import type { ShellId } from './shells';
 
 const fell = (...shells: ShellId[]) => shells.map((shell) => ({ shell, vows: {}, credited: 0 }));
-/** On Lilith, the gate passed, with `jelly`, a reliquary taken on each of `taken`. */
-const at = (jelly = 0, ...taken: ShellId[]): GameState => {
+/** On Lilith, the gate passed, a reliquary taken on each of `taken`. */
+const at = (...taken: ShellId[]): GameState => {
   const s = crafted({}, 200);
-  return { ...s, jelly: D(jelly), ladder: { ...s.ladder, defeats: fell('propylaia'), reliquaries: Object.fromEntries(taken.map((id) => [id, [0]])) } };
+  return { ...s, ladder: { ...s.ladder, defeats: fell('propylaia'), reliquaries: Object.fromEntries(taken.map((id) => [id, [0]])) } };
 };
 const pick = (hero: 'warrior' | 'architect' | 'matriarch'): Intent & { at: number } => ({ type: 'pickItem', hero, at: 0 });
 const TREE = TUNING.heroes.tree;
+/** `s` with each of `shells` banished once by a hive the Warrior led. */
+const earned = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vows: {}, credited: 0, hero: 'warrior' as const }))] } });
+/** 7 renown for the Warrior: 2, 2 and 3. */
+const LED: ShellId[] = ['lilith', 'gamaliel', 'samael'];
 
 describe('winning a Hero', () => {
   it('picks one item of three once the gate is passed, and no more until another is found', () => {
@@ -27,13 +32,13 @@ describe('winning a Hero', () => {
   });
 
   it('finds another with the first reliquary taken on each shell after: two shells win all three', () => {
-    const one = acted(at(0, 'lilith'), pick('warrior'));
+    const one = acted(at('lilith'), pick('warrior'));
     expect(itemsOwed(one)).toBe(1);
     expect(permits(one, pick('warrior'))).toEqual({ refused: true });
     expect(heroesWon(acted(one, pick('architect')))).toEqual(['warrior', 'architect']);
     // The last has nothing to pick between, so it is won as it is found.
-    expect(heroesWon(at(0, 'lilith', 'gamaliel'))).toEqual(['warrior', 'architect', 'matriarch']);
-    expect(itemsOwed(at(0, 'lilith', 'gamaliel'))).toBe(0);
+    expect(heroesWon(at('lilith', 'gamaliel'))).toEqual(['warrior', 'architect', 'matriarch']);
+    expect(itemsOwed(at('lilith', 'gamaliel'))).toBe(0);
   });
 
   it('is said by the reliquary that would bring one', () => {
@@ -41,7 +46,7 @@ describe('winning a Hero', () => {
     const key = reliquariesNow(s)[0]!;
     expect(bringsItem(s)).toBe(true);
     expect(reliquaryLine(s, key)).toMatch(/ royal jelly and a Hero’s item$/);
-    expect(reliquaryLine(at(0, 'lilith'), reliquariesNow(s)[1]!)).toMatch(/ royal jelly$/);
+    expect(reliquaryLine(at('lilith'), reliquariesNow(s)[1]!)).toMatch(/ royal jelly$/);
   });
 });
 
@@ -51,25 +56,55 @@ describe('growing a Hero’s tree', () => {
   const upgrades = (ability: Ability, form: 'first' | 'second') => ({ type: 'growHero', hero: 'warrior', grows: { kind: 'upgrade', ability, form }, at: 0 }) as const;
   const slot = { type: 'growHero', hero: 'warrior', grows: { kind: 'slot' }, at: 0 } as const;
 
-  it('starts with two abilities, and buys the third, each upgrade and the third slot in jelly', () => {
-    const s = acted(at(100), pick('warrior'));
+  it('earns a Hero renown for each shell a hive it leads banishes, once a shell, more up the ladder', () => {
+    const s = acted(at(), pick('warrior'), { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], at: 0 });
+    expect(renown(s, 'warrior')).toBe(0);
+    expect(renownFrom(s, 'warrior', 'lilith')).toBe(2);
+    const { ladder } = defeat(s);
+    expect(ladder.defeats.at(-1)).toMatchObject({ shell: 'lilith', hero: 'warrior' });
+    expect(renown({ ...s, ladder }, 'warrior')).toBe(2);
+    expect(renown({ ...s, ladder }, 'architect')).toBe(0);
+    expect(renownAt(ladder.defeats, 1)).toEqual({ hero: 'warrior', renown: 2 });
+    // Banished again, the shell gives the same Hero nothing, and another its own.
+    const again = [...ladder.defeats, ladder.defeats.at(-1)!];
+    expect(renownAt(again, 2)).toBeNull();
+    expect(renown({ ...s, ladder: { ...ladder, defeats: again } }, 'warrior')).toBe(2);
+    expect(renownFrom({ ladder }, 'architect', 'lilith')).toBe(2);
+    expect((['propylaia', 'lilith', 'gamaliel', 'samael', 'thagirion', 'thaumiel'] as const).map((shell) => renownFrom(s, 'warrior', shell))).toEqual([1, 2, 2, 3, 4, 7]);
+  });
+
+  it('earns none where no Hero led', () => {
+    expect(renownAt(at().ladder.defeats, 0)).toBeNull();
+    expect(defeat(at()).ladder.defeats.at(-1)).not.toHaveProperty('hero');
+  });
+
+  it('opens over several shells: no Hero in full before the seventh it leads', () => {
+    const all = 6 * TREE.upgrade + TREE.ability + TREE.slot;
+    const climb: ShellId[] = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'];
+    expect(renown(earned(at(), ...climb.slice(0, -1)), 'warrior')).toBeLessThan(all);
+    expect(renown(earned(at(), ...climb), 'warrior')).toBeGreaterThanOrEqual(all);
+  });
+
+  it('starts with two abilities, and buys the third, each upgrade and the third slot in renown, never in jelly', () => {
+    const s = earned(acted(at(), pick('warrior')), ...LED, 'aarab-zaraq', 'thagirion');
     expect(abilitiesOf(s.heroes.trees.warrior, 'warrior')).toEqual(['warCry', 'quarry']);
     for (const early of [slot, upgrades('charge', 'first'), buys('quarry')]) expect(permits(s, early)).toEqual({ refused: true });
     const one = acted(s, upgrades('warCry', 'second'));
-    expect(toNumber(one.jelly)).toBe(100 - TREE.upgrade);
+    expect(renown(one, 'warrior')).toBe(renown(s, 'warrior') - TREE.upgrade);
+    expect(one.jelly).toEqual(s.jelly);
     expect(permits(one, upgrades('warCry', 'second'))).toEqual({ refused: true });
     const all = acted(one, upgrades('warCry', 'first'), buys('charge'), slot);
-    expect(toNumber(all.jelly)).toBe(100 - 2 * TREE.upgrade - TREE.ability - TREE.slot);
+    expect(renown(all, 'warrior')).toBe(renown(s, 'warrior') - 2 * TREE.upgrade - TREE.ability - TREE.slot);
     for (const again of [slot, buys('charge'), upgrades('warCry', 'first'), buys('keystone')]) expect(permits(all, again)).toEqual({ refused: true });
   });
 
-  it('is refused past the jelly held, and for a Hero not won', () => {
-    expect(permits(acted(at(TREE.ability - 1), pick('warrior')), buys('charge'))).toEqual({ refused: true });
-    expect(permits(at(100), buys('charge'))).toEqual({ refused: true });
+  it('is refused past the renown it has, and for a Hero not won', () => {
+    expect(permits(earned(acted(at(), pick('warrior')), 'lilith'), buys('charge'))).toEqual({ refused: true });
+    expect(permits(earned(at(), ...LED), buys('charge'))).toEqual({ refused: true });
   });
 
   it('allows a hive what is grown, and nothing more', () => {
-    const s = acted(at(TREE.upgrade), pick('warrior'), upgrades('warCry', 'first'));
+    const s = acted(earned(at(), 'lilith'), pick('warrior'), upgrades('warCry', 'first'));
     const lead = (...slots: ['warCry' | 'quarry' | 'charge', 'plain' | 'first' | 'second'][]) => permits(s, { type: 'lead', hero: 'warrior', slots: slots.map(([ability, form]) => ({ ability, form })) });
     expect(lead(['warCry', 'first'], ['quarry', 'plain'])).toBe(true);
     expect(lead(['warCry', 'second'])).toEqual({ refused: true });
@@ -78,7 +113,7 @@ describe('growing a Hero’s tree', () => {
 
   it('gives an upgrade to the hive under way, but not to an ability while it acts', () => {
     const slots = (a: 'plain' | 'first', b: 'plain' | 'first') => [{ ability: 'warCry', form: a }, { ability: 'quarry', form: b }] as const;
-    const began = acted(at(20), pick('warrior'), { type: 'lead', hero: 'warrior', slots: slots('plain', 'plain'), at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 }, upgrades('warCry', 'first'), upgrades('quarry', 'first'));
+    const began = acted(earned(at(), ...LED), pick('warrior'), { type: 'lead', hero: 'warrior', slots: slots('plain', 'plain'), at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 }, upgrades('warCry', 'first'), upgrades('quarry', 'first'));
     const s = { ...began, hive: { ...began.hive, played: 600 } };
     expect(permits(s, { type: 'lead', hero: 'warrior', slots: slots('first', 'plain') })).toEqual({ refused: true });
     const given = acted(s, { type: 'lead', hero: 'warrior', slots: slots('plain', 'first'), at: 0 });
@@ -89,7 +124,7 @@ describe('growing a Hero’s tree', () => {
   });
 
   it('fills a slot left empty in the hive under way, which goes on with what it has set off', () => {
-    const began = acted(at(5), pick('warrior'), { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 });
+    const began = acted(at(), pick('warrior'), { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'warCry', cell: null, at: 0 });
     const s = { ...began, hive: { ...began.hive, played: 600 } };
     expect(permits(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'quarry', form: 'plain' }, { ability: 'warCry', form: 'plain' }] })).toEqual({ refused: true });
     const filled = acted(s, { type: 'lead', hero: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }, { ability: 'quarry', form: 'plain' }], at: 0 });

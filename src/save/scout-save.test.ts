@@ -7,7 +7,7 @@ import { advanceTo, layOut, mapCells, shellById, type GameState } from '../engin
 import { acted } from '../engine/cadence.test-helper';
 import { army, lastCell, oneMoreOnShell, unmarked } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
-import { beforePlanets, begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { beforePlanets, begunAgain, BUILT_V30, everyHero, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
@@ -55,7 +55,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
   it('swarms a save in the pause at once, on load, to the shell it had chosen, on the layout it showed', () => {
     const state = { ...fell(), jelly: D(300) };
     const loaded = load(v26(state, { shell: 'gamaliel', vows: ['adamant'] }));
-    expect(loaded.ladder).toEqual({ ...state.ladder, shell: 'gamaliel' });
+    expect(loaded.ladder).toEqual({ ...everyHero(state.ladder), shell: 'gamaliel' });
     expect(loaded.map.seed).toBe(state.map.seed);
     // Lilith fallen, Regnum begins it on a cell more (version 37), hers in the layout.
     expect(loaded.regnum).toHaveLength(1);

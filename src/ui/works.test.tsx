@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** Ordering a Work from a cell's card, and the Works on the map (spec 09, Works; #536), drawn through the App. */
+/** Ordering a Work in the panel on the cell selected, and the Works on the map (spec 09, Works; #536), drawn through the App. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { workOn, type GameState, type WorkKind } from '../engine/engine';
@@ -29,50 +29,69 @@ const pick = (app: Playing, cell: string) => {
   app.selected.value = cell;
   app.pass(16);
 };
-const sheet = (app: Playing) => app.root.querySelector('.works');
-const inSheet = (app: Playing, name: string) => [...sheet(app)!.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? textOf(b)) === name) ?? null;
+const works = (app: Playing) => app.root.querySelector('.panel .works');
+const kind = (app: Playing, name: WorkKind) => works(app)!.querySelector<HTMLElement>(`[data-work=${name}]`)!;
+const said = (app: Playing) => textOf(works(app)!.querySelector('.works-line span'));
 
 describe('ordering a Work', () => {
-  it('is offered on a held cell’s card once the Lodge allows one, never on the Heart’s', () => {
+  it('stands in the panel once the Lodge is raised, ghosted, and says what is wanted first', () => {
+    expect(works(playing(hive(0)))).toBeNull();
     const early = playing(hive(2));
     pick(early, '1,0');
+    expect(textOf(works(early)!.querySelector('.works-count'))).toBe('0 of 0 · first at Lodge 3');
+    expect([...works(early)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-disabled'))).toEqual(Array(5).fill('true'));
+    expect(said(early)).toBe('The Lodge allows the first at level 3.');
     expect(card(early, 'Build a Work')).toBeNull();
     const app = playing(hive(3));
-    pick(app, '1,0');
-    expect(card(app, 'Build a Work')).not.toBeNull();
-    pick(app, '0,0');
-    expect(card(app, 'Build a Work')).toBeNull();
+    expect(said(app)).toBe('Pick a held cell on the map to build one there.');
+    // The Heart takes none, nor a cell of the shell's.
+    for (const cell of ['0,0', '2,0']) {
+      pick(app, cell);
+      expect(kind(app, 'granary').getAttribute('aria-disabled'), cell).toBe('true');
+    }
   });
 
-  it('lists each with what it does, and orders the one pressed', () => {
+  it('lists each with what it does, and orders the one pressed on the cell selected', () => {
     const app = playing(hive(3));
     pick(app, '1,0');
-    app.click(card(app, 'Build a Work'));
-    expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Works 0 of 1 · one more at Lodge level 6');
-    expect(textOf(sheet(app)!.querySelector('.works-cell'))).toMatch(/^Cell · the hive’s · depth 1 · asks 600 work · about \d+ min$/);
-    expect([...sheet(app)!.querySelectorAll('.works-name')].map(textOf)).toEqual(['Granary', 'Yard', 'Gatehouse', 'Rampart', 'Trench']);
-    app.click(inSheet(app, 'Build · Granary'));
-    expect(sheet(app)).toBeNull();
+    expect(said(app)).toMatch(/^About \d+ min to build one on this cell\.$/);
+    expect([...works(app)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-label')!.split(' · ')[1])).toEqual(['Granary', 'Yard', 'Gatehouse', 'Rampart', 'Trench']);
+    kind(app, 'yard').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    app.pass(16);
+    app.click(kind(app, 'granary'));
     expect(workOn(app.host.state.value, '1,0')).toEqual({ kind: 'granary', work: 0, stands: false });
+    expect(kind(app, 'granary').hasAttribute('data-here')).toBe(true);
     const lines = inspectorText(app.root)!;
     expect(textOf(app.root.querySelector('.inspector-ground'))).toMatch(/^Granary · being built · about \d+ min$/);
     expect(lines[1]).toMatch(/^Granary built · 0 \/ 600 · 2 builders/);
   });
 
-  it('opens with w, and orders nothing past what the Lodge allows', async () => {
+  it('is gone to from the cell’s card and by w, the cell kept', async () => {
+    const app = playing(hive(3));
+    pick(app, '1,0');
+    app.click(card(app, 'Build a Work'));
+    await new Promise((r) => setTimeout(r, 40));
+    expect(document.activeElement).toBe(kind(app, 'granary'));
+    (document.activeElement as HTMLElement).blur();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 40));
+    expect(document.activeElement).toBe(kind(app, 'granary'));
+    expect(app.selected.value).toBe('1,0');
+  });
+
+  it('orders nothing past what the Lodge allows', () => {
     const app = playing(has(hive(3), '0,1', 'yard', true));
     pick(app, '1,0');
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', bubbles: true, cancelable: true }));
-    app.pass(16);
-    expect(inSheet(app, 'Build · Granary')!.disabled).toBe(true);
+    app.click(kind(app, 'granary'));
+    expect(workOn(app.host.state.value, '1,0')).toBeNull();
+    expect(said(app)).toBe('All the Lodge allows are placed. The next comes at level 6.');
   });
 
   it('takes one down', () => {
     const app = playing(has(hive(3), '1,0', 'gatehouse', true));
     pick(app, '1,0');
-    app.click(card(app, 'Works'));
-    expect(textOf(sheet(app)!.querySelector('[data-here] .works-built'))).toBe('stands');
-    app.click(inSheet(app, 'Take down · Gatehouse'));
+    expect(said(app)).toBe('Gatehouse stands here.');
+    app.click([...works(app)!.querySelectorAll('button')].find((b) => textOf(b) === 'Take down'));
     expect(app.host.state.value.groundworks).toEqual({});
   });
 });
@@ -89,10 +108,5 @@ describe('a Work on the map', () => {
     const whole = at(has(hive(3), '1,0', 'granary', true));
     expect(whole.mark?.classList.contains('under-way')).toBe(false);
     expect(whole.said).toMatch(/ · Granary( ·|$)/);
-  });
-
-  it('is counted on the Lodge’s row', () => {
-    const app = playing(has(hive(6), '1,0', 'granary', true));
-    expect(textOf(app.root.querySelector('[data-building="lodge"] .makes'))).toMatch(/ · Works 1\/2$/);
   });
 });

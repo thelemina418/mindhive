@@ -113,12 +113,13 @@ describe('the tending panel by keyboard (#368)', () => {
   /** The group each control a keyboard reaches in the panel is in, in the order it reaches them. */
   const walk = (root: Element) => [...root.querySelectorAll<HTMLElement>('.column .panel :is(button, input, select)')].filter((c) => !(c as HTMLButtonElement).disabled).map((c) => c.closest('.group')?.getAttribute('aria-label') ?? 'foot');
 
-  it('walks Buildings, then Front, every control in its place in the document', () => {
-    const root = draw(seen('lilith'));
+  it('walks its groups in order, every control in its place in the document', () => {
+    const s = seen('lilith');
+    const root = draw({ ...s, buildings: { ...s.buildings, lodge: { level: 3 } } });
     const groups = walk(root);
-    expect([...new Set(groups)]).toEqual(['Buildings', 'Front']);
+    expect([...new Set(groups)]).toEqual(['Bees', 'Buildings', 'Works']);
     // In one run each: the walk never leaves a group and comes back to it.
-    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Buildings', 'Front']);
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Buildings', 'Works']);
     // No control is taken out of the order, or put ahead of it.
     expect(root.querySelector('.column .panel [tabindex]')).toBeNull();
   });

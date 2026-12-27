@@ -15,7 +15,6 @@
  *   priority     the same cells
  *   priority:<word>  the cells that word would have built up
  *   aim          the cells the aim in effect ranks first (`FIRST`)
- *   aim:<word>   the cells that word would rank first
  *   deposits:<yield>  the deposits of that yield the hive holds
  *   deposit:<cell>    that deposit
  *   chandlers    the cells they lay wax on
@@ -29,11 +28,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, AIMS, strikePlanOf, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, strikePlanOf, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | `aim:${Aim}` | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}` | `ability:${HeroAbilityId}`;
+export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}` | `ability:${HeroAbilityId}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -87,8 +86,6 @@ const isPriority = (word: string): word is Priority => (PRIORITIES as readonly s
 /** The cells the builders there are would raise under `priority`. */
 const raisesFirst = (state: GameState, priority: Priority): string[] => buildersNow({ ...state, orders: { ...state.orders, priority } }).map((b) => b.key);
 
-const isAim = (word: string): word is Aim => (AIMS as readonly string[]).includes(word);
-
 /** The Heart, whose the building `kind` is and whose level strengthens its caste; none before it is raised, but for the Heart itself. */
 const raised = (state: GameState, kind: string): string[] => (BUILDING_KINDS.some((k) => k === kind && (k === 'heart' || state.buildings[k].level > 0)) ? [HEART] : []);
 
@@ -100,7 +97,6 @@ export function cellsOf(state: GameState, row: Row): string[] {
     if (row.startsWith('deposits:')) return Object.keys(cells).filter((key) => heldDeposit(state, key) && cells[key]!.yield === Number(row.slice(9)));
     if (row.startsWith('deposit:')) return [row.slice(8)];
     if (row.startsWith('ability:')) return slotReadouts(state).filter((t) => t.ability === row.slice(8)).flatMap((t) => coveredBy(state, t));
-    if (row.startsWith('aim:')) return isAim(row.slice(4)) ? ranksFirst(state, row.slice(4) as Aim) : [];
     if (row.startsWith('priority:')) return isPriority(row.slice(9)) ? raisesFirst(state, row.slice(9) as Priority) : [];
     switch (row) {
       case 'soldiers':
@@ -134,8 +130,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
   return [...new Set(found)].filter((key) => cells[key] !== undefined).sort();
 }
 
-/** The rows that may act on a cell, an aim's words and each deposit's own apart: those are pointed at, and say what each would do. */
-const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', 'aim', 'unrest', ...Object.values(HERO_ABILITIES).flatMap((all) => all.map((id): Row => `ability:${id}`))];
+/** The panel's rows that may act on a cell; a deposit's own is only pointed at, and the aim and the unrest stand over the map. */
+const ROWS: readonly Row[] = ['deposits:8', 'deposits:4', ...BUILDING_KINDS.flatMap((kind): Row[] => [`building:${kind}`, leverOf(kind).caste]), 'priority', ...Object.values(HERO_ABILITIES).flatMap((all) => all.map((id): Row => `ability:${id}`))];
 
 /** The panel's rows that act on `cell` now, in the panel's order. */
 export const rowsOn = (state: GameState, cell: string): Row[] => (state.map.cells[cell] === undefined ? [] : ROWS.filter((row) => cellsOf(state, row).includes(cell)));

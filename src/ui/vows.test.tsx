@@ -100,9 +100,9 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     expect(vowRows(group(app.root, 'Vows'))).toHaveLength(3);
   });
 
-  it('list each vow as name · level · what it pays · effect · what opens its next, between the shells and the Queen powers', async () => {
+  it('list each vow as name · level · what it pays · effect · what opens its next, after the Queen powers', async () => {
     const app = await onLilithAgain();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers', 'Achievements']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Queen powers', 'Vows', 'Achievements']);
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · not taken · pays 30 jelly · shell recovery ×1.4 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
       { readout: 'Vigil · not taken · pays 30 jelly · unrest starts at 2 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
@@ -130,7 +130,7 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     const app = await treeFrom(lastCell());
     await app.tap('Lilith');
     await app.click('Mark Lilith');
-    const lilith = () => text([...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])][1]);
+    const lilith = () => text([...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p:not(.tree-virtue)') ?? [])][2]);
     // Beaten once: 30 × 0.25 is 8, rounded.
     expect(lilith()).toBe('banished 1 · bounty 8');
     await app.choose('Adamant level', '1');
@@ -155,6 +155,6 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     // The shell attempted reads what its fall pays now, under the vow bound: its first in full, not a retake's 2.
     await app.tap('Lilith');
     expect(text(group(app.root, 'Shells')!.querySelectorAll('.tree-readout p')[0])).toContain('Lilith');
-    expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toContain('banished 2 · bounty 30 · here now');
+    expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toMatch(/here now ?banished 2 · bounty 30/);
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { unrestReadout, buildersNow, front, frontWalls, HEART, hiveFront, layingNow, posts, AIMS, beelineInEffect, PRIORITIES, shellOf, strikeOrder, strikes, type GameState } from '../engine/engine';
-import { acted } from '../engine/cadence.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { cellsOf, FIRST, rowsOn } from './pointing';
 import { busy, ROWS } from './pointing.test-helper';
@@ -52,12 +51,12 @@ describe('the cells a row of the panel acts on (#369)', () => {
     expect(cellsOf(crafted({}), 'building:lodge')).toEqual([]);
   });
 
-  it('Aim: the cells it ranks first, and each word the cells it would', () => {
+  it('Aim: the cells it ranks first, whichever is set', () => {
     const plain = busy();
     expect(cellsOf(plain, 'aim')).toEqual(order(plain).slice(0, FIRST).sort());
-    for (const aim of AIMS) expect(cellsOf(plain, `aim:${aim}`)).toEqual(order(plain, aim).slice(0, FIRST).sort());
+    for (const aim of AIMS) expect(cellsOf({ ...plain, orders: { ...plain.orders, aim } }, 'aim')).toEqual(order(plain, aim).slice(0, FIRST).sort());
     // The words differ: the one nearest the shell's heart is not the widest strike's first.
-    expect(cellsOf(plain, 'aim:heart')).not.toEqual(cellsOf(plain, 'aim:wide'));
+    expect(order(plain, 'heart').slice(0, FIRST)).not.toEqual(order(plain, 'wide').slice(0, FIRST));
     // The beeline's next cell is in it.
     expect(cellsOf(s, 'aim')).toEqual(order(s).slice(0, FIRST).sort());
     expect(cellsOf(s, 'aim')).toContain(front(s)[1]);
@@ -86,8 +85,7 @@ describe('the rows that act on a cell (#369)', () => {
 
   it('are those whose cells hold it, in the panel’s order', () => {
     expect(rowsOn(s, HEART)).toEqual(['building:heart', 'workers', 'building:nursery', 'nurses', 'building:lodge', 'builders', 'building:armoury', 'building:chandlery', 'priority']);
-    expect(rowsOn(s, front(s)[1]!)).toEqual(expect.arrayContaining(['aim']));
-    for (const row of ROWS) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);
+    for (const row of ROWS.filter((r) => r !== 'aim' && r !== 'unrest')) for (const key of cellsOf(s, row)) expect(rowsOn(s, key), `${row} on ${key}`).toContain(row);
   });
 
   it('are none for a cell nothing acts on, or one off the map', () => {
@@ -96,7 +94,7 @@ describe('the rows that act on a cell (#369)', () => {
     expect(rowsOn(s, '99,99')).toEqual([]);
   });
 
-  it('leave an aim’s words out: a word is pointed at, the row is what acts', () => {
-    expect(rowsOn(acted(s, { type: 'setAim', aim: 'heart', at: 0 }), cellsOf(s, 'aim:heart')[0]!).some((row) => row.startsWith('aim:'))).toBe(false);
+  it('leave out the aim and the unrest, which stand over the map and not in the panel', () => {
+    for (const key of [...cellsOf(s, 'aim'), ...cellsOf(s, 'unrest')]) expect(rowsOn(s, key).filter((row) => row === 'aim' || row === 'unrest')).toEqual([]);
   });
 });

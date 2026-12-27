@@ -84,7 +84,7 @@ export function maySetOff(state: GameState, ability: HeroAbilityId, cell: string
 export function setOff(state: GameState, ability: HeroAbilityId, cell: string | null): GameState {
   const hero = state.hero!;
   const more = wantsMore(hero, ability) ? hero.uses[ability]!.cells : [];
-  const use = { cells: cell === null ? [] : [...more, cell], left: actsFor(ability, formOf(hero, ability)), wait: cooldownOf(ability) };
+  const use = { cells: cell === null ? [] : [...more, cell], left: actsFor(ability, formOf(hero, ability)), wait: cooldownOf(ability, formOf(hero, ability)) };
   const set: GameState = { ...state, hero: { ...hero, uses: { ...hero.uses, [ability]: use } } };
   return ability === 'raisingDay' && formOf(hero, ability) === 'second' ? ownWork(set, cell!) : set;
 }

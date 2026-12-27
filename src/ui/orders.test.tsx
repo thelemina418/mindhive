@@ -2,23 +2,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { GameState } from '../engine/engine';
 import { broodOf, trained } from '../engine/ground.test-helper';
-import { rowReads } from './mark-rows.test-helper';
 import { opened, playing, type Playing } from './panel-play.test-helper';
 
-/** The Bees and Front groups of the tending panel: the mix, and the aim (spec 04, Orders; ADR 0025, #383). */
+/** The Bees group of the tending panel, the mix, and the aim over the map (spec 04, Orders; ADR 0025, #383). */
 
 /** A new game with 12 bees: a builder of its lodge and 4 soldiers of its armoury, and 7 workers. */
 const state = (): GameState => trained({ ...opened(), hive: { ...opened().hive, ...broodOf(12) } }, { builders: 1, soldiers: 4 });
 
-const groups = (app: Playing) => [...app.root.querySelectorAll('.panel > [aria-label="Bees"], .panel > [aria-label="Front"]')];
-const readouts = (app: Playing) => groups(app).flatMap((g) => rowReads(g));
-const pressed = (app: Playing, name: string) => app.button(name)?.getAttribute('aria-pressed');
+const aim = (app: Playing) => app.root.querySelector<HTMLSelectElement>('.watch .aim select');
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
+describe('the Bees group and the aim (spec 04, Orders; ADR 0025, #383, #556)', () => {
   it('heads Bees with one mix bar: every bee by caste, each segment its planet’s symbol, the mark of the building that trains it, and its count', () => {
     const { root } = playing(state());
     const mix = root.querySelector('[aria-label="Bees"] .mix')!;
@@ -34,19 +31,20 @@ describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
     expect(root.querySelectorAll('[aria-label="Bees"] .mark-row')).toHaveLength(0);
   });
 
-  it('reads the aim in a row of four choices, the one in effect filled, and no sentence', () => {
+  it('reads the aim over the map, its four words in one control, beeline’s waiting for one', () => {
     const app = playing(state());
-    expect(readouts(app)).toEqual(['Aim · wide · striking depth 2']);
-    expect([pressed(app, 'wide'), pressed(app, 'heart')]).toEqual(['true', 'false']);
-    expect(groups(app).flatMap((g) => [...g.querySelectorAll('.order, label, input[type="checkbox"]')])).toEqual([]);
+    expect(aim(app)!.getAttribute('aria-label')).toBe('Aim · striking depth 2');
+    expect(aim(app)!.value).toBe('wide');
+    expect([...aim(app)!.options].map((o) => [o.value, o.disabled])).toEqual([['wide', false], ['deposits', false], ['heart', false], ['beeline', true]]);
   });
 
   it('changes the aim in tending', () => {
     const app = playing(state());
-    app.click(app.button('heart'));
+    aim(app)!.value = 'heart';
+    aim(app)!.dispatchEvent(new Event('change', { bubbles: true }));
+    app.pass(16);
     expect(app.host.state.value.orders.aim).toBe('heart');
-    expect(readouts(app)).toEqual(['Aim · heart · striking depth 2']);
-    expect(pressed(app, 'heart')).toBe('true');
+    expect(aim(app)!.value).toBe('heart');
   });
 
   it('draws no control of an order in focus: the rows stay, their bars live and what was chosen read in its place, and the orders wait for tending (ADR 0025, #386)', () => {
@@ -59,9 +57,9 @@ describe('the Bees and Front groups (spec 04, Orders; ADR 0025, #383)', () => {
     expect(app.root.querySelectorAll('.column .panel :is(button, input, select)')).toHaveLength(0);
     // The same rows in the same order, each still read in full.
     expect(rows()).toEqual(tending);
-    // The aim in effect is one word where its choices were.
-    expect(app.root.querySelector('.panel [aria-label="Front"] .aim-row .choice')?.textContent).toBe('wide');
-    expect(app.root.querySelector('.panel [aria-label="Front"] .aim-row .choice')?.getAttribute('aria-label')).toMatch(/^Aim · wide · /);
+    // The aim in effect is one word where its choice was.
+    expect(aim(app)).toBeNull();
+    expect(app.root.querySelector('.watch .aim b')?.textContent).toBe('wide');
     // The engine refuses an order sent in focus all the same.
     app.host.dispatch({ type: 'setAim', aim: 'heart', at: 1000 });
     expect(app.host.state.value.orders.aim).toBe('wide');

@@ -17,6 +17,7 @@ import { wholeMinutes as minutes } from './minutes';
 import { paid } from './ladder';
 import { planetLevel } from './levels';
 import { PLANET_SYMBOL, type Planet } from './planets';
+import { renownAt } from './hero-trees';
 import { shellById } from './shells';
 import { TRAINED, type Defeat, type GameState, type ReportStart } from './state';
 
@@ -30,6 +31,7 @@ export type ReportLineKind =
   | 'deposits'
   | 'honey'
   | 'bounty'
+  | 'renown'
   | 'achievement'
   | 'reliquaries'
   | 'completion'
@@ -123,7 +125,7 @@ export function returnReport(state: GameState): ReportLine[] {
     const fell = half.to.played - half.from.played;
     out.push(line('falls', fallLine(shellById(half.shell)), `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
     out.push(...changeLines(half.from, half.to));
-    out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
+    out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...renownLines(defeats, half.defeat), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
     out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made)));
     out.push(line('arrived', name, `arrived ${minutes(inReportTime(played - from.played))} min ago`));
   }
@@ -132,7 +134,7 @@ export function returnReport(state: GameState): ReportLine[] {
   const falls = fell ? [line('falls', fallLine(shellOf(state)), `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`)] : [];
   out.push(...(half ? falls : [...falls, header]));
   out.push(...changeLines(from, now));
-  if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'));
+  if (fell && defeats.length > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, defeats.length - 1)}`, 'bounty'), ...renownLines(defeats, defeats.length - 1));
   if (fell) out.push(...earnedLines(state, defeats));
   out.push(...tendedLines(now, from, sub(now.tally.made, from.tally.made)));
   if (!fallen(state) && now.toHeart !== from.toHeart) out.push(line('heart', name, `${now.toHeart} ${now.toHeart === 1 ? 'cell' : 'cells'} to its heart`, `was ${from.toHeart}`));
@@ -144,6 +146,12 @@ export function returnReport(state: GameState): ReportLine[] {
   }
   if (focus) out.push(...levelLines(state, r.planet, r.credited));
   return [...out, ...banked];
+}
+
+/** What the Hero who led earned with the defeat at `index`: `Renown · +2 · Warrior`, nothing where it earned none. */
+function renownLines(defeats: readonly Defeat[], index: number): ReportLine[] {
+  const earned = renownAt(defeats, index);
+  return earned === null ? [] : [line('renown', 'Renown', `+${earned.renown}`, earned.hero[0]!.toUpperCase() + earned.hero.slice(1))];
 }
 
 /**

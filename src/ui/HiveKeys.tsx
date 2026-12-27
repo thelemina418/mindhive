@@ -16,7 +16,9 @@ import { focusCell } from './mapKeys';
 import { cellAt, glideTo, navigatorOf } from './mapNavigation';
 import { Modal } from './Modal';
 import { sender } from './send';
-import { ordersWork } from './WorkSheet';
+import { ordersWork } from './WorksGroup';
+import { controlsIn, walkControls } from './panelKeys';
+import type { View } from './App';
 import { FIT, zoomAt, type Viewport } from './viewport';
 
 export interface HiveKeysProps {
@@ -26,8 +28,11 @@ export interface HiveKeysProps {
   viewport: Signal<Viewport>;
   /** The cell the Inspector reads, or null: what `b` draws the beeline to. */
   inspected: string | null;
-  /** The cell the sheet of Works is open on (`WorkSheet.tsx`), or null. */
-  work: Signal<string | null>;
+  /** Goes to the panel's Works with a cell selected (`WorksGroup.tsx`). */
+  onWork: (cell: string) => void;
+  /** The view shown, and whether the Tree is one yet. */
+  view: Signal<View>;
+  tree: boolean;
   /** Whether the sheet of keys is open. */
   open: Signal<boolean>;
 }
@@ -38,13 +43,36 @@ function takes(el: Element | null, act: KeyAct): boolean {
   return el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable);
 }
 
-export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open }: HiveKeysProps) {
+/** Moves focus to the map's one stop in the tab order: the cell last focused, else the one selected, else the Heart. */
+const toMap = (): void => document.querySelector<SVGElement>('svg.map [data-cell][tabindex="0"]')?.focus();
+
+/** Moves focus to the Tree's shell chosen. */
+const toTree = (): void => document.querySelector<SVGElement>('.tree-page .tree-cell[aria-pressed="true"]')?.focus();
+
+export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, view, tree, open }: HiveKeysProps) {
   const act = (does: KeyAct): boolean => {
     const map = document.querySelector('svg.map');
     const nav = navigatorOf(viewport);
     const send = sender(state, dispatch, now);
     const here = cellAt(document.activeElement);
+    const panel = document.querySelector('.column .panel');
+    const page = document.querySelector('.tree-page');
     if (does.act === 'help') open.value = true;
+    else if (does.act === 'panel') {
+      // From the panel back to where it came from: the map, or the Tree in its place.
+      if (panel?.contains(document.activeElement)) (page === null ? toMap : toTree)();
+      else (stayed.current?.isConnected ? stayed.current : panel === null ? null : controlsIn(panel)[0])?.focus();
+    } else if (does.act === 'map') {
+      // Escape, with focus nowhere it leaves, is not this screen's.
+      if (page !== null) view.value = 'hive';
+      else if (here !== null) return false;
+      requestAnimationFrame(toMap);
+    } else if (does.act === 'tree') {
+      if (!tree) return false;
+      view.value = page === null ? 'tree' : 'hive';
+      requestAnimationFrame(page === null ? toTree : toMap);
+    } else if (does.act === 'walk' && [panel, page].some((at) => at !== null && walkControls(at, does.arrow))) return true;
+    else if (does.act === 'walk' && page !== null) toTree();
     else if (does.act === 'raise') {
       const building = buildingsHere(state)[does.nth];
       if (building === undefined) return false;
@@ -63,13 +91,15 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open
       if (to !== null) focusCell(map, to);
     } else if (inspected === null || !state.map.cells[inspected]) return true;
     else if (does.act === 'work') {
-      if (ordersWork(state, inspected)) work.value = inspected;
+      if (ordersWork(state, inspected)) onWork(inspected);
     } else {
       const { intent, may } = beelineTo(state, inspected);
       if (may) send(intent);
     }
     return true;
   };
+  // The panel's control last focused, which `p` goes back to.
+  const stayed = useRef<HTMLElement | null>(null);
   // Bound once: the handler reads the last render's state.
   const last = useRef({ act, on: state.keys });
   last.current = { act, on: state.keys };
@@ -80,8 +110,15 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open
       if (does === null || takes(document.activeElement, does)) return;
       if (last.current.act(does)) e.preventDefault();
     };
+    const onFocus = (e: FocusEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('.column .panel')) stayed.current = e.target;
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('focusin', onFocus);
+    };
   }, []);
   if (!open.value) return null;
   const close = () => (open.value = false);
@@ -114,14 +151,16 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, work, open
 
 /** Each key and what it does, as the sheet lists them. A digit for each building here. */
 export const keyLines = (state: GameState): readonly (readonly [readonly string[], string])[] => [
-  [['←', '→', '↑', '↓'], 'Walk the map, cell by cell'],
+  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the Tree'],
+  [['p'], 'To the panel, and back'],
+  [['t', 'm'], 'The Tree or the map; Esc too goes to the map'],
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
   [['h'], 'The Heart, then the shell’s'],
   [['f'], 'The front, a cell a press'],
   [['d'], 'The shell’s next demon'],
   [['Shift', 'f', 'd'], 'The one before'],
   [['+', '-', '0'], 'Closer, further, the whole map'],
-  [['b', 'w'], 'The beeline to a cell, or a Work on it, in tending'],
+  [['b', 'w'], 'The beeline to a cell, or to its Works, in tending'],
   [buildingsHere(state).map((_, i) => String(i + 1)), 'Raise a building, in the panel’s order, in tending'],
   [['?'], 'This list'],
 ];

@@ -256,7 +256,7 @@ const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boo
 const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
 /** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
-export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0;
+export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0 && (defeat.hero === undefined || defeat.hero === 'every' || (HERO_IDS as readonly unknown[]).includes(defeat.hero));
 
 /** Whether `mark` follows the highest open shell, is none, or names a shell of the ladder (spec 06, Marking). */
 const markFits = (mark: unknown): boolean => mark === 'highest' || mark === 'none' || isShellId(mark);

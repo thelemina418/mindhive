@@ -37,6 +37,7 @@ import './ui/report.css';
 import './ui/keys.css';
 import './ui/works.css';
 import './ui/heroes.css';
+import './ui/hero-page.css';
 import './ui/hero-art.css';
 import './ui/almanac.css';
 import './ui/almanac-marks.css';

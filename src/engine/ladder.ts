@@ -58,7 +58,7 @@ export function paid(defeats: readonly Defeat[], index: number): number {
 
 /** `state` with the shell attempted now defeated: the defeat recorded and its bounty paid. Called by `play` the step its heart is taken. */
 export function defeat(state: GameState): Pick<GameState, 'ladder' | 'jelly'> {
-  const entry: Defeat = { shell: state.ladder.shell, vows: state.vows, credited: state.credited };
+  const entry: Defeat = { shell: state.ladder.shell, vows: state.vows, credited: state.credited, ...(state.hero === null ? {} : { hero: state.hero.id }) };
   return { ladder: { ...state.ladder, defeats: [...state.ladder.defeats, entry] }, jelly: add(state.jelly, D(bountyNow(state))) };
 }
 

@@ -8,6 +8,7 @@ import { falling, moverWords } from './Watch';
 import { unrestReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
+import { D, fmt } from '../engine/num';
 import { fallSpan, timer } from './format';
 
 const MIN = 60_000;
@@ -40,7 +41,7 @@ describe('the front over the map (#504)', () => {
   it('reads the front’s word alone while nothing is falling, on a shell that sends no surges', () => {
     const s = seen(initialState(5));
     expect(falling(s)).toBeNull();
-    expect(text(draw(s).root.querySelector('.watch'))).toBe('Holding');
+    expect(text(draw(s).root.querySelector('.watch .stands'))).toBe('Holding');
   });
 
   it('counts the cells falling, with the time to the first of them', () => {
@@ -69,7 +70,7 @@ describe('the front over the map (#504)', () => {
   it('says the shell’s unrest, how many husks come and when, where it sends surges', () => {
     const s = seen(initialState(0, 'lilith'));
     const unrest = unrestReadout(s)!;
-    expect(text(draw(s).root.querySelector('.watch [data-slot="unrest"]'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}`);
+    expect(text(draw(s).root.querySelector('.watch [data-slot="unrest"]'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}, ${fmt(D(unrest.takes))} wax`);
   });
 });
 

@@ -82,3 +82,33 @@
   stroke: var(--honey);
   stroke-width: 3.6;
 }
+
+/* The abilities' icons (abilityArt.tsx): the ink of the words beside them, and nothing else. */
+.ability-mark path,
+.ability-mark circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ability-mark .solid {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.ability-mark .heavy {
+  stroke-width: 9;
+  stroke-linejoin: miter;
+}
+
+.lock rect {
+  fill: currentColor;
+}
+
+.lock path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}

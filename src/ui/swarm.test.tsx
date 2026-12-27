@@ -218,25 +218,21 @@ describe('the Tree (spec 06, Between shells)', () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
     await app.click('Tree');
-    // A game begun on Lilith, as before Propylaia: Propylaia is open, not fallen (#305).
-    expect(openCells(app.root)).toEqual(['Propylaia', 'Lilith', 'Gamaliel']);
-    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(13);
+    // The eleven spheres: neither the threshold nor the numbered shells are on it (#557).
+    expect(openCells(app.root)).toEqual(['Lilith', 'Gamaliel']);
+    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
+    expect(app.root.querySelector('.tree-beyond')).toBeNull();
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Gamaliel');
     // Samael opens with Gamaliel's fall: the mark follows the highest open there.
     expect(app.root.querySelector('.tree-cell[data-marked="true"]')?.getAttribute('aria-label')).toBe('Samael');
-    expect(reading(app.root)).toEqual(['Samael · averse to Hod', 'not yet open · bounty 120', '', 'Marked']);
+    expect(reading(app.root)).toEqual(['Samael', 'averse to Hod', 'not yet open · bounty 120', '', 'Marked']);
     await app.tap('Gamaliel');
-    expect(reading(app.root)).toEqual(['Gamaliel · averse to Yesod', 'not yet banished · bounty 60 · here now', '', 'Mark']);
+    expect(reading(app.root)).toEqual(['Gamaliel', 'averse to Yesod · here now', 'not yet banished · bounty 60', '', 'Mark']);
     await app.tap('Lilith');
-    expect(reading(app.root)).toEqual(['Lilith · averse to Malkuth', 'banished 1 · bounty 8', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Mark']);
-    await app.tap('Propylaia');
-    expect(reading(app.root)).toEqual(['Propylaia · the threshold', 'not yet passed · bounty 15', '', 'Mark']);
-    // The twenty-two paths between the spheres, with the ladder's way in and on: plain lines, none a control.
-    expect(app.root.querySelectorAll('.tree-paths line')).toHaveLength(24);
-    expect(app.root.querySelectorAll('.tree-paths [role="button"]')).toHaveLength(0);
+    expect(reading(app.root)).toEqual(['Lilith', 'averse to Malkuth', 'banished 1 · bounty 8', 'Malkuth · Regnum · 1 starting cell · the next at 25h', 'Mark']);
     // An unopened shell reads as one, faint, and can't be marked.
     await app.tap('Thaumiel');
-    expect(reading(app.root)).toEqual(['Thaumiel · averse to Kether', 'not yet open · bounty 30720', '', 'Mark']);
+    expect(reading(app.root)).toEqual(['Thaumiel', 'averse to Kether', 'not yet open · bounty 30720', '', 'Mark']);
     expect(buttonNamed(app.root, 'Mark Thaumiel')?.disabled).toBe(true);
   });
 
@@ -249,7 +245,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     await app.click('Mark Lilith');
     expect(app.tab.state.value.mark).toBe('lilith');
     expect(app.root.querySelector('.tree-cell[data-marked="true"]')?.getAttribute('aria-label')).toBe('Lilith');
-    expect(reading(app.root)[3]).toBe('Marked');
+    expect(reading(app.root)[4]).toBe('Marked');
     app.tab.page.pagehide();
     b.pass(1_000);
     const again = open();
@@ -285,7 +281,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     expect(text(app.root.querySelector('.goal .value'))).toBe("Banish Choronzon");
     await app.click('Tree');
     await app.tap('Choronzon');
-    expect(reading(app.root)).toEqual(["Choronzon · averse to Da'ath", 'not yet banished · bounty 11520 · here now', '', 'Mark']);
+    expect(reading(app.root)).toEqual(["Choronzon", "averse to Da'ath · here now", 'not yet banished · bounty 11520', '', 'Mark']);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toContain('Choronzon');
@@ -319,10 +315,9 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(text(app.root.querySelector('.goal .value'))).toBe("Banish Shell 11");
     await app.click('Tree');
     // 30 × 2^11.
-    expect(reading(app.root)).toEqual(['‹Shell 11› · averse to no sphere', 'not yet banished · bounty 61440 · here now', '', 'Mark']);
-    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 11');
-    expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
-    expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
+    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
+    await app.click('Shell 11, past the Tree');
+    expect(reading(app.root)).toEqual(['Shell 11', 'averse to no sphere · here now', 'not yet banished · bounty 61440', '', 'Mark']);
     await app.click('Grimoire');
     const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
     entry.click();
@@ -331,26 +326,19 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     expect(text(app.root.querySelector('.grimoire'))).toContain('Each shell beyond it is named by its place on the ladder, Shell 11 first');
   });
 
-  it('steps the numbered cell down through the numbered shells defeated, any of them marked again', async () => {
+  it('keeps a way back past the Tree from a shell marked on it: a button under the figure for the highest numbered open', async () => {
     const s = lastCell('shell-12');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
     const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
     await afterTheFall(app);
     await app.click('Tree');
-    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('aria-label')).toBe('Shell 13');
-    // 30 × 2^13.
-    expect(reading(app.root).slice(0, 2)).toEqual(['‹Shell 13› · averse to no sphere', 'not yet banished · bounty 245760 · here now']);
-    expect(buttonNamed(app.root, 'Up a numbered shell')?.disabled).toBe(true);
-    await app.click('Down a numbered shell');
-    await app.click('Down a numbered shell');
-    expect(reading(app.root)[1]).toMatch(/^banished 1 · bounty /);
-    expect(buttonNamed(app.root, 'Down a numbered shell')?.disabled).toBe(true);
-    await app.click('Mark Shell 11');
-    expect(app.tab.state.value.mark).toBe('shell-11');
-    expect(app.root.querySelector('.tree-cell[data-tree-cell="numbered"]')?.getAttribute('data-marked')).toBe('true');
-    // Another cell tapped and the numbered cell tapped again: it still shows the shell it was stepped to.
     await app.tap('Thaumiel');
-    await app.tap('Shell 11');
-    expect(reading(app.root)[3]).toBe('Marked');
+    await app.click('Mark Thaumiel');
+    expect(app.tab.state.value.mark).toBe('thaumiel');
+    // 30 × 2^14: the one after the shell attempted, which its fall opens.
+    await app.click('Shell 13, past the Tree');
+    expect(reading(app.root).slice(0, 3)).toEqual(['Shell 13', 'averse to no sphere · here now', 'not yet banished · bounty 245760']);
+    await app.click('Mark Shell 13');
+    expect(app.tab.state.value.mark).toBe('shell-13');
   });
 });

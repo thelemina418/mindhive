@@ -130,7 +130,7 @@ describe('version 9 of the save: the ladder', () => {
     const fell = advance(army(oneMoreOnShell(unmarked(lastCell()))), 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(1);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
-    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 600 }], completions: [], reliquaries: {} });
+    expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 600, hero: 'every' }], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(30);
     // Version 37 begins the attempt again on Lilith, her defeat and bounty kept (#475).
     expect(loaded).toEqual(begunAgain(fell));

@@ -1,16 +1,22 @@
 /**
  * The line over the map (#504): at its left the two views of the hive, `Map`
- * and `Tree`, once a shell has fallen; at its right what stands at a glance,
- * the front and the shell's unrest. The front reads how it goes (`frontWord`), and
+ * and `Tree`, once a shell has fallen, and the aim (spec 04, Orders; #556),
+ * chosen from its four in tending and read in a session; at its right what
+ * stands at a glance, the front and the shell's unrest. The front reads how it goes (`frontWord`), and
  * while any cell of it is falling, how many and the time to the next, or,
  * stalled, the least that would move it (`unstall`; #525); the
- * unrest its steps and the surge coming, on a shell that sends surges. It keeps
+ * unrest its steps and the surge coming, on a shell that sends surges, whose
+ * cells it rings as it is pointed at. It keeps
  * its place and its height on both views and in every mode, so nothing under
  * it moves.
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { unrestReadout, fallsIn, frontWord, secondsAhead, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { aimInEffect, aimReadout, AIMS, unrestReadout, fallsIn, frontWord, permits, secondsAhead, strikePlanOf, unstall, waitsFor, type Action, type Aim, type GameState } from '../engine/engine';
+import { inSession } from './MarkRow';
+import { rowPointing } from './PanelRows';
+import type { Pointing } from './pointing';
+import { sender } from './send';
 import { fallSpan, timer } from './format';
 import type { View } from './App';
 import { D, fmt } from '../engine/num';
@@ -34,7 +40,39 @@ export function moverWords(state: GameState): string | null {
   return `${fmt(D(by.more))} more ${by.more === 1 ? ONE[by.caste] : by.caste}`;
 }
 
-export function Watch({ state: s, view, tree }: { state: GameState; view: Signal<View>; tree: boolean }) {
+export interface WatchProps {
+  state: GameState;
+  view: Signal<View>;
+  /** Whether the Tree is a view yet. */
+  tree: boolean;
+  dispatch: (action: Action) => void;
+  now: () => number;
+  pointing: Pointing;
+}
+
+/** The aim: its four words in one control, the beeline's there only once one is in effect; in a session the word alone. */
+function AimChoice({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'dispatch' | 'now'>) {
+  const send = sender(s, dispatch, now);
+  const aim = aimInEffect(s);
+  return (
+    <label class="aim" data-row="aim">
+      <span class="name">Aim</span>
+      {inSession(s) ? (
+        <b>{aim}</b>
+      ) : (
+        <select aria-label={`Aim · ${aimReadout(s).effect}`} value={aim} disabled={waitsFor(s, 'setAim') !== null} onChange={(e) => send({ type: 'setAim', aim: (e.currentTarget as HTMLSelectElement).value as Aim })}>
+          {AIMS.map((a) => (
+            <option key={a} value={a} selected={a === aim} disabled={a !== aim && permits(s, { type: 'setAim', aim: a }) !== true}>
+              {a}
+            </option>
+          ))}
+        </select>
+      )}
+    </label>
+  );
+}
+
+export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchProps) {
   const falls = falling(s);
   // Worked out once a second played, or as something is changed in tending: never on every frame.
   const mover = useMemo(() => moverWords(s), [s.hive.played, s.hive.trained, s.map, s.levels, s.buildings, s.orders, s.session.mode]);
@@ -45,13 +83,14 @@ export function Watch({ state: s, view, tree }: { state: GameState; view: Signal
     </button>
   );
   return (
-    <div class="watch">
+    <div class="watch" {...rowPointing(pointing)}>
       {tree && (
         <span class="choice" role="group" aria-label="Hive view">
           {at('hive', 'Map')}
           {at('tree', 'Tree')}
         </span>
       )}
+      <AimChoice state={s} dispatch={dispatch} now={now} />
       <div class="stands">
         <p data-slot="front">
           <b>{frontWord(s)}</b>
@@ -59,9 +98,9 @@ export function Watch({ state: s, view, tree }: { state: GameState; view: Signal
           {falls === null && mover !== null && <span>{` · ${mover}`}</span>}
         </p>
         {unrest !== null && (
-          <p data-slot="unrest">
+          <p data-slot="unrest" data-row="unrest">
             <b>{`Unrest ${unrest.unrest}`}</b>
-            <span>{` · ${unrest.size === 1 ? 'a husk' : `${unrest.size} husks`} in ${timer(unrest.due)}`}</span>
+            <span>{` · ${unrest.size === 1 ? 'a husk' : `${unrest.size} husks`} in ${timer(unrest.due)}, ${fmt(D(unrest.takes))} wax${unrest.size === 1 ? '' : ' each'}`}</span>
           </p>
         )}
       </div>

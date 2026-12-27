@@ -76,6 +76,9 @@ export const UNREADABLE: Record<string, string> = {
   'a built save from a version the game as built never had': JSON.stringify({ version: 31, revision: 1, savedAt: 0, state: {} }),
 };
 
+/** `ladder` as version 52 of the save loads it from any older one (#555): who led each hive was not kept, so a shell banished past the gate counts for every Hero. */
+export const everyHero = <L extends { readonly defeats: readonly { readonly shell: string }[] }>(ladder: L): L => ({ ...ladder, defeats: ladder.defeats.map((d) => (d.shell === 'propylaia' ? d : { ...d, hero: 'every' })) });
+
 /**
  * `state` as version 37 of the save loads it from any older one (spec 09,
  * Saves; #475): its attempt begun again on the same shell as the engine
@@ -84,7 +87,7 @@ export const UNREADABLE: Record<string, string> = {
  */
 export function begunAgain(state: GameState): GameState {
   const { half: _, ...session } = state.session;
-  const begun = begunWithRegnum({ ...state, ...begin(state, state.ladder.shell, NO_VOWS), vows: NO_VOWS });
+  const begun = begunWithRegnum({ ...state, ...begin(state, state.ladder.shell, NO_VOWS), ladder: everyHero(state.ladder), vows: NO_VOWS });
   return { ...begun, session: { ...session, from: null }, report: state.report && (({ from: _from, half: _half, ...rest }) => rest)(state.report), beganAgain: 'owed' };
 }
 

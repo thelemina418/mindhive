@@ -5,6 +5,7 @@ import { render } from 'preact';
 import { beelineReadout, buildingsHere, demonReadings, depthOf, HEART, heartOf, shellOf, strikePlanOf, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { nextStop, readKey, stopsOf, type Pressed } from './hiveKeys';
+import { toward } from './panelKeys';
 import { opened, playing as drawn, type Playing } from './panel-play.test-helper';
 import { busy } from './pointing.test-helper';
 
@@ -161,6 +162,58 @@ describe('the keys of the hive screen', () => {
     app.click([...app.root.querySelectorAll('.map-tools button')].find((b) => b.textContent?.trim() === 'Keys'));
     await settle();
     expect(sheet()).not.toBeNull();
+  });
+});
+
+describe('the panel and the Tree by keyboard (#556)', () => {
+  const box = (left: number, top: number, width = 10, height = 10) => ({ left, top, right: left + width, bottom: top + height });
+  const inPanel = () => document.activeElement?.closest('.panel') !== null && document.activeElement !== document.body;
+
+  it('an arrow goes to the nearest control that way, one in line before a nearer one aside, and nowhere past the last', () => {
+    const boxes = [box(0, 0), box(100, 0), box(100, 20), box(80, 24)];
+    expect(toward(boxes, box(100, 0), 'ArrowDown')).toBe(2);
+    expect(toward(boxes, box(0, 0), 'ArrowRight')).toBe(1);
+    expect(toward(boxes, box(100, 20), 'ArrowUp')).toBe(1);
+    expect(toward(boxes, box(100, 0), 'ArrowRight')).toBe(-1);
+  });
+
+  it('p goes to the panel and back to the cell it left, and Escape leaves it too', async () => {
+    const app = playing(rich());
+    await press(app, 'd');
+    const was = at();
+    await press(app, 'p');
+    expect(inPanel()).toBe(true);
+    const control = document.activeElement;
+    await press(app, 'p');
+    expect(at()).toBe(was);
+    // Back to the control it left.
+    await press(app, 'p');
+    expect(document.activeElement).toBe(control);
+    await press(app, 'Escape');
+    await new Promise((r) => setTimeout(r, 40));
+    expect(at()).toBe(was);
+    expect(await press(app, 'Escape')).toBe(false);
+  });
+
+  it('t opens the Tree on its shell chosen, and m goes back to the map; before the first shell falls there is none', async () => {
+    const early = playing(rich());
+    expect(await press(early, 't')).toBe(false);
+    render(null, early.root);
+    const s = rich();
+    const app = playing({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+    // A session ended, as one is before any shell falls: the first brings the other screens.
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: null, minutes: 10, at: app.at() });
+    app.pass(10 * 60_000);
+    app.host.dispatch({ type: 'endFocus', at: app.at() });
+    app.host.dispatch({ type: 'dismiss', at: app.at() });
+    app.pass(16);
+    await press(app, 't');
+    await new Promise((r) => setTimeout(r, 40));
+    expect(document.activeElement?.getAttribute('data-tree-cell')).toBe(app.root.querySelector('.tree-cell[aria-pressed="true"]')!.getAttribute('data-tree-cell'));
+    await press(app, 'm');
+    await new Promise((r) => setTimeout(r, 40));
+    expect(app.root.querySelector('.tree-page')).toBeNull();
+    expect(at()).not.toBeNull();
   });
 });
 
