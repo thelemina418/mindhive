@@ -1,8 +1,8 @@
 /**
  * Hekate's lines (ADR 0020; spec 06, Propylaia and Hekate; #346): one or two
  * sentences each, shown once, when the thing a line names is first met
- * (`disclose`). They sit in the Inspector's block while it is blank, at its
- * size, so they are never over the map, push nothing (DESIGN.md, The No-Shift
+ * (`disclose`). They sit in the Inspector's block while no cell is inspected,
+ * at its size, so they are never over the map, push nothing (DESIGN.md, The No-Shift
  * Rule) and stop no play; a cell pointed at or selected takes the block, and
  * the lines wait under it.
  */

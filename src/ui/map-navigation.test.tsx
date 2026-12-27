@@ -35,7 +35,7 @@ const map = (root: Element) => root.querySelector<SVGSVGElement>('svg.map')!;
 const view = (root: Element): number[] => map(root).getAttribute('viewBox')!.split(' ').map(Number);
 const fitButton = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>('.map-tools button')].find((b) => b.textContent?.trim() === 'Fit')!;
 /** The Inspector filled with a cell; it is always on screen, empty while nothing is selected (#299). */
-const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]:not([data-empty])');
+const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]:not([data-rest])');
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
 const pointer = (target: Element, type: string, x: number, y: number) =>

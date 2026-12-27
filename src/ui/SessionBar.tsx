@@ -95,7 +95,7 @@ export interface SessionBarProps {
  * clips its plan, so neither is ever pushed out of the block. In a session
  * the block holds the screen's one clock, which pauses and resumes, the
  * habit with its planet and the plan under it, once, its planet's level
- * filling before it (`LevelWay`), and `End` (what the
+ * filling under it as a hairline (`LevelWay`), and `End` (what the
  * session has gained and lost is on the session's line, under the map), and
  * once the shell has fallen a line under the plan saying so (`Fell`); while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
@@ -117,10 +117,10 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <span role="timer">{focusClock(s)}</span>
             </button>
             <div class="plan-line">
-              <LevelWay state={s} />
               <p class="plan">
                 <Plan state={s} />
               </p>
+              <LevelWay state={s} />
             </div>
             <Fell state={s} />
           </div>

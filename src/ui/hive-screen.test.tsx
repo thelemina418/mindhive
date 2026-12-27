@@ -71,11 +71,14 @@ describe('the top strip (#368)', () => {
 });
 
 describe('the Inspector with the map (#368)', () => {
-  it('is one block in the map’s foot, blank or a cell’s card, with the side’s emblem in a cell at its left (#571)', () => {
-    const blank = draw(seen());
-    expect(blank.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-empty')).toBe('true');
+  it('is one block in the map’s foot, a cell’s card or with none inspected the Heart’s (#573), with the side’s emblem in a cell at its left (#571)', () => {
+    const rest = draw(seen());
+    expect(rest.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-rest')).toBe('true');
+    expect(text(rest.querySelector('.inspector-head'))).toBe('Heart');
+    // No cell of the map is marked for it, and it offers no beeline to the Heart.
+    expect(rest.querySelector('svg.map .pointed, svg.map [aria-pressed="true"], .inspector button')).toBeNull();
     // It is outside the map's own box, so no cell is ever under it.
-    expect(blank.querySelector('main.hive .inspector, svg.map .inspector')).toBeNull();
+    expect(rest.querySelector('main.hive .inspector, svg.map .inspector')).toBeNull();
     const heart = draw(seen(), HEART);
     const block = heart.querySelector('.frame > main.hive + .map-foot > .inspector')!;
     expect(block.getAttribute('data-side')).toBe('heart');

@@ -63,7 +63,7 @@ describe('pointing at a cell with a mouse (#302)', () => {
     expect(selected.value).toBeNull();
     await leave(root);
     expect(lines(root)).toEqual([]);
-    expect(root.querySelector('[aria-label="Inspector"]')?.hasAttribute('data-empty')).toBe(true);
+    expect(root.querySelector('[aria-label="Inspector"]')?.hasAttribute('data-rest')).toBe(true);
   });
 
   it('draws a loose pencil ring round it, over every cell, which takes no pointer and moves no cell', async () => {

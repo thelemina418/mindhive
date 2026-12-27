@@ -833,7 +833,7 @@ From the author's play on 2026-12-27. Nothing the plain player does changes, so 
 - **The sum** (`sumOn`, `src/ui/inspectWork.ts`) is on every cell of the shell's the two arms reach: `Strike 16 198 + Magic 173 − Recovers 973 = 15 398/s · falls in 26 s`, or `won’t fall`. Each number is rounded alike before they are added, so what is read adds up. On a cell of the front no bee is at, it is what every place taken would do, at work elsewhere or not: `waits · would fall in 4:10`, or `passed over`. Past the thorns under the halt, and out of the arms' reach, the card gives only what the cell recovers.
 - **The bees** are a table: each caste at the cell, its places taken, and those crowding. The soldiers' places are those of all its edges together; how they stand edge by edge is the map's.
 - **What mends or is built says when**: a worn cell of the shell's falling to no one, `whole in 3:20`; a wall being laid, `next in 24 s`; a held cell's next level, `in 209 s`.
-- **With no cell inspected** the card lists the cells being worn, the first to fall first, each with its sum. One pressed is selected.
+- **With no cell inspected** the card listed the cells being worn. *Changed by #573: it reads the Heart.*
 - **The planet row is gone**, and a planet's card with it. A planet's level is on its segment in the session planner, whose band fills with the way to the next, and on its row in the Almanac.
 - **Breach**: the cell it is aimed at still turns nothing away. The cells beside it in its first form, and those it moves on to in its second, turn away a fifth less (`TUNING.heroes.breach`): a Veiled cell 72% of strike, not 90%. On the author's Gamaliel its upgrades take 6.3 and 11.2 minutes to the banishing where they took 4.5 and 3, beside 7 for Charge's best and 9 for Quarry's; plain it is as it was, 20. Shorter minutes were tried first and changed nothing: both upgrades won in under five.
 
@@ -843,7 +843,7 @@ From the author's play on 2026-12-27. Nothing in the simulation moves.
 
 - **The emblem** stands in a cell of its own in the side's colour. On the hive's cells it is the Hero's that leads the hive; with none, and on the Heart, the ring and dot.
 - **The planets' levels** are at the left of the line over the card, from the first level any planet reaches: each its symbol, its level and the way to the next. They only read: nothing is pressed.
-- **While a session runs** the header has its planet's level and the way to the next beside the plan, what the session has added set apart from what stood before. Visible time is credited as it runs, so it moves as the clock does; time away moves it once it is trusted.
+- **While a session runs** the header has the way to its planet's next level, a hairline under the plan (beside it, with the level, until #573), what the session has added set apart from what stood before. Visible time is credited as it runs, so it moves as the clock does; time away moves it once it is trusted.
 
 ## Order of building
 
