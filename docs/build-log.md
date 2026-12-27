@@ -8161,3 +8161,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: the card's columns follow the foot's own width (`@container foot`), not the window's, since the panel beside it takes a share. Every cell of three hives was clicked through at eight sizes to see that nothing is cut.
 
 The plain player has no Hero, so no time moves, and the save is as it was: a Breach that has moved on is marked on its use, optional in version 53.
+
+### #571 The card's emblem in a cell, and the planets' levels on the hive screen
+
+**Built**: the emblem of the Inspector's card in a cell of its own in place of the coloured strip, the Hero's on the hive's cells; the seven planets' levels on the line over the card; the session's planet's level filling in the header while it runs. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the sigils cut at their edges and small. They were drawn in a box exactly their own size, so half of each stroke at the edge was lost. With the planet row gone (#569) no level was on the screen where the time that earns it is spent.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

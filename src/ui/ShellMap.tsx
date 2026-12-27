@@ -50,6 +50,7 @@ import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
 import { ClassGrain, clearOf } from './classArt';
+import { PlanetLevels } from './PlanetLevels';
 import { CellMarks } from './CellMarks';
 import { BuerWheel } from './BuerWheel';
 import { WorkGround } from './workArt';
@@ -326,6 +327,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         {swarm && <BeeMarks swarm={swarm} work={work} />}
       </svg>
       <div class="map-tools">
+        <PlanetLevels state={state} />
         {showsBeeline(state) && <BeelineReadout state={state} />}
         <PlayedTime state={state} />
         {onKeys && (

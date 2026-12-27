@@ -76,6 +76,45 @@ describe('the planets’ levels in the session planner (spec 07, UI; #569)', () 
   });
 });
 
+describe('the planets’ levels on the hive screen (spec 07, UI; #571)', () => {
+  /** The line over the Inspector: each planet's symbol and level, the one the session or the plan is given to, and how full its bar is. */
+  const line = (root: Element) => {
+    const all = [...root.querySelectorAll<HTMLElement>('.map-tools > .planet-levels > li')];
+    return { read: all.map((li) => `${text(li.querySelector('[aria-hidden]'))}${text(li.querySelector('b'))}`), given: all.filter((li) => li.dataset.given).map((li) => li.dataset.planet), band: (planet: string) => all.find((li) => li.dataset.planet === planet)?.querySelector<HTMLElement>('.band i')?.style.width };
+  };
+
+  it('stand over the Inspector from the first any planet reaches', () => {
+    expect(line(play({}).root).read).toEqual([]);
+    const { read, band } = line(play({ Sun: 6 * 3600, Moon: 4.5 * 3600 }).root);
+    expect(read).toEqual(['♄0', '♃0', '♂0', '☉3', '♀0', '☿0', '☽3']);
+    expect(band('Sun')).toBe('14.29%');
+  });
+
+  it('move with a session, in the header what it has added apart from what stood before', () => {
+    const app = play({ Sun: 6 * 3600, Moon: 4.5 * 3600 });
+    const way = () => app.root.querySelector('.session-bar .level-way');
+    const bars = () => [...way()!.querySelectorAll<HTMLElement>('.band i')].map((i) => i.style.width);
+    expect(way()).toBeNull();
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
+    app.draw();
+    expect([text(way()), way()?.getAttribute('data-planet')]).toEqual(['level 3', 'Moon']);
+    const [now, before] = bars();
+    expect(now).toBe(before);
+    app.pass(25 * MIN);
+    expect(parseFloat(bars()[0]!)).toBeGreaterThan(parseFloat(now!) + 5);
+    expect(bars()[1]).toBe(before);
+    expect(line(app.root).given).toEqual(['Moon']);
+    expect(line(app.root).band('Moon')).toBe(bars()[0]);
+  });
+
+  it('are not in the header before the first', () => {
+    const app = play({});
+    app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 50, at: 0 });
+    app.draw();
+    expect(app.root.querySelector('.level-way')).toBeNull();
+  });
+});
+
 describe('the return report (spec 07, UI)', () => {
   it('names the level a session reached', () => {
     const app = play({ Venus: 1.5 * 3600 - 2 * 60 });

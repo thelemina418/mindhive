@@ -94,7 +94,7 @@
   align-items: flex-end;
 }
 
-.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side > .plan {
+.session-bar:is([data-mode='in-focus'], [data-mode='paused']) .bar-side > .plan-line {
   max-width: max(100%, min(32rem, 44vw));
 }
 
