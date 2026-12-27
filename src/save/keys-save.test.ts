@@ -26,3 +26,19 @@ describe('version 45 of the save: the hive screen’s single keys (spec 02, Keys
     expect(createSaveStore(fakeStorage()).importText(text({ ...saved(50), keys: 'some' }, SAVE_VERSION)).ok).toBe(false);
   });
 });
+
+describe('version 53 of the save: whether the arms stop at the thorns (#563)', () => {
+  it('gives an older save the order unset, and leaves all the rest as it was', () => {
+    const now = saved(50);
+    const { halt: _, ...orders } = now.orders;
+    expect(createSaveStore(fakeStorage({ [KEY]: text({ ...now, orders }, 52) })).load()).toEqual(now);
+  });
+
+  it('keeps it across a save and a load, and refuses one that is neither', () => {
+    const s = saved(50);
+    const store = createSaveStore(fakeStorage());
+    expect(store.importText(text({ ...s, orders: { ...s.orders, halt: true } }, SAVE_VERSION)).ok).toBe(true);
+    expect(store.load()!.orders.halt).toBe(true);
+    expect(store.importText(text({ ...s, orders: { ...s.orders, halt: 'yes' } }, SAVE_VERSION)).ok).toBe(false);
+  });
+});

@@ -1,13 +1,15 @@
 /**
  * The Hero at the head of the tending panel (spec 09, Heroes; #537, #555),
- * from the first shell banished: its emblem, which opens the Heroes' page
- * (`HeroSheet.tsx`), and its slots beside it, one row of cells that share
- * their edges, each ability by its icon. It has no heading: the emblem says
- * who leads. Ready, a cell is outlined and sets its ability off; one that is
- * aimed goes to the cell selected on the map, so a click on the map alone
- * never spends it. Acting, it is filled with ink and counts down. Cooling
- * down it is soft, and fills from its foot as the focus brings it. Beside
- * the cells and under them, in room always kept, stand the name, how it
+ * from the first shell banished: its emblem, large and in no cell, which opens
+ * the Heroes' page (`HeroSheet.tsx`); its name; and at the right, over the
+ * upgrades' column, its slots, cells that share their edges, each ability by
+ * its icon. It has no heading: the emblem says who leads. A slot not had yet
+ * is on the page alone. A cell that pressing sets off is filled with honey;
+ * one ready that is aimed and waits for a cell has a line of honey inside its
+ * edge. An aimed one goes to the cell selected on the map, so a click on the
+ * map alone never spends it. Acting, it is filled with ink and counts down. Cooling
+ * down it is soft, and fills from its foot as the focus brings it. Between
+ * the emblem and the cells and under them, in room always kept, stand the name, how it
  * stands and what it does, of the one pointed at or focused, else the
  * Hero's own. A touch reads a cell first and sets it off at the second. While
  * a session runs the same cells are read, not pressed. Pointing at one
@@ -16,8 +18,8 @@
 import { useRef, useState } from 'preact/hooks';
 import { cooldownOf, heroesWon, isAimed, itemsOwed, permits, picksHero, secondsAhead, showsHeroes, slotReadouts, slotsOf, type Action, type GameState, type HeroAbilityId, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
 import { inSession } from './MarkRow';
-import { AbilityMark, Face, Lock } from './abilityArt';
-import { EmblemMark } from './heroArt';
+import { AbilityMark, Face } from './abilityArt';
+import { Emblem } from './heroArt';
 import { useRows } from './PanelRows';
 import { sender } from './send';
 import { abilityLine, ABILITY_NAMES, asksFor, HERO_NAMES, PASSIVE_LINES, slotWords, waitWords } from './heroWords';
@@ -34,7 +36,7 @@ export interface HeroGroupProps {
 }
 
 /** What the words beside the cells are of: a Hero ability, a slot with none, or the Hero. */
-type Read = HeroAbilityId | 'empty' | 'locked' | null;
+type Read = HeroAbilityId | 'empty' | null;
 
 export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupProps) {
   const [read, setRead] = useState<Read>(null);
@@ -57,34 +59,27 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
       ? [ABILITY_NAMES[slot.ability], standsAs(s, slot, cell).words, `${abilityLine(slot.ability, slot.form)}.`]
       : read === 'empty'
         ? ['Empty slot', 'fill it', 'Holds one Hero ability more, in this hive too.']
-        : read === 'locked'
-          ? ['Third slot', 'not had yet', 'Bought with renown, on the Hero’s page.']
-          : [HERO_NAMES[hero.id], itemsOwed(s) > 0 ? 'an item to pick' : 'leads this hive', `${PASSIVE_LINES[hero.id]}.`];
+        : [HERO_NAMES[hero.id], itemsOwed(s) > 0 ? 'an item to pick' : 'leads this hive', `${PASSIVE_LINES[hero.id]}.`];
   return (
     <section class="group hero" aria-label="Hero">
       <div class="hero-strip" onPointerLeave={(e) => e.pointerType !== 'touch' && setRead(null)} onFocusOut={() => setRead(null)}>
-        <button type="button" class="hex-cell hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={itemsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)} {...reads(null)}>
-          <Face>
-            <g transform="scale(.8)">
-              <EmblemMark hero={hero.id} />
-            </g>
-          </Face>
+        <button type="button" class="hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={itemsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)} {...reads(null)}>
+          <Emblem hero={hero.id} />
         </button>
-        {slots.map((t) => (
-          <Slot key={t.ability} state={s} slot={t} cell={cell} send={sender(s, dispatch, now)} read={read === t.ability} reads={reads(t.ability)} />
-        ))}
-        {Array.from({ length: 3 - slots.length }, (_, i) => {
-          const empty = slots.length + i < places;
-          return (
-            <button key={i} type="button" class="hex-cell hero-slot" data-state={empty ? 'empty' : 'locked'} aria-haspopup="dialog" aria-label={empty ? 'Empty slot, fill it' : 'Third slot, not had yet'} onClick={() => onHero?.(hero.id)} {...reads(empty ? 'empty' : 'locked')}>
-              <Face>{!empty && <Lock />}</Face>
-            </button>
-          );
-        })}
         <p class="hero-reads">
           <b>{name}</b>
           <span class="hero-stands">{stands}</span>
         </p>
+        <div class="hero-slots">
+          {slots.map((t) => (
+            <Slot key={t.ability} state={s} slot={t} cell={cell} send={sender(s, dispatch, now)} read={read === t.ability} reads={reads(t.ability)} />
+          ))}
+          {Array.from({ length: places - slots.length }, (_, i) => (
+            <button key={i} type="button" class="hex-cell hero-slot" data-state="empty" aria-haspopup="dialog" aria-label="Empty slot, fill it" onClick={() => onHero?.(hero.id)} {...reads('empty')}>
+              <Face />
+            </button>
+          ))}
+        </div>
         <p class="hero-does">{does}</p>
       </div>
     </section>

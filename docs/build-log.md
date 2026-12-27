@@ -8127,3 +8127,11 @@ The plain player has no Hero and builds no Work, so no time moves. The save is v
 **Why**: the author found it noise on the cells, and flavour rather than a reading: the dark ground already says how stirred the shell is. Its even spiral, drawn that far, read as the grooves of a record; one that opens reads as a pull toward the heart, with little of it near the front.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #563 Stop at the thorns, the Hero over its abilities, undiscovered shells
+
+**Built**: an order that keeps soldiers and melissae short of every cell whose taking raises unrest; the Hero's emblem larger than its slots at the panel's head, a slot that can be set off in honey, and the slot not had yet on the Hero's page only; one line for the shell chosen on the Tree whatever stands under it, and the shells past the next one undiscovered. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author wanted to gather for a push and could not hold the arms back. At the panel's head the Hero and its abilities were one size, and nothing said an ability could be set off. On the Tree the chosen shell's line was a hairline on some hues, and shells not reached looked like those that were.
+
+The plain player never sets the order, so no time moves. The save is version 53.

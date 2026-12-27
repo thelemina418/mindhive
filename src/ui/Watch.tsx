@@ -1,7 +1,8 @@
 /**
  * The line over the map (#504): at its left the two views of the hive, `Map`
  * and `Tree`, once a shell has fallen, and the aim (spec 04, Orders; #556),
- * chosen from its four in tending and read in a session; at its right what
+ * chosen from its four in tending and read in a session, and on a shell that
+ * sends surges whether the two arms stop at the thorns (#563); at its right what
  * stands at a glance, the front and the shell's unrest. The front reads how it goes (`frontWord`), and
  * while any cell of it is falling, how many and the time to the next, or,
  * stalled, the least that would move it (`unstall`; #525); the
@@ -12,7 +13,7 @@
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { aimInEffect, aimReadout, AIMS, unrestReadout, fallsIn, frontWord, permits, secondsAhead, strikePlanOf, unstall, waitsFor, type Action, type Aim, type GameState } from '../engine/engine';
+import { atThorns, aimInEffect, showsWalls, aimReadout, AIMS, unrestReadout, fallsIn, frontWord, permits, secondsAhead, strikePlanOf, unstall, waitsFor, type Action, type Aim, type GameState } from '../engine/engine';
 import { inSession } from './MarkRow';
 import { rowPointing } from './PanelRows';
 import type { Pointing } from './pointing';
@@ -58,7 +59,7 @@ function AimChoice({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'disp
     <label class="aim" data-row="aim">
       <span class="name">Aim</span>
       {inSession(s) ? (
-        <b>{aim}</b>
+        <b>{s.orders.halt && showsWalls(s) ? `${aim}, stops at thorns` : aim}</b>
       ) : (
         <select aria-label={`Aim · ${aimReadout(s).effect}`} value={aim} disabled={waitsFor(s, 'setAim') !== null} onChange={(e) => send({ type: 'setAim', aim: (e.currentTarget as HTMLSelectElement).value as Aim })}>
           {AIMS.map((a) => (
@@ -72,8 +73,20 @@ function AimChoice({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'disp
   );
 }
 
+/** Whether the soldiers and the melissae stop at the thorns, in tending: on, it is filled as every choice that is on. */
+function Halt({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'dispatch' | 'now'>) {
+  if (!showsWalls(s) || inSession(s)) return null;
+  const { halt } = s.orders;
+  return (
+    <button type="button" class="halt" aria-label="Stop at the thorns, before taking what raises unrest" aria-pressed={halt} disabled={permits(s, { type: 'setHalt', on: !halt }) !== true} onClick={() => sender(s, dispatch, now)({ type: 'setHalt', on: !halt })}>
+      Stop at thorns
+    </button>
+  );
+}
+
 export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchProps) {
   const falls = falling(s);
+  const halted = atThorns(s);
   // Worked out once a second played, or as something is changed in tending: never on every frame.
   const mover = useMemo(() => moverWords(s), [s.hive.played, s.hive.trained, s.map, s.levels, s.buildings, s.orders, s.session.mode]);
   const unrest = unrestReadout(s);
@@ -91,11 +104,12 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
         </span>
       )}
       <AimChoice state={s} dispatch={dispatch} now={now} />
+      <Halt state={s} dispatch={dispatch} now={now} />
       <div class="stands">
         <p data-slot="front">
-          <b>{frontWord(s)}</b>
+          <b>{halted ? 'At the thorns' : frontWord(s)}</b>
           {falls !== null && <span>{` · ${falls.n} falling · next ${fallSpan(falls.next)}`}</span>}
-          {falls === null && mover !== null && <span>{` · ${mover}`}</span>}
+          {falls === null && !halted && mover !== null && <span>{` · ${mover}`}</span>}
         </p>
         {unrest !== null && (
           <p data-slot="unrest" data-row="unrest">

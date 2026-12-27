@@ -8,10 +8,10 @@ import { actingNow, heals } from './hero-rules';
 import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
-import { byKey, shellRecovery } from './front';
-import { magicIn, strikePlan, struckIn, type Arms, type StrikeInput, type StrikePlan } from './strike';
+import { byKey, frontOf, shellRecovery } from './front';
+import { deepOf, magicIn, strikePlan, struckIn, type Arms, type StrikeInput, type StrikePlan } from './strike';
 import { queenGives, workingNow, type Workings } from './levers';
-import { unrestOf, huskTakes, laid, layingOn, surgesOf, struckable, waxPrice, type Laid, type Laying } from './husks';
+import { unrestOf, huskTakes, laid, layingOn, pastThorns, surgesOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { bees } from './training';
 import { combHoney, combIn } from './comb-levels';
 import { cellGives, countedOn, type Counted } from './cell-levels';
@@ -45,6 +45,22 @@ export const strikePerSoldier = (state: DeedsOf, works: Workings): number => wor
 /** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised. */
 export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 ? works.shrine.each : 0);
 
+/** The cells the two arms reach on `cells`: the front's, and with a Shrine at work those deeper that melissae do. */
+const reachedOn = (shell: Shell, cells: GameState['map']['cells'], magic: boolean, stood: Stood): string[] => {
+  const on = frontOf(shell, cells);
+  return magic ? [...on, ...deepOf(shell, cells, on, stood.spire)] : on;
+};
+
+/** The cells among `keys` the orders stop short of (#563): those past the thorns while the halt is set, and none otherwise, nor once the shell's heart has fallen. */
+const barredNow = (state: GameState, keys: () => readonly string[]): ReadonlySet<string> =>
+  state.orders.halt && surgesOf(state) !== null ? pastThorns(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum), keys()) : new Set();
+
+/** Whether the hive has stopped at the thorns: the halt set, and every cell of the front past them. */
+export function atThorns(state: GameState): boolean {
+  const front = frontOf(shellOf(state), state.map.cells);
+  return state.orders.halt && front.length > 0 && barredNow(state, () => front).size === front.length;
+}
+
 /** What the two arms are planned from, the buildings working as `works`: the levels of the hive's ground, the strike and the magic a bee gives, and the shell's recovery as the vows and Apertum leave it. */
 export function armsInput(state: GameState, works: Workings): StrikeInput {
   const shell = shellOf(state);
@@ -52,14 +68,17 @@ export function armsInput(state: GameState, works: Workings): StrikeInput {
   const vows = state.vows;
   const expansion = achievementFactor(state, 'expansion');
   const acting = actingNow(state);
+  const magic = magicPerMelissa(works);
+  const stood = stoodOf(state);
   return {
     acting,
+    barred: barredNow(state, () => reachedOn(shell, cells, magic > 0, stood)),
     counted: countedOn(shell, cells, state.levels),
-    stood: stoodOf(state),
+    stood,
     aim: state.orders.aim,
     beeline: beelineInEffect(state)?.cells ?? null,
     each: strikePerSoldier(state, works) * acting.strike,
-    magic: magicPerMelissa(works),
+    magic,
     recovery: (key) => shellRecovery(shell, cells, key, vows, expansion) * heals(acting, key),
     hold: (key) => cells[key]!.hold.toNumber(),
   };

@@ -58,6 +58,17 @@ export function unrestOf(shell: Shell, cells: Cells, vows: Vows, began: number |
   return Math.max(0, unrestZero(shell, began) - nearest + rousedBy(shell, cells)) + vowUnrest(vows);
 }
 
+/**
+ * Which of `keys`, cells of the shell's, the hive would raise its unrest by
+ * taking: those past the thorns, and one that brings a rousing Amdusias in
+ * reach (#550, #563). None on a shell that sends no surges, and never its heart.
+ */
+export function pastThorns(shell: Shell, cells: Cells, vows: Vows, began: number | null, keys: readonly string[]): ReadonlySet<string> {
+  if (shell.surges === null) return new Set();
+  const now = unrestOf(shell, cells, vows, began);
+  return new Set(keys.filter((key) => unrestOf(shell, { ...cells, [key]: { ...cells[key]!, side: 'hive' } }, vows, began) > now));
+}
+
 /** The shell's surges as they come now: none on a shell that sends none, and none once its heart has fallen. */
 export const surgesOf = (state: GameState): Surges | null => (fallen(state) ? null : shellOf(state).surges);
 

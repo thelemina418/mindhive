@@ -49,7 +49,7 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
   });
 
   it('sends the builders under the buildings to the Heart, and leaves any other priority', () => {
-    expect(load()!.orders).toEqual({ ...before.orders, priority: 'heart', queue: [] });
+    expect(load()!.orders).toEqual({ ...before.orders, halt: false, priority: 'heart', queue: [] });
     expect(load(changed((x) => (x.orders.priority = 'front')))!.orders.priority).toBe('front');
   });
 
@@ -93,6 +93,6 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
 describe('version 44 of the save: the training queue is a list of the next bees (#521)', () => {
   it('empties a queue that ranked the castes, and keeps what is wanted of each', () => {
     const s = load(changed((x) => (x.orders.queue = ['melissae', 'soldiers'])))!;
-    expect(s.orders).toEqual({ ...before.orders, priority: 'heart', queue: [] });
+    expect(s.orders).toEqual({ ...before.orders, halt: false, priority: 'heart', queue: [] });
   });
 });

@@ -748,6 +748,19 @@ From the author's play on 2026-12-27: with Gamaliel's jelly nearly the whole of 
 
 **To judge by playing**: whether 2 renown a shell is slow or fast, whether each Hero needs more than three abilities for the row to be worth swapping from, and the aim's place on the line.
 
+### #563: stop at the thorns, the Hero over its abilities, undiscovered shells
+
+From the author's play on 2026-12-27.
+
+- **The two arms may be told to stop at the thorns** (`orders.halt`, `Stop at thorns` beside the aim), to gather for a push. While it is set, soldiers and melissae leave alone every cell whose taking raises unrest: those past the thorns, and one that brings a rousing Amdusias in reach. The aim still ranks the rest.
+- **It follows the ground held.** A cell the shell takes back is not retaken if that would raise unrest again. A cell past the thorns already worn open is not walked into.
+- **With nothing left to take**, the line over the map reads `At the thorns` in place of the front's word, and soldiers wait at the Heart.
+- **It never keeps the hive from the shell's heart**: with a cell beside it held, only the heart lies past.
+- **A swarm clears it**, for a hive begins at the thorns. Propylaia has none, so it isn't offered there.
+- **The Hero's emblem** heads the panel, larger than its slots and in no cell, with its name; the slots stand at the right, over the upgrades' column. One that pressing sets off is filled with honey, one ready that waits for a cell to be picked has a band of it, and none is honey in a session. The third slot, until had, is on the Hero's page only.
+- **On the Tree** one ink line, cased in the ground, marks the shell chosen, and a lighter one the shell pointed at, the same on every cell. A shell two or more past the last banished is **undiscovered**: a bare cell with a question mark, its name kept back, its readout saying what opens it.
+- **The save is version 53.** No pace moves: the plain player never sets it.
+
 ### #531: a session is given to a planet
 
 Spec 10, part 1, which holds the rule and what the build settled. It moves no pin: the plain player had a habit on each planet, and its times to Thagirion's fall are the same to the minute. Only a player who focused on no habit gains, whose sessions are given to ☉ now and count the Heart's free levels half again.

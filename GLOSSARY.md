@@ -95,12 +95,16 @@ The cell a bee works at: a worker's where it harvests, a builder's where it rais
 _Avoid_: Assignment, job, slot, target
 
 **Order**:
-A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: how many of each caste are wanted, the training queue, the aim, one beeline, and the builders' priority.
+A standing instruction the player gives the bees in tending, which they carry out during sessions without further input: how many of each caste are wanted, the training queue, the aim, whether to stop at the thorns, one beeline, and the builders' priority.
 _Avoid_: Command, script, behaviour, AI, gambit
 
 **Aim**:
 The order that ranks which of the shell's cells soldiers and melissae work on first: wide, toward deposits, toward the shell's heart, or along the beeline (ADR 0025). It was called the push.
 _Avoid_: Push, strategy, direction, focus, target
+
+**Thorns**:
+The line on the map past which taking a cell of the shell's raises its unrest. The player may order the hive to stop at it: soldiers and melissae then leave alone every cell whose taking would.
+_Avoid_: Border, threshold (that is Propylaia), tripwire; "halt" in copy (say "stop at the thorns")
 
 **Beeline**:
 A chain of the shell's cells the player draws in tending, each beside the one before, the first beside the hive's ground. While the aim is the beeline, soldiers and melissae take its cells in order, up to and including the last; those who can't reach its next cell strike wide. Tapping one cell of the shell's draws the shortest beeline to it, and dragging draws an exact one. It keeps its shape if the shell retakes ground behind it, and is cleared by the player, by its last cell falling (the aim then goes back to what it was) or by the swarm. One at a time. It replaced the rally marker, and a beeline of one cell is what the marker was.

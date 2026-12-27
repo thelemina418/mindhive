@@ -68,7 +68,8 @@ export type Want = number | 'all';
  * The orders (spec 09, Bees; spec 04, The beeline), set in tending and kept
  * by the swarm: what is wanted of each trained caste; the training queue,
  * the next bees to train, first first, each taken out as it is trained; the aim and the beeline
- * (or null; it steers only while the aim is `beeline`); and the builders'
+ * (or null; it steers only while the aim is `beeline`); whether the two arms
+ * stop at the thorns (`halt`, #563), which a swarm clears; and the builders'
  * `priority`.
  */
 export interface Orders {
@@ -76,6 +77,8 @@ export interface Orders {
   readonly queue: readonly TrainedCaste[];
   readonly aim: Aim;
   readonly beeline: Beeline | null;
+  /** Whether soldiers and melissae leave alone every cell of the shell's whose taking would raise its unrest. */
+  readonly halt: boolean;
   readonly priority: Priority;
 }
 
@@ -86,8 +89,8 @@ export interface OrderReadout {
   readonly effect: string | null;
 }
 
-/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, and the builders on the Heart first. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, priority: 'heart' };
+/** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, no stop at the thorns, and the builders on the Heart first. */
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, halt: false, priority: 'heart' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });

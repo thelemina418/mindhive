@@ -5,9 +5,9 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { falling, moverWords } from './Watch';
-import { unrestReadout, advanceTo, fallsIn, initialState, strikePlanOf, unstall, type GameState } from '../engine/engine';
+import { unrestReadout, advanceTo, distance, fallsIn, heartOf, initialState, shellOf, strikePlanOf, unstall, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
+import { alsoHeld, army, broodOf, lastCell, raised } from '../engine/ground.test-helper';
 import { D, fmt } from '../engine/num';
 import { fallSpan, timer } from './format';
 
@@ -71,6 +71,25 @@ describe('the front over the map (#504)', () => {
     const s = seen(initialState(0, 'lilith'));
     const unrest = unrestReadout(s)!;
     expect(text(draw(s).root.querySelector('.watch [data-slot="unrest"]'))).toBe(`Unrest ${unrest.unrest} · a husk in ${timer(unrest.due)}, ${fmt(D(unrest.takes))} wax`);
+  });
+});
+
+describe('the order to stop at the thorns (#563)', () => {
+  it('is offered where the shell sends surges, and says the hive stands at them', () => {
+    const plain = draw(seen(initialState(5)));
+    expect(plain.root.querySelector('.watch .halt')).toBeNull();
+    // A new hive has ground beside it as far from the heart as it has come, and may take that.
+    const app = draw(seen(initialState(0, 'lilith')));
+    const halt = () => app.root.querySelector('.watch .halt');
+    expect(halt()?.getAttribute('aria-pressed')).toBe('false');
+    const s = initialState(0, 'lilith');
+    const shell = shellOf(s);
+    const reached = Math.min(...Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'hive').map((k) => distance(shell, k, heartOf(shell))));
+    const all = Object.keys(s.map.cells).filter((k) => s.map.cells[k]!.side === 'shell' && distance(shell, k, heartOf(shell)) >= reached);
+    const stopped = alsoHeld({ ...s, orders: { ...s.orders, halt: true } }, ...all);
+    const there = draw(seen(stopped)).root;
+    expect(text(there.querySelector('.watch [data-slot="front"]'))).toBe('At the thorns');
+    expect(there.querySelector('.watch .halt')?.getAttribute('aria-pressed')).toBe('true');
   });
 });
 
