@@ -23,6 +23,7 @@ import { BeeFigure, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign }
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
+import { ThornLine } from './Thorns';
 import { capitalise } from './words';
 import { WorkGround } from './workArt';
 import { WORK_LINES, workName } from './workWords';
@@ -294,6 +295,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: 'Struck by the next surge', reads: 'a notch in the shell’s hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
         { name: 'Falls to the next surge', reads: 'the notch filled · no wall stands', draw: <Cell held hue={hue}><Bite edge={0} falls /></Cell> },
+        { name: 'Thorns', reads: 'a barbed line · taking a cell past it raises unrest', cells: EDGE / BOX + 1, draw: [...pair(hue), <g key="line" transform={`translate(${EDGE / 2} 0) rotate(-90)`}><ThornLine edges={[{ at: '', notched: false }]} ghost /></g>] },
       ];
     case 'Husk':
       return [

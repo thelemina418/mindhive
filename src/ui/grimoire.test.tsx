@@ -247,6 +247,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a cell that falls to the next surge', '.bite.falls', 'Surge'],
     ['a husk', '.husk .dart', 'Husk'],
     ['a deposit', '.corner', 'Deposit'],
+    ['the thorns', '.thorns', 'Surge'],
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
     ['buer', '.demon.buer', 'Demon'],

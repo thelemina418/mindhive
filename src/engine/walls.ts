@@ -8,6 +8,7 @@
 import { surgeOn, sendersOf, thinnedBy, wallsHeld } from './demon-rules';
 import { unrestOf, unrestZero, byWax, huskTakes, surgeEvery, surgeSize, surgesOf, stands, wallsIn, waxOn, waxPrice } from './husks';
 import { actingNow } from './hero-rules';
+import { distance, heartOf, neighbours } from './map';
 import { shellOf } from './shells';
 import { huskPace, secondsAhead } from './rates';
 import { regnumReach } from './regnum';
@@ -26,6 +27,53 @@ export const unrestTop = (state: GameState): number => {
   const shell = shellOf(state);
   return Math.max(0, unrestZero(shell, regnumReach(shell, state.regnum)) - 1) + vowUnrest(state.vows);
 };
+
+/** The shell's unrest once the hive takes its cell `key`, and what it then sets: a step higher nearer the heart than any held, lower where a rousing Amdusias stood. Null where taking it changes nothing, at the shell's heart, and on a shell that sends no surges. */
+export function unrestAfter(state: GameState, key: string): (UnrestStep & { readonly unrest: number }) | null {
+  const shell = shellOf(state);
+  const cell = state.map.cells[key];
+  const surges = surgesOf(state);
+  if (surges === null || cell?.side !== 'shell' || key === heartOf(shell)) return null;
+  const cells = { ...state.map.cells, [key]: { ...cell, side: 'hive' as const } };
+  const after = unrestOf(shell, cells, state.vows, regnumReach(shell, state.regnum));
+  if (after === unrest(state)) return null;
+  // The husks a surge would find a cell to strike: its Vepars', and its own.
+  const size = Math.max(1, surgeOn(byWax(shell, cells, state.wax), surgeSize(surges, after), sendersOf(shell, cells, state.woken)).length);
+  return { unrest: after, every: surgeEvery(surges, after), size, takes: huskTakes(surges, after), price: waxPrice(after) };
+}
+
+/** How near the shell's heart the hive has come, along the ground: its nearest held cell, or where it began. */
+const nearestOf = (state: GameState): number => {
+  const shell = shellOf(state);
+  const held = Object.entries(state.map.cells).filter(([, cell]) => cell.side === 'hive');
+  return Math.min(unrestZero(shell, regnumReach(shell, state.regnum)), ...held.map(([key]) => distance(shell, key, heartOf(shell))));
+};
+
+/** `unrestAfter` where the player may ask it: on a cell of the shell's beside a held one, or a step nearer its heart than the hive has come. Null deeper in, where much ground falls first. */
+export function stirs(state: GameState, key: string): ReturnType<typeof unrestAfter> {
+  const shell = shellOf(state);
+  const near = neighbours(shell, key).some((n) => state.map.cells[n]?.side === 'hive') || distance(shell, key, heartOf(shell)) === nearestOf(state) - 1;
+  return near ? unrestAfter(state, key) : null;
+}
+
+/**
+ * The line whose crossing stirs the shell (spec 09, #550): each edge between a
+ * cell as near the shell's heart as the hive has come, along the ground, and
+ * one of the shell's a step nearer, whose taking raises its unrest. Every
+ * cell short of it can be taken without. Empty where no surge comes, and once
+ * only the heart lies past it.
+ */
+export function thornsOf(state: GameState): readonly { readonly from: string; readonly to: string }[] {
+  if (surgesOf(state) === null) return [];
+  const shell = shellOf(state);
+  const cells = state.map.cells;
+  const heart = heartOf(shell);
+  const far = (key: string): number => distance(shell, key, heart);
+  const reached = nearestOf(state);
+  const now = unrest(state);
+  const past = Object.keys(cells).filter((key) => cells[key]!.side === 'shell' && far(key) === reached - 1 && (unrestAfter(state, key)?.unrest ?? now) > now);
+  return past.flatMap((to) => neighbours(shell, to).filter((from) => cells[from] !== undefined && far(from) === reached).map((from) => ({ from, to })));
+}
 
 /** One of the hive's cells a husk may strike, as the map and the Inspector read it: its walls standing whole, the share of the wall after them laid (null with none begun, or all it holds standing), what it holds, its wax, whether it stands a husk now, by that or under a Sanctuary, and whether the next surge, sent now, would strike it. */
 export interface FrontWalls {

@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { timer } from './format';
@@ -123,7 +123,7 @@ export function cellLine(state: GameState, key: string): string {
 /**
  * Under the heading: whose the cell is and its depth, then what the heading
  * left unsaid, each a few words: a deposit under a demon, the level of the Heart's cell, `demon`, a reaching one awake or asleep,
- * a Buer beside it, `on the front` on a held cell of
+ * a Buer beside it, what taking it does to the shell's unrest (`raises unrest to 5 · 2 husks every 71 s`), `on the front` on a held cell of
  * it and `falls to the next husk` where its wax is short, a reliquary and
  * what taking it pays (`reliquary · 2 royal jelly`), and Choronzon's rule.
  */
@@ -143,6 +143,8 @@ function under(state: GameState, key: string, title: string): string[] {
   if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
   // A comb the second line doesn't read: on the shell's ground, kept for the hive's return.
   if (combOf(state, key) > 0 && cell?.side !== 'hive') out.push(`comb level ${combOf(state, key)}`);
+  const then = stirs(state, key);
+  if (then !== null) out.push(`${then.unrest > unrest(state) ? 'raises' : 'lowers'} unrest to ${then.unrest} · ${then.size === 1 ? 'a husk' : `${then.size} husks`} every ${Math.ceil(then.every)} s`);
   const relic = reliquaryLine(state, key);
   if (relic !== null) out.push(relic.replace(/^Reliquary/, 'reliquary'));
   if (key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {

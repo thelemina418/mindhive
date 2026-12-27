@@ -58,6 +58,7 @@ import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { span } from './format';
 import { centre, centreOf, R } from './geometry';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
+import { Thorns } from './Thorns';
 import { useWinding, VOID, WOUND, WoundGround, WoundSheet } from './heartArt';
 import { hex } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
@@ -286,6 +287,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             </g>
           );
         })}
+        {/* The line whose crossing stirs the shell, over the hive's walls. */}
+        <Thorns map={reading} ground={state.map.seed} now={now} />
         <FrontMarks map={reading} shell={shell} arrowed={inspected === null ? [] : strikesAt(reading, inspected).map((e) => `${e.from}>${e.to}`)} />
         {/* The pencil: a ring round the pointed cell, and one round each cell the pointed row acts on. None takes the pointer. */}
         {linked.length > 0 && (

@@ -67,3 +67,64 @@
   stroke-width: 1.05;
   stroke-linejoin: miter;
 }
+
+/* The thorns (#550): the sheet's pale in a hairline of ink, so the line is told on honey, across the hive's walls, on the shell's hue and on woken ground. Slim: a mark at the edge, never a wall. */
+:is(.map, .map-key) .thorns {
+  pointer-events: none;
+}
+
+:is(.map, .map-key) .thorns path {
+  fill: var(--on-shell);
+  stroke: var(--on-shell);
+  stroke-width: 0.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .thorns .case path {
+  fill: var(--on-honey);
+  stroke: var(--on-honey);
+  stroke-width: 1;
+}
+
+/* As the line is crossed the old thorns snap off it and are gone, and the new ones grow out of theirs. */
+.map .thorns.snapped {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map .thorns.snapped {
+    display: inline;
+    animation: thorns-gone 260ms linear both;
+  }
+
+  .map .thorns.snapped .spikes {
+    animation: thorns-snap 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .map .thorns.grown {
+    animation: thorns-gone 160ms linear 180ms reverse both;
+  }
+
+  .map .thorns.grown .spikes {
+    animation: thorns-grow 340ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+  }
+}
+
+@keyframes thorns-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes thorns-snap {
+  to {
+    transform: translateY(-3px) rotate(14deg);
+  }
+}
+
+@keyframes thorns-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
