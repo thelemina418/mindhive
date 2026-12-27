@@ -8135,3 +8135,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the author wanted to gather for a push and could not hold the arms back. At the panel's head the Hero and its abilities were one size, and nothing said an ability could be set off. On the Tree the chosen shell's line was a hairline on some hues, and shells not reached looked like those that were.
 
 The plain player never sets the order, so no time moves. The save is version 53.
+
+### #564 The whirl keeps to the heart
+
+**Built**: the winding as a whirl round the heart, its arms thinning to points, over the cells beside the heart and on the sheet a few cells round; slower; the gaps between cells left open, not painted.
+
+**Why**: the author found it noise over the whole ground (#545) and a distraction behind it (#561), and right beside the heart. The dark ground carries unrest by itself.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

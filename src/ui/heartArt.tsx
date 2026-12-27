@@ -1,45 +1,66 @@
 /**
  * The shell's heart as the map draws it (DESIGN.md, the map; #545): a
- * negative of its ground, black with its sigil lit, and a winding on the bare sheet
- * that turns into it. Unrest is read from it: each step turns one more ring of
- * the shell's ground, along the ground from the heart, to a dark negative of
- * itself, and the winding reaches as far behind it, so the ground wakes from the
- * heart out to meet the hive. No cell has the winding on it (#561). It turns only while the hive plays, and
- * quicker the higher the unrest; a shell that sends no surges has no unrest,
- * and only its heart is wound. Once the heart is taken there is none of it.
+ * negative of its ground, black with its sigil lit, and a whirl that turns into
+ * it. Unrest is read from the ground: each step turns one more ring of the
+ * shell's, along the ground from the heart, to a dark negative of itself. The
+ * whirl is the heart's own and keeps to it (#564): on the bare sheet, seen
+ * between the cells, a few cells out at the most, and over the cells beside the
+ * heart alone. It turns only while the hive plays, and reaches a little farther
+ * and turns a little quicker the higher the unrest. Once the heart is taken
+ * there is none of it.
  */
 import { useRef } from 'preact/hooks';
-import { f2, hex } from './mapArt';
+import { CELL, f2, hex } from './mapArt';
 import { centreOf, R } from './geometry';
 
 /** From one cell's middle to the next's. */
 const STEP = R * Math.sqrt(3);
-/** How far the winding shows round the heart with nothing woken. */
+/** How far the whirl reaches round the heart at no unrest, and how much farther at the most. */
 export const WOUND = STEP * 1.6;
+const GROWS = STEP * 3;
+/** How far it lies over the ground itself: the cells beside the heart, and no more at any unrest. */
+const OVER = STEP * 1.9;
 /** Its arms, and how fast each opens: how far out it goes for each step round, as a share of how far out it is. */
 const ARMS = 9;
 const OPENS = 0.42;
-/** Seconds the winding takes to turn once, at no unrest and at the most. */
-const SLOW = 70;
-const QUICK = 24;
+/** How wide an arm is at the heart; from there it thins to a point. */
+const WIDE = 1;
+/** Seconds the whirl takes to turn once, at no unrest and at the most. */
+const SLOW = 90;
+const QUICK = 48;
 
 /** The heart's hexagon, a step larger than a cell. */
 export const VOID = hex(1.1);
 
-/** How much of the way out from the heart's own winding each arm in three goes, so its end is ragged, never a ring. */
-const REACHES = [1, 0.62, 0.82];
+/** How far of its reach each arm in three goes, so the whirl's edge is ragged, never a ring. */
+const REACHES = [1, 0.72, 0.86];
 
-/** The winding's arms, reaching `far` at the most, as one path. Each opens at one angle all the way out, so the arms lie close at the heart and wide apart far from it, and the turning reads as everything drawn in. */
+/**
+ * The whirl's arms, reaching `far` at the most, as one filled path. Each opens
+ * at one angle all the way out, close to the next at the heart and wide apart
+ * far from it, and thins from the heart to a point, so it is fainter the
+ * farther out it is and ends in nothing.
+ */
 export function winding(far: number): string {
   const out: string[] = [];
+  // From under the heart's edge, so none starts loose beside it.
+  const from = R * 0.9;
   for (let i = 0; i < ARMS; i++) {
-    const points: string[] = [];
-    const end = WOUND + (far - WOUND) * REACHES[i % REACHES.length]!;
-    for (let r = R * 1.05; r <= end; r *= 1.045) {
+    const one: string[] = [];
+    const other: string[] = [];
+    const end = from + (far - from) * REACHES[i % REACHES.length]!;
+    const steps = Math.ceil(Math.log(end / from) / 0.035);
+    for (let n = 0; n <= steps; n++) {
+      const r = from * (end / from) ** (n / steps);
+      const half = (WIDE / 2) * (1 - (r - from) / (end - from));
       const a = (i / ARMS) * 2 * Math.PI + Math.log(r) / OPENS;
-      points.push(`${f2(r * Math.cos(a))} ${f2(r * Math.sin(a))}`);
+      // Across the arm: a quarter turn from the way it runs.
+      const across = a + Math.atan(1 / OPENS) + Math.PI / 2;
+      const [x, y, dx, dy] = [r * Math.cos(a), r * Math.sin(a), half * Math.cos(across), half * Math.sin(across)];
+      one.push(`${f2(x + dx)} ${f2(y + dy)}`);
+      other.unshift(`${f2(x - dx)} ${f2(y - dy)}`);
     }
-    out.push(`M${points.join('L')}`);
+    out.push(`M${one.join('L')}L${other.join('L')}Z`);
   }
   return out.join('');
 }
@@ -67,13 +88,13 @@ export interface Wound {
   readonly arms: string;
 }
 
-/** The winding round `heart` at `at`, reaching past the farthest of `woken`; `unrest` is a share of the most it reaches. */
-export function useWinding(heart: string, woken: readonly string[], unrest: number, at: number, turns: boolean): Wound {
+/** The whirl round `heart` at `at`, reaching farther with `unrest`, a share of the most it reaches. */
+export function useWinding(heart: string, unrest: number, at: number, turns: boolean): Wound {
   const turned = useRef<Turned | null>(null);
   const seconds = turned.current === null ? 0 : (at - turned.current.at) / 1000;
   turned.current = turnedTo(turned.current, at, unrest, turns);
   const c = centreOf(heart);
-  const far = Math.max(WOUND, ...woken.map((key) => Math.hypot(centreOf(key).x - c.x, centreOf(key).y - c.y) + R * 1.6));
+  const far = WOUND + GROWS * unrest;
   const drawn = useRef<{ heart: string; far: number; arms: string } | null>(null);
   const was = drawn.current?.heart === heart ? drawn.current.far : null;
   const reach = reachedTo(was, far, seconds, turns);
@@ -81,5 +102,21 @@ export function useWinding(heart: string, woken: readonly string[], unrest: numb
   return { turn: `translate(${f2(c.x)} ${f2(c.y)}) rotate(${f2(turned.current.by)})`, arms: drawn.current!.arms };
 }
 
-/** The winding: on the bare sheet, under every cell, so it shows only in the space round and between the ground. */
+/** The whirl on the bare sheet, under every cell: it shows round the ground and in the gaps between its cells. */
 export const WoundSheet = ({ turn, arms }: Wound) => <path class="winding" d={arms} transform={turn} aria-hidden="true" />;
+
+const NEAR = winding(OVER);
+
+/** The whirl over the ground beside the heart, `beside`, thinned to nothing before the cells past it. */
+export const WoundGround = ({ turn, beside }: Wound & { beside: readonly string[] }) => (
+  <>
+    <clipPath id="beside-heart">
+      {beside.map((key) => (
+        <polygon key={key} points={CELL} transform={`translate(${f2(centreOf(key).x)} ${f2(centreOf(key).y)})`} />
+      ))}
+    </clipPath>
+    <g clip-path="url(#beside-heart)" aria-hidden="true">
+      <path class="winding on-ground" d={NEAR} transform={turn} />
+    </g>
+  </>
+);

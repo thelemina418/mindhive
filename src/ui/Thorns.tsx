@@ -33,7 +33,7 @@ const WHOLE: readonly Barb[] = [-0.29 * R, 0, 0.29 * R].map((x) => ({ x, ...LONG
 const NOTCHED: readonly Barb[] = [-0.38 * R, 0.38 * R].map((x) => ({ x, ...SHORT }));
 
 /** Where the shell's cell begins, past the middle of the seam: a barb on honey is rooted in it, across the seam. */
-const ROOT = 0.4;
+const ROOT = 0.42;
 /** On the shell's own ground the barbs stand on the seam. */
 const SEAM = -0.12;
 /** The seam round a barb: how much wider it is cut at the root, and how much longer at its point, so it is as wide along the flanks. */

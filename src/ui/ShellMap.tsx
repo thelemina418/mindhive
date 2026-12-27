@@ -45,7 +45,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { beelineReadout, depthOf, HEART, heartOf, mapCells, shellOf, showsBeeline, type GameState, type Shell } from '../engine/engine';
+import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, type GameState, type Shell } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -59,8 +59,8 @@ import { span } from './format';
 import { centre, centreOf, R } from './geometry';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
 import { Thorns } from './Thorns';
-import { useWinding, VOID, WOUND, WoundSheet } from './heartArt';
-import { hex } from './mapArt';
+import { useWinding, VOID, WOUND, WoundGround, WoundSheet } from './heartArt';
+import { CELL, hex } from './mapArt';
 import { CellClip, FlourishMark } from './MapFlourish';
 import { FrontMarks } from './FrontMarks';
 import { hatchingOf, type HatchMemo } from './NextBee';
@@ -72,8 +72,7 @@ import type { Tracing } from './tracing';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
 import { FIT, reveal, viewBox, type Frame, type Viewport } from './viewport';
 
-const MASS = hex(1);
-const SEAM = hex(0.985);
+const WHOLE = hex(1);
 
 const PAD = R * 1.2;
 
@@ -151,8 +150,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
     return key === heart ? HEART_GROUND : woken !== null ? wokenFill(look.hue, woken) : shellFill(look.hue, (depthOf(shell, key) - 2) / Math.max(1, deepest - 2));
   };
   const beats = cells[heart]?.side === 'shell';
-  const woken = places.filter((p) => (reading.cells.get(p.key)?.woken ?? null) !== null).map((p) => p.key);
-  const wound = useWinding(heart, woken, reading.unrest ? Math.min(1, reading.unrest.steps / Math.max(1, reading.unrest.of)) : 0, now, beats && work !== null && !work.paused && !still());
+  const beside = neighbours(shell, heart).filter((key) => cells[key]?.side === 'shell');
+  const wound = useWinding(heart, reading.unrest ? Math.min(1, reading.unrest.steps / Math.max(1, reading.unrest.of)) : 0, now, beats && work !== null && !work.paused && !still());
   // The cell previewed: the mouse's, else the one keyboard focus is on. Only the mouse's takes the pencil ring: focus draws its own.
   const at = pointedCell(pointing);
   const changed = !tickCell?.value || !cells[tickCell.value] ? null : tickCell.value;
@@ -205,13 +204,13 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             return (
               <g key={p.key} transform={place(p.key)}>
                 <g class={held ? (p.key === HEART ? 'ground comb painted' : 'ground comb') : 'ground mass'} data-woken={(c && c.woken !== null) || undefined}>
-                  <polygon points={MASS} style={held ? undefined : { fill: fill(p.key) }} />
+                  <polygon points={CELL} style={held ? undefined : { fill: fill(p.key) }} />
                   {c?.work && <WorkGround kind={c.work.kind} built={c.work.built} id={`work${p.key}`} />}
-                  <polygon class="seam" points={SEAM} />
                 </g>
               </g>
             );
           })}
+          {beats && <WoundGround {...wound} beside={beside} />}
           {beats && (
             <g transform={place(heart)}>
               <polygon class="void" points={VOID} style={{ fill: HEART_GROUND }} />
@@ -275,7 +274,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               onBlur={() => (pointing.keys.value = null)}
               onKeyDown={(e) => (walk.current = keyOnCell(e, p.key, live, walk.current, onCell))}
             >
-              <polygon class="hit" points={MASS} />
+              <polygon class="hit" points={WHOLE} />
               <CellMarks
                 cell={c}
                 yield={cell.yield}

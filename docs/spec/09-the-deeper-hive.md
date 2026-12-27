@@ -774,7 +774,7 @@ From the author's play of Samael: the shell's heart should stand out as a threat
 - **Unrest is read from the ground**: each step wakes one more ring of the shell's cells round its heart, along the ground. So Vigil starts with ground woken, and an Amdusias in reach of the hive wakes two rings more until it is taken.
 - **Past about half the unrest a shell reaches**, the dark has met the front, and all the ground between it and the heart is woken.
 - **Propylaia has no unrest**: its heart is wound, its ground never wakes.
-- **The winding** lay over the woken ground until #561.
+- **The winding** lay over the woken ground until #561, and lies on the cells beside the heart alone since #564.
 - **Buer's legs stop short** in a cell whose middle holds something: a demon, a reliquary, a struck cell's rings, the heart.
 
 ### #547: a deposit is quiet until the hive is beside it
@@ -840,5 +840,13 @@ From the author's play of #552: the crosshair did not read well, and a count of 
 
 From the author's play: over every woken cell, the winding was noise on ground that already carries a grain, demons and deposits, the more so far from the heart. The darkening stays. It moves no pace.
 
-- **No cell has the winding on it.** It lies behind them, in the space round the ground, and reaches out as far as the ground is woken.
+- **No cell has the winding on it** *(#564 has it differently)*. It lies behind them, in the space round the ground, and reaches out as far as the ground is woken.
 - **Its arms open as they go**, so it is a whirl at the heart and a few long lines far from it.
+
+### #564: the whirl keeps to the heart
+
+From the author's play of #561: spread behind the whole ground, the winding pulled the eye and its movement filled the screen; it was missed on the cells beside the heart; and it stopped at the gaps between cells. It moves no pace.
+
+- **It stays round the heart**, a few cells out at the most, a little farther with unrest, and turns half as fast. Its arms thin to nothing.
+- **It lies over the cells beside the heart**, and no others.
+- **The gaps between cells are gaps**: a cell's ground stops short of its edge, and the sheet shows between.

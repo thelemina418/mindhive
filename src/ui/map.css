@@ -50,7 +50,7 @@
   pointer-events: none;
 }
 
-/* The grounds: flat fills, the sheet showing as a seam between cells. The Heart is the one painted cell. */
+/* The grounds: flat fills, each short of its cell's edge, so the sheet shows between them (`CELL`). The Heart is the one painted cell. */
 :is(.map, .map-key) .ground polygon {
   stroke: none;
 }
@@ -61,13 +61,6 @@
 
 :is(.map, .map-key) .ground.comb.painted polygon {
   fill: var(--paint);
-}
-
-:is(.map, .map-key) .ground polygon.seam {
-  fill: none;
-  stroke: var(--ground);
-  stroke-width: 0.5;
-  stroke-linejoin: round;
 }
 
 /* The three numbers: the only words on the map. Each in the mark colour of its ground. The time left is set larger in map-classes.css. */

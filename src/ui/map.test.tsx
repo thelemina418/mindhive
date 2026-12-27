@@ -87,7 +87,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 
   it('draws the shell’s ground in its hue, darker the deeper, flat: nothing is drawn through it', () => {
     const root = draw(initialState(11, 'lilith'));
-    const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon:not(.seam)')].find((p) => p.parentElement!.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
+    const fill = (key: string) => [...root.querySelectorAll<SVGPolygonElement>('.ground.mass polygon')].find((p) => p.parentElement!.parentElement!.getAttribute('transform') === cellAt(root, key).getAttribute('transform'))!.style.fill;
     // Each fill holds the shell's colour on the light sheet and on the dark one (`light-dark(…)`): darker the deeper on both.
     const drawn = (key: string) => fill(key).match(/#[0-9a-f]{6}/gi)!;
     expect(drawn('2,0')).toHaveLength(2);
@@ -347,7 +347,7 @@ describe('levels on the map (DESIGN.md, the map)', () => {
 
   it('draws the hive’s honey the same on every cell but the Heart', () => {
     const root = draw({ ...initialState(11, 'lilith'), levels: { '1,0': { level: 12, work: 0 } } });
-    const fills = new Set([...root.querySelectorAll('.ground.comb polygon:not(.seam)')].map((p) => p.getAttribute('style')));
+    const fills = new Set([...root.querySelectorAll('.ground.comb polygon')].map((p) => p.getAttribute('style')));
     expect(fills.size).toBe(1);
   });
 });
