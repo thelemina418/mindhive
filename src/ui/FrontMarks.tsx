@@ -21,8 +21,8 @@ const COUNT_R = 2.4;
  * Where an edge's count is written: just inside the shell's cell, since the edge
  * itself is the soldiers', who line it (ADR 0025), in the corner at its
  * clockwise end. Each edge of a cell has a corner of its own, so two counts never
- * meet, and none covers the time left in the middle or a hair of the crosshair
- * closing on it (#388, #552).
+ * meet, and none covers the time left in the middle (#388,
+ * #552).
  */
 function edgePoint(from: string, to: string): { x: number; y: number } {
   const [a, b] = [centreOf(from), centreOf(to)];

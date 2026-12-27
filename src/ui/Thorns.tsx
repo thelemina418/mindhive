@@ -9,7 +9,7 @@
  * its notch. Every barb keeps within its own edge, so none crosses a corner.
  * On honey they are drawn over the cells, so one is told where it crosses a wall,
  * and under the bees and what lies across cells; on the shell's ground under
- * its cells' marks, so none cuts through a hold or a crosshair.
+ * its cells' marks, so none cuts through a hold or a ring.
  * As the line moves, the old one snaps, a short mark that ends, and the new one
  * grows; under reduced motion it is a swap (map-heart.css).
  */

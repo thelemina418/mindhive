@@ -188,7 +188,7 @@
   fill: var(--shell);
 }
 
-/* A struck cell: the hold left round its edge. Its crosshair and its time are in map-classes.css. */
+/* A struck cell: the hold left round its edge. Its rings and its time are in map-classes.css. */
 :is(.map, .map-key) .traces path {
   fill: none;
   stroke-linecap: butt;

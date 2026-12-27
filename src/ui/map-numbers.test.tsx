@@ -33,7 +33,7 @@ function draw(state: GameState) {
 
 /** The two numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
-  ['falls', /^(\d{1,4}|\d+h)$/],
+  ['falls', /^(\d{1,3}|\d\dm|\d+h)$/],
   ['edge', /^\d+\/\d+$/],
 ];
 
