@@ -2,7 +2,7 @@
  * The Work in hand (`heldWork.ts`; #579), drawn beside the mouse wherever it
  * goes until it is set down on a cell of the map or put back: a cell of honey
  * with its shape, faint over a cell that doesn't take it. A touch and the
- * keyboard have no pointer to follow, and see it on the map and in the panel
+ * keyboard have no pointer to follow, and see it on the map and on the card
  * alone. Escape and a right click put it back, before either does anything
  * else.
  */

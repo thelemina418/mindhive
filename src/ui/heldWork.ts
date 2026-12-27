@@ -1,5 +1,5 @@
 /**
- * A Work picked up in the panel and not yet set down (spec 09, Works; #579):
+ * A Work picked up from the rail and not yet set down (spec 09, Works; #579):
  * which one, and the cells of the map that would take it. UI state, never
  * saved: nothing is ordered until it is set down on a cell. Pure.
  */

@@ -8,7 +8,7 @@
  * heading's right, in tending only, what may be done there: `Beeline` on
  * any cell of the shell's, with the pennant before it, which draws the shortest
  * beeline to it (spec 04, The beeline), or `Clear beeline` on the beeline's last; on a held cell, once the
- * Lodge allows one, the way to the panel's Works (`WorksGroup.tsx`). A comb is raised from
+ * Lodge allows one, the way to the Works beside the map (`WorksRail.tsx`), and on one with a Work what takes it down (#583). A comb is raised from
  * its row in the panel, as everything bought is (spec 09, The panel). Every action asks
  * `permits`. During focus and breathers it shows the card alone. It is always on the hive screen, at one fixed size
  * whatever it shows (The No-Shift Rule); with nothing selected it reads
@@ -26,7 +26,8 @@ import { inspection, sideOf } from './inspect';
 import type { Mark } from './CellEmblem';
 import { Card } from './InspectorCard';
 import { Pennant } from './Pennant';
-import { ordersWork } from './WorksGroup';
+import { ordersWork } from './WorksRail';
+import { workName } from './workWords';
 import { lookOf } from './sigils';
 
 export interface InspectorProps {
@@ -35,7 +36,7 @@ export interface InspectorProps {
   cell: string | null;
   /** The totals between the hive's steps, while it plays. */
   run?: Between | null;
-  /** Goes to the panel's Works with the cell selected (`WorksGroup.tsx`). */
+  /** Goes to the Works beside the map with the cell selected (`WorksRail.tsx`). */
   onWork?: (cell: string) => void;
   dispatch: (action: Action) => void;
   now: () => number;
@@ -58,6 +59,7 @@ export function Inspector({ state: s, cell: inspected, run = null, onWork, dispa
   const tending = waitsFor(s, 'setBeeline') === null;
   const { end, intent, may } = beelineTo(s, cell);
   const send = sender(s, dispatch, now);
+  const work = workOn(s, cell);
   const look = lookOf(shellOf(s));
   const side = sideOf(s, cell);
   const mark: Mark = side === 'shell' ? { side, sigil: look.sigil } : side === 'hive' ? { side, hero: s.hero?.id ?? null } : { side };
@@ -65,9 +67,16 @@ export function Inspector({ state: s, cell: inspected, run = null, onWork, dispa
   const actions = tending && (cell !== HEART || (onWork && ordersWork(s, cell))) && (
     <div class="inspector-actions">
       {onWork && ordersWork(s, cell) ? (
-        <button type="button" onClick={() => onWork(cell)}>
-          {workOn(s, cell) === null ? 'Build a Work' : 'Works'}
-        </button>
+        <>
+          <button type="button" onClick={() => onWork(cell)}>
+            {work === null ? 'Build a Work' : 'Change'}
+          </button>
+          {work !== null && (
+            <button type="button" aria-label={`Take down the ${workName(work.kind)}`} onClick={() => send({ type: 'takeWorkDown', cell })}>
+              Take down
+            </button>
+          )}
+        </>
       ) : (
         <button type="button" disabled={!may} onClick={() => send(intent)}>
           <Pennant />

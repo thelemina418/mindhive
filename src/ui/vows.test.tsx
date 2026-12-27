@@ -100,9 +100,9 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     expect(vowRows(group(app.root, 'Vows'))).toHaveLength(3);
   });
 
-  it('list each vow as name · level · what it pays · effect · what opens its next, after the Queen powers', async () => {
+  it('list each vow as name · level · what it pays · effect · what opens its next, after the Queen', async () => {
     const app = await onLilithAgain();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Hero', 'Queen powers', 'Vows', 'Achievements']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Hero', 'Queen', 'Vows', 'Achievements']);
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
       { readout: 'Adamant · not taken · pays 30 jelly · shell recovery ×1.4 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },
       { readout: 'Vigil · not taken · pays 30 jelly · unrest starts at 2 · II opens when fulfilled at I', levels: ['not taken', 'I'], chosen: 'not taken' },

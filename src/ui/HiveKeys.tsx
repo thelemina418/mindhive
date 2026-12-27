@@ -16,7 +16,7 @@ import { focusCell } from './mapKeys';
 import { cellAt, glideTo, navigatorOf } from './mapNavigation';
 import { Modal } from './Modal';
 import { sender } from './send';
-import { ordersWork } from './WorksGroup';
+import { ordersWork } from './WorksRail';
 import { controlsIn, walkControls } from './panelKeys';
 import type { View } from './App';
 import { FIT, zoomAt, type Viewport } from './viewport';
@@ -28,8 +28,10 @@ export interface HiveKeysProps {
   viewport: Signal<Viewport>;
   /** The cell the Inspector reads, or null: what `b` draws the beeline to. */
   inspected: string | null;
-  /** Goes to the panel's Works with a cell selected (`WorksGroup.tsx`). */
+  /** Goes to the Works beside the map with a cell selected (`WorksRail.tsx`). */
   onWork: (cell: string) => void;
+  /** Asks whether to take down the Work on a cell. */
+  onDown: (cell: string) => boolean;
   /** The view shown, and whether the Tree is one yet. */
   view: Signal<View>;
   tree: boolean;
@@ -49,7 +51,7 @@ export const toMap = (): void => document.querySelector<SVGElement>('svg.map [da
 /** Moves focus to the Tree's shell chosen. */
 const toTree = (): void => document.querySelector<SVGElement>('.tree-page .tree-cell[aria-pressed="true"]')?.focus();
 
-export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, view, tree, open }: HiveKeysProps) {
+export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, onDown, view, tree, open }: HiveKeysProps) {
   const act = (does: KeyAct): boolean => {
     const map = document.querySelector('svg.map');
     const nav = navigatorOf(viewport);
@@ -71,7 +73,7 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, vi
       if (!tree) return false;
       view.value = page === null ? 'tree' : 'hive';
       requestAnimationFrame(page === null ? toTree : toMap);
-    } else if (does.act === 'walk' && [panel, page].some((at) => at !== null && walkControls(at, does.arrow))) return true;
+    } else if (does.act === 'walk' && [panel, page, document.querySelector('.works-rail')].some((at) => at !== null && walkControls(at, does.arrow))) return true;
     else if (does.act === 'walk' && page !== null) toTree();
     else if (does.act === 'raise') {
       const building = buildingsHere(state)[does.nth];
@@ -92,6 +94,8 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, vi
     } else if (inspected === null || !state.map.cells[inspected]) return true;
     else if (does.act === 'work') {
       if (ordersWork(state, inspected)) onWork(inspected);
+    } else if (does.act === 'down') {
+      onDown(inspected);
     } else {
       const { intent, may } = beelineTo(state, inspected);
       if (may) send(intent);
@@ -161,6 +165,7 @@ export const keyLines = (state: GameState): readonly (readonly [readonly string[
   [['Shift', 'f', 'd'], 'The one before'],
   [['+', '-', '0'], 'Closer, further, the whole map'],
   [['b', 'w'], 'The beeline to a cell, or to its Works, in tending'],
+  [['x', 'Del'], 'Take down the Work on a cell, once confirmed, in tending; a right click asks too'],
   [buildingsHere(state).map((_, i) => String(i + 1)), 'Raise a building, in the panel’s order, in tending'],
   [['?'], 'This list'],
 ];

@@ -107,7 +107,8 @@
   color: var(--soft);
 }
 
-.tree-row .value + .dot {
+.tree-row .value + .dot,
+.tree-row .name + .dot:has(+ .effect) {
   display: none;
 }
 

@@ -65,10 +65,31 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
+describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () => {
+  const sheet = (root: Element) => root.querySelector('.queen-sheet');
+  const place = (root: Element) => [...group(root, 'Queen')!.querySelectorAll('.queen-row li')].map(text);
+
+  it('has a small place that says each power now and the jelly given in all, and opens the sheet', async () => {
+    const app = await onTree();
+    expect(place(app.root)).toEqual(['honey ×1', 'hatching ×1', 'raising cells ×1', 'strike ×1', 'wax ×1', 'magic ×1']);
+    expect(text(group(app.root, 'Queen')!.querySelector('.tree-head span'))).toBe('0 royal jelly given');
+    expect(app.root.querySelector('.queen-open')!.hasAttribute('data-ready')).toBe(true);
+    expect(sheet(app.root)).toBeNull();
+    await app.click('Queen powers 30 royal jelly');
+    await app.click('Nursery, next level, 5 jelly');
+    await app.click('Nursery, next level, 8 jelly');
+    // It stays open as they are bought.
+    expect(sheet(app.root)).not.toBeNull();
+    await app.click('Close');
+    expect(sheet(app.root)).toBeNull();
+    expect(place(app.root)[1]).toBe('hatching ×9');
+    expect(text(group(app.root, 'Queen')!.querySelector('.tree-head span'))).toBe('13 royal jelly given');
+  });
+
   it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
-    expect(rows(group(app.root, 'Queen powers'))).toEqual([
+    await app.click('Queen powers 30 royal jelly');
+    expect(rows(sheet(app.root))).toEqual([
       { readout: 'Heart · honey ×1 → ×3 · now 2.65/s → 7.95', button: '5 jelly' },
       { readout: 'Nursery · hatching ×1 → ×3 · now 13.5/h → 40.4', button: '5 jelly' },
       { readout: 'Lodge · raising cells ×1 → ×3 · now 6.18/s → 18.5', button: '5 jelly' },
@@ -83,18 +104,21 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
 
   it('spends the jelly shown on the ledger and raises the power’s row, felt at once', async () => {
     const app = await onTree();
+    await app.click('Queen powers 30 royal jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 30');
     await app.click('Nursery, next level, 5 jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
     // 0.003 bees a second and the nurses a first Nursery has trained, × 3 now.
-    expect(rows(group(app.root, 'Queen powers')).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 40.4/h → 121', button: '8 jelly' });
+    expect(rows(sheet(app.root)).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 40.4/h → 121', button: '8 jelly' });
   });
 
   it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {
     const app = await onTree();
+    await app.click('Queen powers 30 royal jelly');
     await app.click('Nursery, next level, 5 jelly');
+    await app.click('Close');
     await app.click('Hive');
-    expect(group(app.root, 'Queen powers')).toBeNull();
+    expect(group(app.root, 'Queen')).toBeNull();
     // Swarmed by hand to a fresh Gamaliel, confirmed on its sheet, which gives way to the map.
     await app.click('Tree');
     await app.click('Swarm');

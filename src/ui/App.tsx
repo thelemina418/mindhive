@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HeroId, type HekateTable, type Intent } from '../engine/engine';
+import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -32,7 +32,9 @@ import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { HeroSheet } from './HeroSheet';
 import { HiveKeys, toMap } from './HiveKeys';
-import { focusWorks } from './WorksGroup';
+import { focusWorks, WorksRail } from './WorksRail';
+import { WorkCard } from './WorkCard';
+import { TakeDown } from './TakeDown';
 import { cellsFor, type Held } from './heldWork';
 import { HeldWork } from './HeldWork';
 
@@ -97,9 +99,12 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
-  // The Work in hand, picked up in the panel and set down on a cell (#579), and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the panel's Works take focus. UI state, never saved.
+  // The Work in hand, picked up from the rail and set down on a cell (#579), the one the rail points at, and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the rail takes focus. UI state, never saved.
   const held = useSignal<Held | null>(null);
   const forCell = useSignal<string | null>(null);
+  const workRead = useSignal<WorkKind | null>(null);
+  // The cell whose Work is asked about before it is taken down (#583).
+  const downAt = useSignal<string | null>(null);
   const onWork = (cell: string) => {
     selected.value = forCell.value = cell;
     requestAnimationFrame(() => focusWorks());
@@ -112,7 +117,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = held.value = null;
+    selected.value = tickCell.value = held.value = downAt.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -134,12 +139,19 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   useLayoutEffect(() => {
     if (!mayHold) held.value = null;
   }, [mayHold]);
-  /** Picked up, from either view: the map is shown to set it down on, and by keyboard or touch goes to its cell. */
+  useLayoutEffect(() => {
+    workRead.value = null;
+  }, [screen]);
+  /** Picked up: by keyboard or touch focus goes to the map, to set it down on. */
   const hold = (to: Held | null) => {
     held.value = to;
-    if (to === null) return;
-    view.value = 'hive';
-    if (to.at === null) requestAnimationFrame(toMap);
+    if (to?.at === null) requestAnimationFrame(toMap);
+  };
+  /** Asks whether to take down the Work on `cell`; false where there is none to take down now. */
+  const askDown = (cell: string): boolean => {
+    const may = inHand === null && permits(s, { type: 'takeWorkDown', cell }) === true;
+    if (may) downAt.value = cell;
+    return may;
   };
   /** A cell of the map pressed: the Work in hand is set down on it where it takes one, and its card opened; else the cell is selected. */
   const press = (cell: string) => {
@@ -159,6 +171,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const lines = disclose(page.current, s, hekate);
   // The cell the Inspector reads; with none, its block is where Hekate's lines are shown (#346), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
+  // The cell the Works' card and rail answer for, while it is the one selected.
+  const asked = selected.value !== null && forCell.value === selected.value ? selected.value : null;
+  // The card reads a Work instead: the one in hand, else the one the rail points at.
+  const workShown = inHand?.kind ?? workRead.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
     <div class="screen" data-frame={onHive || undefined}>
@@ -253,6 +269,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               tickCell={tickCell}
               onKeys={() => (keysOpen.value = true)}
               onCell={press}
+              onMenu={askDown}
+              rail={<WorksRail state={s} dispatch={dispatch} now={now} read={workRead} forCell={asked} held={inHand} onHold={hold} onOrdered={() => (forCell.value = workRead.value = null)} />}
               placing={inHand === null || takes === null ? null : { kind: inHand.kind, cells: takes }}
               tracing={tracing.value}
               trace={{
@@ -274,14 +292,27 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+            {workShown !== null ? (
+              <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
+            ) : inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} onTree={() => (view.value = 'tree')} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} view={view} tree={tree} open={keysOpen} />
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} tree={tree} open={keysOpen} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
-          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} held={inHand} onHold={hold} forCell={forCell} />
+          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />
+          {downAt.value !== null && (
+            <TakeDown
+              state={s}
+              cell={downAt.value}
+              onKeep={() => (downAt.value = null)}
+              onTake={() => {
+                send({ type: 'takeWorkDown', cell: downAt.value! });
+                downAt.value = null;
+              }}
+            />
+          )}
           {inHand !== null && <HeldWork held={inHand} refused={pointing.mouse.value !== null && 'cell' in pointing.mouse.value && takes?.has(pointing.mouse.value.cell) !== true} onPutBack={() => (held.value = null)} />}
         </div>
       )}

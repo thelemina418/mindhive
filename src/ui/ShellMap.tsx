@@ -45,6 +45,7 @@
  * On a phone the map's box takes the formation's own aspect (`--aspect`,
  * frame.css; #319), so its height changes only between shells.
  */
+import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, type GameState, type Shell, type WorkKind } from '../engine/engine';
@@ -112,11 +113,15 @@ export interface ShellMapProps {
   tickCell?: Signal<string | null>;
   /** The Work in hand, and the cells that take it. None when not given. */
   placing?: { readonly kind: WorkKind; readonly cells: ReadonlySet<string> } | null;
+  /** A right click on a cell: whether it was answered, so the browser's own menu is kept elsewhere (#583). */
+  onMenu?: (key: string) => boolean;
+  /** What stands at the map's left edge: the Works (`WorksRail.tsx`). */
+  rail?: ComponentChildren;
   /** Opens the sheet of keys (#524): its button stands beside `Fit`. None when not given. */
   onKeys?: () => void;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, placing = null, onKeys }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, placing = null, onMenu, rail, onKeys }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -179,6 +184,8 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const inspected = previewed ?? (selected.value !== null && cells[selected.value] ? selected.value : null);
   return (
     <>
+      <div class="map-row">
+      {rail}
       <svg
         ref={navigationRef(nav)}
         class="map"
@@ -193,6 +200,10 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           if (over !== null) pointing.mouse.value = { cell: over };
         }}
         onPointerLeave={() => (pointing.mouse.value = null)}
+        onContextMenu={(e) => {
+          const at = cellAt(e.target);
+          if (at !== null && onMenu?.(at)) e.preventDefault();
+        }}
         data-shell={shell.id}
         data-placing={placing?.kind}
         style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue), '--aspect': `${frame.bounds.width.toFixed(2)} / ${frame.bounds.height.toFixed(2)}` }}
@@ -343,6 +354,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           </g>
         )}
       </svg>
+      </div>
       <div class="map-tools">
         <PlanetLevels state={state} />
         {showsBeeline(state) && <BeelineReadout state={state} />}

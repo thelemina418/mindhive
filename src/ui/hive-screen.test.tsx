@@ -115,9 +115,9 @@ describe('the tending panel by keyboard (#368)', () => {
     const s = seen('lilith');
     const root = draw({ ...s, buildings: { ...s.buildings, lodge: { level: 3 } } });
     const groups = walk(root);
-    expect([...new Set(groups)]).toEqual(['Bees', 'Buildings', 'Works']);
+    expect([...new Set(groups)]).toEqual(['Bees', 'Buildings']);
     // In one run each: the walk never leaves a group and comes back to it.
-    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Buildings', 'Works']);
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Buildings']);
     // No control is taken out of the order, or put ahead of it.
     expect(root.querySelector('.column .panel [tabindex]')).toBeNull();
   });

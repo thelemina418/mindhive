@@ -2,18 +2,19 @@
  * Who leads, on the Tree (spec 09, Heroes; #577, #579): the three Heroes as
  * cells that share their edges, each by its emblem, the one chosen filled
  * with ink; and beside them one Hero, by its portrait and its name, with what
- * it always gives and its abilities. Pressing a cell shows its Hero, in every
+ * it always gives, and under both a row for each of its abilities, with what
+ * it does and its cooldown (#584). Pressing a cell shows its Hero, in every
  * mode; in tending it also chooses one won, for the next hive, or for this one
  * while it has played nothing. The one shown and not chosen, in a session or
  * not won yet, has a heavy line round its cell, and says why. `Abilities` opens its
  * page. `permits` answers for each.
  */
 import { useRef, useState } from 'preact/hooks';
-import { abilitiesOf, asGrown, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
+import { abilitiesOf, asGrown, cooldownOf, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { EmblemMark, Portrait } from './heroArt';
 import { inSession } from './MarkRow';
-import { ABILITY_NAMES, HERO_NAMES, PASSIVE_LINES } from './heroWords';
+import { abilityLine, ABILITY_NAMES, HERO_NAMES, PASSIVE_LINES } from './heroWords';
 import { slotsAtFirst } from './heroSlots';
 
 /** The Heroes in the cells' order: two side by side and one under both. */
@@ -52,7 +53,7 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
       : inSession(s)
         ? `Not leading ${hive}: chosen in tending`
         : `Choose who leads ${hive}`;
-  const abilities = won.includes(shown) ? slots(shown).map((t) => t.ability) : abilitiesOf(s.heroes.trees[shown], shown);
+  const abilities: readonly HeroSlot[] = won.includes(shown) ? slots(shown) : abilitiesOf(s.heroes.trees[shown], shown).map((ability) => ({ ability, form: 'plain' }));
   return (
     <section class="tree-group hero-chosen" aria-label="Hero">
       <div class="tree-head">
@@ -96,21 +97,28 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
           <p class="hero-who">{HERO_NAMES[shown]}</p>
           <p class="hero-stand">{stands}</p>
           <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
-          <ul>
-            {abilities.map((ability) => (
-              <li key={ability}>
-                <svg viewBox="-34 -34 68 68" aria-hidden="true" focusable="false">
-                  <AbilityMark ability={ability} />
-                </svg>
-                {ABILITY_NAMES[ability]}
-              </li>
-            ))}
-          </ul>
           <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
             {itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
           </button>
         </div>
       </div>
+      <ul class="hero-abilities" aria-label={`Abilities of the ${HERO_NAMES[shown]}`}>
+        {abilities.map(({ ability, form }) => (
+          <li key={ability}>
+            <span class="hex-cell">
+              <Face>
+                <AbilityMark ability={ability} />
+              </Face>
+            </span>
+            <span>
+              <b>{ABILITY_NAMES[ability]}</b> <span>{abilityLine(ability, form)}.</span>
+            </span>
+            <span class="back">
+              {cooldownOf(ability, form) / 60} min <span>of focus to come back</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -85,7 +85,7 @@ Propolis, building copies, sites, deployment, the build-up order, the Nectary an
 
 A **Work** is one improvement on a held cell the player chooses. It is what the Lodge's level is for beside its builders.
 
-- **Ordered in tending**: picked up from the panel's row of Works and set down on a cell of the map (#579), or from a cell's card, and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
+- **Ordered in tending**: picked up from the rail beside the map and set down on a cell (#579, #583), or from a cell's card, and **built in the session** by the builders. A cell with a Work under way comes first among the six they raise, and all their work there goes to the Work.
 - **It asks twice what the cell's next level does**, and no honey.
 - **One for every three levels raised of the Lodge**, those under way counted. Free levels don't count, so none is lost when a session ends.
 - **One a cell**, on any held cell but the Heart. It may be taken down in tending, at once and for nothing, and another put in its place.
@@ -459,7 +459,7 @@ What the build settled:
 
 What the build settled:
 
-- **The panel's order** is Bees, Honey, Buildings, Front *(the Hero, Bees, Honey, Buildings, Works since #556)*.
+- **The panel's order** is Bees, Honey, Buildings, Front *(the Hero, Bees, Honey, Buildings since #583)*.
 - **The honey bar** ends at what the ground held would make with every place taken. Beside its name it says how many workers the ground still has room for, `room for 46 workers`, or how many crowd it; pointed at, it rings the cells with room *(#512: it read `46 places free`, which the author took for ground to win)*. That whole is written as `ground full`. Where workers crowd past it the bar is full, with a tick at the places' part. To wax is the honey the next second's laying takes (#479). It shows only on a shell that sends raids.
 - **A deposit's row** stands for each yield the shell's ground has, held or not, so none comes or goes in an attempt. Its button raises the comb that gains the most honey at once, for the workers it shows; with too few workers for any it shows the one that asks fewest. Both gains are written: at once (on the button, #500), which may be less than nothing while the hive cannot fill its places, and with every place taken.
 - **Combs are raised only from the panel.** The Inspector says a comb's level and has no button for it.
@@ -746,7 +746,7 @@ From the author's play on 2026-12-27: with Gamaliel's jelly nearly the whole of 
 - **The Hero's page** (`HeroSheet.tsx`, `hero-page.css`) is a figure of cells sharing their edges: the portrait, and the three slots down its right. The abilities in no slot are a row of smaller cells under it, one not had yet with a lock. Choosing any cell reads it beside the figure: what it does, its cooldown, its two upgrades, and where it may be put.
 - **The panel opens with the Hero** (`HeroGroup.tsx`), under no caption: its emblem and its slots in one course of cells, and beside them the words of the one pointed at or focused. A slot fills from its foot as its cooldown runs down. A first touch reads an ability, a second sets it off.
 - **The Front group is gone.** The aim is a choice on the line over the map, the one control it held that nothing else has, and the wax each husk takes stands beside the unrest there.
-- **Works are the panel's last group** (`WorksGroup.tsx`), from the Lodge's first level. Each Work is a button with its shape, read whether or not it can be placed. The row stands four ways *(#577)*: ghosted while the Lodge allows none; the shapes in ink, their boxes dashed, while one is free and no cell to take it is selected; honey where the selected cell can have one; and with all placed no box, those the hive has in ink. The caption counts them and says which level of the Lodge brings the next. The sheet is gone; `w` and the card's button go to the row.
+- **Works are the panel's last group**, from the Lodge's first level *(on a rail beside the map since #583, below)*. Each Work is a button with its shape, read whether or not it can be placed. The row stands four ways *(#577)*: ghosted while the Lodge allows none; the shapes in ink, their boxes dashed, while one is free and no cell to take it is selected; honey where the selected cell can have one; and with all placed no box, those the hive has in ink. The caption counts them and says which level of the Lodge brings the next. The sheet is gone; `w` and the card's button go to the row.
 - **By keyboard**: `p` goes to the panel and back, `t` to the Tree or the map, `m` or Esc to the map. The arrows walk the panel and the Tree by where things stand, as they do the map.
 - **The Tree** (`ShellTree.tsx`) is eleven cells sharing their edges, flat side up: the middle pillar half a cell off the two beside it. No paths are drawn. Propylaia and the numbered shells are off it. Past Thaumiel a button under it reads the highest numbered shell open, which nothing else could mark again.
 - **The Queen powers are a table** at its right, each a building's sign and name, what it multiplies now and with one level more, what the hive makes with each, and the price.
@@ -879,6 +879,17 @@ From the author's play on 2026-12-27. No pace moves: the plain player sets no li
 - **With nothing left to take under a number**, the line reads `At the limit`. The shell's heart is never barred, and a swarm clears the limit.
 - **The unrest over the map is three marks with their numbers**: a whirl and its steps, a ring that fills as the next surge comes and the time to it, and a husk's dart with the wax each takes and how many come. A screen reader is given the words, and the Grimoire's Husk entry has the key.
 - **The save is version 55.**
+
+### #583, #584: the Works beside the map, and the Queen's sheet
+
+From the author's play on 2026-12-27: taking a Work down meant its cell, then the panel, then the button there. No pace moves, and the save is as it was.
+
+- **The Works leave the panel for a rail at the map's left edge** (`WorksRail.tsx`), icons and numbers alone: how many of how many, and each Work with how many are placed. They are picked up as before.
+- **The card under the map reads a Work** (`WorkCard.tsx`): the one the rail points at, and the one in hand, for which the whole card is filled with ink and says what the cell pointed at would do. `Put back` is there.
+- **A Work is taken down from its cell's card** in one press, `Take down`, beside `Change`.
+- **A right click on its cell, or `x` or `Delete` with the card on it, asks first** (`TakeDown.tsx`), since either may be a slip. Enter takes it down and Escape keeps it. With a Work in hand a right click still puts that back.
+- **On the Tree each ability of the Hero shown has a row**: its icon, its name, what it does in the form it has, and its cooldown.
+- **The Queen has a small place on the Tree** (`Queen.tsx`): a portrait, what each power multiplies now, and the royal jelly given in all (`jellyGiven`). `Queen powers` opens the sheet where all of them are bought; it stays open as they are.
 
 ## Order of building
 

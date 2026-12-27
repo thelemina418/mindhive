@@ -88,7 +88,7 @@ export { attemptEarned, type AttemptEarned, type Earned } from './earned';
 export { highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
-export { offered, powerPrice } from './queen';
+export { jellyGiven, offered, powerPrice } from './queen';
 export { boundOn, isVowId, showsVows, vowUnrest, vowBrood, vowLevel, vowsTaken } from './vows';
 export { boundWords, roman, vowedShell, vowOpen, vowReadout, type VowReadout, type VowsReadout } from './vow-taking';
 export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
