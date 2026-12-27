@@ -8103,3 +8103,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **Why**: the author found the cells busy with things making room for each other, and the thorns blunt and foreign to the map. Seconds rather than `M:SS`: one number is read faster than two.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #558 Rings round the large countdown
+
+**Built**: the three rings in place of #552's crosshair, at one set of places in every cell, under a deposit's corners; the time left as three characters at most, `760`, `40m`, `1h`.
+
+**Why**: the author played the crosshair and found it did not read; the large number did. A count of thousands on a slow strike was exact and not legible.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

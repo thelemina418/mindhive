@@ -591,7 +591,7 @@ From the author's play of Gamaliel, who stood before her heart with 2,487 bees, 
 
 From the author's play of Gamaliel. The marks are `DESIGN.md`'s. `demonArt.tsx`, `classArt.tsx`, `frontArt.tsx` (`Traces`, `Reliquary`), `map-classes.css`, `TUNING.classes`, `DEMON_CLASS`, `formations.ts`.
 
-- **How fast a cell falls is three hexagons closing on its middle**, lit from the outside in, and its time left stands inside them. The darts are gone. If the rings prove too strong in play, the fallback is a sight: six hairs from the cell's sides, closing on its middle. *(They did: #552.)*
+- **How fast a cell falls is three hexagons closing on its middle**, lit from the outside in, and its time left stands inside them. The darts are gone. If the rings prove too strong in play, the fallback is a sight: six hairs from the cell's sides, closing on its middle. *(Tried in #552, and the rings brought back in #558.)*
 - **Stone and Veiled changed names, and so did Bulwark and Shrouded.** Brick was the ground that turned strike, and the author threw soldiers at it. Every cell keeps its ratings, so nothing plays differently. No save holds a class.
 - **Ground that turns both arms is scaled**: bare for Guarded, ridged for Bulwark, eyed for Shrouded.
 - **A reliquary is drawn as a deposit is**, by its corners, with a casket in the middle.
@@ -786,8 +786,8 @@ Steps 1 and 2 are the prototype's fourth round, played in the app instead.
 
 From the author's play: things in a cell shifted to make room for each other, the demons and the rings above all, and the time left was small. Drawn two ways and chosen by the author. It moves no pace.
 
-- **A crosshair in place of the rings**: six hairs from the cell's sides, closing on its middle in the same three steps.
-- **One number**: the seconds left, in the middle of every falling cell, half as large again and more. `760`, never `12:40`; whole hours from 100 minutes. The line over the map says `next 21 s` and the card `falls in 760 s`, the same count.
+- **A crosshair in place of the rings** *(gone again: #558)*: six hairs from the cell's sides, closing on its middle in the same three steps.
+- **One number**: the seconds left, in the middle of every falling cell, half as large again and more. `760`, never `12:40` *(minutes and hours on a slow one: #558)*. The line over the map says `next 21 s` and the card `falls in 760 s`, the same count.
 - **Nothing in a cell makes room**: a demon, a casket or the shell's heart keeps its place and size and goes faint while the cell counts down; the grain is cleared for no strike; Buer's legs reach as far on a struck cell.
 - **An edge's count** (`2/4`) stands in a corner of its own.
 
@@ -797,3 +797,10 @@ From the author's play of #550: they were not sharp, their bases showed behind t
 
 - **No line but the cell's edge.** The barbs grow out of the shell's cell across the seam, in its hue, with the sheet's seam round them.
 - **The surge's notch** is squared the same way, and a class's grain stops at the seam.
+
+### #558: rings round the large countdown
+
+From the author's play of #552: the crosshair did not read well, and a count of thousands was not legible. It moves no pace.
+
+- **The three rings are back**, spread from the hold's line to round the number, at the same places in every cell. What #552 has of nothing moving for a strike stands.
+- **The time left is three characters at most**: seconds under 1000, then minutes (`40m`), then hours (`1h`). The card gives it to the second.
