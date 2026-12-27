@@ -5,6 +5,8 @@
  * time passes. Choosing a Hero and setting an ability off are `heroes.ts`'s.
  * Pure.
  */
+import { ratingsOf } from './classes';
+import { demonsOf } from './demons';
 import { distance, heartOf, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
@@ -31,6 +33,16 @@ export interface Acting {
   readonly crowd: 'strike' | 'wax' | null;
   /** Whether the shell sends no husk: Stillness's. */
   readonly still: boolean;
+  /** The shell's cells that turn nothing away: Breach's. */
+  readonly breached: ReadonlySet<string>;
+  /** What each husk that dies on wax does: the minutes of strike it costs the front, and those it cuts off every cooldown. Riposte's. */
+  readonly riposte: { readonly strike: number; readonly cools: number } | null;
+  /** What a cell taken starts with besides the level of the best beside it: its walls, and whether a Work. Footings'. */
+  readonly footings: { readonly walls: number; readonly work: boolean } | null;
+  /** How much faster wax is laid, whether it costs no honey, and the walls more a cell holds: Buttress's. */
+  readonly wax: { readonly faster: number; readonly free: boolean; readonly walls: number };
+  /** Whether workers crowding the honey work in full, and what a deposit gives, × this: Honeyflow's. */
+  readonly flow: { readonly full: boolean; readonly deposits: number };
   /** The shell's cells that recover nothing: all of them, or the one named. */
   readonly unhealed: 'all' | string | null;
   /** How much faster the builders build a Work, always: the Architect's. */
@@ -49,6 +61,11 @@ export const NOT_ACTING: Acting = {
   train: 1,
   crowd: null,
   still: false,
+  breached: new Set(),
+  riposte: null,
+  footings: null,
+  wax: { faster: 1, free: false, walls: 0 },
+  flow: { full: false, deposits: 1 },
   unhealed: null,
   works: 1,
 };
@@ -111,6 +128,19 @@ function changes(shell: Shell, ability: HeroAbilityId, form: Form, cells: readon
       return { crowd: form === 'second' ? 'wax' : 'strike' };
     case 'stillness':
       return { still: true, ...(form === 'second' ? { unhealed: 'all' as const } : {}) };
+    case 'breach':
+      return { breached: new Set(form === 'first' ? [cell, ...neighbours(shell, cell)] : [cell]) };
+    case 'riposte':
+      return { riposte: { strike: T.riposte.strike, cools: form === 'second' ? T.riposte.cools : 0 } };
+    case 'footings':
+      return { footings: { walls: inForm(T.footings, form), work: form === 'second' } };
+    case 'buttress':
+      return { wax: { faster: T.buttress.faster, free: form === 'first', walls: form === 'second' ? T.buttress.walls : 0 } };
+    case 'honeyflow':
+      return { flow: { full: true, deposits: inForm(T.honeyflow, form) } };
+    // What sleeps is kept on the map's cells (`lulled`), where every demon's rule reads it.
+    case 'lullaby':
+      return form === 'second' ? { unhealed: cell } : {};
   }
 }
 
@@ -139,23 +169,52 @@ export function actedOn(hero: HiveHero): { hero: HiveHero; ended: HeroAbilityId[
 export const cooled = (hero: HiveHero | null, seconds: number): HiveHero | null =>
   hero === null || !(seconds > 0) || Object.values(hero.uses).every((u) => u.wait <= 0) ? hero : withUses(hero, (use) => ({ ...use, wait: Math.max(0, use.wait - seconds) }));
 
+/** Whether the shell's cell `key` turns any strike or magic away. */
+export const turnsAny = (shell: Shell, key: string): boolean => Object.values(ratingsOf(shell, key)).some((turned) => turned > 0);
+
+/** The cells `hero`'s Lullaby has asleep: the demon's it was set off on, and in its first form every one of its kind's, whoever holds them. */
+export function lullabyOn(shell: Shell, hero: HiveHero | null): ReadonlySet<string> {
+  const use = hero?.uses.lullaby;
+  if (hero === null || !isActing(use)) return new Set();
+  if (formOf(hero, 'lullaby') !== 'first') return new Set(use.cells);
+  const demons = demonsOf(shell);
+  return new Set(Object.keys(demons).filter((key) => demons[key] === demons[use.cells[0]!]));
+}
+
+/** `cells` with those of `hero`'s Lullaby marked asleep and no other: `cells` themselves where they are already. */
+export function lulled(shell: Shell, cells: Readonly<Record<string, Cell>>, hero: HiveHero | null): Readonly<Record<string, Cell>> {
+  const on = lullabyOn(shell, hero);
+  const wrong = Object.keys(cells).filter((key) => on.has(key) !== (cells[key]!.asleep === true));
+  if (wrong.length === 0) return cells;
+  const awake = ({ side, hold, yield: y }: Cell): Cell => ({ side, hold, yield: y });
+  return { ...cells, ...Object.fromEntries(wrong.map((key) => [key, on.has(key) ? { ...cells[key]!, asleep: true as const } : awake(cells[key]!)])) };
+}
+
+/** `use` of a Quarry or a Breach once its cell fell: over, or where it `moves`, on the shell's cell beside it nearest the shell's heart that it does something to, for the time it has left. */
+function fellFrom(shell: Shell, cells: Readonly<Record<string, Cell>>, use: HeroUse, moves: boolean, does: (key: string) => boolean): HeroUse {
+  const heart = heartOf(shell);
+  const next = neighbours(shell, use.cells[0]!)
+    .filter((k) => cells[k]?.side === 'shell' && does(k))
+    .sort((a, b) => distance(shell, a, heart) - distance(shell, b, heart) || (a < b ? -1 : 1))[0];
+  return moves && next !== undefined ? { ...use, cells: [next] } : { ...use, left: 0 };
+}
+
 /**
  * `hero` once the hive has taken `taken`, `cells` as they stand after it: a
- * Warrior's cooldowns shorter for each, and a Quarry that fell over, or in
- * its second form gone on to the shell's cell beside it nearest the shell's
- * heart, for the time it has left.
+ * Warrior's cooldowns shorter for each, and a Quarry or a Breach whose cell
+ * fell over or gone on (`fellFrom`). A Breach of the cells beside it too acts
+ * on for those.
  */
 export function tookGround(shell: Shell, cells: Readonly<Record<string, Cell>>, hero: HiveHero | null, taken: ReadonlySet<string>): HiveHero | null {
   if (hero === null) return hero;
   const cut = hero.id === 'warrior' ? cooled(hero, T.warrior * 60 * taken.size)! : hero;
-  const quarry = cut.uses.quarry;
-  if (!isActing(quarry) || !taken.has(quarry.cells[0]!)) return cut;
-  const heart = heartOf(shell);
-  const next = neighbours(shell, quarry.cells[0]!)
-    .filter((k) => cells[k]?.side === 'shell')
-    .sort((a, b) => distance(shell, a, heart) - distance(shell, b, heart) || (a < b ? -1 : 1))[0];
-  const on = formOf(cut, 'quarry') === 'second' && next !== undefined ? { ...quarry, cells: [next] } : { ...quarry, left: 0 };
-  return { ...cut, uses: { ...cut.uses, quarry: on } };
+  return withUses(cut, (use, ability) => {
+    if (!isActing(use) || !taken.has(use.cells[0] ?? '')) return use;
+    const form = formOf(cut, ability);
+    if (ability === 'quarry') return fellFrom(shell, cells, use, form === 'second', () => true);
+    if (ability === 'breach' && form !== 'first') return fellFrom(shell, cells, use, form === 'second', (key) => turnsAny(shell, key));
+    return use;
+  });
 }
 
 /** `groundworks` once a Raising day of `hero` ends: in its second form, the Work under way on its cell stands. */

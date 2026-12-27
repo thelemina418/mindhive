@@ -1,7 +1,7 @@
 /** The Heroes in words (spec 09, Heroes): who each is, its passive, and what each Hero ability does in each form, by the numbers it plays by. Pure. */
-import { FORMS, heroesWon, itemsOwed, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
+import { FORMS, heroesWon, itemsOwed, servesHere, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
 import { timer, wholeMinutes } from './format';
-import { word } from './words';
+import { capitalise, word } from './words';
 
 const T = TUNING.heroes;
 
@@ -35,12 +35,18 @@ export const ABILITY_NAMES: Readonly<Record<HeroAbilityId, string>> = {
   warCry: 'War cry',
   quarry: 'Quarry',
   charge: 'Charge',
+  breach: 'Breach',
+  riposte: 'Riposte',
   raisingDay: 'Raising day',
   sanctuary: 'Sanctuary',
   keystone: 'Keystone',
+  footings: 'Footings',
+  buttress: 'Buttress',
   highSummer: 'High summer',
   callToArms: 'Call to arms',
   stillness: 'Stillness',
+  honeyflow: 'Honeyflow',
+  lullaby: 'Lullaby',
 };
 
 const TIMES = ['', 'once', 'twice', 'three times', 'four times'];
@@ -69,6 +75,18 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
       return `A quarter of the workers crowding the honey ${second ? 'lay wax' : 'strike at the front'} ${time}`;
     case 'stillness':
       return `The shell sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
+    case 'breach':
+      return `One cell of the shell’s${form === 'first' ? ', and those beside it, turn' : ' turns'} no strike or magic away ${time}${second ? '; when it falls, the next one does' : ''}`;
+    case 'riposte':
+      return `${capitalise(time)}, each husk that dies on wax costs the front a minute of strike${second ? ' and cuts a minute off every cooldown' : ''}`;
+    case 'footings':
+      return `${capitalise(time)}, a cell taken starts at the level of the best beside it${form === 'first' ? `, with ${word(T.footings[at]!)} walls` : second ? ', with a free Work' : ''}`;
+    case 'buttress':
+      return `Wax is laid ${TIMES[T.buttress.faster]} as fast ${time}${form === 'first' ? ', and costs no honey' : second ? ', and every cell holds one more wall' : ''}`;
+    case 'honeyflow':
+      return `Workers crowding the honey work in full ${time}${second ? ', and deposits give double' : ''}`;
+    case 'lullaby':
+      return `${form === 'first' ? 'Every demon of one kind' : 'One demon'} sleeps ${time}${second ? ', and its cell recovers nothing' : ''}`;
   }
 }
 
@@ -96,15 +114,32 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
       return first ? acts : 'The workers lay wax instead';
     case 'stillness':
       return first ? acts : 'The shell’s cells recover nothing';
+    case 'breach':
+      return first ? 'The cells beside it too' : 'When the cell falls, it moves on to the next';
+    case 'riposte':
+      return first ? acts : 'Each also cuts a minute off every cooldown';
+    case 'footings':
+      return first ? `Each starts with ${word(T.footings[at]!)} walls` : 'Each comes with a Work the Lodge doesn’t count: a Granary on a deposit, else a Gatehouse';
+    case 'buttress':
+      return first ? 'The wax costs no honey' : 'Every cell holds one more wall';
+    case 'honeyflow':
+      return first ? acts : 'Deposits give double';
+    case 'lullaby':
+      return first ? 'Every demon of its kind sleeps' : 'Its cell recovers nothing';
   }
 }
 
 /** Where a Hero ability that is aimed goes, as its button asks for it. */
-const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the shell’s', raisingDay: 'pick a held cell', sanctuary: 'pick a held cell', keystone: 'pick a Work' };
+const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the shell’s', raisingDay: 'pick a held cell', sanctuary: 'pick a held cell', keystone: 'pick a Work', breach: 'pick a cell of the shell’s', lullaby: 'pick a demon' };
 
-/** What the button of `ability` says where it can't be set off on `cell`: the cell it asks for, or why this one won't do. */
-export const asksFor = (state: GameState, ability: HeroAbilityId, cell: string | null): string =>
-  ability === 'sanctuary' && cell !== null && state.map.cells[cell]?.side === 'hive' ? 'no husk strikes here' : (AIM_WORDS[ability] ?? 'nothing to do here');
+/** What the button of `ability` says where it can't be set off on `cell`: that it does nothing on this shell, the cell it asks for, or why this one won't do. */
+export function asksFor(state: GameState, ability: HeroAbilityId, cell: string | null): string {
+  const side = cell === null ? null : state.map.cells[cell]?.side;
+  if (ability === 'lullaby' && state.hero !== null && !servesHere(state, state.hero, ability)) return 'no demon stands here';
+  if (ability === 'breach' && (side === 'shell' || (state.hero !== null && !servesHere(state, state.hero, ability)))) return side === 'shell' ? 'this cell turns nothing away' : 'no cell here turns anything away';
+  if (ability === 'sanctuary' && side === 'hive') return 'no husk strikes here';
+  return AIM_WORDS[ability] ?? 'nothing to do here';
+}
 
 /** A cooldown's focus time left, to the minute: `43 min of focus`. */
 export const waitWords = (seconds: number): string => `${Math.max(1, wholeMinutes(seconds))} min of focus`;

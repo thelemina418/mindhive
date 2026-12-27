@@ -11,7 +11,7 @@ import { actingNow } from './hero-rules';
 import { HEART } from './map';
 import { shellOf } from './shells';
 import { TUNING } from './tuning';
-import { WORK_KINDS, type GameState, type Groundwork, type WorkKind } from './state';
+import { WORK_KINDS, type GameState, type Groundwork, type Groundworks, type WorkKind } from './state';
 import { workAsks } from './work-rules';
 
 /** The Works offered on the shell attempted: a Rampart and a Trench only where it sends surges, a Spire only where magic is met. */
@@ -23,9 +23,12 @@ export const worksHere = (state: Pick<GameState, 'ladder' | 'map'>): readonly Wo
 /** The Work on `key`, standing or under way; null with none. */
 export const workOn = (state: Pick<GameState, 'groundworks'>, key: string): Groundwork | null => state.groundworks[key] ?? null;
 
-/** How many Works the hive has, those under way counted but for the one an Architect's Raising day set off on (`hero.own`), and how many the Lodge's raised levels allow: one each `works.each`. */
+/** How many of `groundworks` the Lodge counts, those under way among them: all but the free ones, and the one on `own`. */
+export const worksCounted = (groundworks: Groundworks, own: string | null | undefined): number => Object.entries(groundworks).filter(([key, w]) => key !== own && w.free !== true).length;
+
+/** How many Works the hive has, but for the one an Architect's Raising day set off on (`hero.own`) and the free ones, and how many the Lodge's raised levels allow: one each `works.each`. */
 export const worksOf = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): { readonly has: number; readonly may: number } => ({
-  has: Object.keys(state.groundworks).filter((key) => key !== state.hero?.own).length,
+  has: worksCounted(state.groundworks, state.hero?.own),
   may: Math.floor(state.buildings.lodge.level / TUNING.works.each),
 });
 
@@ -45,8 +48,8 @@ export function mayOrderWork(state: GameState, cell: string, kind: WorkKind): bo
   return takesWork(state, cell) && worksHere(state).includes(kind) && was?.kind !== kind && (was !== null || has < may || isOwnWork(state, cell));
 }
 
-/** `state` with `kind` ordered on `cell`, nothing of it built; one there before is taken down. */
-export const orderWork = (state: GameState, cell: string, kind: WorkKind): GameState => ({ ...state, groundworks: { ...state.groundworks, [cell]: { kind, work: 0, stands: false } } });
+/** `state` with `kind` ordered on `cell`, nothing of it built; one there before is taken down, and leaves it free if it was. */
+export const orderWork = (state: GameState, cell: string, kind: WorkKind): GameState => ({ ...state, groundworks: { ...state.groundworks, [cell]: { kind, work: 0, stands: false, ...(state.groundworks[cell]?.free === true ? { free: true as const } : {}) } } });
 
 /** `state` with the Work on `cell` taken down. */
 export const takeWorkDown = (state: GameState, cell: string): GameState => ({ ...state, groundworks: Object.fromEntries(Object.entries(state.groundworks).filter(([k]) => k !== cell)) });

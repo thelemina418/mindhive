@@ -34,6 +34,7 @@ import {
   hasMagic,
   isOpen,
   TUNING,
+  actingNow,
   coveredBy,
   slotReadouts,
   type CellClass,
@@ -202,6 +203,7 @@ export function readMap(state: GameState, still = false): MapReading {
     return at === null || at.now ? null : at.ever ? 'honey' : 'jelly';
   };
   const acting = slotReadouts(state).map((t) => ({ ability: t.ability, on: new Set(coveredBy(state, t)) }));
+  const { breached } = actingNow(state);
   const stirred = shell.surges !== null && cells[shellHeart]?.side === 'shell' ? unrest(state) : 0;
   const wakes = (key: string): number | null => {
     const steps = distance(shell, key, shellHeart);
@@ -238,14 +240,14 @@ export function readMap(state: GameState, still = false): MapReading {
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
-      mends: demonAt(shell, cells, key) === 'buer' ? neighbours(shell, key).filter((n) => cells[n]?.side === 'shell' && !isOpen(state, n)) : NONE,
+      mends: demonAt(shell, cells, key) === 'buer' && !asleep.has(key) ? neighbours(shell, key).filter((n) => cells[n]?.side === 'shell' && !isOpen(state, n)) : NONE,
       woken: held ? null : wakes(key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
-      ground: held || open || !hasMagic(shell) ? null : classOf(shell, key),
+      ground: held || open || !hasMagic(shell) ? null : breached.has(key) ? 'plain' : classOf(shell, key),
       open,
       struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, rings: c && wears > 0 ? ringsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
       strike,

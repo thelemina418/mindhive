@@ -10,7 +10,7 @@
  * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
  * `docs/build-log.md` (#382).
  */
-import { stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, posts, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, magics, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, strikes, stoodOf, TUNING, workAsks, workerPlaces, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { fallSpan, timer } from './format';
@@ -139,7 +139,9 @@ function under(state: GameState, key: string, title: string): string[] {
   const demon = demonAt(shell, state.map.cells, key);
   if (demon !== null) out.unshift('demon');
   const reading = demon === null ? null : demonReading(state, key);
-  if (reading?.sleeps) out.push(reading.awake ? 'awake' : `asleep · wakes within ${TUNING.demons.wakes}`);
+  if (reading?.sleeps) out.push(reading.awake ? 'awake' : cell?.asleep ? 'asleep' : `asleep · wakes within ${TUNING.demons.wakes}`);
+  // Before what the card's one line may cut short.
+  for (const t of slotReadouts(state)) if (coveredBy(state, t).includes(key)) out.push(`${ABILITY_NAMES[t.ability]} acts ${timer(secondsAhead(state, t.acts))}`);
   if (cell?.side === 'shell' && buerOf(shell, state.map.cells, key) > 1) out.push('a Buer beside it');
   // A comb the second line doesn't read: on the shell's ground, kept for the hive's return.
   if (combOf(state, key) > 0 && cell?.side !== 'hive') out.push(`comb level ${combOf(state, key)}`);
@@ -152,7 +154,6 @@ function under(state: GameState, key: string, title: string): string[] {
     const w = frontWalls(state).find((f) => f.key === key);
     if (w?.next) out.push(w.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
-  for (const t of slotReadouts(state)) if (coveredBy(state, t).includes(key)) out.push(`${ABILITY_NAMES[t.ability]} acts ${timer(secondsAhead(state, t.acts))}`);
   if (scattered(state)) out.push('beeline scattered');
   // A cell of the beeline reads it (spec 04, The beeline): `beeline · 6 cells · 2 taken · ends at depth 9`.
   if (beelineInEffect(state)?.cells.includes(key)) {
@@ -295,7 +296,7 @@ export function inspection(state: GameState, key: string, run: Between | null = 
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  const ground = side === 'shell' ? classLine(shellOf(state), key) : workLine(state, key);
+  const ground = side === 'shell' ? classLine(shellOf(state), key, actingNow(state).breached.has(key)) : workLine(state, key);
   const said = { ...head, ...(ground === null ? {} : { ground }) };
   if (side === 'shell') return { ...said, lead: holdLead(state, key, run), facts: shellFacts(state, key).slice(0, 4), more: second(state, key) };
   return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };

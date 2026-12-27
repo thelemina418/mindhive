@@ -8,7 +8,7 @@
  */
 import type { HeroAbilityId } from '../engine/engine';
 
-/** A sting's point, upright: the Warrior's mark in three of its icons. */
+/** A sting's point, upright: the Warrior's mark in four of its icons. */
 const STING = 'M-6,-2 L6,-2 L4,14 L0,30 L-4,14Z';
 
 const rays = (n: number, from: number, to: number, turn = 0): string =>
@@ -52,6 +52,22 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       <path class="line" d="M-30,0 H-10 M-30,-17 H-20 M-30,17 H-20" />
     </>
   ),
+  // A cell split from head to foot.
+  breach: (
+    <>
+      <path class="solid" d="M-5,-27 L-27,-14 V14 L-5,27 L-11,11 L0,0 L-10,-11Z" />
+      <path class="solid" d="M5,-27 L27,-14 V14 L5,27 L0,12 L11,1 L1,-10Z" />
+    </>
+  ),
+  // The sting driven out of a cell, where Quarry's goes in.
+  riposte: (
+    <>
+      <path class="line" d={cell(-9, 10, 20)} />
+      <g transform="translate(1 0) rotate(-135) scale(1.1)">
+        <path class="solid" d={STING} />
+      </g>
+    </>
+  ),
   // The sun coming up over a course of cells.
   raisingDay: (
     <>
@@ -75,6 +91,20 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       <path class="solid" d="M-10,-34 H10 L4,-6 H-4Z" />
     </>
   ),
+  // A cell on a stepped footing.
+  footings: (
+    <>
+      <path class="line" d={cell(0, -10, 19)} />
+      <path class="solid" d="M-15,12 H15 V20 H25 V28 H-25 V20 H-15Z" />
+    </>
+  ),
+  // A wall, and the two arches that lean on it.
+  buttress: (
+    <>
+      <path class="solid" d="M-6,-30 H6 V28 H-6Z" />
+      <path class="line" d="M-28,28 V10 C-28,-6 -20,-16 -6,-18 M28,28 V10 C28,-6 20,-16 6,-18 M-17,28 V14 C-17,5 -13,0 -6,-2 M17,28 V14 C17,5 13,0 6,-2" />
+    </>
+  ),
   // The sun at its highest, a cell at its middle.
   highSummer: (
     <>
@@ -88,6 +118,20 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       <path class="line" d="M-20,17 C-20,-10 -12,-24 0,-24 C12,-24 20,-10 20,17Z M-17,-1 H17 M-13,-13 H13" />
       <circle class="solid" cy="24" r="5" />
       <path class="line" d="M-31,-8 C-34,0 -34,8 -31,16 M31,-8 C34,0 34,8 31,16" />
+    </>
+  ),
+  // A drop of honey, and more running down beside it.
+  honeyflow: (
+    <>
+      <path class="solid" d="M0,-31 C9,-15 16,-6 16,4 A16,16 0 0 1 -16,4 C-16,-6 -9,-15 0,-31Z" />
+      <path class="line" d="M-26,-12 V6 A26,26 0 0 0 -13,28 M26,-12 V6 A26,26 0 0 1 13,28" />
+    </>
+  ),
+  // The moon, a star by it.
+  lullaby: (
+    <>
+      <path class="solid" d="M4,-29 A29,29 0 1 0 29,8 A23,23 0 0 1 4,-29Z" />
+      <path class="line" d="M21,-27 V-13 M14,-20 H28" />
     </>
   ),
   // An eye closed, over still water.

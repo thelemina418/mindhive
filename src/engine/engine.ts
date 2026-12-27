@@ -56,9 +56,9 @@ export { cellGives, cellWork, countedOn, levelIn, levelKept, workedOn } from './
 export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type BuilderPost } from './builders';
 export { isOwnWork, mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
 export { keepingFocus } from './keep-focus';
-export { aimsAt, coveredBy, maySetOff, picksHero, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
+export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
 export { abilitiesOf, asGrown, bringsItem, growsNext, growthPrice, hasForm, heroesWon, itemsOwed, leadsNext, renown, renownFrom, slotsFit, slotsOf, treeAllows } from './hero-trees';
-export { actingNow, actsFor, cooldownOf, formOf, isAimed, type Acting } from './hero-rules';
+export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny, type Acting } from './hero-rules';
 export { besideYards, crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';

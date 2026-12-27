@@ -42,8 +42,8 @@ export const hasForm = (tree: HeroTree, ability: HeroAbilityId, form: Form): boo
 /** How many slots `tree` gives. */
 export const slotsOf = (tree: HeroTree): number => T.slots + (tree.slot ? 1 : 0);
 
-/** The renown `grows` costs: an ability, an upgrade and the slot each have one price. */
-export const growthPrice = (grows: Growth): number => T.tree[grows.kind];
+/** The renown `grows` costs `tree`: an ability more than the last one bought, whichever it is, and every upgrade the same. */
+export const growthPrice = (tree: HeroTree, grows: Growth): number => (grows.kind === 'ability' ? T.tree.abilities[Math.min(tree.abilities.length, T.tree.abilities.length - 1)]! : T.tree[grows.kind]);
 
 /** Whether `tree` may grow `grows`, its price aside: an ability not had, an upgrade of one that is, or the third slot once there are three abilities to fill it. */
 export function growsNext(tree: HeroTree, hero: HeroId, grows: Growth): boolean {
@@ -60,7 +60,7 @@ export const renownOf = (shell: ShellId): number => T.renown.base + Math.floor(s
 const banishedBy = (defeats: readonly Defeat[], hero: HeroId): Set<ShellId> => new Set(defeats.filter((d) => d.hero === hero || d.hero === 'every').map((d) => d.shell));
 
 /** What `tree` has cost in renown. */
-const spentOn = (tree: HeroTree): number => T.tree.ability * tree.abilities.length + T.tree.upgrade * tree.upgrades.length + (tree.slot ? T.tree.slot : 0);
+const spentOn = (tree: HeroTree): number => T.tree.abilities.slice(0, tree.abilities.length).reduce((sum, price) => sum + price, 0) + T.tree.upgrade * tree.upgrades.length + (tree.slot ? T.tree.slot : 0);
 
 /** The renown `hero` has to spend: what it has earned less what its tree cost. */
 export const renown = ({ ladder, heroes }: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId): number =>
@@ -77,7 +77,7 @@ export function renownAt(defeats: readonly Defeat[], index: number): { readonly 
 
 /** Whether `hero`'s tree may grow `grows` now: won, next on its tree, and its renown covers it. */
 export const mayGrow = (state: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId, grows: Growth): boolean =>
-  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && renown(state, hero) >= growthPrice(grows);
+  heroesWon(state).includes(hero) && growsNext(state.heroes.trees[hero], hero, grows) && renown(state, hero) >= growthPrice(state.heroes.trees[hero], grows);
 
 /** `state` with `grows` kept: what it cost is read off the tree. */
 export function growHero(state: GameState, hero: HeroId, grows: Growth): GameState {
@@ -86,9 +86,9 @@ export function growHero(state: GameState, hero: HeroId, grows: Growth): GameSta
   return { ...state, heroes: { ...state.heroes, trees: { ...state.heroes.trees, [hero]: tree } } };
 }
 
-/** Whether `slots` make sense for `hero`, whatever its tree: one to three of its own abilities, no two the same. */
+/** Whether `slots` make sense for `hero`, whatever its tree: one of its own abilities to as many as it may ever have slots, no two the same. */
 export const slotsFit = (hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  slots.length > 0 && slots.length <= HERO_ABILITIES[hero].length && new Set(slots.map((s) => s.ability)).size === slots.length && slots.every((s) => (HERO_ABILITIES[hero] as readonly string[]).includes(s.ability) && FORMS.includes(s.form));
+  slots.length > 0 && slots.length <= T.slots + 1 && new Set(slots.map((s) => s.ability)).size === slots.length && slots.every((s) => (HERO_ABILITIES[hero] as readonly string[]).includes(s.ability) && FORMS.includes(s.form));
 
 /** Whether `hero`'s tree allows `slots`: no more than its slots, each an ability it has, in a form it has. */
 export const treeAllows = (tree: HeroTree, hero: HeroId, slots: readonly HeroSlot[]): boolean =>

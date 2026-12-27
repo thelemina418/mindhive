@@ -15,5 +15,9 @@ export function turnsLine(c: CellClass): string {
   return `turns ${part(strike)} of strike, ${part(magic)} of magic`;
 }
 
-/** A shell cell's class and what it turns: `Stone · turns 90% of strike, none of magic`. Null on a shell before magic is met, whose ground is all Plain. */
-export const classLine = (shell: Shell, key: string): string | null => (hasMagic(shell) ? `${capitalise(classOf(shell, key))} · ${turnsLine(classOf(shell, key))}` : null);
+/** A shell cell's class and what it turns: `Stone · turns 90% of strike, none of magic`, or, under a Breach, `Stone, breached · turns nothing`. Null on a shell before magic is met, whose ground is all Plain. */
+export function classLine(shell: Shell, key: string, breached = false): string | null {
+  if (!hasMagic(shell)) return null;
+  const at = classOf(shell, key);
+  return breached && at !== 'plain' ? `${capitalise(at)}, breached · ${turnsLine('plain')}` : `${capitalise(at)} · ${turnsLine(at)}`;
+}

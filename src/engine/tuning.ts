@@ -1,6 +1,6 @@
 import type { AchievementRow } from './achievements';
 import type { CellClass } from './formation';
-import type { HeroAbilityId } from './hero-state';
+import { HERO_TUNING } from './hero-tuning';
 import type { BuildingKind, Caste } from './hive-state';
 import type { Planet } from './planets';
 
@@ -310,48 +310,8 @@ export const TUNING = {
    * cells deeper from a Spire; builders work × `yard` as fast beside a Yard.
    */
   works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, rampart: 2, trench: 2, spire: 1, yard: 2 },
-  /**
-   * Heroes (spec 09, Heroes; ADR 0039): a Hero has `slots` slots; a use costs
-   * a cooldown in minutes of credited focus, `cell` for one of `aimed`, which
-   * go to a cell, that acts for less than that, and `other` for the rest. A Warrior's cooldowns are
-   * `warrior` minutes shorter for each cell taken, an Architect's Works built
-   * × `architect` as fast, a Matriarch's hive begun with × `matriarch` the
-   * bees. Each ability acts for `minutes` of the hive's time. A table of
-   * three is its plain form, then its two upgrades. War cry strikes ×
-   * `warCry`; a Quarry takes × `quarry`; the cells beside a Raising day gain
-   * `raisingDay` of it; what a Work adds is × `keystone`; bees hatch (and
-   * train) × `highSummer` as fast; a Call to arms takes `callToArms` of the
-   * workers crowding the honey. `tree` is what each costs in renown; a shell
-   * banished gives the Hero that led `renown.base`, and 1 more each `every`
-   * places up the ladder (`hero-trees.ts`; #555).
-   */
-  heroes: {
-    slots: 2,
-    aimed: ['quarry', 'sanctuary', 'raisingDay', 'keystone'],
-    cooldown: { cell: 50, other: 100 },
-    warrior: 5,
-    architect: 2,
-    matriarch: 1.5,
-    minutes: {
-      warCry: [10, 20, 5],
-      quarry: [25, 25, 25],
-      charge: [10, 20, 10],
-      sanctuary: [25, 25, 50],
-      raisingDay: [25, 25, 25],
-      keystone: [50, 50, 50],
-      highSummer: [10, 20, 10],
-      callToArms: [10, 20, 10],
-      stillness: [15, 25, 15],
-    } satisfies Record<HeroAbilityId, [number, number, number]>,
-    warCry: [2, 2, 3] as [number, number, number],
-    quarry: 2,
-    raisingDay: 0.5,
-    keystone: [2, 2, 3] as [number, number, number],
-    highSummer: 4,
-    callToArms: 0.25,
-    tree: { ability: 3, upgrade: 2, slot: 4 },
-    renown: { base: 2, every: 2 },
-  },
+  /** Heroes (spec 09, Heroes; ADR 0039): `hero-tuning.ts`'s. */
+  heroes: HERO_TUNING,
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },
   /**

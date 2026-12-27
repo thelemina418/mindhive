@@ -40,8 +40,8 @@ import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './taken-back';
 import { sendersOf, thinnedBy, wallsHeld, wokenOn, type Sender } from './demon-rules';
-import { laidFaster, stoodIn, type Stood } from './work-rules';
-import { actedOn, actingOf, heals, isActing, raisedOn, tookGround } from './hero-rules';
+import { footed, laidFaster, stoodIn, type Stood } from './work-rules';
+import { actedOn, actingOf, cooled, heals, isActing, lulled, raisedOn, tookGround } from './hero-rules';
 
 const STEP_MS = 1000;
 
@@ -118,13 +118,13 @@ function playMs(state: GameState, ms: number): GameState {
   let edge: string[] = [];
   let thinned: ReadonlySet<string> = new Set();
   let senders: Sender[] = [];
-  const most = (key: string): number => wallsHeld(thinned, key, stood.rampart) * takes;
+  const most = (key: string): number => wallsHeld(thinned, key, stood.rampart, acting.wax.walls) * takes;
   // The chandlers at work, and the wax each lays a second on a cell at level 0.
   const votum = achievementFactor(state, 'wax');
   let chandlers = 0;
   // What holds until a cell's level rises: what each cell counts as, and the harvest order.
   let counted: Counted = countedOn(shell, cells, levels);
-  let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood);
+  let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood, acting.flow);
   // What holds until ground changes hands: the front, the cells worked, and the cells of the builders' priority.
   let front: string[] = [];
   let worked: ShellCell[] = [];
@@ -178,11 +178,14 @@ function playMs(state: GameState, ms: number): GameState {
   const relevel = (): void => {
     works = read();
     counted = countedOn(shell, cells, levels);
-    order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood);
+    order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood, acting.flow);
     plan = null;
     sight = null;
     workers = -1;
     cast();
+  };
+  const opened = (): void => {
+    open = front.filter((key) => onKey.get(key)!.hold <= 0 && !barred.has(key));
   };
   const survey = (): void => {
     woken = wokenOn(shell, cells, woken);
@@ -192,7 +195,7 @@ function playMs(state: GameState, ms: number): GameState {
     first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
     if (orders.halt && surges !== null) barred = pastThorns(shell, cells, state.vows, began, worked.map((c) => c.key));
-    open = front.filter((key) => onKey.get(key)!.hold <= 0 && !barred.has(key));
+    opened();
     relevel();
     if (surges === null) return;
     unrest = unrestOf(shell, cells, state.vows, began);
@@ -211,8 +214,8 @@ function playMs(state: GameState, ms: number): GameState {
     if (acting.crowd !== null) muster(calledFrom(order, bees.workers));
     plan ??= aimed(planned);
     const struck = plan;
-    const laying = surges === null ? [] : layingOn(shell, edge, wax, chandlers + (acting.crowd === 'wax' ? called : 0), { takes, most, counted, faster: (key) => laidFaster(stood, key), each: works.chandlery.each * votum });
-    const price = waxPrice(unrest);
+    const laying = surges === null ? [] : layingOn(shell, edge, wax, chandlers + (acting.crowd === 'wax' ? called : 0), { takes, most, counted, faster: (key) => laidFaster(stood, key) * acting.wax.faster, each: works.chandlery.each * votum });
+    const price = acting.wax.free ? 0 : waxPrice(unrest);
     // 1. Workers make honey; bees hatch, each a worker; buildings train.
     if (bees.workers !== workers) {
       workers = bees.workers;
@@ -264,10 +267,14 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
-      // Each starts with a wall as the shell's unrest now stands (spec 09, Push back).
+      if (acting.footings !== null) {
+        ({ levels, groundworks } = footed(shell, cells, taken, acting.footings.work, { levels, groundworks }));
+        if (acting.footings.work) t.works += taken.size;
+      }
+      // Each starts with a wall as the shell's unrest now stands (spec 09, Push back), or a Footings' two.
       if (surges !== null) {
         const now = unrestOf(shell, cells, state.vows, began);
-        for (const key of taken) wax = { ...wax, [key]: takenWax(surges, now, wallsHeld(thinned, key)) };
+        for (const key of taken) wax = { ...wax, [key]: takenWax(surges, now, wallsHeld(thinned, key), acting.footings?.walls) };
       }
       // The beeline is done when its last cell is taken (spec 04, The beeline).
       if (beeline !== null && taken.has(beeline.cells.at(-1)!)) beeline = null;
@@ -303,6 +310,7 @@ function playMs(state: GameState, ms: number): GameState {
     if (surges !== null) {
       const flight = flown(shell, husks, { surges, unrest, front: () => byWaxIn(shell, edge, wax), pace, senders, still: acting.still });
       husks = flight.husks;
+      const died = t.husksDied;
       if (flight.surged) t.surges++;
       for (const { target: key } of flight.arriving) {
         // A husk that finds its cell taken back, or no longer of the front, strikes nothing.
@@ -324,6 +332,18 @@ function playMs(state: GameState, ms: number): GameState {
         changes.push({ step: played, won: false, cell: key });
         survey();
       }
+      // A Riposte: each that died on wax costs the front its strike again, and what that wears open is taken in the next second.
+      if (acting.riposte !== null && t.husksDied > died) {
+        const { strike: minutes, cools } = acting.riposte;
+        const times = 60 * (t.husksDied - died);
+        for (const { key, strike } of struck.front) {
+          const c = onKey.get(key);
+          if (c !== undefined && strike > 0) c.hold = Math.max(0, c.hold - strike * minutes * times);
+        }
+        hero = cooled(hero, cools * times);
+        opened();
+        plan = null;
+      }
     }
     // 6. The Hero's abilities act a second less; as one ends, all is read again without it.
     if (hero !== null && Object.values(hero.uses).some(isActing)) {
@@ -335,6 +355,7 @@ function playMs(state: GameState, ms: number): GameState {
         groundworks = raised;
         acting = actingOf(shell, hero);
         writeBack(cells, worked);
+        if (ended.includes('lullaby')) Object.assign(cells, lulled(shell, cells, hero));
         survey();
       }
     }

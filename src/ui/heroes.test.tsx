@@ -6,7 +6,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { allWon } from '../engine/heroes.test-helper';
 import { NO_HEROES } from '../engine/state';
 import { alsoHeld } from '../engine/ground.test-helper';
-import { FORMS, HERO_ABILITIES, HERO_IDS, type Form, type GameState, type HeroAbilityId, type HeroId, type ShellId } from '../engine/engine';
+import { demonsOf, FORMS, HERO_ABILITIES, HERO_IDS, shellOf, turnsAny, type Form, type GameState, type HeroAbilityId, type HeroId, type ShellId } from '../engine/engine';
 import { ABILITY_NAMES, abilityLine, HERO_STORIES, upgradeLine } from './heroWords';
 import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
 
@@ -81,7 +81,7 @@ describe('winning, growing and choosing a Hero', () => {
   it('shows the Hero and its slots as cells, those in no slot under them, and tells the one chosen', () => {
     const app = architect('lilith');
     expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary']);
-    expect([...sheet(app)!.querySelectorAll('.hero-rest .hex-cell')].map((b) => b.getAttribute('aria-label'))).toEqual(['Keystone, not had yet']);
+    expect([...sheet(app)!.querySelectorAll('.hero-rest .hex-cell')].map((b) => b.getAttribute('aria-label'))).toEqual(['Keystone, not had yet', 'Footings, not had yet', 'Buttress, not had yet']);
     expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Architect 2 renown');
     app.click(cellNamed(app, 'Sanctuary'));
     expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Sanctuary 2 renown');
@@ -115,6 +115,9 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(inSheet(app, 'In place of Raising day'));
     expect(inSlots(app)).toEqual(['keystone', 'sanctuary']);
     expect(cellNamed(app, 'Raising day')!.closest('.hero-rest')).not.toBeNull();
+    // The next asks one more.
+    app.click(cellNamed(app, 'Footings, not had yet'));
+    expect(sheet(app)!.querySelector('[aria-label="Footings, 4 renown"]')).not.toBeNull();
   });
 
   it('sells the third slot once there is a third ability for it, and the ability goes in', () => {
@@ -218,6 +221,34 @@ describe('setting a Hero ability off', () => {
     expect(app.host.state.value.hero!.uses.warCry).toBeDefined();
   });
 
+  it('says why a Breach or a Lullaby goes nowhere, and what they have done where they went', () => {
+    const at = (ability: HeroAbilityId, other: HeroAbilityId, hero: HeroId, shell: ShellId) => {
+      const s = opened(shell);
+      return playing(acted({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } }, { type: 'lead', hero, slots: [{ ability, form: 'plain' }, { ability: other, form: 'plain' }], at: 0 }));
+    };
+    const says = (app: Playing, ability: HeroAbilityId) => {
+      over(app, slot(app, ability));
+      return reads(app);
+    };
+    expect(says(at('breach', 'warCry', 'warrior', 'lilith'), 'breach')).toBe('Breachno cell here turns anything away');
+    const breach = at('breach', 'warCry', 'warrior', 'gamaliel');
+    expect(says(breach, 'breach')).toBe('Breachpick a cell of the shell’s');
+    const shell = shellOf(breach.host.state.value);
+    const cells = Object.keys(breach.host.state.value.map.cells).filter((k) => breach.host.state.value.map.cells[k]!.side === 'shell');
+    pick(breach, cells.find((k) => !turnsAny(shell, k))!);
+    expect(reads(breach)).toBe('Breachthis cell turns nothing away');
+    const demon = Object.keys(demonsOf(shell))[0]!;
+    pick(breach, demon);
+    breach.click(slot(breach, 'breach'));
+    expect(marked(breach)).toBe(1);
+    expect(textOf(breach.root.querySelector('.inspector'))).toMatch(/, breached · turns nothing/);
+    const lullaby = at('lullaby', 'highSummer', 'matriarch', 'gamaliel');
+    expect(says(lullaby, 'lullaby')).toBe('Lullabypick a demon');
+    pick(lullaby, demon);
+    lullaby.click(slot(lullaby, 'lullaby'));
+    expect(textOf(lullaby.root.querySelector('.inspector'))).toMatch(/asleep · Lullaby acts 25:00/);
+  });
+
   it('marks nothing on the map for one that isn’t aimed', () => {
     const app = playing(led('warrior', 'warCry', 'charge'));
     app.click(slot(app, 'warCry'));
@@ -244,7 +275,7 @@ describe('the words', () => {
     for (const ability of Object.values(HERO_ABILITIES).flat())
       (['first', 'second'] as const).forEach((form) => {
         const minutes = upgradeLine(ability, form).match(/(\d+) min/)?.[1];
-        if (minutes !== undefined) expect(abilityLine(ability, form), ABILITY_NAMES[ability]).toContain(`for ${minutes} minutes`);
+        if (minutes !== undefined) expect(abilityLine(ability, form), ABILITY_NAMES[ability]).toMatch(new RegExp(`for ${minutes} minutes`, 'i'));
       });
   });
 });

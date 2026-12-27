@@ -22,6 +22,8 @@ export interface Cell {
   readonly side: Side;
   readonly hold: Num;
   readonly yield: Yield;
+  /** Whether the demon on it sleeps under a Lullaby (spec 09, Heroes), which `lulled` keeps with its use. */
+  readonly asleep?: true;
 }
 
 /** The map as the state keeps it: the seed its deposits were rolled from, and every cell by key. */

@@ -2,14 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { SAVE_VERSION } from './migrations';
-import { renown, type GameState, type HeroAbilityId } from '../engine/engine';
+import { demonsOf, renown, shellOf, type GameState, type HeroAbilityId } from '../engine/engine';
 import { D, toNumber } from '../engine/num';
 import { NO_HEROES, type Heroes } from '../engine/state';
+import { acted } from '../engine/cadence.test-helper';
+import { allWon } from '../engine/heroes.test-helper';
 import { crafted } from '../engine/ground.test-helper';
 import { saved } from '../engine/saved.test-helper';
 import { fakeStorage, KEY } from './store.test-helper';
 
 const text = (state: unknown, version: number): string => JSON.stringify({ format: 'hive', version, revision: 1, savedAt: 0, state: encode(state as GameState) });
+
+/** `s` led by a Matriarch whose Lullaby acts on `demon`. */
+const lulledBy = (s: GameState, demon: string): GameState => {
+  const met = { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] } };
+  return acted(met, { type: 'lead', hero: 'matriarch', slots: [{ ability: 'lullaby', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'lullaby', cell: demon, at: 0 });
+};
 
 /** An Architect with a Sanctuary acting and a Raising day cooling down, whose Work stands uncounted. */
 const architect = {
@@ -115,5 +123,19 @@ describe('version 49 of the save: the Hero (spec 09, Heroes; #537)', () => {
       missing: undefined,
     };
     for (const [name, hero] of Object.entries(refused)) expect(createSaveStore(fakeStorage()).importText(text({ ...crafted({}), hero }, SAVE_VERSION)).ok, name).toBe(false);
+  });
+});
+
+describe('what the fourth and fifth Hero abilities keep', () => {
+  it('comes back: a demon a Lullaby has asleep, and a Work the Lodge doesn’t count', () => {
+    const s = crafted({}, 200, 'gamaliel');
+    const demon = Object.keys(demonsOf(shellOf(s)))[0]!;
+    const kept = { ...lulledBy(s, demon), groundworks: { '1,0': { kind: 'granary' as const, work: 0, stands: true, free: true as const } } };
+    const storage = fakeStorage();
+    createSaveStore(storage).save(kept);
+    const back = createSaveStore(storage).load()!;
+    expect(back.map.cells[demon]).toMatchObject({ side: 'shell', asleep: true });
+    expect(back.hero).toEqual(kept.hero);
+    expect(back.groundworks).toEqual(kept.groundworks);
   });
 });
