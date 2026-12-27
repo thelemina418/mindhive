@@ -141,6 +141,10 @@
   margin-top: 0.1875rem;
 }
 
+.inspector-powers {
+  margin-top: 0.375rem;
+}
+
 /* What a demon does (#471): the main thing about its cell, in ink on its own line. */
 .inspector-rule {
   margin-top: 0.1875rem;
@@ -232,7 +236,7 @@
   margin-top: 0.25rem;
 }
 
-/* ---------- Two columns: who and what happens to it, beside what decides it and the bees. ---------- */
+/* ---------- Two columns: who and what happens to it, beside what decides it and the bees. The last row is never less than it holds, so a full card scrolls and no group runs over another (#575). ---------- */
 
 @container foot (min-width: 34rem) {
   .inspector {
@@ -240,7 +244,7 @@
   }
 
   .inspector-read {
-    grid-template: 'who main' auto 'says main' 1fr 'says bees' auto / minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template: 'who main' auto 'who bees' auto 'says bees' minmax(min-content, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr);
   }
 
   .inspector-who {

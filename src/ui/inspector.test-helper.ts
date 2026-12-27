@@ -36,5 +36,5 @@ export function inspectorText(root: Element): string[] | null {
   const facts = all(aside, '.inspector-facts .fact').map(rowOf);
   const second = facts.findIndex((f) => /^(Comb|Queen powers|Unrest) · /.test(f));
   const at = second < 0 ? facts.length : second;
-  return [head, ...all(aside, '.inspector-lead').map(labOf), ...all(aside, '.inspector-sum').map(sumOf), ...all(aside, 'tbody tr').map(crewOf), ...facts.slice(0, at), ...all(aside, '.inspector-walls').map(labOf), ...facts.slice(at)];
+  return [head, ...all(aside, '.inspector-lead').map(labOf), ...all(aside, '.inspector-sum').map(sumOf), ...all(aside, 'tbody tr').map(crewOf), ...facts.slice(0, at), ...all(aside, '.inspector-walls').map(labOf), ...facts.slice(at), ...all(aside, '.inspector-powers .fact').map(rowOf)];
 }

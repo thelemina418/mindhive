@@ -105,6 +105,8 @@ describe('the Queen powers on the Tree (spec 09, What lasts)', () => {
     app.redraw();
     const lines = inspector(app.root);
     expect(lines.at(-1)).toBe('Queen powers · hatching ×3');
+    // By the emblem, not among what decides the cell (#575).
+    expect(app.root.querySelector('.inspector-who .inspector-powers')).not.toBeNull();
     expect(lines.length).toBeLessThanOrEqual(5);
     // Read-only: powers are bought on the Tree, never on the hive screen.
     expect([...app.root.querySelectorAll('button')].some((b) => /jelly/.test(b.getAttribute('aria-label') ?? ''))).toBe(false);
