@@ -34,7 +34,7 @@ describe('the slot', () => {
     expect(permits(tended(44), { type: 'buySlot' })).not.toBe(true);
     const bought = then(tended(), { type: 'buySlot' });
     expect(bought.jelly).toEqual(D(15));
-    expect(bought.second).toEqual({ hive: null, swapsAt: 'fall' });
+    expect(bought.second).toEqual({ hive: null, swapsAt: 'fall', slot: 0 });
     expect(permits({ ...bought, jelly: D(100) }, { type: 'buySlot' })).not.toBe(true);
     expect(permits(then(tended(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null }), { type: 'buySlot' })).not.toBe(true);
   });
@@ -96,6 +96,8 @@ describe('the two hives', () => {
     const other = then(s, { type: 'swap' });
     expect([other.ladder.shell, resting(other).shell]).toEqual(['gamaliel', 'lilith']);
     expect(then(other, { type: 'swap' })).toEqual(s);
+    // Each keeps its slot (#611): it is the one that plays that changes.
+    expect([s.second!.slot, other.second!.slot]).toEqual([1, 0]);
     expect(permits(focused(s, 1), { type: 'swap' })).not.toBe(true);
   });
 

@@ -155,10 +155,11 @@ export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | '
 /** When the hive at rest takes over in a session: at the `fall` of the shell's heart, or once its `last` cell is taken. */
 export type SwapsAt = 'fall' | 'last';
 
-/** The second slot, bought: the hive that rests in it, null while it is empty, and when the two change places by themselves. */
+/** The second slot, bought: the hive at rest, null while there is none, and when the two change about by themselves. Each hive keeps its slot, the first or the second, whichever plays: `slot` is the one the hive that plays is in (#611). */
 export interface SecondSlot {
   readonly hive: RestingHive | null;
   readonly swapsAt: SwapsAt;
+  readonly slot: 0 | 1;
 }
 
 /** The honey an attempt on `id` starts with: the shell's own where play has set it (ADR 0019), else `honey.start`. */

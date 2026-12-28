@@ -30,7 +30,7 @@ export const offersSlot = (state: Pick<GameState, 'second' | 'ladder'>): boolean
 export const mayBuySlot = (state: GameState): boolean => offersSlot(state) && gte(state.jelly, slotPrice());
 
 /** `state` with the slot paid for, empty. */
-export const buySlot = (state: GameState): GameState => ({ ...state, jelly: sub(state.jelly, slotPrice()), second: { hive: null, swapsAt: 'fall' } });
+export const buySlot = (state: GameState): GameState => ({ ...state, jelly: sub(state.jelly, slotPrice()), second: { hive: null, swapsAt: 'fall', slot: 0 } });
 
 /** `state` as its hive rests: all that is its own. */
 export const atRest = ({ ladder, heroes, vows, nextVows, mark, orders, honey, map, buildings, combs, regnum, woken, levels, groundworks, hero, wax, husks, hive }: GameState): RestingHive => ({
@@ -59,10 +59,13 @@ export function playing(state: GameState, { shell, next, ...own }: RestingHive):
   return { ...state, ...own, ladder: { ...state.ladder, shell }, heroes: { ...state.heroes, next } };
 }
 
-/** `state` with its two hives changed about; the same state with one. */
+/** The slot that `slot` is not. */
+const otherSlot = (slot: 0 | 1): 0 | 1 => (slot === 0 ? 1 : 0);
+
+/** `state` with its two hives changed about, each still in its own slot; the same state with one. */
 export function swapped(state: GameState): GameState {
   const { second } = state;
-  return second?.hive ? { ...playing(state, second.hive), second: { ...second, hive: atRest(state) } } : state;
+  return second?.hive ? { ...playing(state, second.hive), second: { ...second, hive: atRest(state), slot: otherSlot(second.slot) } } : state;
 }
 
 /** Whether a second hive may be begun: its slot is empty. */
@@ -84,7 +87,7 @@ export function planningSecond(state: GameState): GameState {
 
 /**
  * `state` with a second hive begun as it was planned (the shell marked, the
- * vows taken and the Hero planned), playing, the first at rest as it stood
+ * vows taken and the Hero planned), playing in the empty slot, the first at rest as it stood
  * with its plan begun afresh. The Hero who leads the first stays with it: a
  * second with no other planned begins with none, and one may be chosen in
  * the tending it begins in.
@@ -93,7 +96,7 @@ export function beginSecond(state: GameState): GameState {
   if (!mayBeginSecond(state)) return state;
   const first = atRest({ ...state, mark: 'highest', nextVows: NO_VOWS, heroes: { ...state.heroes, next: null } });
   // Its ground is laid out from a seed of its own: the first hive's next swarm takes the one after the first's.
-  const apart: GameState = { ...state, hero: null, map: { ...state.map, seed: toSeed(nextSeed(state.map.seed) ^ 0x2545f491) }, second: { ...state.second!, hive: first } };
+  const apart: GameState = { ...state, hero: null, map: { ...state.map, seed: toSeed(nextSeed(state.map.seed) ^ 0x2545f491) }, second: { ...state.second!, hive: first, slot: otherSlot(state.second!.slot) } };
   return arrive(apart, secondTo(state));
 }
 

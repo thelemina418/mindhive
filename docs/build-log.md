@@ -8317,3 +8317,7 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: two tokens, `hero-warrior` and `hero-matriarch` (the Architect's is honey), set by `data-hero` in `hero-art.css`; the portrait on a hive's cell (`HiveCell.tsx`).
 
 **Drawn and not taken**: the emblem on each colour, portraits all on honey, a portrait filling the whole cell, and a rose for the Matriarch, which is too near the Warrior's red.
+
+## 611: each hive keeps its slot
+
+**Built**: `second.slot`, the slot of the hive that plays, turned over at every swap; the line over the map and the sheet of the two read it (`SecondHive.tsx`). The save is at version 58. Which of two hives began first was never kept, so an older save has them in the Heroes' order.

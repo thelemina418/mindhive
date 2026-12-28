@@ -70,11 +70,11 @@ describe('the slot', () => {
     await click(app, 'Begin');
     expect(state(app).ladder.shell).toBe('lilith');
     expect(app.root.querySelector('svg.map')).not.toBeNull();
-    expect(slots(app)).toEqual(['The hive at Galleria, playing *', 'Swap to the hive at Braula']);
+    expect(slots(app)).toEqual(['Swap to the hive at Braula', 'The hive at Galleria, playing *']);
   });
 
   it('turns Plan back to the next hive by the cell of the one that plays, and by leaving the page', async () => {
-    const app = playing({ ...tended(), second: { hive: null, swapsAt: 'fall' } });
+    const app = playing({ ...tended(), second: { hive: null, swapsAt: 'fall', slot: 0 } });
     const title = () => text(app.root.querySelector('.tree-title'));
     await click(app, 'Plan a second hive');
     expect(title()).toBe('Plan your second hive');
@@ -113,7 +113,9 @@ describe('the two side by side', () => {
     await click(app, 'once every cell is taken');
     expect(pressed()).toBe('once every cell is taken');
     expect(state(app).second!.swapsAt).toBe('last');
-    expect(hives()[1]!.disabled).toBe(true);
+    // Each has kept its side (#611).
+    expect(hives().map((x) => text(x.querySelector('.second-word')))).toEqual(['At rest', 'Playing']);
+    expect(hives()[0]!.disabled).toBe(true);
   });
 });
 
@@ -123,7 +125,7 @@ describe('swapping', () => {
     const app = playing(withSecond(tended(), 'lilith'));
     expect(slots(app)).toEqual(['The hive at Braula, playing *', 'Swap to the hive at Galleria']);
     await click(app, 'Swap to the hive at Galleria');
-    expect([state(app).ladder.shell, ...slots(app)]).toEqual(['lilith', 'The hive at Galleria, playing *', 'Swap to the hive at Braula']);
+    expect([state(app).ladder.shell, ...slots(app)]).toEqual(['lilith', 'Swap to the hive at Braula', 'The hive at Galleria, playing *']);
     // The player has just done it: nothing says the hive has moved.
     expect(app.root.querySelector('.moved')).toBeNull();
     const press = async () => {

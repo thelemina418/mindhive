@@ -980,7 +980,7 @@ From the author's play, 2026-12-28 ([ADR 0040](../adr/0040-a-second-hive-waits-i
 From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive being planned, so it was an odd place to buy and begin another; and coming back to find the hive on another shell was disorienting. No rule of play changes, and no save.
 
 - **A hive among others is one cell, split down its middle**: the Hero's emblem on honey at the left, the shell's sigil on its hue at the right.
-- **Both stand on the line over the map**, on every view, the one playing marked. Pressing the other swaps, as `S` does. Not laid over the map: no corner of it is free on every shell.
+- **Both stand on the line over the map**, on every view, the one playing marked. Each keeps its slot, there and on the sheet, whichever plays and wherever it swarms, so the mark moves and they don't *(#611; the one playing stood first)*. Pressing the other swaps, as `S` does. Not laid over the map: no corner of it is free on every shell.
 - **A sheet beside them sets the two side by side**, larger, each pressed to play it, with the choice of when they swap in a session.
 - **The slot is bought on the Queen's sheet**, under the powers. Bought, it is an open cell on the line until it is filled.
 - **Pressing the open cell turns Plan to the second hive**: the page's heading says so, the first's shell and Hero can't be chosen, and the foot ends in `Begin`. There is no sheet to confirm it, as nothing is left. The cell of the hive that plays turns Plan back, and so does leaving the page.

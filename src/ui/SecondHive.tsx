@@ -1,7 +1,7 @@
 /**
  * The second hive (spec 09, The second hive; #602, #605). On the line over
- * the map, in every view, both hives stand as cells (`HiveSlots`): the one
- * playing marked, the other pressed to change them about, which costs
+ * the map, in every view, both hives stand as cells (`HiveSlots`), each in
+ * the slot it keeps (#611): the one playing marked, the other pressed to change them about, which costs
  * nothing and the same press undoes. Beside them the way to the sheet that
  * sets the two side by side, larger, each pressed to play it, with the
  * choice of when they change places in a session. The slot is bought on the
@@ -22,6 +22,9 @@ import { sender } from './send';
 
 const SWAP: Intent = { type: 'swap' };
 
+/** The hive that plays and the other, each in the slot it keeps. */
+const inSlots = <T,>(s: GameState, plays: T, other: T): readonly [T, T] => (s.second!.slot === 0 ? [plays, other] : [other, plays]);
+
 export interface HiveSlotsProps {
   state: GameState;
   dispatch: (action: Action) => void;
@@ -38,26 +41,30 @@ export function HiveSlots({ state: s, dispatch, now, view, second, onSecond }: H
   if (s.second === null) return null;
   const rests = s.second.hive === null ? null : playing(s, s.second.hive);
   const planning = rests === null && second.value && view.value === 'tree';
+  const plays = (
+    <button key={s.second.slot} type="button" class="slot" aria-pressed={!planning} aria-label={`The hive at ${within(shellOf(s))}, playing`} onClick={() => (second.value = false)}>
+      <HiveCell state={s} />
+    </button>
+  );
+  const other =
+    rests === null ? (
+      <button key={1 - s.second.slot} type="button" class="slot" aria-pressed={planning} aria-label="Plan a second hive" onClick={onSecond}>
+        <EmptyCell />
+      </button>
+    ) : (
+      <button key={1 - s.second.slot} type="button" class="slot" aria-pressed={false} aria-label={`Swap to the hive at ${within(shellOf(rests))}`} disabled={permits(s, SWAP) !== true} onClick={() => sender(s, dispatch, now)(SWAP)}>
+        <HiveCell state={rests} />
+      </button>
+    );
   return (
     <span class="hive-slots" role="group" aria-label="Hives">
-      <button type="button" class="slot" aria-pressed={!planning} aria-label={`The hive at ${within(shellOf(s))}, playing`} onClick={() => (second.value = false)}>
-        <HiveCell state={s} />
-      </button>
-      {rests === null ? (
-        <button type="button" class="slot" aria-pressed={planning} aria-label="Plan a second hive" onClick={onSecond}>
-          <EmptyCell />
+      {inSlots(s, plays, other)}
+      {rests !== null && (
+        <button type="button" class="more" aria-label="The two hives" aria-haspopup="dialog" onClick={() => (open.value = true)}>
+          <svg viewBox="0 0 10 6" aria-hidden="true">
+            <path d="M1 1l4 4 4-4" />
+          </svg>
         </button>
-      ) : (
-        <>
-          <button type="button" class="slot" aria-pressed={false} aria-label={`Swap to the hive at ${within(shellOf(rests))}`} disabled={permits(s, SWAP) !== true} onClick={() => sender(s, dispatch, now)(SWAP)}>
-            <HiveCell state={rests} />
-          </button>
-          <button type="button" class="more" aria-label="The two hives" aria-haspopup="dialog" onClick={() => (open.value = true)}>
-            <svg viewBox="0 0 10 6" aria-hidden="true">
-              <path d="M1 1l4 4 4-4" />
-            </svg>
-          </button>
-        </>
       )}
       {open.value && rests !== null && <HivesSheet state={s} dispatch={dispatch} now={now} onClose={() => (open.value = false)} />}
     </span>
@@ -72,18 +79,22 @@ function HivesSheet({ state: s, dispatch, now, onClose }: Pick<HiveSlotsProps, '
     <Modal class="report-modal" card="report second-sheet" label="Two hives" kind="hives" onDismiss={onClose} opensOn=".second-close">
       <h2>Two hives</h2>
       <div class="second-pair">
-        <Stands state={s} on onPick={onClose} />
-        <Stands
-          state={swapped(s)}
-          onPick={
-            may
-              ? () => {
-                  send(SWAP);
-                  onClose();
-                }
-              : null
-          }
-        />
+        {inSlots(
+          s,
+          <Stands key="plays" state={s} on onPick={onClose} />,
+          <Stands
+            key="rests"
+            state={swapped(s)}
+            onPick={
+              may
+                ? () => {
+                    send(SWAP);
+                    onClose();
+                  }
+                : null
+            }
+          />,
+        )}
       </div>
       <When at={s.second!.swapsAt} send={send} />
       <div class="report-actions">

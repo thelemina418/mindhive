@@ -300,7 +300,7 @@ const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: 
 function secondFits(s: GameState): boolean {
   const { second } = s;
   if (second === null) return true;
-  if (!isPlain(second) || (second.swapsAt !== 'fall' && second.swapsAt !== 'last')) return false;
+  if (!isPlain(second) || (second.swapsAt !== 'fall' && second.swapsAt !== 'last') || (second.slot !== 0 && second.slot !== 1)) return false;
   const { hive } = second;
   if (hive === null) return true;
   if (!isPlain(hive) || !Object.keys(AT_REST).every((k) => k in hive) || hive.shell === s.ladder.shell) return false;
