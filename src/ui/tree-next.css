@@ -1,8 +1,7 @@
 /* The Tree's header, the vows (`Vows.tsx`) and the powers of the spheres with the sheet that lists them (`Spheres.tsx`; #586). Imported after tree-queen.css. */
 
 .tree-title {
-  grid-column: 1 / -1;
-  margin: 0 0 0.875rem;
+  margin: 0 0 0.75rem;
   font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.875rem;
@@ -139,7 +138,7 @@
   gap: 0.25rem;
 }
 
-/* ---------- The powers of the spheres: those active, as the Queen's stand. ---------- */
+/* ---------- The powers of the spheres: the way in, under the Tree. ---------- */
 
 .sphere-emblem {
   flex: none;
@@ -151,20 +150,18 @@
   width: 100%;
 }
 
-.spheres-place .queen-row ul {
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+.spheres-open {
+  width: 100%;
+  margin-top: 1rem;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
 }
 
-.spheres-place .queen-row li {
-  display: block;
-}
-
-.spheres-place .queen-row li :is(b, span) {
-  display: block;
-}
-
-.spheres-place .queen-row li b {
-  font-size: 1rem;
+.spheres-open .sphere-emblem {
+  grid-row: span 2;
+  width: 2.5rem;
 }
 
 /* ---------- The sheet: each of them, active or with what it needs. ---------- */

@@ -94,10 +94,10 @@ describe('who leads, on the Tree (#577)', () => {
 
   it('says what each ability of the one shown does, and how long it takes to come back (#584)', async () => {
     const page = opened(led());
-    const rows = () => [...page.root.querySelectorAll('.hero-abilities > li')].map((li) => [text(li.querySelector('b')), text(li.querySelector('b + span')), text(li.querySelector('.back'))]);
+    const rows = () => [...page.root.querySelectorAll('.hero-abilities > li')].map((li) => [text(li.querySelector('b')), text(li.querySelector('.does')), text(li.querySelector('.back'))]);
     expect(rows().map((r) => r[0])).toEqual(['Breach', 'Charge']);
     expect(rows()[1]![1]).toBe('Soldiers crowding work in full for 10 minutes.');
-    for (const [, , back] of rows()) expect(back).toMatch(/^\d+ min of focus to come back$/);
+    for (const [, , back] of rows()) expect(back).toMatch(/^back in \d+ min$/);
     await page.click('Matriarch, not won yet', '.hero-cells');
     expect(rows().map((r) => r[0])).toEqual(['High summer', 'Call to arms']);
   });
@@ -111,12 +111,13 @@ describe('who leads, on the Tree (#577)', () => {
     expect(shown(page.root)).toEqual(['Architect', 'Leads this hive']);
   });
 
-  it('shows any of them in a session, choosing none', async () => {
+  it('plans the next hive’s in a session too, this one led as it was (#589)', async () => {
     const s = led();
     const page = opened(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! }));
     await page.click('Architect', '.hero-cells');
-    expect(shown(page.root)).toEqual(['Architect', 'Not leading the next hive: chosen in tending']);
-    expect(chosen(page.root)).toEqual(['Warrior']);
-    expect(page.state.heroes.next).toBeNull();
+    expect(shown(page.root)).toEqual(['Architect', 'Leads the next hive']);
+    expect(chosen(page.root)).toEqual(['Architect']);
+    expect(page.state.hero?.id).toBe('warrior');
+    expect(page.state.session.mode).toBe('focus');
   });
 });

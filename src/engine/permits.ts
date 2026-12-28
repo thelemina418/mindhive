@@ -99,7 +99,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   lead: { waits: TENDING, legal: (s, a) => mayLead(s, a.hero, a.slots) },
   pickItem: { waits: TENDING, legal: (s, a) => mayPick(s, a.hero) },
   growHero: { waits: TENDING, legal: (s, a) => mayGrow(s, a.hero, a.grows) },
-  planHero: { waits: TENDING, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
+  planHero: { waits: ANY, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
   setOff: { waits: TENDING, legal: (s, a) => maySetOff(s, a.ability, a.cell) },
   setLimit: { waits: TENDING, legal: (s, a) => mayLimit(s, a.limit) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
@@ -109,9 +109,9 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
-  // Planning the next hive waits for nothing: only the swarm by hand does (#586).
+  // Planning the next hive waits for nothing, its Hero and auto-swarm too: only the swarm by hand does (#586, #589).
   mark: { waits: ANY, legal: (s, a) => mayMark(s, a.shell) },
-  setAutoSwarm: { waits: TENDING, legal: (s, a) => showsSwarm(s) && s.autoSwarm !== a.on },
+  setAutoSwarm: { waits: ANY, legal: (s, a) => showsSwarm(s) && s.autoSwarm !== a.on },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: ANY, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: ANY, legal: (s, a) => maySetAsideVow(s, a.vow) },

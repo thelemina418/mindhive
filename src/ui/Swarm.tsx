@@ -1,7 +1,8 @@
 /**
  * The foot of the Tree (spec 06, Between shells; #577, #579): always in view
  * under the page. At its left the next hive, its shell, who leads it and its
- * vows, all chosen on the page above; under them whether auto-swarm is on and
+ * vows, all chosen on the page above, and the bounty that shell would pay
+ * under them (#589); under them whether auto-swarm is on and
  * what will happen when the shell's heart falls (`swarmLine`). At its right
  * `Swarm`, the page's main action: in honey once the shell is banished,
  * outlined while it stands, for leaving then earns nothing, and disabled in a
@@ -10,9 +11,10 @@
  * it changes. This hive is on the panel's head (`HeroGroup.tsx`).
  */
 import { useSignal } from '@preact/signals';
-import { boundOn, fallen, leadsNext, permits, shellById, shellOf, showsHeroes, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, type Action, type GameState } from '../engine/engine';
+import { boundOn, fallen, leadsNext, nextBounty, permits, shellById, shellOf, showsHeroes, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
+import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
 import { lookOf } from './sigils';
@@ -48,10 +50,13 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
         {showsHeroes(s) && (
           <span class="led">
             {hero !== null && <Emblem hero={hero} />}
-            {hero === null ? 'no Hero' : HERO_NAMES[hero]}
+            <span class="led-by">{hero === null ? 'no Hero' : HERO_NAMES[hero]}</span>
           </span>
         )}
         <VowsBound vows={boundOn(to.id, s.ladder.defeats, s.nextVows)} />
+        <span class="pays">
+          bounty <JellyAmount>{nextBounty(s)}</JellyAmount>
+        </span>
       </div>
       <div class="auto-swarm" role="group" aria-label="Auto-swarm">
         <span class="name">Auto-swarm</span>

@@ -75,8 +75,9 @@ function QueenSheet({ state: s, send, powers, onClose }: QueenProps & { powers: 
           <h2>Queen powers</h2>
           <p>Each multiplies what every bee of its building does, in this hive and all after it.</p>
           <p class="queen-jelly">
+            <b>{fmt(s.jelly)}</b>
             <JellyMark />
-            <b>{fmt(s.jelly)}</b> royal jelly
+            <span class="visually-hidden"> </span>royal jelly
           </p>
         </div>
       </div>

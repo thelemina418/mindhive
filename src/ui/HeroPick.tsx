@@ -3,10 +3,9 @@
  * cells that share their edges, each by its emblem, the one chosen filled
  * with ink; and beside them one Hero, by its portrait and its name, with what
  * it always gives, and under both a row for each of its abilities, with what
- * it does and its cooldown (#584). Pressing a cell shows its Hero, in every
- * mode; in tending it also chooses one won, for the next hive, or for this one
- * while it has played nothing. The one shown and not chosen, in a session or
- * not won yet, has a heavy line round its cell, and says why. `Abilities` opens its
+ * it does and its cooldown (#584). Pressing a cell shows its Hero, and chooses
+ * one won for the next hive, in a session too (#589), or in tending for this
+ * one while it has played nothing. The one shown and not chosen, not won yet, has a heavy line round its cell, and says why. `Abilities` opens its
  * page. `permits` answers for each.
  */
 import { useRef, useState } from 'preact/hooks';
@@ -37,7 +36,8 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
   // The Hero looked at, until one is chosen; the one chosen when none is.
   const [looked, look] = useState<HeroId | null>(null);
   if (!showsHeroes(s)) return null;
-  const here = picksHero(s);
+  // This hive's while it may still be chosen; in a session, as always after, the next one's (#589).
+  const here = picksHero(s) && !inSession(s);
   const chosen = here ? s.hero : leadsNext(s);
   if (chosen !== null) kept.current[chosen.id] = chosen.slots;
   const won = heroesWon(s);
@@ -50,15 +50,13 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
       : 'Not won yet: a reliquary holds its item'
     : chosen?.id === shown
       ? `Leads ${hive}`
-      : inSession(s)
-        ? `Not leading ${hive}: chosen in tending`
-        : `Choose who leads ${hive}`;
+      : `Choose who leads ${hive}`;
   const abilities: readonly HeroSlot[] = won.includes(shown) ? slots(shown) : abilitiesOf(s.heroes.trees[shown], shown).map((ability) => ({ ability, form: 'plain' }));
   return (
     <section class="tree-group hero-chosen" aria-label="Hero">
       <div class="tree-head">
         <h2 class="label">Hero</h2>
-        <span>for {hive}</span>
+        {here && <span>for this hive</span>}
       </div>
       <div class="hero-pair">
         <div class="hero-cells" role="group" aria-label={`Who leads ${hive}`}>
@@ -95,11 +93,11 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
         <Portrait hero={shown} id="shown" />
         <div class="hero-chose" aria-live="polite">
           <p class="hero-who">{HERO_NAMES[shown]}</p>
-          <p class="hero-stand">{stands}</p>
-          <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
           <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
             {itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
           </button>
+          <p class="hero-stand">{stands}</p>
+          <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
         </div>
       </div>
       <ul class="hero-abilities" aria-label={`Abilities of the ${HERO_NAMES[shown]}`}>
@@ -111,10 +109,7 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
               </Face>
             </span>
             <span>
-              <b>{ABILITY_NAMES[ability]}</b> <span>{abilityLine(ability, form)}.</span>
-            </span>
-            <span class="back">
-              {cooldownOf(ability, form) / 60} min <span>of focus to come back</span>
+              <b>{ABILITY_NAMES[ability]}</b> <span class="back">back in {cooldownOf(ability, form) / 60} min</span> <span class="does">{abilityLine(ability, form)}.</span>
             </span>
           </li>
         ))}

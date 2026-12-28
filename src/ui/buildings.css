@@ -252,11 +252,6 @@ span.staff.each .of-caste {
   font-weight: 500;
 }
 
-.lever-price .price .caste-mark {
-  width: 0.6875rem;
-  height: 0.6875rem;
-}
-
 /* It can be paid: honey, as the session's control is. */
 button.lever-price:not(:disabled, [data-loses]) {
   background-color: var(--honey);

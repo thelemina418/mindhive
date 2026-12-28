@@ -1,9 +1,13 @@
 import { Fragment } from 'preact';
-import { permits, reportRun, returnReport, shellOf, type Action, type GameState } from '../engine/engine';
+import { permits, reportRun, returnReport, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { BeeMark, HoneyMark, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { ReportRun } from './ReportRun';
 import { lookOf } from './sigils';
+
+/** The lines whose value is an amount of what is drawn, and its mark after it (#589). */
+const COUNTED: Partial<Record<ReportLine['kind'], preact.JSX.Element>> = { honey: <HoneyMark />, bounty: <JellyMark />, completion: <JellyMark />, bees: <BeeMark /> };
 
 export interface ReportsProps {
   state: GameState;
@@ -64,7 +68,12 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
                   <>
                     <span class="sep"> · </span>
                     <span class="reading">
-                      {l.value !== null && <span class="value">{l.value}</span>}
+                      {l.value !== null && (
+                        <span class="value goods-amount">
+                          {l.value}
+                          {COUNTED[l.kind]}
+                        </span>
+                      )}
                       {l.value !== null && l.detail !== null && ' · '}
                       {l.detail !== null && <span class="effect">{l.detail}</span>}
                     </span>

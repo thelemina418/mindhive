@@ -25,7 +25,7 @@
 import { useSignal } from '@preact/signals';
 import { depositReadout, depthOf, HEART, honeyReadout, shellOf, showsWalls, type Action, type DepositReadout, type GameState, type Intent, type Yield, type YieldReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
-import { CasteMark } from './CasteMark';
+import { BeeMark } from './goodsArt';
 import { figure, signed } from './figures';
 import { hex, Corners } from './mapArt';
 import { inSession } from './MarkRow';
@@ -186,8 +186,8 @@ function Raise({ s, d, send }: { s: GameState; d: DepositReadout; send: (intent:
       gain={d.may ? `${signed(d.gain)}/s` : 'too few'}
       price={
         <>
-          <CasteMark mark="worker" />
           {count(d.asks)}
+          <BeeMark />
         </>
       }
       paid="workers"

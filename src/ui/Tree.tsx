@@ -39,15 +39,17 @@ export function TreePage({ state: s, dispatch, now, onHero, onSwarmed }: TreePro
     <>
       <section class="tree-page" aria-label="Tree">
         <div class="tree-sheet">
-          <h1 class="tree-title">Plan your next hive</h1>
-          <section class="tree-group" aria-label="Shells">
-            <ShellTree state={s} send={send} />
-          </section>
+          <div class="tree-left">
+            <h1 class="tree-title">Plan your next hive</h1>
+            <section class="tree-group" aria-label="Shells">
+              <ShellTree state={s} send={send} />
+            </section>
+            <SpheresPlace state={s} />
+          </div>
           <div class="tree-rest">
             <HeroPick state={s} send={send} onHero={onHero} />
             <Vows state={s} send={send} />
             <QueenPlace state={s} send={send} />
-            <SpheresPlace state={s} />
           </div>
         </div>
       </section>

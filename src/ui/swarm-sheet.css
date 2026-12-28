@@ -1,0 +1,110 @@
+/* The sheet that confirms a swarm by hand (`SwarmSheet.tsx`; #579). Imported after tree-plan.css. */
+
+.report-modal:has(> .swarm-sheet) {
+  grid-template-columns: minmax(0, 27rem);
+}
+
+/* Who leaves and for where: two cells that share an edge. */
+.swarm-pair {
+  --pair: 7rem;
+  display: flex;
+  justify-content: center;
+}
+
+.swarm-pair > svg {
+  flex: none;
+  width: calc(var(--pair) * 1.0508);
+  height: calc(var(--pair) * 1.2125);
+}
+
+.swarm-pair > svg + svg {
+  margin-left: calc(var(--pair) * -0.0305);
+}
+
+.swarm-sheet h2 {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.report .swarm-from {
+  text-align: center;
+  color: var(--soft);
+}
+
+.report .swarm-jelly {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.swarm-jelly .goods {
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.375rem;
+}
+
+.swarm-jelly b {
+  margin-right: 0.25rem;
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 2.5rem;
+}
+
+.swarm-sheet section {
+  margin-top: 1rem;
+}
+
+.swarm-sheet h3 {
+  margin: 0;
+  font-size: var(--caption);
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.swarm-sheet dl {
+  margin: 0.25rem 0 0;
+}
+
+.swarm-sheet dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3125rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.swarm-sheet dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.swarm-sheet section:not([data-earned]) :is(dt, dd) {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.report .swarm-behind {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+.swarm-sheet .report-actions button {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.swarm-sheet .swarm-go {
+  font-weight: 600;
+}

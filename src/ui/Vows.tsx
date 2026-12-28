@@ -93,7 +93,8 @@ function Vow({ s, send, r, shell }: { s: GameState; send: (intent: Intent) => vo
           ) : (
             <>
               <b>
-                <JellyMark />+{r.pays}
+                +{r.pays}
+                <JellyMark />
               </b>
               <span>
                 <span class="visually-hidden">royal jelly, </span>once

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell, staysOn } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
@@ -194,7 +194,7 @@ describe('marking (spec 06, Between shells)', () => {
 });
 
 describe('auto-swarm (#577)', () => {
-  it('is turned on and off in tending once a shell has fallen, and is kept through a swarm', () => {
+  it('is turned on and off at any time once a shell has fallen, and is kept through a swarm', () => {
     expect(permits(advanceTo(initialState(5), 0), { type: 'setAutoSwarm', on: true })).toEqual({ refused: true });
     const fell = fallenLilith();
     expect(permits(fell, { type: 'setAutoSwarm', on: false })).toEqual({ refused: true });
@@ -205,7 +205,26 @@ describe('auto-swarm (#577)', () => {
     expect(swarmAt(on)).toMatchObject({ autoSwarm: true, ladder: { shell: 'gamaliel' } });
     expect(swarmAt(fell).autoSwarm).toBe(false);
     const focus = acted(on, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
-    expect(permits(focus, { type: 'setAutoSwarm', on: false })).toEqual({ waits: 'focus' });
+    // In a session too (#589): turned off before the heart falls, the hive stays.
+    expect(acted(focus, { type: 'setAutoSwarm', on: false, at: 15 * MIN })).toMatchObject({ autoSwarm: false, session: { mode: 'focus' } });
+  });
+
+  it('turned on during a session, takes the hive on the moment the heart falls (#589)', () => {
+    const s = staysOn(lastCell());
+    const begun = acted(advanceTo({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } }, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+    expect(advanceTo(begun, 15 * MIN).ladder.shell).toBe('lilith');
+    const on = acted(begun, { type: 'setAutoSwarm', on: true, at: 0 });
+    expect(advanceTo(on, 15 * MIN)).toMatchObject({ ladder: { shell: 'gamaliel' }, session: { mode: 'focus' } });
+  });
+
+  it('counts this shell’s fall in the bounty of a next hive on it again (#589)', () => {
+    const again = { ...lastCell(), mark: 'lilith' as const };
+    expect(nextBounty(staysOn(again))).toBe(30);
+    expect(nextBounty(again)).toBe(8);
+    const { ladder } = lastCell();
+    const beaten = { ...again, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] }, nextVows: { adamant: 1 as const } };
+    // A vow not fulfilled there pays the first bounty again.
+    expect(nextBounty(staysOn(beaten))).toBe(30);
   });
 
   it('is said in one line: where the hive goes the moment the heart falls, or that it stays', () => {

@@ -75,7 +75,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     await app.click('Tend');
     await app.click('Tree');
     expect(group(app.root, 'Shells')).not.toBeNull();
-    expect([...group(app.root, 'Sphere powers')!.querySelectorAll('li')].map((l) => text(l))).toEqual(['Regnum 1 starting cell']);
+    expect(text(group(app.root, 'Sphere powers'))).toBe('Sphere powers 1 of 6 active');
     await app.click('Grimoire');
     expect(titles(app.root)).not.toContain('Achievement');
     expect(inspectorLines(initialState(), HEART).join(' ')).not.toMatch(/Achievement/);
@@ -88,14 +88,11 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
-  it('has those active on the Tree, last, and lists all there are on the sheet, each with its deed (#586)', async () => {
+  it('says under the Tree how many are active, and lists all there are on the sheet, each with its deed (#586, #589)', async () => {
     const app = await fallFrom(underAVow());
     await app.click('Tend');
     await app.click('Tree');
-    const groups = [...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'));
-    expect(groups.at(-1)).toBe('Sphere powers');
-    const place = group(app.root, 'Sphere powers')!;
-    expect([...place.querySelectorAll('li')].map((l) => text(l))).toEqual(['Regnum 1 starting cell', 'Votum wax ×1.05']);
+    expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
     await app.click('Sphere powers 2 of 6 active');
     const sheet = app.root.querySelector('.spheres-sheet')!;
     expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 starting cell, Lilith, active', '2 2 starting cells, 25 h', '3 3 starting cells, 50 h', '4 4 starting cells, 100 h', '5 5 starting cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));

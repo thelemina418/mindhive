@@ -8235,3 +8235,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: `permits` lets `mark`, `takeVow` and `setAsideVow` through in every mode: they write only what the next swarm reads. `vowReadout` reads the vows on any shell, `regnumReadout` gives Regnum's steps in place of its line, and `achievementRows` lists those not held too.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #589 The Tree in one view, the next bounty at its foot, and a bee drawn
+
+**Built**: the next hive's Hero and auto-swarm changed in every mode; the next bounty at the Tree's foot; the sphere powers' way in under the figure, the abilities side by side, and steps for a shorter window, so nothing scrolls from 1280 × 720 up; symbols after their numbers, smaller in the top strip; a bee for the bee count and for a comb's price; the three in the return report.
+
+**Why**: the author's notes on #586 and #587, and that a session shouldn't have to be ended to turn auto-swarm on or off.
+
+**How**: measured at ten window sizes on three saves. `permits` lets `planHero` and `setAutoSwarm` through; the Hero of the hive under way still waits.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
