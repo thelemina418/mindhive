@@ -68,6 +68,7 @@ const toward = (from: string, to: string): Point => {
  */
 export function aims(state: GameState): Aims {
   const plan = strikePlanOf(state);
+  const shell = shellOf(state);
   const lines = new Map<string, Line[]>();
   const line = (from: string, to: string, soldiers: number) => {
     const at = lines.get(from) ?? [];
@@ -76,9 +77,14 @@ export function aims(state: GameState): Aims {
     else at[i] = { ...at[i]!, soldiers: at[i]!.soldiers + soldiers };
     lines.set(from, at);
   };
-  for (const c of plan.front) {
+  // Those throwing past the cells beside theirs stand at the edge nearest where they throw.
+  const over = (from: string, to: string): string => {
+    const beside = neighbours(shell, from);
+    return beside.includes(to) ? to : [...beside].sort((a, b) => distance(a, to) - distance(b, to))[0]!;
+  };
+  for (const c of [...plan.front, ...plan.deep]) {
     if (c.strike === 0) continue;
-    for (const e of c.edges) if (Math.floor(e.soldiers) > 0) line(e.from, c.key, Math.floor(e.soldiers));
+    for (const e of c.edges) if (Math.floor(e.soldiers) > 0) line(e.from, over(e.from, c.key), Math.floor(e.soldiers));
   }
   return { lines };
 }

@@ -15,15 +15,15 @@
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { isOwnWork, nextWorkAt, permits, takesWork, waitsFor, workOn, worksHere, worksOf, type Action, type GameState, type Intent, type WorkKind } from '../engine/engine';
+import { nextWorkAt, permits, takesWork, waitsFor, workOn, worksHere, worksOf, type Action, type GameState, type Intent, type WorkKind } from '../engine/engine';
 import { cellsFor, type Held } from './heldWork';
 import { inSession } from './MarkRow';
 import { sender } from './send';
 import { WORK_LINES, workName } from './workWords';
 import { WorkMark } from './workArt';
 
-/** Whether a Work may be ordered on `cell`, or changed: in tending, a held cell but the Heart, once the Lodge allows a Work or a Raising day acts there that it doesn't count. */
-export const ordersWork = (s: GameState, cell: string): boolean => waitsFor(s, 'orderWork') === null && takesWork(s, cell) && (worksOf(s).may > 0 || isOwnWork(s, cell) || workOn(s, cell) !== null);
+/** Whether a Work may be ordered on `cell`, or changed: in tending, a held cell but the Heart, once the Lodge allows a Work. */
+export const ordersWork = (s: GameState, cell: string): boolean => waitsFor(s, 'orderWork') === null && takesWork(s, cell) && (worksOf(s).may > 0 || workOn(s, cell) !== null);
 
 /** Moves keyboard focus to the Works: the first that may be picked up, else the first. */
 export function focusWorks(root: ParentNode = document): void {
@@ -34,9 +34,9 @@ export function focusWorks(root: ParentNode = document): void {
 /** How the Works stand: one is free to be placed, all are placed, or none is allowed yet. */
 type Standing = 'free' | 'full' | 'none';
 
-const standing = (s: GameState, forCell: string | null): Standing => {
+const standing = (s: GameState): Standing => {
   const { has, may } = worksOf(s);
-  if (has < may || (forCell !== null && isOwnWork(s, forCell))) return 'free';
+  if (has < may) return 'free';
   return may === 0 ? 'none' : 'full';
 };
 
@@ -73,7 +73,7 @@ export function WorksRail({ state: s, dispatch, now, read, forCell, held, onHold
   };
   const none = () => (read.value = null);
   return (
-    <section class="works-rail" aria-label="Works" data-standing={standing(s, forCell)} onPointerLeave={none} onFocusOut={none}>
+    <section class="works-rail" aria-label="Works" data-standing={standing(s)} onPointerLeave={none} onFocusOut={none}>
       <h2>Works</h2>
       <p class="works-count" aria-label={`${has} of ${may} placed`}>
         {has}/{may}

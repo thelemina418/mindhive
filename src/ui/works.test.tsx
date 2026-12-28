@@ -54,7 +54,7 @@ describe('ordering a Work', () => {
     expect(textOf(works(early)!.querySelector('.works-count'))).toBe('0/0');
     // Which level of the Lodge allows the next, there without pointing at any (#587).
     expect(textOf(works(early)!.querySelector('.works-next'))).toBe('first at Lodge 3');
-    expect([...works(early)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-disabled'))).toEqual(Array(5).fill('true'));
+    expect([...works(early)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-disabled'))).toEqual(Array(4).fill('true'));
     expect(read(early, 'granary')).toBe('The Lodge allows the first at level 3.');
     expect(card(early, 'Build a Work')).toBeNull();
     expect(textOf(early.root.querySelector('.work-may'))).toBe('0 of 0 Works placedFirst at Lodge 3');
@@ -68,7 +68,7 @@ describe('ordering a Work', () => {
 
   it('is picked up, says what the cell pointed at would do, and is set down on the one clicked', () => {
     const app = playing(hive(3));
-    expect([...works(app)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-label')!.split(' · ')[1])).toEqual(['Granary', 'Yard', 'Gatehouse', 'Rampart', 'Trench']);
+    expect([...works(app)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-label')!.split(' · ')[1])).toEqual(['Granary', 'Gatehouse', 'Onager', 'Trench']);
     app.click(kind(app, 'granary'));
     expect(kind(app, 'granary').getAttribute('aria-pressed')).toBe('true');
     expect(app.root.querySelector('.held-work')).not.toBeNull();
@@ -101,14 +101,14 @@ describe('ordering a Work', () => {
   it('is put back by a press on it, its button, Escape or a right click, and as a session begins', () => {
     const app = playing(hive(3));
     const back: readonly (() => void)[] = [
-      () => app.click(kind(app, 'yard')),
+      () => app.click(kind(app, 'onager')),
       () => app.click(app.root.querySelector<HTMLButtonElement>('.work-card .put-back') ?? undefined),
       () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
       () => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
       () => app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: app.at() }),
     ];
     for (const [i, put] of back.entries()) {
-      app.click(kind(app, 'yard'));
+      app.click(kind(app, 'onager'));
       expect(app.root.querySelector('.held-work'), String(i)).not.toBeNull();
       put();
       app.pass(16);
@@ -135,7 +135,7 @@ describe('ordering a Work', () => {
   });
 
   it('past what the Lodge allows, goes only in another’s place', () => {
-    const app = playing(has(hive(3), '0,1', 'yard', true));
+    const app = playing(has(hive(3), '0,1', 'onager', true));
     expect(read(app, 'granary')).toBe('Pick it up to put it in place of another.');
     app.click(kind(app, 'granary'));
     expect([...app.root.querySelectorAll('.map [data-takes]')].map((c) => c.getAttribute('data-cell'))).toEqual(['0,1']);
@@ -143,7 +143,7 @@ describe('ordering a Work', () => {
     point(app, '1,0');
     expect(said(app)).toBe('None is free: set it down on another Work.');
     point(app, '0,1');
-    expect(said(app)).toBe('It takes the place of the Yard here.');
+    expect(said(app)).toBe('It takes the place of the Onager here.');
     app.click(on(app, '0,1'));
     expect(app.host.state.value.groundworks).toEqual({ '0,1': { kind: 'granary', work: 0, stands: false } });
   });
@@ -154,9 +154,9 @@ describe('ordering a Work', () => {
     const app = playing(hive(3));
     expect(stands(app)).toBe('free');
     expect(kind(app, 'granary').getAttribute('aria-disabled')).toBe('false');
-    const full = playing(has(hive(3), '0,1', 'yard', true));
+    const full = playing(has(hive(3), '0,1', 'onager', true));
     expect(stands(full)).toBe('full');
-    expect([...works(full)!.querySelectorAll('[data-placed]')].map((b) => b.getAttribute('data-work'))).toEqual(['yard']);
+    expect([...works(full)!.querySelectorAll('[data-placed]')].map((b) => b.getAttribute('data-work'))).toEqual(['onager']);
   });
 
 });

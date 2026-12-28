@@ -28,7 +28,7 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, strikePlanOf, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, strikePlanOf, strikes, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
@@ -101,9 +101,7 @@ export function cellsOf(state: GameState, row: Row): string[] {
     if (row.startsWith('priority:')) return isPriority(row.slice(9)) ? raisesFirst(state, row.slice(9) as Priority) : [];
     switch (row) {
       case 'soldiers':
-        return strikePlanOf(state)
-          .front.filter((c) => c.strike > 0)
-          .map((c) => c.key);
+        return Object.keys(strikes(state));
       case 'workers':
         return [...counts(state)].filter(([, c]) => c.worker > 0).map(([key]) => key);
       case 'room': {

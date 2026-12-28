@@ -8,7 +8,7 @@ export const HERO_TUNING = {
   /** The slots a Hero starts with, and as many abilities to fill them. */
   slots: 2,
   /** The abilities that go to a cell. */
-  aimed: ['quarry', 'sanctuary', 'raisingDay', 'keystone', 'breach', 'lullaby'],
+  aimed: ['quarry', 'sanctuary', 'keystone', 'breach', 'lullaby'],
   /** A use's cooldown, in minutes of credited focus: `cell` for one aimed at a cell that acts for less than that, `other` for the rest. */
   cooldown: { cell: 50, other: 100 },
   /** The passives: the minutes each cell taken cuts off a Warrior's cooldowns, how many Works an Architect's hive may have past those its Lodge allows, and the bees a Matriarch's hive begins with, × this. */
@@ -23,7 +23,7 @@ export const HERO_TUNING = {
     breach: [25, 25, 25],
     riposte: [15, 25, 15],
     sanctuary: [25, 25, 50],
-    raisingDay: [25, 25, 25],
+    movingDay: [25, 50, 25],
     keystone: [50, 50, 50],
     footings: [25, 25, 25],
     buttress: [25, 25, 25],
@@ -41,8 +41,6 @@ export const HERO_TUNING = {
   breach: 0.2,
   /** Each husk that dies on wax costs the front `strike` minutes of the strike it is under, and in its second form cuts `cools` minutes off every cooldown. */
   riposte: { strike: 1, cools: 1 },
-  /** The share of a Raising day's work the cells beside it gain. */
-  raisingDay: 0.5,
   /** What a Work adds is × this. */
   keystone: [2, 2, 3] as Forms,
   /** The walls a cell taken under Footings starts with. */

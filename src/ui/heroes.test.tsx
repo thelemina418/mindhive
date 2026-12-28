@@ -73,7 +73,7 @@ describe('winning, growing and choosing a Hero', () => {
     expect(app.host.state.value.heroes.picked).toEqual(['architect']);
     // It may lead at once, with the two abilities it starts with; the slot not had yet is on its page alone.
     app.click(inSheet(app, 'Lead as the Architect'));
-    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
     expect(group(app)!.querySelector('.section-head')).toBeNull();
     expect(reads(app)).toBe('Always ');
     expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready']);
@@ -81,7 +81,7 @@ describe('winning, growing and choosing a Hero', () => {
 
   it('shows the Hero and its slots as cells, those in no slot under them, and tells the one chosen', () => {
     const app = architect('lilith');
-    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary']);
+    expect(inSlots(app)).toEqual(['movingDay', 'sanctuary']);
     expect([...sheet(app)!.querySelectorAll('.hero-rest .hex-cell')].map((b) => b.getAttribute('aria-label'))).toEqual(['Keystone, not had yet', 'Footings, not had yet', 'Buttress, not had yet']);
     expect(textOf(sheet(app)!.querySelector('h2'))).toBe('Architect 2 renown');
     app.click(cellNamed(app, 'Sanctuary'));
@@ -102,7 +102,7 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(sheet(app)!.querySelector('[aria-label^="Sanctuary: Keeps"]'));
     expect(rows()).toEqual(['Keeps the cells beside it tooPicked', 'Acts for 50 minutesPick']);
     app.click(inSheet(app, 'Lead as the Architect'));
-    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'first' }]);
+    expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'first' }]);
   });
 
   it('buys a third ability, whose upgrades come after it, and puts it in place of another', () => {
@@ -112,10 +112,10 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(sheet(app)!.querySelector('[aria-label="Keystone, 3 renown"]'));
     expect(textOf(sheet(app)!.querySelector('h2 span'))).toBe('1 renown');
     expect(sheet(app)!.querySelectorAll('.hero-upgrades button')).toHaveLength(2);
-    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary']);
-    app.click(inSheet(app, 'In place of Raising day'));
+    expect(inSlots(app)).toEqual(['movingDay', 'sanctuary']);
+    app.click(inSheet(app, 'In place of Moving day'));
     expect(inSlots(app)).toEqual(['keystone', 'sanctuary']);
-    expect(cellNamed(app, 'Raising day')!.closest('.hero-rest')).not.toBeNull();
+    expect(cellNamed(app, 'Moving day')!.closest('.hero-rest')).not.toBeNull();
     // The next asks one more.
     app.click(cellNamed(app, 'Footings, not had yet'));
     expect(sheet(app)!.querySelector('[aria-label="Footings, 4 renown"]')).not.toBeNull();
@@ -132,7 +132,7 @@ describe('winning, growing and choosing a Hero', () => {
     app.click(slotPrice());
     app.click(cellNamed(app, 'Keystone'));
     app.click(inSheet(app, 'Put in the empty slot'));
-    expect(inSlots(app)).toEqual(['raisingDay', 'sanctuary', 'keystone']);
+    expect(inSlots(app)).toEqual(['movingDay', 'sanctuary', 'keystone']);
     app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toHaveLength(3);
   });
@@ -187,7 +187,7 @@ describe('setting a Hero ability off', () => {
   });
 
   it('that is aimed asks for a cell, and goes to the selected one only by its own cell', () => {
-    const app = playing(alsoHeld(led('architect', 'sanctuary', 'raisingDay', 'first'), '2,0'));
+    const app = playing(alsoHeld(led('architect', 'sanctuary', 'movingDay', 'first'), '2,0'));
     const button = () => slot(app, 'sanctuary');
     const may = () => button().getAttribute('aria-disabled') === 'false';
     over(app, button());

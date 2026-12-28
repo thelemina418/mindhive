@@ -23,7 +23,7 @@ import { builderPosts, builtUp, priorityCells, type BuilderPost } from './builde
 import { countedOn, type Counted } from './cell-levels';
 import { counting } from './tally';
 import { frontOf } from './front';
-import { deepOf, sentOver, sighted, type Arms, type Sighted, type StrikeInput, type StrikePlan } from './strike';
+import { pastFront, sentOver, sighted, type Arms, type Sighted, type StrikeInput, type StrikePlan } from './strike';
 import { heartOf, type Cell } from './map';
 import { shellOf } from './shells';
 import { scattered } from './beeline';
@@ -40,8 +40,8 @@ import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './taken-back';
 import { sendersOf, thinnedBy, wallsHeld, wokenOn, type Sender } from './demon-rules';
-import { footed, laidFaster, stoodIn, type Stood } from './work-rules';
-import { actedOn, actingOf, cooled, heals, isActing, lulled, raisedOn, tookGround } from './hero-rules';
+import { footed, laidFaster, movedUp, stoodIn, type Stood } from './work-rules';
+import { actedOn, actingOf, cooled, heals, isActing, keptWith, lulled, tookGround } from './hero-rules';
 
 const STEP_MS = 1000;
 
@@ -118,7 +118,7 @@ function playMs(state: GameState, ms: number): GameState {
   let edge: string[] = [];
   let thinned: ReadonlySet<string> = new Set();
   let senders: Sender[] = [];
-  const most = (key: string): number => wallsHeld(thinned, key, stood.rampart, acting.wax.walls) * takes;
+  const most = (key: string): number => wallsHeld(thinned, key, acting.wax.walls) * takes;
   // The chandlers at work, and the wax each lays a second on a cell at level 0.
   const votum = achievementFactor(state, 'wax');
   let chandlers = 0;
@@ -170,7 +170,7 @@ function playMs(state: GameState, ms: number): GameState {
   const cast = (): void => {
     const at = classes.trained;
     hatch = hatchRate(at.nurses * works.nursery.each, state.queen, state.vows, hatching) * acting.hatch;
-    posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks, acting);
+    posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks);
     muster(called);
     chandlers = at.chandlers;
   };
@@ -191,7 +191,7 @@ function playMs(state: GameState, ms: number): GameState {
     woken = wokenOn(shell, cells, woken);
     stood = stoodIn(groundworks, acting);
     front = frontOf(shell, cells);
-    worked = shellCells(shell, cells, magicPerMelissa(read()) > 0 ? [...front, ...deepOf(shell, cells, front, stood.spire)] : front, state.vows, expansion, (key) => heals(acting, key));
+    worked = shellCells(shell, cells, [...front, ...pastFront(shell, cells, front, magicPerMelissa(read()) > 0, stood)], state.vows, expansion, (key) => heals(acting, key));
     first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
     if (orders.limit !== null && surges !== null) barred = pastThorns(shell, cells, state.vows, began, orders.limit, worked.map((c) => c.key));
@@ -256,10 +256,10 @@ function playMs(state: GameState, ms: number): GameState {
       c.hold -= strike + magic;
       if (c.hold <= 0) taken.add(key);
     }
-    for (const { key, magic } of struck.deep) {
-      if (magic === 0) continue;
+    for (const { key, strike, magic } of struck.deep) {
+      if (strike + magic === 0) continue;
       const c = onKey.get(key)!;
-      c.hold = Math.max(0, c.hold - magic);
+      c.hold = Math.max(0, c.hold - strike - magic);
       if (c.hold === 0) plan = null;
     }
     if (taken.size > 0) {
@@ -267,9 +267,16 @@ function playMs(state: GameState, ms: number): GameState {
       // A cell taken keeps the level it had, if the hive held it before (`levels` is kept beside the map).
       for (const key of taken) cells[key] = { ...cells[key]!, side: 'hive', hold: D(TUNING.holds.hive) };
       for (const key of taken) changes.push({ step: played, won: true, cell: key });
+      if (acting.moving !== null) {
+        const up = movedUp(shell, cells, taken, acting.moving.leaves, groundworks);
+        ({ groundworks } = up);
+        hero = keptWith(hero, up.moves);
+        if (acting.moving.leaves) t.works += up.moves.size;
+      }
       if (acting.footings !== null) {
+        const had = groundworks;
         ({ levels, groundworks } = footed(shell, cells, taken, acting.footings.work, { levels, groundworks }));
-        if (acting.footings.work) t.works += taken.size;
+        if (acting.footings.work) t.works += [...taken].filter((key) => had[key] === undefined).length;
       }
       // Each starts with a wall as the shell's unrest now stands (spec 09, Push back), or a Footings' two.
       if (surges !== null) {
@@ -336,7 +343,7 @@ function playMs(state: GameState, ms: number): GameState {
       if (acting.riposte !== null && t.husksDied > died) {
         const { strike: minutes, cools } = acting.riposte;
         const times = 60 * (t.husksDied - died);
-        for (const { key, strike } of struck.front) {
+        for (const { key, strike } of [...struck.front, ...struck.deep]) {
           const c = onKey.get(key);
           if (c !== undefined && strike > 0) c.hold = Math.max(0, c.hold - strike * minutes * times);
         }
@@ -350,9 +357,6 @@ function playMs(state: GameState, ms: number): GameState {
       const { hero: after, ended } = actedOn(hero);
       hero = after;
       if (ended.length > 0) {
-        const raised = ended.includes('raisingDay') ? raisedOn(hero, groundworks) : groundworks;
-        if (raised !== groundworks) t.works++;
-        groundworks = raised;
         acting = actingOf(shell, hero);
         writeBack(cells, worked);
         if (ended.includes('lullaby')) Object.assign(cells, lulled(shell, cells, hero));

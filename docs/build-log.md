@@ -8279,3 +8279,9 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: twelve names (`src/engine/shells.ts`), a line for what each is, eleven emblems (`src/ui/sigils.ts`) and eleven hues. `within` and `afresh` in `shell-words.ts` say the Gate's name inside a sentence.
 
 **Kept**: every id, and the Grimoire's entry ids, which a save keeps and which are still the old names. `shellOfConcept` goes from one to its shell.
+
+## 601: Onager, Obelisk and Moving day
+
+**Built**: `thrownOn` and `magicOn` in `work-rules.ts`, read by the strike plan (`strike.ts`); `movedUp`, called as ground is taken. An Onager's throw is an edge of the plan like any other, from a cell two away, so the sums on a card and the stall's reckoning read it without knowing. The map writes no count on one, and points an arrow the whole way.
+
+**Went**: the Yard, the Rampart and Raising day, with `hero.own`. The save is at version 56.

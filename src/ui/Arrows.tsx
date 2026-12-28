@@ -25,6 +25,8 @@ export const weightOf = (soldiers: number): number => 0.5 + 0.25 * Math.max(1, M
 /** How far behind the edge an arrow starts, and how far past it its point stands. */
 const TAIL = 1.7;
 const POINT = 4.7;
+/** From the middle of a cell to the middle of the next. */
+const WIDE = Math.hypot(centreOf('1,0').x - centreOf('0,0').x, centreOf('1,0').y - centreOf('0,0').y);
 
 /** One arrow across the edge between the centres `a` and `b`, toward `b`, `w` wide: its outline, round the middle of the edge. */
 function outline(a: { x: number; y: number }, b: { x: number; y: number }, w: number): string {
@@ -33,8 +35,10 @@ function outline(a: { x: number; y: number }, b: { x: number; y: number }, w: nu
   const [mx, my] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
   const head = 2 + w * 0.8;
   const barb = 1.05 + w * 0.75;
+  // A throw past the cells beside it goes the whole way: half of what is more than a cell's width, at either end.
+  const more = Math.max(0, d - WIDE) / 2;
   const at = (along: number, across: number) => `${f2(mx + ux * along - uy * across)},${f2(my + uy * along + ux * across)}`;
-  return [at(-TAIL, w / 2), at(POINT - head, w / 2), at(POINT - head, barb), at(POINT, 0), at(POINT - head, -barb), at(POINT - head, -w / 2), at(-TAIL, -w / 2)].join(' ');
+  return [at(-TAIL - more, w / 2), at(POINT + more - head, w / 2), at(POINT + more - head, barb), at(POINT + more, 0), at(POINT + more - head, -barb), at(POINT + more - head, -w / 2), at(-TAIL - more, -w / 2)].join(' ');
 }
 
 /** One arrow across the edge between the centres `from` and `to`, as heavy as `soldiers` make it: the map's, and the Grimoire's figure of one. */

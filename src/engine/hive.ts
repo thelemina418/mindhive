@@ -9,7 +9,7 @@ import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
 import { byKey, frontOf, shellRecovery } from './front';
-import { deepOf, magicIn, strikePlan, struckIn, type Arms, type StrikeInput, type StrikePlan } from './strike';
+import { pastFront, magicIn, strikePlan, struckIn, type Arms, type StrikeInput, type StrikePlan } from './strike';
 import { queenGives, workingNow, type Workings } from './levers';
 import { unrestOf, huskTakes, laid, layingOn, pastThorns, surgesOf, struckable, waxPrice, type Laid, type Laying } from './husks';
 import { bees } from './training';
@@ -45,10 +45,10 @@ export const strikePerSoldier = (state: DeedsOf, works: Workings): number => wor
 /** Each melissa's magic per second, before a cell's rating: its lever's, and none while the Shrine is unraised. */
 export const magicPerMelissa = (works: Workings): number => (works.shrine.level > 0 ? works.shrine.each : 0);
 
-/** The cells the two arms reach on `cells`: the front's, and with a Shrine at work those deeper that melissae do. */
+/** The cells the two arms reach on `cells`: the front's, and those deeper that an Onager's soldiers or, with a Shrine at work, melissae do. */
 const reachedOn = (shell: Shell, cells: GameState['map']['cells'], magic: boolean, stood: Stood): string[] => {
   const on = frontOf(shell, cells);
-  return magic ? [...on, ...deepOf(shell, cells, on, stood.spire)] : on;
+  return [...on, ...pastFront(shell, cells, on, magic, stood)];
 };
 
 /** The cells among `keys` the orders stop short of (#563, #580): those that would raise unrest past the limit set, and none without one, nor once the shell's heart has fallen. */
@@ -229,7 +229,7 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   if (melissae > 0) out[HEART] = { ...post(HEART), melissae };
   const plan = strikePlanOf(state);
   let striking = 0;
-  for (const c of plan.front) {
+  for (const c of [...plan.front, ...plan.deep]) {
     for (const e of c.edges) {
       if (c.strike === 0 || e.soldiers === 0) continue;
       out[e.from] = { ...post(e.from), soldiers: post(e.from).soldiers + e.soldiers };
@@ -246,7 +246,7 @@ export function buildersNow(state: GameState): BuilderPost[] {
   const shell = shellOf(state);
   const cells = state.map.cells;
   const works = workingNow(state);
-  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each, state.groundworks, actingNow(state));
+  return builderPosts(shell, cells, state.levels, priorityCells(shell, cells, state.orders.priority), state.hive.trained.builders, works.lodge.each, state.groundworks);
 }
 
 /** The shell's unrest now, or null where none of its surges come (`surgesOf`). */
@@ -265,7 +265,7 @@ export function layingNow(state: GameState): Laying[] {
   const { wax } = actingNow(state);
   return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers + calledNow(state).chandlers, {
     takes,
-    most: (key) => wallsHeld(thinned, key, stood.rampart, wax.walls) * takes,
+    most: (key) => wallsHeld(thinned, key, wax.walls) * takes,
     faster: (key) => laidFaster(stood, key) * wax.faster,
     counted: countedOn(shell, cells, state.levels),
     each: works.chandlery.each * achievementFactor(state, 'wax'),

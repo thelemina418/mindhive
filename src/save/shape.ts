@@ -239,7 +239,6 @@ const heroFits = (hero: unknown, cells: Readonly<Record<string, unknown>>): bool
   (isPlain(hero) &&
     (HERO_IDS as readonly unknown[]).includes(hero.id) &&
     slotsOk(hero.id as HeroId, hero.slots) &&
-    (hero.own === null || (typeof hero.own === 'string' && Object.hasOwn(cells, hero.own))) &&
     isPlain(hero.uses) &&
     Object.entries(hero.uses).every(([a, u]) => (hero.slots as HeroSlot[]).some((s) => s.ability === a) && isPlain(u) && Array.isArray(u.cells) && u.cells.every((c) => typeof c === 'string' && Object.hasOwn(cells, c)) && isTime(u.left) && isTime(u.wait) && (u.moved === undefined || u.moved === true)));
 

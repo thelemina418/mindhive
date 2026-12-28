@@ -155,7 +155,7 @@ describe('the Hero planned for the next hive', () => {
     const planned = acted(s, plan);
     expect(planned.hero).toEqual(s.hero);
     const next = swarm(planned);
-    expect(next.hero).toEqual({ id: 'architect', slots: plan.slots, uses: {}, own: null });
+    expect(next.hero).toEqual({ id: 'architect', slots: plan.slots, uses: {} });
     expect(next.heroes.next).toBeNull();
   });
 

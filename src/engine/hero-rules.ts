@@ -10,7 +10,7 @@ import { demonsOf } from './demons';
 import { distance, heartOf, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
-import { FORMS, type Form, type GameState, type Groundworks, type HeroAbilityId, type HeroUse, type HiveHero } from './state';
+import { FORMS, type Form, type GameState, type HeroAbilityId, type HeroUse, type HiveHero } from './state';
 
 /** Every change a Hero makes to a second: 1, none or false where nothing acts. */
 export interface Acting {
@@ -22,8 +22,8 @@ export interface Acting {
   readonly charge: { readonly soldiers: boolean; readonly melissae: boolean };
   /** The cells no husk can take: Sanctuary's. */
   readonly sanctuary: ReadonlySet<string>;
-  /** The cell every builder works on in full, and the share of it the held cells beside gain: Raising day's. */
-  readonly raising: { readonly cell: string; readonly beside: number } | null;
+  /** Whether Works move up onto the cells taken beside them, and each leaves one like it behind: Moving day's. */
+  readonly moving: { readonly leaves: boolean } | null;
   /** The cells whose Work adds × `by` of what it adds: Keystone's. */
   readonly keystone: { readonly cells: readonly string[]; readonly by: number } | null;
   /** The hatching and the training, × these: High summer's. */
@@ -53,7 +53,7 @@ export const NOT_ACTING: Acting = {
   quarry: null,
   charge: { soldiers: false, melissae: false },
   sanctuary: new Set(),
-  raising: null,
+  moving: null,
   keystone: null,
   hatch: 1,
   train: 1,
@@ -115,8 +115,8 @@ function changes(shell: Shell, ability: HeroAbilityId, form: Form, { cells, move
       return { charge: { soldiers: true, melissae: form === 'second' } };
     case 'sanctuary':
       return { sanctuary: new Set(form === 'first' ? [cell, ...neighbours(shell, cell)] : [cell]) };
-    case 'raisingDay':
-      return { raising: { cell, beside: form === 'first' ? T.raisingDay : 0 } };
+    case 'movingDay':
+      return { moving: { leaves: form === 'second' } };
     case 'keystone':
       return { keystone: { cells, by: inForm(T.keystone, form) } };
     case 'highSummer':
@@ -214,10 +214,6 @@ export function tookGround(shell: Shell, cells: Readonly<Record<string, Cell>>, 
   });
 }
 
-/** `groundworks` once a Raising day of `hero` ends: in its second form, the Work under way on its cell stands. */
-export function raisedOn(hero: HiveHero, groundworks: Groundworks): Groundworks {
-  const cell = hero.uses.raisingDay?.cells[0];
-  const work = cell === undefined ? undefined : groundworks[cell];
-  if (work === undefined || work.stands || formOf(hero, 'raisingDay') !== 'second') return groundworks;
-  return { ...groundworks, [cell!]: { ...work, work: 0, stands: true } };
-}
+/** `hero` once Works have moved as `moves` says, from cell to cell: a Keystone goes with its Work. */
+export const keptWith = (hero: HiveHero | null, moves: ReadonlyMap<string, string>): HiveHero | null =>
+  hero === null || moves.size === 0 || !isActing(hero.uses.keystone) ? hero : withUses(hero, (use, ability) => (ability === 'keystone' ? { ...use, cells: use.cells.map((key) => moves.get(key) ?? key) } : use));
