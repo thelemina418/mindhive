@@ -3,7 +3,7 @@
  * who leads a hive, and setting a Hero ability off, both in tending. What an
  * ability does while it acts is `hero-rules.ts`'s. Pure.
  */
-import { worksCounted, workOn } from './groundworks';
+import { workOn } from './groundworks';
 import { cooldownOf, formOf, actsFor, isActing, isAimed, isReady, lullabyOn, lulled, turnsAny } from './hero-rules';
 import { struckAt } from './demon-rules';
 import { demonAt, demonsOf } from './demons';
@@ -48,7 +48,7 @@ export function lead(state: GameState, hero: HeroId, slots: readonly HeroSlot[])
   const set = slots.map(({ ability, form }) => ({ ability, form }));
   if (addsTo(state, hero, slots)) return { ...state, hero: { ...state.hero!, slots: set } };
   const brood = state.hive.brood + moreBees(state, hero) - moreBees(state, state.hero?.id);
-  return slept({ ...state, hero: { id: hero, slots: set, uses: {}, own: null }, hive: { ...state.hive, brood } });
+  return slept({ ...state, hero: { id: hero, slots: set, uses: {} }, hive: { ...state.hive, brood } });
 }
 
 /** `state`, an attempt just begun, led by whom `last`, as the hive left it, had lead the next (`leadsNext`): every ability ready, and nothing planned past it. */
@@ -66,7 +66,7 @@ const wantsMore = (hero: HiveHero, ability: HeroAbilityId): boolean => {
   return isActing(use) && use.cells.length < aims(hero, ability) && use.left === actsFor(ability, formOf(hero, ability));
 };
 
-/** Whether `ability` may be aimed at `cell`: Quarry at the shell's; Breach at one of those that turns something away, or in its first form beside one; Lullaby at a demon's; Sanctuary at a held one its husks may strike; Raising day at any held; Keystone at one whose Work stands. */
+/** Whether `ability` may be aimed at `cell`: Quarry at the shell's; Breach at one of those that turns something away, or in its first form beside one; Lullaby at a demon's; Sanctuary at a held one its husks may strike; Keystone at one whose Work stands. */
 export function aimsAt(state: GameState, ability: HeroAbilityId, cell: string): boolean {
   const { cells } = state.map;
   const side = cells[cell]?.side;
@@ -76,7 +76,7 @@ export function aimsAt(state: GameState, ability: HeroAbilityId, cell: string): 
   if (ability === 'breach') return side === 'shell' && [cell, ...(state.hero !== null && formOf(state.hero, 'breach') === 'first' ? neighbours(shell, cell) : [])].some((k) => cells[k]?.side === 'shell' && turnsAny(shell, k));
   if (side !== 'hive') return false;
   if (ability === 'sanctuary') return struckAt(shell, cell);
-  return ability === 'raisingDay' || (ability === 'keystone' && workOn(state, cell)?.stands === true);
+  return ability === 'keystone' && workOn(state, cell)?.stands === true;
 }
 
 /** Whether `ability` does anything on the shell attempted: what meets its husks, only where it sends them; a Breach, where its ground turns anything away; a Lullaby, where a demon stands. */
@@ -102,17 +102,7 @@ export function setOff(state: GameState, ability: HeroAbilityId, cell: string | 
   const hero = state.hero!;
   const more = wantsMore(hero, ability) ? hero.uses[ability]!.cells : [];
   const use = { cells: cell === null ? [] : [...more, cell], left: actsFor(ability, formOf(hero, ability)), wait: cooldownOf(ability, formOf(hero, ability)) };
-  const set = slept({ ...state, hero: { ...hero, uses: { ...hero.uses, [ability]: use } } });
-  return ability === 'raisingDay' && formOf(hero, ability) === 'second' ? ownWork(set, cell!) : set;
-}
-
-/** `state` with the Work on `cell` the one the Lodge doesn't count. There is one at a time: the last comes down, unless the Lodge allows it. */
-function ownWork(state: GameState, cell: string): GameState {
-  const was = state.hero!.own;
-  const next: GameState = { ...state, hero: { ...state.hero!, own: cell } };
-  if (was === null || was === cell || next.groundworks[was] === undefined) return next;
-  if (worksCounted(next.groundworks, cell) <= Math.floor(next.buildings.lodge.level / TUNING.works.each)) return next;
-  return { ...next, groundworks: Object.fromEntries(Object.entries(next.groundworks).filter(([k]) => k !== was)) };
+  return slept({ ...state, hero: { ...hero, uses: { ...hero.uses, [ability]: use } } });
 }
 
 /** A Hero ability in a slot as it stands now: whether it is ready, the hive's seconds it still acts, the credited focus seconds of its cooldown left, and the cells it is on. */
@@ -130,7 +120,7 @@ export function coveredBy(state: Pick<GameState, 'map' | 'ladder' | 'hero'>, { a
   const on = (key: string, side: 'hive' | 'shell'): boolean => state.map.cells[key]?.side === side;
   if (cells.length === 0) return [];
   if (ability === 'lullaby') return [...lullabyOn(shell, state.hero)].filter((k) => on(k, 'shell'));
-  if (form !== 'first' || !['sanctuary', 'raisingDay', 'breach'].includes(ability)) return [...cells];
+  if (form !== 'first' || !['sanctuary', 'breach'].includes(ability)) return [...cells];
   const side = ability === 'breach' ? 'shell' : 'hive';
   return [...new Set([...cells, ...cells.flatMap((k) => neighbours(shell, k))])].filter((k) => on(k, side));
 }

@@ -94,11 +94,11 @@ A **Work** is one improvement on a held cell the player chooses. It is what the 
 | Work | Does | Offered |
 |---|---|---|
 | **Granary** | Eight more workers have a place here, and those crowding do half, not a quarter | everywhere |
-| **Yard** | Builders work twice as fast on the cells beside it | everywhere |
 | **Gatehouse** | Twice as many soldiers have a place at each of its edges, and those crowding do half, not a quarter | everywhere |
-| **Rampart** | It holds two walls more | where the shell sends raids |
+| **Onager** *(#601)* | Soldiers here strike the shell's cells two away too | everywhere |
 | **Trench** | Chandlers lay wax here twice as fast | where the shell sends raids |
 | **Spire** | Melissae reach a cell deeper from it | where magic is met |
+| **Obelisk** *(#601)* | Magic is half again as strong on the shell's cells within two of it; two don't stack | where magic is met |
 
 The half for those crowding is there so that a Granary and a Gatehouse count late in a shell, when eight places are nothing to two thousand workers (ADR 0034: nothing tops out).
 
@@ -227,7 +227,7 @@ Passive: the hive may have two Works more than the Lodge allows *(#596; it was: 
 | Ability | Does | Upgrade | Or |
 |---|---|---|---|
 | **Sanctuary** | Nothing can harm one held cell for 25 minutes | The cells beside it too | 50 minutes |
-| **Raising day** | Every builder works on one cell, in full, for 25 minutes | The cells beside it gain half as much | It ends with a Work built there |
+| **Moving day** *(#601)* | For 25 minutes, the Works at the front move up as cells beside them are taken | 50 minutes | Each leaves one like it behind, which the Lodge doesn't count |
 | **Keystone** | One Work does double for 50 minutes | Two Works | It does triple |
 | **Footings** | For 25 minutes, a cell taken starts at the level of the best beside it | With two walls | With a free Work |
 | **Buttress** | Wax goes on twice as fast for 25 minutes | It costs no honey | Every cell holds one more wall |
@@ -692,7 +692,7 @@ The rules are above, under **Heroes**. The plain player has no Hero, so no pin m
 - **Stillness** holds the time to the next surge where it is, and the demons' own husks. Those in flight fly on.
 - **Quarry** counts for strike and magic, **War cry** for the soldiers' strike alone.
 - **Keystone** doubles what a Work adds, not what the cell has.
-- **Raising day's second fork**: a Work ordered on that cell isn't counted by the Lodge, and stands when the time ends. There is one such Work at a time.
+- **Raising day's second fork** *(gone with it: #601)*: a Work ordered on that cell isn't counted by the Lodge, and stands when the time ends. There is one such Work at a time.
 - **Call to arms takes a quarter of the crowding workers.** With all of them a late Gamaliel fell in 4 minutes instead of 27.
 - **The save is version 49.**
 
@@ -950,6 +950,15 @@ From the author's play of #594: the names were hard to tell apart and to say, an
 - **No sphere is named on screen** as what a shell is averse to. A shell not met yet reads `not met yet`. Sphere powers and Regnum keep their names.
 - **Each shell's emblem is its animal's**, redrawn, but for the Gate's; the hues are chosen again so that neighbours on the ladder and under Plan are told apart.
 - **Nothing else moves**: ids, saves, layouts and holds are as they were.
+
+### Made exact: Onager, Obelisk and Moving day (#601)
+
+From the author's play: building was never the limit, so a Yard and Raising day were worth nothing, and a Rampart little. Every number is a first guess.
+
+- **An Onager's soldiers** have their places at every cell of the shell's two away, over whatever ground lies between, besides those at its edges. So one behind the front adds soldiers to it, and one on the front wears down what lies past it. They fill the front first. A cell worn open past the front is the hive's once it touches it, as with magic (*The two arms*).
+- **An Obelisk** multiplies magic by 1.5 on the shell's cells within two of it, from wherever the melissae work.
+- **Moving day** goes to no cell, so its cooldown is 100 minutes. As a cell is taken, one Work standing beside it moves up onto it, where the cell is at the front and nearer the shell's heart than the Work was. The one facing the fewest of the shell's cells goes first. A Granary stays, and so does a Work being built. A Keystone goes with its Work.
+- **In a save**, a Yard or a Rampart is taken down and its place is free. Raising day becomes Moving day wherever it was, with its upgrades.
 
 ## Order of building
 

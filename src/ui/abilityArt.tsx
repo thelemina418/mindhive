@@ -68,12 +68,13 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       </g>
     </>
   ),
-  // The sun coming up over a course of cells.
-  raisingDay: (
+  // What stood on one cell carried over to the next.
+  movingDay: (
     <>
-      <path class="solid" d="M-14,4 A14,14 0 0 1 14,4Z" />
-      <path class="line" d="M0,-18 V-28 M-15,-12 L-22,-20 M15,-12 L22,-20 M-23,1 H-31 M23,1 H31" />
-      <path class="line" d="M-30,13 L-20,18 L-10,13 L0,18 L10,13 L20,18 L30,13 M-20,18 V29 M0,18 V29 M20,18 V29" />
+      <path class="line" d={cell(-15, 12, 17)} />
+      <path class="solid" d={cell(15, 12, 17)} />
+      <path class="line" d="M-16,-10 C-12,-28 8,-30 15,-15" />
+      <path class="solid" d="M6,-18 L23,-20 L17,-6Z" />
     </>
   ),
   // A cell inside its wall.

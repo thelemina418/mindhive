@@ -7,7 +7,7 @@ import { D } from './num';
 const MIN = 60_000;
 /** A session of 10 minutes played from `s`. */
 const played = (s: GameState): GameState => acted(advanceTo(acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
-const warrior = { id: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], uses: {}, own: null } as const;
+const warrior = { id: 'warrior', slots: [{ ability: 'warCry', form: 'plain' }], uses: {} } as const;
 
 describe('what the attempt earned (#579)', () => {
   it('is nothing while the shell stands, but names what leaving would leave', () => {

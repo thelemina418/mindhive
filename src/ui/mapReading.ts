@@ -119,6 +119,8 @@ export interface EdgeReading {
   readonly to: string;
   readonly soldiers: number;
   readonly places: number;
+  /** Whether it is no edge but an Onager's throw, onto a cell past those beside it. */
+  readonly past: boolean;
 }
 
 /** A husk in flight: the cell it flies at, the steps it has left, and how far along it is drawn (0–1). */
@@ -155,8 +157,8 @@ export interface BeelineReading {
   readonly quiet: boolean;
 }
 
-/** Whether an edge's count is written: soldiers strike across it, and fewer than its places. */
-export const counted = (e: EdgeReading): boolean => e.soldiers > 0 && e.soldiers < e.places;
+/** Whether an edge's count is written: it is one, soldiers strike across it, and fewer than its places. */
+export const counted = (e: EdgeReading): boolean => !e.past && e.soldiers > 0 && e.soldiers < e.places;
 
 /** The most seconds a cell takes to fall from its full hold, for each ring lit after the first (#505): within 10 minutes two, within 3 three. Over the plain player's Propylaia and Lilith one cell struck in four lights one, three in five two, and one in seven three. */
 const RING_WITHIN: readonly number[] = [600, 180];
@@ -264,7 +266,7 @@ export function readMap(state: GameState, still = false): MapReading {
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
-    edges: plan.front.flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places }))),
+    edges: [...plan.front, ...plan.deep].flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places, past: distance(shell, e.from, c.key) > 1 }))),
     husks: flying.map((h) => {
       const whole = Math.max(1, Math.round(shell.surges!.fly * distance(shell, h.from ?? shellHeart, h.target)));
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;

@@ -125,17 +125,17 @@ export interface CellLevel {
 export type CellLevels = Readonly<Record<string, CellLevel>>;
 
 /** A Work's kind (GLOSSARY.md, Work; spec 09, Works). */
-export type WorkKind = 'granary' | 'yard' | 'gatehouse' | 'rampart' | 'trench' | 'spire';
+export type WorkKind = 'granary' | 'gatehouse' | 'onager' | 'trench' | 'spire' | 'obelisk';
 
 /** The kinds, in the order they are offered. */
-export const WORK_KINDS: readonly WorkKind[] = ['granary', 'yard', 'gatehouse', 'rampart', 'trench', 'spire'];
+export const WORK_KINDS: readonly WorkKind[] = ['granary', 'gatehouse', 'onager', 'trench', 'spire', 'obelisk'];
 
 /** A Work on a held cell: its kind, the builder-seconds of work done on it while it is built (0 once it stands), and whether it stands. */
 export interface Groundwork {
   readonly kind: WorkKind;
   readonly work: number;
   readonly stands: boolean;
-  /** Whether the Lodge doesn't count it: one a Footings brought (spec 09, Heroes), or another ordered in its place. */
+  /** Whether the Lodge doesn't count it: one a Footings brought or a Moving day left (spec 09, Heroes), or another ordered in its place. */
   readonly free?: true;
 }
 

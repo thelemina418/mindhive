@@ -1,6 +1,7 @@
 /** The Heroes (spec 09, Heroes; ADR 0039; #537): choosing one, setting each Hero ability off in each of its forms, and its cooldown. */
 import { describe, expect, it } from 'vitest';
-import { advance, bees, buildersNow, fullShellHold, harvestOrderOf, hatchingNow, HEART, honeyRate, initialState, layingNow, levelIn, magics, neighbours, nextWorkAt, permits, posts, shellOf, shellRecoveryOn, slotReadouts, strikePlanOf, strikes, swarm, takesWork, TUNING, unrestReadout, workingNow, workOn, workSeconds, worksOf, HERO_ABILITIES, type Form, type GameState, type HeroAbilityId, type HeroId, type HeroSlot } from './engine';
+import { advance, bees, distance, fullShellHold, harvestOrderOf, hatchingNow, HEART, heartOf, honeyRate, initialState, layingNow, magics, neighbours, nextWorkAt, permits, posts, shellOf, shellRecoveryOn, slotReadouts, strikePlanOf, strikes, swarm, TUNING, unrestReadout, workingNow, workSeconds, worksOf, HERO_ABILITIES, type Form, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type WorkKind } from './engine';
+import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
 import { alsoHeld, crafted, held, raised, trained } from './ground.test-helper';
@@ -71,7 +72,7 @@ describe('setting one off', () => {
   });
 
   it('costs 50 minutes of focus aimed at a cell and 100 for any other, and then may be set off again', () => {
-    expect(reads(off(ground(), 'raisingDay', 'plain', '1,0'), 'raisingDay').wait).toBe(50 * MIN);
+    expect(reads(off(ground(), 'sanctuary', 'plain', '2,0'), 'sanctuary').wait).toBe(50 * MIN);
     const waited = { ...after(asIs({ ...s, hero: { ...s.hero!, id: 'warrior' } }), 99), session: s.session };
     const cut = waited.hive.cellsTaken * 5 * MIN;
     expect(reads(waited, 'warCry').wait).toBeCloseTo(Math.max(0, MIN - cut), 6);
@@ -99,8 +100,8 @@ describe('setting one off', () => {
     expect([at('quarry', shells), at('quarry', '1,0'), at('quarry', null)]).toEqual([true, refused, refused]);
     // No husk strikes the Heart or a cell beside it.
     expect([at('sanctuary', '2,0'), at('sanctuary', '1,0'), at('sanctuary', HEART)]).toEqual([true, refused, refused]);
-    expect([at('raisingDay', '1,0'), at('raisingDay', HEART), at('raisingDay', shells)]).toEqual([true, true, refused]);
-    const work = { ...ground(), groundworks: { '1,0': { kind: 'granary' as const, work: 0, stands: true }, '0,1': { kind: 'yard' as const, work: 3, stands: false } } };
+    expect([at('movingDay', null), at('movingDay', '1,0')]).toEqual([true, refused]);
+    const work = { ...ground(), groundworks: { '1,0': { kind: 'granary' as const, work: 0, stands: true }, '0,1': { kind: 'onager' as const, work: 3, stands: false } } };
     expect([at('keystone', '1,0', work), at('keystone', '0,1', work)]).toEqual([true, refused]);
     expect([at('warCry', null), at('warCry', '1,0')]).toEqual([true, refused]);
   });
@@ -203,44 +204,41 @@ describe('the Architect', () => {
     expect(after(waxed, 0.05).wax['2,0']).toBe(1e4);
   });
 
-  it.each([['plain', 0], ['first', 0.5], ['second', 0]] as const)('Raising day, %s: every builder raises the one cell in full, and those beside gain %d of it', (form, beside) => {
-    const t = off(s, 'raisingDay', form, '1,0');
-    const [day, ...others] = buildersNow(t);
-    const each = workingNow(s).lodge.each;
-    expect(day).toMatchObject({ key: '1,0', builders: 12 });
-    expect(day!.rate).toBeCloseTo(12 * each, 9);
-    expect(others.map((o) => o.rate / day!.rate)).toEqual(others.map(() => beside));
-    expect(others.length > 0).toBe(beside > 0);
-    expect(posts(t)['1,0']!.builders).toBe(12);
-    expect(sum(Object.fromEntries(Object.entries(posts(t)).map(([k, p]) => [k, p.builders])))).toBe(12);
-    expect(lasts(t, 'raisingDay')).toBe(25);
-    expect(levelIn(after(t, 25).levels, '1,0')).toBeGreaterThan(levelIn(after(s, 25).levels, '1,0'));
+  /** The Architect's ground with a Gatehouse on a cell of the front, and the cell past it, nearer the shell's heart, about to fall. */
+  const about = (form: Form, kind: WorkKind = 'gatehouse'): { t: GameState; from: string; to: string } => {
+    const plan = strikePlanOf(asIs(trained(ground(), { soldiers: 40 })));
+    const heart = heartOf(shellOf(s));
+    const nearer = (a: string, b: string) => distance(shellOf(s), a, heart) < distance(shellOf(s), b, heart);
+    const c = plan.front.find((x) => x.strike > 0 && x.edges.some((e) => e.from !== HEART && nearer(x.key, e.from)))!;
+    const from = c.edges.find((e) => e.from !== HEART && nearer(c.key, e.from))!.from;
+    const set = off(asIs(trained({ ...ground(), groundworks: { [from]: { kind, work: 0, stands: true } } }, { soldiers: 40 })), 'movingDay', form);
+    return { from, to: c.key, t: { ...set, map: { ...set.map, cells: { ...set.map.cells, [c.key]: { ...set.map.cells[c.key]!, hold: D(1e-6) } } } } };
+  };
+
+  it.each([['plain', 25], ['first', 50], ['second', 25]] as const)('Moving day, %s: a Work goes up onto the cell taken beside it for %d minutes', (form, minutes) => {
+    const { t, from, to } = about(form);
+    expect(lasts(t, 'movingDay')).toBe(minutes);
+    const next = advance({ ...t, session: { ...t.session, mode: 'focus' } }, 1, 'focus');
+    expect(next.map.cells[to]!.side).toBe('hive');
+    const left = form === 'second' ? { [from]: { kind: 'gatehouse', work: 0, stands: true, free: true } } : {};
+    expect(next.groundworks).toEqual({ [to]: { kind: 'gatehouse', work: 0, stands: true }, ...left });
+    // The one left behind takes no place in the Lodge.
+    expect(worksOf(next).has).toBe(1);
   });
 
-  it('Raising day, second: ends with a Work built there, one the Lodge doesn’t count', () => {
-    // One builder, so it is nowhere near done; the hive has as many Works as it may.
-    const few = asIs(trained(raised(ground(), { lodge: 3 }), { builders: 1 }));
-    const had = Object.fromEntries(['0,1', '2,0', '1,1'].map((cell) => [cell, { kind: 'granary' as const, work: 0, stands: cell !== '0,1' }]));
-    const deep = { ...few, groundworks: had, levels: { '1,0': { level: 9, work: 0 } } };
-    expect(permits(led(deep, 'raisingDay', 'second'), { type: 'orderWork', cell: '1,0', kind: 'granary' })).toEqual({ refused: true });
-    const t = order(off(deep, 'raisingDay', 'second', '1,0'));
-    expect(worksOf(t)).toEqual({ has: 3, may: 3 });
-    expect(workOn(after(t, 24), '1,0')).toMatchObject({ stands: false });
-    const done = after(t, 25);
-    expect(workOn(done, '1,0')).toEqual({ kind: 'granary', work: 0, stands: true });
-    expect(done.hive.tally.works).toBe(1);
+  it('Moving day: a Granary stays, one being built stays, and none moves without it', () => {
+    const granary = about('plain', 'granary');
+    const play = (x: GameState) => advance({ ...x, session: { ...x.session, mode: 'focus' } }, 1, 'focus').groundworks;
+    expect(Object.keys(play(granary.t))).toEqual([granary.from]);
+    const { t, from } = about('plain');
+    expect(Object.keys(play({ ...t, groundworks: { [from]: { kind: 'gatehouse', work: 1, stands: false } } }))).toEqual([from]);
+    expect(Object.keys(play({ ...t, hero: { ...t.hero!, uses: {} } }))).toEqual([from]);
   });
 
-  it('Raising day, second: the Lodge leaves one Work uncounted at a time', () => {
-    const t = order(off(order(s, '0,1'), 'raisingDay', 'second', '1,0'));
-    const ready = { ...t, hero: { ...t.hero!, uses: {} } };
-    const again = acted(ready, { type: 'setOff', ability: 'raisingDay', cell: '2,0', at: 0 });
-    expect(Object.keys(again.groundworks)).toEqual(['0,1']);
-    expect(takesWork(again, '2,0')).toBe(true);
-    expect(permits(again, { type: 'orderWork', cell: '2,0', kind: 'yard' })).toBe(true);
-    // With room in the Lodge it stays.
-    const roomy = acted(raised(ready, { lodge: 3 }), { type: 'setOff', ability: 'raisingDay', cell: '2,0', at: 0 });
-    expect(Object.keys(roomy.groundworks).sort()).toEqual(['0,1', '1,0']);
+  it('Moving day: a Keystone goes with its Work', () => {
+    const { t, from, to } = about('plain');
+    const both = { ...t, hero: { ...t.hero!, slots: [...t.hero!.slots.filter((x) => x.ability === 'movingDay'), { ability: 'keystone' as const, form: 'plain' as const }], uses: { ...t.hero!.uses, keystone: { cells: [from], left: 600, wait: 0 } } } };
+    expect(advance({ ...both, session: { ...both.session, mode: 'focus' } }, 1, 'focus').hero!.uses.keystone!.cells).toEqual([to]);
   });
 
   it.each([['plain', 2, 1], ['first', 2, 2], ['second', 3, 1]] as const)('Keystone, %s: what a Work adds is × %d for 50 minutes, on %d', (form, by, works) => {

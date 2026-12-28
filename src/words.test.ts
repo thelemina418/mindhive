@@ -32,19 +32,19 @@ const READS_OLD_THRESHOLD = new Set(['src/save/propylaia-migration.ts', 'src/sav
  * Files that read a save from before #442 renamed the allowance propolis, so
  * name its old Grimoire entry: the migrations and the test of that save.
  */
-const READS_OLD_ALLOWANCE = new Set(['src/save/migrations.ts', 'src/save/combs-migration.ts', 'src/save/combs-save.test.ts']);
+const READS_OLD_ALLOWANCE = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/combs-migration.ts', 'src/save/combs-save.test.ts']);
 
 /**
  * Files that read a save from before #443 retired the bivouac and tribute,
  * so name them: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_PAUSE = new Set(['src/save/migrations.ts', 'src/save/scout-migration.ts', 'src/save/scout-save.test.ts', 'src/save/propylaia-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/ui/began-again.test.tsx', 'src/words.test.ts']);
+const READS_OLD_PAUSE = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/scout-migration.ts', 'src/save/scout-save.test.ts', 'src/save/propylaia-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/ui/began-again.test.tsx', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #444 retired Unwalled for Vigil, so
  * name it: the migrations, the test of that save, and this test.
  */
-const READS_OLD_VIGIL = new Set(['src/save/migrations.ts', 'src/save/vigil-migration.ts', 'src/save/vigil-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_VIGIL = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/vigil-migration.ts', 'src/save/vigil-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #454 renamed elites demons, so name the
@@ -56,39 +56,39 @@ const READS_OLD_ELITE = new Set(['src/save/demons-migration.ts', 'src/save/demon
  * Files that read a save from before #455 replaced the rally marker with the
  * beeline, so name it: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_RALLY = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/aim-migration.ts', 'src/save/beeline-migration.ts', 'src/save/beeline-save.test.ts', 'src/save/aim-save.test.ts', 'src/save/kinds-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #474 took out the layers the deeper hive
  * cuts, so name them: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/cut-migration.ts', 'src/save/cut-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_LAYERS = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/cut-migration.ts', 'src/save/cut-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #475 made the buildings levers, so name
  * what they replaced: the migrations, the tests of those saves, and this test.
  */
-const READS_OLD_BUYS = new Set(['src/save/migrations.ts', 'src/save/combs-migration.ts', 'src/save/cut-migration.ts', 'src/save/lever-migration.ts', 'src/save/combs-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/lever-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_BUYS = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/combs-migration.ts', 'src/save/cut-migration.ts', 'src/save/lever-migration.ts', 'src/save/combs-save.test.ts', 'src/save/kinds-save.test.ts', 'src/save/lever-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #476 gave cells endless levels, so name
  * the page it renamed: the migrations, the test of those saves, and this test.
  */
-const READS_OLD_WARMTH = new Set(['src/save/migrations.ts', 'src/save/cells-migration.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_WARMTH = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/cells-migration.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #479 replaced scaffolds with the wax
  * chandlers lay, so name them: the migrations, the tests of those saves, and
  * this test.
  */
-const READS_OLD_SCAFFOLDS = new Set(['src/save/migrations.ts', 'src/save/wax-migration.ts', 'src/save/wax-save.test.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
+const READS_OLD_SCAFFOLDS = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/wax-migration.ts', 'src/save/wax-save.test.ts', 'src/save/cells-save.test.ts', 'src/words.test.ts']);
 
 /**
  * Files that read a save from before #480 gave each lever a Queen power, so
  * name the three it had: the migrations, the tests of those saves, the pace
  * pins that wait to be re-recorded, and this test.
  */
-const READS_OLD_POWERS = new Set(['src/save/migrations.ts', 'src/save/queen-migration.ts', 'src/save/queen-save.test.ts', 'src/save/cut-save.test.ts', 'src/save/lever-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/pace/run.pace.test.ts', 'src/words.test.ts']);
+const READS_OLD_POWERS = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/queen-migration.ts', 'src/save/queen-save.test.ts', 'src/save/cut-save.test.ts', 'src/save/lever-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/pace/run.pace.test.ts', 'src/words.test.ts']);
 
 /** The Queen powers #480 took out (spec 09, What lasts), whole words in any case. */
 const OLD_POWERS = /^(fecund|viaticum|quickening)$/i;
@@ -166,7 +166,7 @@ function cutWords(text: string): string[] {
  * Files that read a save from before #342 retired the fort and the spur
  * (ADR 0023), so name them: the migrations and the tests of old saves.
  */
-const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/vow-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
+const READS_RETIRED_KINDS = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/kinds-save.test.ts', 'src/save/sites-save.test.ts', 'src/save/vow-save.test.ts', 'src/save/tended-hive-save.test.ts', 'src/words.test.ts']);
 
 /** The kinds #342 retired, whole words in any case, with their plurals. */
 const RETIRED = /^(forts?|spurs?)$/i;
@@ -236,7 +236,7 @@ describe('no word of the Queen powers a lever each replaced (#480: Fecund, Viati
  * so name them: the migrations that wrote them, the tests of those saves, and
  * this test.
  */
-const READS_OLD_SHELL_WORDS = (f: string): boolean => /^src\/save\/(migrations|.*-migration|.*-save\.test)\.ts$/.test(f) || f === 'src/words.test.ts';
+const READS_OLD_SHELL_WORDS = (f: string): boolean => /^src\/save\/(migrations|early-migrations|.*-migration|.*-save\.test)\.ts$/.test(f) || f === 'src/words.test.ts';
 
 /** What gave a shell a mind, which ADR 0038 took out, whole words in any case: its unrest was an alarm, a surge a raid. */
 const OLD_SHELL_WORDS = /^(alarms?|alarmed|raids?|raided|raiding|raiders?)$/i;
@@ -326,7 +326,7 @@ describe('UI copy', () => {
  * Files that read a save from before ADR 0025 named the order the aim, so
  * name its field by its old word: the migration and this file.
  */
-const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/save/aim-migration.ts', 'src/words.test.ts']);
+const READS_OLD_AIM = new Set(['src/save/migrations.ts', 'src/save/early-migrations.ts', 'src/save/aim-migration.ts', 'src/words.test.ts']);
 
 /** The order's old name, as a word of copy: `Push`, `push`, `pushes`. The shell's push back and the front's `Pushed back` are other words, and stay. */
 const OLD_AIM = /\bpush(?:es)?\b(?!\s+back)/i;

@@ -11,7 +11,7 @@ export type HeroId = (typeof HERO_IDS)[number];
 /** Each Hero's five Hero abilities, the two it starts with first. */
 export const HERO_ABILITIES = {
   warrior: ['warCry', 'quarry', 'charge', 'breach', 'riposte'],
-  architect: ['raisingDay', 'sanctuary', 'keystone', 'footings', 'buttress'],
+  architect: ['movingDay', 'sanctuary', 'keystone', 'footings', 'buttress'],
   matriarch: ['highSummer', 'callToArms', 'stillness', 'honeyflow', 'lullaby'],
 } as const;
 export type HeroAbilityId = (typeof HERO_ABILITIES)[HeroId][number];
@@ -60,10 +60,9 @@ export interface HeroUse {
   readonly moved?: true;
 }
 
-/** The Hero leading a hive. `own` is the cell whose Work the Lodge doesn't count: the last a Raising day in its second form was set off on. */
+/** The Hero leading a hive. */
 export interface HiveHero {
   readonly id: HeroId;
   readonly slots: readonly HeroSlot[];
   readonly uses: Readonly<Partial<Record<HeroAbilityId, HeroUse>>>;
-  readonly own: string | null;
 }

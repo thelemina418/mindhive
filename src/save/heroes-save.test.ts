@@ -45,7 +45,7 @@ describe('version 52 of the save: a Hero grows by renown', () => {
     expect(back.ladder.defeats.map((d) => d.hero)).toEqual([undefined, 'every']);
     for (const hero of ['warrior', 'architect', 'matriarch'] as const) expect(renown(back, hero)).toBe(2);
     // The hive under way goes on with what its Hero starts with, and what it had set off.
-    expect(back.hero).toEqual({ id: 'architect', slots: [{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300 } }, own: '0,1' });
+    expect(back.hero).toEqual({ id: 'architect', slots: [{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300 } } });
   });
 
   it('refuses a defeat led by no Hero of the ladder’s', () => {
@@ -69,9 +69,9 @@ describe('version 51 of the save: two abilities from the start, and upgrades by 
 
 describe('version 50 of the save: the Heroes won and their trees (#538)', () => {
   it('counts the Hero that leads a version 49 hive as won, with the abilities it starts with', () => {
-    const { heroes: _, ...v49 } = { ...saved(50), hero: { ...architect, uses: {}, own: null } };
+    const { heroes: _, ...v49 } = { ...saved(50), hero: { ...architect, uses: {} } };
     const back = createSaveStore(fakeStorage({ [KEY]: text(v49, 49) })).load();
-    expect(back!.hero).toEqual({ id: 'architect', slots: [{ ability: 'raisingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: {}, own: null });
+    expect(back!.hero).toEqual({ id: 'architect', slots: [{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], uses: {} });
     expect(back!.heroes).toEqual({ ...NO_HEROES, picked: ['architect'] });
   });
 
@@ -91,7 +91,8 @@ describe('version 49 of the save: the Hero (spec 09, Heroes; #537)', () => {
 
   it('keeps what acts and what cools down across a save and a load', () => {
     const store = createSaveStore(fakeStorage());
-    const s = { ...crafted({}), hero: architect } as GameState;
+    const now = { id: 'architect', slots: [{ ability: 'sanctuary', form: 'first' }, { ability: 'movingDay', form: 'second' }], uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300.25 }, movingDay: { cells: [], left: 0, wait: 40.5 } } };
+    const s = { ...crafted({}), hero: now } as GameState;
     expect(store.importText(store.exportText(s))).toEqual({ ok: true, state: s });
   });
 

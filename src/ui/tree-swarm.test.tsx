@@ -60,7 +60,7 @@ describe('who leads, on the Tree (#577)', () => {
   const led = (): GameState => {
     const s = onGamaliel();
     const trees = { ...s.heroes.trees, warrior: { ...s.heroes.trees.warrior, abilities: HERO_ABILITIES.warrior } };
-    return { ...s, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {}, own: null }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
+    return { ...s, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {} }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
   };
   const chosen = (root: Element) => [...root.querySelectorAll('.hero-cells [aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
   const next = (root: Element) => text(root.querySelector('.next-hive .led b'));

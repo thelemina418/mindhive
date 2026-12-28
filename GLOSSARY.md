@@ -127,7 +127,7 @@ One of two things a building offers at a set level, of which the player takes on
 _Avoid_: Perk, talent, talisman (what it replaced), skill, upgrade; a Hero's (say Hero ability)
 
 **Work**:
-One improvement on one held cell, ordered by the player in tending and built by the builders in the session: a Granary, a Yard, a Gatehouse, a Rampart, a Trench or a Spire. The Lodge's level sets how many a hive may have, and an Architect allows two more. It is lost with its cell. Plural Works. What a bee does is work, never "a work".
+One improvement on one held cell, ordered by the player in tending and built by the builders in the session: a Granary, a Gatehouse, an Onager, a Trench, a Spire or an Obelisk. The Lodge's level sets how many a hive may have, and an Architect allows two more. It is lost with its cell. Plural Works. What a bee does is work, never "a work".
 _Avoid_: Building (that is the Heart's), site, tile improvement, structure, district
 
 **Hero**:
@@ -188,7 +188,7 @@ _Avoid_: Armor, defense, shield, recovery level, guard
 
 **Wall**:
 Wax enough to stop one husk as the shell's unrest stands. A cell holds three, and one just taken starts with one. As unrest rises a husk takes more, so the same wax is fewer walls.
-_Avoid_: Layer, ring, barrier, rampart (a Work's name), ward (a word of the prototype's)
+_Avoid_: Layer, ring, barrier, rampart, ward (a word of the prototype's)
 
 **Deposit**:
 A cell richer than others: bees harvesting it make more honey. Deposits differ in yield, never in kind.

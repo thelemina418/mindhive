@@ -305,11 +305,12 @@ export const TUNING = {
    * raised of the Lodge; one asks `asks` × the builders' work its cell's next
    * level does. A Granary adds `granary` workers' places, a Gatehouse
    * multiplies the soldiers' at its edges by `gatehouse`, and a bee crowding
-   * at either does `crowd`, not `crowd.does`; a Rampart holds `rampart` walls
-   * more; wax is laid × `trench` as fast on a Trench; melissae reach `spire`
-   * cells deeper from a Spire; builders work × `yard` as fast beside a Yard.
+   * at either does `crowd`, not `crowd.does`; soldiers strike
+   * `onager` cells farther from an Onager; wax is laid × `trench` as fast on a
+   * Trench; melissae reach `spire` cells deeper from a Spire; magic is × `gives`
+   * on the shell's cells within `near` of an Obelisk.
    */
-  works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, rampart: 2, trench: 2, spire: 1, yard: 2 },
+  works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, trench: 2, onager: 1, spire: 1, obelisk: { near: 2, gives: 1.5 } },
   /** Heroes (spec 09, Heroes; ADR 0039): `hero-tuning.ts`'s. */
   heroes: HERO_TUNING,
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */

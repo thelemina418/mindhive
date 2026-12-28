@@ -139,7 +139,7 @@ describe('Footings', () => {
     const t = { ...takes(off(s, 'footings', 'second')), session: s.session };
     expect(workOn(t, key)).toEqual({ kind: s.map.cells[key]!.yield > 1 ? 'granary' : 'gatehouse', work: 0, stands: true, free: true });
     expect(worksOf(t)).toEqual({ has: 0, may: 3 });
-    const other = acted(t, { type: 'orderWork', cell: key, kind: 'trench', at: 0 }, { type: 'orderWork', cell: '1,0', kind: 'yard', at: 0 });
+    const other = acted(t, { type: 'orderWork', cell: key, kind: 'trench', at: 0 }, { type: 'orderWork', cell: '1,0', kind: 'onager', at: 0 });
     expect(workOn(other, key)).toMatchObject({ kind: 'trench', stands: false, free: true });
     expect(worksOf(other)).toEqual({ has: 1, may: 3 });
     const deposit = { ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, yield: 4 as const } } } };

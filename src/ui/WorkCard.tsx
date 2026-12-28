@@ -6,7 +6,7 @@
  * one in hand, what setting it down on the cell pointed at would do. In hand
  * the whole card is filled with ink.
  */
-import { nextWorkAt, isOwnWork, worksOf, type GameState, type WorkKind } from '../engine/engine';
+import { nextWorkAt, worksOf, type GameState, type WorkKind } from '../engine/engine';
 import { CELL } from './heroArt';
 import { setsDown } from './heldWork';
 import { inSession } from './MarkRow';
@@ -65,8 +65,7 @@ export function WorkCard({ state: s, kind, held, onPutBack, over, forCell }: Wor
 /** What comes next with none in hand: what the cell a card asked for would take, else what is wanted before one may be built. */
 function wants(s: GameState, forCell: string | null): string {
   const { has, may } = worksOf(s);
-  const own = forCell !== null && isOwnWork(s, forCell);
-  if (may === 0 && !own) return `The Lodge allows the first at level ${nextWorkAt(s)}.`;
+  if (may === 0) return `The Lodge allows the first at level ${nextWorkAt(s)}.`;
   if (inSession(s)) return has >= may ? '' : 'Placed in tending, and built by the builders in a session.';
   if (forCell !== null) return `Press for the cell selected: ${workTime(s, forCell)} to build.`;
   if (has >= may) return 'Pick it up to put it in place of another.';

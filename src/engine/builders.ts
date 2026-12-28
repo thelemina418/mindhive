@@ -8,13 +8,12 @@
  */
 import { levelIn, workedOn } from './cell-levels';
 import { byKey, hiveFrontOf } from './front';
-import { NOT_ACTING, type Acting } from './hero-rules';
-import { depthOf, HEART, neighbours, type Cell } from './map';
+import { depthOf, HEART, type Cell } from './map';
 import { crowdOn, worksAs } from './places';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
 import { PRIORITIES, type CellLevels, type GameState, type Groundworks, type OrderReadout, type Priority } from './state';
-import { besideYards, stoodIn, workAsks } from './work-rules';
+import { workAsks } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -39,19 +38,10 @@ export interface BuilderPost {
  * the most work done, so a cell begun is finished, then to the nearest the
  * Heart, then by key. Each takes its places in that order, and the rest
  * crowd all of them evenly. The cells of `groundworks` with a Work under way
- * come before the lowest, and beside a Yard the work is faster. While a
- * Raising day acts they are all on its cell, each in full, and the held cells
- * beside may gain a share of it with no builder there (spec 09, Heroes).
+ * come before the lowest.
  */
-export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number, groundworks: Groundworks = {}, acting: Pick<Acting, 'raising' | 'keystone'> = NOT_ACTING): BuilderPost[] {
+export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, first: ReadonlySet<string>, builders: number, each: number, groundworks: Groundworks = {}): BuilderPost[] {
   if (builders <= 0) return [];
-  const yards = besideYards(shell, stoodIn(groundworks, acting));
-  const faster = (key: string): number => yards.get(key) ?? 1;
-  const day = acting.raising;
-  if (day !== null && cells[day.cell]?.side === 'hive') {
-    const beside = day.beside > 0 ? neighbours(shell, day.cell).filter((k) => cells[k]?.side === 'hive') : [];
-    return [{ key: day.cell, builders, rate: builders * each * faster(day.cell) }, ...beside.map((key) => ({ key, builders: 0, rate: builders * each * day.beside * faster(key) }))];
-  }
   const waits = (key: string): number => (groundworks[key]?.stands === false ? 0 : 1);
   const { cells: most, ahead } = TUNING.builders;
   const places = TUNING.places.builders;
@@ -64,7 +54,7 @@ export function builderPosts(shell: Shell, cells: Cells, levels: CellLevels, fir
   return spots
     .map(({ key }, i): BuilderPost => {
       const n = Math.max(0, Math.min(places, builders - i * places)) + crowdOn(over, spots.length, i);
-      return { key, builders: n, rate: worksAs(n, places) * each * faster(key) };
+      return { key, builders: n, rate: worksAs(n, places) * each };
     })
     .filter((p) => p.builders > 0);
 }

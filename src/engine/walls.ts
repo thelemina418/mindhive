@@ -14,7 +14,6 @@ import { huskPace, realSeconds, secondsAhead } from './rates';
 import { regnumReach } from './regnum';
 import { vowUnrest } from './vows';
 import type { GameState } from './state';
-import { stoodOf } from './work-rules';
 
 /** Whether the shell's unrest, its surges and the hive's wax show: the shell attempted sends surges (spec 09, The panel). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).surges !== null;
@@ -127,12 +126,11 @@ export function frontWalls(state: GameState): FrontWalls[] {
   const takes = huskTakes(surges, a);
   const thinned = thinnedBy(shell, state.map.cells);
   const { sanctuary: safe, wax: buttress } = actingNow(state);
-  const { rampart: ramparts } = stoodOf(state);
   const order = byWax(shell, state.map.cells, state.wax);
   const struck = new Set(surgeOn(order, surgeSize(surges, a), sendersOf(shell, state.map.cells, state.woken)).map((h) => h.target));
   return order.map((key) => {
     const wax = waxOn(state.wax, key);
-    const holds = wallsHeld(thinned, key, ramparts, buttress.walls);
+    const holds = wallsHeld(thinned, key, buttress.walls);
     const full = wallsIn(wax, takes, holds);
     const part = full >= holds ? 0 : wax / takes - full;
     return { key, full, part: part > 1e-6 ? part : null, holds, wax, stands: safe.has(key) || stands(wax, takes), next: struck.has(key) };

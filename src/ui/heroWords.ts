@@ -37,7 +37,7 @@ export const ABILITY_NAMES: Readonly<Record<HeroAbilityId, string>> = {
   charge: 'Charge',
   breach: 'Breach',
   riposte: 'Riposte',
-  raisingDay: 'Raising day',
+  movingDay: 'Moving day',
   sanctuary: 'Sanctuary',
   keystone: 'Keystone',
   footings: 'Footings',
@@ -66,8 +66,8 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
       return `One cell of the shell’s takes ${TIMES[T.quarry]} as much ${time}${form === 'first' ? ', and recovers nothing' : second ? '; when it falls, the next one does' : ''}`;
     case 'charge':
       return `${second ? 'Soldiers and melissae' : 'Soldiers'} crowding work in full ${time}`;
-    case 'raisingDay':
-      return `Every builder works on one cell, in full, ${time}${form === 'first' ? '; the cells beside it gain half as much' : second ? '; the Work ordered there then stands, and the Lodge doesn’t count it' : ''}`;
+    case 'movingDay':
+      return `${capitalise(time)}, the Works at the front move up as cells beside them are taken${second ? ', and each leaves one like it behind' : ''}`;
     case 'sanctuary':
       return `No husk can take one of the hive’s cells${form === 'first' ? ', or those beside it,' : ''} ${time}`;
     case 'keystone':
@@ -105,8 +105,8 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
       return first ? 'The cell recovers nothing' : 'When the cell falls, it moves on to the next';
     case 'charge':
       return first ? acts : 'Melissae work in full too';
-    case 'raisingDay':
-      return first ? 'The cells beside it gain half as much' : 'The Work ordered there stands at the end, and the Lodge doesn’t count it';
+    case 'movingDay':
+      return first ? acts : 'Each leaves one like it behind, which the Lodge doesn’t count';
     case 'sanctuary':
       return first ? 'Keeps the cells beside it too' : acts;
     case 'keystone':
@@ -133,7 +133,7 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
 }
 
 /** Where a Hero ability that is aimed goes, as its button asks for it. */
-const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the shell’s', raisingDay: 'pick a held cell', sanctuary: 'pick a held cell', keystone: 'pick a Work', breach: 'pick a cell of the shell’s', lullaby: 'pick a demon' };
+const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the shell’s', sanctuary: 'pick a held cell', keystone: 'pick a Work', breach: 'pick a cell of the shell’s', lullaby: 'pick a demon' };
 
 /** What the button of `ability` says where it can't be set off on `cell`: that it does nothing on this shell, the cell it asks for, or why this one won't do. */
 export function asksFor(state: GameState, ability: HeroAbilityId, cell: string | null): string {

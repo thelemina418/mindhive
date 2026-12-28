@@ -3,16 +3,16 @@ import { secondsAhead, TUNING, workOn, workSeconds, type GameState, type WorkKin
 import { D, fmt } from '../engine/num';
 import { capitalise, word } from './words';
 
-const { granary, gatehouse, rampart, spire } = TUNING.works;
+const { granary, gatehouse, onager, spire, obelisk } = TUNING.works;
 
 /** What each Work does, as the panel, the Inspector and the Grimoire say it. */
 export const WORK_LINES: Readonly<Record<WorkKind, string>> = {
   granary: `${word(granary)} more workers have a place here, and those crowding do half`,
-  yard: 'builders work twice as fast on the cells beside it',
   gatehouse: `${gatehouse === 2 ? 'twice' : `${gatehouse} times`} as many soldiers have a place at its edges, and those crowding do half`,
-  rampart: `it holds ${word(rampart)} walls more`,
+  onager: `soldiers here strike cells up to ${word(1 + onager)} away`,
   trench: 'wax is laid here twice as fast',
   spire: `melissae reach ${spire === 1 ? 'a cell' : `${word(spire)} cells`} deeper from it`,
+  obelisk: `magic is ${obelisk.gives === 1.5 ? 'half again as' : `${obelisk.gives} times as`} strong on the shell’s cells within ${word(obelisk.near)} of it`,
 };
 
 export const workName = (kind: WorkKind): string => capitalise(kind);

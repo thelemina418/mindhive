@@ -11,7 +11,7 @@ import { neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import type { GameState } from './state';
-import { placesFrom, stoodOf, workerPlaces } from './work-rules';
+import { placesFrom, stoodOf, thrownOn, workerPlaces } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -31,13 +31,14 @@ export function edgesOf(shell: Shell, cells: Cells): number {
   return n;
 }
 
-/** The soldiers' places along the front now: `places.soldiers` at each of its edges, and a Bael's at each into a Bael (`edgePlaces`), twice as many from a Gatehouse. */
+/** The soldiers' places along the front now: `places.soldiers` at each of its edges, and a Bael's at each into a Bael (`edgePlaces`), twice as many from a Gatehouse, and those an Onager's soldiers have at the cells past the ones beside it. */
 export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder' | 'groundworks' | 'hero'>): number => {
   const shell = shellOf(state);
   const { cells } = state.map;
   const stood = stoodOf(state);
   const into = (key: string): number => neighbours(shell, key).reduce((n, b) => (cells[b]?.side === 'hive' ? n + placesFrom(stood, b, edgePlaces(shell, cells, key)) : n), 0);
-  return frontOf(shell, cells).reduce((n, key) => n + into(key), 0);
+  const thrown = [...thrownOn(shell, cells, stood)].reduce((n, [key, from]) => n + from.reduce((m, b) => m + placesFrom(stood, b, edgePlaces(shell, cells, key)), 0), 0);
+  return frontOf(shell, cells).reduce((n, key) => n + into(key), thrown);
 };
 
 /** The workers' places on all the hive's ground now: `places.workers` on each held cell, and a Granary's more (`workerPlaces`). */

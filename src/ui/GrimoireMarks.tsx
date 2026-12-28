@@ -94,11 +94,11 @@ const GRAIN_READS: Readonly<Record<CellClass, string>> = {
 /** What each Work is drawn as, on its cell (`WorkGround`). */
 const WORK_READS: Readonly<Record<WorkKind, string>> = {
   granary: 'a pale band round the inside of its cell, joining the deposit’s corners',
-  yard: 'six wedges, one toward each cell beside it',
   gatehouse: 'two roofed towers and the gate between them',
-  rampart: 'a battlement',
+  onager: 'a throwing arm on its frame',
   trench: 'a ditch dug to and fro',
   spire: 'one tall point',
+  obelisk: 'a pillar with a point of its own, on a step',
 };
 const CASTES: readonly { caste: Caste; name: string; reads: string }[] = [
   { caste: 'worker', name: 'Worker', reads: 'a dot' },

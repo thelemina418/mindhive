@@ -33,7 +33,7 @@ const start: GameState = { ...kept, session: { ...kept.session, mode: 'tending' 
 const rich = harvestOrderOf(start).map((c) => c.key).filter((key) => key !== HEART);
 const edges = [...new Set(strikePlanOf(start).front.flatMap((c) => c.edges.map((e) => e.from)))].filter((key) => key !== HEART);
 /** The Works an Architect would have standing. */
-const WORKS: readonly (readonly [string | undefined, WorkKind])[] = [[rich[0], 'granary'], [edges[0], 'gatehouse'], [edges[1], 'rampart']];
+const WORKS: readonly (readonly [string | undefined, WorkKind])[] = [[rich[0], 'granary'], [edges[0], 'gatehouse'], [edges[1], 'onager']];
 const worked: GameState = { ...start, groundworks: { ...start.groundworks, ...Object.fromEntries(WORKS.flatMap(([key, kind]) => (key === undefined ? [] : [[key, { kind, work: 0, stands: true }]]))) } };
 
 /** The cells to try an ability on: those it may be aimed at, among the first of the front, the shell's heart, the edges, the richest and the Heart. */
@@ -74,11 +74,8 @@ for (const hero of HERO_IDS) {
       const on = (isAimed(ability) ? [...new Set(tries)] : [null]).filter((cell) => permits(s, { type: 'setOff', ability, cell }) === true);
       const runs = on.map((cell) => {
         const set = apply(s, { type: 'setOff', ability, cell, at: 0 });
-        // A Raising day that ends with a Work is given one to end with.
-        const work = { type: 'orderWork', cell: cell ?? '', kind: 'gatehouse' } as const;
-        const once = ability === 'raisingDay' && form === 'second' && permits(set, work) === true ? apply(set, { ...work, at: 0 }) : set;
         const second = ability === 'keystone' && form === 'first' ? on.find((c) => c !== cell) : undefined;
-        return row(`  ${ability} ${form}${cell === null ? '' : ` ${cell}`}`, second === undefined ? once : apply(once, { type: 'setOff', ability, cell: second, at: 0 }));
+        return row(`  ${ability} ${form}${cell === null ? '' : ` ${cell}`}`, second === undefined ? set : apply(set, { type: 'setOff', ability, cell: second, at: 0 }));
       });
       const best = runs.sort((a, b) => a.fell - b.fell || a.lost - b.lost || b.honey - a.honey)[0];
       console.log(best?.line ?? `  ${ability} ${form}: nowhere to aim it`);
