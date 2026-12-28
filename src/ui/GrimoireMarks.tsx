@@ -266,7 +266,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       const small = (mark: preact.JSX.Element) => <g transform="scale(0.24)">{mark}</g>;
       return [
         { name: capitalise(HERO_ITEMS[id]), reads: 'its emblem', draw: small(<EmblemMark hero={id} />) },
-        { name: HERO_NAMES[id], reads: 'its portrait, on its own page', draw: small(<PortraitMark hero={id} id={`plate-portrait-${id}`} />) },
+        { name: HERO_NAMES[id], reads: 'its portrait, on its colour', draw: small(<PortraitMark hero={id} id={`plate-portrait-${id}`} />) },
       ];
     }
     case 'Wax':

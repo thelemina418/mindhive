@@ -5,11 +5,14 @@
  * after, since a level pays once a shell. A vow's level opens once the one
  * below it has been fulfilled on any shell. Pure.
  */
-import { firstBounty } from './ladder';
+import { vowBounty } from './ladder';
+import { MAKES } from './lever-readout';
+import { planetOf, queenGives } from './levers';
+import { offered } from './queen';
 import { shellById, type ShellId } from './shells';
 import { swarmsTo } from './swarm';
 import { TUNING } from './tuning';
-import { fulfilledIn, isVowId, levelsUnpaid, vowActsOn, vowLevel, vowsTaken, withLevel } from './vows';
+import { BINDS, boundQueen, fulfilledIn, isVowId, vowActsOn, vowLevel, vowsTaken, withLevel } from './vows';
 import { VOWS, type GameState, type VowId, type Vows } from './state';
 
 /** The shell the vows are taken on: the one the hive swarms to next, if beaten already; else null. */
@@ -44,10 +47,11 @@ export const roman = (n: number): string => ['', 'I', 'II', 'III', 'IV', 'V', 'V
  * taken for the next attempt and the level the attempt now is bound to (0 for
  * none); the highest level open; whether it is a hardship on the shell at
  * all; its hardship in a word and a figure (`shell recovery`, `×1.96`) at the
- * level taken (before one is, the level bound, else level I); the royal
+ * level taken (before one is, the level bound, else level I); what it takes
+ * from the Queen powers held, by lever, at that level (`strike`, `÷5.2`); the royal
  * jelly that pays, 0 once fulfilled on the shell, null on one not banished
- * yet, where none is taken; and what its next level opens on (`III needs
- * a shell is banished at II`), null once every level is open.
+ * yet, where none is taken; and what its next level opens on (`III opens
+ * after II`, once a shell has fallen under it), null once every level is open.
  */
 export interface VowReadout {
   readonly vow: VowId;
@@ -58,6 +62,7 @@ export interface VowReadout {
   readonly acts: boolean;
   readonly word: string;
   readonly figure: string;
+  readonly takes: readonly { readonly word: string; readonly figure: string }[];
   readonly pays: number | null;
   readonly next: string | null;
 }
@@ -73,6 +78,17 @@ const HARDSHIP: Readonly<Record<VowId, { readonly word: string; readonly at: (le
   adamant: { word: 'shell recovery', at: (n) => factor(TUNING.vows.recovery ** n) },
   vigil: { word: 'unrest', at: (n) => `+${TUNING.vows.unrest * n}` },
   ascesis: { word: 'brood', at: (n) => factor(TUNING.vows.brood ** n) },
+};
+
+/** A divisor as it is read: to a tenth under ten, whole from there. */
+const divisor = (x: number): string => `÷${x < 9.95 ? Math.round(x * 10) / 10 : Math.round(x)}`;
+
+/** What `vow` at `level` divides each lever its Queen powers strengthen by, of those held now: none held, nothing to take. */
+const takenFrom = (state: GameState, vow: VowId, level: number): VowReadout['takes'] => {
+  const left = boundQueen(state.queen, { [vow]: level });
+  return offered(state)
+    .filter((kind) => BINDS[vow].includes(planetOf(kind)) && state.queen[planetOf(kind)] > 0)
+    .map((kind) => ({ word: MAKES[kind].word, figure: divisor(queenGives(state.queen, planetOf(kind)) / queenGives(left, planetOf(kind))) }));
 };
 
 /** The vows an attempt is bound to, by name and level: `Adamant I · Vigil II`; null with none. */
@@ -107,8 +123,9 @@ export function vowReadout(state: GameState): VowsReadout {
       acts: vowActsOn(on, vow),
       word: HARDSHIP[vow].word,
       figure: HARDSHIP[vow].at(shown),
-      pays: beaten ? levelsUnpaid(state.ladder.defeats, on, { [vow]: shown }) * firstBounty(shellById(on)) : null,
-      next: open < TUNING.vows.levels ? `${roman(open + 1)} needs a shell banished at ${roman(open)}` : null,
+      takes: takenFrom(state, vow, shown),
+      pays: beaten ? vowBounty(shellById(on), state.ladder.defeats, vow, shown) : null,
+      next: open < TUNING.vows.levels ? `${roman(open + 1)} opens after ${roman(open)}` : null,
     };
   });
   return { shell: shellById(on).name, beaten, vows };

@@ -266,9 +266,11 @@ export const TUNING = {
    * about alike at level 1 (#480). Each level of Adamant multiplies the
    * shell's recovery by `recovery`, of Ascesis the starting brood and the
    * hatching by `brood`, compounding; each of Vigil starts the shell's unrest `unrest`
-   * steps higher.
+   * steps higher. Each level also gives up `queen` of the levels of the Queen
+   * powers its vow binds (`boundQueen`), so a shell outgrown resists again (#608).
+   * A level first fulfilled on a shell pays that shell's first bounty × `pays`, by level.
    */
-  vows: { recovery: 1.4, brood: 0.65, unrest: 2, levels: 3 },
+  vows: { recovery: 1.4, brood: 0.65, unrest: 2, queen: 0.25, pays: [0.25, 0.75, 2], levels: 3 },
   /**
    * The brood (spec 09, Bees): an attempt starts with `start` bees, all of
    * them workers, unless the shell has its own (`played`), and grows by `hatch` bees/s before the

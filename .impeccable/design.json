@@ -88,6 +88,18 @@
         "dark": "#a69e8c",
         "note": "Captions, effects, what is unavailable."
       },
+      "hero-warrior": {
+        "role": "tertiary",
+        "displayName": "The Warrior's red",
+        "canonical": "#c23c34",
+        "note": "The ground of the Warrior's portrait, and of the Hero's cell at the panel's head (#609). Never on the map. The same on both sheets."
+      },
+      "hero-matriarch": {
+        "role": "tertiary",
+        "displayName": "The Matriarch's cream",
+        "canonical": "#f6e4b4",
+        "note": "The ground of the Matriarch's portrait, and of the Hero's cell at the panel's head (#609). Never on the map. The same on both sheets."
+      },
       "on-honey": {
         "role": "neutral",
         "displayName": "On honey",

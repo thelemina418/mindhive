@@ -21,7 +21,7 @@ import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { regnumReach } from './regnum';
-import { vowBrood } from './vows';
+import { boundQueen, vowBrood } from './vows';
 import type { Combs, GameState, Queen, Vows } from './state';
 import { crowdDoes, laidFaster, NO_WORKS, stoodOf, workerPlaces, type Stood } from './work-rules';
 
@@ -144,14 +144,14 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 /** The held cells in the order workers take posts now. */
 export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state), actingNow(state).flow);
 
-/** The brood's growth per second (spec 09, Bees): `brood.hatch` × `queen`'s power on the hatching, plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
+/** The brood's growth per second (spec 09, Bees): `brood.hatch` × the power on the hatching in `queen` (as the vows leave it, `boundQueen`), plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
 export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
 
 /** What the nurses at work add to the hatching now, a second, before the hive's own factors. */
 export const nursedNow = (state: GameState): number => state.hive.trained.nurses * workingNow(state).nursery.each;
 
 /** The brood's growth per second now, `nursed` of it the nurses' (as they work now unless given), under the vows the attempt is bound to. */
-export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, state.queen, state.vows, achievementFactor(state, 'hatching')) * actingNow(state).hatch;
+export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, boundQueen(state.queen, state.vows), state.vows, achievementFactor(state, 'hatching')) * actingNow(state).hatch;
 
 /** Workers at one cell: those in its places, and those crowding it, each doing `does`. A share of the crowd need not be a whole bee; `posts` counts whole ones. */
 export interface AtWork {

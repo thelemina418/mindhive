@@ -116,7 +116,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
 
   it('counts a defeat under a vow at what its level pays now', () => {
     const s = load(changed((x) => ((x.jelly = encode(D(0))), (x.queen = { fecund: 0, viaticum: 0, quickening: 0 }), x.ladder.defeats.push({ shell: 'propylaia', vows: { adamant: 1 }, credited: 15000 }))))!;
-    expect(s.jelly).toEqual(D(51 + 15));
+    expect(s.jelly).toEqual(D(51 + 8));
   });
 
   it('marks the shell that was scouted, its Grimoire entry read still read', () => {

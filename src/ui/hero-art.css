@@ -1,5 +1,18 @@
 /* ---------- The emblems and portraits (heroArt.tsx): the ink is the words' beside them; what lies on honey keeps its tone on both sheets. ---------- */
 
+/* Each Hero's own colour, all three warm, as the hive's side is (#609): the ground its portrait stands on. */
+[data-hero] {
+  --hero: var(--honey);
+}
+
+[data-hero='warrior'] {
+  --hero: var(--hero-warrior);
+}
+
+[data-hero='matriarch'] {
+  --hero: var(--hero-matriarch);
+}
+
 .emblem,
 .portrait {
   flex: none;
@@ -45,7 +58,7 @@
 }
 
 .hero-portrait .cell {
-  fill: var(--honey);
+  fill: var(--hero);
 }
 
 .hero-portrait .rim {
@@ -79,7 +92,7 @@
 }
 
 .hero-portrait .cut {
-  stroke: var(--honey);
+  stroke: var(--hero);
   stroke-width: 3.6;
 }
 
@@ -146,6 +159,19 @@
 /* A Hero's honey would be lost on the cell's: here it is the pale of the sheet's words on a shell. */
 .cell-emblem .hero-emblem .honey-in {
   fill: var(--on-shell);
+}
+
+/* At the panel's head, where the cell stands for the Hero and not for ground, it is the Hero's colour. */
+.versus .cell-emblem[data-hero] .cell {
+  fill: var(--hero);
+}
+
+.versus .cell-emblem[data-hero='warrior'] {
+  color: var(--on-shell);
+}
+
+.versus .cell-emblem:is([data-hero='warrior'], [data-hero='matriarch']) .honey-in {
+  fill: var(--honey);
 }
 
 .cell-emblem[data-side='heart'] .cell {

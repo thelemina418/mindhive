@@ -179,7 +179,7 @@ describe('the next hive’s bounty (#589)', () => {
     const { ladder } = lastCell();
     const beaten = { ...lastCell(), mark: 'lilith' as const, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
     expect(nextBounty(beaten)).toBe(8);
-    // A vow not fulfilled there pays the first bounty again.
-    expect(nextBounty({ ...beaten, nextVows: { adamant: 1 } })).toBe(30);
+    // A vow not fulfilled there pays a quarter of the first bounty over it.
+    expect(nextBounty({ ...beaten, nextVows: { adamant: 1 } })).toBe(8 + 8);
   });
 });

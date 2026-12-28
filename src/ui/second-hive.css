@@ -1,6 +1,6 @@
 /* The hives as cells (`HiveCell.tsx`; #605): both on the line over the map, the sheet that sets them side by side, the slot on the Queen's sheet, and the word that the hive has moved (`Moved.tsx`; #606). Imported after tree-foot.css. */
 
-/* ---------- One hive as a cell: its Hero on honey, its shell on its hue. ---------- */
+/* ---------- One hive as a cell: its Hero on the Hero's colour, or honey with none; its shell on its hue. ---------- */
 
 .hive-cell {
   flex: none;
@@ -10,7 +10,7 @@
 }
 
 .hive-cell .hive {
-  fill: var(--honey);
+  fill: var(--hero, var(--honey));
 }
 
 .hive-cell .shell {
@@ -24,14 +24,10 @@
   stroke-linejoin: round;
 }
 
-.hive-cell .hero-emblem .honey-in {
-  fill: var(--on-shell);
-}
-
 .hive-cell :is(.sigil, .none) {
   fill: none;
   stroke: currentColor;
-  stroke-width: 7;
+  stroke-width: 8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -65,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  margin: -0.3125rem 0;
+  margin: -0.5rem 0;
 }
 
 .hive-slots > button {
@@ -80,7 +76,7 @@
 }
 
 .hive-slots .slot .hive-cell {
-  width: 1.8125rem;
+  width: 2.125rem;
 }
 
 /* The one playing: the line under it, as under the screen chosen. */
@@ -89,7 +85,7 @@
 }
 
 .hive-slots .slot:disabled .hive-cell {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .hive-slots .more {
@@ -148,7 +144,7 @@
   }
 
   .hive-slots .slot .hive-cell {
-    width: 1.625rem;
+    width: 1.75rem;
   }
 
   .hive-slots .more {
@@ -168,7 +164,7 @@
 }
 
 .slot-row .hive-cell {
-  width: 1.625rem;
+  width: 2rem;
 }
 
 .slot-row .slot-held {

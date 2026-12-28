@@ -11,6 +11,7 @@ import { gte } from './num';
 import type { Planet } from './planets';
 import { offered, powerPrice, withPower } from './queen';
 import type { BuildingKind, GameState } from './state';
+import { boundQueen } from './vows';
 
 /** One power as the Tree reads it. */
 export interface PowerReadout {
@@ -58,8 +59,10 @@ export const queenReadout = (state: GameState): readonly PowerReadout[] =>
     };
   });
 
-/** The powers held, as the Inspector's line on the Heart reads them: `honey ×3 · hatching ×9`; null with none. */
+/** The powers held, as the Inspector's line on the Heart reads them, under the vows this hive is bound to: `honey ×3 · hatching ×9`; null with none. */
 export function powersHeld(state: GameState): string | null {
   const held = offered(state).filter((k) => state.queen[planetOf(k)] > 0);
-  return held.length === 0 ? null : held.map((k) => `${MAKES[k].word} ×${queenGives(state.queen, planetOf(k))}`).join(' · ');
+  const queen = boundQueen(state.queen, state.vows);
+  const times = (x: number): number => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x));
+  return held.length === 0 ? null : held.map((k) => `${MAKES[k].word} ×${times(queenGives(queen, planetOf(k)))}`).join(' · ');
 }

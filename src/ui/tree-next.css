@@ -25,7 +25,7 @@
 
 .vow {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) 5.75rem 4rem 7.25rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.75rem 5.25rem 4rem 7.25rem;
   align-items: center;
   column-gap: 0.75rem;
   min-height: 3.5rem;
@@ -77,8 +77,16 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.vow-figure.pays {
+.vow-figure > span {
+  white-space: nowrap;
+}
+
+.vow-figure.takes {
   grid-column: 4;
+}
+
+.vow-figure.pays {
+  grid-column: 5;
 }
 
 .vow-figure b {
@@ -88,13 +96,17 @@
   font-size: 1.125rem;
 }
 
+.vow-figure.takes b {
+  gap: 0.5rem;
+}
+
 /* Before it is taken, what it would do. */
 .vow:not([data-taken]) .vow-figure b {
   font-weight: 500;
 }
 
 .vow-steps {
-  grid-column: 5;
+  grid-column: 6;
   display: grid;
   grid-template-columns: 2.25rem 1fr 2.25rem;
   align-items: center;
@@ -283,7 +295,7 @@
   }
 
   .vow {
-    grid-template-columns: 2.125rem minmax(0, 1fr) 5rem 3.75rem 6rem;
+    grid-template-columns: 2.125rem minmax(0, 1fr) 5rem 5rem 3.25rem 5.25rem;
     column-gap: 0.5rem;
   }
 
@@ -296,27 +308,29 @@
   }
 }
 
-/* Less room: a vow's figures under its name, side by side. */
+/* Less room: a vow's figures on a line of their own under its name. */
 @container (max-width: 34.99rem) {
   .vow {
-    grid-template-columns: 2.5rem auto minmax(0, 1fr) 7.25rem;
+    display: flex;
+    flex-wrap: wrap;
     padding: 0.4375rem 0;
     row-gap: 0.25rem;
   }
 
   .vow-told {
-    grid-column: 2 / 4;
+    flex: 1 1 calc(100% - 11.25rem);
   }
 
   .vow-steps {
-    grid-area: 1 / 4;
+    flex: none;
+    width: 7.25rem;
   }
 
   .vow-figure {
-    grid-area: 2 / 2;
+    order: 1;
   }
 
-  .vow-figure.pays {
-    grid-area: 2 / 3;
+  .vow-told + .vow-figure {
+    margin-left: 3.25rem;
   }
 }

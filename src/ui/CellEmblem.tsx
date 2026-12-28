@@ -13,7 +13,7 @@ export type Mark = { readonly side: 'shell'; readonly sigil: readonly string[] }
 /** The cell and the emblem in it. Sigils and Heroes' emblems reach past 50 units, so they are drawn at a scale that keeps every stroke inside the cell's edges. */
 export function CellEmblem({ mark }: { mark: Mark }) {
   return (
-    <svg class="cell-emblem" data-side={mark.side} viewBox="-45.5 -52.5 91 105" aria-hidden="true" focusable="false">
+    <svg class="cell-emblem" data-side={mark.side} data-hero={mark.side === 'hive' && mark.hero !== null ? mark.hero : undefined} viewBox="-45.5 -52.5 91 105" aria-hidden="true" focusable="false">
       <path class="cell" d={CELL} />
       {mark.side === 'shell' ? (
         <g class="line" transform="scale(.66)">

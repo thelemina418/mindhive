@@ -44,6 +44,17 @@ describe('the side hues (ADR 0024; #366)', () => {
       }
   });
 
+  it('each Hero’s ground is warm too, told from the others’ and from every shell’s hue (#609)', () => {
+    const grounds = ['hero-warrior', 'honey', 'hero-matriarch'];
+    for (const hero of grounds) {
+      const hex = token(hero, 'light');
+      expect(hueAngle(hex), hero).toBeGreaterThan(20);
+      expect(hueAngle(hex), hero).toBeLessThan(100);
+      for (const other of grounds) if (other !== hero) expect(deltaE(hex, token(other, 'light')), `${hero} ${other}`).toBeGreaterThanOrEqual(20);
+      for (const [id, look] of LOOKS) expect(deltaE(hex, look.hue), `${hero} ${id}`).toBeGreaterThanOrEqual(20);
+    }
+  });
+
   it('each caste’s planet keeps its own colour (#497): Venus green, Jupiter blue, Saturn indigo, Mars crimson, the Moon a pale blue silver', () => {
     for (const sheet of SHEETS)
       for (const [planet, from, to] of [['venus', 140, 170], ['jupiter', 260, 290], ['saturn', 290, 315], ['mars', 10, 35], ['moon', 275, 300]] as const) {

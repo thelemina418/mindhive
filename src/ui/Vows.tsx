@@ -1,8 +1,8 @@
 /**
  * The vows for the next hive (spec 09, What lasts; #586), on the Tree once a
  * shell has been banished. A row each: its icon in a cell, filled with ink
- * while the vow is taken; what it makes harder and the royal jelly it pays,
- * two figures side by side; and its level between `−` and `+`. Under its name
+ * while the vow is taken; what it makes harder, what it takes from the levers
+ * the Queen strengthens (#608) and the royal jelly it pays, figures side by side; and its level between `−` and `+`. Under its name
  * one line says what opens the next level, or that every level is open. They
  * are taken on a shell already banished, in a session too: while another is
  * marked they are still read, their steps disabled, and a line says why.
@@ -81,6 +81,16 @@ function Vow({ s, send, r, shell }: { s: GameState; send: (intent: Intent) => vo
         <p class="vow-figure">
           <b>{r.figure}</b>
           <span>{r.word}</span>
+        </p>
+      )}
+      {r.acts && r.takes.length > 0 && (
+        <p class="vow-figure takes">
+          <b>
+            {r.takes.map((t) => (
+              <span key={t.word}>{t.figure}</span>
+            ))}
+          </b>
+          <span>{r.takes.map((t) => t.word).join(', ')}</span>
         </p>
       )}
       {r.acts && r.pays !== null && (

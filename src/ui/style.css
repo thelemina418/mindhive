@@ -16,6 +16,9 @@
   /* The hive's two (hue means side): honey for its cells and the one control that is on, paint for its bees and the Heart. */
   --honey: #e8a316;
   --paint: light-dark(#d9542b, #e0603a);
+  /* The ground of a Hero's portrait: the Warrior's and the Matriarch's; the Architect's is honey (#609). The same on both sheets. */
+  --hero-warrior: #c23c34;
+  --hero-matriarch: #f6e4b4;
   /* Marks drawn on honey, and on the shell's ground: the same on both sheets, as the honey and its hue are. */
   --on-honey: #22201c;
   --on-shell: #f4efe2;
