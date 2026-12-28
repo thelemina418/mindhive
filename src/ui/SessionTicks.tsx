@@ -9,6 +9,7 @@
  * from an older save keeps no cell: it is drawn, and takes no pointer.
  * By keyboard the ticks are one stop in the tab order, the arrows walk them
  * (Home and End to the ends), so the line is never a long run of stops.
+ * On the return report the small map reads the time instead (`tickAt`, #594).
  * What is pointed at and pinned is UI state, never saved; it works in focus,
  * in a breather and while paused alike, since it reads only the ticks.
  */
@@ -46,7 +47,7 @@ const shareOf = (t: Tick, over: number): number => Math.min(1, t.at / over);
 /** What places a mark along the line: its share of the length, which the stylesheet sets on a whole pixel (between two, a mark is drawn soft on a screen with one pixel to a pixel), and which is when the return report's playback passes it. */
 export const placedAt = (share: number): { readonly '--at': string } => ({ '--at': Math.min(1, share).toFixed(4) });
 
-export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]; over: number; tickCell?: Signal<string | null> | undefined }) {
+export function SessionTicks({ ticks, over, tickCell, tickAt }: { ticks: readonly Tick[]; over: number; tickCell?: Signal<string | null> | undefined; tickAt?: Signal<number | null> | undefined }) {
   const [moused, setMoused] = useState<string | null>(null);
   const [keyed, setKeyed] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
@@ -57,13 +58,15 @@ export function SessionTicks({ ticks, over, tickCell }: { ticks: readonly Tick[]
   const find = (id: string | null) => (id === null ? undefined : pointable.find((n) => n.id === id));
   const shown = find(moused) ?? find(keyed) ?? find(pinned);
   const cell = shown?.t.cell ?? null;
+  const at = shown?.t.at ?? null;
   // The one stop in the tab order: the tick last focused, else the latest.
   const stopId = find(stop)?.id ?? pointable.at(-1)?.id;
 
   // Told to the map as soon as the line is drawn, so the ring and the caption come together.
   useLayoutEffect(() => {
     if (tickCell) tickCell.value = cell;
-  }, [cell, tickCell]);
+    if (tickAt) tickAt.value = at;
+  }, [cell, tickCell, at, tickAt]);
   useEffect(() => () => void (tickCell && (tickCell.value = null)), [tickCell]);
 
   // Pinned, or shown by keyboard: a click anywhere but a tick lets it go, and so does Escape.

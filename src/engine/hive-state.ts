@@ -182,8 +182,8 @@ export interface HandChange {
   readonly cell?: string;
 }
 
-/** The most changes the hive keeps: more than a session's line has room for. */
-export const CHANGES_KEPT = 240;
+/** The most changes the hive keeps: more than a hive's whole life has, for it to be played back (#594; one on Gamaliel had 407). */
+export const CHANGES_KEPT = 1500;
 
 /**
  * The hive as it stood when a focus session began or a breather was taken:

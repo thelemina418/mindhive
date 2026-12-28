@@ -6,6 +6,7 @@
  */
 import { complete, pastTheGate } from './ladder';
 import { arrive, marked } from './swarm';
+import { heldNow } from './replay';
 import { reportStart } from './report';
 import type { GameState } from './state';
 
@@ -26,6 +27,6 @@ export function afterFall(state: GameState, ms: number, playOn: (state: GameStat
   const arrived = arrive(state, marked(state));
   const from = state.session.from;
   if (from === null) return playOn(arrived, ms);
-  const half = { shell: state.ladder.shell, defeat: state.ladder.defeats.length - 1, from, to: reportStart(state), changes: state.hive.changes.filter((c) => c.step > from.played) };
+  const half = { shell: state.ladder.shell, defeat: state.ladder.defeats.length - 1, from, to: reportStart(state), changes: state.hive.changes.filter((c) => c.step > from.played), before: state.hive.changes.filter((c) => c.step <= from.played), held: heldNow(state) };
   return playOn({ ...arrived, session: { ...arrived.session, half, from: reportStart(arrived) } }, ms);
 }

@@ -71,6 +71,9 @@ function ticksOf(state: GameState, run: Run): readonly RunTick[] {
   return [...first, ...since];
 }
 
+/** The most changes the line marks, the latest: more than it has room for. */
+const TICKS_DRAWN = 240;
+
 /** How far into a run each heart taken during it fell, in seconds: the shell's it swarmed from, then the one it is on. */
 function fallsOf(state: GameState, run: Run): readonly number[] {
   const { half, from } = run;
@@ -93,7 +96,7 @@ export function sessionTicks(state: GameState): readonly RunTick[] {
   const run = runOf(state);
   if (!run) return [];
   const before = run.half?.changes?.length ?? 0;
-  return ticksOf(state, run).map((t, i) => (i < before ? { step: t.step, won: t.won, at: t.at } : t));
+  return ticksOf(state, run).map((t, i) => (i < before ? { step: t.step, won: t.won, at: t.at } : t)).slice(-TICKS_DRAWN);
 }
 
 /**
@@ -107,9 +110,10 @@ export function sessionFall(state: GameState): number | null {
   return run ? (fallsOf(state, run).at(-1) ?? null) : null;
 }
 
-/** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, and where hearts fell. */
+/** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, all of them and those its line marks, and where hearts fell. */
 export interface EndedRun extends Cells {
   readonly seconds: number;
+  readonly all: readonly RunTick[];
   readonly ticks: readonly RunTick[];
   readonly falls: readonly number[];
 }
@@ -119,11 +123,11 @@ export function reportRun(state: GameState): EndedRun | null {
   const r = state.report;
   if (!r?.from) return null;
   const run: Run = { from: r.from, half: r.half, breather: r.kind === 'breather' };
-  const ticks = ticksOf(state, run);
+  const all = ticksOf(state, run);
   const falls = fallsOf(state, run);
   // Time not credited (`Not working`) played nothing, so what is left is never shorter than its last change but by a part of a second.
-  const ran = Math.max(1, r.kind === 'session' ? r.credited : r.seconds, ...ticks.map((t) => t.at), ...falls);
-  return { seconds: ran, ticks, falls, ...cellsOf(state, r.from, r.half) };
+  const ran = Math.max(1, r.kind === 'session' ? r.credited : r.seconds, ...all.map((t) => t.at), ...falls);
+  return { seconds: ran, all, ticks: all.slice(-TICKS_DRAWN), falls, ...cellsOf(state, r.from, r.half) };
 }
 
 /**

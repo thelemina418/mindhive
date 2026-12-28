@@ -3,18 +3,21 @@
  * the reports' scrim and card, opened by `Swarm` at the Tree's foot. At its
  * head who leaves and for where: the portrait of the Hero who leads the next
  * hive and the shell it goes to, two cells that share an edge. Under them
+ * the hive's life played back on a small map (`HiveRun`, #594), then
  * what this hive has earned, a line each, in ink, and what leaving would
  * leave unearned, in soft ink (`attemptEarned`); all of it was paid as it was
  * earned, so the sheet collects nothing. Then what stays behind. `Stay`, Esc
  * or a click on the scrim closes it.
  */
-import { attemptEarned, fallen, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState } from '../engine/engine';
+import { useMemo } from 'preact/hooks';
+import { attemptEarned, fallen, hiveReplay, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { span } from './format';
 import { Portrait } from './heroArt';
 import { HERO_NAMES } from './heroWords';
 import { JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
+import { HiveRun } from './ReportRun';
 import { lookOf } from './sigils';
 
 /** One line of what was earned: its name, how much, and whether it was. */
@@ -48,6 +51,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
   const hero = leadsNext(s)?.id ?? null;
   const lines = earnedLines(s);
   const { jelly } = attemptEarned(s);
+  const hive = useMemo(() => hiveReplay(s), [s.map, s.hive]);
   const list = (earned: boolean, label: string) => {
     const those = lines.filter((l) => l.earned === earned);
     return (
@@ -76,6 +80,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
       <p class="swarm-from">
         {fell ? `${name} is banished` : `${name} still stands`}, after {span(s.hive.played)}
       </p>
+      {hive !== null && <HiveRun hive={hive} hue={lookOf(shellOf(s)).hue} />}
       {jelly > 0 && (
         <p class="swarm-jelly">
           <b>{jelly}</b>

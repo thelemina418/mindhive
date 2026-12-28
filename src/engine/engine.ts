@@ -79,6 +79,7 @@ export { isFocusLength, isNewHabit, lastLabel, planDraft, settlePlan, type NewHa
 export { breatherLength } from './breather';
 export { stepShare } from './play';
 export { heldGround, returnReport, reportStart, toHeart, type ReportLine, type ReportLineKind } from './report';
+export { fallReplay, heldAt, hiveReplay, sessionReplay, stretchAt, type HiveReplay, type Replay, type Stretch } from './replay';
 export { reportRun, sessionCells, sessionFall, sessionRun, sessionTicks, type EndedRun, type RunTick } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';

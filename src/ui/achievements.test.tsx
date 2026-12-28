@@ -95,7 +95,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
     await app.click('Sphere powers 2 of 6 active');
     const sheet = app.root.querySelector('.spheres-sheet')!;
-    expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 starting cell, Lilith, active', '2 2 starting cells, 25 h', '3 3 starting cells, 50 h', '4 4 starting cells, 100 h', '5 5 starting cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
+    expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Lilith, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
     const deeds = [...sheet.querySelectorAll('.deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
       ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
