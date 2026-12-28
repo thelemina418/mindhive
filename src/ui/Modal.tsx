@@ -62,10 +62,10 @@ export function Modal({ class: cls, card: cardClass, label, kind, onDismiss, ope
       if (was?.isConnected) was.focus();
     };
   }, []);
-  // Focus the control it opens on, or the card's first, as each kind opens.
+  // Focus the control it opens on, or the card's first, as each kind opens: a card taller than the screen still opens at its top.
   useEffect(() => {
     const el = card.current;
-    ((opensOn ? el?.querySelector<HTMLElement>(opensOn) : null) ?? el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus();
+    ((opensOn ? el?.querySelector<HTMLElement>(opensOn) : null) ?? el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus({ preventScroll: true });
   }, [kind]);
   // Keys go through the document while the modal is open, wherever focus is: Esc dismisses (when it may) and goes no further, Tab stays in the card.
   const dismiss = useRef(onDismiss);

@@ -334,7 +334,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Virtue: {
     title: 'Sphere power',
     body: [
-      `What banishing a shell leaves the hive for good. There is one, Regnum, granted when Lilith is first banished: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree’s Sphere powers read it.`,
+      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with Lilith’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. The Tree’s Sphere powers list it.`,
     ],
   },
 };

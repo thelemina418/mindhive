@@ -80,7 +80,9 @@ export interface Session {
  * itself: the shell that fell, its defeat's place in `ladder.defeats`, and
  * the hive as it stood at the half's start and at the fall, and the cells
  * that changed hands between them, for the ticks of the session's line
- * (absent from a half an older save kept).
+ * (absent from a half an older save kept). For the hive to be played back
+ * whole (#594), the changes before the half began and the cells held at the
+ * fall, absent from a half kept before that.
  */
 export interface FirstHalf {
   readonly shell: ShellId;
@@ -88,6 +90,8 @@ export interface FirstHalf {
   readonly from: ReportStart;
   readonly to: ReportStart;
   readonly changes?: readonly HandChange[];
+  readonly before?: readonly HandChange[];
+  readonly held?: readonly string[];
 }
 
 /** What a session is given as it begins; a breather is given only `from`, tending nothing. */

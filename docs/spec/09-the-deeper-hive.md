@@ -922,6 +922,16 @@ From the author's play of #589.
 - **A narrower window needs less scrolling**: from 1100 × 720 all of the Tree is in view, or all but a few pixels of it.
 - **The marks on the panel's prices stand in one column.**
 
+### Made exact: the symbols, and a hive played back (#593, #594)
+
+From the author's play of #591.
+
+- **Honey is a cell full of it, royal jelly a crown, a bee a striped body under two wings.** The auto-swarm switch has a seat for a cell at each side, and a cell in one of them.
+- **The sheet of sphere powers says what Regnum does now**: `Each new hive starts with 1 extra cell.`, then the cells at each number of hours. Malkuth is no longer named there.
+- **The return report plays the session back** (`replay.ts`, `Replay.tsx`): a small map of plain cells over the session's line, honey for the hive's and the shell's hue for its own, kept in time with the line for two to six seconds. A tick pointed at sets it to that moment; pressing it plays it again. Where the hive swarmed by itself it goes on to the next shell.
+- **A hive is played back whole**, in eight seconds, from its first cell to the heart taken: on the sheet that confirms a swarm, and on the return report of the session its shell fell in (`This session | Whole hive`).
+- **What is kept for it**: the hive's last 1500 changes, where it kept 240, and for a hive that swarmed by itself its changes before the session and the ground it held at the fall. A hive that kept too few is played from the first there is.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

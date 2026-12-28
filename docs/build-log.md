@@ -8253,3 +8253,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: words kept for a screen reader are placed absolutely, and in the Tree's scroller they were placed in the page, which they lengthened by the scroller's whole overflow; the scroller and the screen now hold them, and `sheet.test.ts` keeps it so. Measured at 21 window sizes on four saves for the page's own scroll, anything in the foot over anything else, and any name cut.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #593, #594 Plainer symbols, Regnum in plain words, and a session played back
+
+**Built**: honey, royal jelly and bees drawn as one shape each; seats for a cell on the auto-swarm switch; the sphere powers' sheet in shorter words; a small map on the return report that plays the session back with its line, and the whole hive on the swarm's sheet and on the report of the session the shell fell in.
+
+**Why**: the author chose among five sets of symbols, found Regnum's text hard to read, and asked for a timelapse of the session and of the hive.
+
+**How**: nothing is recorded for a playback but the changes the hive already kept, each with its step and cell: the ground at the start is the ground at the end with each undone. Two things were missing. The hive kept 240 changes and one on Gamaliel had 407, so it keeps 1500; and a hive that swarms by itself is cleared, so the session's first half keeps its ground and earlier changes. A card may now be taller than the window: it opens at its top and its buttons stay in view.
+
+Nothing in the simulation moves, so no time does. The save stays at version 55: what is added may be absent.

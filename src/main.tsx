@@ -43,6 +43,7 @@ import './ui/planner.css';
 import './ui/session-strip.css';
 import './ui/planet-levels.css';
 import './ui/report.css';
+import './ui/replay.css';
 import './ui/keys.css';
 import './ui/works.css';
 import './ui/heroes.css';

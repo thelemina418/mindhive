@@ -271,7 +271,7 @@ const changesFit = (changes: unknown, played: number): boolean =>
 
 /** Whether `half` is absent, or a session's first half on a shell that fell with another marked: its id, its defeat's place among `defeats`, and the hive at its start and at the fall. */
 const halfFits = (half: unknown, defeats: number): boolean =>
-  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to) && (half.changes === undefined || changesFit(half.changes, (half.to as Plain).played as number)));
+  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to) && [half.changes, half.before].every((c) => c === undefined || changesFit(c, (half.to as Plain).played as number)) && (half.held === undefined || (Array.isArray(half.held) && half.held.every((k) => typeof k === 'string'))));
 
 /** Whether `reliquaries` are each a shell's reliquaries taken, by place, none twice. */
 export const reliquariesFit = (reliquaries: unknown): boolean =>

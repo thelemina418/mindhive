@@ -101,7 +101,7 @@
   display: none;
 }
 
-/* ---------- Auto-swarm: a switch over its word, its cell at the right and its track in ink while it is on. ---------- */
+/* ---------- Auto-swarm: a switch over its word, a seat for its cell at each side; on, the cell is at the right and the track in ink. ---------- */
 
 .auto-swarm {
   display: grid;
@@ -111,32 +111,48 @@
 }
 
 .auto-swarm .switch {
-  box-sizing: border-box;
-  display: flex;
-  width: 2.75rem;
+  width: 3rem;
   height: 1.5rem;
   margin-bottom: 0.125rem;
-  padding: 0.125rem;
-  border: 1.5px solid currentColor;
-  border-radius: 0.25rem;
 }
 
-.auto-swarm .switch::before {
-  content: '';
-  width: 1.125rem;
-  height: 100%;
-  background: currentColor;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+.switch .track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
 }
 
-.auto-swarm[aria-checked='true'] .switch {
-  justify-content: flex-end;
-  background: var(--ink);
-  border-color: var(--ink);
+/* The seats, sunk in the track: a shade of the ink, the empty one seen. */
+.switch .seat {
+  fill: color-mix(in srgb, currentColor 14%, transparent);
+  stroke: currentColor;
+  stroke-width: 1;
 }
 
-.auto-swarm[aria-checked='true'] .switch::before {
-  background: var(--ground);
+.switch .knob {
+  fill: currentColor;
+  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[aria-checked='true'] > .switch .track {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+[aria-checked='true'] > .switch .seat {
+  fill: color-mix(in srgb, var(--ground) 22%, transparent);
+  stroke: var(--ground);
+}
+
+[aria-checked='true'] > .switch .knob {
+  fill: var(--ground);
+  transform: translateX(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch .knob {
+    transition: none;
+  }
 }
 
 .auto-swarm[aria-checked='true'] .word {

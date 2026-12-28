@@ -66,7 +66,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
           )}
         </div>
         <button type="button" class="auto-swarm" role="switch" aria-checked={s.autoSwarm} disabled={permits(s, turns) !== true} onClick={() => send(turns)}>
-          <span class="switch" aria-hidden="true" />
+          <Switch />
           <span class="word">Auto-swarm</span>
         </button>
         <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
@@ -87,3 +87,12 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
     </section>
   );
 }
+
+/** The switch: a track with a seat for a cell at each side, and the cell in one of them (tree-foot.css moves it). */
+const Switch = () => (
+  <svg class="switch" viewBox="0 0 48 24" aria-hidden="true">
+    <rect class="track" x="0.75" y="0.75" width="46.5" height="22.5" rx="4" />
+    <path class="seat" d="M12.00,3.40L19.45,7.70L19.45,16.30L12.00,20.60L4.55,16.30L4.55,7.70Z M36.00,3.40L43.45,7.70L43.45,16.30L36.00,20.60L28.55,16.30L28.55,7.70Z" />
+    <path class="knob" d="M12.00,5.20L17.89,8.60L17.89,15.40L12.00,18.80L6.11,15.40L6.11,8.60Z" />
+  </svg>
+);

@@ -1,4 +1,4 @@
-/* Honey, royal jelly and bees, drawn (`goodsArt.tsx`; #587, #589). Their colours are the same on both sheets, as a mark on honey's are. Imported after buildings.css and layout.css. */
+/* Honey, royal jelly and bees, drawn (`goodsArt.tsx`; #587, #589, #593). Their colours are the same on both sheets, as a mark on honey's are. Imported after buildings.css and layout.css. */
 
 .goods {
   flex: none;
@@ -7,16 +7,12 @@
   overflow: visible;
 }
 
-.goods :is(path, rect) {
+.goods :is(path, polygon, ellipse) {
   fill: none;
   stroke: var(--on-honey);
   stroke-width: 1.7;
   stroke-linejoin: round;
   stroke-linecap: round;
-}
-
-.goods .thin {
-  stroke-width: 1.2;
 }
 
 .goods .pale {
@@ -31,24 +27,10 @@
   stroke-width: 2.6;
 }
 
-.goods .head {
-  fill: currentColor;
-  stroke-width: 1;
-}
-
-.goods .feeler {
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
-
 /* What a control can't be pressed for yet: an outline, in the control's own ink. */
-button:disabled .goods :is(path, rect) {
+button:disabled .goods :is(path, polygon, ellipse) {
   fill: none;
   stroke: currentColor;
-}
-
-button:disabled .goods .thin {
-  stroke: none;
 }
 
 .goods-amount {

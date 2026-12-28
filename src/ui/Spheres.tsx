@@ -30,7 +30,7 @@ export function deedOf(s: GameState, id: AchievementId): string {
 
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
 
-const cells = (n: number): string => (n === 1 ? 'starting cell' : 'starting cells');
+const cells = (n: number): string => (n === 1 ? 'extra cell' : 'extra cells');
 
 const Malkuth = () => {
   const { hue, sigil } = lookOf(shellById('lilith'));
@@ -62,13 +62,13 @@ function SpheresSheet({ state: s, onClose }: { state: GameState; onClose: () => 
   return (
     <Modal class="report-modal" card="report spheres-sheet" label="Sphere powers" kind="spheres" onDismiss={onClose} opensOn=".spheres-close">
       <h2>Sphere powers</h2>
-      <p>What the ladder gives for good. No swarm takes one away.</p>
+      <p>Kept for good, in every hive.</p>
       <section aria-label="Regnum">
         <div class="sphere-head">
           <Malkuth />
           <div>
             <h3>Regnum</h3>
-            <p>Malkuth’s, once Lilith is banished. Each hive begins with cells of the shell’s ground already held, nearest the Heart.</p>
+            <p>{rank === 0 ? 'Once Lilith is banished, each new hive starts with 1 extra cell.' : `Each new hive starts with ${rank} extra ${rank === 1 ? 'cell' : 'cells'}.`}</p>
           </div>
         </div>
         <ol class="sphere-steps">
@@ -86,7 +86,7 @@ function SpheresSheet({ state: s, onClose }: { state: GameState; onClose: () => 
             </li>
           ))}
         </ol>
-        <p class="sphere-next">{rank === 0 ? 'Needs Lilith banished.' : `Next: a cell more at ${next.hours} hours of focus in all. ${Math.floor(hours)} so far.`}</p>
+        {rank > 0 && <p class="sphere-next">{`${next.cells} cells at ${next.hours} hours of focus. ${Math.floor(hours)} hours so far.`}</p>}
       </section>
       <section aria-label="Achievements">
         <h3>Achievements</h3>

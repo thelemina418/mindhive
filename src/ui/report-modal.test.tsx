@@ -103,8 +103,9 @@ describe('the return report as a dismissable modal (#324)', () => {
     const tend = buttonNamed(app.root, 'Tend');
     // The card takes focus, and listens for Tab, once its effects have run.
     await vi.waitFor(() => expect(document.activeElement).toBe(tend));
+    // Past the last control to the first, the map that plays the session again (#594), and back.
     expect((await press('Tab')).defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tend);
+    expect(document.activeElement).toBe(app.root.querySelector('.replay'));
     expect((await press('Tab', true)).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tend);
   });

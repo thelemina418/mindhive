@@ -1,8 +1,9 @@
 import { Fragment } from 'preact';
-import { permits, reportRun, returnReport, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
+import { fallReplay, permits, reportRun, returnReport, sessionReplay, shellById, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { BeeMark, HoneyMark, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
+import { useMemo } from 'preact/hooks';
 import { ReportRun } from './ReportRun';
 import { lookOf } from './sigils';
 
@@ -38,6 +39,8 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   const honesty = s.honesty !== null;
   const lines = honesty ? [] : returnReport(s);
   const run = honesty ? null : reportRun(s);
+  // Worked out once a report, not once a frame of the clock over it.
+  const [replay, hive] = useMemo(() => (honesty ? [null, null] : [sessionReplay(s), fallReplay(s)]), [honesty, s.report, s.map]);
   const kind = honesty ? 'honesty' : lines.length > 0 ? 'return' : null;
   if (kind === null) return null;
   const dismiss = () => {
@@ -80,7 +83,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
                   </>
                 )}
               </p>
-              {l.kind === 'header' && run && <ReportRun run={run} hue={lookOf(shellOf(s)).hue} />}
+              {l.kind === 'header' && run && <ReportRun run={run} hue={lookOf(shellOf(s)).hue} replay={replay} hive={hive} hiveHue={hive === null ? undefined : lookOf(shellById(hive.shell)).hue} />}
             </Fragment>
           ))}
           <div class="report-actions">
