@@ -192,7 +192,7 @@ describe('Choronzon scatters the beeline (spec 08, Choronzon and the supernal sh
     expect(inspectorLines(before, '3,1').join(' ')).not.toMatch(/scattered/);
     const b = fallAndSwarm(before, 0, 60_000);
     expect(b.ladder.shell).toBe('choronzon');
-    expect(inspectorLines(b, heartOf(shellById('choronzon')))[0]).toMatch(/^Choronzon’s heart · depth \d+ · beeline scattered · Guarded · turns 50% of both$/);
+    expect(inspectorLines(b, heartOf(shellById('choronzon')))[0]).toMatch(/^Nosema’s heart · depth \d+ · beeline scattered · Guarded · turns 50% of both$/);
     expect(inspectorLines(b, '3,1')[0]).toMatch(/ · beeline scattered( · |$)/);
   });
 });

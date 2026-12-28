@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -219,7 +219,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               {s.autoSwarm && !fallen(s) && (
                 <>
                   {'\u00a0· '}
-                  <span class="then">auto-swarm {swarmsTo(s) === s.ladder.shell ? 'again' : `to ${shellById(swarmsTo(s)).name}`}</span>
+                  <span class="then">auto-swarm {swarmsTo(s) === s.ladder.shell ? 'again' : `to ${within(shellById(swarmsTo(s)))}`}</span>
                 </>
               )}
             </span>

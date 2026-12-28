@@ -72,10 +72,10 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     const app = play(lastCell());
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
-    expect(report(app.root)).toContain('Lilith banished · 1 min in');
+    expect(report(app.root)).toContain('Galleria banished · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 30');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Gamaliel · auto-swarm to Samael');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Braula · auto-swarm to Acherontia');
   });
 
   it('with auto-swarm off, reports the shell’s completion’s royal jelly and the Goal names the swarm', () => {
@@ -84,6 +84,6 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
     expect(report(app.root)).toContain('Royal jelly · +15 · completion');
     expect(ledger(app.root)).toContain('Royal jelly · 45');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Gamaliel');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Braula');
   });
 });

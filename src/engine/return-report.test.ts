@@ -54,7 +54,7 @@ describe('the return report (spec 03, The return report)', () => {
       { kind: 'wax', name: 'Wax laid', value: '5\u2009809', detail: '10\u2009144 honey · 50% of the honey made' },
       // A surge every 90 s, of more husks as the shell's unrest rises: each takes a wall, and five chandlers with no Queen power fall behind them for an hour untended.
       { kind: 'surges', name: 'Surges', value: '29', detail: '89 husks struck, 86 died on the wax' },
-      { kind: 'heart', name: 'Lilith', value: '14 cells to its heart', detail: 'was 16' },
+      { kind: 'heart', name: 'Galleria', value: '14 cells to its heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },
@@ -73,7 +73,7 @@ describe('the return report (spec 03, The return report)', () => {
     }
     const s = acted(advanceTo(army(crafted(cells, 12, 'propylaia'), 4), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 });
     const ended = acted(advanceTo(s, MIN), { type: 'endFocus', at: MIN });
-    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'Propylaia', value: '1 cell to its heart', detail: 'was 2' });
+    expect(returnReport(ended).find((l) => l.kind === 'heart')).toEqual({ kind: 'heart', name: 'The Gate', value: '1 cell to its heart', detail: 'was 2' });
   });
 
   it('names where the front stalled, at the depth of its shallowest front cell', () => {
@@ -115,7 +115,7 @@ describe('the return report (spec 03, The return report)', () => {
   it('puts Lilith falls first when it fell during it, and leaves out the distance to its heart', () => {
     const s = acted(besieged(1), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     const ended = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
-    expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Lilith banished', value: '1 min in', detail: null });
+    expect(returnReport(ended)[0]).toEqual({ kind: 'falls', name: 'Galleria banished', value: '1 min in', detail: null });
     expect(returnReport(ended)[1]).toEqual({ kind: 'header', name: '2 min of focus', value: '☉ Sun', detail: null });
     expect(kinds(ended)).not.toContain('heart');
   });

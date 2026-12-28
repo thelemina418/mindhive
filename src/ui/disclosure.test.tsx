@@ -110,7 +110,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     const { root } = draw(signal(seen()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Propylaia's ground and its heart, in its hue.
-    expect(shellOf(seen()).name).toBe('Propylaia');
+    expect(shellOf(seen()).name).toBe('The Gate');
     expect(map.querySelector('.heart')).not.toBeNull();
     expect(map.querySelectorAll('.cell.held').length).toBeGreaterThan(0);
     expect(map.querySelector('.bees')).not.toBeNull();
@@ -157,7 +157,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     for (const g of groups) g.remove();
     // The card reads the Heart until a cell is inspected (#573).
     const heart = ['Heart', 'the hive’s · depth 0', 'Hatching10.8/h', 'Honey 0.52/sBeesPlacesCrowdingWorkers4/45'];
-    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the gate", 'Begin focus', ...heart]);
+    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Begin focus', ...heart]);
     expect(buttons(root)).toEqual(['Begin focus']);
   });
 
@@ -169,7 +169,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
       propylaia: map.querySelector('.shell-heart') !== null && root.querySelector('[data-shell="propylaia"]') !== null,
       front: root.querySelector('[data-slot="front"]')?.textContent === 'Holding',
       honey: root.querySelector('[data-slot="honey"]')?.textContent?.startsWith('Honey') === true,
-      goal: root.querySelector('.goal .value')?.textContent === "Pass the gate",
+      goal: root.querySelector('.goal .value')?.textContent === "Pass the Gate",
       // The orders are the mix of castes, and the aim.
       orders: root.querySelector('[aria-label="Bees"]') !== null && root.querySelector('.watch .aim select')?.getAttribute('aria-label')?.startsWith('Aim ·') === true,
       beginFocus: buttonNamed(root, 'Begin focus') !== undefined,
@@ -191,7 +191,7 @@ describe('the first screen (spec 03, Disclosure)', () => {
     const { root } = draw(signal(seen()), () => {});
     const goal = root.querySelector('.goal')!;
     // No deposit is held on the first screen, so the Goal names Propylaia's heart (spec 06, The first Goal).
-    expect(goal.querySelector('.value')?.textContent).toBe("Pass the gate");
+    expect(goal.querySelector('.value')?.textContent).toBe("Pass the Gate");
     expect(goal.previousElementSibling?.classList.contains('ledgers')).toBe(true);
   });
 });

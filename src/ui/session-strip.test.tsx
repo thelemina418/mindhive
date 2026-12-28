@@ -95,15 +95,15 @@ describe('the time played in this attempt (#471)', () => {
     const app = draw(seen());
     expect(played(app.root)).toBeUndefined();
     app.redraw(inFocus(12));
-    expect(played(app.root)).toBe('12 min in Propylaia');
+    expect(played(app.root)).toBe('12 min in the Gate');
     expect(app.root.querySelector('.played')?.nextElementSibling?.classList.contains('fit')).toBe(true);
     const s = tended();
     app.redraw({ ...s, hive: { ...s.hive, played: 13_140 } });
-    expect(played(app.root)).toBe('3h 39m in Propylaia');
+    expect(played(app.root)).toBe('3h 39m in the Gate');
     // Lilith falls in the session's first second, and the rest of it is played on Gamaliel.
     const swarmed = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     app.redraw(advanceTo(swarmed, 10 * MIN));
-    expect(played(app.root)).toBe('10 min in Gamaliel');
+    expect(played(app.root)).toBe('10 min in Braula');
   });
 });
 

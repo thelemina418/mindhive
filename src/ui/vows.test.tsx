@@ -83,11 +83,11 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
   it('are read from the first fall, with nothing to press while the shell marked is not banished: the first is played with none', async () => {
     const app = await treeFrom(lastCell());
     const vows = () => group(app.root, 'Vows')!;
-    expect(text(vows().querySelector('.vows-wait'))).toBe('Samael is not banished yet. Mark a shell that is, to take it again under a vow.');
+    expect(text(vows().querySelector('.vows-wait'))).toBe('Acherontia is not banished yet. Mark a shell that is, to take it again under a vow.');
     expect(vowRows(vows())[0]).toEqual({ says: 'Adamant II needs a shell banished at I · ×1.4 shell recovery', level: 'none', steps: '' });
     // Lilith marked, beaten: they may be taken.
-    await app.tap('Lilith');
-    await app.click('Mark Lilith');
+    await app.tap('Galleria');
+    await app.click('Mark Galleria');
     expect(vows().querySelector('.vows-wait')).toBeNull();
     expect(vowRows(vows()).map((r) => r.steps)).toEqual(['+', '+', '+']);
   });
@@ -106,14 +106,14 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
   it('offers no Vigil on Propylaia, who sends no surges, and says why', async () => {
     const s = lastCell('propylaia');
     const app = await treeFrom({ ...s, mark: 'propylaia', ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
-    expect(vowRows(group(app.root, 'Vows'))[1]).toEqual({ says: 'Vigil Not on Propylaia: it sends no surges', level: 'none', steps: '' });
+    expect(vowRows(group(app.root, 'Vows'))[1]).toEqual({ says: 'Vigil Not on The Gate: it sends no surges', level: 'none', steps: '' });
   });
 
   it('go up and down a level at a time as far as is open; a level fulfilled on the shell pays nothing more', async () => {
     const app = await onLilithAgain({ adamant: 1 });
     const adamant = () => vowRows(group(app.root, 'Vows'))[0];
     await app.click('Adamant, one level more');
-    expect(adamant()).toEqual({ says: 'Adamant III needs a shell banished at II · ×1.4 shell recovery · paid on Lilith', level: 'I', steps: '−+' });
+    expect(adamant()).toEqual({ says: 'Adamant III needs a shell banished at II · ×1.4 shell recovery · paid on Galleria', level: 'I', steps: '−+' });
     await app.click('Adamant, one level more');
     expect(adamant()).toEqual({ says: 'Adamant III needs a shell banished at II · ×1.96 shell recovery · +30 royal jelly, once', level: 'II', steps: '−' });
     expect(app.tab.state.value.nextVows).toEqual({ adamant: 2 });
@@ -132,8 +132,8 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
 
   it('taking a vow raises the marked shell’s bounty to its first in full, once a level, and setting it aside lowers it again', async () => {
     const app = await treeFrom(lastCell());
-    await app.tap('Lilith');
-    await app.click('Mark Lilith');
+    await app.tap('Galleria');
+    await app.click('Mark Galleria');
     const lilith = () => text(group(app.root, 'Shells')!.querySelector('.tree-defeats'));
     // Beaten once: 30 × 0.25 is 8, rounded.
     expect(lilith()).toBe('banished 1 · bounty 8 royal jelly');
@@ -164,14 +164,14 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     expect(app.tab.state.value.vows).toEqual({});
     // Swarmed by hand to a fresh Lilith, confirmed on its sheet.
     await app.click('Swarm');
-    await app.click('Swarm to a fresh Lilith');
+    await app.click('Swarm to a fresh Galleria');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
     await app.click('Plan');
     expect(text(group(app.root, 'Vows')!.querySelector('.tree-head span'))).toBe('This hive: Ascesis I');
     expect(vowRows(group(app.root, 'Vows'))[2]!.level).toBe('none');
     // The shell attempted reads what its fall pays now, under the vow bound: its first in full, not a retake's 2.
-    await app.tap('Lilith');
-    expect(text(group(app.root, 'Shells')!.querySelectorAll('.tree-readout p')[0])).toContain('Lilith');
+    await app.tap('Galleria');
+    expect(text(group(app.root, 'Shells')!.querySelectorAll('.tree-readout p')[0])).toContain('Galleria');
     expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toMatch(/here now ?banished 2 · bounty 30 royal jelly/);
   });
 });

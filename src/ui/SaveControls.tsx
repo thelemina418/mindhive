@@ -21,7 +21,7 @@ export interface SaveControlsProps {
 
 /** What each way of starting over asks before it does. */
 const ASKS = {
-  game: { name: 'Start the game over', asks: 'Start again from Propylaia? Focus time, planet levels, habits, history and settings stay. Shells, royal jelly, Queen powers, Heroes and achievements go. This cannot be undone.' },
+  game: { name: 'Start the game over', asks: 'Start again from the first shell? Focus time, planet levels, habits, history and settings stay. Shells, royal jelly, Queen powers, Heroes and achievements go. This cannot be undone.' },
   all: { name: 'Clear save', asks: 'Clear the save and start a new game? This cannot be undone.' },
 } as const;
 

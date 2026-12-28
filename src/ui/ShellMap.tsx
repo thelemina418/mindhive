@@ -48,7 +48,7 @@
 import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, type GameState, type Shell, type WorkKind } from '../engine/engine';
+import { beelineReadout, depthOf, HEART, heartOf, mapCells, neighbours, shellOf, showsBeeline, within, type GameState, type Shell, type WorkKind } from '../engine/engine';
 import { Arrows, strikesAt } from './Arrows';
 import { workOf, type Work } from './work';
 import { BeeMarks } from './BeeMarks';
@@ -384,7 +384,7 @@ function PlayedTime({ state }: { state: GameState }) {
   return (
     <span class="played">
       {span(state.hive.played)}
-      <span class="where"> in {shellOf(state).name}</span>
+      <span class="where"> in {within(shellOf(state))}</span>
     </span>
   );
 }

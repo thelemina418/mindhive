@@ -91,19 +91,19 @@ describe('the plain player builds (spec 09, The plain player)', () => {
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
   it('pins Propylaia’s and Lilith’s, set by play, and names each later one against progression-map.md’s cumulative time ±15% from Lilith’s pin (#352)', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['propylaia-falls', 'Propylaia falls', 'set by play, pinned at 1:26:11'],
-      ['lilith-falls', 'Lilith falls', 'set by play, pinned at 4:16:15'],
-      ['gamaliel-falls', 'Gamaliel falls', '7:01 to 9:31'],
-      ['samael-falls', 'Samael falls', '11:42 to 15:51'],
-      ['aarab-zaraq-falls', "A'arab Zaraq falls", '18:04 to 24:28'],
-      ['thagirion-falls', 'Thagirion falls', '26:34 to 35:58'],
-      ['golachab-falls', 'Golachab falls', '38:03 to 51:30'],
-      ['ghagsheblah-falls', "Gha'agsheblah falls", '53:21 to 72:12'],
-      ['choronzon-falls', 'Choronzon falls', '95:51 to 129:42'],
-      ['satariel-falls', 'Satariel falls', '121:21 to 164:12'],
-      ['ghagiel-falls', 'Ghagiel falls', '153:39 to 207:54'],
-      ['thaumiel-falls', 'Thaumiel falls', '191:54 to 259:39'],
-      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Thaumiel’s'],
+      ['propylaia-falls', 'The Gate falls', 'set by play, pinned at 1:26:11'],
+      ['lilith-falls', 'Galleria falls', 'set by play, pinned at 4:16:15'],
+      ['gamaliel-falls', 'Braula falls', '7:01 to 9:31'],
+      ['samael-falls', 'Acherontia falls', '11:42 to 15:51'],
+      ['aarab-zaraq-falls', "Merops falls", '18:04 to 24:28'],
+      ['thagirion-falls', 'Aethina falls', '26:34 to 35:58'],
+      ['golachab-falls', 'Philanthus falls', '38:03 to 51:30'],
+      ['ghagsheblah-falls', "Mellivora falls", '53:21 to 72:12'],
+      ['choronzon-falls', 'Nosema falls', '95:51 to 129:42'],
+      ['satariel-falls', 'Varroa falls', '121:21 to 164:12'],
+      ['ghagiel-falls', 'Ursus falls', '153:39 to 207:54'],
+      ['thaumiel-falls', 'Vespa falls', '191:54 to 259:39'],
+      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Vespa’s'],
     ]);
   });
 

@@ -28,7 +28,7 @@ describe('the nurses at each fall and the imported start in the report', () => {
   const run = report({ credited: 60, reached: [...report().reached, at('lilith-falls', 3), at('ghagsheblah-falls', 60)], fell: [{ shell: 'lilith', nurses: 0 }, { shell: 'ghagsheblah', nurses: 14 }] });
 
   it('counts the nurses at each fall', () => {
-    expect(formatReport(run, 0)).toContain("Nurses at each fall · Lilith 0 · Gha'agsheblah 14");
+    expect(formatReport(run, 0)).toContain("Nurses at each fall · Galleria 0 · Mellivora 14");
   });
 
   it('prints the imported start’s carried levels and each fall, never judged', () => {
@@ -42,13 +42,13 @@ describe('the nurses at each fall and the imported start in the report', () => {
     const out = formatReport(report(), 0, imported);
     expect(out).toEqual(
       expect.arrayContaining([
-        'Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ♄ 7 · ☉ 11',
+        'Imported start, the built-v30 fixture’s planet time and deeds, to Nosema’s fall (reported, not judged) · ♄ 7 · ☉ 11',
         '  Achievements held, each first held at · Examen 0:00:00',
-        '  1:00:00  Propylaia falls, its own 1:00:00',
-        '  4:00:00  Lilith falls, its own 3:00:00',
+        '  1:00:00  The Gate falls, its own 1:00:00',
+        '  4:00:00  Galleria falls, its own 3:00:00',
       ]),
     );
-    expect(out.filter((l) => l.includes('Gamaliel falls'))).toEqual([]);
+    expect(out.filter((l) => l.includes('Braula falls'))).toEqual([]);
     expect(out.at(-1)).toBe('Every target met.');
   });
 });
@@ -60,6 +60,6 @@ describe('the grid’s last columns', () => {
     const [head, , row] = formatGrid([{ seed: 0, report: run, imported }]);
     const cells = (line: string) => line.split(' | ').slice(-2);
     expect(cells(head!)).toEqual(['Nurses at the last fall', 'Imported start, falls (reported) |']);
-    expect(cells(row!)).toEqual(['9', 'Propylaia 1:00:00 · Lilith 4:00:00 |']);
+    expect(cells(row!)).toEqual(['9', 'The Gate 1:00:00 · Galleria 4:00:00 |']);
   });
 });

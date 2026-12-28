@@ -3,7 +3,7 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, DEMON_CLASS, regnumMilestone, TUNING, type Concept, type DemonKind, type HeroId } from '../engine/engine';
+import { byLaterShell, DEMON_CLASS, regnumMilestone, shellById, TUNING, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
 import { turnsLine } from './classWords';
 import { HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
 import { OPENING } from './Opening';
@@ -33,8 +33,26 @@ export const mapWords = (wax: boolean): readonly string[] => [
   'The map is walked with the arrow keys, and the hive tended without a pointer: ? lists the keys.',
 ];
 
+/** Each shell's name in the game. */
+const nameOf = (id: NamedShellId): string => shellById(id).name;
+
+/** What each shell after the first does to bees (#598). */
+const ENEMIES: Readonly<Record<Exclude<NamedShellId, 'propylaia'>, string>> = {
+  lilith: 'The wax moth. Its young tunnel through comb and leave it in webs.',
+  gamaliel: 'The bee louse. It rides on a bee and takes the food from its mouth.',
+  samael: 'The death’s-head moth. It comes into a hive at night and drinks the honey.',
+  'aarab-zaraq': 'The bee-eater. It takes bees out of the air and rubs the sting from them on a branch.',
+  thagirion: 'The hive beetle. Its grubs foul the honey until the bees leave.',
+  golachab: 'The beewolf. A wasp that carries bees off, one by one, to feed its young.',
+  ghagsheblah: 'The honey badger. It breaks a nest open, whatever the stings.',
+  choronzon: 'The spore. It sickens a bee from within, and is not seen to come.',
+  satariel: 'The mite. It feeds on brood and bee, and brings sickness with it.',
+  ghagiel: 'The bear. It takes the whole nest, comb and brood and honey.',
+  thaumiel: 'The hornet. A few of them can empty a hive in hours.',
+};
+
 /** Choronzon's rule, the only shell rule (spec 08): in its Grimoire entry. */
-const CHORONZON_RULE = 'Choronzon scatters the beeline: while it is attempted none can be drawn, so the build alone must take its heart.';
+const CHORONZON_RULE = 'Nosema scatters the beeline: while it is attempted none can be drawn, so the build alone must take its heart.';
 
 /** A demon's own class, as its page ends: `It stands on Bulwark ground.` */
 const standsOn = (kind: DemonKind): string => `It stands on ${capitalise(DEMON_CLASS[kind])} ground.`;
@@ -213,40 +231,40 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Shell: {
     title: 'Shell',
-    body: ['A hive come apart: attention scattered and captured, each named for a qliphah. It has no will. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart banishes it to its own habitation.'],
+    body: ['A hive come apart: attention scattered and captured, each past the first named for an enemy of bees. It has no will. Its cells hold harder the deeper they lie, and its heart hardest of all. Taking its heart banishes it to its own habitation.'],
   },
   Class: {
     title: 'Class',
     body: [
       'What of strike and of magic a shell cell turns away, drawn in its ground. The rest wears its hold.',
-      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. Past Lilith, a shell’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
+      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. Past ${nameOf('lilith')}, a shell’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
     ],
   },
   Demon: {
     title: 'Demon',
     body: [
       'A shell cell with something of its own, on a site of the formation, seen from the first tending. It acts while the shell holds the cell, and ends when taken.',
-      `Malphas holds ×${TUNING.demons.malphas} what the shell’s other cells hold, and at Propylaia’s door ×${TUNING.played.propylaia!.holds.malphas}. Only the first soldier at each edge into Bael strikes in full. Buer makes the shell’s cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
+      `Malphas holds ×${TUNING.demons.malphas} what the shell’s other cells hold, and at the Gate ×${TUNING.played.propylaia!.holds.malphas}. Only the first soldier at each edge into Bael strikes in full. Buer makes the shell’s cells beside it recover ×${TUNING.demons.buer} as fast; it does not mend itself.`,
       'Two of one kind never stack.',
     ],
   },
   // The shells' own demons, each on its page (spec 02, The shells' demons).
-  Vepar: { title: 'Vepar', body: [`Gamaliel’s demon. It sends a husk of its own with every surge, at the hive’s cell of the front nearest it, however far it stands; none where the surge strikes that cell already. ${standsOn('vepar')}`] },
-  Amdusias: { title: 'Amdusias', body: [`Samael’s demon. While it stands within ${TUNING.demons.rouses} of the hive’s ground, the shell’s unrest is ${TUNING.demons.amdusias} steps higher. ${standsOn('amdusias')}`] },
-  Valefor: { title: 'Valefor', body: [`A’arab Zaraq’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey. ${standsOn('valefor')}`] },
-  Focalor: { title: 'Focalor', body: [`Thagirion’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half. ${standsOn('focalor')}`] },
-  Halphas: { title: 'Halphas', body: [`Golachab’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× the shell’s heart’s spell. They take what the heart’s husks take. ${standsOn('halphas')}`] },
-  Raum: { title: 'Raum', body: [`Gha’agsheblah’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the building the hive has raised highest works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
-  Vinea: { title: 'Vinea', body: [`Satariel’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one. ${standsOn('vinea')}`] },
+  Vepar: { title: 'Vepar', body: [`${nameOf('gamaliel')}’s demon. It sends a husk of its own with every surge, at the hive’s cell of the front nearest it, however far it stands; none where the surge strikes that cell already. ${standsOn('vepar')}`] },
+  Amdusias: { title: 'Amdusias', body: [`${nameOf('samael')}’s demon. While it stands within ${TUNING.demons.rouses} of the hive’s ground, the shell’s unrest is ${TUNING.demons.amdusias} steps higher. ${standsOn('amdusias')}`] },
+  Valefor: { title: 'Valefor', body: [`${nameOf('aarab-zaraq')}’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the held deposit nearest it gives ×${TUNING.demons.valefor} its honey. ${standsOn('valefor')}`] },
+  Focalor: { title: 'Focalor', body: [`${nameOf('thagirion')}’s demon. The levels of the hive’s cells within ${TUNING.demons.near} of it count half. ${standsOn('focalor')}`] },
+  Halphas: { title: 'Halphas', body: [`${nameOf('golachab')}’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, it sends husks of its own at the hive’s cell of the front nearest it, every ${TUNING.demons.halphas}× the shell’s heart’s spell. They take what the heart’s husks take. ${standsOn('halphas')}`] },
+  Raum: { title: 'Raum', body: [`${nameOf('ghagsheblah')}’s demon. Asleep until the hive’s front comes within ${TUNING.demons.wakes} cells; awake, the building the hive has raised highest works as if ${TUNING.demons.raum} levels lower, never below level 1. ${standsOn('raum')}`] },
+  Vinea: { title: 'Vinea', body: [`${nameOf('satariel')}’s demon. The hive’s cells within ${TUNING.demons.near} of it hold ${TUNING.demons.vinea} wall fewer, never fewer than one. ${standsOn('vinea')}`] },
   // Propylaia's, from the first screen (spec 06, Propylaia, the threshold).
-  Propylaia: { title: 'Propylaia', body: ['Averse to no sphere'] },
-  // Each later shell's entry, as it opens (Lilith's too, and that while attempted in a save from before Propylaia): its name and the sphere it is averse to; Choronzon's names its rule (spec 08).
-  ...byLaterShell((s) => ({ title: s.name, body: [`Averse to ${s.averse}`, ...(s.name === 'Choronzon' ? [CHORONZON_RULE] : [])] })),
+  Propylaia: { title: nameOf('propylaia'), body: ['The way in, and the first shell a hive takes.'] },
+  // Each later shell's entry, as it opens (Lilith's too, and that while attempted in a save from before Propylaia): its name and what it does to bees; Choronzon's names its rule (spec 08).
+  ...byLaterShell((s) => ({ title: s.name, body: [ENEMIES[s.id as keyof typeof ENEMIES], ...(s.id === 'choronzon' ? [CHORONZON_RULE] : [])] })),
   // One entry for every shell past Thaumiel, from Shell 11's opening (spec 08, Numbered shells).
   'Numbered shells': {
     title: 'Numbered shells',
     body: [
-      'Past Thaumiel the ladder goes on without end. Each shell beyond it is named by its place on the ladder, Shell 11 first, and is averse to no sphere.',
+      'Past Vespa the ladder goes on without end. Each shell beyond it is named by its place on the ladder, Shell 11 first.',
       'Each holds harder and prices higher than the one before. Every second one is larger, until the ground reaches a size it keeps.',
     ],
   },
@@ -257,13 +275,13 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for Propylaia, ${TUNING.bounty.base} for Lilith, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for the Gate, ${TUNING.bounty.base} for ${nameOf('lilith')}, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
     ],
   },
   Reliquary: {
     title: 'Reliquary',
     body: [
-      `A shell cell away from the road to the shell’s heart, marked from the first tending: ${TUNING.reliquary.count[0]} on Lilith, ${TUNING.reliquary.count[1]} on each shell after. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. Each pays once an attempt.`,
+      `A shell cell away from the road to the shell’s heart, marked from the first tending: ${TUNING.reliquary.count[0]} on ${nameOf('lilith')}, ${TUNING.reliquary.count[1]} on each shell after. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. Each pays once an attempt.`,
     ],
   },
   Completion: {
@@ -286,7 +304,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open, drawn under Plan as the Tree of Life, each shell on the sphere it is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
+    body: ['The order in which shells open, drawn under Plan. Each holds harder than the last. The Gate, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
   },
   'Queen power': {
     title: 'Queen power',
@@ -334,7 +352,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Virtue: {
     title: 'Sphere power',
     body: [
-      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with Lilith’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. Sphere powers, under Plan, lists it.`,
+      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with ${nameOf('lilith')}’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. Sphere powers, under Plan, lists it.`,
     ],
   },
 };

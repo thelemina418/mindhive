@@ -57,7 +57,7 @@ describe('the plate of an attempt begun again (#350)', () => {
     const { root } = inBrowser(MID).open();
     const shown = plate(root)!;
     expect([...shown.querySelectorAll('p:not(.carried-actions)')].map(text)).toEqual([
-      'Lilith · the attempt begins again under the hive’s new rules',
+      'Galleria · the attempt begins again under the hive’s new rules',
       'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows',
     ]);
     expect([...root.querySelectorAll('button')].map(text)).toEqual(['Continue']);
@@ -80,7 +80,7 @@ describe('the plate of an attempt begun again (#350)', () => {
 
   it('shows a save made in the bivouac too, on the shell its next attempt was for: its hive starts afresh', () => {
     const { root } = inBrowser(BIVOUAC).open();
-    expect(text(plate(root)!.querySelector('p')!)).toBe('Gamaliel · the attempt begins again under the hive’s new rules');
+    expect(text(plate(root)!.querySelector('p')!)).toBe('Braula · the attempt begins again under the hive’s new rules');
   });
 
   it('never shows on a new game', () => {

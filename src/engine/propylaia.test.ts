@@ -27,9 +27,9 @@ const reloaded = (state: GameState) => createSaveStore(fakeStorage()).importText
 const shells = (s: GameState) => ladderReadout(s).filter((r) => r.open).map((r) => `${r.name} · ${r.defeats} · ${r.bounty}${r.marked ? ' · marked' : ''}`);
 
 describe('Propylaia on the ladder', () => {
-  it('stands first at place −1, averse to no sphere, with no number', () => {
+  it('stands first at place −1, no enemy of bees, with no number', () => {
     const propylaia = shellById('propylaia');
-    expect([propylaia.place, propylaia.name, propylaia.averse]).toEqual([-1, 'Propylaia', null]);
+    expect([propylaia.place, propylaia.name, propylaia.creature]).toEqual([-1, 'The Gate', null]);
     expect(shellById('lilith').place).toBe(0);
     expect(shellById('shell-11').name).toBe('Shell 11');
   });
@@ -98,11 +98,11 @@ describe('a new game (#305)', () => {
   const fresh = initialState(5);
 
   it('starts on Propylaia, open from the start, Lilith not yet open, its heart the Goal', () => {
-    expect(shellOf(fresh).name).toBe('Propylaia');
+    expect(shellOf(fresh).name).toBe('The Gate');
     expect(opens(fresh.ladder.defeats, 'propylaia')).toBe(true);
     expect(opens(fresh.ladder.defeats, 'lilith')).toBe(false);
     // The free point shows the buildings, but no deposit is held yet: the shell's heart leads (spec 06, The first Goal).
-    expect(goal(fresh)).toBe("Pass the gate");
+    expect(goal(fresh)).toBe("Pass the Gate");
     expect(grimoireEntries(fresh).map((e) => e.concept)).toContain('Propylaia');
     expect(grimoireEntries(fresh).map((e) => e.concept)).not.toContain('Lilith');
   });
@@ -115,7 +115,7 @@ describe('a new game (#305)', () => {
     const down = fell(staysOn(lastCell('propylaia')));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
-    expect(goal(down)).toBe('Swarm to Lilith');
+    expect(goal(down)).toBe('Swarm to Galleria');
     expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
     expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
     const waits = down;
@@ -126,8 +126,8 @@ describe('a new game (#305)', () => {
     expect(waits.ladder.completions).toEqual([]);
     const b = acted(waits, { type: 'swarm', at: AT });
     expect(b.ladder.shell).toBe('lilith');
-    expect(shells(b)).toEqual(['Propylaia · 1 · 4', 'Lilith · 0 · 30']);
-    expect(goal(b)).toBe("Banish Lilith");
+    expect(shells(b)).toEqual(['The Gate · 1 · 4', 'Galleria · 0 · 30']);
+    expect(goal(b)).toBe("Banish Galleria");
     // The whole loop in the first session or two: the shell's bounty buys the first Queen powers.
     expect(permits(b, { type: 'buyPower', power: 'Venus' })).toBe(true);
     // Taken again, the shell falls as any shell does: with auto-swarm on, the hive swarms on by itself.
@@ -144,7 +144,7 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(['propylaia', 'lilith', 'gamaliel', 'samael'].map((id) => opens(defeats, id as 'propylaia'))).toEqual([true, true, true, false]);
     expect(nextUp(defeats)).toBe('gamaliel');
-    expect(shells(b)).toEqual(['Propylaia · 0 · 15', 'Lilith · 1 · 8', 'Gamaliel · 0 · 60']);
+    expect(shells(b)).toEqual(['The Gate · 0 · 15', 'Galleria · 1 · 8', 'Braula · 0 · 60']);
     expect(reloaded(b)).toEqual({ ok: true, state: b });
     // The shell's first defeat, taken later, is its first: its full bounty, and no Iterum for one fall.
     const later = fell({ ...lastCell('propylaia'), ladder: { shell: 'propylaia', defeats, completions: [], reliquaries: {} }, jelly: b.jelly });
@@ -158,11 +158,11 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(mid.ladder).toEqual({ shell: 'lilith', defeats: [], completions: [], reliquaries: {} });
     expect(showsSwarm(mid)).toBe(false);
     // No deposit held on a new attempt on Lilith either: its heart leads.
-    expect(goal(initialState(5, 'lilith'))).toBe("Banish Lilith");
+    expect(goal(initialState(5, 'lilith'))).toBe("Banish Galleria");
     expect(grimoireEntries(mid).map((e) => e.concept)).toEqual(expect.arrayContaining(['Propylaia', 'Lilith']));
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));
-    expect(shells(b)).toEqual(['Propylaia · 0 · 15', 'Lilith · 1 · 8', 'Gamaliel · 0 · 60']);
+    expect(shells(b)).toEqual(['The Gate · 0 · 15', 'Galleria · 1 · 8', 'Braula · 0 · 60']);
     expect(opens(b.ladder.defeats, 'gamaliel')).toBe(true);
   });
 });

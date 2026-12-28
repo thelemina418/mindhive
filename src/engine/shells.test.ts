@@ -16,26 +16,26 @@ const recorded = (seed: number, shell = LILITH_RECTANGLE) =>
   Object.fromEntries(Object.entries(layOut(seed, shell).cells).map(([k, c]) => [k, [c.side, c.hold.toNumber(), c.yield]]));
 
 describe('the shells (spec 06, Shells)', () => {
-  it('runs in ladder order from Propylaia, averse to none, then Lilith to Thaumiel, each with the sphere it is averse to', () => {
-    expect(SHELLS.map((s) => `${s.name} · ${s.averse}`)).toEqual([
-      'Propylaia · null',
-      'Lilith · Malkuth',
-      'Gamaliel · Yesod',
-      'Samael · Hod',
-      "A'arab Zaraq · Netzach",
-      'Thagirion · Tiphareth',
-      'Golachab · Geburah',
-      "Gha'agsheblah · Chesed",
-      "Choronzon · Da'ath",
-      'Satariel · Binah',
-      'Ghagiel · Chokmah',
-      'Thaumiel · Kether',
+  it('runs in ladder order from the threshold, then each named for an enemy of bees (#598)', () => {
+    expect(SHELLS.map((s) => `${s.name} · ${s.creature}`)).toEqual([
+      'The Gate · null',
+      'Galleria · the wax moth',
+      'Braula · the bee louse',
+      'Acherontia · the death’s-head moth',
+      "Merops · the bee-eater",
+      'Aethina · the hive beetle',
+      'Philanthus · the beewolf',
+      "Mellivora · the honey badger",
+      "Nosema · the spore",
+      'Varroa · the mite',
+      'Ursus · the bear',
+      'Vespa · the hornet',
     ]);
   });
 
   it('finds each named shell by its place on the ladder, Propylaia at −1, Lilith at 0, numbered shells past Thaumiel, and none below Propylaia', () => {
     const places = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    expect(places.map((p) => shellAt(p).name)).toEqual(['Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel']);
+    expect(places.map((p) => shellAt(p).name)).toEqual(['The Gate', 'Galleria', 'Braula', 'Acherontia', "Merops", 'Aethina', 'Philanthus', "Mellivora", 'Nosema', 'Varroa', 'Ursus', 'Vespa']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
     expect(shellAt(11).name).toBe('Shell 11');
     expect(() => shellAt(-2)).toThrow();
@@ -60,7 +60,7 @@ describe('the shells (spec 06, Shells)', () => {
   });
 
   it('starts a new game, and a game with no shell named, on Propylaia (#305)', () => {
-    expect(shellOf(initialState(3)).name).toBe('Propylaia');
+    expect(shellOf(initialState(3)).name).toBe('The Gate');
     expect(initialState(3).map).toEqual(layOut(3, shellById('propylaia')));
   });
 

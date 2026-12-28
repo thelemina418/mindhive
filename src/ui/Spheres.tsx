@@ -10,12 +10,13 @@ import { useState } from 'preact/hooks';
 import { achievementRows, ladderReadout, regnumReadout, shellById, type AchievementId, type GameState, type NamedShellId } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Modal } from './Modal';
+import { ordinal } from './ShellTree';
 import { lookOf } from './sigils';
 
-/** A named shell as a deed names it: its name once met, else the sphere it is averse to. */
+/** A named shell as a deed names it: its name once met, else its place on the ladder. */
 function named(s: GameState, shell: NamedShellId): string {
   const r = ladderReadout(s).find((c) => c.shell === shell)!;
-  return r.known ? r.name : `the shell averse to ${r.averse}`;
+  return r.known ? r.name : ordinal(shell);
 }
 
 /** What earns each achievement, in words; those only an imported save holds say so. */
@@ -68,7 +69,7 @@ function SpheresSheet({ state: s, onClose }: { state: GameState; onClose: () => 
           <Malkuth />
           <div>
             <h3>Regnum</h3>
-            <p>{rank === 0 ? 'Once Lilith is banished, each new hive starts with 1 extra cell.' : `Each new hive starts with ${rank} extra ${rank === 1 ? 'cell' : 'cells'}.`}</p>
+            <p>{rank === 0 ? `Once ${shellById('lilith').name} is banished, each new hive starts with 1 extra cell.` : `Each new hive starts with ${rank} extra ${rank === 1 ? 'cell' : 'cells'}.`}</p>
           </div>
         </div>
         <ol class="sphere-steps">
@@ -81,7 +82,7 @@ function SpheresSheet({ state: s, onClose }: { state: GameState; onClose: () => 
               <span class="visually-hidden">
                 {r.cells} {cells(r.cells)},{' '}
               </span>
-              <span>{r.hours === 0 ? 'Lilith' : `${r.hours} h`}</span>
+              <span>{r.hours === 0 ? shellById('lilith').name : `${r.hours} h`}</span>
               <span class="visually-hidden">{r.held ? ', active' : ''}</span>
             </li>
           ))}

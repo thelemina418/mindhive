@@ -9,7 +9,7 @@
  * The map carries no legend: these are the key to it.
  */
 import type { ComponentChildren } from 'preact';
-import { CLASSES, shellOf, SHELLS, TUNING, WORK_KINDS, type CellClass, type DemonKind, type GameState, type HeroId, type Shell, type WorkKind, type Yield } from '../engine/engine';
+import { CLASSES, shellOf, shellOfConcept, TUNING, WORK_KINDS, type CellClass, type DemonKind, type GameState, type HeroId, type Shell, type WorkKind, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
 import { turnsLine } from './classWords';
@@ -148,7 +148,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       { name: 'A cell worn open', reads: 'honey all the way round, its class gone · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
     ];
   if (page === 'Chandlery') return [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }];
-  const named = SHELLS.find((s) => s.name === page);
+  const named = shellOfConcept(page);
   if (named) return [shellMark(named)];
   switch (page) {
     case MAP_PLATE:

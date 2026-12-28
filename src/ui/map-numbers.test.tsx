@@ -117,13 +117,13 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
   it('names the shell’s cell’s demon, beeline, strike and time left, and its heart’s unrest and next surge', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
-    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · unrest 1 of 15 · next surge in 0:42');
+    expect(named(root, LILITH_HEART)).toBe('Galleria’s heart · depth 17 · unrest 1 of 15 · next surge in 0:42');
     // Under Vigil II the shell's unrest starts 4 higher, and reaches 4 further.
-    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Lilith’s heart · depth 17 · unrest 5 of 19 · /);
+    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Galleria’s heart · depth 17 · unrest 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+ s · soldiers striking \d of \d/);
     const p = draw(initialState(3));
-    expect(named(p, '4,0')).toBe('Cell · Propylaia’s · depth 4 · demon, malphas');
+    expect(named(p, '4,0')).toBe('Cell · the Gate’s · depth 4 · demon, malphas');
   });
 });

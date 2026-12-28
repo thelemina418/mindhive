@@ -13,13 +13,13 @@
  * question mark, its name kept back. The cell chosen has one heavy ink line
  * round it, cased in the sheet's ground, and the one pointed at a lighter one,
  * the same on whatever stands under them. Choosing a cell reads it
- * beside the figure: its name, the sphere, its defeats and bounty, with `Mark`, or `Marked`
+ * beside the figure: its name, the enemy of bees it is, its defeats and bounty, with `Mark`, or `Marked`
  * on the shell marked: one always is (#577). The shell attempted now
  * has a band of honey inside its edge: honey is the hive's side, and it is there. Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
-import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, shellReadout, type GameState, type Intent, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
+import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, shellById, shellReadout, type GameState, type Intent, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
 import { JellyAmount } from './goodsArt';
 import { Sigil } from './mapArt';
 import { lookOf } from './sigils';
@@ -63,14 +63,17 @@ const hex = (k: number) =>
 /** The figure's bounds, with room for a line round it. */
 const SPAN = `${-2.5 * R - 1} ${-SIDE - 1} ${5 * R + 2} ${10 * SIDE + 2}`;
 
-/** The sphere line of a readout: `averse to Malkuth`. */
-export const sphereLine = (r: ShellReadout): string => (r.averse ? `averse to ${r.averse}` : r.shell === 'propylaia' ? 'the threshold' : 'averse to no sphere');
+/** What a shell is, in words: `the wax moth`; nothing of one not met yet but that it is there. */
+export const creatureLine = (r: ShellReadout): string => (!r.known ? 'not met yet' : r.shell === 'propylaia' ? 'the way in' : (r.creature ?? 'past the last name'));
+
+/** Which shell of the ladder it is, for one whose name is kept back: `the sixth shell`. */
+export const ordinal = (shell: NamedShellId): string => `the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][shellById(shell).place + 1]} shell`;
 
 /** What opens a shell not met yet: the one before it, named once it is known itself. */
 function opensAfter(s: GameState, r: ShellReadout): string {
   const all = ladderReadout(s);
   const before = all[all.findIndex((c) => c.shell === r.shell) - 1];
-  return before?.known ? `opens once ${before.name} is banished` : 'opens once the shells before it are banished';
+  return before?.known ? (before.shell === 'propylaia' ? 'opens once the Gate is passed' : `opens once ${before.name} is banished`) : 'opens once the shells before it are banished';
 }
 
 /** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly. */
@@ -117,7 +120,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               style={{ '--hue': hue }}
               role="button"
               tabIndex={0}
-              aria-label={r.known ? r.name : `Undiscovered, ${sphereLine(r)}`}
+              aria-label={r.known ? r.name : `Undiscovered, ${ordinal(shell)}`}
               aria-pressed={selected === shell}
               aria-current={r.here || undefined}
               onClick={() => select(shell)}
@@ -150,7 +153,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
       {past !== null && (
         // Off the Tree, and still where a hive may go: marked from here, as nothing else would mark it again.
         <button type="button" class="tree-beyond" aria-pressed={selected === past} onClick={() => select(past)}>
-          {shellReadout(s, past).name}, past the Tree
+          {shellReadout(s, past).name}, past {shellById('thaumiel').name}
         </button>
       )}
       <div class="tree-beside">
@@ -175,14 +178,14 @@ function Ring({ of, look, here }: { of: Sphere; look: string; here: boolean }) {
   );
 }
 
-/** The readout of the shell chosen: its name and sphere, its defeats and bounty, or that it is undiscovered and what opens it, and Mark (`Marked` where it is). Every line's room is always kept, so choosing or marking moves nothing. */
+/** The readout of the shell chosen: its name and what it is, its defeats and bounty, or that it is undiscovered and what opens it, and Mark (`Marked` where it is). Every line's room is always kept, so choosing or marking moves nothing. */
 function Readout({ state, reading: r, send }: { state: GameState; reading: ShellReadout; send: Send }) {
   const intent = { type: 'mark', shell: r.shell } as const;
   return (
     <div class="tree-readout" aria-live="polite">
       <p class="tree-name">{r.known ? r.name : 'Undiscovered'}</p>
       <p class="tree-sphere">
-        {sphereLine(r)}
+        {creatureLine(r)}
         {r.here && ' · here now'}
       </p>
       <p class="tree-defeats">{r.known ? <DefeatsLine r={r} /> : opensAfter(state, r)}</p>

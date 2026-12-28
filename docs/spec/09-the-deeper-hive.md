@@ -942,6 +942,15 @@ From the author's play of #593 and #594.
 - **A Granary is a band round the inside of its cell**, joining the corners. Every other Work stands in ink at the head of its cell with the bees under it.
 - **The auto-swarm switch** is a slot shaped like a long cell, which the cell in it fits at either end.
 
+### Made exact: the shells' names (#598)
+
+From the author's play of #594: the names were hard to tell apart and to say, and are another tradition's.
+
+- **The first shell is the Gate; each after it is named for an enemy of bees**, by its Latin name, with what it is in plain words beside it under Plan: `Galleria`, `the wax moth`. GLOSSARY.md, Shell, has the old names and the new side by side.
+- **No sphere is named on screen** as what a shell is averse to. A shell not met yet reads `not met yet`. Sphere powers and Regnum keep their names.
+- **Each shell's emblem is its animal's**, redrawn, but for the Gate's; the hues are chosen again so that neighbours on the ladder and under Plan are told apart.
+- **Nothing else moves**: ids, saves, layouts and holds are as they were.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

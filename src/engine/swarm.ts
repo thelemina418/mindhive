@@ -7,6 +7,7 @@
  * vows taken for the next, and keeps
  * everything else. Pure.
  */
+import { afresh, within } from './shell-words';
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen, opens, pastTheGate } from './ladder';
@@ -65,7 +66,7 @@ export const setAutoSwarm = (state: GameState, on: boolean): GameState => (shows
 export const playsOn = (state: GameState): boolean => fallen(state) && !pastTheGate(state) && Object.values(state.map.cells).some((c) => c.side === 'shell');
 
 /** The shell `to` as a swarm from the shell attempted names it: `a fresh Gamaliel` for that one again, else its name. */
-const named = (state: GameState, to: ShellId): string => (to === state.ladder.shell ? `a fresh ${shellOf(state).name}` : shellById(to).name);
+const named = (state: GameState, to: ShellId): string => (to === state.ladder.shell ? afresh(shellOf(state)) : within(shellById(to)));
 
 /** Where a swarm by hand would fly now, in words: the shell marked, `a fresh Gamaliel` where it is the one attempted. */
 export const swarmsNowTo = (state: GameState): string => named(state, marked(state));

@@ -83,7 +83,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
     // The buildings and their castes are on the first screen, so their entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'Propylaia', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'The Gate', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
     expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Shells', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
@@ -113,7 +113,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Demon'));
     redraw();
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Shells');
-    expect(onPage(root)).toEqual(['Shell', 'Demon', 'Propylaia']);
+    expect(onPage(root)).toEqual(['Shell', 'Demon', 'The Gate']);
     expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Demon']);
     expect(scrolled).toEqual(['Demon']);
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Demon');
@@ -210,8 +210,8 @@ describe('the Grimoire’s words', () => {
 
   it('gives the Opening its own words, and Propylaia and Lilith one line each', () => {
     expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
-    expect(ENTRIES.Propylaia.body).toEqual(['Averse to no sphere']);
-    expect(ENTRIES.Lilith.body).toEqual(['Averse to Malkuth']);
+    expect(ENTRIES.Propylaia.body).toEqual(['The way in, and the first shell a hive takes.']);
+    expect(ENTRIES.Lilith.body).toEqual(['The wax moth. Its young tunnel through comb and leave it in webs.']);
   });
 });
 
@@ -286,7 +286,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     // The shell's ground by depth, and each named shell's own sigil in its own hue, on its page.
     expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
     expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();
-    expect(on('Lilith').innerHTML).toContain('#a74696');
+    expect(on('Lilith').innerHTML).toContain('#94568d');
     expect(on('Propylaia').innerHTML).toContain('#5063ca');
     // Every mark has its line, in the readout's form.
     for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
@@ -322,6 +322,6 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     const plate = root.querySelector('[aria-label="The map"]')!;
     expect(plate.querySelector('.entry-words')?.textContent).toContain('only two are');
     expect(plate.querySelector('.entry-words')?.textContent).not.toContain('husk');
-    expect([...plate.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'Propylaia’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
+    expect([...plate.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'The Gate’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
   });
 });

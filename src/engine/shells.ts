@@ -1,8 +1,8 @@
 /**
  * The shells (spec 06, Shells): one table, `SHELLS`, in ladder order from
  * Propylaia, the threshold (spec 06, Propylaia, the threshold; #305), and Lilith to
- * Thaumiel, and past it the numbered shells (`shellAt`). Each entry is a shell's name, the sphere it is
- * averse to, its formation (spec 02, Formations), its holds
+ * Thaumiel, and past it the numbered shells (`shellAt`). Each entry is a shell's name, the enemy of
+ * bees it is, its formation (spec 02, Formations), its holds
  * its deposit odds and its surges (Propylaia sends none). Shells differ by these alone, never by a rule. The
  * numbers are read from `TUNING` as the engine loads (the pace runner
  * patches it first). Imports only `TUNING`, the formations and the map's
@@ -28,8 +28,8 @@ export interface Shell {
   /** Its place on the ladder: Lilith 0, Propylaia −1 (`PROPYLAIA_PLACE`), who takes no number. */
   readonly place: number;
   readonly name: string;
-  /** The sphere it is averse to (progression-map.md, The ladder); Propylaia and a numbered shell have none. */
-  readonly averse: string | null;
+  /** The enemy of bees it is named for: `the wax moth`; Propylaia and a numbered shell have none. */
+  readonly creature: string | null;
   /** The shell's ground: its cells, the Heart's and its heart's (spec 02, Formations). */
   readonly formation: Formation;
   /** A shell cell's full hold: `base × growth^depth`, and the shell's heart × `heart`. */
@@ -42,20 +42,25 @@ export interface Shell {
   readonly surges: Surges | null;
 }
 
-/** Each shell's id, name and sphere, in ladder order (progression-map.md, The ladder). */
+/**
+ * Each shell's id, its name in the game and the enemy of bees it is, in
+ * ladder order (#598). An id is the name the shell had first, kept in saves
+ * and through the code and its comments: GLOSSARY.md, Shell, has the two side
+ * by side.
+ */
 const NAMES: readonly (readonly [NamedShellId, string, string | null])[] = [
-  ['propylaia', 'Propylaia', null],
-  ['lilith', 'Lilith', 'Malkuth'],
-  ['gamaliel', 'Gamaliel', 'Yesod'],
-  ['samael', 'Samael', 'Hod'],
-  ['aarab-zaraq', "A'arab Zaraq", 'Netzach'],
-  ['thagirion', 'Thagirion', 'Tiphareth'],
-  ['golachab', 'Golachab', 'Geburah'],
-  ['ghagsheblah', "Gha'agsheblah", 'Chesed'],
-  ['choronzon', 'Choronzon', "Da'ath"],
-  ['satariel', 'Satariel', 'Binah'],
-  ['ghagiel', 'Ghagiel', 'Chokmah'],
-  ['thaumiel', 'Thaumiel', 'Kether'],
+  ['propylaia', 'The Gate', null],
+  ['lilith', 'Galleria', 'the wax moth'],
+  ['gamaliel', 'Braula', 'the bee louse'],
+  ['samael', 'Acherontia', 'the death’s-head moth'],
+  ['aarab-zaraq', 'Merops', 'the bee-eater'],
+  ['thagirion', 'Aethina', 'the hive beetle'],
+  ['golachab', 'Philanthus', 'the beewolf'],
+  ['ghagsheblah', 'Mellivora', 'the honey badger'],
+  ['choronzon', 'Nosema', 'the spore'],
+  ['satariel', 'Varroa', 'the mite'],
+  ['ghagiel', 'Ursus', 'the bear'],
+  ['thaumiel', 'Vespa', 'the hornet'],
 ];
 
 /**
@@ -104,13 +109,13 @@ function derivedSurges(shell: Shell, lilith: number): Surges {
 }
 
 /** The shell at `place` on `formation`: its numbers as played where `TUNING.played` has them (Propylaia's and Lilith's), else holds × its place's entry in the holds table (Choronzon's × `abyss.holds` besides), growing by its place's growth a depth, prices × `ladder.prices^place` (Propylaia's as played), and its surges derived from Lilith's (`derivedSurges`). */
-const shellOn = (id: ShellId, place: number, name: string, averse: string | null, formation: Formation): Shell => {
+const shellOn = (id: ShellId, place: number, name: string, creature: string | null, formation: Formation): Shell => {
   const played = TUNING.played[id];
   const shell: Shell = {
     id,
     place,
     name,
-    averse,
+    creature,
     formation,
     holds: played?.holds ?? { base: TUNING.holds.shell * placeHolds(place) * (id === CHORONZON ? TUNING.abyss.holds : 1), growth: placeGrowth(place), heart: TUNING.holds.shellHeart },
     deposits: played?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
@@ -122,10 +127,10 @@ const shellOn = (id: ShellId, place: number, name: string, averse: string | null
 
 /** Lilith's reach, the unrest's zero the derived shells' surges are normalised to, read once. */
 let lilithReach: number | undefined;
-const LILITH_REACH = (): number => (lilithReach ??= reach(shellOn('lilith', 0, 'Lilith', 'Malkuth', FORMATIONS.lilith)));
+const LILITH_REACH = (): number => (lilithReach ??= reach(shellOn('lilith', 0, 'Galleria', null, FORMATIONS.lilith)));
 
 /** The named shells in ladder order, Propylaia, then Lilith to Thaumiel, each holding by its own entry in `ladder.holds` and `ladder.growth`, Choronzon × `abyss.holds` besides. */
-export const SHELLS: readonly Shell[] = NAMES.map(([id, name, averse], i) => shellOn(id, i + PROPYLAIA_PLACE, name, averse, FORMATIONS[id]));
+export const SHELLS: readonly Shell[] = NAMES.map(([id, name, creature], i) => shellOn(id, i + PROPYLAIA_PLACE, name, creature, FORMATIONS[id]));
 
 /** The last named shell's place: Thaumiel's, 10. Past it the ladder goes on in numbered shells, without end. */
 export const LAST_NAMED = SHELLS.at(-1)!.place;

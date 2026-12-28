@@ -81,7 +81,7 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
   it('owes the plate that says the hive began again and what was not lost', () => {
     const loaded = load();
     expect(showsBeganAgain(loaded)).toBe(true);
-    expect(beganAgainLines(loaded)[0]).toBe('A\'arab Zaraq · the attempt begins again under the hive’s new rules');
+    expect(beganAgainLines(loaded)[0]).toBe('Merops · the attempt begins again under the hive’s new rules');
   });
 
   it('goes on with the session under way, its report without the start it kept', () => {

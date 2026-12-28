@@ -77,7 +77,7 @@ describe('nothing of wax on Propylaia (philosophy, Disclosure; #346)', () => {
 
 const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]');
 const hekate = (root: Element) => [...root.querySelectorAll('[aria-label="Hekate"] p')].map(text);
-const LINES = { threshold: 'The gate is open.', wax: 'The shell sends husks.' };
+const LINES = { threshold: 'The Gate is open.', wax: 'The shell sends husks.' };
 /** A new game on Lilith, the first shell whose heart sends husks. */
 const onLilith = () => acted(advanceTo(initialState(5, 'lilith'), 0), { type: 'seeOpening', at: 0 });
 
@@ -94,7 +94,7 @@ describe('Hekate’s lines (ADR 0020; spec 06, Propylaia and Hekate; #346)', () 
     const p = page(initialState(5), { opening: true, hekate: LINES });
     p.act({ type: 'seeOpening', at: 0 });
     // A new game's first screen: the threshold is met.
-    expect(hekate(p.root)).toEqual(['The gate is open.']);
+    expect(hekate(p.root)).toEqual(['The Gate is open.']);
     expect(inspector(p.root)).toBeNull();
     // A cell selected takes the strip; the lines wait under it.
     p.selected.value = HEART;

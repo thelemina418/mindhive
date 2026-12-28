@@ -117,7 +117,7 @@ describe('the plain player on the ladder', () => {
 
   // The ladder's targets (spec 06 and spec 08, Pace targets). Misses pinned by #352, to be met by #399: from Gha'agsheblah on no single attempt runs as long as its band without a flat stretch over 3h (the hive's strike saturates within an attempt), so each falls early, as late as a flat stretch under 3h allows.
   it('fells every shell through Golachab within its band, and Gha’agsheblah to Shell 11 early, pinned as misses for #399', () => {
-    expect(CLIMBED.filter((s) => !isPinned(s.id) && fallMissed(report, s.id)).map((s) => s.name)).toEqual(['Gha\'agsheblah', 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11']);
+    expect(CLIMBED.filter((s) => !isPinned(s.id) && fallMissed(report, s.id)).map((s) => s.name)).toEqual(['Gha\'agsheblah', 'Nosema', 'Varroa', 'Ursus', 'Vespa', 'Shell 11']);
   });
 
   it('meets every per-attempt target past Lilith: first ground under 10 minutes, first deposit in the first session, a level in reach at the first tending', () => {
@@ -154,7 +154,7 @@ describe('the plain player on the ladder', () => {
 
   // Every miss, by name (#352): Lilith's flicker, Choronzon's first deposit at the first session's end, the late shells' falls, and the burst those early falls throw off, for the author and #399.
   it('misses only what #352 pinned', () => {
-    expect(missed(report).map((m) => m.split(/ fell| own|:|’s own/)[0])).toEqual(['Lilith', 'Choronzon', 'Gha\'agsheblah', 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Shell 11', 'Satariel', 'Ghagiel']);
+    expect(missed(report).map((m) => m.split(/ fell| own|:|’s own/)[0])).toEqual(['Galleria', 'Nosema', 'Gha\'agsheblah', 'Nosema', 'Varroa', 'Ursus', 'Vespa', 'Shell 11', 'Varroa', 'Ursus']);
   });
 
   it('reads each shell’s fall once, in ladder order', () => {

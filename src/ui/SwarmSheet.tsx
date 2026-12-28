@@ -10,7 +10,7 @@
  * or a click on the scrim closes it.
  */
 import { useMemo } from 'preact/hooks';
-import { attemptEarned, fallen, hiveReplay, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState } from '../engine/engine';
+import { attemptEarned, fallen, hiveReplay, isBanished, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { span } from './format';
 import { Portrait } from './heroArt';
@@ -78,7 +78,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
       </div>
       <h2>Swarm to {swarmsNowTo(s)}</h2>
       <p class="swarm-from">
-        {fell ? `${name} is banished` : `${name} still stands`}, after {span(s.hive.played)}
+        {fell ? isBanished(shellOf(s)) : `${name} still stands`}, after {span(s.hive.played)}
       </p>
       {hive !== null && <HiveRun hive={hive} hue={lookOf(shellOf(s)).hue} />}
       {jelly > 0 && (

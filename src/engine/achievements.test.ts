@@ -148,7 +148,7 @@ describe('the return report names an achievement first held during it', () => {
 
   it('after its fall line and the bounty, one line each', () => {
     const lines = returnReport(ended(onLast('samael', { adamant: 1, vigil: 1, ascesis: 1 }, ['lilith', 'gamaliel'])));
-    expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Samael banished' });
+    expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Acherontia banished' });
     const earned = lines.filter((l) => l.kind === 'achievement');
     expect(earned).toEqual([
       { kind: 'achievement', name: 'Achievement', value: 'Votum', detail: 'wax ×1.05' },

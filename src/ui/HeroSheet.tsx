@@ -16,6 +16,7 @@
 import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
+  within,
   abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
@@ -193,8 +194,9 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
 
 /** What banishing the shell attempted would earn `hero`: `Earns 2 renown as its hive banishes Gamaliel.` */
 function earns(s: GameState, hero: HeroId): string {
-  const { id, name } = shellOf(s);
-  const more = renownFrom(s, hero, id);
+  const shell = shellOf(s);
+  const name = within(shell);
+  const more = renownFrom(s, hero, shell.id);
   return more === 0 ? `Has banished ${name}, which gives no more renown. Each shell gives it once.` : `Earns ${more} renown as a hive it leads banishes ${name}, once.`;
 }
 
