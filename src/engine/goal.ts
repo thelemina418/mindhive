@@ -3,7 +3,7 @@
  * priority list that names something the player can see on the map. Later
  * chunks put their goals ahead of these. Pure.
  */
-import { toBanish } from './shell-words';
+import { toBanish, within } from './shell-words';
 import { fallen } from './front';
 import { shellById, shellOf } from './shells';
 import { marked } from './swarm';
@@ -25,14 +25,14 @@ const banish = (s: GameState): string => toBanish(shellOf(s));
  * Each goal, its line and its test, in priority order: the first whose test
  * holds is the Goal. The last always holds. The comb's line waits for a
  * deposit held to raise it on, which keeps a new game's first Goal `Pass
- * the gate` (spec 06, The first Goal) until the hive takes its
+ * the Gate` (spec 06, The first Goal) until the hive takes its
  * court's. It shows only until the first shell ever falls (#325).
  */
 const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState) => boolean])[] = [
   [() => 'Raise a comb on a deposit', (s) => !anyFallen(s) && depositHeld(s) && !combRaised(s) && !fallen(s)],
   [banish, (s) => !fallen(s)],
   // Once the shell has fallen, the hive waits for the player (#577): the swarm leads on to the next (spec 06, Goal lines).
-  [(s) => `Swarm to ${shellById(marked(s)).name}`, () => true],
+  [(s) => `Swarm to ${within(shellById(marked(s)))}`, () => true],
 ];
 
 /** The one Goal line `state` shows. */

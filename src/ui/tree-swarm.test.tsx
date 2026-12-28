@@ -40,18 +40,18 @@ describe('the foot of the Tree (#579)', () => {
   it('follows the mark, and swarms where its sheet says', async () => {
     const page = opened(onGamaliel());
     const next = () => text(page.root.querySelector('.next-hive .shell b'));
-    expect(next()).toBe('Samael');
-    await page.click('Lilith', '.tree');
-    await page.click('Mark Lilith', '.tree-readout');
-    expect(next()).toBe('Lilith');
+    expect(next()).toBe('Acherontia');
+    await page.click('Galleria', '.tree');
+    await page.click('Mark Galleria', '.tree-readout');
+    expect(next()).toBe('Galleria');
     await page.click('Swarm', '.foot-row');
     await page.click('Stay', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('gamaliel');
     await page.click('Swarm', '.foot-row');
-    await page.click('Swarm to Lilith', '.swarm-sheet');
+    await page.click('Swarm to Galleria', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('lilith');
     // The Tree marks the shell as the shell attempted now.
-    expect(page.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Lilith');
+    expect(page.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Galleria');
   });
 });
 

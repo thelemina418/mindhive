@@ -10,7 +10,7 @@
  * to it, a line each. `inspectorLines` says all of it in words. The sum, the
  * bees and the walls are `inspectWork.ts`.
  */
-import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, fmtSteady, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { timer } from './format';
@@ -74,7 +74,7 @@ export const readoutLines = (r: Readout): string[] => [headLine(r), leadLine(r.l
 
 /** Whose a cell is: the hive's, the shell's (by its name). */
 function whose(state: GameState, key: string): string {
-  return state.map.cells[key]?.side === 'hive' ? 'the hive’s' : `${shellOf(state).name}’s`;
+  return state.map.cells[key]?.side === 'hive' ? 'the hive’s' : `${within(shellOf(state))}’s`;
 }
 
 /** What each demon but a Malphas does (spec 02, Demons), written whole: no number hidden. A Malphas's hold is its shell's (`malphasHolds`). */

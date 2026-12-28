@@ -30,7 +30,7 @@ describe('the shell’s completion (spec 06, Between shells)', () => {
     // The shell's bounty, 30, and its completion, 15.
     expect(jelly(s)).toBe(45);
     expect(returnReport(s)).toEqual(expect.arrayContaining([{ kind: 'completion', name: 'Royal jelly', value: '+15', detail: 'completion' }]));
-    expect(goal(s)).toBe('Swarm to Gamaliel');
+    expect(goal(s)).toBe('Swarm to Braula');
   });
 
   it('pays nothing on a later completion of the same shell', () => {
@@ -61,7 +61,7 @@ describe('the shell’s completion (spec 06, Between shells)', () => {
     expect(fallen(s)).toBe(true);
     expect(completed(s, 'lilith')).toBe(false);
     expect(playsOn(s)).toBe(true);
-    expect(goal(s)).toBe('Swarm to Gamaliel');
+    expect(goal(s)).toBe('Swarm to Braula');
     const later = advance(s, 4 * 3600, 'focus');
     expect(completed(later, 'lilith')).toBe(true);
     expect(playsOn(later)).toBe(false);

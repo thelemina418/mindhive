@@ -11,9 +11,9 @@ describe('formatReport', () => {
     expect(formatReport(report(), 5)).toEqual([
       'Pace · plain player · seed 5 · 3.0h credited · 4 sessions · 4 breathers',
       '',
-      '1:00:00  Propylaia falls, its own 1:00:00  (target set by play, pinned at 1:26:11)',
+      '1:00:00  The Gate falls, its own 1:00:00  (target set by play, pinned at 1:26:11)',
       '',
-      'Attempt 1 · Gamaliel · 0:00:00 to 3:00:00 credited',
+      'Attempt 1 · Braula · 0:00:00 to 3:00:00 credited',
       '  0:03:54 into it  First ground taken  (target under 10 minutes)',
       '  0:45:00 into it  The front first stalls  (target reported)',
       '  0:48:00 into it  First deposit taken  (target within the first session)',
@@ -56,17 +56,17 @@ describe('formatReport', () => {
     });
     const lines = formatReport(climbed, 0);
     expect(lines.slice(2, 7)).toEqual([
-      '1:00:00  Propylaia falls, its own 1:00:00  (target set by play, pinned at 1:26:11)',
-      '4:00:00  Lilith falls, its own 3:00:00  (target set by play, pinned at 4:16:15)',
-      '9:36:00  Gamaliel falls, its own 5:36:00  (target 7:01 to 9:31) ✗',
+      '1:00:00  The Gate falls, its own 1:00:00  (target set by play, pinned at 1:26:11)',
+      '4:00:00  Galleria falls, its own 3:00:00  (target set by play, pinned at 4:16:15)',
+      '9:36:00  Braula falls, its own 5:36:00  (target 7:01 to 9:31) ✗',
       '',
-      'Attempt 1 · Lilith · 0:00:00 to 4:12:00 credited',
+      'Attempt 1 · Galleria · 0:00:00 to 4:12:00 credited',
     ]);
     expect(lines).toContain('  Royal jelly · bounty 10 · reliquaries 1');
-    expect(lines).toContain('Attempt 2 · Gamaliel · 4:12:00 to 10:00:00 credited');
+    expect(lines).toContain('Attempt 2 · Braula · 4:12:00 to 10:00:00 credited');
     expect(lines).toContain('  Queen powers bought in it · Nursery, Nursery');
-    expect(lines.at(-1)).toBe('Missed: Gamaliel fell at 9:36:00, not within 7:01 to 9:31');
-    expect(formatReport(report({ credited: 9 }), 0)).toContain('never    Lilith falls  (target set by play, pinned at 4:16:15) ✗');
+    expect(lines.at(-1)).toBe('Missed: Braula fell at 9:36:00, not within 7:01 to 9:31');
+    expect(formatReport(report({ credited: 9 }), 0)).toContain('never    Galleria falls  (target set by play, pinned at 4:16:15) ✗');
   });
 
   it('reports, never judges, an attempt in which too many tendings could afford no level', () => {
@@ -110,8 +110,8 @@ describe('formatReport', () => {
     ];
     const lines = formatReport(report({ farming }), 0);
     expect(lines).toContain('Farming check, royal jelly a credited hour (target: the next better on every rung)');
-    expect(lines).toContain('  Gamaliel retaken 2.50 (5.00 over 2.0h) · Samael taken 3.20 (32.00 over 10.0h).');
-    expect(lines).toContain('  Samael retaken 4.00 (8.00 over 2.0h) · A\'arab Zaraq taken 0.00 (didn’t fall) ✗');
+    expect(lines).toContain('  Braula retaken 2.50 (5.00 over 2.0h) · Acherontia taken 3.20 (32.00 over 10.0h).');
+    expect(lines).toContain('  Acherontia retaken 4.00 (8.00 over 2.0h) · Merops taken 0.00 (didn’t fall) ✗');
   });
 
   it('prints what each tending raised', () => {
@@ -129,15 +129,15 @@ describe('formatReport past Gha’agsheblah (spec 08, Pace runner)', () => {
   };
 
   it('prints Shell 11’s fall with its own time’s ratio to Thaumiel’s, against its band', () => {
-    expect(formatReport(ladder(), 0)).toContain('285:15:00  Shell 11 falls, its own 60:45:00, 1.35× Thaumiel’s  (target its own 1.15× to 1.55× Thaumiel’s)');
-    expect(formatReport(ladder({ 'shell-11': 299.5 }), 0)).toContain('299:30:00  Shell 11 falls, its own 75:00:00, 1.67× Thaumiel’s  (target its own 1.15× to 1.55× Thaumiel’s) ✗');
+    expect(formatReport(ladder(), 0)).toContain('285:15:00  Shell 11 falls, its own 60:45:00, 1.35× Vespa’s  (target its own 1.15× to 1.55× Vespa’s)');
+    expect(formatReport(ladder({ 'shell-11': 299.5 }), 0)).toContain('299:30:00  Shell 11 falls, its own 75:00:00, 1.67× Vespa’s  (target its own 1.15× to 1.55× Vespa’s) ✗');
   });
 
   it('prints the burst: each supernal shell’s own time against the trend from Gha’agsheblah’s', () => {
     const lines = formatReport(ladder({ thaumiel: 245, 'shell-11': null }, 250), 0);
-    const from = lines.indexOf('The burst, each supernal shell’s own time under the 1.35× trend from Gha’agsheblah’s own 18:00:00');
-    expect(lines.slice(from + 1, from + 4)).toEqual(['  Satariel 30:00:00 (trend 32:48:18).', '  Ghagiel 38:00:00 (trend 44:17:12).', '  Thaumiel 65:30:00 (trend 59:47:14) ✗']);
-    expect(formatReport(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 150), 0)).toContain('  Ghagiel not fallen (trend 44:17:12).');
+    const from = lines.indexOf('The burst, each supernal shell’s own time under the 1.35× trend from Mellivora’s own 18:00:00');
+    expect(lines.slice(from + 1, from + 4)).toEqual(['  Varroa 30:00:00 (trend 32:48:18).', '  Ursus 38:00:00 (trend 44:17:12).', '  Vespa 65:30:00 (trend 59:47:14) ✗']);
+    expect(formatReport(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 150), 0)).toContain('  Ursus not fallen (trend 44:17:12).');
     expect(formatReport(report(), 0).filter((l) => l.includes('burst'))).toEqual([]);
   });
 
@@ -174,7 +174,7 @@ describe('formatGrid', () => {
         { seed: 4, report: report({ changes: [1, 7, 2], reached: late, credited: 9, attempts: [attempt({ to: 9, afford: [3, 0, 0, 1], early: { honey: 1500, price: 3000 }, flicker: [{ cell: '1,0', taken: 1, lost: 1.1 }] })] }) },
       ]),
     ).toEqual([
-      "| Seed | Propylaia falls (set by play, pinned at 1:26:11) | Lilith falls (set by play, pinned at 4:16:15) | Gamaliel falls (7:01 to 9:31) | Samael falls (11:42 to 15:51) | A'arab Zaraq falls (18:04 to 24:28) | Thagirion falls (26:34 to 35:58) | Golachab falls (38:03 to 51:30) | Gha'agsheblah falls (53:21 to 72:12) | Choronzon falls (95:51 to 129:42) | Satariel falls (121:21 to 164:12) | Ghagiel falls (153:39 to 207:54) | Thaumiel falls (191:54 to 259:39) | Shell 11 falls (its own 1.15× to 1.55× Thaumiel’s) | Shell 11’s own time ÷ Thaumiel’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Gha’agsheblah’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
+      "| Seed | The Gate falls (set by play, pinned at 1:26:11) | Galleria falls (set by play, pinned at 4:16:15) | Braula falls (7:01 to 9:31) | Acherontia falls (11:42 to 15:51) | Merops falls (18:04 to 24:28) | Aethina falls (26:34 to 35:58) | Philanthus falls (38:03 to 51:30) | Mellivora falls (53:21 to 72:12) | Nosema falls (95:51 to 129:42) | Varroa falls (121:21 to 164:12) | Ursus falls (153:39 to 207:54) | Vespa falls (191:54 to 259:39) | Shell 11 falls (its own 1.15× to 1.55× Vespa’s) | Shell 11’s own time ÷ Vespa’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Mellivora’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(30),
       '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 4 | — | — |',
       '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 7 | — | — |',

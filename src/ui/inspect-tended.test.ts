@@ -37,7 +37,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
 
   it('never writes ground or the shell’s name as a kind of cell, on any cell of a new game', () => {
     const s = lilith();
-    for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Lilith’s heart|Deposit ×\d+|Malphas|Bael|Buer)$/);
+    for (const key of Object.keys(s.map.cells)) expect(inspection(s, key).title, key).toMatch(/^(Cell|Heart|Galleria’s heart|Deposit ×\d+|Malphas|Bael|Buer)$/);
   });
 
   it('says under its heading that the next surge strikes a cell of the front, and that one with no whole wall falls to it', () => {
@@ -72,7 +72,7 @@ describe('the Inspector of the tended hive (#348, #382)', () => {
   it('reads the shell’s heart by its name, with its unrest as its second line', () => {
     // A new game: unrest 0, a husk every 90 s taking 52 wax. What the next step brings is the panel's.
     const lines = inspectorLines(lilith(), heartOf(shellById('lilith')));
-    expect(lines[0]).toBe('Lilith’s heart · depth 17');
+    expect(lines[0]).toBe('Galleria’s heart · depth 17');
     expect(rowOf(lines, 'Unrest')).toBe('Unrest · 0 · a husk every 90 s · each takes 52 wax');
     expect(rowOf(lines, 'Next step')).toBeUndefined();
   });

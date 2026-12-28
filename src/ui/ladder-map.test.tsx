@@ -63,8 +63,8 @@ describe('a later shell on screen (spec 06, The map)', () => {
   it('fits each formation’s bounds into the same plate, drawn at the plate’s width', () => {
     const lilith = viewBoxOf(draw(initialState(11, 'lilith')));
     const ghagsheblah = viewBoxOf(draw(initialState(11, 'ghagsheblah')));
-    fitted('lilith').forEach((n, i) => expect(lilith[i], `Lilith ${i}`).toBeCloseTo(n, 1));
-    fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Gha'agsheblah ${i}`).toBeCloseTo(n, 1));
+    fitted('lilith').forEach((n, i) => expect(lilith[i], `Galleria ${i}`).toBeCloseTo(n, 1));
+    fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Mellivora ${i}`).toBeCloseTo(n, 1));
     // The shell's larger formation is a larger view box, scaled into the plate, which never scrolls to show it.
     expect(ghagsheblah[2]! * ghagsheblah[3]!).toBeGreaterThan(lilith[2]! * lilith[3]!);
     for (const svg of document.querySelectorAll('svg.map')) expect(svg.getAttribute('width')).toBeNull();
@@ -87,8 +87,8 @@ describe('a later shell on screen (spec 06, The map)', () => {
     await click(cellAt(root, '5,3'));
     const card = () => [root.querySelector('[aria-label="Inspector"] .inspector-head')!.textContent, root.querySelector('[aria-label="Inspector"] .inspector-under')!.textContent];
     // The shell's heart by its name; a cell of the shell's with its name under its heading.
-    expect(card()).toEqual(["Gha'agsheblah’s heart", 'depth 29']);
+    expect(card()).toEqual(["Mellivora’s heart", 'depth 29']);
     await click(cellAt(root, '5,0'));
-    expect(card()).toEqual(['Cell', "Gha'agsheblah’s · depth 5"]);
+    expect(card()).toEqual(['Cell', "Mellivora’s · depth 5"]);
   });
 });

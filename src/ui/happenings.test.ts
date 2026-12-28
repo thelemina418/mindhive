@@ -36,7 +36,7 @@ describe('happenings (ADR 0025, Won and lost)', () => {
     const y = base.map.cells[deposit]!.yield;
     expect(nameOf(base, deposit)).toBe(`a deposit ×${y}`);
     expect(nameOf(base, demon)).toBe('a Buer');
-    expect(nameOf(base, heartOf(shell))).toBe('Lilith’s heart');
+    expect(nameOf(base, heartOf(shell))).toBe('Galleria’s heart');
     expect(nameOf(base, HEART)).toBe('the Heart');
     expect(nameOf(base, plain)).toBeNull();
     const first = happen(null, base, 0);

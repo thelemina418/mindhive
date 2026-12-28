@@ -68,7 +68,7 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Golachab’s · depth \d+ · asleep · wakes within 3 · Bulwark · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the shell’s heart’s$/);
+    expect(head).toMatch(/^Halphas · demon · Philanthus’s · depth \d+ · asleep · wakes within 3 · Bulwark · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the shell’s heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the levels of the hive’s cells within 2 count ×0\.5$/);
     // Awake once the front comes within three cells of it.

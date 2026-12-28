@@ -30,7 +30,7 @@ describe('an arrow’s step on the map (#369)', () => {
     const column = at('1,0').x;
     const one = step(places, '1,0', 'ArrowUp', column);
     const two = one === null ? null : step(places, one, 'ArrowUp', column);
-    if (one === null || two === null) throw new Error('Propylaia has two rows over 1,0');
+    if (one === null || two === null) throw new Error('The Gate has two rows over 1,0');
     // Two rows up a hexagonal grid is straight above.
     expect(at(two).x).toBeCloseTo(column);
     expect(step(places, step(places, two, 'ArrowDown', column)!, 'ArrowDown', column)).toBe('1,0');

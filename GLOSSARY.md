@@ -213,7 +213,23 @@ _Avoid_: Marked cell (a shell is marked, not a cell), node, flower
 ### Shells
 
 **Shell**:
-A hive come apart: attention scattered and captured, where the hive is attention gathered. Each is named for a qliphah and averse to a sphere, and drawn in its own hue with its own sigil. It has no will, and a shell is always "it". Taking its heart banishes it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
+A hive come apart: attention scattered and captured, where the hive is attention gathered. Each is averse to a sphere, and drawn in its own hue with its own sigil. On screen the first is the Gate and each after it has the name of an enemy of bees (#598); the code, the saves, the specs and this glossary go on using the names of the qliphoth. It has no will, and a shell is always "it". Taking its heart banishes it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
+
+| Here and in the code | On screen | What it is |
+|---|---|---|
+| Propylaia | The Gate | the way in |
+| Lilith | Galleria | the wax moth |
+| Gamaliel | Braula | the bee louse |
+| Samael | Acherontia | the death’s-head moth |
+| A'arab Zaraq | Merops | the bee-eater |
+| Thagirion | Aethina | the hive beetle |
+| Golachab | Philanthus | the beewolf |
+| Gha'agsheblah | Mellivora | the honey badger |
+| Choronzon | Nosema | the spore |
+| Satariel | Varroa | the mite |
+| Ghagiel | Ursus | the bear |
+| Thaumiel | Vespa | the hornet |
+
 _Avoid_: She or her (of a shell), enemy hive, rival hive, boss, level, stage
 
 **Shell's heart**:

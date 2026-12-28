@@ -14,7 +14,7 @@ The player's job changes with the phase of play. During a focus session they are
 
 ## Product Purpose
 
-Mindhive is a browser incremental game driven by real-world focus sessions: an inverse tower defence that runs as an auto-battler while the player works. A hive, standing for the mind, expands from its Heart into a shell, a rival hive named for a qliphah. Bees hatch at the Heart and act by themselves on standing orders, taking ground, fighting and harvesting, while the shell pushes back at the front. Taking the shell's heart defeats it; swarming leads to the bivouac and the next shell on the ladder.
+Mindhive is a browser incremental game driven by real-world focus sessions: an inverse tower defence that runs as an auto-battler while the player works. A hive, standing for the mind, expands from its Heart into a shell, a rival hive named for an enemy of bees. Bees hatch at the Heart and act by themselves on standing orders, taking ground, fighting and harvesting, while the shell pushes back at the front. Taking the shell's heart defeats it; swarming leads to the bivouac and the next shell on the ladder.
 
 Success means the game makes focused work feel rewarding. The player starts a focus session because they want to see what the hive does with it, and comes back to read the return report and tend. The game's cadence (focus, tending, breather) is the product.
 

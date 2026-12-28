@@ -59,7 +59,7 @@ describe('the return report of a fall (spec 06, The return report)', () => {
   it('shows the fall and the bounty it paid', () => {
     const ended = sessionOf(lastCell('gamaliel'), 2);
     const lines = returnReport(ended);
-    expect(lines[0]).toEqual({ kind: 'falls', name: 'Gamaliel banished', value: '1 min in', detail: null });
+    expect(lines[0]).toEqual({ kind: 'falls', name: 'Braula banished', value: '1 min in', detail: null });
     expect(lines.find((l) => l.kind === 'bounty')).toEqual({ kind: 'bounty', name: 'Royal jelly', value: '+60', detail: 'bounty' });
   });
 

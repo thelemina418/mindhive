@@ -121,7 +121,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     // Swarmed by hand to a fresh Gamaliel, confirmed on its sheet, which gives way to the map.
     await app.click('Plan');
     await app.click('Swarm');
-    await app.click('Swarm to a fresh Gamaliel');
+    await app.click('Swarm to a fresh Braula');
     // The shell's own 36 bees, hatching three times as fast.
     expect(ledger(app.root, 'Bees')).toBe('Bees · 36 · +0.5/min');
     (app.root.querySelector(`[data-cell="${HEART}"]`) as SVGElement).dispatchEvent(new MouseEvent('click', { bubbles: true }));

@@ -46,7 +46,7 @@ describe('Propylaia taken by a player that tends (spec 06, As played; review of 
   it('falls within the target of about 1:20 (1:10 to 1:45), and reports its time', () => {
     const { fellAt, sessions, state } = run();
     // Written to stderr so a local run shows the figure the review asks for.
-    process.stderr.write(`tended Propylaia: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.buildings)}\n`);
+    process.stderr.write(`tended The Gate: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.buildings)}\n`);
     // Played (seed 5): 1:15:42 in its 4th session (#477, the shell's numbers and an attempt's start). It was 1:39:03 on #476's, and 2:28:34 before cells rose without end (#476), 2:07:09 before the levers (#475), and 1:35:21 before #474.
     expect(fallen(state)).toBe(true);
     expect(fellAt).toBeGreaterThanOrEqual((70 / 60) * 3600);

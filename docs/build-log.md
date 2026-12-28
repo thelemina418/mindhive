@@ -8273,3 +8273,9 @@ Nothing in the simulation moves, so no time does. The save stays at version 55: 
 **How**: `stacks.ts` gives a post's bees a third place to stand, under a Work, beside the middle and beside a mark. Nothing on a cell is drawn in the middle but bees, a demon, a heart or a pennant.
 
 The plain player leads with no Hero, so no time moves, and the save is as it was.
+
+## 598: the shells' names
+
+**Built**: twelve names (`src/engine/shells.ts`), a line for what each is, eleven emblems (`src/ui/sigils.ts`) and eleven hues. `within` and `afresh` in `shell-words.ts` say the Gate's name inside a sentence.
+
+**Kept**: every id, and the Grimoire's entry ids, which a save keeps and which are still the old names. `shellOfConcept` goes from one to its shell.

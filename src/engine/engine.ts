@@ -97,7 +97,7 @@ export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { beganAgainLines, showsBeganAgain } from './began-again';
-export { byLaterShell, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
+export { byLaterShell, shellOfConcept, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
 
 /**
  * Applies one action. An action that changes nothing returns the very same
@@ -277,4 +277,4 @@ function bringTo(state: GameState, now: number): GameState {
   return { ...endFocus(pass(state, left, 'focus'), end), clock: now };
 }
 
-export { isBanished, timesBanished } from './shell-words';
+export { isBanished, timesBanished, within } from './shell-words';

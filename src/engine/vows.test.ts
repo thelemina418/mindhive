@@ -49,7 +49,7 @@ describe('the vows offered (spec 09, What lasts)', () => {
     // Samael, never beaten, is marked.
     expect(vowedShell(once)).toBeNull();
     // They are read there all the same (#586): what each would do, nothing it would pay.
-    expect(vowReadout(once)).toMatchObject({ shell: 'Samael', beaten: false, vows: [{ level: 0, figure: '×1.4', pays: null }, { figure: '+2', pays: null }, { figure: '×0.65', pays: null }] });
+    expect(vowReadout(once)).toMatchObject({ shell: 'Acherontia', beaten: false, vows: [{ level: 0, figure: '×1.4', pays: null }, { figure: '+2', pays: null }, { figure: '×0.65', pays: null }] });
     expect(permits(once, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ refused: true });
     expect(vowedShell(again())).toBe('lilith');
     expect(permits(again(), { type: 'takeVow', vow: 'adamant', level: 1 })).toBe(true);
@@ -100,7 +100,7 @@ describe('the vows offered (spec 09, What lasts)', () => {
   it('reads each vow on the shell: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
     const next = 'II needs a shell banished at I';
     expect(vowReadout(take(again(), { ascesis: 1 }))).toEqual({
-      shell: 'Lilith',
+      shell: 'Galleria',
       beaten: true,
       vows: [
         { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, word: 'shell recovery', figure: '×1.4', pays: 30, next },

@@ -50,7 +50,7 @@ export function importedLines({ levels, report }: Imported): string[] {
   const carried = levels.map((l) => `${PLANET_SYMBOL[l.planet]} ${l.level}`).join(' · ');
   const held = report.achievements.map((a) => `${ACHIEVEMENT_NAME[a.id]} ${clock(a.hours)}`).join(' · ');
   const lines = [
-    `Imported start, the built-v30 fixture’s planet time and deeds, to Choronzon’s fall (reported, not judged) · ${carried === '' ? 'no levels' : carried}`,
+    `Imported start, the built-v30 fixture’s planet time and deeds, to Nosema’s fall (reported, not judged) · ${carried === '' ? 'no levels' : carried}`,
     `  Achievements held, each first held at · ${held === '' ? 'none' : held}`,
   ];
   let previous = 0;

@@ -52,7 +52,7 @@ describe('the swarm by itself (spec 06, Between shells)', () => {
     // Purely: the same fall swarms to the same seed.
     expect(swarmedOn().map.seed).toBe(s.map.seed);
     expect(fallen(s)).toBe(false);
-    expect(goal(s)).toBe("Banish Gamaliel");
+    expect(goal(s)).toBe("Banish Braula");
   });
 
   it('keeps a banked breather banked', () => {
@@ -96,12 +96,12 @@ describe('swarm by hand (spec 06, Swarm)', () => {
 
   it('names where a swarm by hand flies from a shell that stands: the highest open shell then, a fresh start on it while it is it (spec 06, Made exact by #443)', () => {
     const s = standing();
-    expect(swarmsNowTo(s)).toBe('Gamaliel');
-    expect(swarmsNowTo(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('a fresh Lilith');
+    expect(swarmsNowTo(s)).toBe('Braula');
+    expect(swarmsNowTo(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('a fresh Galleria');
     // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
     const on = swarmedOn();
     expect(swarmsTo(on)).toBe('samael');
-    expect(swarmsNowTo(on)).toBe('a fresh Gamaliel');
+    expect(swarmsNowTo(on)).toBe('a fresh Braula');
     expect(swarmAt(on).ladder.shell).toBe('gamaliel');
   });
 
@@ -158,9 +158,9 @@ describe('the return report of a session the hive swarmed in (spec 06, Between s
     const ended = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
     const lines = returnReport(ended);
     const kinds = lines.map((l) => l.kind);
-    expect(lines[0]).toEqual({ kind: 'falls', name: 'Lilith banished', value: '1 min in', detail: null });
+    expect(lines[0]).toEqual({ kind: 'falls', name: 'Galleria banished', value: '1 min in', detail: null });
     expect(kinds.indexOf('bounty')).toBeLessThan(kinds.indexOf('arrived'));
-    expect(lines[kinds.indexOf('arrived')]).toEqual({ kind: 'arrived', name: 'Gamaliel', value: 'arrived 30 min ago', detail: null });
+    expect(lines[kinds.indexOf('arrived')]).toEqual({ kind: 'arrived', name: 'Braula', value: 'arrived 30 min ago', detail: null });
     // Each half has its own honey line; ground was taken before the shell's fall alone, since no armoury stands on the new shell.
     expect(kinds.filter((k) => k === 'honey')).toHaveLength(2);
     expect(kinds.indexOf('ground')).toBeLessThan(kinds.indexOf('arrived'));

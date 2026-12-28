@@ -84,7 +84,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
   it('names the one earned in the return report, after the fall line', async () => {
     const app = await fallFrom(underAVow());
     const lines = reportLines(app.root);
-    expect(lines[0]).toMatch(/^Samael banished/);
+    expect(lines[0]).toMatch(/^Acherontia banished/);
     expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
@@ -95,15 +95,15 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
     await app.click('Sphere powers 2 of 6 active');
     const sheet = app.root.querySelector('.spheres-sheet')!;
-    expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Lilith, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
+    expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Galleria, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
     const deeds = [...sheet.querySelectorAll('.deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
       ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
       ['Triplex', 'A shell banished under all three vows at once', 'strike ×1.05', 'not yet'],
       ['Iterum', 'A shell banished a second time', 'harvest ×1.05', 'not yet'],
       // Not met yet: the shell's name is kept back.
-      ['Transitus', "The shell averse to Da'ath banished", 'hatching ×1.05', 'not yet'],
-      ['Corona', 'The shell averse to Kether banished', 'breathers ×1.05', 'not yet'],
+      ['Transitus', "The ninth shell banished", 'hatching ×1.05', 'not yet'],
+      ['Corona', 'The twelfth shell banished', 'breathers ×1.05', 'not yet'],
     ]);
     // Nothing on it is bought: it only closes.
     expect([...sheet.querySelectorAll('button')].map((b) => text(b))).toEqual(['Close']);

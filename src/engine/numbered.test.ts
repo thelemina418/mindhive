@@ -26,8 +26,8 @@ const heartReachable = (place: number): boolean => {
 const FAR = [11, 12, 13, 20, 50, 100, 500, 1000, 1200];
 
 describe('the numbered shells (spec 08, Numbered shells)', () => {
-  it('names each by its place on the ladder, with no averse sphere', () => {
-    expect([11, 12, 40].map((p) => [shellAt(p).id, shellAt(p).name, shellAt(p).place, shellAt(p).averse])).toEqual([
+  it('names each by its place on the ladder, and no enemy of bees', () => {
+    expect([11, 12, 40].map((p) => [shellAt(p).id, shellAt(p).name, shellAt(p).place, shellAt(p).creature])).toEqual([
       ['shell-11', 'Shell 11', 11, null],
       ['shell-12', 'Shell 12', 12, null],
       ['shell-40', 'Shell 40', 40, null],
@@ -93,8 +93,8 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     const b = fallAndSwarm(climbedTo(500));
     const cells = ladderReadout(b);
     expect(cells).toHaveLength(13);
-    expect(cells[0]!.name).toBe('Propylaia');
-    expect(cells[11]!.name).toBe('Thaumiel');
+    expect(cells[0]!.name).toBe('The Gate');
+    expect(cells[11]!.name).toBe('Vespa');
     expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, marked: false, here: true });
     expect(highestNumberedOpen(b)).toBe(501);
     expect(highestNumberedOpen(climbedTo(10))).toBeNull();

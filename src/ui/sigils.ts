@@ -32,62 +32,63 @@ const PROPYLAIA: ShellLook = {
   sigil: ['M-36,46 L-36,-26 L-46,-40 L-18,-34 L0,-50 L18,-34 L46,-40 L36,-26 L36,46', 'M-36,-22 L36,-22', 'M-26,-22 L-14,10 L-2,-22', 'M2,-22 L14,10 L26,-22', 'M-26,46 L-13,20 L0,46 L13,20 L26,46'],
 };
 
+/** The rest, drawn again on their names (#598): each the enemy of bees it is, its hue well off the shell's before it and after it. */
 const NAMED: Readonly<Record<NamedShellId, ShellLook>> = {
   propylaia: PROPYLAIA,
-  // A slit eye that never closes, under horned brows; hanging from it a barbed spine ending in a hook.
+  // Galleria, the wax moth, from above: its wings eyed and its hind wings torn.
   lilith: {
-    hue: '#a74696',
-    sigil: ['M-50,-8 Q0,-46 50,-8 Q0,28 -50,-8 Z', 'M0,-26 L7,-8 L0,10 L-7,-8 Z', 'M-46,-26 L-30,-50 L-8,-34', 'M46,-26 L30,-50 L8,-34', 'M0,10 L0,40 Q-2,52 -18,46 L-20,34', 'M-14,30 L0,20 L14,30'],
+    hue: '#94568d',
+    sigil: ['M0,-22 L-46,-34 Q-50,4 -30,14 L-8,2', 'M0,-22 L46,-34 Q50,4 30,14 L8,2', 'M-8,4 L-32,20 L-24,44 L0,22 L24,44 L32,20 L8,4', 'M0,-22 L0,22', 'M0,-22 Q-6,-40 -20,-50', 'M0,-22 Q6,-40 20,-50', 'M-32,-14 L-22,-6', 'M32,-14 L22,-6'],
   },
-  // A bowl turned over, its rim torn to teeth, spilling three drips, the long one a spear.
+  // Braula, the bee louse: a round body on six hooked legs.
   gamaliel: {
     hue: '#1a6fb2',
-    sigil: ['M-50,8 Q-44,-46 0,-50 Q44,-46 50,8 L36,-2 L24,12 L12,0 L0,14 L-12,0 L-24,12 L-36,-2 Z', 'M-24,-12 Q0,-40 24,-12', 'M0,14 L0,50', 'M-9,36 L0,50 L9,36', 'M-24,12 L-24,34', 'M24,12 L24,34'],
+    sigil: ['M-22,8 a22,26 0 1 0 44,0 a22,26 0 1 0 -44,0', 'M-13,-14 Q-14,-34 0,-34 Q14,-34 13,-14', 'M-20,-4 L-40,-16 L-34,-40', 'M20,-4 L40,-16 L34,-40', 'M-22,10 L-48,10', 'M22,10 L48,10', 'M-18,24 L-38,32 L-34,50', 'M18,24 L38,32 L34,50', 'M-12,6 L12,6', 'M-10,18 L10,18'],
   },
-  // A barbed staff forked in three, a serpent of a bar slanting across it.
+  // Acherontia, the death's-head: a skull with a moth's feelers, over crossed bones.
   samael: {
-    hue: '#047970',
-    sigil: ['M0,50 L0,-2 L-28,-46 L-42,-22', 'M0,-2 L28,-46 L42,-22', 'M0,-2 L0,-44', 'M-9,-34 L0,-46 L9,-34', 'M-36,30 L-26,16 L26,4 L36,-10', 'M-14,50 L0,36 L14,50'],
+    hue: '#7756cc',
+    sigil: ['M-16,30 L-18,16 Q-36,8 -34,-14 Q-30,-40 0,-40 Q30,-40 34,-14 Q36,8 18,16 L16,30 Z', 'M-20,-12 L-6,-6 L-10,6 L-22,4 Z', 'M20,-12 L6,-6 L10,6 L22,4 Z', 'M-6,18 L-6,30', 'M6,18 L6,30', 'M-16,-38 L-34,-50', 'M16,-38 L34,-50', 'M0,30 L0,50', 'M-30,34 L0,44 L30,34'],
   },
-  // Three ravens falling along a spear.
+  // Merops, the bee-eater: a crested head and a long curved bill.
   'aarab-zaraq': {
-    hue: '#257a4b',
-    sigil: ['M-44,44 L44,-44', 'M28,-48 L44,-44 L48,-28', 'M-46,-34 L-36,-10 L-22,-22 L-10,-46', 'M-26,2 L-14,24 L0,14 L22,-4 L4,-2', 'M4,34 L20,50 L30,34 L48,10'],
+    hue: '#04786c',
+    sigil: ['M48,30 Q20,-2 -6,-8 Q-8,-36 -32,-34 Q-50,-30 -46,-8 Q-42,10 -20,14', 'M48,30 Q14,18 -8,10', 'M-28,-18 L-26,-16', 'M-46,-8 Q-44,30 -14,48', 'M-20,14 Q-8,28 8,30', 'M-36,-34 L-44,-50', 'M-26,-34 L-24,-50'],
   },
-  // A ring broken open round a slit eye, a bar through it and a ray flung out of the break.
+  // Aethina, the hive beetle: its wing cases shut, its feelers clubbed.
   thagirion: {
-    hue: '#616c80',
-    sigil: ['M28,-36 A46,46 0 1 0 44,14', 'M-50,0 L-22,0 M22,0 L50,0', 'M-22,0 Q0,-26 22,0 Q0,26 -22,0 Z', 'M0,-13 L0,13', 'M34,-16 L50,-34', 'M-12,-28 L0,-40 L12,-28', 'M-12,28 L0,40 L12,28'],
+    hue: '#606a7e',
+    sigil: ['M-28,-10 Q-34,44 0,48 Q34,44 28,-10 Z', 'M0,-10 L0,48', 'M-24,-10 Q-22,-32 0,-32 Q22,-32 24,-10', 'M-8,-32 L-20,-46 L-30,-44', 'M8,-32 L20,-46 L30,-44', 'M-30,4 L-48,-6', 'M30,4 L48,-6', 'M-30,24 L-46,34', 'M30,24 L46,34'],
   },
-  // A bolt between two barbed jaws.
+  // Philanthus, the beewolf: a horned head, its jaws closing.
   golachab: {
-    hue: '#8954b2',
-    sigil: ['M8,-50 L-14,-18 L12,-4 L-12,16 L6,50', 'M-22,-48 L-46,-34 L-34,0 L-46,34 L-22,48', 'M22,-48 L46,-34 L34,0 L46,34 L22,48'],
+    hue: '#b53a8c',
+    sigil: ['M-30,-42 L-38,-16 L-20,16 L0,26 L20,16 L38,-16 L30,-42 L12,-24 L-12,-24 Z', 'M-24,-10 L-8,0', 'M24,-10 L8,0', 'M-20,16 Q-26,40 -4,46 L-8,32', 'M20,16 Q26,40 4,46 L8,32'],
   },
-  // A cup with horns under its lid, fangs rising inside it and one hanging to meet them.
+  // Mellivora, the honey badger: a forepaw and its four claws.
   ghagsheblah: {
-    hue: '#6e56d7',
-    sigil: ['M-44,-38 L44,-38', 'M-44,-38 L-34,-50 M44,-38 L34,-50', 'M-37,-26 L-37,6 Q-34,44 0,48 Q34,44 37,6 L37,-26', 'M-25,32 L-15,-10 L-4,38', 'M25,32 L15,-10 L4,38', 'M-10,-38 L0,-12 L10,-38'],
+    hue: '#33774a',
+    sigil: ['M-20,20 Q-20,2 0,2 Q20,2 20,20 Q18,38 0,38 Q-18,38 -20,20 Z', 'M-34,12 Q-44,-8 -46,-34 Q-32,-20 -26,0', 'M-18,-6 Q-24,-28 -18,-50 Q-8,-30 -8,-8', 'M18,-6 Q24,-28 18,-50 Q8,-30 8,-8', 'M34,12 Q44,-8 46,-34 Q32,-20 26,0'],
   },
-  // A hooked spiral that breaks into shards as it unwinds.
+  // Nosema, the spore: a thread wound up inside its wall.
   choronzon: {
     hue: '#037687',
-    sigil: ['M0,4 Q10,-10 18,2 Q20,24 -4,26 Q-36,20 -34,-10 Q-26,-48 14,-44', 'M2,-34 L14,-44 L4,-52', 'M26,-44 L40,-32', 'M44,-20 L32,-10 L48,-4', 'M47,10 L41,26', 'M34,36 L20,46'],
+    sigil: ['M0,-50 Q36,-34 36,0 Q36,34 0,50 Q-36,34 -36,0 Q-36,-34 0,-50 Z', 'M0,-34 L0,-20 Q22,-20 20,4 Q16,24 -4,20 Q-20,14 -14,0 Q-6,-8 4,2'],
   },
-  // A veil: a pointed arch over three bars, an eye closed across them.
+  // Varroa, the mite: a wide shield, its forelegs reaching.
   satariel: {
-    hue: '#437186',
-    sigil: ['M-38,42 L-38,-12 L-24,-38 L0,-50 L24,-38 L38,-12 L38,42', 'M-19,-18 L-19,44', 'M0,-32 L0,50', 'M19,-18 L19,44', 'M-32,4 Q0,32 32,4'],
+    hue: '#6163a9',
+    sigil: ['M-42,8 Q-40,-20 0,-20 Q40,-20 42,8 Q36,38 0,38 Q-36,38 -42,8 Z', 'M-33,-12 L-48,-26 L-40,-44', 'M-14,-19 L-20,-38 L-10,-50', 'M33,-12 L48,-26 L40,-44', 'M14,-19 L20,-38 L10,-50', 'M-20,2 L-20,18', 'M0,-4 L0,24', 'M20,2 L20,18'],
   },
-  // Two horns over a falling shard and an open pit.
+  // Ursus, the bear: its head, brows down.
   ghagiel: {
-    hue: '#864bd3',
-    sigil: ['M-8,12 Q-48,0 -36,-50 Q-30,-22 -6,-12', 'M8,12 Q48,0 36,-50 Q30,-22 6,-12', 'M0,-2 L11,18 L0,36 L-11,18 Z', 'M-34,34 L-34,48 L34,48 L34,34'],
+    hue: '#3f7268',
+    sigil: ['M-22,-34 Q-28,-50 -42,-42 Q-50,-28 -36,-18 Q-46,8 -26,30 L-12,46 L12,46 L26,30 Q46,8 36,-18 Q50,-28 42,-42 Q28,-50 22,-34 Q0,-42 -22,-34 Z', 'M-22,-8 L-10,-2', 'M22,-8 L10,-2', 'M-10,14 L10,14 L0,26 Z', 'M0,26 L0,46'],
   },
-  // Two crowned rings yoked, one spear falling from the yoke, crossed once.
+  // Vespa, the hornet, crowned: wings spread, its sting under it.
   thaumiel: {
-    hue: '#4a7274',
-    sigil: ['M-40,-14 a15,15 0 1 0 30,0 a15,15 0 1 0 -30,0', 'M10,-14 a15,15 0 1 0 30,0 a15,15 0 1 0 -30,0', 'M-40,-32 L-38,-50 L-25,-38 L-12,-50 L-10,-32', 'M40,-32 L38,-50 L25,-38 L12,-50 L10,-32', 'M-10,-14 L10,-14', 'M0,-14 L0,50', 'M-10,34 L0,50 L10,34', 'M-24,16 L24,16'],
+    hue: '#9a44c2',
+    sigil: ['M-13,-18 L-20,-42 L-8,-34 L0,-50 L8,-34 L20,-42 L13,-18 Z', 'M-9,-16 L-50,-22 Q-46,8 -13,8', 'M9,-16 L50,-22 Q46,8 13,8', 'M-13,2 Q-19,26 0,50 Q19,26 13,2 Z', 'M-15,14 L15,14', 'M-11,27 L11,27'],
   },
 };
 

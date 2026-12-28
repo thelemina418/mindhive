@@ -72,9 +72,16 @@ const metMagic = (s: GameState): boolean => hasMagic(shellOf(s)) || opens(s.ladd
 /** The shells after Propylaia, each with its own entry. */
 export type LaterShell = 'Lilith' | 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah" | 'Choronzon' | 'Satariel' | 'Ghagiel' | 'Thaumiel';
 
-/** `f` of each named shell after Propylaia, by the shell's name: its concept. The numbered shells share one entry. */
+/** Those, in ladder order: a concept is the name the shell had first, as a save keeps it (#598). */
+const LATER: readonly LaterShell[] = ['Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel'];
+
+/** `f` of each named shell after Propylaia, by its concept. The numbered shells share one entry. */
 export const byLaterShell = <T>(f: (shell: Shell) => T): Readonly<Record<LaterShell, T>> =>
-  Object.fromEntries(SHELLS.slice(1).map((shell) => [shell.name, f(shell)])) as unknown as Record<LaterShell, T>;
+  Object.fromEntries(SHELLS.slice(1).map((shell, i) => [LATER[i], f(shell)])) as unknown as Record<LaterShell, T>;
+
+/** The named shell whose entry `concept` is; none of any other entry. */
+export const shellOfConcept = (concept: string): Shell | undefined =>
+  concept === 'Propylaia' ? SHELLS[0] : SHELLS[LATER.indexOf(concept as LaterShell) + 1 || SHELLS.length];
 
 /** Whether `concept`'s flag is set: it has appeared (`noteFlags`). */
 const flagged =

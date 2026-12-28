@@ -27,6 +27,8 @@ async function draw(ms: number) {
     const due = [...frames.values()];
     frames.clear();
     for (const f of due) f(clock);
+    // Preact's own effects wait a turn after a frame.
+    await new Promise((r) => setTimeout(r));
   }
   await settle();
 }
