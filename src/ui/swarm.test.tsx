@@ -88,9 +88,8 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
 /** Lilith a cell from falling with auto-swarm off and one more cell of the shell's held fast: the hive stays on it after the fall, which is not its completion. */
 const staying = (): GameState => army(oneMoreOnShell(staysOn(lastCell()), D(1e12)));
 
-const swarmLine = (root: Element) => text(root.querySelector('.swarm-foot .swarm-line'));
-/** The next hive at the Tree's foot: its shell, its Hero and its vows. */
-const next = (root: Element) => [...root.querySelectorAll('.next-hive > span')].map(text);
+/** The next hive at the Tree's foot: its shell, its Hero, its bounty and its vows, each over its word. */
+const next = (root: Element) => [...root.querySelectorAll('.next-hive > p')].map((p) => text(p.querySelector('.each') ?? p.querySelector('b')));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -169,7 +168,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await app.click('End');
     await app.click('Tend');
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
-    expect(app.root.querySelector('.swarm-line')).toBeNull();
+    expect(app.root.querySelector('.swarm-foot')).toBeNull();
     expect(buttonNamed(app.root, 'Tree')).toBeUndefined();
   });
 
@@ -181,7 +180,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await app.click('Tree');
     expect(app.root.querySelector('.tree-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true); // Outside what scrolls.
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
-    expect(next(app.root)).toEqual(['Samael', 'no Hero', 'no vows', 'bounty 120 royal jelly']);
+    expect(next(app.root)).toEqual(['Samael', 'none', '120 royal jelly', 'none']);
     // This hive is on the panel's head, against its shell.
     expect(text(app.root.querySelector('.panel .versus b.against'))).toBe('Gamaliel');
     app.begin();
@@ -193,7 +192,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await afterTheFall(app);
     await app.click('Tree');
     const seed = app.tab.state.value.map.seed;
-    expect(text(app.root.querySelector('.swarm-foot .swarm'))).toBe('SwarmGamaliel still stands');
+    expect(text(app.root.querySelector('.swarm-foot .swarm'))).toBe('Swarm');
     await app.click('Swarm');
     expect(sheet(app.root)).toMatchObject({ head: 'Swarm to a fresh Gamaliel', jelly: null, earned: [], left: ['Gamaliel banished: 60 royal jelly'] });
     expect(sheet(app.root)!.from).toMatch(/^Gamaliel still stands, after /);
@@ -212,7 +211,6 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await afterTheFall(app);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Gamaliel');
     await app.click('Tree');
-    expect(swarmLine(app.root)).toBe('Lilith is banished. The hive stays until you swarm. Its every cell taken pays 15 jelly, once.');
     expect(app.root.querySelector('.swarm-foot .swarm')!.hasAttribute('data-fell')).toBe(true);
     const jelly = app.tab.state.value.jelly.toNumber();
     await app.click('Swarm');
@@ -230,21 +228,19 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await app.click('Swarm');
     await app.click('Swarm to Gamaliel');
     await app.click('Tree');
-    const pressed = () => text(app.root.querySelector('.auto-swarm [aria-pressed="true"]'));
+    const on = () => app.root.querySelector('.auto-swarm')!.getAttribute('aria-checked') === 'true';
     const goalLine = () => text(app.root.querySelector('.goal .value'));
-    expect(pressed()).toBe('Off');
-    expect(swarmLine(app.root)).toBe('Once Gamaliel is banished the hive stays, until you swarm.');
+    expect(on()).toBe(false);
     expect(goalLine()).toBe('Banish Gamaliel');
-    await app.click('On');
-    expect(pressed()).toBe('On');
-    expect(swarmLine(app.root)).toBe('The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.');
+    await app.click('Auto-swarm');
+    expect(on()).toBe(true);
     await app.click('Map');
     expect(goalLine()).toBe('Banish Gamaliel · auto-swarm to Samael');
     app.begin();
     expect(goalLine()).toBe('Banish Gamaliel · auto-swarm to Samael');
     await app.click('Tree');
-    await app.click('Off'); // In the session as well (#589).
-    expect([pressed(), goalLine()]).toEqual(['Off', 'Banish Gamaliel']);
+    await app.click('Auto-swarm'); // In the session as well (#589).
+    expect([on(), goalLine()]).toEqual([false, 'Banish Gamaliel']);
   });
 
   it('brings Swarm, Mark, Ladder and Gamaliel into the Grimoire', async () => {

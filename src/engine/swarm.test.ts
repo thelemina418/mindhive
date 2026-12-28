@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell, staysOn } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
@@ -100,7 +100,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(swarmsNowTo(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('a fresh Lilith');
     // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
     const on = swarmedOn();
-    expect(swarmLine(on)).toBe('The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.');
+    expect(swarmsTo(on)).toBe('samael');
     expect(swarmsNowTo(on)).toBe('a fresh Gamaliel');
     expect(swarmAt(on).ladder.shell).toBe('gamaliel');
   });
@@ -225,14 +225,5 @@ describe('auto-swarm (#577)', () => {
     const beaten = { ...again, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] }, nextVows: { adamant: 1 as const } };
     // A vow not fulfilled there pays the first bounty again.
     expect(nextBounty(staysOn(beaten))).toBe(30);
-  });
-
-  it('is said in one line: where the hive goes the moment the heart falls, or that it stays', () => {
-    const s = lastCell();
-    expect(swarmLine(s)).toBe('The moment Lilith is banished, mid-session too, the hive swarms to Gamaliel.');
-    expect(swarmLine(staysOn(s))).toBe('Once Lilith is banished the hive stays, until you swarm.');
-    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
-    expect(swarmLine({ ...s, mark: 'lilith' })).toBe('The moment Lilith is banished, mid-session too, the hive swarms to a fresh Lilith.');
-    expect(swarmLine(fallenLilith())).toBe('Lilith is banished. The hive stays until you swarm.');
   });
 });

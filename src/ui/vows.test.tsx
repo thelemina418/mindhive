@@ -94,7 +94,7 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
 
   it('say of each what it makes harder, what it pays, and what its next level needs, after the Hero', async () => {
     const app = await onLilithAgain();
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Sphere powers', 'Hero', 'Vows', 'Queen']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Shells', 'Sphere powers', 'Vows', 'Queen']);
     expect(text(app.root.querySelector('.tree-title'))).toBe('Plan your next hive');
     expect(vowRows(group(app.root, 'Vows'))).toEqual([
       { says: 'Adamant II needs a shell banished at I · ×1.4 shell recovery · +30 royal jelly, once', level: 'none', steps: '+' },
@@ -152,9 +152,9 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     await app.click('Ascesis, one level more');
     expect(app.tab.state.value.nextVows).toEqual({ ascesis: 1 });
     expect(app.tab.state.value.session.mode).toBe('focus');
-    expect(text(app.root.querySelector('.next-hive .vows-bound'))).toBe('Ascesis I');
+    expect(text(app.root.querySelector('.next-hive .vows-bound .each'))).toBe('Ascesis I');
     // What the shell would pay under it, at the foot (#589).
-    expect(text(app.root.querySelector('.next-hive .pays'))).toBe('bounty 30 royal jelly');
+    expect(text(app.root.querySelector('.next-hive .pays'))).toBe('30 royal jelly bounty');
     expect((app.root.querySelector('.swarm-foot .swarm') as HTMLButtonElement).disabled).toBe(true);
   });
 

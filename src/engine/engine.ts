@@ -83,7 +83,7 @@ export { reportRun, sessionCells, sessionFall, sessionRun, sessionTicks, type En
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly } from './ladder';
-export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, showsSwarm, swarm, swarmLine, swarmsNowTo, swarmsTo } from './swarm';
+export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, showsSwarm, swarm, swarmsNowTo, swarmsTo } from './swarm';
 export { attemptEarned, type AttemptEarned, type Earned } from './earned';
 export { nextBounty, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';

@@ -296,6 +296,8 @@
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
+    /* What is placed out of the flow anywhere in it is placed within it, so nothing lengthens the page past the screen (#591). */
+    position: relative;
   }
 
   .frame {

@@ -12,7 +12,7 @@
 import { boundWords, permits, roman, showsVows, VOW_NAME, vowReadout, vowsTaken, type GameState, type Intent, type VowReadout, type Vows as Taken } from '../engine/engine';
 import { Face } from './abilityArt';
 import { JellyMark } from './goodsArt';
-import { VowMark, VowSign } from './vowArt';
+import { BoundSign, VowMark, VowSign } from './vowArt';
 
 /** What sets `r`'s vow at `level` for the next hive: 0 sets it aside. */
 const setsAt = (r: VowReadout, level: number): Intent => (level === 0 ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow, level });
@@ -112,19 +112,26 @@ function Vow({ s, send, r, shell }: { s: GameState; send: (intent: Intent) => vo
   );
 }
 
-/** The vows a hive is to be bound to, each its icon and its level; `no vows` with none. */
+/** The vows a hive is to be bound to, each its icon and its level, `none` with none; and where there is less room, one icon and how many (tree-foot.css shows one of the two). */
 export function VowsBound({ vows }: { vows: Taken }) {
   const taken = vowsTaken(vows);
-  if (taken.length === 0) return <span class="vows-bound">no vows</span>;
   return (
-    <span class="vows-bound" data-taken>
-      {taken.map((vow) => (
-        <span key={vow}>
-          <VowSign vow={vow} />
-          <span class="visually-hidden">{VOW_NAME[vow]} </span>
-          <b>{roman(vows[vow] ?? 0)}</b>
-        </span>
-      ))}
-    </span>
+    <b class="vows-bound" data-taken={taken.length > 0 || undefined}>
+      <span class="each">
+        {taken.length === 0
+          ? 'none'
+          : taken.map((vow) => (
+              <span key={vow}>
+                <VowSign vow={vow} />
+                <span class="visually-hidden">{VOW_NAME[vow]} </span>
+                {roman(vows[vow] ?? 0)}
+              </span>
+            ))}
+      </span>
+      <span class="many">
+        <BoundSign />
+        {taken.length}
+      </span>
+    </b>
   );
 }

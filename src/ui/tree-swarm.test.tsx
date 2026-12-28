@@ -39,12 +39,11 @@ afterEach(() => {
 describe('the foot of the Tree (#579)', () => {
   it('follows the mark, and swarms where its sheet says', async () => {
     const page = opened(onGamaliel());
-    const next = () => text(page.root.querySelector('.next-hive .shell'));
-    const line = () => text(page.root.querySelector('.swarm-line'));
-    expect([next(), line()]).toEqual(['Samael', 'The moment Gamaliel is banished, mid-session too, the hive swarms to Samael.']);
+    const next = () => text(page.root.querySelector('.next-hive .shell b'));
+    expect(next()).toBe('Samael');
     await page.click('Lilith', '.tree');
     await page.click('Mark Lilith', '.tree-readout');
-    expect([next(), line()]).toEqual(['Lilith', 'The moment Gamaliel is banished, mid-session too, the hive swarms to Lilith.']);
+    expect(next()).toBe('Lilith');
     await page.click('Swarm', '.foot-row');
     await page.click('Stay', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('gamaliel');
@@ -64,7 +63,7 @@ describe('who leads, on the Tree (#577)', () => {
     return { ...s, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {}, own: null }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
   };
   const chosen = (root: Element) => [...root.querySelectorAll('.hero-cells [aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
-  const next = (root: Element) => text(root.querySelector('.next-hive .led'));
+  const next = (root: Element) => text(root.querySelector('.next-hive .led b'));
   const shown = (root: Element) => [text(root.querySelector('.hero-who')), text(root.querySelector('.hero-stand'))];
 
   it('shows the Hero chosen, and pressing another plans it for the next hive, this one led as it was', async () => {
@@ -73,7 +72,7 @@ describe('who leads, on the Tree (#577)', () => {
     expect(text(page.root.querySelector('.hero-who'))).toBe('Warrior');
     await page.click('Architect', '.hero-cells');
     expect(chosen(page.root)).toEqual(['Architect']);
-    expect(shown(page.root)).toEqual(['Architect', 'Leads the next hive']);
+    expect(shown(page.root)).toEqual(['Architect', undefined]);
     expect(page.root.querySelector('.hero-pair .portrait')).not.toBeNull();
     expect(next(page.root)).toBe('Architect');
     expect(page.state.hero?.id).toBe('warrior');
@@ -108,14 +107,14 @@ describe('who leads, on the Tree (#577)', () => {
     expect(text(page.root.querySelector('.hero-chosen .tree-head'))).toBe('Herofor this hive');
     await page.click('Architect', '.hero-cells');
     expect(page.state.hero?.id).toBe('architect');
-    expect(shown(page.root)).toEqual(['Architect', 'Leads this hive']);
+    expect(shown(page.root)).toEqual(['Architect', undefined]);
   });
 
   it('plans the next hive’s in a session too, this one led as it was (#589)', async () => {
     const s = led();
     const page = opened(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: s.clock! }));
     await page.click('Architect', '.hero-cells');
-    expect(shown(page.root)).toEqual(['Architect', 'Leads the next hive']);
+    expect(shown(page.root)).toEqual(['Architect', undefined]);
     expect(chosen(page.root)).toEqual(['Architect']);
     expect(page.state.hero?.id).toBe('warrior');
     expect(page.state.session.mode).toBe('focus');

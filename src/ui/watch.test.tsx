@@ -141,10 +141,12 @@ describe('the hive’s two views (#504)', () => {
     expect(app.root.querySelector('main.hive .shell-tree')).not.toBeNull();
     expect(app.root.querySelector('svg.map')).toBeNull();
     expect(app.root.querySelector('.column .panel')).not.toBeNull();
-    expect(text(app.root.querySelector('.watch .stands'))).toBe(stands);
+    // The line there is the page's title: what is about the map is gone from it (#591), and back with the map.
+    expect(text(app.root.querySelector('.watch'))).toBe('MapTreePlan your next hive');
     // The hive is still the screen the strip marks.
     expect([...app.root.querySelectorAll('.views button[aria-pressed="true"]')].map(text)).toEqual(['Hive']);
     await app.click('Map');
+    expect(text(app.root.querySelector('.watch .stands'))).toBe(stands);
     expect(app.root.querySelector('svg.map')).not.toBeNull();
     expect(app.root.querySelector('.shell-tree')).toBeNull();
   });

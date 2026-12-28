@@ -1,174 +1,4 @@
-/* The Tree's foot (#577, #579): the next hive, auto-swarm and Swarm (`Swarm.tsx`), and who leads, on the page (`HeroPick.tsx`). */
-
-/* ---------- The foot: always in view under the page, over the screen's own edge. ---------- */
-
-.swarm-foot {
-  flex: none;
-  container-type: inline-size;
-  border-top: 1.5px solid var(--ink);
-}
-
-.foot-row {
-  display: grid;
-  grid-template:
-    'next next swarm' 2.25rem
-    'auto line swarm' 2.5rem / auto minmax(0, 1fr) 15rem;
-  align-items: center;
-  gap: 0.375rem 1rem;
-  padding: 0.75rem 0;
-}
-
-.next-hive {
-  grid-area: next;
-  display: flex;
-  align-items: center;
-  gap: 0.375rem 1.5rem;
-  min-width: 0;
-  font-size: 0.9375rem;
-  white-space: nowrap;
-}
-
-.next-hive h2 {
-  margin: 0;
-}
-
-.next-hive > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.next-hive .shell b {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.next-hive .cell-emblem {
-  width: 2rem;
-}
-
-.next-hive .emblem {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.next-hive .pays .goods {
-  width: 1.375rem;
-  height: 1.375rem;
-  vertical-align: -0.3125rem;
-}
-
-.auto-swarm {
-  grid-area: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.auto-swarm .choice {
-  display: flex;
-}
-
-.auto-swarm button {
-  min-width: 2.75rem;
-}
-
-.auto-swarm button + button {
-  margin-left: -1.5px;
-}
-
-.swarm-foot .swarm-line {
-  grid-area: line;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-wrap: pretty;
-}
-
-/* On, what will happen by itself is said heavier. */
-.auto-swarm:has(button + button[aria-pressed='true']) + .swarm-line {
-  font-weight: 600;
-}
-
-/* The page's main action: the largest control on it, in honey once there is a shell banished to leave. */
-.swarm-foot .swarm {
-  grid-area: swarm;
-  align-self: stretch;
-  display: grid;
-  place-content: center;
-  gap: 0.125rem;
-  padding: 0 0.5rem;
-}
-
-.swarm-foot .swarm b {
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.75rem;
-  letter-spacing: 0.01em;
-}
-
-.swarm-foot .swarm span {
-  font-size: 0.875rem;
-  line-height: 1.125rem;
-}
-
-:is(.swarm-foot .swarm, .swarm-go)[data-fell]:not(:disabled) {
-  background: var(--honey);
-  color: var(--on-honey);
-}
-
-/* A narrower view: the line under both, over its whole width. */
-@container (max-width: 47.99rem) {
-  .foot-row {
-    grid-template:
-      'next swarm' 2.25rem
-      'auto swarm' 2rem
-      'line line' minmax(1.25rem, auto) / minmax(0, 1fr) 11rem;
-  }
-
-  .next-hive {
-    gap: 0.375rem 0.75rem;
-  }
-
-  /* Its emblem says who, and the page above. */
-  .next-hive .emblem + .led-by {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* A phone: the next hive on two lines, and Swarm across the foot. */
-@container (max-width: 29.99rem) {
-  .foot-row {
-    grid-template:
-      'next' auto
-      'auto' 2.25rem
-      'line' minmax(2.5rem, auto)
-      'swarm' 3.5rem / minmax(0, 1fr);
-  }
-
-  .next-hive {
-    flex-wrap: wrap;
-  }
-
-  .next-hive h2 {
-    flex-basis: 100%;
-  }
-
-  .foot-row .next-hive .shell b {
-    font-size: 1.125rem;
-  }
-
-  .auto-swarm {
-    justify-content: space-between;
-  }
-}
+/* Who leads, on the Tree (#577, #579; `HeroPick.tsx`). */
 
 /* ---------- Who leads: three cells that share their edges, and the one chosen beside them. ---------- */
 
@@ -230,6 +60,7 @@
 }
 
 .hero-chose {
+  align-self: flex-start;
   flex: 1 1 0;
   min-width: 0;
   display: grid;
@@ -281,7 +112,7 @@
   }
 }
 
-@container (max-width: 34.99rem) {
+@container (max-width: 27.99rem) {
   .hero-pair {
     flex-wrap: wrap;
     justify-content: center;

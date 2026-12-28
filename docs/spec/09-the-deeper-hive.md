@@ -912,6 +912,16 @@ From the author's notes on #586.
 - **Nothing on the Tree scrolls from 1280 × 720 up** (`tree-fit.css`): the abilities stand side by side, the way in to the sphere powers is under the figure, and the page gives way in steps as the window gets shorter. A narrower window still scrolls it.
 - **A bee is drawn too** (`BeeMark`): the count in the top strip, and what a comb is paid in. The return report has the three.
 
+### Made exact: the Tree on small windows (#591)
+
+From the author's play of #589.
+
+- **On the Tree nothing over the page is about the map.** The front, the unrest, the aim and its limits go, and `Plan your next hive` stands beside the two views.
+- **In one column the Hero comes first**, then the shells and the sphere powers, the vows and the Queen. The Hero shown has a line under what it gives only where it is not won yet, or none is chosen.
+- **The foot is one row** (`Swarm.tsx`): the next hive's shell and its Hero lead; then the bounty; then the vows, smaller, and one icon with how many where there is less room; then auto-swarm, a switch; then `Swarm`, with no other word. The line that said what the next swarm waits for is gone.
+- **A narrower window needs less scrolling**: from 1100 × 720 all of the Tree is in view, or all but a few pixels of it.
+- **The marks on the panel's prices stand in one column.**
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

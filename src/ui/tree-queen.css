@@ -179,8 +179,13 @@
   color: var(--on-honey);
 }
 
+/* The prices end at one edge, so their marks stand in one column (#591). */
+.queen-sheet .tree-row button {
+  text-align: right;
+}
+
 /* Less room: the way in goes under the powers, over the whole width. */
-@container (max-width: 43.99rem) {
+@container (max-width: 51.99rem) {
   .queen-row {
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
