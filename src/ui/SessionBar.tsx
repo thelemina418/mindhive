@@ -56,7 +56,7 @@ function Fell({ state }: { state: GameState }) {
   const fell = fallen(state);
   if (!fell && half === undefined) return null;
   return (
-    <p class="fell">
+    <p class="fell" data-over={(!fell && half !== undefined) || undefined}>
       <span class="who">{isBanished(fell || half === undefined ? shellOf(state) : shellById(half.shell))}</span>
       <span class="dot"> · </span>
       <span class="then">{!fell ? `now at ${within(shellOf(state))}` : playsOn(state) ? 'plays on to its every cell' : 'swarm when you’re done'}</span>

@@ -11,7 +11,7 @@
 import { fallen } from './front';
 import { gte, sub } from './num';
 import { toSeed } from './rng';
-import type { ShellId } from './shells';
+import { PROPYLAIA_ID, type ShellId } from './shells';
 import { cooled } from './hero-rules';
 import { fallOf } from './ladder';
 import { heldNow } from './replay';
@@ -70,6 +70,17 @@ export const mayBeginSecond = (state: GameState): boolean => state.second !== nu
 
 /** The shell a second hive would begin on: the one marked, or the highest open but the one the first is on. */
 export const secondTo = (state: GameState): ShellId => fliesTo(state, state.ladder.shell);
+
+/**
+ * `state` as Plan reads it while it is the second hive that is planned
+ * (#605): the first at rest already, so its shell and its Hero are taken,
+ * and nothing playing yet. For reading alone: what is chosen acts on
+ * `state` itself, whose plan it is.
+ */
+export function planningSecond(state: GameState): GameState {
+  if (!mayBeginSecond(state)) return state;
+  return { ...state, mark: secondTo(state), hero: null, vows: NO_VOWS, ladder: { ...state.ladder, shell: PROPYLAIA_ID }, second: { ...state.second!, hive: atRest(state) } };
+}
 
 /**
  * `state` with a second hive begun as it was planned (the shell marked, the

@@ -1,6 +1,6 @@
 /** Two hives, one playing and one at rest (spec 09, The second hive; ADR 0040; #602), through the actions the player has. */
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, fallen, HERO_ABILITIES, leadsNext, permits, playing, returnReport, sessionReplay, slotPrice, swarmsTo, takesOverNext, type Action, type GameState, type HeroId, type ShellId } from './engine';
+import { advance, advanceTo, apply, fallen, HERO_ABILITIES, leadsNext, permits, planningSecond, playing, returnReport, secondTo, sessionReplay, slotPrice, swarmsTo, takesOverNext, tookOver, type Action, type GameState, type HeroId, type ShellId } from './engine';
 import { acted, hiddenAt } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
 import { lastCell, lastHeart, withSecond } from './ground.test-helper';
@@ -43,6 +43,24 @@ describe('the slot', () => {
     const [plain, bought] = [tended(), then(tended(), { type: 'buySlot' })];
     const [a, b] = [focused(bought, 10), focused(plain, 10)];
     expect([a.map, a.hive, a.honey, a.wax, a.husks]).toEqual([b.map, b.hive, b.honey, b.wax, b.husks]);
+  });
+});
+
+describe('planning a second hive', () => {
+  it('reads as begun hives do: the first’s shell and Hero taken, on the shell it would begin on', () => {
+    const s = then({ ...tended(), hero: { id: 'warrior', slots: SLOTS.warrior, uses: {} } }, { type: 'buySlot' });
+    const plan = planningSecond(s);
+    expect([swarmsTo(plan), leadsNext(plan)]).toEqual([secondTo(s), null]);
+    expect(permits(plan, { type: 'mark', shell: 'gamaliel' })).not.toBe(true);
+    expect(permits(plan, { type: 'planHero', hero: 'warrior', slots: SLOTS.warrior })).not.toBe(true);
+    const chosen = then(s, { type: 'planHero', hero: 'architect', slots: SLOTS.architect });
+    expect(leadsNext(planningSecond(chosen))?.id).toBe('architect');
+    const begun = then(chosen, { type: 'beginSecond' });
+    expect([begun.ladder.shell, begun.hero?.id]).toEqual([swarmsTo(planningSecond(chosen)), 'architect']);
+  });
+
+  it('is the state itself with no empty slot', () => {
+    for (const s of [tended(), two()]) expect(planningSecond(s)).toBe(s);
   });
 });
 
@@ -181,5 +199,19 @@ describe('a Hero’s cooldowns', () => {
     const s = withSecond({ ...start, hero: { id: 'matriarch' as const, slots, uses } }, 'gamaliel');
     const after = inSession(s, 600);
     expect(resting(after).hero!.uses.highSummer!.wait).toBe(2999);
+  });
+});
+
+describe('that the other hive took over', () => {
+  it('says which played first, what it left and how long ago, in the run it was in alone', () => {
+    const s = then(withSecond(lastHeart(), 'gamaliel'));
+    const run = focused({ ...s, clock: 0 }, 3);
+    const over = tookOver(run)!;
+    expect(run.ladder.shell).toBe('gamaliel');
+    expect(over.was.ladder.shell).toBe('lilith');
+    expect(over.left).toBe(Object.values(run.second!.hive!.map.cells).filter((c) => c.side === 'shell').length);
+    expect(over.ago).toBe(run.hive.played);
+    expect(tookOver(s)).toBeNull();
+    expect(tookOver(focused(tended(), 1))).toBeNull();
   });
 });

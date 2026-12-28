@@ -1,173 +1,115 @@
 /**
- * The second hive (spec 09, The second hive; #602), in three places. At the
- * foot of Plan (`SecondPlace`), the slot: its price, then a way to begin a
- * hive in it, then the hive at rest there, always of one size; each opens the
- * sheet. The sheet (`SecondSheet`) says what a second hive is and buys the
- * slot, says what is about to begin and begins it, or sets the two hives
- * side by side, with the choice of when they change places in a session. On
- * the line over the map, in every view, one button changes them about
- * (`SwapButton`). `permits` answers for each.
+ * The second hive (spec 09, The second hive; #602, #605). On the line over
+ * the map, in every view, both hives stand as cells (`HiveSlots`): the one
+ * playing marked, the other pressed to change them about, which costs
+ * nothing and the same press undoes. Beside them the way to the sheet that
+ * sets the two side by side, larger, each pressed to play it, with the
+ * choice of when they change places in a session. The slot is bought on the
+ * Queen's sheet (`SlotRow`); bought and empty it is an open cell on the
+ * line, which turns Plan to the hive that is to fill it (`Tree.tsx`).
+ * `permits` answers for each.
  */
-import { useSignal } from '@preact/signals';
-import { bees, fallen, isBanished, leadsNext, permits, playing, secondTo, shellById, shellOf, slotPrice, swapped, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
+import { useSignal, type Signal } from '@preact/signals';
+import { bees, fallen, isBanished, offersSlot, permits, playing, shellOf, slotPrice, swapped, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
 import { D, fmt } from '../engine/num';
-import { CellEmblem } from './CellEmblem';
+import type { View } from './App';
 import { span } from './format';
 import { BeeMark, HoneyMark, JellyAmount } from './goodsArt';
-import { Emblem, Portrait } from './heroArt';
 import { HERO_NAMES } from './heroWords';
+import { EmptyCell, HiveCell } from './HiveCell';
 import { Modal } from './Modal';
 import { sender } from './send';
-import { lookOf } from './sigils';
-
-interface SecondProps {
-  state: GameState;
-  dispatch: (action: Action) => void;
-  now: () => number;
-}
-
-/** The hive at rest, as it would stand playing; null with none. */
-const other = (s: GameState): GameState | null => (s.second?.hive ? playing(s, s.second.hive) : null);
 
 const SWAP: Intent = { type: 'swap' };
 
-/** Two arrows about each other. */
-const SwapMark = () => (
-  <svg class="swap-mark" viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M2 5.5H13M9.8 2.3L13 5.5L9.8 8.7M14 10.5H3M6.2 7.3L3 10.5L6.2 13.7" />
-  </svg>
-);
-
-/** Changes the hives about at once: it costs nothing, and the same press undoes it. */
-export function SwapButton({ state: s, dispatch, now }: SecondProps) {
-  const rests = other(s);
-  if (rests === null) return null;
-  const shell = shellOf(rests);
-  const look = lookOf(shell);
-  return (
-    <button type="button" class="swap" aria-label={`Swap to the hive at ${within(shell)}`} style={{ '--shell': look.hue }} disabled={permits(s, SWAP) !== true} onClick={() => sender(s, dispatch, now)(SWAP)}>
-      <SwapMark />
-      <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
-      <span class="to">{shell.name}</span>
-    </button>
-  );
+export interface HiveSlotsProps {
+  state: GameState;
+  dispatch: (action: Action) => void;
+  now: () => number;
+  view: Signal<View>;
+  /** Whether Plan is for the hive that is to fill the empty slot. */
+  second: Signal<boolean>;
+  /** Turns Plan to it. */
+  onSecond: () => void;
 }
 
-export function SecondPlace({ state: s, dispatch, now, onSwarmed }: SecondProps & { onSwarmed?: (() => void) | undefined }) {
+export function HiveSlots({ state: s, dispatch, now, view, second, onSecond }: HiveSlotsProps) {
   const open = useSignal(false);
-  const rests = other(s);
-  const shell = rests === null ? null : shellOf(rests);
-  const look = shell === null ? null : lookOf(shell);
+  if (s.second === null) return null;
+  const rests = s.second.hive === null ? null : playing(s, s.second.hive);
+  const planning = rests === null && second.value && view.value === 'tree';
   return (
-    <>
-      <button type="button" class="second-place" data-held={rests !== null || undefined} aria-haspopup="dialog" style={look === null ? undefined : { '--shell': look.hue }} onClick={() => (open.value = true)}>
-        {rests !== null && shell !== null && look !== null ? (
-          <>
-            <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
-            <b>{shell.name}</b> <span class="word">{fallen(rests) ? 'banished' : 'at rest'}</span>
-          </>
-        ) : (
-          <>
-            <b>Second hive</b> <span class="word">{s.second === null ? <JellyAmount>{slotPrice()}</JellyAmount> : 'begin one'}</span>
-          </>
-        )}
+    <span class="hive-slots" role="group" aria-label="Hives">
+      <button type="button" class="slot" aria-pressed={!planning} aria-label={`The hive at ${within(shellOf(s))}, playing`} onClick={() => (second.value = false)}>
+        <HiveCell state={s} />
       </button>
-      {open.value && <SecondSheet state={s} dispatch={dispatch} now={now} onClose={() => (open.value = false)} onBegun={onSwarmed} />}
-    </>
-  );
-}
-
-function SecondSheet({ state: s, dispatch, now, onClose, onBegun }: SecondProps & { onClose: () => void; onBegun?: (() => void) | undefined }) {
-  const send = sender(s, dispatch, now);
-  const title = s.second === null ? 'A second hive' : s.second.hive === null ? `Begin a hive at ${within(shellById(secondTo(s)))}` : 'Two hives';
-  /** The sheet's one action, beside `Close`. */
-  const act = (intent: Intent, word: preact.ComponentChildren, then: () => void = onClose) => (
-    <div class="report-actions">
-      <button type="button" class="second-close" onClick={onClose}>
-        Close
-      </button>
-      <button
-        type="button"
-        class="second-act"
-        disabled={permits(s, intent) !== true}
-        onClick={() => {
-          send(intent);
-          then();
-        }}
-      >
-        {word}
-      </button>
-    </div>
-  );
-  return (
-    <Modal class="report-modal" card="report second-sheet" label={title} kind={title} onDismiss={onClose} opensOn=".second-close">
-      {s.second === null ? (
-        <>
-          <h2>{title}</h2>
-          <p>Keep two hives, and play one at a time. The other waits just as it was left: it makes nothing, and nothing strikes it.</p>
-          <p>Once a heart falls in a session, the other hive takes over, so the rest of the session is not lost. In tending the two swap freely.</p>
-          <p class="second-soft">Each has its own shell, Hero, honey and buildings, and no two share a shell or a Hero. Royal jelly, Queen powers, renown and sphere powers serve both.</p>
-          {/* It stays open, on what the slot is for. */}
-          {act({ type: 'buySlot' }, <>Buy the slot · <JellyAmount>{slotPrice()}</JellyAmount></>, () => {})}
-        </>
-      ) : s.second.hive === null ? (
-        <>
-          <Beginning state={s} title={title} />
-          {act({ type: 'beginSecond' }, 'Begin', () => {
-            onClose();
-            onBegun?.();
-          })}
-        </>
+      {rests === null ? (
+        <button type="button" class="slot" aria-pressed={planning} aria-label="Plan a second hive" onClick={onSecond}>
+          <EmptyCell />
+        </button>
       ) : (
         <>
-          <h2>{title}</h2>
-          <div class="second-pair">
-            <Stands state={s} word="Playing" />
-            <Stands state={swapped(s)} word="At rest" />
-          </div>
-          <When at={s.second.swapsAt} send={send} />
-          {act(SWAP, 'Swap')}
+          <button type="button" class="slot" aria-pressed={false} aria-label={`Swap to the hive at ${within(shellOf(rests))}`} disabled={permits(s, SWAP) !== true} onClick={() => sender(s, dispatch, now)(SWAP)}>
+            <HiveCell state={rests} />
+          </button>
+          <button type="button" class="more" aria-label="The two hives" aria-haspopup="dialog" onClick={() => (open.value = true)}>
+            <svg viewBox="0 0 10 6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" />
+            </svg>
+          </button>
         </>
       )}
+      {open.value && rests !== null && <HivesSheet state={s} dispatch={dispatch} now={now} onClose={() => (open.value = false)} />}
+    </span>
+  );
+}
+
+/** Both hives side by side, each pressed to play it, and when they change places in a session. */
+function HivesSheet({ state: s, dispatch, now, onClose }: Pick<HiveSlotsProps, 'state' | 'dispatch' | 'now'> & { onClose: () => void }) {
+  const send = sender(s, dispatch, now);
+  const may = permits(s, SWAP) === true;
+  return (
+    <Modal class="report-modal" card="report second-sheet" label="Two hives" kind="hives" onDismiss={onClose} opensOn=".second-close">
+      <h2>Two hives</h2>
+      <div class="second-pair">
+        <Stands state={s} on onPick={onClose} />
+        <Stands
+          state={swapped(s)}
+          onPick={
+            may
+              ? () => {
+                  send(SWAP);
+                  onClose();
+                }
+              : null
+          }
+        />
+      </div>
+      <When at={s.second!.swapsAt} send={send} />
+      <div class="report-actions">
+        <button type="button" class="second-close" onClick={onClose}>
+          Close
+        </button>
+      </div>
     </Modal>
   );
 }
 
-/** What is about to begin: the shell and the Hero planned, and what becomes of the hive that plays now. */
-function Beginning({ state: s, title }: { state: GameState; title: string }) {
-  const look = lookOf(shellById(secondTo(s)));
-  const next = leadsNext(s);
-  const hero = next === null || next.id === s.hero?.id ? null : next.id;
-  return (
-    <>
-      <div class="swarm-pair" style={{ '--shell': look.hue }}>
-        {hero === null ? <CellEmblem mark={{ side: 'hive', hero }} /> : <Portrait hero={hero} id="second" />}
-        <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
-      </div>
-      <h2>{title}</h2>
-      <p>{hero !== null ? `The ${HERO_NAMES[hero]} leads it, as planned.` : 'It has no Hero yet. One can be chosen once it has begun, before its first session.'}</p>
-      <p class="second-soft">
-        {`The hive at ${within(shellOf(s))} waits as it stands${s.hero === null ? '' : `, the ${HERO_NAMES[s.hero.id]} with it`}. The shell, the Hero and the vows are those chosen on Plan.`}
-      </p>
-    </>
-  );
-}
-
-/** One of the two hives as it stands. */
-function Stands({ state: s, word }: { state: GameState; word: string }) {
+/** One of the two hives as it stands, pressed to play it; `onPick` null where it can't be played now. */
+function Stands({ state: s, on = false, onPick }: { state: GameState; on?: boolean; onPick: (() => void) | null }) {
   const shell = shellOf(s);
-  const look = lookOf(shell);
   const cells = Object.values(s.map.cells);
   const held = cells.filter((c) => c.side === 'hive').length;
   const far = toHeart(s);
   return (
-    <section aria-label={`${word}: ${shell.name}`} style={{ '--shell': look.hue }}>
-      <h3>{word}</h3>
-      <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
-      <p class="second-name">{shell.name}</p>
-      <p>{fallen(s) ? isBanished(shell) : `${far} ${far === 1 ? 'cell' : 'cells'} from its heart`}</p>
-      <p>{`${held} of ${cells.length} cells`}</p>
-      <p>
+    <button type="button" class="second-hive" aria-pressed={on} disabled={onPick === null} onClick={() => onPick?.()}>
+      <span class="second-word">{on ? 'Playing' : 'At rest'}</span>
+      <HiveCell state={s} />
+      <b>{shell.name}</b>
+      <span class="second-soft">{s.hero === null ? 'no Hero yet' : HERO_NAMES[s.hero.id]}</span>
+      <span>{fallen(s) ? isBanished(shell) : `${far} ${far === 1 ? 'cell' : 'cells'} from its heart`}</span>
+      <span>{`${held} of ${cells.length} cells`}</span>
+      <span>
         <span class="goods-amount">
           {fmt(s.honey)}
           <HoneyMark />
@@ -177,18 +119,9 @@ function Stands({ state: s, word }: { state: GameState; word: string }) {
           <BeeMark />
         </span>
         <span class="visually-hidden"> honey and bees</span>
-      </p>
-      <p class="second-led">
-        {s.hero === null ? (
-          'No Hero'
-        ) : (
-          <>
-            <Emblem hero={s.hero.id} /> {HERO_NAMES[s.hero.id]}
-          </>
-        )}
-      </p>
-      <p class="second-soft">{`played ${span(s.hive.played)}`}</p>
-    </section>
+      </span>
+      <span class="second-soft">{`played ${span(s.hive.played)}`}</span>
+    </button>
   );
 }
 
@@ -209,6 +142,36 @@ function When({ at, send }: { at: SwapsAt; send: (intent: Intent) => void }) {
           </button>
         ))}
       </span>
+    </div>
+  );
+}
+
+/** The slot on the Queen's sheet, under the powers: its price, then the way to plan what fills it, then that it is held. */
+export function SlotRow({ state: s, send, onPlan }: { state: GameState; send: (intent: Intent) => void; onPlan?: (() => void) | undefined }) {
+  if (s.second === null && !offersSlot(s)) return null;
+  const buy: Intent = { type: 'buySlot' };
+  const price = slotPrice();
+  return (
+    <div class="tree-row slot-row" data-held={s.second !== null || undefined}>
+      <span class="mark">
+        <EmptyCell />
+      </span>
+      <span class="readout">
+        <span class="name">Second hive</span>
+        <span class="dot"> · </span>
+        <span class="effect">Keep two and play one at a time. In a session the other takes over when a heart falls.</span>
+      </span>
+      {s.second === null ? (
+        <button type="button" aria-label={`Second hive, ${price} royal jelly`} disabled={permits(s, buy) !== true} onClick={() => send(buy)}>
+          <JellyAmount>{price}</JellyAmount>
+        </button>
+      ) : s.second.hive === null ? (
+        <button type="button" onClick={onPlan}>
+          Plan it
+        </button>
+      ) : (
+        <span class="slot-held">held</span>
+      )}
     </div>
   );
 }

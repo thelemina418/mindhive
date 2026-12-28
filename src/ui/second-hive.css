@@ -1,100 +1,250 @@
-/* The second hive (`SecondHive.tsx`; #602): its place at the foot of Plan, the sheet that opens from it, and the button that swaps the two. Imported after tree-foot.css. */
+/* The hives as cells (`HiveCell.tsx`; #605): both on the line over the map, the sheet that sets them side by side, the slot on the Queen's sheet, and the word that the hive has moved (`Moved.tsx`; #606). Imported after tree-foot.css. */
 
-/* One size whether it is a price, a way to begin, or a hive. */
-.second-place {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  align-self: stretch;
-  padding: 0.125rem 0.625rem;
-  text-align: left;
-  white-space: nowrap;
+/* ---------- One hive as a cell: its Hero on honey, its shell on its hue. ---------- */
+
+.hive-cell {
+  flex: none;
+  display: block;
+  aspect-ratio: 92 / 106;
+  color: var(--on-honey);
 }
 
-.second-place[data-held] {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.5rem;
-  align-items: center;
+.hive-cell .hive {
+  fill: var(--honey);
 }
 
-.second-place .cell-emblem {
-  grid-row: span 2;
-  width: 2rem;
+.hive-cell .shell {
+  fill: var(--shell);
 }
 
-.second-place b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.375rem;
+.hive-cell .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 
-/* On the line over the map: what a press brings. */
-.watch .swap {
+.hive-cell .hero-emblem .honey-in {
+  fill: var(--on-shell);
+}
+
+.hive-cell :is(.sigil, .none) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hive-cell .sigil {
+  color: var(--on-shell);
+}
+
+.hive-cell .dot {
+  fill: currentColor;
+}
+
+.hive-cell .bare {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+}
+
+.hive-cell .plus {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* ---------- Both on the line over the map: cells and no boxes, as tall as the line lets them be. ---------- */
+
+.hive-slots {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 0.25rem;
+  margin: -0.3125rem 0;
+}
+
+.hive-slots > button {
+  border-color: transparent;
+  background: none;
+}
+
+.hive-slots .slot {
+  padding: 0.0625rem 0.125rem 0.25rem;
+  border-width: 0 0 3px;
+  border-radius: 0;
+}
+
+.hive-slots .slot .hive-cell {
+  width: 1.8125rem;
+}
+
+/* The one playing: the line under it, as under the screen chosen. */
+.hive-slots .slot[aria-pressed='true'] {
+  border-bottom-color: var(--honey);
+}
+
+.hive-slots .slot:disabled .hive-cell {
+  opacity: 0.45;
+}
+
+.hive-slots .more {
+  display: grid;
+  place-content: center;
+  width: 1.5rem;
   height: 1.875rem;
-  padding: 0 0.625rem 0 0.5rem;
-  font-size: 0.875rem;
-  line-height: 1;
+  padding: 0;
 }
 
-.swap .cell-emblem {
-  width: 1.25rem;
-}
-
-.swap-mark {
-  width: 0.9375rem;
-  height: 0.9375rem;
+.hive-slots .more svg {
+  width: 0.625rem;
+  height: 0.375rem;
   fill: none;
   stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* With both hives on it the line is longer: the front stands over the unrest in wider windows too. */
+@media (max-width: 95.99rem) {
+  .watch:has(> .hive-slots) .stands {
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .watch:has(> .hive-slots) .stands .unrest-mark {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+}
+
+@media (max-width: 40rem), (min-width: 48rem) and (max-width: 63.99rem) {
+  .watch:has(> .hive-slots) .stands {
+    align-items: flex-start;
+  }
+}
+
+/* The narrowest windows with the panel beside the map: all of the line closer together, so it still ends inside the map. */
+@media (min-width: 64rem) and (max-width: 71.99rem) {
+  .watch:has(> .hive-slots) {
+    gap: 0.4375rem;
+  }
+
+  .watch:has(> .hive-slots) .choice button {
+    padding: 0 0.5rem;
+  }
+
+  .watch:has(> .hive-slots) .limit button {
+    padding: 0 0.375rem;
+  }
+
+  .hive-slots {
+    gap: 0;
+  }
+
+  .hive-slots .slot .hive-cell {
+    width: 1.625rem;
+  }
+
+  .hive-slots .more {
+    width: 1rem;
+  }
+}
+
+/* ---------- The slot on the Queen's sheet. ---------- */
+
+.slot-row {
+  border-top: 1.5px solid var(--ink);
+}
+
+.slot-row .mark {
+  flex: none;
+  width: 1.75rem;
+}
+
+.slot-row .hive-cell {
+  width: 1.625rem;
+}
+
+.slot-row .slot-held {
+  min-width: 5rem;
+  text-align: right;
+  color: var(--soft);
+}
+
+/* ---------- That the hive has moved: in the Inspector's block, at its size. ---------- */
+
+.inspector.moved {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 0.5rem 1.25rem;
+  border-width: 3px;
+}
+
+.moved-pair {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.moved-pair .hive-cell {
+  width: 5.25rem;
+}
+
+.moved-pair .hive-cell:first-child {
+  width: 3.5rem;
+}
+
+.moved-arrow {
+  width: 1.75rem;
+  fill: none;
+  stroke: var(--ink);
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-:is(.swap, .second-place):disabled .cell-emblem {
-  opacity: 0.5;
+.moved-told {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-@media (max-width: 84.99rem) {
-  .swap .to {
-    display: none;
-  }
-
-  .watch .swap {
-    padding: 0 0.4375rem;
-  }
+.inspector.moved h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
 }
 
-/* The narrowest window with the panel beside the map: closer together, so the line still ends inside the map. */
-@media (min-width: 64rem) and (max-width: 71.99rem) {
-  .watch:has(> .swap) {
-    gap: 0.4375rem;
-  }
+.moved-told p {
+  font-size: 1rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
 }
 
-/* Less room at the foot: the longest name still whole. */
-@container (max-width: 55.99rem) {
-  .second-place {
-    padding-inline: 0.4375rem;
-  }
-
-  .second-place[data-held] {
-    column-gap: 0.375rem;
-  }
-
-  .second-place .cell-emblem {
-    width: 1.625rem;
-  }
-
-  .second-place b {
-    font-size: 0.9375rem;
-  }
+.moved-told .soft {
+  font-size: 0.875rem;
+  color: var(--soft);
 }
+
+.inspector.moved > button {
+  flex: none;
+  min-width: 6rem;
+  min-height: 2.5rem;
+  font-size: 1rem;
+}
+
+/* ---------- The sheet: the two side by side. ---------- */
 
 .report-modal:has(> .second-sheet) {
   grid-template-columns: minmax(0, 29rem);
@@ -111,16 +261,6 @@
   color: var(--ink);
 }
 
-.swarm-pair + h2 {
-  margin-top: 0.75rem;
-}
-
-.report.second-sheet > p {
-  margin-top: 0.625rem;
-  line-height: 1.375rem;
-  text-wrap: pretty;
-}
-
 .second-sheet .second-soft {
   font-size: 0.875rem;
   color: var(--soft);
@@ -129,45 +269,41 @@
 .second-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
-.second-pair section {
-  padding: 0 1rem;
-  text-align: center;
+.second-pair .second-hive {
+  display: grid;
+  justify-items: center;
+  padding: 0.75rem 0.5rem;
+  font-weight: 400;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.second-pair section + section {
-  border-left: 1px solid var(--rule);
+.second-pair .second-hive[aria-pressed='true'] {
+  border-width: 3px;
+  padding: calc(0.75rem - 1.5px) calc(0.5rem - 1.5px);
+  background: none;
+  color: var(--ink);
 }
 
-.second-pair h3 {
-  margin: 0 0 0.5rem;
+.second-pair .second-word {
   font-size: var(--caption);
   letter-spacing: var(--caption-track);
   text-transform: uppercase;
   color: var(--soft);
 }
 
-.second-pair .cell-emblem {
-  width: 4rem;
+.second-pair .hive-cell {
+  width: 6rem;
+  margin: 0.375rem 0;
 }
 
-.second-pair p {
-  margin: 0;
-  line-height: 1.5rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.second-pair .second-name {
+.second-pair b {
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.75rem;
-}
-
-.second-pair .emblem {
-  width: 1.25rem;
-  height: 1.25rem;
-  vertical-align: -0.25rem;
 }
 
 .second-when {
@@ -197,6 +333,51 @@
   font-size: 1rem;
 }
 
-.second-sheet .second-act {
-  font-weight: 600;
+.queen-sheet .slot-row button:not([aria-label]) {
+  text-align: center;
+}
+
+/* Less room for the word that the hive has moved: the two closer, then Close under it. */
+@container foot (max-width: 47.99rem) {
+  .inspector.moved {
+    gap: 0.75rem 1.25rem;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .moved-pair .hive-cell {
+    width: 4rem;
+  }
+
+  .moved-pair .hive-cell:first-child {
+    width: 2.75rem;
+  }
+
+  .moved-arrow {
+    width: 1.25rem;
+  }
+
+  .inspector.moved h2 {
+    font-size: 1.25rem;
+    line-height: 1.625rem;
+  }
+
+  .moved-told p {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+  }
+
+  .inspector.moved > button {
+    min-width: 4.5rem;
+  }
+}
+
+@container foot (max-width: 34.99rem) {
+  .inspector.moved {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+
+  .moved-told {
+    flex-basis: 60%;
+  }
 }

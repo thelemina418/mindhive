@@ -1,7 +1,7 @@
 /**
  * The line over the map (#504): at its left the two views of the hive, `Map`
- * and `Plan`, once a shell has fallen, the button that swaps the two hives
- * once there are two (#602), and the aim (spec 04, Orders; #556),
+ * and `Plan`, once a shell has fallen, both hives, once there is a
+ * slot for a second (`HiveSlots`; #605), and the aim (spec 04, Orders; #556),
  * chosen from its four in tending and read in a session, and on a shell that
  * sends surges how far the two arms may raise its unrest (#563, #580): no
  * higher than it is, up to a number, or freely; at its right what
@@ -22,7 +22,7 @@ import { atLimit, aimInEffect, showsWalls, aimReadout, AIMS, unrestReadout, unre
 import { inSession } from './MarkRow';
 import { rowPointing } from './PanelRows';
 import type { Pointing } from './pointing';
-import { SwapButton } from './SecondHive';
+import { HiveSlots } from './SecondHive';
 import { sender } from './send';
 import { fallSpan, timer } from './format';
 import type { View } from './App';
@@ -56,6 +56,9 @@ export interface WatchProps {
   dispatch: (action: Action) => void;
   now: () => number;
   pointing: Pointing;
+  /** Whether Plan is for the hive that is to fill the empty slot, and what turns it to that (#605). */
+  second: Signal<boolean>;
+  onSecond: () => void;
 }
 
 /** The limit on unrest after the aim, in a session: `, stops at thorns`, `, unrest to 16`; nothing without one. */
@@ -128,7 +131,7 @@ function LimitChoice({ state: s, dispatch, now, unrest }: Pick<WatchProps, 'stat
   );
 }
 
-export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchProps) {
+export function Watch({ state: s, view, tree, dispatch, now, pointing, second, onSecond }: WatchProps) {
   const at = (to: 'hive' | 'tree', name: string) => (
     <button type="button" aria-pressed={(view.value === 'tree') === (to === 'tree')} onClick={() => (view.value = to)}>
       {name}
@@ -142,8 +145,8 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
           {at('tree', 'Plan')}
         </span>
       )}
-      <SwapButton state={s} dispatch={dispatch} now={now} />
-      {view.value === 'tree' ? <h1 class="tree-title">Plan your next hive</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
+      <HiveSlots state={s} dispatch={dispatch} now={now} view={view} second={second} onSecond={onSecond} />
+      {view.value === 'tree' ? <h1 class="tree-title">{second.value ? 'Plan your second hive' : 'Plan your next hive'}</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
     </div>
   );
 }

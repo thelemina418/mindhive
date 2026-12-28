@@ -10,6 +10,7 @@ import { elapsedSeconds } from './focus';
 import { reportStart } from './report';
 import { fallen } from './front';
 import { breatherRate } from './rates';
+import { playing } from './second-hive';
 import type { HandChange } from './hive-state';
 import type { FirstHalf, GameState, ReportStart } from './state';
 
@@ -108,6 +109,14 @@ export function sessionTicks(state: GameState): readonly RunTick[] {
 export function sessionFall(state: GameState): number | null {
   const run = runOf(state);
   return run ? (fallsOf(state, run).at(-1) ?? null) : null;
+}
+
+/** That the other hive took over in the run now playing (#606): the hive that played first, as it rests, the cells it has left to take, and how long ago, in seconds; null in tending, and where none has. */
+export function tookOver(state: GameState): { readonly was: GameState; readonly left: number; readonly ago: number } | null {
+  const run = runOf(state);
+  if (!run?.half || !state.second?.hive) return null;
+  const was = playing(state, state.second.hive);
+  return { was, left: Object.values(was.map.cells).filter((c) => c.side === 'shell').length, ago: Math.max(0, seconds(run, state.hive.played - run.from.played)) };
 }
 
 /** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, all of them and those its line marks, where hearts fell, and when the other hive took over, null where none did. */

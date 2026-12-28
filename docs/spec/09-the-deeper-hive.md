@@ -964,7 +964,7 @@ From the author's play: building was never the limit, so a Yard and Raising day 
 
 From the author's play, 2026-12-28 ([ADR 0040](../adr/0040-a-second-hive-waits-in-a-slot.md)). It takes the place of auto-swarm.
 
-- **A slot**, bought once for 45 royal jelly at the foot of Plan, in tending, once any shell is banished. A first guess (`TUNING.second`).
+- **A slot**, bought once for 45 royal jelly at the foot of Plan *(on the Queen's sheet: #605)*, in tending, once any shell is banished. A first guess (`TUNING.second`).
 - **Two hives, one playing.** The other is at rest: nothing of it changes, cooldowns included. A second hive earns nothing extra; it plays the part of a session the first has no use for.
 - **Each has its own** shell, Hero, vows, honey, pollen, bees, buildings, orders, Works, unrest, cooldowns, and plan for the hive after it. **Both share** royal jelly, Queen powers, renown, sphere powers, planet time and achievements. Two hives are never on one shell, nor led by one Hero: Plan marks where the other is, and it can't be marked or planned.
 - **A second hive is begun as Plan has it**: the shell marked, the vows taken and the Hero planned. The first rests as it stood, with its plan begun afresh. With no other Hero planned it begins with none, and one may be chosen before its first session.
@@ -974,6 +974,17 @@ From the author's play, 2026-12-28 ([ADR 0040](../adr/0040-a-second-hive-waits-i
 - **The Goal says it beforehand** (`Banish Braula · then swap to Acherontia`), the session's line as it comes (`Braula is banished · now at Acherontia`), and the return report tells both halves, played back one after the other.
 - **The plain player** keeps one hive, and swarms in the first tending after a fall. Its times are recorded again with the rest (#490).
 - **The save is version 57.** An older one has one hive, and no slot.
+
+### Made exact: both hives in sight (#605, #606)
+
+From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive being planned, so it was an odd place to buy and begin another; and coming back to find the hive on another shell was disorienting. No rule of play changes, and no save.
+
+- **A hive among others is one cell, split down its middle**: the Hero's emblem on honey at the left, the shell's sigil on its hue at the right.
+- **Both stand on the line over the map**, on every view, the one playing marked. Pressing the other swaps, as `S` does. Not laid over the map: no corner of it is free on every shell.
+- **A sheet beside them sets the two side by side**, larger, each pressed to play it, with the choice of when they swap in a session.
+- **The slot is bought on the Queen's sheet**, under the powers. Bought, it is an open cell on the line until it is filled.
+- **Pressing the open cell turns Plan to the second hive**: the page's heading says so, the first's shell and Hero can't be chosen, and the foot ends in `Begin`. There is no sheet to confirm it, as nothing is left. The cell of the hive that plays turns Plan back, and so does leaving the page.
+- **Once the other hive has taken over in a session, the block under the map says so** until it is closed or a cell is pressed: both hives, where it is now, why, and how long ago. A swap or a swarm by hand says nothing, and the return report tells it once the session is over.
 
 ## Order of building
 
