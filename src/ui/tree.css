@@ -38,7 +38,7 @@
   .hive .tree-page {
     flex: 1 1 0;
     min-height: 0;
-    padding: 0.75rem 0 1.5rem;
+    padding: 0.75rem 0 0.5rem;
     overflow-y: auto;
   }
 }
@@ -200,8 +200,8 @@
   width: 100%;
   max-width: 17rem;
   height: auto;
-  max-height: calc(100dvh - 21rem);
-  min-height: 17rem;
+  /* What the strip, the line over it, the foot and the words under it leave (#589). */
+  max-height: max(14rem, 100dvh - 28.75rem);
   overflow: visible;
 }
 

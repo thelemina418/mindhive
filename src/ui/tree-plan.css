@@ -1,4 +1,4 @@
-/* The Tree's foot (#577, #579): the next hive, auto-swarm and Swarm (`Swarm.tsx`), the sheet Swarm opens (`SwarmSheet.tsx`), and who leads, on the page (`HeroPick.tsx`). */
+/* The Tree's foot (#577, #579): the next hive, auto-swarm and Swarm (`Swarm.tsx`), and who leads, on the page (`HeroPick.tsx`). */
 
 /* ---------- The foot: always in view under the page, over the screen's own edge. ---------- */
 
@@ -51,6 +51,12 @@
 .next-hive .emblem {
   width: 1.75rem;
   height: 1.75rem;
+}
+
+.next-hive .pays .goods {
+  width: 1.375rem;
+  height: 1.375rem;
+  vertical-align: -0.3125rem;
 }
 
 .auto-swarm {
@@ -126,6 +132,15 @@
   .next-hive {
     gap: 0.375rem 0.75rem;
   }
+
+  /* Its emblem says who, and the page above. */
+  .next-hive .emblem + .led-by {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* A phone: the next hive on two lines, and Swarm across the foot. */
@@ -153,117 +168,6 @@
   .auto-swarm {
     justify-content: space-between;
   }
-}
-
-/* ---------- The sheet Swarm opens. ---------- */
-
-.report-modal:has(> .swarm-sheet) {
-  grid-template-columns: minmax(0, 27rem);
-}
-
-/* Who leaves and for where: two cells that share an edge. */
-.swarm-pair {
-  --pair: 7rem;
-  display: flex;
-  justify-content: center;
-}
-
-.swarm-pair > svg {
-  flex: none;
-  width: calc(var(--pair) * 1.0508);
-  height: calc(var(--pair) * 1.2125);
-}
-
-.swarm-pair > svg + svg {
-  margin-left: calc(var(--pair) * -0.0305);
-}
-
-.swarm-sheet h2 {
-  margin: 0.75rem 0 0;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.875rem;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.report .swarm-from {
-  text-align: center;
-  color: var(--soft);
-}
-
-.report .swarm-jelly {
-  margin-top: 0.75rem;
-  text-align: center;
-  font-size: 1rem;
-}
-
-.swarm-jelly .goods {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-right: 0.375rem;
-  vertical-align: -0.375rem;
-}
-
-.swarm-jelly b {
-  margin-right: 0.25rem;
-  font-size: 2.25rem;
-  font-weight: 500;
-  line-height: 2.5rem;
-}
-
-.swarm-sheet section {
-  margin-top: 1rem;
-}
-
-.swarm-sheet h3 {
-  margin: 0;
-  font-size: var(--caption);
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.swarm-sheet dl {
-  margin: 0.25rem 0 0;
-}
-
-.swarm-sheet dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.3125rem 0;
-  border-top: 1px solid var(--rule);
-}
-
-.swarm-sheet dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.swarm-sheet section:not([data-earned]) :is(dt, dd) {
-  color: var(--soft);
-  font-weight: 400;
-}
-
-.report .swarm-behind {
-  margin-top: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--soft);
-  text-wrap: pretty;
-}
-
-.swarm-sheet .report-actions button {
-  flex: 1 1 0;
-  min-height: 2.75rem;
-  font-size: 1rem;
-}
-
-.swarm-sheet .swarm-go {
-  font-weight: 600;
 }
 
 /* ---------- Who leads: three cells that share their edges, and the one chosen beside them. ---------- */
@@ -328,6 +232,10 @@
 .hero-chose {
   flex: 1 1 0;
   min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
 }
 
 .hero-chose p {
@@ -353,8 +261,8 @@
   line-height: 1.25rem;
 }
 
-.hero-chose button {
-  margin-top: 0.625rem;
+.hero-chose :is(.hero-stand, .hero-gives) {
+  grid-column: 1 / -1;
 }
 
 /* Where there is less room, the cells and the portrait a step smaller, and on a phone the words under them. */

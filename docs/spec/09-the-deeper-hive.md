@@ -862,7 +862,7 @@ From the author's play on 2026-12-27. No pace moves: the plain player turns auto
 From the author's play on 2026-12-27. No pace moves.
 
 - **The panel's head sets the hive against the shell**: who leads it, in honey, at the left, and the shell in its hue at the right, the cells each holds under its name and the ground shared between them on one bar. The Hero abilities are a row under them.
-- **The Tree shows one Hero in full**, by its portrait (it stood on the Hero's page alone). Pressing any of the three shows it, in every mode; in tending it also chooses one won.
+- **The Tree shows one Hero in full**, by its portrait (it stood on the Hero's page alone). Pressing any of the three shows it, and chooses one won *(in every mode since #589)*.
 - **The Tree's foot is always in view**: the next hive, auto-swarm, what will happen, and `Swarm`, the page's largest control, in honey once the shell is banished. This hive has no row on the Tree.
 - **`Swarm` opens a sheet**, from a fallen shell too: what the hive earned (its bounty, its Hero's renown, its every cell taken, its reliquaries), what leaving leaves unearned, and what stays behind. Then the map shows where it landed.
 - **A Work is picked up and set down**. In hand, it follows the mouse, is filled with ink in the panel over a band that says what the cell pointed at would do, and veils the cells that don't take it. Escape, a right click, or a press on it again puts it back. A cell's card still sends one straight to its cell.
@@ -895,13 +895,22 @@ From the author's play on 2026-12-27: taking a Work down meant its cell, then th
 
 From the author's play: the shell and the vows were wanted in reach during focus, the vows' section was long lines and selects, `Queen powers` looked like a purchase, and what the ladder gives for good was one line on Lilith.
 
-- **A shell is marked and a vow taken at any time.** Neither touches the hive that is playing. The swarm by hand, the Hero for the next hive, auto-swarm and the Queen powers still wait for tending.
+- **A shell is marked and a vow taken at any time.** Neither touches the hive that is playing. The swarm by hand and the Queen powers still wait for tending *(so did the next hive's Hero and auto-swarm, until #589)*.
 - **The Tree is headed `Plan your next hive`**, and reads in that order: the shell, who leads, the vows; then what outlasts any hive, the Queen and the sphere powers.
 - **A vow is a row** (`Vows.tsx`): its icon, filled with ink while taken; its hardship and its pay as two figures; `−`, its level and `+`; and a line for its next level: `II needs a shell banished at I`, `Every level is open`, `The highest level`. On a shell not banished yet they are read, and can't be pressed.
 - **`Sphere powers`** has a place and a sheet as the Queen has (`Spheres.tsx`): Regnum's steps, and every achievement with its deed, each active or not yet. The other spheres' come with their abilities (#486), and nothing there promises them.
 - **A way in to a sheet is never honey and never has a price on it**: it says how many powers can be raised, or are active.
-- **Honey is a pot and royal jelly a dollop in a crown** (`goodsArt.tsx`), before every amount of either that is a total, a price or a pay. The words stay for a screen reader.
+- **Honey is a pot and royal jelly a dollop in a crown** (`goodsArt.tsx`), after every amount of either *(before it, until #589)* that is a total, a price or a pay. The words stay for a screen reader.
 - **The Works' rail says at which level of the Lodge the next is allowed**, always.
+
+### Made exact: the Tree in one view (#589)
+
+From the author's notes on #586.
+
+- **The Hero for the next hive and auto-swarm are changed at any time**, so no session is ended to change either. A Hero for this hive is still chosen in tending. Auto-swarm turned on in a session takes the hive on when the heart falls in it.
+- **The Tree's foot gives the bounty** the next hive's shell would pay under the vows taken (`nextBounty`). Where the hive is to swarm by itself to the shell it is on, that is once this one has fallen.
+- **Nothing on the Tree scrolls from 1280 × 720 up** (`tree-fit.css`): the abilities stand side by side, the way in to the sphere powers is under the figure, and the page gives way in steps as the window gets shorter. A narrower window still scrolls it.
+- **A bee is drawn too** (`BeeMark`): the count in the top strip, and what a comb is paid in. The return report has the three.
 
 ## Order of building
 

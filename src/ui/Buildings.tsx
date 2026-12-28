@@ -128,8 +128,8 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
           gain={gainLine(r)}
           price={
             <>
-              <HoneyMark />
               {fmt(r.price)}
+              <HoneyMark />
             </>
           }
           paid="honey"

@@ -179,10 +179,9 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     // Nowhere on the map's view: not in the panel, nor in the session bar (#577).
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
     await app.click('Tree');
-    // Outside what scrolls, so it is always in view.
-    expect(app.root.querySelector('.tree-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true);
+    expect(app.root.querySelector('.tree-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true); // Outside what scrolls.
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
-    expect(next(app.root)).toEqual(['Samael', 'no Hero', 'no vows']);
+    expect(next(app.root)).toEqual(['Samael', 'no Hero', 'no vows', 'bounty 120 royal jelly']);
     // This hive is on the panel's head, against its shell.
     expect(text(app.root.querySelector('.panel .versus b.against'))).toBe('Gamaliel');
     app.begin();
@@ -244,7 +243,8 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     app.begin();
     expect(goalLine()).toBe('Banish Gamaliel · auto-swarm to Samael');
     await app.click('Tree');
-    expect(buttonNamed(app.root, 'Off')?.disabled).toBe(true);
+    await app.click('Off'); // In the session as well (#589).
+    expect([pressed(), goalLine()]).toEqual(['Off', 'Banish Gamaliel']);
   });
 
   it('brings Swarm, Mark, Ladder and Gamaliel into the Grimoire', async () => {

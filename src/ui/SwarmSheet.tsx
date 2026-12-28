@@ -78,8 +78,8 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
       </p>
       {jelly > 0 && (
         <p class="swarm-jelly">
-          <JellyMark />
-          <b>{jelly}</b> royal jelly earned
+          <b>{jelly}</b>
+          <JellyMark /> royal jelly earned
         </p>
       )}
       {list(true, 'This hive earned')}

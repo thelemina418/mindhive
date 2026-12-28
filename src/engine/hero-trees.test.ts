@@ -159,6 +159,14 @@ describe('the Hero planned for the next hive', () => {
     expect(next.heroes.next).toBeNull();
   });
 
+  it('is planned in a session too, and this hive plays on as it is led (#589)', () => {
+    const focus = acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+    const planned = acted(focus, plan);
+    expect(leadsNext(planned)).toEqual({ id: 'architect', slots: plan.slots });
+    expect(planned.hero).toEqual(focus.hero);
+    expect(planned.session.mode).toBe('focus');
+  });
+
   it('is whoever leads this one while none is planned, so planning the same is refused', () => {
     expect(leadsNext(s)).toEqual({ id: 'warrior', slots: s.hero!.slots });
     expect(permits(s, { type: 'planHero', hero: 'warrior', slots: s.hero!.slots })).toEqual({ refused: true });

@@ -1,4 +1,4 @@
-/* Honey and royal jelly, drawn (`goodsArt.tsx`; #587). Their colours are the same on both sheets, as a mark on honey's are. Imported after buildings.css and layout.css. */
+/* Honey, royal jelly and bees, drawn (`goodsArt.tsx`; #587, #589). Their colours are the same on both sheets, as a mark on honey's are. Imported after buildings.css and layout.css. */
 
 .goods {
   flex: none;
@@ -27,6 +27,20 @@
   fill: var(--honey);
 }
 
+.goods .stripe {
+  stroke-width: 2.6;
+}
+
+.goods .head {
+  fill: currentColor;
+  stroke-width: 1;
+}
+
+.goods .feeler {
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
 /* What a control can't be pressed for yet: an outline, in the control's own ink. */
 button:disabled .goods :is(path, rect) {
   fill: none;
@@ -43,17 +57,14 @@ button:disabled .goods .thin {
 
 /* In a line of words it hangs a little under the figures' foot, as tall over them. */
 .goods-amount .goods {
-  margin-right: 0.25rem;
+  margin-left: 0.25rem;
   vertical-align: -0.1875rem;
 }
 
-/* The strip's ledger: each stands in its caption's place, as tall as the figure beside it. */
-.top .ledger:is([data-slot='honey'], [data-slot='jelly']) {
-  gap: 0.5rem;
-}
-
-.top .ledger .goods {
-  width: calc(var(--figure) * 1.15);
-  height: calc(var(--figure) * 1.15);
-  align-self: center;
+/* The strip's ledger: each stands after its figure, in its caption's place, as tall as the figure's own digits. */
+.top .ledger .figure + .goods {
+  width: calc(var(--figure) * 0.72);
+  height: calc(var(--figure) * 0.72);
+  margin-right: 0.25rem;
+  vertical-align: -0.0625rem;
 }

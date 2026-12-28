@@ -1,8 +1,7 @@
 /**
  * What the ladder gives for good (spec 06, Virtues; spec 08; #586): the
- * powers of the spheres and the achievements. One small place on the Tree
- * holds those active now and the control that opens the sheet, as the
- * Queen's is. The sheet lists all of them, each active or with what it needs:
+ * powers of the spheres and the achievements. One control under the Tree says
+ * how many are active and opens the sheet (#589). The sheet lists all of them, each active or with what it needs:
  * Regnum, the one power a sphere gives for now, as its steps, each a cell
  * the hive begins with; and every achievement with its deed. A shell not met
  * yet keeps its name back. Read-only: nothing here is bought.
@@ -44,29 +43,14 @@ const Malkuth = () => {
 
 export function SpheresPlace({ state: s }: { state: GameState }) {
   const [open, setOpen] = useState(false);
-  const { rank } = regnumReadout(s);
   const rows = achievementRows(s);
-  const held = rows.filter((r) => r.held);
-  const active = held.length + (rank > 0 ? 1 : 0);
+  const active = rows.filter((r) => r.held).length + (regnumReadout(s).rank > 0 ? 1 : 0);
   return (
-    <section class="tree-group spheres-place" aria-label="Sphere powers">
-      <h2 class="label">Sphere powers</h2>
-      <div class="queen-row">
+    <section class="tree-group" aria-label="Sphere powers">
+      <button type="button" class="way-in spheres-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <Malkuth />
-        <ul>
-          <li data-held={rank > 0 || undefined}>
-            <span>Regnum</span> <b>{rank === 0 ? 'none yet' : `${rank} ${cells(rank)}`}</b>
-          </li>
-          {held.map((r) => (
-            <li key={r.id} data-held>
-              <span>{r.name}</span> <b>{r.effect}</b>
-            </li>
-          ))}
-        </ul>
-        <button type="button" class="way-in" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <b>Sphere powers</b> <span>{`${active} of ${rows.length + 1} active`}</span>
-        </button>
-      </div>
+        <b>Sphere powers</b> <span>{`${active} of ${rows.length + 1} active`}</span>
+      </button>
       {open && <SpheresSheet state={s} onClose={() => setOpen(false)} />}
     </section>
   );

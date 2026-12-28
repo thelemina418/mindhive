@@ -401,7 +401,7 @@ The line drawn on the Tree from Propylaia's gate up through each sphere redeemed
 _Avoid_: Snake, progress bar, path (parked, and another thing)
 
 **Auto-swarm**:
-Whether the hive swarms by itself the moment a heart falls. Off until the player turns it on, on the Tree, in tending; off, the hive stays when a heart falls, and plays on toward the shell's completion.
+Whether the hive swarms by itself the moment a heart falls. Off until the player turns it on, on the Tree, in any mode; off, the hive stays when a heart falls, and plays on toward the shell's completion.
 _Avoid_: Auto-prestige, automation, auto-advance
 
 **Mark**:

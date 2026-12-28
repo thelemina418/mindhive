@@ -24,6 +24,7 @@ import { Emblem, PortraitMark } from './heroArt';
 import { Modal } from './Modal';
 import { slotsAtFirst } from './heroSlots';
 import { sender } from './send';
+import { inSession } from './MarkRow';
 import { abilityLine, ABILITY_NAMES, HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES, standing, upgradeLine } from './heroWords';
 
 export interface HeroSheetProps {
@@ -77,7 +78,7 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
       {growthPrice(tree, grows)} renown
     </button>
   );
-  const thisHive = picksHero(s) || addsTo(s, hero, slots);
+  const thisHive = !inSession(s) && (picksHero(s) || addsTo(s, hero, slots));
   const lead: Intent = { type: thisHive ? 'lead' : 'planHero', hero, slots };
   const pick: Intent = { type: 'pickItem', hero };
   const resting = HERO_ABILITIES[hero].filter((a) => !slots.some((t) => t.ability === a));
