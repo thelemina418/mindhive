@@ -87,4 +87,4 @@ export const armed = (state: GameState): GameState => ({ ...state, queen: { ...s
 export const lastHeart = (shell: ShellId = 'lilith'): GameState => army(oneMoreOnShell(lastCell(shell), D(1e12)));
 
 /** `state` with the second slot bought and a hive at rest in it: `other`, a new one on `shell` unless given. */
-export const withSecond = (state: GameState, shell: ShellId, other: GameState = initialState(9, shell)): GameState => ({ ...state, second: { hive: atRest(other), swapsAt: 'fall' } });
+export const withSecond = (state: GameState, shell: ShellId, other: GameState = initialState(9, shell)): GameState => ({ ...state, second: { hive: atRest(other), swapsAt: 'fall', slot: 0 } });

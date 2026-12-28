@@ -20,7 +20,7 @@ import { withPlanets } from './planet-migration';
 import { withHeroes, withRenown, withUpgrades } from './hero-migration';
 import { withHalt } from './halt-migration';
 import { withAutoSwarm } from './auto-swarm-migration';
-import { withSecondSlot } from './second-hive-migration';
+import { withKeptSlots, withSecondSlot } from './second-hive-migration';
 import { withLimit } from './limit-migration';
 import { withMovingDay } from './moving-day-migration';
 import { withOrders, withReportCounts } from './early-migrations';
@@ -49,7 +49,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 57;
+export const SAVE_VERSION = 58;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -177,6 +177,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   55: (blob) => ({ ...blob, version: 56, state: withMovingDay(blob.state) }),
   // 57 drops auto-swarm for the second hive's slot, not bought (#602).
   56: (blob) => ({ ...blob, version: 57, state: withSecondSlot(blob.state) }),
+  // 58 has each of two hives keep its slot (#611).
+  57: (blob) => ({ ...blob, version: 58, state: withKeptSlots(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
