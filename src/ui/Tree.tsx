@@ -8,7 +8,7 @@
  * Queen, the powers as they stand and the way to the sheet they are bought on
  * (`Queen`, #584), and what the ladder gives for good, with the way to the
  * sheet that lists it all (`Spheres`, #586). At its foot, always in view, what all of it comes to: the next hive,
- * auto-swarm, and `Swarm`, the page's main action (`Swarm`, #577, #579).
+ * the second hive's slot (#602), and `Swarm`, the page's main action (`Swarm`, #577, #579).
  * A shell is marked and a vow taken in a session too; the rest waits for tending.
  * Every number is a pure engine readout, and every control asks
  * `permits`, so it is drawn disabled where the engine would refuse it. No

@@ -98,10 +98,10 @@ const parts = (...xs: (string | null)[]): string | null => xs.filter((x) => x !=
  * achievements its fall first held (`Achievement · Votum · wax ×1.05`), the
  * reliquaries taken and what they paid, its completion's royal jelly, bees,
  * cells to the shell's heart (`Samael · 9 cells to its heart`), where the
- * front stalled, and the planets whose level rose (`☉ Sun · level 3`), and the breather banked. When the hive swarmed by itself
- * during it (`FirstHalf`), the fallen shell's half comes first, under its
- * fall, then the new shell's under `Samael · arrived 30 min ago` (spec 06,
- * Between shells: The return report). A report from an older save, with no
+ * front stalled, and the planets whose level rose (`☉ Sun · level 3`), and the breather banked. When the other hive took over
+ * during it (`FirstHalf`), the first's half comes first, under its shell's
+ * fall if it fell then, and the other's under `Samael · took over 30 min ago`
+ * (spec 09, The second hive). A report from an older save, with no
  * start kept, shows its header and the breather banked only.
  */
 export function returnReport(state: GameState): ReportLine[] {
@@ -121,15 +121,15 @@ export function returnReport(state: GameState): ReportLine[] {
   const now = reportStart(state);
   const half = r.half;
   if (half) {
-    // The fallen shell's half: its fall, the header, what changed on it, its bounty and the achievements it first held.
-    const fell = half.to.played - half.from.played;
-    out.push(line('falls', fallLine(shellById(half.shell)), `${Math.ceil(inReportTime(fell) / 60)} min in`), header);
-    out.push(...changeLines(half.from, half.to));
-    out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...renownLines(defeats, half.defeat), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
+    // The first hive's half: its shell's fall, the header, what changed on it, its bounty and the achievements it first held. One that fell before the session was taken whole in it, which `changeLines` says.
+    const fell = (half.fellAt ?? half.to.played) - half.from.played;
+    if (fell > 0) out.push(line('falls', fallLine(shellById(half.shell)), `${Math.ceil(inReportTime(fell) / 60)} min in`));
+    out.push(header, ...changeLines(half.from, half.to));
+    if (fell > 0) out.push(line('bounty', 'Royal jelly', `+${paid(defeats, half.defeat)}`, 'bounty'), ...renownLines(defeats, half.defeat), ...earnedLines(state, defeats.slice(0, half.defeat + 1)));
     out.push(...tendedLines(half.to, half.from, sub(half.to.tally.made, half.from.tally.made)));
-    out.push(line('arrived', name, `arrived ${minutes(inReportTime(played - from.played))} min ago`));
+    out.push(line('arrived', name, `took over ${minutes(inReportTime(played - from.played))} min ago`));
   }
-  // The shell fell during it (or, after a swarm, during its second half): its defeat is the last recorded, its bounty paid then.
+  // The shell fell during it (or during its second half): its defeat is the last recorded, its bounty paid then.
   const fell = fellAt !== null && fellAt > from.played;
   const falls = fell ? [line('falls', fallLine(shellOf(state)), `${Math.ceil(inReportTime(fellAt - from.played) / 60)} min in`)] : [];
   out.push(...(half ? falls : [...falls, header]));

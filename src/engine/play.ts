@@ -30,6 +30,7 @@ import { scattered } from './beeline';
 import { complete, defeat, pastTheGate } from './ladder';
 import { reliquariesOf, takeReliquaries } from './reliquaries';
 import { afterFall } from './after-fall';
+import { changedOver } from './second-hive';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
@@ -53,8 +54,8 @@ export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, s
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
  * The step the shell's heart is taken records the defeat and pays the
- * bounty; the time after it plays on (`afterFall`), on the marked shell or
- * on the shell's.
+ * bounty; the time after it plays on (`afterFall`), on the shell or by
+ * the hive at rest.
  */
 export function play(state: GameState, seconds: number): GameState {
   if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -101,8 +102,10 @@ function playMs(state: GameState, ms: number): GameState {
   let { hero } = state;
   let acting = actingOf(shell, hero);
   let stood: Stood = stoodIn(groundworks, acting);
-  // The milliseconds left to play after the step the shell's heart is taken in, or null while it stands.
+  // The milliseconds left to play after the step the shell's heart, or its last cell, is taken in, or null while it stands.
   let rest: number | null = null;
+  // Whether what ended the play was the shell's last cell, its heart taken before.
+  let whole = false;
   // What the hive does by itself, counted for the return report (`tally.ts`).
   const t = counting(state.hive.tally);
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
@@ -309,6 +312,13 @@ function playMs(state: GameState, ms: number): GameState {
         const done = complete({ ...state, ladder, jelly });
         ({ ladder, jelly } = done);
         t.completionJelly += done.paid;
+        // The hive at rest may take over: the time left is played from here.
+        if (state.second?.hive) {
+          whole = true;
+          carry = 0;
+          rest = total - (i + 1) * STEP_MS;
+          break;
+        }
       }
       survey();
     }
@@ -384,5 +394,6 @@ function playMs(state: GameState, ms: number): GameState {
     husks,
     hive: { brood, ...castes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
   };
+  if (whole) return playMs(changedOver(out, 'last'), rest!);
   return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);
 }

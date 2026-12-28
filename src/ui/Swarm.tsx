@@ -3,19 +3,19 @@
  * always in view under the page. What is chosen above, each over its word: the
  * next hive's shell and the Hero who leads it, the largest; the bounty that
  * shell would pay (#589); and its vows, smaller, one icon and how many where
- * there is less room. Then auto-swarm, a switch, and `Swarm`, the page's main
+ * there is less room. Then the second hive's slot (`SecondHive.tsx`; #602), and `Swarm`, the page's main
  * action: in honey once the shell is banished, outlined while it stands, for
  * leaving then earns nothing, and disabled in a session or while a report is
  * owed. It opens the sheet that says all of that and confirms it
- * (`SwarmSheet.tsx`). Each keeps its place whatever is chosen. That the hive
- * will leave by itself, and for where, is on the Goal, on every view.
+ * (`SwarmSheet.tsx`). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
-import { boundOn, fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, type Action, type GameState, type Intent } from '../engine/engine';
+import { boundOn, fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
+import { SecondPlace } from './SecondHive';
 import { sender } from './send';
 import { lookOf } from './sigils';
 import { SwarmSheet } from './SwarmSheet';
@@ -38,7 +38,6 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
   const to = shellById(swarmsTo(s));
   const look = lookOf(to);
   const hero = leadsNext(s)?.id ?? null;
-  const turns: Intent = { type: 'setAutoSwarm', on: !s.autoSwarm };
   return (
     <section class="swarm-foot" aria-label="The swarm">
       <div class="foot-row">
@@ -65,10 +64,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
             </p>
           )}
         </div>
-        <button type="button" class="auto-swarm" role="switch" aria-checked={s.autoSwarm} disabled={permits(s, turns) !== true} onClick={() => send(turns)}>
-          <Switch />
-          <span class="word">Auto-swarm</span>
-        </button>
+        <SecondPlace state={s} dispatch={dispatch} now={now} onSwarmed={onSwarmed} />
         <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
           Swarm
         </button>
@@ -87,11 +83,3 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
     </section>
   );
 }
-
-/** The switch: a slot as long as two cells, its ends the sides of a cell, so the cell in it fits at either (tree-foot.css moves it). */
-const Switch = () => (
-  <svg class="switch" viewBox="0 0 48 24" aria-hidden="true">
-    <path class="track" d="M47.20,12.00L41.10,22.57L6.90,22.57L0.80,12.00L6.90,1.43L41.10,1.43Z" />
-    <path class="knob" d="M21.90,12.00L17.45,19.71L8.55,19.71L4.10,12.00L8.55,4.29L17.45,4.29Z" />
-  </svg>
-);

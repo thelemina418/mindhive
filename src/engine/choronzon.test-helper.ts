@@ -8,7 +8,7 @@ const MIN = 60_000;
 /** A deep cell on Gha'agsheblah's ground, Choronzon's and Satariel's, far from the shallow front, so a beeline to it would turn the strike. */
 export const MARK = mapCells(shellById('ghagsheblah')).find(({ key }) => depthOf(shellById('ghagsheblah'), key) === 13 && (['choronzon', 'satariel'] as const).every((id) => mapCells(shellById(id)).some((p) => p.key === key)))!.key;
 
-/** `state`'s last cell taken in a minute's untimed session from `at`, the hive swarming by itself to the next shell: its attempt, at `at` + 1 minute. */
+/** `state`'s last cell taken in a minute's untimed session from `at`, the hive swarmed to the next shell: its attempt, at `at` + 1 minute. */
 export const fallInto = (state: GameState, at: number): GameState => fallAndSwarm(state, at, at + MIN);
 
 /** Gha'agsheblah's last cell, every shell below it fallen once, with a beeline drawn to `MARK` over the aim heart while it was its ground, and the ground then held by hand. */

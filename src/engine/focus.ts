@@ -8,7 +8,7 @@
 import type { Planet } from './planets';
 import { TUNING } from './tuning';
 import { habitsUnder } from './habit-lookups';
-import { cooled } from './hero-rules';
+import { cooledBy } from './second-hive';
 import { levelThreshold, planetLevel } from './levels';
 import { play } from './play';
 import { NONE_AWAY, session, type Away, type GameState, type SessionReport } from './state';
@@ -129,13 +129,13 @@ export function join(a: Away, b: Away): Away {
  * Credits `seconds` of focus time to `credited` and to ☉, which levels from
  * all credited focus (ADR 0011), and to each other planet its share in
  * `planets`: the seconds given to it. A ☉ share is already in
- * `seconds`, so it is not counted twice. The Hero's cooldowns run down by it.
+ * `seconds`, so it is not counted twice. `creditAndPlay` runs the Hero's cooldowns down by it.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const planetTime = { ...state.planetTime };
   if (seconds > 0) planetTime.Sun = (planetTime.Sun ?? 0) + seconds;
   for (const [p, s] of Object.entries(planets) as [Planet, number][]) if (p !== 'Sun') planetTime[p] = (planetTime[p] ?? 0) + s;
-  return { ...state, credited: state.credited + seconds, planetTime, hero: cooled(state.hero, seconds) };
+  return { ...state, credited: state.credited + seconds, planetTime };
 }
 
 /**
@@ -147,10 +147,10 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
  */
 export function creditAndPlay(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const crossing = firstCrossing(state, seconds, planets);
-  if (crossing === null || crossing >= seconds) return credit(play(state, seconds), seconds, planets);
+  if (crossing === null || crossing >= seconds) return credit(cooledBy(state, play(state, seconds), seconds), seconds, planets);
   const part = (share: number): Away['planets'] => Object.fromEntries(Object.entries(planets).map(([p, s]) => [p, s * share]));
   const share = crossing / seconds;
-  const reached = credit(play(state, crossing), crossing, part(share));
+  const reached = credit(cooledBy(state, play(state, crossing), crossing), crossing, part(share));
   return creditAndPlay(reached, seconds - crossing, part(1 - share));
 }
 
@@ -243,7 +243,8 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   const answered: GameState = { ...(working ? applyHeld(state, owed) : state), honesty: null };
-  const r = state.report;
+  // Playing the time may have told of the other hive's taking over.
+  const r = answered.report;
   if (!r || r.kind !== 'session') return answered;
   return settle(answered, working ? { ...r, credited: r.credited + owed.seconds } : r);
 }

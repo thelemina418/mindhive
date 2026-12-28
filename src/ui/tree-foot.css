@@ -8,7 +8,7 @@
 
 .foot-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.5rem 10rem;
+  grid-template-columns: minmax(0, 1fr) 9.5rem 8rem;
   align-items: center;
   column-gap: 1.25rem;
   min-height: 3rem;
@@ -101,57 +101,6 @@
   display: none;
 }
 
-/* ---------- Auto-swarm: a switch over its word, a slot its cell fits at either end; on, the cell is at the right and the slot in ink. ---------- */
-
-.auto-swarm {
-  display: grid;
-  justify-items: center;
-  padding: 0.125rem 0.25rem;
-  border-color: transparent;
-}
-
-.auto-swarm .switch {
-  width: 3rem;
-  height: 1.5rem;
-  margin-bottom: 0.125rem;
-}
-
-.switch .track {
-  fill: color-mix(in srgb, currentColor 10%, transparent);
-  stroke-linejoin: round;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-/* The seats, sunk in the track: a shade of the ink, the empty one seen. */
-
-.switch .knob {
-  fill: currentColor;
-  transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-[aria-checked='true'] > .switch .track {
-  fill: var(--ink);
-  stroke: var(--ink);
-}
-
-
-[aria-checked='true'] > .switch .knob {
-  fill: var(--ground);
-  transform: translateX(22px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch .knob {
-    transition: none;
-  }
-}
-
-.auto-swarm[aria-checked='true'] .word {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* The page's main action: the largest control on it, in honey once there is a shell banished to leave. */
 .swarm-foot .swarm {
   align-self: stretch;
@@ -169,12 +118,12 @@
 /* Less room: the vows are one icon and how many. */
 @container (max-width: 55.99rem) {
   .foot-row {
-    grid-template-columns: minmax(0, 1fr) 5.5rem 6.5rem;
+    grid-template-columns: minmax(0, 1fr) 8rem 6rem;
     column-gap: 0.625rem;
   }
 
   .next-hive {
-    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr) 4.5rem 2.5rem;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr) 5.125rem 2.375rem;
     column-gap: 0.625rem;
   }
 
@@ -238,9 +187,5 @@
 
   .next-hive p:is(.shell, .led) > b {
     font-size: 1.125rem;
-  }
-
-  .auto-swarm {
-    padding-inline: 0;
   }
 }

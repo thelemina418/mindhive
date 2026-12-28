@@ -25,10 +25,9 @@ export interface ReportsProps {
  * at the left, the numbers at the right (#370), and under its header the
  * session's own line, run to its end (`ReportRun`; #512). `Tend`, Esc or a click on the
  * scrim dismisses it. A report whose session saw the shell fall leads with
- * the fall (#400); it offers no Swarm, since the hive swarms by itself at the
- * fall to the shell marked (spec 06, Between shells). When it did, the fallen shell's
- * half comes first and the new shell's under `Samael · arrived 30 min ago`
- * (spec 06, Between shells). A breather banked is read in its line and taken from the strip:
+ * the fall (#400). Where the other hive took over in it, the first's half
+ * comes first and the other's under `Samael · took over 30 min ago`
+ * (spec 09, The second hive). A breather banked is read in its line and taken from the strip:
  * the report no longer offers it, as that would skip the tending the report
  * opens onto (#400, replacing #386's offer). The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
@@ -63,7 +62,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
       ) : (
         <>
           {lines.map((l, i) => (
-            // A swarm by itself gives a report two halves, so a kind may appear twice: keyed by its place.
+            // Two hives give a report two halves, so a kind may appear twice: keyed by its place.
             <Fragment key={i}>
               <p class="report-line" data-kind={l.kind}>
                 <span class="name">{l.name}</span>

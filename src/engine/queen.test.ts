@@ -3,7 +3,7 @@ import { NO_BUILDINGS } from './state';
 import { advance, advanceTo, apply, grimoireEntries, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm, untimedSession } from './climb.test-helper';
-import { lastCell, staysOn } from './ground.test-helper';
+import { lastCell, lastHeart } from './ground.test-helper';
 import { D } from './num';
 import { TUNING } from './tuning';
 
@@ -11,7 +11,7 @@ const MIN = 60_000;
 const AT = 15 * MIN;
 
 /** Lilith fallen with nothing beaten before it: the first tending on Gamaliel, with Lilith's bounty of 30 jelly. */
-const tended = (): GameState => fallAndSwarm(lastCell());
+const tended = (): GameState => fallAndSwarm(lastHeart());
 
 /** Propylaia fallen the same way: the first tending on Lilith, with Propylaia's first bounty of 15 jelly. */
 const firstTended = (): GameState => fallAndSwarm(lastCell('propylaia'));
@@ -175,7 +175,7 @@ describe('the Queen powers’ readout (spec 09, What lasts)', () => {
 describe('the Grimoire’s Queen power (spec 06, Grimoire)', () => {
   it('appears at the first swarm, and stays', () => {
     const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(untimedSession(staysOn(lastCell()), 0, AT))).not.toContain('Queen power');
+    expect(names(untimedSession(lastCell(), 0, AT))).not.toContain('Queen power');
     expect(names(tended())).toContain('Queen power');
     expect(names(acted(tended(), { type: 'swarm', at: AT }))).toContain('Queen power');
   });

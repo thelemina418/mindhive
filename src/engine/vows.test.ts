@@ -3,7 +3,7 @@ import { advance, advanceTo, unrest, unrestReadout, bees, grimoireEntries, ladde
 import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
-import { lastCell } from './ground.test-helper';
+import { lastCell, lastHeart } from './ground.test-helper';
 
 const MIN = 60_000;
 const AT = 15 * MIN;
@@ -36,7 +36,7 @@ const played = (s: GameState, seconds: number): GameState => advance(acted(s, { 
 
 /** The jelly Lilith pays falling under `vows` with `defeats` before. */
 const pays = (vows: Vows, defeats: readonly Defeat[]): number => {
-  const last = { ...lastCell(), ladder: { ...lastCell().ladder, defeats }, vows };
+  const last = { ...lastHeart(), ladder: { ...lastHeart().ladder, defeats }, vows };
   return played(advanceTo(last, 0), 1).jelly.toNumber();
 };
 const beaten = (vows: Vows = {}): Defeat => ({ shell: 'lilith', vows, credited: 0 });

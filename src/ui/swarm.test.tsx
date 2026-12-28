@@ -6,8 +6,7 @@ import { App, type View } from './App';
 import { sheet } from './swarm-sheet.test-helper';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { army, lastCell, oneMoreOnShell, staysOn } from '../engine/ground.test-helper';
-import { D } from '../engine/num';
+import { lastCell, lastHeart, withSecond } from '../engine/ground.test-helper';
 import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
@@ -85,8 +84,12 @@ async function afterTheFall(app: ReturnType<ReturnType<typeof inBrowser>['open']
   await app.click('Tend');
 }
 
-/** Lilith a cell from falling with auto-swarm off and one more cell of the shell's held fast: the hive stays on it after the fall, which is not its completion. */
-const staying = (): GameState => army(oneMoreOnShell(staysOn(lastCell()), D(1e12)));
+/** `afterTheFall`, then the hive swarmed to the shell marked. */
+async function swarmedOn(app: ReturnType<ReturnType<typeof inBrowser>['open']>) {
+  await afterTheFall(app);
+  app.tab.dispatch({ type: 'swarm', at: app.tab.state.value.clock! });
+  app.redraw();
+}
 
 /** The next hive at the Tree's foot: its shell, its Hero, its bounty and its vows, each over its word. */
 const next = (root: Element) => [...root.querySelectorAll('.next-hive > p')].map((p) => text(p.querySelector('.each') ?? p.querySelector('b')));
@@ -101,8 +104,8 @@ afterEach(() => {
 });
 
 describe('the fall, announced (#400)', () => {
-  it('with auto-swarm off, is said on the map, the strip and the session’s line, and the report leads with it', async () => {
-    const app = inBrowser(staying()).open();
+  it('is said on the map, the strip and the session’s line, and the report leads with it', async () => {
+    const app = inBrowser(lastHeart()).open();
     app.begin();
     // Lilith falls in the first second; the session runs on.
     app.pass(2 * MIN);
@@ -124,8 +127,8 @@ describe('the fall, announced (#400)', () => {
     expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Tend']);
   });
 
-  it('with auto-swarm on, swarms by itself at that moment, mid-session, letting go of a cell selected, and the report tells both halves', async () => {
-    const app = inBrowser(lastCell()).open();
+  it('with another hive at rest, hands the session to it, letting go of a cell selected, and the report tells both halves (#602)', async () => {
+    const app = inBrowser(withSecond(lastHeart(), 'gamaliel')).open();
     app.selected.value = '8,0';
     app.redraw();
     app.begin();
@@ -133,17 +136,17 @@ describe('the fall, announced (#400)', () => {
     expect(app.tab.state.value.session.mode).toBe('focus');
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('gamaliel');
     expect(app.selected.value).toBeNull();
-    expect(app.root.querySelector('.session-bar .fell')).toBeNull();
+    expect(text(app.root.querySelector('.session-bar .fell'))).toBe('Galleria is banished · now at Braula');
     await app.click('End');
     const lines = [...app.root.querySelectorAll('.report-line')].map(text);
     expect(lines[0]).toBe('Galleria banished · 1 min in');
-    expect(lines.some((l) => l?.startsWith('Braula · arrived'))).toBe(true);
-    expect(lines.findIndex((l) => l?.startsWith('Braula · arrived'))).toBeGreaterThan(lines.indexOf('Royal jelly · +10 · bounty'));
+    const over = lines.findIndex((l) => l?.startsWith('Braula · took over'));
+    expect(over).toBeGreaterThan(lines.indexOf('Royal jelly · +30 · bounty'));
     expect([...app.root.querySelectorAll('.report-actions button')].map(text)).toEqual(['Tend']);
   });
 
   it('keeps the strip’s line in a later session on a fallen shell, with no fall on its line', async () => {
-    const app = inBrowser(staying()).open();
+    const app = inBrowser(lastHeart()).open();
     await afterTheFall(app);
     // In tending the line leads to the Tree, where the swarm is (#577).
     expect(text(app.root.querySelector('.named'))).toBe('Galleria is banishedTo the plan');
@@ -174,7 +177,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
 
   it('stands at the foot of the Tree after the first fall, by the next hive, and waits in focus', async () => {
     const app = inBrowser(lastCell()).open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     // Nowhere on the map's view: not in the panel, nor in the session bar (#577).
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
     await app.click('Plan');
@@ -189,7 +192,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
 
   it('from a shell that still stands, confirms on a sheet that names where it flies and what is left unearned: a fresh Gamaliel while it is the highest open', async () => {
     const app = inBrowser(lastCell()).open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     await app.click('Plan');
     const seed = app.tab.state.value.map.seed;
     expect(text(app.root.querySelector('.swarm-foot .swarm'))).toBe('Swarm');
@@ -207,7 +210,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
   });
 
   it('from a fallen shell, tells what the hive earned and what its last cells would still pay, the Goal naming where to', async () => {
-    const app = inBrowser(staying()).open();
+    const app = inBrowser(lastHeart()).open();
     await afterTheFall(app);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Braula');
     await app.click('Plan');
@@ -221,31 +224,9 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.tab.state.value.jelly.toNumber()).toBe(jelly);
   });
 
-  it('turns auto-swarm on and off, off at first, and says so on every view while it is on (#577)', async () => {
-    const app = inBrowser(staying()).open();
-    await afterTheFall(app);
-    await app.click('Plan');
-    await app.click('Swarm');
-    await app.click('Swarm to Braula');
-    await app.click('Plan');
-    const on = () => app.root.querySelector('.auto-swarm')!.getAttribute('aria-checked') === 'true';
-    const goalLine = () => text(app.root.querySelector('.goal .value'));
-    expect(on()).toBe(false);
-    expect(goalLine()).toBe('Banish Braula');
-    await app.click('Auto-swarm');
-    expect(on()).toBe(true);
-    await app.click('Map');
-    expect(goalLine()).toBe('Banish Braula · auto-swarm to Acherontia');
-    app.begin();
-    expect(goalLine()).toBe('Banish Braula · auto-swarm to Acherontia');
-    await app.click('Plan');
-    await app.click('Auto-swarm'); // In the session as well (#589).
-    expect([on(), goalLine()]).toEqual([false, 'Banish Braula']);
-  });
-
   it('brings Swarm, Mark, Ladder and Gamaliel into the Grimoire', async () => {
     const app = inBrowser(lastCell()).open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     await app.click('Grimoire');
     const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
     expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Mark', 'Ladder', 'Braula']));
@@ -255,7 +236,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
 describe('the Tree (spec 06, Between shells)', () => {
   it('draws the shells, the one attempted marked, the marked one where the hive goes when the shell falls, and reads each tapped', async () => {
     const app = inBrowser(lastCell()).open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     await app.click('Plan');
     // The eleven spheres: neither the threshold nor the numbered shells are on it (#557).
     expect(openCells(app.root)).toEqual(['Galleria', 'Braula']);
@@ -290,7 +271,7 @@ describe('the Tree (spec 06, Between shells)', () => {
   it('marks a shell, which the Tree’s foot names, keeps it across a reload, and always has one marked', async () => {
     const { b, open } = inBrowser(lastCell());
     const app = open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     await app.click('Plan');
     await app.tap('Galleria');
     await app.click('Mark Galleria');
@@ -321,16 +302,16 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
   };
 
-  it('swarms to Choronzon at Gha’agsheblah’s fall, the Goal naming its heart, the Tree it and the Grimoire its entry', async () => {
+  it('swarms to Choronzon after Gha’agsheblah’s fall, the Goal naming its heart, the Tree it and the Grimoire its entry', async () => {
     const app = inBrowser(onGhagsheblah()).open();
     app.view.value = 'grimoire';
     app.redraw();
     expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Nosema');
     app.view.value = 'hive';
     app.redraw();
-    await afterTheFall(app);
+    await swarmedOn(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Nosema · auto-swarm to Varroa');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Nosema');
     await app.click('Plan');
     await app.tap('Nosema');
     expect(reading(app.root)).toEqual(["Nosema", "the spore · here now", 'not yet banished · bounty 11520 royal jelly', 'Mark']);
@@ -355,16 +336,16 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
   };
 
-  it('swarms to Shell 11 at Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
+  it('swarms to Shell 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
     const app = inBrowser(onThaumiel()).open();
     app.view.value = 'grimoire';
     app.redraw();
     expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Numbered shells');
     app.view.value = 'hive';
     app.redraw();
-    await afterTheFall(app);
+    await swarmedOn(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Shell 11 · auto-swarm to Shell 12');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Shell 11');
     await app.click('Plan');
     // 30 × 2^11.
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
@@ -382,7 +363,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     const s = lastCell('shell-12');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
     const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
-    await afterTheFall(app);
+    await swarmedOn(app);
     await app.click('Plan');
     await app.tap('Vespa');
     await app.click('Mark Vespa');

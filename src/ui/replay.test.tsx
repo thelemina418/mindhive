@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { Reports } from './ReturnReport';
 import { TreePage } from './Tree';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, staysOn } from '../engine/ground.test-helper';
+import { lastCell, withSecond } from '../engine/ground.test-helper';
 import { advanceTo, shellById, mapCells, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
@@ -62,7 +62,7 @@ const press = async (el: Element) => {
 
 describe('the session played back on the return report', () => {
   it('draws the shell’s cells, plays to its end, and plays again when pressed', async () => {
-    const root = await report(ended(staysOn(lastCell())));
+    const root = await report(ended(lastCell()));
     expect(map(root).querySelectorAll('path[transform]')).toHaveLength(mapCells(shellById('lilith')).length);
     const start = held(root);
     expect(map(root).hasAttribute('data-ended')).toBe(false);
@@ -75,15 +75,15 @@ describe('the session played back on the return report', () => {
     expect(map(root).hasAttribute('data-ended')).toBe(false);
   });
 
-  it('goes on to the next shell where the hive swarmed by itself', async () => {
-    const root = await report(ended(lastCell()));
+  it('goes on to the other hive’s shell where it took over (#602)', async () => {
+    const root = await report(ended(withSecond(lastCell(), 'gamaliel')));
     expect(map(root).dataset.shell).toBe('lilith');
     await draw(2300);
     expect(map(root).dataset.shell).toBe('gamaliel');
   });
 
   it('shows the ground as it was at the mark pointed at, its cell ringed', async () => {
-    const root = await report(ended(staysOn(lastCell())));
+    const root = await report(ended(lastCell()));
     await draw(2300);
     await press(root.querySelector('.tick')!);
     await draw(100);
@@ -92,7 +92,7 @@ describe('the session played back on the return report', () => {
 
   it('stands at its end with reduced motion, until pressed', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    const root = await report(ended(staysOn(lastCell())));
+    const root = await report(ended(lastCell()));
     expect(map(root).hasAttribute('data-ended')).toBe(true);
     await press(map(root));
     await draw(100);
@@ -102,7 +102,7 @@ describe('the session played back on the return report', () => {
 
 describe('a whole hive played back', () => {
   it('is a choice on the report of a session in which the shell fell', async () => {
-    const root = await report(ended(staysOn(lastCell())));
+    const root = await report(ended(lastCell()));
     const [session, whole] = root.querySelectorAll('.replay-choice button');
     expect([session!.textContent, whole!.textContent]).toEqual(['This session', 'Whole hive']);
     await press(whole!);
@@ -111,7 +111,7 @@ describe('a whole hive played back', () => {
   });
 
   it('is on the sheet that confirms a swarm', async () => {
-    let s = acted(ended(staysOn(lastCell())), { type: 'dismiss', at: 10 * MIN });
+    let s = acted(ended(lastCell()), { type: 'dismiss', at: 10 * MIN });
     const root = document.createElement('div');
     document.body.append(root);
     render(<TreePage state={s} dispatch={(a) => (s = acted(s, a))} now={() => 10 * MIN} onHero={() => {}} />, root);

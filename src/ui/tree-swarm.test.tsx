@@ -29,7 +29,7 @@ function opened(state: GameState) {
 /** Tending on Gamaliel, Lilith fallen in the session before. */
 const onGamaliel = (): GameState => {
   const s = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN });
+  return acted(advanceTo(s, 10 * MIN), { type: 'endFocus', at: 10 * MIN }, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN });
 };
 
 afterEach(() => {
@@ -60,7 +60,7 @@ describe('who leads, on the Tree (#577)', () => {
   const led = (): GameState => {
     const s = onGamaliel();
     const trees = { ...s.heroes.trees, warrior: { ...s.heroes.trees.warrior, abilities: HERO_ABILITIES.warrior } };
-    return { ...s, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {} }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
+    return { ...s, hive: { ...s.hive, played: 60 }, hero: { id: 'warrior', slots: [{ ability: 'breach', form: 'plain' }, { ability: 'charge', form: 'plain' }], uses: {} }, heroes: { ...s.heroes, picked: ['warrior', 'architect'], trees } };
   };
   const chosen = (root: Element) => [...root.querySelectorAll('.hero-cells [aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
   const next = (root: Element) => text(root.querySelector('.next-hive .led b'));

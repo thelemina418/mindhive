@@ -287,14 +287,22 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Completion: {
     title: 'Completion',
     body: [
-      'With auto-swarm off, the hive stays when a heart falls and plays on: the shell’s husks stop, and the hive goes on taking its cells. Taking every one is the shell’s completion.',
+      'When a heart falls the hive stays and plays on: the shell’s husks stop, and the hive goes on taking its cells. Taking every one is the shell’s completion.',
       `A shell's first completion pays ×${TUNING.completion.jelly} its first bounty in royal jelly; a later one pays nothing.`,
+    ],
+  },
+  'Second hive': {
+    title: 'Second hive',
+    body: [
+      `A slot bought once for ${TUNING.second.price} royal jelly, at the foot of Plan, holds a hive at rest beside the one that plays. At rest it makes nothing and nothing strikes it.`,
+      'The two swap freely in tending. In a session the other takes over when a heart falls, or once every cell is taken, as chosen.',
+      'Each has its own shell, Hero, honey and buildings. Royal jelly, Queen powers, renown and sphere powers serve both.',
     ],
   },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, at the foot of Plan, beside the map, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
+      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, at the foot of Plan, beside the map, even from a shell still standing, which pays no bounty. The hive never leaves by itself.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },

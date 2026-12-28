@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, completed, fallen, goal, playsOn, returnReport, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { armed, army, lastCell, oneMoreOnShell, staysOn } from './ground.test-helper';
+import { armed, army, lastCell, oneMoreOnShell, withSecond } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
 
 const MIN = 60_000;
@@ -15,14 +15,14 @@ const sessionFrom = (state: GameState, at: number, minutes: number): GameState =
   return acted(advanceTo(s, end), { type: 'endFocus', at: end });
 };
 
-/** Lilith's last cell, its heart, with auto-swarm off. */
-const staying = (): GameState => staysOn(lastCell());
+/** Lilith's last cell, its heart. */
+const staying = (): GameState => lastCell();
 
 /** `staying()` with one more cell left to the shell: its heart falls first. */
 const oneLeft = (): GameState => army(armed(oneMoreOnShell(staying())));
 
 describe('the shell’s completion (spec 06, Between shells)', () => {
-  it('with auto-swarm off, comes the moment the shell’s last cell is taken, its heart with it, and pays 0.5 × its first bounty', () => {
+  it('comes the moment the shell’s last cell is taken, its heart with it, and pays 0.5 × its first bounty', () => {
     const s = sessionFrom(staying(), 0, 15);
     expect(fallen(s)).toBe(true);
     expect(s.ladder.shell).toBe('lilith');
@@ -44,16 +44,15 @@ describe('the shell’s completion (spec 06, Between shells)', () => {
 
   it('pays the same under a vow: a level pays in the bounty alone (spec 09, What lasts)', () => {
     const s = climbedTo('samael');
-    const under = sessionFrom({ ...staysOn(s), vows: { adamant: 1 } }, 0, 15);
+    const under = sessionFrom({ ...s, vows: { adamant: 1 } }, 0, 15);
     // Samael's first bounty, 120, × 0.5.
     expect(under.hive.tally.completionJelly).toBe(60);
   });
 
-  it('never comes with auto-swarm on: the hive swarms on with its heart', () => {
-    const s = sessionFrom(lastCell(), 0, 15);
-    expect(s.ladder.shell).toBe('gamaliel');
-    expect(s.ladder.completions).toEqual([]);
-    expect(jelly(s)).toBe(30);
+  it('comes though the other hive takes over with the heart, where the heart was its last cell (#602)', () => {
+    const s = sessionFrom(withSecond(lastCell(), 'samael'), 0, 15);
+    expect(s.ladder.shell).toBe('samael');
+    expect(s.ladder.completions.map((c) => c.shell)).toEqual(['lilith']);
   });
 
   it('with cells of the shell’s left at the fall, the hive plays on to them', () => {

@@ -487,6 +487,7 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 | `+` (or `=`), `-`, `0` | Closer, further (1.4×, about the focused cell), the whole map |
 | `b` | Draw the beeline to the Inspector's cell, or clear it |
 | `w` | Open the Works on the Inspector's cell, one the hive holds |
+| `s` | Swap to the other hive, in tending (#602) |
 | `1` to `9` | Raise that building, in the panel's order |
 | `?` | The sheet that lists the keys, as the map's `Keys` button |
 

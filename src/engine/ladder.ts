@@ -50,6 +50,9 @@ export function bounty(shell: Shell, defeats: readonly Defeat[], vows: Vows): nu
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
 export const bountyNow = (state: GameState): number => bounty(shellOf(state), state.ladder.defeats, state.vows);
 
+/** The place in `ladder.defeats` of the shell attempted's last fall: the hive's own, where it has fallen. The other hive's may have come since, on another shell. */
+export const fallOf = ({ ladder }: Pick<GameState, 'ladder'>): number => ladder.defeats.map((d) => d.shell).lastIndexOf(ladder.shell);
+
 /** What the defeat at `index` of `defeats` paid. */
 export function paid(defeats: readonly Defeat[], index: number): number {
   const d = defeats[index]!;

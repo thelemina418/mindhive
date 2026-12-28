@@ -22,7 +22,7 @@ import { BUILT_V30, everyHero, fakeStorage, KEY } from './store.test-helper';
 const MIN = 60_000;
 const AT = 15 * MIN;
 
-/** Lilith fallen in a 15-minute session, the hive swarmed by itself to Gamaliel, its report dismissed, the Nursery's power bought: in tending. */
+/** Lilith fallen in a 15-minute session, the hive swarmed to Gamaliel, its report dismissed, the Nursery's power bought: in tending. */
 const crowned = (): GameState => {
   const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const b = acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
@@ -141,7 +141,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 48's (`shell-words-save.test.ts`).
     const was = withLimit(withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept))))))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks', 'hero', 'heroes', 'autoSwarm'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'groundworks', 'hero', 'heroes', 'second'].sort());
   });
 
   it('keeps the share of its hold each of Lilith’s cells had, on what she holds now, and her next surge comes as soon as surges do', () => {

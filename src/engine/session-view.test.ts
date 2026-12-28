@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { advanceTo, fallen, initialState, reportRun, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
-import { army, lastCell, staysOn } from './ground.test-helper';
+import { army, lastCell, withSecond } from './ground.test-helper';
 
 const MIN = 60_000;
 
@@ -121,8 +121,8 @@ describe('the run the return report draws (#512)', () => {
     expect(run.ticks).toEqual(sessionTicks(breathing));
   });
 
-  it('keeps the half on a shell that fell with another marked: its cells, its fall, then the new shell’s', () => {
-    const start = advanceTo(lastCell('gamaliel'), 0);
+  it('keeps the half of a hive whose shell fell with another at rest: its cells, its fall, then the other’s (#602)', () => {
+    const start = advanceTo(withSecond(lastCell('gamaliel'), 'samael'), 0);
     const playing = advanceTo(acted(start, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 20 * MIN);
     const { half } = playing.session;
     expect(playing.ladder.shell).toBe('samael');
@@ -140,7 +140,7 @@ describe('the run the return report draws (#512)', () => {
 
 describe('the fall on the session’s line (#400, The fall is announced)', () => {
   /** One cell from Gamaliel's heart, nothing marked, focused from 0 and `minutes` in. */
-  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(staysOn(lastCell('gamaliel')), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
 
   it('stands where the shell’s heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);

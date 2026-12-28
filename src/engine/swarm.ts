@@ -1,17 +1,16 @@
 /**
  * The swarm (spec 06, Between shells; ADR 0027): the hive leaving one shell,
- * defeated or abandoned, for the marked shell. With auto-swarm on it happens
- * by itself the moment a heart falls (`play`), even mid-session (#577); by
- * hand it is a tending action, offered once any shell has fallen, flying
- * straight to the marked shell. It clears the attempt (`attempt`), binds the
- * vows taken for the next, and keeps
- * everything else. Pure.
+ * defeated or abandoned, for the marked shell. It is a tending action by
+ * hand, offered once any shell has fallen. It clears the attempt
+ * (`attempt`), binds the vows taken for the next, and keeps
+ * everything else, a second hive at rest among it (`second-hive.ts`), whose
+ * shell it never flies to. Pure.
  */
 import { afresh, within } from './shell-words';
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen, opens, pastTheGate } from './ladder';
-import { shellAt, shellById, shellOf, type ShellId } from './shells';
+import { PROPYLAIA_ID, PROPYLAIA_PLACE, shellAt, shellById, shellOf, type ShellId } from './shells';
 import { boundOn, lessBound, vowBrood } from './vows';
 import { begunWithRegnum } from './regnum';
 import { flagNow } from './grimoire';
@@ -19,10 +18,7 @@ import { ledOn } from './heroes';
 import { hasWork } from './buildings';
 import { attempt, attemptBees, BUILDING_KINDS, DEFAULT_ORDERS, unlined, type AttemptField, type Buildings, type Defeat, type GameState, type Orders, type Mark, type Vows } from './state';
 
-/**
- * Whether Swarm is offered by hand, its cadence aside, and auto-swarm to turn
- * on: any defeat recorded. `permits` adds the waits (tending, no report owed).
- */
+/** Whether Swarm is offered, its cadence aside: any defeat recorded. `permits` adds the waits (tending, no report owed). */
 export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.length > 0;
 
 /** The highest open shell: the one after the highest defeated, Propylaia with none. The ladder has no top: past Thaumiel the numbered shells go on. */
@@ -30,17 +26,32 @@ export function nextUp(defeats: readonly Defeat[]): ShellId {
   return shellAt(highestFallen(defeats) + 1).id;
 }
 
+/** The shell of the hive at rest, where the other never goes; null with none. */
+export const restsOn = (state: Pick<GameState, 'second'>): ShellId | null => state.second?.hive?.shell ?? null;
+
+/** The highest shell from `place` down that no other hive is on, and that isn't `but`. */
+function freeFrom(place: number, state: Pick<GameState, 'second'>, but: ShellId | null = null): ShellId {
+  for (let p = place; p > PROPYLAIA_PLACE; p--) {
+    const { id } = shellAt(p);
+    if (id !== restsOn(state) && id !== but) return id;
+  }
+  return PROPYLAIA_ID;
+}
+
+/** The shell a hive begun now goes to, `but` left out: the one marked by hand, else the highest open. */
+export const fliesTo = (state: Pick<GameState, 'mark' | 'ladder' | 'second'>, but: ShellId | null = null): ShellId =>
+  state.mark !== 'highest' && state.mark !== restsOn(state) && state.mark !== but ? state.mark : freeFrom(highestFallen(state.ladder.defeats) + 1, state, but);
+
 /**
  * The shell the next swarm goes to now (spec 06, Marking): the one marked
- * by hand, or the highest open. Read at the swarm, by itself or by
- * hand: from a shell that stands, with the mark following, a swarm by hand
- * goes to the highest open shell then, a fresh start on it while it is it
+ * by hand, or the highest open that no other hive is on. Read at the swarm: from a shell that stands, with the mark following,
+ * it goes to the highest open shell then, a fresh start on it while it is it
  * (Made exact by #443), and the sheet that confirms it names it (`swarmsNowTo`).
  */
-export const marked = (state: Pick<GameState, 'mark' | 'ladder'>): ShellId => (state.mark === 'highest' ? nextUp(state.ladder.defeats) : state.mark);
+export const marked = (state: Pick<GameState, 'mark' | 'ladder' | 'second'>): ShellId => fliesTo(state);
 
 /** The highest open shell as it will be once the shell attempted falls: the one above it, at the least. What the mark follows, read before the fall. */
-const followed = (state: GameState): ShellId => shellAt(Math.max(highestFallen(state.ladder.defeats), shellOf(state).place) + 1).id;
+const followed = (state: GameState): ShellId => freeFrom(Math.max(highestFallen(state.ladder.defeats), shellOf(state).place) + 1, state);
 
 /**
  * The shell the hive swarms to once the shell attempted falls (spec 06,
@@ -48,19 +59,16 @@ const followed = (state: GameState): ShellId => shellAt(Math.max(highestFallen(s
  * fall leaves it, so a shell's first defeat marks the shell it opens. What
  * the Tree marks and the next hive's line names.
  */
-export const swarmsTo = (state: GameState): ShellId => (state.mark === 'highest' ? followed(state) : marked(state));
+export const swarmsTo = (state: GameState): ShellId => (state.mark === 'highest' || state.mark === restsOn(state) ? followed(state) : state.mark);
 
 /** The mark that names `shell`: the shell the highest open will be is followed (`highest`); any other is kept by hand. */
 const markFor = (state: GameState, shell: ShellId): Mark => (shell === followed(state) ? 'highest' : shell);
 
-/** Whether the mark may be set to `shell` now: an open shell, or the one the mark follows, not marked already. */
-export const mayMark = (state: GameState, shell: ShellId): boolean => (opens(state.ladder.defeats, shell) || shell === followed(state)) && markFor(state, shell) !== state.mark;
+/** Whether the mark may be set to `shell` now: an open shell the other hive isn't on, or the one the mark follows, not marked already. */
+export const mayMark = (state: GameState, shell: ShellId): boolean => shell !== restsOn(state) && (opens(state.ladder.defeats, shell) || shell === followed(state)) && markFor(state, shell) !== state.mark;
 
 /** `state` marking `shell`. */
 export const mark = (state: GameState, shell: ShellId): GameState => (mayMark(state, shell) ? { ...state, mark: markFor(state, shell) } : state);
-
-/** `state` with auto-swarm on or off. */
-export const setAutoSwarm = (state: GameState, on: boolean): GameState => (showsSwarm(state) && state.autoSwarm !== on ? { ...state, autoSwarm: on } : state);
 
 /** Whether the hive, its shell's heart fallen, plays on toward taking its every cell (spec 06, Completion): some are left, on any shell but the gate just passed. */
 export const playsOn = (state: GameState): boolean => fallen(state) && !pastTheGate(state) && Object.values(state.map.cells).some((c) => c.side === 'shell');
@@ -99,8 +107,7 @@ const standingOn = (shell: ShellId): Buildings => Object.fromEntries(BUILDING_KI
  * are then taken no longer: a level pays once a shell; Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
  * mark, habits, history and planet time are kept, and the Hero planned, or
  * else the same one, leads on with every ability ready (`ledOn`). The Grimoire's Swarm
- * appears. Every building with work there stands at its first level, for the
- * hive may arrive mid-session, before any tending (`standingOn`).
+ * appears. Every building with work there stands at its first level (`standingOn`).
  */
 export function arrive(state: GameState, shell: ShellId): GameState {
   const vows = boundOn(shell, state.ladder.defeats, state.nextVows);

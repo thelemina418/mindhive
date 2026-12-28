@@ -5,7 +5,7 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell } from '../engine/ground.test-helper';
+import { lastHeart } from '../engine/ground.test-helper';
 import { advanceTo, HEART, type Action, type GameState } from '../engine/engine';
 import { inspectorText } from './inspector.test-helper';
 
@@ -34,9 +34,9 @@ const rows = (el: Element | null) => [...(el?.querySelectorAll('.tree-row') ?? [
 const ledger = (root: Element, name: string) => [...root.querySelectorAll('.ledger')].map((p) => text(p)).find((t) => t?.startsWith(name));
 const inspector = (root: Element) => inspectorText(root) ?? [];
 
-/** Lilith falling in the first second of a 10-minute session on h1, the hive swarming by itself to Gamaliel, ended, the report closed, and the Tree opened: drawn in a fake browser. */
+/** Lilith falling in the first second of a 10-minute session on h1, ended, the report closed, the hive swarmed to Gamaliel and played there as long, and the Tree opened: drawn in a fake browser. */
 async function onTree() {
-  const b = browser(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
+  const b = browser(acted(advanceTo(lastHeart(), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
   const tab = b.open();
   const drawn = draw(tab.state, tab.dispatch, b.now);
   const click = async (name: string) => {
@@ -46,12 +46,17 @@ async function onTree() {
     await Promise.resolve();
     drawn.redraw();
   };
-  tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
-  b.pass(10 * MIN);
-  tab.frame(b.now());
-  drawn.redraw();
-  await click('End');
-  await click('Tend');
+  const session = async () => {
+    tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
+    b.pass(10 * MIN);
+    tab.frame(b.now());
+    drawn.redraw();
+    await click('End');
+    await click('Tend');
+  };
+  await session();
+  tab.dispatch({ type: 'swarm', at: b.now() });
+  await session();
   await click('Plan');
   return { ...drawn, click };
 }

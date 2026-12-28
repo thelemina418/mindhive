@@ -20,7 +20,8 @@ import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayRaise } from './buildings';
 import { mayRaiseComb } from './combs';
-import { mayMark, showsSwarm } from './swarm';
+import { mayMark, restsOn, showsSwarm } from './swarm';
+import { mayBeginSecond, mayBuySlot } from './second-hive';
 import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vow-taking';
 import { mayArchive, mayCreate, mayIntend, mayLabel, mayMove, mayOwn, mayRename, mayRestore } from './habits';
@@ -109,9 +110,13 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
-  // Planning the next hive waits for nothing, its Hero and auto-swarm too: only the swarm by hand does (#586, #589).
+  // Planning the next hive waits for nothing, its Hero too: only the swarm does (#586, #589).
   mark: { waits: ANY, legal: (s, a) => mayMark(s, a.shell) },
-  setAutoSwarm: { waits: ANY, legal: (s, a) => showsSwarm(s) && s.autoSwarm !== a.on },
+  buySlot: { waits: TENDING, legal: mayBuySlot },
+  // As the swarm: the return report reads the hive that played.
+  beginSecond: { waits: SETTLED, legal: mayBeginSecond },
+  swap: { waits: SETTLED, legal: (s) => restsOn(s) !== null },
+  setSwapsAt: { waits: ANY, legal: (s, a) => s.second !== null && s.second.swapsAt !== a.swapsAt },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
   takeVow: { waits: ANY, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
   setAsideVow: { waits: ANY, legal: (s, a) => maySetAsideVow(s, a.vow) },

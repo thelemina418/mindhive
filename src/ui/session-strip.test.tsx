@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { army, broodOf, lastCell } from '../engine/ground.test-helper';
+import { army, broodOf, lastCell, withSecond } from '../engine/ground.test-helper';
 import { advanceTo, bees, initialState, sessionCells, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
@@ -91,7 +91,7 @@ describe('the map through tending, focus and a breather (#370)', () => {
 describe('the time played in this attempt (#471)', () => {
   const played = (root: Element) => text(root.querySelector('.map-tools > .played'));
 
-  it('stands before Fit on the map’s line from its first minute, in tending and as a session runs, and starts again at a swarm', () => {
+  it('stands before Fit on the map’s line from its first minute, in tending and as a session runs, and is the other hive’s own once it takes over', () => {
     const app = draw(seen());
     expect(played(app.root)).toBeUndefined();
     app.redraw(inFocus(12));
@@ -100,9 +100,9 @@ describe('the time played in this attempt (#471)', () => {
     const s = tended();
     app.redraw({ ...s, hive: { ...s.hive, played: 13_140 } });
     expect(played(app.root)).toBe('3h 39m in the Gate');
-    // Lilith falls in the session's first second, and the rest of it is played on Gamaliel.
-    const swarmed = acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
-    app.redraw(advanceTo(swarmed, 10 * MIN));
+    // Lilith falls in the session's first second, and the other hive plays the rest of it on Gamaliel.
+    const over = acted(advanceTo(withSecond(lastCell(), 'gamaliel'), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
+    app.redraw(advanceTo(over, 10 * MIN));
     expect(played(app.root)).toBe('10 min in Braula');
   });
 });

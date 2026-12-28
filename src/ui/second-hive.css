@@ -1,0 +1,202 @@
+/* The second hive (`SecondHive.tsx`; #602): its place at the foot of Plan, the sheet that opens from it, and the button that swaps the two. Imported after tree-foot.css. */
+
+/* One size whether it is a price, a way to begin, or a hive. */
+.second-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-self: stretch;
+  padding: 0.125rem 0.625rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.second-place[data-held] {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: center;
+}
+
+.second-place .cell-emblem {
+  grid-row: span 2;
+  width: 2rem;
+}
+
+.second-place b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+/* On the line over the map: what a press brings. */
+.watch .swap {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.625rem 0 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.swap .cell-emblem {
+  width: 1.25rem;
+}
+
+.swap-mark {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(.swap, .second-place):disabled .cell-emblem {
+  opacity: 0.5;
+}
+
+@media (max-width: 84.99rem) {
+  .swap .to {
+    display: none;
+  }
+
+  .watch .swap {
+    padding: 0 0.4375rem;
+  }
+}
+
+/* The narrowest window with the panel beside the map: closer together, so the line still ends inside the map. */
+@media (min-width: 64rem) and (max-width: 71.99rem) {
+  .watch:has(> .swap) {
+    gap: 0.4375rem;
+  }
+}
+
+/* Less room at the foot: the longest name still whole. */
+@container (max-width: 55.99rem) {
+  .second-place {
+    padding-inline: 0.4375rem;
+  }
+
+  .second-place[data-held] {
+    column-gap: 0.375rem;
+  }
+
+  .second-place .cell-emblem {
+    width: 1.625rem;
+  }
+
+  .second-place b {
+    font-size: 0.9375rem;
+  }
+}
+
+.report-modal:has(> .second-sheet) {
+  grid-template-columns: minmax(0, 29rem);
+}
+
+.second-sheet h2 {
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.swarm-pair + h2 {
+  margin-top: 0.75rem;
+}
+
+.report.second-sheet > p {
+  margin-top: 0.625rem;
+  line-height: 1.375rem;
+  text-wrap: pretty;
+}
+
+.second-sheet .second-soft {
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.second-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.second-pair section {
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.second-pair section + section {
+  border-left: 1px solid var(--rule);
+}
+
+.second-pair h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--caption);
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.second-pair .cell-emblem {
+  width: 4rem;
+}
+
+.second-pair p {
+  margin: 0;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.second-pair .second-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.second-pair .emblem {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.25rem;
+}
+
+.second-when {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.second-when p {
+  margin: 0 0 0.375rem;
+  font-weight: 600;
+}
+
+.second-when .choice {
+  display: flex;
+}
+
+.second-when .choice button {
+  flex: 1 1 0;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+}
+
+.second-sheet .report-actions button {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+.second-sheet .second-act {
+  font-weight: 600;
+}

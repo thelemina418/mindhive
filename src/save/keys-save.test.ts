@@ -49,21 +49,13 @@ describe('versions 53 and 55 of the save: how far the arms may raise unrest (#56
   });
 });
 
-describe('version 54 of the save: auto-swarm a setting of its own (#577)', () => {
-  it('turns it off in an older save, and marks the highest open shell where none was', () => {
-    const { autoSwarm: _, ...now } = saved(50);
+describe('version 54 of the save: a shell is always marked (#577)', () => {
+  it('marks the highest open shell in an older save where none was', () => {
+    const now = saved(50);
     const load = (state: object) => createSaveStore(fakeStorage({ [KEY]: text(state, 53) })).load()!;
-    expect(load(now)).toEqual({ ...now, autoSwarm: false });
+    expect(load(now)).toEqual(now);
     expect(load({ ...now, mark: 'none' }).mark).toBe('highest');
     expect(load({ ...now, mark: 'lilith' }).mark).toBe('lilith');
-  });
-
-  it('keeps it across a save and a load, and refuses one that is neither, or a mark of none', () => {
-    const s = saved(50);
-    const store = createSaveStore(fakeStorage());
-    expect(store.importText(text({ ...s, autoSwarm: true }, SAVE_VERSION)).ok).toBe(true);
-    expect(store.load()!.autoSwarm).toBe(true);
-    expect(store.importText(text({ ...s, autoSwarm: 'on' }, SAVE_VERSION)).ok).toBe(false);
-    expect(store.importText(text({ ...s, mark: 'none' }, SAVE_VERSION)).ok).toBe(false);
+    expect(createSaveStore(fakeStorage()).importText(text({ ...now, mark: 'none' }, SAVE_VERSION)).ok).toBe(false);
   });
 });

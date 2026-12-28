@@ -22,8 +22,7 @@ export interface Ladder {
 /**
  * The mark (spec 06, Between shells: Marking): `highest` follows the
  * highest open shell, which a shell's first defeat moves on; a shell's id is
- * one marked by hand, kept from one attempt to the next. Whether the hive
- * goes there by itself is auto-swarm's (`autoSwarm`; #577).
+ * one marked by hand, kept from one attempt to the next.
  */
 export type Mark = 'highest' | ShellId;
 

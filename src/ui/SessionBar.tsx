@@ -1,5 +1,5 @@
 import type { Signal } from '@preact/signals';
-import { isBanished, breatherLength, breatherRate, elapsedSeconds, fallen, habitById, pastPlanSeconds, permits, playsOn, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
+import { isBanished, breatherLength, breatherRate, elapsedSeconds, fallen, habitById, pastPlanSeconds, permits, playsOn, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellById, shellOf, within, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { LevelWay } from './PlanetLevels';
 import { Cup } from './sessionArt';
@@ -44,19 +44,22 @@ function Plan({ state }: { state: GameState }) {
 }
 
 /**
- * While a session runs after the shell's heart is taken, one short line
- * under the plan says so (#400). While cells of the shell's are left the
- * hive plays on toward its completion (spec 06, Between shells): `plays on
- * to its every cell`, and then, `swarm when you’re done`.
- * On a phone its second part takes a line of its own. Null while the shell stands.
+ * While a session runs after a shell's heart is taken, one short line
+ * under the plan says so (#400): while cells of the shell's are left the
+ * hive plays on toward its completion (spec 06, Between shells), `plays on
+ * to its every cell`, and then, `swarm when you’re done`; and once the other
+ * hive has taken over, that it has (#602).
+ * On a phone its second part takes a line of its own. Null before any of it.
  */
 function Fell({ state }: { state: GameState }) {
-  if (!fallen(state)) return null;
+  const { half } = state.session;
+  const fell = fallen(state);
+  if (!fell && half === undefined) return null;
   return (
     <p class="fell">
-      <span class="who">{isBanished(shellOf(state))}</span>
+      <span class="who">{isBanished(fell || half === undefined ? shellOf(state) : shellById(half.shell))}</span>
       <span class="dot"> · </span>
-      <span class="then">{playsOn(state) ? 'plays on to its every cell' : 'swarm when you’re done'}</span>
+      <span class="then">{!fell ? `now at ${within(shellOf(state))}` : playsOn(state) ? 'plays on to its every cell' : 'swarm when you’re done'}</span>
     </p>
   );
 }

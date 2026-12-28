@@ -8,14 +8,14 @@ import { buyPowers, retake } from './between';
 const MIN = 60_000;
 
 /**
- * Lilith fallen in a 15-minute session, the hive swarmed by itself to
- * Gamaliel, back in tending, with `jelly` royal jelly: more than its one
+ * Lilith fallen in a 15-minute session, the hive swarmed to
+ * Gamaliel in the tending after, with `jelly` royal jelly: more than its one
  * bounty pays, spread over the state so the buying has several powers to
  * choose between.
  */
 function tendedWith(jelly: number): GameState {
   const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-  const back = acted(advanceTo(s, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
+  const back = acted(advanceTo(s, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, { type: 'swarm', at: 15 * MIN });
   return { ...back, jelly: D(jelly) };
 }
 

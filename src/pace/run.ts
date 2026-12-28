@@ -169,9 +169,9 @@ interface Rules {
  * (`backToTending`), takes the banked breather in full and goes back again
  * (`sessionAndBreather`), then tends: it does the rest of its tending (`tend`), and spends its
  * honey on the cheapest building levels (`buyLevels`), after its Queen
- * powers (`buyPowers`), and raises its combs (`raiseCombs`). When a shell falls the hive swarms by
- * itself to the next shell up, mid-session, and in the next tending the
- * player plays a copy that retakes the one just beaten (`farm`, from
+ * powers (`buyPowers`), and raises its combs (`raiseCombs`). When a shell falls the hive plays the
+ * session and its breather out on it, and in the next tending the player
+ * swarms to the next shell up, and plays a copy that retakes the one just beaten (`farm`, from
  * Gamaliel on). It times each milestone as it is first reached in each
  * attempt, each shell's fall, and each ground event (`groundEvents`), counts
  * each change of hands and each flicker (`flickered`), reads the ground held
@@ -213,14 +213,14 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
   };
   readGround();
   const note = () => {
-    // A fall is read in the attempt it ended, and of its own shell, though the hive has swarmed on in the same step.
+    // A fall is read in the attempt it came in, and of its own shell.
     CLIMBED.forEach((shell, i) => {
       const m = FALLS[i]!;
       if (reached.some((r) => r.id === m.id) || !m.reached(state)) return;
       reached.push({ id: m.id, label: m.label, target: m.target, hours: state.credited / 3600, attempt: attempts.length });
       fell.push({ shell: shell.id, nurses: bees(state).nurses });
     });
-    // A swarm by itself: the attempt ended at the fall, and the next began there. The fall that ends the run begins none.
+    // A swarm: the attempt ends there, and the next begins. The fall that ends the run begins none.
     if (state.map.seed !== ongoing.seed && !until(state)) {
       const done = ended(ongoing, last, state);
       attempts.push(done);
@@ -245,7 +245,6 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
       const toHour = focus && state.credited < nextHour * 3600 ? (nextHour * 3600 - state.credited) * 1000 : Infinity;
       const next = Math.min(to, t + LOOK_MS, t + toHour);
       const after = advanceTo(state, next);
-      // A swarm by itself is walked a second at a time too, so the fall is read where it came.
       if (after.map.seed === state.map.seed && after.hive.gained === state.hive.gained && after.hive.lost === state.hive.lost) state = after;
       else {
         for (let s = t; s < next && !until(state); ) {
@@ -307,15 +306,13 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
     state = advanceTo(state, at);
     // The 5 minutes of tending are judged before the plain player's own move, which is a decision, not the hive playing.
     if (JSON.stringify({ ...state, clock: null }) !== JSON.stringify({ ...before, clock: null })) tendingChanged = true;
-    // The first swarm is the player's own (#503): the plain player takes it in the first tending after the shell's fall.
-    // It turns auto-swarm on then too (#577), so every later one happens the moment the heart falls.
+    // The plain player swarms in the first tending after a shell's fall, with one hive and no slot for another (#602).
     if (permits(state, { type: 'swarm' }) === true && fallen(state)) {
-      state = act(state, { type: 'setAutoSwarm', on: true, at });
       state = act(state, { type: 'swarm', at });
       note();
     }
     if (beaten !== null) {
-      // The hive swarmed by itself in the session just played out. From Gamaliel's swarm on, as before Propylaia (#305): neither the threshold's nor Lilith's retake is checked.
+      // The hive has just swarmed. From Gamaliel's swarm on, as before Propylaia (#305): neither the threshold's nor Lilith's retake is checked.
       if (farming && shellById(beaten.shell).place > 0) rungs.push({ rung: { retaken: beaten.shell, retake: farm(state, at, copy, beaten.shell), next: state.ladder.shell }, attempt: beaten.attempt });
       beaten = null;
       first();

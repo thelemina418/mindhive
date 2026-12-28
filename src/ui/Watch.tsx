@@ -1,6 +1,7 @@
 /**
  * The line over the map (#504): at its left the two views of the hive, `Map`
- * and `Tree`, once a shell has fallen, and the aim (spec 04, Orders; #556),
+ * and `Plan`, once a shell has fallen, the button that swaps the two hives
+ * once there are two (#602), and the aim (spec 04, Orders; #556),
  * chosen from its four in tending and read in a session, and on a shell that
  * sends surges how far the two arms may raise its unrest (#563, #580): no
  * higher than it is, up to a number, or freely; at its right what
@@ -21,6 +22,7 @@ import { atLimit, aimInEffect, showsWalls, aimReadout, AIMS, unrestReadout, unre
 import { inSession } from './MarkRow';
 import { rowPointing } from './PanelRows';
 import type { Pointing } from './pointing';
+import { SwapButton } from './SecondHive';
 import { sender } from './send';
 import { fallSpan, timer } from './format';
 import type { View } from './App';
@@ -140,6 +142,7 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
           {at('tree', 'Plan')}
         </span>
       )}
+      <SwapButton state={s} dispatch={dispatch} now={now} />
       {view.value === 'tree' ? <h1 class="tree-title">Plan your next hive</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
     </div>
   );

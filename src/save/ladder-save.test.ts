@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { advance, advanceTo, initialState, NO_QUEEN, type GameState } from '../engine/engine';
-import { army, lastCell as lastCellOf, oneMoreOnShell, staysOn } from '../engine/ground.test-helper';
+import { army, lastCell as lastCellOf, lastHeart, oneMoreOnShell } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
@@ -127,7 +127,7 @@ describe('version 9 of the save: the ladder', () => {
 
   it('records a version 8 save’s fallen Lilith as her defeat, with no vows, and pays her first bounty', () => {
     // Nothing marked and a cell of hers left, so the hive stays on her and her fall is not her completion.
-    const fell = advance(army(oneMoreOnShell(staysOn(lastCell()))), 1, 'breather');
+    const fell = advance(army(oneMoreOnShell(lastCell())), 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(1);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v8(fell) })).load()!;
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vows: {}, credited: 600, hero: 'every' }], completions: [], reliquaries: {} });
@@ -137,7 +137,7 @@ describe('version 9 of the save: the ladder', () => {
   });
 
   it('round-trips a session’s start with its royal jelly', () => {
-    const fell = acted(advance(advanceTo(lastCell(), 0), 1, 'breather'), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
+    const fell = acted(advance(advanceTo(lastHeart(), 0), 1, 'breather'), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
     expect(fell.session.from?.jelly.toNumber()).toBe(30);
     const text = createSaveStore(fakeStorage()).exportText(fell);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state: fell });

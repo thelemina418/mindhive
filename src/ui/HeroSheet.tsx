@@ -17,7 +17,7 @@ import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
   within,
-  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
+  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
@@ -164,7 +164,7 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
         <p>{resting.length === 0 ? 'Every ability is in a slot.' : 'In no slot'}</p>
       </div>
       <div class="hero-foot">
-        <p>{won ? (thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : itemsOwed(s) > 0 ? 'One item to pick. The others are still to be found.' : 'A reliquary holds its item, the first taken on each shell past the gate.'}</p>
+        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : itemsOwed(s) > 0 ? 'One item to pick. The others are still to be found.' : 'A reliquary holds its item, the first taken on each shell past the gate.'}</p>
         <button type="button" class="hero-close" onClick={close}>
           Close
         </button>

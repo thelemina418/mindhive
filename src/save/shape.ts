@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot } from '../engine/engine';
+import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
 import { isNum } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -268,9 +268,9 @@ const byPlanet = (held: unknown, each: (x: unknown) => boolean): boolean => isPl
 const changesFit = (changes: unknown, played: number): boolean =>
   Array.isArray(changes) && changes.every((c: unknown) => isPlain(c) && isCount(c.step) && (c.step as number) <= played && typeof c.won === 'boolean' && (c.cell === undefined || typeof c.cell === 'string'));
 
-/** Whether `half` is absent, or a session's first half on a shell that fell with another marked: its id, its defeat's place among `defeats`, and the hive at its start and at the fall. */
+/** Whether `half` is absent, or a session's first half, by the hive another took over from: its shell, its defeat's place among `defeats` and the step of it, and the hive at its start and at the fall. */
 const halfFits = (half: unknown, defeats: number): boolean =>
-  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && startFits(half.from) && startFits(half.to) && [half.changes, half.before].every((c) => c === undefined || changesFit(c, (half.to as Plain).played as number)) && (half.held === undefined || (Array.isArray(half.held) && half.held.every((k) => typeof k === 'string'))));
+  half === undefined || (isPlain(half) && isShellId(half.shell) && isCount(half.defeat) && (half.defeat as number) < defeats && (half.fellAt === undefined || isCount(half.fellAt)) && startFits(half.from) && startFits(half.to) && [half.changes, half.before].every((c) => c === undefined || changesFit(c, (half.to as Plain).played as number)) && (half.held === undefined || (Array.isArray(half.held) && half.held.every((k) => typeof k === 'string'))));
 
 /** Whether `reliquaries` are each a shell's reliquaries taken, by place, none twice. */
 export const reliquariesFit = (reliquaries: unknown): boolean =>
@@ -293,6 +293,20 @@ function templateOf(s: GameState): GameState {
   return { ...fresh, orders, wax: {}, groundworks: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
+/** All a hive at rest keeps (`RestingHive`). */
+const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, wax: true, husks: true, hive: true };
+
+/** Whether the second slot is null, or bought: empty, or with a hive at rest that would make a game state in the place of the one that plays, on another shell and with another Hero. */
+function secondFits(s: GameState): boolean {
+  const { second } = s;
+  if (second === null) return true;
+  if (!isPlain(second) || (second.swapsAt !== 'fall' && second.swapsAt !== 'last')) return false;
+  const { hive } = second;
+  if (hive === null) return true;
+  if (!isPlain(hive) || !Object.keys(AT_REST).every((k) => k in hive) || hive.shell === s.ladder.shell) return false;
+  return (s.hero === null || hive.hero?.id !== s.hero.id) && isGameState({ ...playing(s, hive), second: null });
+}
+
 /** Whether a decoded `state` has a game state's shape. */
 export function isGameState(state: unknown): state is GameState {
   const s = state as GameState;
@@ -301,7 +315,7 @@ export function isGameState(state: unknown): state is GameState {
     ladderFits(state.ladder) &&
     fits(state, templateOf(s)) &&
     markFits(s.mark) &&
-    typeof s.autoSwarm === 'boolean' &&
+    secondFits(s) &&
     historyFits(s.history) &&
     habitsFit(s.habits) &&
     byPlanet(s.intentions, isCount) &&

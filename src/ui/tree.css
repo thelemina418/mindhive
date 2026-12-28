@@ -270,6 +270,12 @@
   stroke-linejoin: round;
 }
 
+/* A hive at rest: its band broken, a stroke to a side. */
+.tree-cell[data-rests] .here {
+  stroke-dasharray: 4.9 3.6;
+  stroke-dashoffset: -1.8;
+}
+
 /* One not met yet: the sheet's ground a shade darker, no hue and no sigil. */
 .tree-cell[data-known='false'] .hex {
   fill: color-mix(in srgb, var(--ink) 9%, var(--ground));

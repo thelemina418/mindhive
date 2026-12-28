@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, returnReport, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { alsoHeld, held, lastCell, staysOn } from './ground.test-helper';
+import { alsoHeld, held, lastCell } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
 
-/** Lilith's last cell taken in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes: with auto-swarm on and Gamaliel marked (the highest open, by default) the hive is on it by then. */
+/** `s` played through a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes. */
 const fellFrom = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
 };
-const swarmedOn = (): GameState => fellFrom(lastCell());
-/** The same fall with auto-swarm off: the hive stays on fallen Lilith. */
-const fallenLilith = (): GameState => fellFrom(staysOn(lastCell()));
+/** Lilith's heart taken with its last cell: the hive stays on it, fallen. */
+const fallenLilith = (): GameState => fellFrom(lastCell());
+/** The same, swarmed on by hand to Gamaliel, the highest open. */
+const swarmedOn = (): GameState => swarmAt(fallenLilith());
 
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
@@ -40,14 +41,13 @@ function standing(): GameState {
 
 const swarmAt = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock ?? 0 });
 
-describe('the swarm by itself (spec 06, Between shells)', () => {
-  it('flies to the highest open shell the moment its heart falls, its layout drawn from a seed derived from the last', () => {
+describe('the swarm (spec 06, Between shells)', () => {
+  it('flies to the highest open shell once a heart has fallen, its layout drawn from a seed derived from the last', () => {
     const before = lastCell();
     const s = swarmedOn();
     expect(s.ladder.shell).toBe('gamaliel');
     expect(s.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
     expect(s.map.seed).not.toBe(before.map.seed);
-    // The shell's layout, played on since the swarm for what was left of the session.
     expect(Object.keys(s.map.cells)).toEqual(Object.keys(layOut(s.map.seed, shellById('gamaliel')).cells));
     // Purely: the same fall swarms to the same seed.
     expect(swarmedOn().map.seed).toBe(s.map.seed);
@@ -60,8 +60,7 @@ describe('the swarm by itself (spec 06, Between shells)', () => {
     expect(s.banked).not.toBeNull();
   });
 
-  it('is off in a new game, and off, the hive stays on the shell, its husks stopped (#577)', () => {
-    expect(initialState(5).autoSwarm).toBe(false);
+  it('is never by itself: the hive stays on the shell, its husks stopped (#602)', () => {
     const s = fallenLilith();
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(true);
@@ -124,7 +123,6 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.ladder.shell).toBe('gamaliel');
     // Back to what every attempt on Gamaliel starts with (#482).
     expect(b.honey).toEqual(D(780));
-    // So the hive that arrives mid-session trains and works before any tending.
     expect(Object.values(b.buildings).map((x) => x.level)).toEqual([1, 1, 1, 1, 1, 1]);
     const lilith = swarmAt({ ...s, mark: 'lilith' });
     expect(lilith.buildings).toMatchObject({ armoury: { level: 1 }, chandlery: { level: 1 }, shrine: { level: 0 } });
@@ -152,24 +150,6 @@ describe('swarm by hand (spec 06, Swarm)', () => {
   });
 });
 
-describe('the return report of a session the hive swarmed in (spec 06, Between shells)', () => {
-  it('tells both halves: the fall and what changed on the shell, then the new shell’s lines under `arrived`', () => {
-    const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-    const ended = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
-    const lines = returnReport(ended);
-    const kinds = lines.map((l) => l.kind);
-    expect(lines[0]).toEqual({ kind: 'falls', name: 'Galleria banished', value: '1 min in', detail: null });
-    expect(kinds.indexOf('bounty')).toBeLessThan(kinds.indexOf('arrived'));
-    expect(lines[kinds.indexOf('arrived')]).toEqual({ kind: 'arrived', name: 'Braula', value: 'arrived 30 min ago', detail: null });
-    // Each half has its own honey line; ground was taken before the shell's fall alone, since no armoury stands on the new shell.
-    expect(kinds.filter((k) => k === 'honey')).toHaveLength(2);
-    expect(kinds.indexOf('ground')).toBeLessThan(kinds.indexOf('arrived'));
-    // The next session tells one shell again.
-    const next = acted(advanceTo(acted(ended, { type: 'dismiss', at: 30 * MIN }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 30 * MIN }), 40 * MIN), { type: 'endFocus', at: 40 * MIN });
-    expect(returnReport(next).map((l) => l.kind)).not.toContain('arrived');
-  });
-});
-
 describe('marking (spec 06, Between shells)', () => {
   it('follows the highest open shell as its fall leaves it, unless set by hand; a fresh start on the shell attempted is set by hand', () => {
     const on = swarmedOn();
@@ -184,46 +164,22 @@ describe('marking (spec 06, Between shells)', () => {
     expect(permits(on, { type: 'mark', shell: 'samael' })).toEqual({ refused: true });
   });
 
-  it('kept by hand, flies there at the fall', () => {
+  it('kept by hand, flies there, and is kept', () => {
     // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
-    const s = fellFrom({ ...lastCell(), mark: 'lilith' });
+    const s = swarmAt(fellFrom({ ...lastCell(), mark: 'lilith' }));
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(false);
     expect(s.mark).toBe('lilith');
   });
 });
 
-describe('auto-swarm (#577)', () => {
-  it('is turned on and off at any time once a shell has fallen, and is kept through a swarm', () => {
-    expect(permits(advanceTo(initialState(5), 0), { type: 'setAutoSwarm', on: true })).toEqual({ refused: true });
-    const fell = fallenLilith();
-    expect(permits(fell, { type: 'setAutoSwarm', on: false })).toEqual({ refused: true });
-    const on = acted(fell, { type: 'setAutoSwarm', on: true, at: 15 * MIN });
-    expect(on.autoSwarm).toBe(true);
-    // Turned on over a fallen shell it waits for the next heart: the swarm from here is still by hand.
-    expect(advanceTo(on, 16 * MIN).ladder.shell).toBe('lilith');
-    expect(swarmAt(on)).toMatchObject({ autoSwarm: true, ladder: { shell: 'gamaliel' } });
-    expect(swarmAt(fell).autoSwarm).toBe(false);
-    const focus = acted(on, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
-    // In a session too (#589): turned off before the heart falls, the hive stays.
-    expect(acted(focus, { type: 'setAutoSwarm', on: false, at: 15 * MIN })).toMatchObject({ autoSwarm: false, session: { mode: 'focus' } });
-  });
-
-  it('turned on during a session, takes the hive on the moment the heart falls (#589)', () => {
-    const s = staysOn(lastCell());
-    const begun = acted(advanceTo({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } }, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
-    expect(advanceTo(begun, 15 * MIN).ladder.shell).toBe('lilith');
-    const on = acted(begun, { type: 'setAutoSwarm', on: true, at: 0 });
-    expect(advanceTo(on, 15 * MIN)).toMatchObject({ ladder: { shell: 'gamaliel' }, session: { mode: 'focus' } });
-  });
-
-  it('counts this shell’s fall in the bounty of a next hive on it again (#589)', () => {
-    const again = { ...lastCell(), mark: 'lilith' as const };
-    expect(nextBounty(staysOn(again))).toBe(30);
-    expect(nextBounty(again)).toBe(8);
+describe('the next hive’s bounty (#589)', () => {
+  it('is what its shell would pay, under the vows taken for it', () => {
+    expect(nextBounty({ ...lastCell(), mark: 'lilith' })).toBe(30);
     const { ladder } = lastCell();
-    const beaten = { ...again, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] }, nextVows: { adamant: 1 as const } };
+    const beaten = { ...lastCell(), mark: 'lilith' as const, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
+    expect(nextBounty(beaten)).toBe(8);
     // A vow not fulfilled there pays the first bounty again.
-    expect(nextBounty(staysOn(beaten))).toBe(30);
+    expect(nextBounty({ ...beaten, nextVows: { adamant: 1 } })).toBe(30);
   });
 });

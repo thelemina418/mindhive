@@ -345,8 +345,16 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the foot of the Tree, and confirmed on a sheet that says what the hive earned and what it leaves unearned: abandoning a shell that stands pays no bounty; with auto-swarm on it happens by itself the moment a heart falls, even mid-session. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the foot of the Tree, and confirmed on a sheet that says what the hive earned and what it leaves unearned: abandoning a shell that stands pays no bounty. A hive never swarms by itself. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
+
+**Second hive**:
+The hive in the slot bought with royal jelly, beside the one that plays. One of the two is always **at rest**: nothing of it changes. Each has its own shell, Hero, honey, buildings and plan; royal jelly, Queen powers, renown and sphere powers are both's.
+_Avoid_: Alt, save slot, reserve, backup, other save
+
+**Swap**:
+The two hives changing places. By hand and free in tending. In a session the other hive **takes over**, once at most: as the heart falls, or once every cell is taken, as the player chose.
+_Avoid_: Auto-swarm (a hive never leaves its shell by itself), switch, rotate
 
 **Attempt**:
 A hive's time against one shell, from the swarm that brings it there to the next. The pacing law is judged per attempt.
@@ -415,10 +423,6 @@ _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level 
 **Serpent**:
 The line drawn on the Tree from Propylaia's gate up through each sphere redeemed, in the order they were. It shows the way climbed and does nothing.
 _Avoid_: Snake, progress bar, path (parked, and another thing)
-
-**Auto-swarm**:
-Whether the hive swarms by itself the moment a heart falls. Off until the player turns it on, on the Tree, in any mode; off, the hive stays when a heart falls, and plays on toward the shell's completion.
-_Avoid_: Auto-prestige, automation, auto-advance
 
 **Mark**:
 The player's choice, at any time, of the shell the next swarm goes to: the marked shell. Unless the player marks another, it is the highest open shell, so one always is. It was called scouting.

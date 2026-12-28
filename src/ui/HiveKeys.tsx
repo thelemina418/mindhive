@@ -60,7 +60,10 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, on
     const panel = document.querySelector('.column .panel');
     const page = document.querySelector('.tree-page');
     if (does.act === 'help') open.value = true;
-    else if (does.act === 'panel') {
+    else if (does.act === 'swap') {
+      if (!state.second?.hive) return false;
+      send({ type: 'swap' });
+    } else if (does.act === 'panel') {
       // From the panel back to where it came from: the map, or the Tree in its place.
       if (panel?.contains(document.activeElement)) (page === null ? toMap : toTree)();
       else (stayed.current?.isConnected ? stayed.current : panel === null ? null : controlsIn(panel)[0])?.focus();
@@ -158,6 +161,7 @@ export const keyLines = (state: GameState): readonly (readonly [readonly string[
   [['←', '→', '↑', '↓'], 'Walk the map, the panel or the plan'],
   [['p'], 'To the panel, and back'],
   [['t', 'm'], 'The plan or the map; Esc too goes to the map'],
+  ...(state.second?.hive ? [[['s'], 'Swap to the other hive, in tending'] as const] : []),
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
   [['h'], 'The Heart, then the shell’s'],
   [['f'], 'The front, a cell a press'],

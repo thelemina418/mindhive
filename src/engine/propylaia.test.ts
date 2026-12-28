@@ -6,20 +6,20 @@
 import { describe, expect, it } from 'vitest';
 import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { lastCell, propylaiaHold, staysOn } from './ground.test-helper';
+import { lastCell, propylaiaHold } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
 import { fakeStorage } from '../save/store.test-helper';
 
 const AT = 15 * 60_000;
 
-/** `s` with its shell fallen in a 15-minute untimed session, the hive swarming by itself to the shell marked, the report dismissed. */
+/** `s` with its shell fallen in a 15-minute untimed session, the report dismissed. */
 const fell = (s: GameState): GameState => {
   const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
 
-/** `s` fallen with the highest open shell marked, as a new game has it: the first tending on the shell above. */
-const swarmed = fell;
+/** `s` fallen, and swarmed from to the highest open shell: the first tending on the shell above. */
+const swarmed = (s: GameState): GameState => acted(fell(s), { type: 'swarm', at: AT });
 
 /** `state` exported and imported again through the save. */
 const reloaded = (state: GameState) => createSaveStore(fakeStorage()).importText(createSaveStore(fakeStorage()).exportText(state));
@@ -112,7 +112,7 @@ describe('a new game (#305)', () => {
   });
 
   it('pays the shell’s bounty when it falls, opens Lilith, and waits there for the first swarm, by hand to Lilith (#503)', () => {
-    const down = fell(staysOn(lastCell('propylaia')));
+    const down = fell(lastCell('propylaia'));
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
     expect(goal(down)).toBe('Swarm to Galleria');
@@ -130,10 +130,10 @@ describe('a new game (#305)', () => {
     expect(goal(b)).toBe("Banish Galleria");
     // The whole loop in the first session or two: the shell's bounty buys the first Queen powers.
     expect(permits(b, { type: 'buyPower', power: 'Venus' })).toBe(true);
-    // Taken again, the shell falls as any shell does: with auto-swarm on, the hive swarms on by itself.
+    // Taken again, the shell falls as any shell does.
     const again = fell({ ...lastCell('propylaia'), ladder: b.ladder.shell === 'lilith' ? { ...b.ladder, shell: 'propylaia' } : b.ladder });
     expect(again.ladder.defeats).toHaveLength(2);
-    expect(again.ladder.shell).toBe('lilith');
+    expect(goal(again)).toBe('Swarm to Galleria');
   });
 });
 

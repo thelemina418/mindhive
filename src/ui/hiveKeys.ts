@@ -15,7 +15,7 @@ export type KeyAct =
   | { readonly act: 'zoom'; readonly by: number }
   | { readonly act: 'jump'; readonly to: Jump; readonly back: boolean }
   | { readonly act: 'raise'; readonly nth: number }
-  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'tree' };
+  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'tree' | 'swap' };
 
 /** Where a jump goes: the hearts, the cells of the front, or the shell's demons. */
 export type Jump = 'heart' | 'front' | 'demon';
@@ -48,6 +48,7 @@ export function readKey(e: Pressed, on: boolean): KeyAct | null {
   if (key === 'p') return { act: 'panel' };
   if (key === 'm') return { act: 'map' };
   if (key === 't') return { act: 'tree' };
+  if (key === 's') return { act: 'swap' };
   if (key === '?') return { act: 'help' };
   return /^[1-9]$/.test(key) ? { act: 'raise', nth: Number(key) - 1 } : null;
 }

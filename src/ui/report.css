@@ -172,7 +172,7 @@
   letter-spacing: -0.01em;
 }
 
-/* After a swarm by itself, the new shell's half opens under its name and when the hive arrived, over a ruled line (spec 06, Between shells). */
+/* Where the other hive took over, its half opens under its shell's name and when it did, over a ruled line (#602). */
 .report .report-line[data-kind='arrived'] {
   margin-top: 0.625rem;
   padding-top: 0.625rem;

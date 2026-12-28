@@ -2,8 +2,8 @@
  * The ground played back (#594): how each cell of a shell changed hands, from
  * a start to an end, for the small map on the return report and on the sheet
  * that confirms a swarm. Nothing is kept for it but the changes the hive
- * already keeps (`hive.changes`) and, for a shell that fell with auto-swarm
- * on, the ground as it stood at the fall (`FirstHalf.held`): the ground at
+ * already keeps (`hive.changes`) and, for a hive another
+ * took over from, the ground as it stood then (`FirstHalf.held`): the ground at
  * the start is the ground at the end with each change undone. Pure.
  */
 import type { HandChange } from './hive-state';
@@ -65,7 +65,7 @@ export function sessionReplay(state: GameState): Replay | null {
   if (run === null || (half !== undefined && half.held === undefined)) return null;
   const { all, seconds } = run;
   const before = half?.changes?.length ?? 0;
-  const first = half ? stretch(half.shell, half.held!, all.slice(0, before), run.falls[0]!) : undefined;
+  const first = half ? stretch(half.shell, half.held!, all.slice(0, before), run.over!) : undefined;
   const last = stretch(state.ladder.shell, heldNow(state), all.slice(before), seconds);
   return first === null || last === null ? null : { seconds, stretches: first ? [first, last] : [last] };
 }
@@ -85,11 +85,11 @@ export function hiveReplay(state: GameState): HiveReplay | null {
   return lifeOf(state.ladder.shell, heldNow(state), changes, played, cellsTaken, cellsLost, fallen(state) ? fellAt : null);
 }
 
-/** The hive that swarmed by itself, played back whole to the fall; null where the half kept too little. */
-const halfReplay = ({ shell, held, before, changes, to }: FirstHalf): HiveReplay | null =>
-  held === undefined ? null : lifeOf(shell, held, [...(before ?? []), ...(changes ?? [])], to.played, to.cellsTaken, to.cellsLost, to.played);
+/** The hive another took over from, played back whole; null where the half kept too little. */
+const halfReplay = ({ shell, held, before, changes, fellAt, to }: FirstHalf): HiveReplay | null =>
+  held === undefined ? null : lifeOf(shell, held, [...(before ?? []), ...(changes ?? [])], to.played, to.cellsTaken, to.cellsLost, fellAt ?? to.played);
 
-/** The hive whose shell fell in the session the return report shows, whole: the one it swarmed from, else the one it is on; null where none fell. */
+/** The hive whose shell fell in the session the return report shows, whole: the one another took over from, else the one that plays; null where none fell. */
 export function fallReplay(state: GameState): HiveReplay | null {
   const r = state.report;
   if (r?.from === undefined) return null;

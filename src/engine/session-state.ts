@@ -69,24 +69,26 @@ export interface Session {
    */
   readonly stretch: Away;
   readonly paused: boolean;
-  /** The hive as it stood when the focus session began or the breather was taken, or as it arrived on a shell it swarmed to since; null in tending, and in a session from an older save. */
+  /** The hive as it stood when the focus session began or the breather was taken, or the other hive as it took over since; null in tending, and in a session from an older save. */
   readonly from: ReportStart | null;
-  /** The half played on a shell that fell with another marked, when the hive swarmed by itself during it (spec 06, Between shells: The return report). */
+  /** What the first hive played of it, when the other took over during it (spec 09, The second hive). */
   readonly half?: FirstHalf;
 }
 
 /**
- * The first half of a session or breather in which the hive swarmed by
- * itself: the shell that fell, its defeat's place in `ladder.defeats`, and
- * the hive as it stood at the half's start and at the fall, and the cells
- * that changed hands between them, for the ticks of the session's line
- * (absent from a half an older save kept). For the hive to be played back
- * whole (#594), the changes before the half began and the cells held at the
- * fall, absent from a half kept before that.
+ * The first half of a session or breather in which the other hive took over:
+ * the shell it was played on, the place of its defeat in `ladder.defeats` and
+ * the step of the fall (absent from a half an older save kept, which ended
+ * with it), the hive as it stood at the half's start and at its end, and the
+ * cells that changed hands between them, for the ticks of the session's line
+ * (absent from an older save's too). For the hive to be played back
+ * whole (#594), the changes before the half began and the cells held at its
+ * end, absent from a half kept before that.
  */
 export interface FirstHalf {
   readonly shell: ShellId;
   readonly defeat: number;
+  readonly fellAt?: number;
   readonly from: ReportStart;
   readonly to: ReportStart;
   readonly changes?: readonly HandChange[];

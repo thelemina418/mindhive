@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { attemptEarned, advanceTo, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
-import { army, lastCell, oneMoreOnShell, staysOn } from './ground.test-helper';
+import { army, lastCell, oneMoreOnShell } from './ground.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
@@ -17,14 +17,14 @@ describe('what the attempt earned (#579)', () => {
   });
 
   it('is the bounty and the renown once it has fallen, its completion still to take, as they were paid', () => {
-    const was = army(oneMoreOnShell(staysOn(lastCell()), D(1e12)));
+    const was = army(oneMoreOnShell(lastCell(), D(1e12)));
     const s = played({ ...was, hero: warrior });
     expect(attemptEarned(s)).toMatchObject({ bounty: { amount: 30, earned: true }, completion: { amount: 15, earned: false }, renown: { hero: 'warrior', amount: 2, earned: true }, jelly: 30 });
     expect(s.jelly.toNumber() - was.jelly.toNumber()).toBe(30);
   });
 
   it('holds the completion once its last cell is taken', () => {
-    const s = played(staysOn(lastCell()));
+    const s = played(lastCell());
     expect(attemptEarned(s)).toMatchObject({ completion: { amount: 15, earned: true }, jelly: 45 });
     expect(s.jelly.toNumber()).toBe(45);
   });

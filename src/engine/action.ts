@@ -4,7 +4,7 @@
  */
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, TrainedCaste, VowId, Want, WorkKind } from './state';
+import type { Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, VowId, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
@@ -81,8 +81,14 @@ export type Action =
   | { readonly type: 'swarm'; readonly at: number }
   /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Marking). */
   | { readonly type: 'mark'; readonly shell: ShellId; readonly at: number }
-  /** Auto-swarm on or off (#577): whether the hive leaves for the marked shell the moment a heart falls. */
-  | { readonly type: 'setAutoSwarm'; readonly on: boolean; readonly at: number }
+  /** The slot for a second hive bought with royal jelly, once (spec 09, The second hive; #602). */
+  | { readonly type: 'buySlot'; readonly at: number }
+  /** A second hive begun as the next one is planned, the first at rest as it stands. */
+  | { readonly type: 'beginSecond'; readonly at: number }
+  /** The two hives changed about: the one at rest plays. */
+  | { readonly type: 'swap'; readonly at: number }
+  /** When the hive at rest takes over in a session: at the heart's fall, or the last cell. */
+  | { readonly type: 'setSwapsAt'; readonly swapsAt: SwapsAt; readonly at: number }
   /** One level of a planet's Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
   | { readonly type: 'buyPower'; readonly power: Planet; readonly at: number }
   /** On the Tree, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */

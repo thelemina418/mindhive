@@ -1,8 +1,8 @@
-/** What the map keeps from frame to frame, let go when the ground is new (#471): a swarm in tending, in a session or in a breather lays out another map, and nothing drawn on the last one is carried onto it. */
+/** What the map keeps from frame to frame, let go when the ground is new (#471): a swarm in tending, or another hive taking over in a session or a breather (#602), puts another map in its place, and nothing drawn on the last one is carried onto it. */
 import { describe, expect, it } from 'vitest';
 import { advanceTo, fallen, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell, staysOn } from '../engine/ground.test-helper';
+import { lastCell, withSecond } from '../engine/ground.test-helper';
 import { flourish } from './flourish';
 import { happen } from './happenings';
 import { settle } from './marks';
@@ -10,27 +10,24 @@ import { hatchingOf } from './NextBee';
 
 const MIN = 60_000;
 
-/** Lilith's last cell, a deposit in the ground held, with `shell` marked for its fall. */
-const falling = (shell: ShellId): GameState => {
-  const s = lastCell();
-  return shell === 'gamaliel' ? s : acted({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } }, { type: 'mark', shell, at: 0 });
-};
+/** A shell's last cell, a deposit in the ground held, with a hive on `shell` at rest beside it. */
+const falling = (shell: ShellId): GameState => withSecond(lastCell(shell === 'lilith' ? 'gamaliel' : 'lilith'), shell);
 
 /** Swarmed by hand in tending: fallen Lilith left for `shell`. */
 function inTending(shell: ShellId): [GameState, GameState] {
-  const begun = acted(advanceTo(staysOn(lastCell()), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+  const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   const fell = acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN }, ...(shell === 'gamaliel' ? [] : [{ type: 'mark' as const, shell, at: 15 * MIN }]));
   expect(fallen(fell)).toBe(true);
   return [fell, acted(fell, { type: 'swarm', at: 15 * MIN })];
 }
 
-/** Swarmed by itself as the shell falls in the first second of a focus session. */
+/** The other hive taking over as the shell falls in the first second of a focus session. */
 function inSession(shell: ShellId): [GameState, GameState] {
   const begun = acted(advanceTo(falling(shell), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
   return [begun, advanceTo(begun, 5_000)];
 }
 
-/** Swarmed by itself as the shell falls in the first second of a breather, the breather banked by a session played before its last cell was set by hand. */
+/** The other hive taking over as the shell falls in the first second of a breather, the breather banked by a session played before its last cell was set by hand. */
 function inBreather(shell: ShellId): [GameState, GameState] {
   const last = falling(shell);
   const rested = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
@@ -40,9 +37,15 @@ function inBreather(shell: ShellId): [GameState, GameState] {
   return [taken, advanceTo(taken, 15 * MIN + 5_000)];
 }
 
-const SWARMS = { 'in tending': inTending, 'in a session': inSession, 'in a breather': inBreather } as const;
+/** The two hives swapped by hand in tending. */
+function byHand(shell: ShellId): [GameState, GameState] {
+  const at = advanceTo(falling(shell), 0);
+  return [at, acted(at, { type: 'swap', at: 0 })];
+}
 
-describe.each(Object.entries(SWARMS))('a swarm %s (#471)', (_, swarmed) => {
+const CHANGES = { 'a swarm in tending': inTending, 'a swap in tending': byHand, 'another hive taking over in a session': inSession, 'another hive taking over in a breather': inBreather } as const;
+
+describe.each(Object.entries(CHANGES))('%s (#471)', (_, swarmed) => {
   // On to another shell, and to a fresh one of the same: only the ground's seed tells the second from the first.
   it.each(['gamaliel', 'lilith'] as const)('to %s leaves no mark on a cell the hive doesn’t hold, now or later', (shell) => {
     const [before, after] = swarmed(shell);

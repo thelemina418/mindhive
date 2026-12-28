@@ -7,7 +7,7 @@
  */
 import { fallen } from './front';
 import { renownAt, renownFrom } from './hero-trees';
-import { bountyNow, completed, completionPays, paid, pastTheGate } from './ladder';
+import { bountyNow, completed, completionPays, fallOf, paid, pastTheGate } from './ladder';
 import { shellOf } from './shells';
 import type { GameState, HeroId } from './state';
 
@@ -36,7 +36,7 @@ export function attemptEarned(state: GameState): AttemptEarned {
   const { ladder, hero } = state;
   const { tally } = state.hive;
   const fell = fallen(state);
-  const last = ladder.defeats.length - 1;
+  const last = fallOf(state);
   const bounty = { amount: fell ? paid(ladder.defeats, last) : bountyNow(state), earned: fell };
   const whole = tally.completionJelly > 0;
   const completion = whole ? { amount: tally.completionJelly, earned: true } : pastTheGate(state) || completed(state, ladder.shell) ? null : { amount: completionPays(shellOf(state)), earned: false };
