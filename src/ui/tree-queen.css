@@ -101,8 +101,10 @@
   color: var(--ink);
 }
 
-.queen-open {
+/* The way in to a sheet: never honey, for nothing is bought by pressing it (#586). */
+.way-in {
   flex: none;
+  min-width: 9.5rem;
   display: grid;
   gap: 0.125rem;
   padding: 0.5rem 1rem;
@@ -110,16 +112,10 @@
   line-height: 1.125rem;
 }
 
-.queen-open b {
+.way-in b {
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.375rem;
-}
-
-/* One may be bought now. */
-.queen-open[data-ready] {
-  background: var(--honey);
-  color: var(--on-honey);
 }
 
 /* ---------- The Queen's sheet. ---------- */
@@ -152,6 +148,17 @@
   text-wrap: pretty;
 }
 
+.queen-sheet .queen-jelly {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.queen-sheet .queen-jelly .goods {
+  width: 2rem;
+  height: 2rem;
+}
+
 .queen-sheet .queen-jelly b {
   font-size: 1.5rem;
   font-weight: 500;
@@ -176,7 +183,7 @@
     gap: 0.75rem 1rem;
   }
 
-  .queen-open {
+  .way-in {
     flex: 1 1 100%;
     display: flex;
     align-items: baseline;

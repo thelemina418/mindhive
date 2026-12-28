@@ -1,6 +1,6 @@
 /**
  * The Tree (spec 06, The Tree; Between shells): the ladder drawn as the Tree
- * of Life, a panel of tending where the next shell is marked. Its numbers
+ * of Life, where the next shell is marked. Its numbers
  * are pure readouts (`ladderReadout`, `shellReadout`). Pure.
  */
 import { bounty, defeatsOf, highestFallen, opens } from './ladder';
@@ -8,7 +8,6 @@ import { LAST_NAMED, SHELLS, shellAt, shellById, type ShellId } from './shells';
 import { swarmsTo } from './swarm';
 import { boundOn } from './vows';
 import { fallen } from './front';
-import { regnumLine } from './regnum';
 import type { GameState } from './state';
 
 /**
@@ -17,8 +16,7 @@ import type { GameState } from './state';
  * the player has met it (`known`: open, or the one after those), its defeats
  * so far, what it would pay (on the shell attempted, its fall under the vows
  * bound now; on any other, or once the shell has fallen, under those taken for the
- * next attempt), whether it is marked, whether it is the shell attempted now, and on
- * Lilith Regnum's line (`regnumLine`), null on every other.
+ * next attempt), whether it is marked, and whether it is the shell attempted now.
  */
 export interface ShellReadout {
   readonly shell: ShellId;
@@ -30,7 +28,6 @@ export interface ShellReadout {
   readonly bounty: number;
   readonly marked: boolean;
   readonly here: boolean;
-  readonly virtue: string | null;
 }
 
 /** `shell` as the Tree reads it, from the ladder's defeats, the vows bound and taken, and the mark. */
@@ -40,7 +37,7 @@ export function shellReadout(state: GameState, shell: ShellId): ShellReadout {
   const before = defeatsOf(defeats, s.id);
   const here = s.id === state.ladder.shell;
   const vows = here && !fallen(state) ? state.vows : boundOn(s.id, defeats, state.nextVows);
-  return { shell: s.id, name: s.name, averse: s.averse, open: opens(defeats, s.id), known: s.place <= highestFallen(defeats) + 2, defeats: before, bounty: bounty(s, defeats, vows), marked: s.id === swarmsTo(state), here, virtue: s.id === 'lilith' ? regnumLine(state) : null };
+  return { shell: s.id, name: s.name, averse: s.averse, open: opens(defeats, s.id), known: s.place <= highestFallen(defeats) + 2, defeats: before, bounty: bounty(s, defeats, vows), marked: s.id === swarmsTo(state), here };
 }
 
 /** The highest numbered shell open (`Shell 11` and up), or null while Thaumiel has not fallen. Every numbered shell below it has fallen. */

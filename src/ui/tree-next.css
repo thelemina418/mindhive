@@ -1,0 +1,318 @@
+/* The Tree's header, the vows (`Vows.tsx`) and the powers of the spheres with the sheet that lists them (`Spheres.tsx`; #586). Imported after tree-queen.css. */
+
+.tree-title {
+  grid-column: 1 / -1;
+  margin: 0 0 0.875rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- The vows: a row each, its hardship and its pay as two figures, its level between its steps. ---------- */
+
+.vows .tree-head span {
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.vows-wait {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+
+.vow {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 5.75rem 4rem 7.25rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 3.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.vow .hex-cell {
+  --hex: 2.5rem;
+  pointer-events: none;
+}
+
+/* Taken: its cell filled with ink, as what is on is. */
+.vow[data-taken] .hex-cell {
+  color: var(--ground);
+}
+
+.vow[data-taken] .face > :is(.ground, .edge) {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.vow p {
+  margin: 0;
+}
+
+.vow b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.vow p > span {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--soft);
+}
+
+.lock-sign {
+  width: 0.625rem;
+  height: 0.8125rem;
+  margin-right: 0.3125rem;
+  vertical-align: -0.0625rem;
+}
+
+.vow-figure {
+  grid-column: 3;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.vow-figure.pays {
+  grid-column: 4;
+}
+
+.vow-figure b {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 1.125rem;
+}
+
+/* Before it is taken, what it would do. */
+.vow:not([data-taken]) .vow-figure b {
+  font-weight: 500;
+}
+
+.vow-steps {
+  grid-column: 5;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr 2.25rem;
+  align-items: center;
+  text-align: center;
+}
+
+.vow-steps button {
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.vow-steps output {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.vow-steps .none {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.vow-sign {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.next-hive .vows-bound {
+  color: var(--soft);
+}
+
+.next-hive .vows-bound[data-taken] {
+  gap: 0.75rem;
+  color: var(--ink);
+}
+
+.vows-bound > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ---------- The powers of the spheres: those active, as the Queen's stand. ---------- */
+
+.sphere-emblem {
+  flex: none;
+  width: 5rem;
+}
+
+.sphere-emblem .cell-emblem {
+  display: block;
+  width: 100%;
+}
+
+.spheres-place .queen-row ul {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.spheres-place .queen-row li {
+  display: block;
+}
+
+.spheres-place .queen-row li :is(b, span) {
+  display: block;
+}
+
+.spheres-place .queen-row li b {
+  font-size: 1rem;
+}
+
+/* ---------- The sheet: each of them, active or with what it needs. ---------- */
+
+.spheres-sheet h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.spheres-sheet > section {
+  margin-top: 1.25rem;
+}
+
+.spheres-sheet h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.spheres-sheet p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+
+.sphere-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Regnum's steps: cells that share their edges, as the ground they are is; those the hive has filled with ink. */
+.sphere-steps {
+  display: flex;
+  margin: 1rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sphere-steps li {
+  flex: 0 0 3.25rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.sphere-steps svg {
+  display: block;
+  width: calc(100% * 91 / 86.6);
+  margin-left: calc(100% * -2.2 / 86.6);
+}
+
+.sphere-steps .cell {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.sphere-steps text {
+  fill: currentColor;
+  font-size: 34px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.sphere-steps [data-next] {
+  color: var(--ink);
+}
+
+.sphere-steps [data-held] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sphere-steps [data-held] .cell {
+  fill: var(--ink);
+  stroke: var(--ground);
+}
+
+.sphere-steps [data-held] text {
+  fill: var(--ground);
+}
+
+.spheres-sheet ul {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deed {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4375rem 0;
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+}
+
+.deed p + p {
+  flex: none;
+  text-align: right;
+}
+
+.deed b {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+
+.deed[data-held] {
+  color: var(--ink);
+}
+
+.deed[data-held] b {
+  font-weight: 600;
+}
+
+/* Less room: a vow's figures under its name, side by side. */
+@container (max-width: 34.99rem) {
+  .vow {
+    grid-template-columns: 2.5rem auto minmax(0, 1fr) 7.25rem;
+    padding: 0.4375rem 0;
+    row-gap: 0.25rem;
+  }
+
+  .vow-told {
+    grid-column: 2 / 4;
+  }
+
+  .vow-steps {
+    grid-area: 1 / 4;
+  }
+
+  .vow-figure {
+    grid-area: 2 / 2;
+  }
+
+  .vow-figure.pays {
+    grid-area: 2 / 3;
+  }
+}

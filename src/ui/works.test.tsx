@@ -52,6 +52,8 @@ describe('ordering a Work', () => {
     const early = playing(hive(2));
     pick(early, '1,0');
     expect(textOf(works(early)!.querySelector('.works-count'))).toBe('0/0');
+    // Which level of the Lodge allows the next, there without pointing at any (#587).
+    expect(textOf(works(early)!.querySelector('.works-next'))).toBe('first at Lodge 3');
     expect([...works(early)!.querySelectorAll('[data-work]')].map((b) => b.getAttribute('aria-disabled'))).toEqual(Array(5).fill('true'));
     expect(read(early, 'granary')).toBe('The Lodge allows the first at level 3.');
     expect(card(early, 'Build a Work')).toBeNull();

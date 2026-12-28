@@ -13,6 +13,7 @@ import { CellEmblem } from './CellEmblem';
 import { span } from './format';
 import { Portrait } from './heroArt';
 import { HERO_NAMES } from './heroWords';
+import { JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { lookOf } from './sigils';
 
@@ -20,6 +21,8 @@ import { lookOf } from './sigils';
 interface Line {
   readonly name: string;
   readonly value: string;
+  /** Whether it is an amount of royal jelly. */
+  readonly jelly?: boolean;
   readonly earned: boolean;
 }
 
@@ -29,11 +32,11 @@ export function earnedLines(s: GameState): readonly Line[] {
   const { name } = shellOf(s);
   const left = Object.values(s.map.cells).filter((c) => c.side === 'shell').length;
   return [
-    { name: `${name} banished`, value: `${bounty.amount} royal jelly`, earned: bounty.earned },
+    { name: `${name} banished`, value: String(bounty.amount), jelly: true, earned: bounty.earned },
     ...(renown === null ? [] : [{ name: `Renown for the ${HERO_NAMES[renown.hero]}`, value: String(renown.amount), earned: renown.earned }]),
     // Once the heart has fallen its other cells are still there to take; before, there is the heart to take first.
-    ...(completion === null || (!completion.earned && !playsOn(s)) ? [] : [{ name: completion.earned ? 'Its every cell taken' : `Its last ${left === 1 ? 'cell' : `${left} cells`}`, value: `${completion.amount} royal jelly`, earned: completion.earned }]),
-    ...(reliquaries.taken === 0 ? [] : [{ name: reliquaries.taken === 1 ? 'A reliquary' : `${reliquaries.taken} reliquaries`, value: reliquaries.jelly === 0 ? 'honey' : `${reliquaries.jelly} royal jelly`, earned: true }]),
+    ...(completion === null || (!completion.earned && !playsOn(s)) ? [] : [{ name: completion.earned ? 'Its every cell taken' : `Its last ${left === 1 ? 'cell' : `${left} cells`}`, value: String(completion.amount), jelly: true, earned: completion.earned }]),
+    ...(reliquaries.taken === 0 ? [] : [{ name: reliquaries.taken === 1 ? 'A reliquary' : `${reliquaries.taken} reliquaries`, value: reliquaries.jelly === 0 ? 'honey' : String(reliquaries.jelly), jelly: reliquaries.jelly > 0, earned: true }]),
   ];
 }
 
@@ -55,7 +58,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
             {those.map((l) => (
               <div key={l.name}>
                 <dt>{l.name}</dt>
-                <dd>{l.value}</dd>
+                <dd>{l.jelly ? <JellyAmount>{l.value}</JellyAmount> : l.value}</dd>
               </div>
             ))}
           </dl>
@@ -75,6 +78,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
       </p>
       {jelly > 0 && (
         <p class="swarm-jelly">
+          <JellyMark />
           <b>{jelly}</b> royal jelly earned
         </p>
       )}

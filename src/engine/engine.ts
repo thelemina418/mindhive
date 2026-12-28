@@ -71,8 +71,8 @@ export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type Alman
 export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
 export { breatherRate, huskPace, realSeconds, secondsAhead } from './rates';
 export { between, stepAhead, type Between } from './between';
-export { begunWithRegnum, regnumReach, regnumLine, regnumMilestone, regnumRank } from './regnum';
-export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
+export { begunWithRegnum, regnumReach, regnumMilestone, regnumReadout, regnumRank } from './regnum';
+export { ACHIEVEMENT_NAME, achievementFactor, achievementReadout, achievementRows, achievementsHeld, type AchievementId, type AchievementReadout, type AchievementRow, type Rate } from './achievements';
 export { isIntention, mayOwn, nameTaken, nextHabitId, OWN_LINE_MOST } from './habits';
 export { bankedFor, elapsedSeconds, pastPlanSeconds, plannedBegin, plannedBreather, plannedEndReached, remainingSeconds, secondsToAnnouncedEnd, sessionBreather } from './focus';
 export { isFocusLength, isNewHabit, lastLabel, planDraft, settlePlan, type NewHabit, type PlanChange, type PlanDraft, type PlanRefusal, type SettledPlan } from './plan';
@@ -90,7 +90,7 @@ export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHo
 export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
 export { jellyGiven, offered, powerPrice } from './queen';
 export { boundOn, isVowId, showsVows, vowUnrest, vowBrood, vowLevel, vowsTaken } from './vows';
-export { boundWords, roman, vowedShell, vowOpen, vowReadout, type VowReadout, type VowsReadout } from './vow-taking';
+export { boundWords, roman, VOW_NAME, vowedShell, vowOpen, vowReadout, type VowReadout, type VowsReadout } from './vow-taking';
 export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';

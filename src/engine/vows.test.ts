@@ -46,15 +46,16 @@ describe('the vows offered (spec 09, What lasts)', () => {
     expect(showsVows(lastCell())).toBe(false);
     const once = firstFall();
     expect(showsVows(once)).toBe(true);
-    // Gamaliel, never beaten, is marked.
+    // Samael, never beaten, is marked.
     expect(vowedShell(once)).toBeNull();
-    expect(vowReadout(once)).toBeNull();
+    // They are read there all the same (#586): what each would do, nothing it would pay.
+    expect(vowReadout(once)).toMatchObject({ shell: 'Samael', beaten: false, vows: [{ level: 0, figure: '×1.4', pays: null }, { figure: '+2', pays: null }, { figure: '×0.65', pays: null }] });
     expect(permits(once, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ refused: true });
     expect(vowedShell(again())).toBe('lilith');
     expect(permits(again(), { type: 'takeVow', vow: 'adamant', level: 1 })).toBe(true);
   });
 
-  it('are taken and set aside for the next attempt in any tending, and wait in focus', () => {
+  it('are taken and set aside for the next attempt at any time, a session’s too (#586)', () => {
     const b = again();
     const taken = take(b, { adamant: 1 });
     expect(taken.nextVows).toEqual({ adamant: 1 });
@@ -64,7 +65,14 @@ describe('the vows offered (spec 09, What lasts)', () => {
     expect(aside.nextVows).toEqual({});
     expect(permits(aside, { type: 'setAsideVow', vow: 'adamant' })).toEqual({ refused: true });
     const focus = acted(b, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: AT });
-    expect(permits(focus, { type: 'takeVow', vow: 'adamant', level: 1 })).toEqual({ waits: 'focus' });
+    const during = acted(focus, { type: 'takeVow', vow: 'adamant', level: 1, at: AT });
+    expect(during.nextVows).toEqual({ adamant: 1 });
+    expect(during.vows).toEqual({});
+    expect(during.session.mode).toBe('focus');
+    expect(acted(during, { type: 'setAsideVow', vow: 'adamant', at: AT }).nextVows).toEqual({});
+    // A shell is marked then as well; the swarm by hand still waits.
+    expect(acted(during, { type: 'mark', shell: 'propylaia', at: AT }).mark).toBe('propylaia');
+    expect(permits(during, { type: 'swarm' })).toEqual({ waits: 'focus' });
   });
 
   it('are bound at the swarm until the next, and taken no longer once bound', () => {
@@ -85,18 +93,19 @@ describe('the vows offered (spec 09, What lasts)', () => {
     const base = fulfilled({}, 'propylaia');
     const s = acted(take(base, { vigil: 1 }), { type: 'mark', shell: 'propylaia', at: AT });
     expect(permits(s, { type: 'takeVow', vow: 'vigil', level: 1 })).toEqual({ refused: true });
-    expect(vowReadout(s)!.vows.map((v) => v.acts)).toEqual([true, false, true]);
+    expect(vowReadout(s).vows.map((v) => v.acts)).toEqual([true, false, true]);
     expect(swarmed(take(s, { adamant: 1 })).vows).toEqual({ adamant: 1 });
   });
 
   it('reads each vow on the shell: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
-    const next = 'II opens when fulfilled at I';
+    const next = 'II needs a shell banished at I';
     expect(vowReadout(take(again(), { ascesis: 1 }))).toEqual({
       shell: 'Lilith',
+      beaten: true,
       vows: [
-        { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, effect: 'shell recovery ×1.4', pays: 30, next },
-        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, effect: 'unrest starts at 2', pays: 30, next },
-        { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, effect: 'brood ×0.65', pays: 30, next },
+        { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, word: 'shell recovery', figure: '×1.4', pays: 30, next },
+        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, word: 'unrest', figure: '+2', pays: 30, next },
+        { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, word: 'brood', figure: '×0.65', pays: 30, next },
       ],
     });
   });
@@ -124,12 +133,12 @@ describe('the vows in levels (spec 06, Vows in levels)', () => {
   });
 
   it('reads what a level pays: each not yet fulfilled on the shell, whatever fell elsewhere', () => {
-    const paid = (s: GameState, vows: Vows) => vowReadout(take(s, vows))!.vows[0]!.pays;
+    const paid = (s: GameState, vows: Vows) => vowReadout(take(s, vows)).vows[0]!.pays;
     // Adamant I fulfilled on Propylaia opens II, and pays for both on Lilith.
     expect(paid(fulfilled({ adamant: 1 }, 'propylaia'), { adamant: 2 })).toBe(60);
     expect(paid(fulfilled({ adamant: 1 }), { adamant: 2 })).toBe(30);
     expect(paid(fulfilled({ adamant: 1 }), { adamant: 1 })).toBe(0);
-    expect(vowReadout(fulfilled({ adamant: 3 }))!.vows[0]).toMatchObject({ open: 3, next: null });
+    expect(vowReadout(fulfilled({ adamant: 3 })).vows[0]).toMatchObject({ open: 3, next: null });
   });
 
   it('brings the Grimoire’s Vow with the first shell fallen', () => {

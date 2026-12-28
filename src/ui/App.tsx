@@ -22,6 +22,7 @@ import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
+import { HoneyMark } from './goodsArt';
 import { Jelly } from './Jelly';
 import { TreePage } from './Tree';
 import { Watch } from './Watch';
@@ -183,7 +184,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
           <div class="ledgers">
             <p class="ledger" data-slot="honey">
-              <span class="name">Honey</span>
+              <HoneyMark />
+              <span class="visually-hidden">Honey</span>
               <span class="sep"> · </span>
               <span class="value">
                 <span class="figure">{ledger.honey}</span> · <span class="rate">{ledger.rate}</span>

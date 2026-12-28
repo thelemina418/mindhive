@@ -1,5 +1,5 @@
 ---
-status: amended by spec 09 (no kit; the act of scouting is called marking) and by #577 (the hive swarms by itself only with auto-swarm on, which is off until turned on)
+status: amended by spec 09 (no kit; the act of scouting is called marking) and by #577 (the hive swarms by itself only with auto-swarm on, which is off until turned on), and by #586 (a shell is marked and a vow taken at any time, a session's too: neither touches the hive that is playing, and only the swarm by hand waits for tending)
 ---
 # The next attempt is planned in tending
 

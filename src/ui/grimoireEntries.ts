@@ -298,14 +298,14 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, taken on the Tree while a shell already banished is marked, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
+      `A hardship you bind the next attempt to, taken on the Tree, on a shell already banished, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
       `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, the shell’s unrest starts ${TUNING.vows.unrest} steps higher, where it sends surges; Ascesis, the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
     title: 'Achievement',
     body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The Tree lists those held, and the return report names one as it is won.',
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The Tree’s Sphere powers list them all, and the return report names one as it is won.',
       'Nothing waits on one, and no swarm takes one away.',
     ],
   },
@@ -332,9 +332,9 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     ],
   },
   Virtue: {
-    title: 'Virtue',
+    title: 'Sphere power',
     body: [
-      `What banishing a shell leaves the hive for good. There is one, Regnum, granted when Lilith is first banished: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree reads it on Lilith.`,
+      `What banishing a shell leaves the hive for good. There is one, Regnum, granted when Lilith is first banished: each attempt begins holding more of the shell’s shallowest ground, nearest the Heart. It begins with one cell; all credited focus adds the next at ${regnumMilestone(2)} hours, then at ${regnumMilestone(3)}, ${regnumMilestone(4)} and on. Nothing takes one away. The Tree’s Sphere powers read it.`,
     ],
   },
 };
