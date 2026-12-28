@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, fallen, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, swarmsTo, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { between, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -169,6 +169,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
+  const next = takesOverNext(s);
   const lines = disclose(page.current, s, hekate);
   // The cell the Inspector reads; with none, its block is where Hekate's lines are shown (#346), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
@@ -215,11 +216,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             <span class="sep"> · </span>
             <span class="value">
               {goal(s)}
-              {/* On every view: the hive will leave by itself, and where to (#577). */}
-              {s.autoSwarm && !fallen(s) && (
+              {/* On every view: the other hive will take over, and which it is (#602). */}
+              {next !== null && (
                 <>
                   {'\u00a0· '}
-                  <span class="then">auto-swarm {swarmsTo(s) === s.ladder.shell ? 'again' : `to ${within(shellById(swarmsTo(s)))}`}</span>
+                  <span class="then">then swap to {within(shellById(next))}</span>
                 </>
               )}
             </span>

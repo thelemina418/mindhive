@@ -95,8 +95,8 @@ export interface GameState {
   readonly nextVows: Vows;
   /** The shell the next swarm goes to (spec 06, Between shells: Marking). */
   readonly mark: Mark;
-  /** Whether the hive swarms by itself the moment a heart falls (#577): off until the player turns it on, and it stays until they swarm. */
-  readonly autoSwarm: boolean;
+  /** The slot for a second hive (spec 09, The second hive): null until it is bought. */
+  readonly second: SecondSlot | null;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
@@ -145,6 +145,21 @@ export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
 export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'wax' | 'husks' | 'hive';
+
+/** A hive at rest (spec 09, The second hive): all that is its own, just as it was left, the shell it attempts and its plan for the hive after it among them. */
+export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vows' | 'nextVows' | 'mark'> {
+  readonly shell: ShellId;
+  readonly next: Heroes['next'];
+}
+
+/** When the hive at rest takes over in a session: at the `fall` of the shell's heart, or once its `last` cell is taken. */
+export type SwapsAt = 'fall' | 'last';
+
+/** The second slot, bought: the hive that rests in it, null while it is empty, and when the two change places by themselves. */
+export interface SecondSlot {
+  readonly hive: RestingHive | null;
+  readonly swapsAt: SwapsAt;
+}
 
 /** The honey an attempt on `id` starts with: the shell's own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
@@ -218,7 +233,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   vows: NO_VOWS,
   nextVows: NO_VOWS,
   mark: 'highest',
-  autoSwarm: false,
+  second: null,
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

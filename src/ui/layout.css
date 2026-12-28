@@ -124,7 +124,7 @@
   border: 1.5px solid var(--ink);
 }
 
-/* Where the hive leaves for by itself, on a line of its own where it must break (#577). */
+/* The hive that takes over at the fall, on a line of its own where it must break (#602). */
 .goal .then {
   white-space: nowrap;
 }

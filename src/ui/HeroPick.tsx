@@ -9,7 +9,7 @@
  * page. `permits` answers for each.
  */
 import { useRef, useState } from 'preact/hooks';
-import { abilitiesOf, asGrown, cooldownOf, heroesWon, itemsOwed, leadsNext, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
+import { abilitiesOf, asGrown, cooldownOf, heroesWon, itemsOwed, leadsNext, leadsOther, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { EmblemMark, Portrait } from './heroArt';
 import { inSession } from './MarkRow';
@@ -42,12 +42,14 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
   if (chosen !== null) kept.current[chosen.id] = chosen.slots;
   const won = heroesWon(s);
   const hive = here ? 'this hive' : 'the next hive';
-  const shown = looked ?? chosen?.id ?? won[0] ?? 'warrior';
+  const shown = looked ?? chosen?.id ?? won.find((id) => !leadsOther(s, id)) ?? won[0] ?? 'warrior';
   const slots = (id: HeroId) => asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id));
   const stands = !won.includes(shown)
     ? itemsOwed(s) > 0
       ? 'Not won yet: an item waits to be picked'
       : 'Not won yet: a reliquary holds its item'
+    : leadsOther(s, shown)
+      ? 'Leads the other hive'
     : chosen === null
       ? `Choose who leads ${hive}`
       : null;

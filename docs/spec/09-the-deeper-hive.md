@@ -547,7 +547,7 @@ Waits for a later ticket: Samael's numbers. Seven powers make her far easier tha
 The author took Lilith on 2026-12-26 in **3:09** of focus, against a target of about 3:10, with ♀, ☉ and ♂ for the first Queen powers. The verdict: strong overall, the early part has real tension, and the end is where more agency is wanted (#506). That the Armoury's power is all but asked for stands: she is slower without it, and never a dead end. The cells lost were not in the save. **Her numbers stand.**
 
 - **Chandlers finish a wall** (**Push back**, Wax; `husks.ts`, `byWallsIn`). Over ten session lengths the scripted player's chandlers changed place 1.4 times a minute, not 20; she fell at 3:39 on average, not 3:37, with 9 cells lost, not 8. Raids still strike the least wax first.
-- **The game's first swarm is by hand** (every swarm is, until auto-swarm is turned on: #577; `pastTheGate` in `ladder.ts`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarmed by itself, until #577.
+- **The game's first swarm is by hand** (every swarm is: #602; `pastTheGate` in `ladder.ts`). When Propylaia falls for the first time the hive stays, the Goal reads `Swarm`, and the player presses it. Her last cells taken while it waits are no completion, unless no shell is marked. Every later fall swarmed by itself, until #577.
 - **A building's card counts down to its next bee**, or says why none is coming (`next-trained.ts`; spec 02, The Inspector).
 
 ### #504 and #505: the header, the Tree and the map's marks
@@ -849,7 +849,7 @@ From the author's play on 2026-12-27. Nothing in the simulation moves.
 
 From the author's play on 2026-12-27. No pace moves: the plain player turns auto-swarm on at its first swarm.
 
-- **Auto-swarm is a setting of its own**, off until the player turns it on. Off, the hive stays when a heart falls, plays on toward the shell's completion, and swarms by hand. Marking no shell is gone, for it said the same thing another way.
+- ***(Gone since #602.)*** **Auto-swarm is a setting of its own**, off until the player turns it on. Off, the hive stays when a heart falls, plays on toward the shell's completion, and swarms by hand. Marking no shell is gone, for it said the same thing another way.
 - **The top of the Tree** reads two hives across: this one, its shell, Hero and vows locked until it swarms (its Hero alone still open while it has played nothing, or none leads it), and the next, chosen below. Under them, auto-swarm, one line that says what will happen, and `Swarm`.
 - **The header says so too** while auto-swarm is on, after the Goal, on every view.
 - **Who leads is chosen on the Tree**: the three Heroes as cells that share their edges, the one chosen filled with ink, and beside them its name, its passive and its abilities. Pressing one won plans it for the next hive, with the slots it last had. One not won opens its page.
@@ -940,7 +940,7 @@ From the author's play of #593 and #594.
 - **The Architect has two Works more** than the Lodge allows, from the first one. A Work takes the builders 7 to 10 minutes on most ground, so building one twice as fast was worth little.
 - **A comb is on its deposit's corners**: a corner more is filled at each level, round and round, to three rounds.
 - **A Granary is a band round the inside of its cell**, joining the corners. Every other Work stands in ink at the head of its cell with the bees under it.
-- **The auto-swarm switch** is a slot shaped like a long cell, which the cell in it fits at either end.
+- **The auto-swarm switch** is a slot shaped like a long cell, which the cell in it fits at either end *(gone since #602)*.
 
 ### Made exact: the shells' names (#598)
 
@@ -959,6 +959,21 @@ From the author's play: building was never the limit, so a Yard and Raising day 
 - **An Obelisk** multiplies magic by 1.5 on the shell's cells within two of it, from wherever the melissae work.
 - **Moving day** goes to no cell, so its cooldown is 100 minutes. As a cell is taken, one Work standing beside it moves up onto it, where the cell is at the front and nearer the shell's heart than the Work was. The one facing the fewest of the shell's cells goes first. A Granary stays, and so does a Work being built. A Keystone goes with its Work.
 - **In a save**, a Yard or a Rampart is taken down and its place is free. Raising day becomes Moving day wherever it was, with its upgrades.
+
+### Made exact: the second hive (#602)
+
+From the author's play, 2026-12-28 ([ADR 0040](../adr/0040-a-second-hive-waits-in-a-slot.md)). It takes the place of auto-swarm.
+
+- **A slot**, bought once for 45 royal jelly at the foot of Plan, in tending, once any shell is banished. A first guess (`TUNING.second`).
+- **Two hives, one playing.** The other is at rest: nothing of it changes, cooldowns included. A second hive earns nothing extra; it plays the part of a session the first has no use for.
+- **Each has its own** shell, Hero, vows, honey, pollen, bees, buildings, orders, Works, unrest, cooldowns, and plan for the hive after it. **Both share** royal jelly, Queen powers, renown, sphere powers, planet time and achievements. Two hives are never on one shell, nor led by one Hero: Plan marks where the other is, and it can't be marked or planned.
+- **A second hive is begun as Plan has it**: the shell marked, the vows taken and the Hero planned. The first rests as it stood, with its plan begun afresh. With no other Hero planned it begins with none, and one may be chosen before its first session.
+- **Swapping is by hand and free in tending**: the button on the line over the map, on every view, or `S`.
+- **In a session the other hive takes over**, once at most: as the heart falls, or once every cell is taken, chosen on the second hive's sheet at any time. The first is the default. It takes over at the fall only while its own shell stands, and at the last cell only with something left to do. What the first left on its shell waits for it.
+- **With one hive** the hive plays on after the fall, and swarms by hand.
+- **The Goal says it beforehand** (`Banish Braula · then swap to Acherontia`), the session's line as it comes (`Braula is banished · now at Acherontia`), and the return report tells both halves, played back one after the other.
+- **The plain player** keeps one hive, and swarms in the first tending after a fall. Its times are recorded again with the rest (#490).
+- **The save is version 57.** An older one has one hive, and no slot.
 
 ## Order of building
 

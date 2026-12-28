@@ -23,7 +23,8 @@ import { raise } from './buildings';
 import { raiseComb } from './combs';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
-import { mark, setAutoSwarm, swarm } from './swarm';
+import { mark, swarm } from './swarm';
+import { beginSecond, buySlot, setSwapsAt, swapped } from './second-hive';
 import { buyPower } from './queen';
 import { setAsideVow, takeVow } from './vow-taking';
 import type { Action } from './action';
@@ -57,7 +58,7 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
 export { keepingFocus } from './keep-focus';
 export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
-export { abilitiesOf, asGrown, bringsItem, growsNext, growthPrice, hasForm, heroesWon, itemsOwed, leadsNext, renown, renownFrom, slotsFit, slotsOf, treeAllows } from './hero-trees';
+export { abilitiesOf, asGrown, bringsItem, growsNext, growthPrice, hasForm, heroesWon, itemsOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, treeAllows } from './hero-trees';
 export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny, type Acting } from './hero-rules';
 export { crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
@@ -84,7 +85,8 @@ export { reportRun, sessionCells, sessionFall, sessionRun, sessionTicks, type En
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
 export { bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly } from './ladder';
-export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, showsSwarm, swarm, swarmsNowTo, swarmsTo } from './swarm';
+export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, restsOn, showsSwarm, swarm, swarmsNowTo, swarmsTo } from './swarm';
+export { offersSlot, playing, secondTo, slotPrice, swapped, takesOverNext } from './second-hive';
 export { attemptEarned, type AttemptEarned, type Earned } from './earned';
 export { nextBounty, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
@@ -197,8 +199,14 @@ export function apply(state: GameState, action: Action): GameState {
       return swarm(state);
     case 'mark':
       return mark(state, action.shell);
-    case 'setAutoSwarm':
-      return setAutoSwarm(state, action.on);
+    case 'buySlot':
+      return buySlot(state);
+    case 'beginSecond':
+      return beginSecond(state);
+    case 'swap':
+      return swapped(state);
+    case 'setSwapsAt':
+      return setSwapsAt(state, action.swapsAt);
     case 'buyPower':
       return buyPower(state, action.power);
     case 'takeVow':

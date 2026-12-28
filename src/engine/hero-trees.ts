@@ -105,15 +105,19 @@ export function asGrown(tree: HeroTree, hero: HeroId, slots: readonly HeroSlot[]
 
 export const sameSlots = (a: readonly HeroSlot[], b: readonly HeroSlot[]): boolean => a.length === b.length && a.every((s, i) => s.ability === b[i]!.ability && s.form === b[i]!.form);
 
-/** Who leads the next hive as things stand: the Hero planned, else the one who leads this one, its slots as its tree now allows; null with neither. */
-export function leadsNext(state: Pick<GameState, 'hero' | 'heroes'>): { readonly id: HeroId; readonly slots: readonly HeroSlot[] } | null {
-  const next = state.heroes.next ?? state.hero;
+/** Whether `hero` leads the hive at rest: it leads no other meanwhile (spec 09, The second hive). */
+export const leadsOther = (state: Pick<GameState, 'second'>, hero: HeroId): boolean => state.second?.hive?.hero?.id === hero;
+
+/** Who leads the next hive as things stand: the Hero planned, unless it leads the hive at rest, else the one who leads this one, its slots as its tree now allows; null with neither. */
+export function leadsNext(state: Pick<GameState, 'hero' | 'heroes' | 'second'>): { readonly id: HeroId; readonly slots: readonly HeroSlot[] } | null {
+  const planned = state.heroes.next;
+  const next = planned !== null && !leadsOther(state, planned.id) ? planned : state.hero;
   return next === null ? null : { id: next.id, slots: asGrown(state.heroes.trees[next.id], next.id, next.slots) };
 }
 
-/** Whether planning `hero` with `slots` for the next hive would act: won, allowed by its tree, and not what is planned already. */
-export function mayPlan(state: Pick<GameState, 'ladder' | 'hero' | 'heroes'>, hero: HeroId, slots: readonly HeroSlot[]): boolean {
-  if (!heroesWon(state).includes(hero) || !treeAllows(state.heroes.trees[hero], hero, slots)) return false;
+/** Whether planning `hero` with `slots` for the next hive would act: won, free to lead it, allowed by its tree, and not what is planned already. */
+export function mayPlan(state: Pick<GameState, 'ladder' | 'hero' | 'heroes' | 'second'>, hero: HeroId, slots: readonly HeroSlot[]): boolean {
+  if (!heroesWon(state).includes(hero) || leadsOther(state, hero) || !treeAllows(state.heroes.trees[hero], hero, slots)) return false;
   const now = leadsNext(state);
   return now === null || now.id !== hero || !sameSlots(now.slots, slots);
 }

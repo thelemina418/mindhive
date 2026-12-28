@@ -15,7 +15,7 @@
  * the same on whatever stands under them. Choosing a cell reads it
  * beside the figure: its name, the enemy of bees it is, its defeats and bounty, with `Mark`, or `Marked`
  * on the shell marked: one always is (#577). The shell attempted now
- * has a band of honey inside its edge: honey is the hive's side, and it is there. Every number is a pure engine readout (`shellReadout`), and
+ * has a band of honey inside its edge: honey is the hive's side, and it is there; where a hive is at rest the band is broken (#602). Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
@@ -116,6 +116,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               data-known={r.known}
               data-marked={r.marked}
               data-here={r.here || undefined}
+              data-rests={r.rests || undefined}
               transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
               style={{ '--hue': hue }}
               role="button"
@@ -135,7 +136,7 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               }}
             >
               <polygon class="hex" points={hex(1)} />
-              {r.here && <Here />}
+              {(r.here || r.rests) && <Here />}
               {r.known ? (
                 <Sigil strokes={sigil} size={R * 1.12} width={1} />
               ) : (
@@ -186,7 +187,7 @@ function Readout({ state, reading: r, send }: { state: GameState; reading: Shell
       <p class="tree-name">{r.known ? r.name : 'Undiscovered'}</p>
       <p class="tree-sphere">
         {creatureLine(r)}
-        {r.here && ' · here now'}
+        {r.here ? ' · here now' : r.rests && ' · the other hive is here'}
       </p>
       <p class="tree-defeats">{r.known ? <DefeatsLine r={r} /> : opensAfter(state, r)}</p>
       <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={!r.marked && permits(state, intent) !== true} onClick={() => send(intent)}>

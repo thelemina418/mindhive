@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
 import { advanceTo, layOut, mapCells, shellById, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { army, lastCell, oneMoreOnShell, staysOn } from '../engine/ground.test-helper';
+import { army, lastCell, oneMoreOnShell, withSecond } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { beforePlanets, begunAgain, BUILT_V30, everyHero, fakeStorage, KEY } from './store.test-helper';
 
@@ -14,7 +14,7 @@ const AT = 15 * MIN;
 
 /** Lilith fallen in a 15-minute session on Writing (☽), nothing marked and a cell of hers left, the report dismissed: fallen, in tending, as version 26 would have left her before the swarm. */
 const fell = (): GameState => {
-  const habited = acted(advanceTo(army(oneMoreOnShell(staysOn(lastCell()), D(1e12))), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
+  const habited = acted(advanceTo(army(oneMoreOnShell(lastCell(), D(1e12))), 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 });
   const s = acted(habited, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: null, at: 0 });
   return acted(advanceTo(s, AT), { type: 'endFocus', at: AT }, { type: 'dismiss', at: AT });
 };
@@ -84,7 +84,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
   });
 
   it('round-trips the mark, the vows taken, completions, reliquaries and a report’s first half exactly', () => {
-    const begun = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+    const begun = acted(advanceTo(withSecond(lastCell(), 'gamaliel'), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const halves = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
     expect(halves.report?.half).toBeDefined();
     const acting = acted(fell(), { type: 'mark', shell: 'lilith', at: AT });

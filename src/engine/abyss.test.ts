@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
-import { army, builtUp, crafted } from './ground.test-helper';
+import { army, builtUp, crafted, oneMoreOnShell } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
 
 const MIN = 60_000;
 
+/** `climbedTo`, with a cell more that nothing takes: the fall pays its bounty and no completion. */
+const left = (shell: ShellId): GameState => army(oneMoreOnShell(climbedTo(shell), D(1e12)));
 
 const jelly = (s: GameState): number => s.jelly.toNumber();
 
@@ -58,15 +60,15 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
   it('pays Choronzon’s first bounty × abyss.bounty its place’s, and a second × bounty.repeat of that', () => {
     expect(TUNING.abyss.bounty).toBe(3);
     // Place 7: 30 × 2^7 = 3,840, × 3 = 11,520.
-    const first = advance(climbedTo('choronzon'), 1, 'breather');
+    const first = advance(left('choronzon'), 1, 'breather');
     expect(first.ladder.defeats.at(-1)!.shell).toBe('choronzon');
     expect(jelly(first)).toBe(11520);
-    const s = climbedTo('choronzon');
+    const s = left('choronzon');
     const again = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'choronzon' as const, vows: {}, credited: 0 }] } };
     // 11,520 × 0.25.
     expect(jelly(advance(again, 1, 'breather'))).toBe(2880);
     // Satariel's is its place's alone: 30 × 2^8.
-    expect(jelly(advance(climbedTo('satariel'), 1, 'breather'))).toBe(7680);
+    expect(jelly(advance(left('satariel'), 1, 'breather'))).toBe(7680);
   });
 
   it('lays each out on its formation, holding and pricing at its place', () => {

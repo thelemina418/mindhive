@@ -1,6 +1,6 @@
 /**
  * The pace runner's attempts (spec 06, Pace runner): one kept while it
- * lasts, and ended at the fall that swarms the hive on, or at the run's end.
+ * lasts, and ended at the swarm after its shell's fall, or at the run's end.
  * Apart from `run.ts` for its length.
  */
 import { paid, type GameState, type Planet, type ShellId } from '../engine/engine';
@@ -36,14 +36,13 @@ export const begin = (state: GameState, from: number = state.credited / 3600): O
 /**
  * `ongoing` ended: its bounty, if its shell fell in it (its first defeat
  * after it began, among `now`'s), and what its reliquaries paid,
- * read from `last`, its state at its end (the step before a swarm by itself,
- * whose arrival clears it).
+ * read from `last`, its state at its end (the step before the swarm, whose
+ * arrival clears it).
  */
 export function ended(ongoing: Ongoing, last: GameState, now: GameState): Omit<Attempt, 'longest'> {
   const { defeats } = now.ladder;
   const fell = defeats.length > ongoing.defeats;
   const bounty = fell ? paid(defeats, ongoing.defeats) : 0;
-  const to = fell && now.map.seed !== ongoing.seed ? defeats[ongoing.defeats]!.credited / 3600 : now.credited / 3600;
   const { defeats: _, seed: _seed, ...kept } = ongoing;
-  return { ...kept, to, bounty, reliquaries: last.hive.tally.reliquaryJelly };
+  return { ...kept, to: now.credited / 3600, bounty, reliquaries: last.hive.tally.reliquaryJelly };
 }

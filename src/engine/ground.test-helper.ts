@@ -1,6 +1,7 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
 import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, TRAINED, trainerOf, TUNING, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D, type Num } from './num';
+import { atRest } from './second-hive';
 
 /** Lilith, the shell most tests play on (a new game attempts Propylaia, #305). */
 export const LILITH = shellById('lilith');
@@ -51,13 +52,13 @@ export const held = (s: GameState): string[] =>
     .filter((k) => s.map.cells[k]!.side === 'hive')
     .sort();
 
-/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to level 3, and its heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played, and with auto-swarm on the hive swarms at once. */
+/** `shell` (seed 5) with the hive holding every cell but its heart, each built up to level 3, and its heart struck down to a hold of 0.01: the soldiers of its armoury take it outright in the first second played. */
 export function lastCell(shell: ShellId = 'lilith'): GameState {
   const heart = heartOf(shellById(shell));
   const places = mapCells(shellById(shell));
   const cells: Record<string, Partial<Cell>> = Object.fromEntries(places.map(({ key }) => [key, key === heart ? { hold: D(0.01) } : { side: 'hive', yield: 1 }]));
   const s = army(crafted(cells, 400, shell), 8);
-  return { ...s, autoSwarm: true, levels: Object.fromEntries(places.filter(({ key }) => key !== heart && key !== HEART).map(({ key }) => [key, { level: BUILT, work: 0 }])) };
+  return { ...s, levels: Object.fromEntries(places.filter(({ key }) => key !== heart && key !== HEART).map(({ key }) => [key, { level: BUILT, work: 0 }])) };
 }
 
 /** `state` with every held cell but the Heart built up to level 3, set by hand, as play reaches only over an hour or more. */
@@ -82,8 +83,8 @@ export const oneMoreOnShell = (state: GameState, hold?: Num): GameState => {
 /** `state` with the Armoury's Queen power at level 1, as a hive comes to Lilith from Propylaia's fall (#480): without it Lilith's ground recovers as fast as a first armoury strikes. */
 export const armed = (state: GameState): GameState => ({ ...state, queen: { ...state.queen, Mars: 1 } });
 
-/** `state` with auto-swarm off, as a new game has it: the hive stays when the shell's heart falls, and completes it (spec 06, Completion). */
-export const staysOn = (state: GameState): GameState => ({ ...state, autoSwarm: false });
+/** `lastCell`, with a cell more that nothing takes: the shell's heart falls in the first second played, and its completion doesn't come with it. */
+export const lastHeart = (shell: ShellId = 'lilith'): GameState => army(oneMoreOnShell(lastCell(shell), D(1e12)));
 
-/** `state` with auto-swarm on: the hive swarms the moment the shell's heart falls (#577). */
-export const swarmsOn = (state: GameState): GameState => ({ ...state, autoSwarm: true });
+/** `state` with the second slot bought and a hive at rest in it: `other`, a new one on `shell` unless given. */
+export const withSecond = (state: GameState, shell: ShellId, other: GameState = initialState(9, shell)): GameState => ({ ...state, second: { hive: atRest(other), swapsAt: 'fall' } });

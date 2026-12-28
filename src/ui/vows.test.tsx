@@ -37,7 +37,7 @@ const vowRows = (el: Element | null) =>
     steps: [...r.querySelectorAll('button')].map((b) => (b.disabled ? '' : text(b))).join(''),
   }));
 
-/** `start` falling in the first second of a 10-minute session on h1, the hive swarming by itself to the shell above, ended, the report closed and the Tree opened: drawn in a fake browser. */
+/** `start` falling in the first second of a 10-minute session on h1, ended, the report closed, the hive swarmed to the shell marked and the Tree opened: drawn in a fake browser. */
 async function treeFrom(start: GameState) {
   const b = browser(acted(advanceTo(start, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
   const tab = b.open();
@@ -55,6 +55,8 @@ async function treeFrom(start: GameState) {
   drawn.redraw();
   await click('End');
   await click('Tend');
+  tab.dispatch({ type: 'swarm', at: b.now() });
+  drawn.redraw();
   await click('Plan');
   const tap = async (name: string) => {
     drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));

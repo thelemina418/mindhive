@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, attempt, initialState, NO_QUEEN, vowBrood, type GameState, type Vows } from './engine';
 import { acted } from './cadence.test-helper';
 import { budget } from '../test-budget';
-import { staysOn } from './ground.test-helper';
 import { playedFrom, raiseAll, say, without, type Played } from './played.test-helper';
 
 /**
@@ -21,7 +20,7 @@ import { playedFrom, raiseAll, say, without, type Played } from './played.test-h
 
 /** A new attempt on Lilith by a hive that has beaten Propylaia and bought three powers: 36 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
 function arrived(vows: Vows = {}): GameState {
-  const fresh = staysOn(initialState(0, 'lilith'));
+  const fresh = initialState(0, 'lilith');
   const s = { ...fresh, ladder: { ...fresh.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] }, queen: { ...NO_QUEEN, Venus: 1, Sun: 1, Mars: 1 }, ...attempt(0, 'lilith', 36 * vowBrood(vows)), vows };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }

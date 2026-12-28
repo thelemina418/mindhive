@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { advanceTo, fallReplay, heldAt, hiveReplay, sessionReplay, stretchAt, type GameState } from './engine';
-import { army, lastCell, staysOn } from './ground.test-helper';
+import { army, lastCell, withSecond } from './ground.test-helper';
 import { initialState } from './state';
 import { heldNow } from './replay';
 
@@ -40,11 +40,11 @@ describe('a session played back (#594)', () => {
   });
 });
 
-describe('a hive that swarmed by itself in the session (#594)', () => {
-  const s = played(lastCell(), 10);
+describe('a session two hives played (#594, #602)', () => {
+  const s = played(withSecond(lastCell(), 'gamaliel'), 10);
   const half = s.report!.half!;
 
-  it('plays the shell that fell, then the one it went on to', () => {
+  it('plays the hive whose shell fell, then the one that took over', () => {
     const replay = sessionReplay(s)!;
     expect(replay.stretches.map((x) => x.shell)).toEqual([half.shell, s.ladder.shell]);
     const [first, last] = replay.stretches;
@@ -73,7 +73,7 @@ describe('a hive that swarmed by itself in the session (#594)', () => {
 
 describe('a whole hive played back (#594)', () => {
   it('is on the report only where the shell fell in that session', () => {
-    const fell = played(staysOn(lastCell()), 10);
+    const fell = played(lastCell(), 10);
     expect(fell.report!.half).toBeUndefined();
     expect(fallReplay(fell)?.shell).toBe('lilith');
     expect(fallReplay(played(army(initialState(5), 5), 30))).toBeNull();

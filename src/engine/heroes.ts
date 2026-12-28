@@ -10,7 +10,7 @@ import { demonAt, demonsOf } from './demons';
 import { hasMagic } from './classes';
 import { neighbours } from './map';
 import { shellOf } from './shells';
-import { heroesWon, leadsNext, sameSlots, treeAllows } from './hero-trees';
+import { heroesWon, leadsNext, leadsOther, sameSlots, treeAllows } from './hero-trees';
 import { attemptBees, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
 import { TUNING } from './tuning';
 import { vowBrood } from './vows';
@@ -36,9 +36,9 @@ function slept(state: GameState): GameState {
   return cells === state.map.cells ? state : { ...state, map: { ...state.map, cells } };
 }
 
-/** Whether `lead` would act: a Hero won, `slots` as its tree allows and not as they are now, and the hive one that may take a Hero, or its own Hero given more. */
+/** Whether `lead` would act: a Hero won that leads no other hive, `slots` as its tree allows and not as they are now, and the hive one that may take a Hero, or its own Hero given more. */
 export const mayLead = (state: GameState, hero: HeroId, slots: readonly HeroSlot[]): boolean =>
-  heroesWon(state).includes(hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (addsTo(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
+  heroesWon(state).includes(hero) && !leadsOther(state, hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (addsTo(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
 
 /** The bees a hive begins with past its own where `hero` leads it: the Matriarch's. */
 const moreBees = (state: Pick<GameState, 'ladder' | 'vows'>, hero: HeroId | undefined): number => (hero === 'matriarch' ? attemptBees(state.ladder.shell) * vowBrood(state.vows) * (T.matriarch - 1) : 0);

@@ -26,8 +26,8 @@ const bare = process.argv.includes('--bare');
 const { hive, orders } = loaded.state;
 const kept: GameState = bare ? { ...loaded.state, wax: {}, hive: { ...hive, trained: { ...hive.trained, chandlers: 0 } }, orders: { ...orders, wants: { ...orders.wants, chandlers: 0 } } } : loaded.state;
 
-/** The save in tending with nothing owed, led by no one, every Hero won and grown, and auto-swarm off, so the hive stays where it falls. */
-const start: GameState = { ...kept, session: { ...kept.session, mode: 'tending' }, report: null, honesty: null, breather: null, banked: null, hero: null, heroes: FULL_HEROES, autoSwarm: false };
+/** The save in tending with nothing owed, led by no one, every Hero won and grown, and no second hive. */
+const start: GameState = { ...kept, session: { ...kept.session, mode: 'tending' }, report: null, honesty: null, breather: null, banked: null, hero: null, heroes: FULL_HEROES, second: null };
 
 /** The richest cells but the Heart, and the held cells soldiers strike from, the strongest edge first. */
 const rich = harvestOrderOf(start).map((c) => c.key).filter((key) => key !== HEART);

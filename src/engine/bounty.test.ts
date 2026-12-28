@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { advance, advanceTo, grimoireEntries, returnReport, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
-import { crafted, lastCell } from './ground.test-helper';
+import { crafted, lastCell, lastHeart } from './ground.test-helper';
 import { D, ZERO } from './num';
 
 
@@ -17,23 +17,23 @@ const sessionOf = (state: GameState, minutes: number): GameState => {
 
 describe('defeat and its bounty (spec 06, Bounty)', () => {
   it('records the defeat when the heart is taken, and pays the full bounty once', () => {
-    const s = { ...lastCell(), credited: 600 };
+    const s = { ...lastHeart(), credited: 600 };
     expect(s.ladder.defeats).toEqual([]);
     expect(s.jelly).toEqual(ZERO);
     const fell = advance(s, 1, 'breather');
-    expect(fell.hive.fellAt).toBeNull();
+    expect(fell.hive.fellAt).toBe(1);
     expect(fell.ladder.defeats).toEqual([{ shell: 'lilith', vows: {}, credited: 600 }]);
     // Lilith's first bounty: bounty.base, 30.
     expect(jelly(fell)).toBe(30);
-    // The hive swarms on to Gamaliel; no bounty is paid again, and nothing over time.
-    expect(fell.ladder.shell).toBe('gamaliel');
+    // The hive stays; no bounty is paid again, and nothing over time.
+    expect(fell.ladder.shell).toBe('lilith');
     const later = advance(fell, 600, 'breather');
     expect(later.ladder.defeats).toEqual(fell.ladder.defeats);
     expect(jelly(later)).toBe(30);
   });
 
   it('pays a second defeat of the same shell the first × bounty.repeat, rounded to whole jelly', () => {
-    const s = lastCell();
+    const s = lastHeart();
     const again = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] }, jelly: D(10) };
     const fell = advance(again, 1, 'breather');
     expect(fell.ladder.defeats).toHaveLength(2);
@@ -42,14 +42,14 @@ describe('defeat and its bounty (spec 06, Bounty)', () => {
   });
 
   it('pays a later shell’s first defeat more than an earlier one’s', () => {
-    const paid = (shell: ShellId) => jelly(advance(lastCell(shell), 1, 'breather'));
+    const paid = (shell: ShellId) => jelly(advance(lastHeart(shell), 1, 'breather'));
     // 30 × 2^place, Propylaia at place −1.
     expect([paid('propylaia'), paid('lilith'), paid('gamaliel'), paid('samael')]).toEqual([15, 30, 60, 120]);
     expect(paid('ghagsheblah')).toBeGreaterThan(paid('golachab'));
   });
 
   it('pays only a defeat of that shell less: another shell’s defeats leave its first bounty whole', () => {
-    const s = lastCell('gamaliel');
+    const s = lastHeart('gamaliel');
     const before = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
     expect(jelly(advance(before, 1, 'breather'))).toBe(60);
   });

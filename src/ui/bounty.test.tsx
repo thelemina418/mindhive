@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
-import { lastCell as lastCellOf, staysOn } from '../engine/ground.test-helper';
+import { lastCell as lastCellOf, lastHeart, withSecond } from '../engine/ground.test-helper';
 
 const lastCell = (): GameState => lastCellOf('lilith');
 
@@ -68,18 +68,18 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
   });
 
-  it('reports the fall and its bounty, then shows royal jelly in the ledger, and the Goal names the heart of the shell swarmed to', () => {
-    const app = play(lastCell());
+  it('reports the fall and its bounty, then shows royal jelly in the ledger, and the Goal names the heart of the hive that took over, and where it swaps to', () => {
+    const app = play(withSecond(lastHeart(), 'gamaliel'));
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
     expect(report(app.root)).toContain('Galleria banished · 1 min in');
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
     expect(ledger(app.root)).toContain('Royal jelly · 30');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Braula · auto-swarm to Acherontia');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Braula · then swap to Galleria');
   });
 
-  it('with auto-swarm off, reports the shell’s completion’s royal jelly and the Goal names the swarm', () => {
-    const app = play(staysOn(lastCell()));
+  it('reports the shell’s completion’s royal jelly and the Goal names the swarm', () => {
+    const app = play(lastCell());
     app.session(10);
     expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
     expect(report(app.root)).toContain('Royal jelly · +15 · completion');

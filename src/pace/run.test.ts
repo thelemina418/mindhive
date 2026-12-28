@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
 import { advanceTo, BUILDING_KINDS, initialState, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
-import { broodOf, lastCell, staysOn } from '../engine/ground.test-helper';
+import { broodOf, lastCell } from '../engine/ground.test-helper';
 import { bought, saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
@@ -140,24 +140,25 @@ describe('the achievements (spec 08, Pace runner)', () => {
 });
 
 describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
-  // Lilith falls in the first second; the hive swarms by itself to Gamaliel, the highest open, and plays out the session and its breather there.
+  // Lilith falls in the first second; the hive swarms to Gamaliel, the highest open, in the first tending after, and plays on there.
   const report = runPace(1, lastCell());
   const [lilith, gamaliel] = report.attempts;
 
-  it('swarms by itself the moment Lilith falls and attempts the next shell up, with no vows and nothing marked by hand', () => {
+  it('swarms in the first tending after Lilith falls and attempts the next shell up, with no vows and nothing marked by hand', () => {
     const fell = report.reached.find((m) => m.id === 'lilith-falls')!.hours;
     expect(fell * 3600).toBeLessThan(5);
     expect(report.attempts.map((a) => a.shell)).toEqual(['lilith', 'gamaliel']);
-    expect(lilith!.to * 3600).toBeLessThan(5);
+    expect(lilith!.to).toBeGreaterThan(fell);
     expect(gamaliel!.from).toBe(lilith!.to);
     expect(report.state.ladder.shell).toBe('gamaliel');
     expect(report.state.mark).toBe('highest');
     expect(report.state.vows).toEqual({});
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
-    expect(report.state.ladder.completions).toEqual([]);
+    // The heart was its last cell.
+    expect(report.state.ladder.completions.map((c) => c.shell)).toEqual(['lilith']);
   });
 
-  it('reads Lilith’s fall in its own attempt and of its own shell, though the hive swarmed on in the same step', () => {
+  it('reads Lilith’s fall in its own attempt and of its own shell', () => {
     expect(report.reached.find((m) => m.id === 'lilith-falls')!.attempt).toBe(0);
     expect(report.fell.map((f) => f.shell)).toEqual(['lilith']);
   });
@@ -169,10 +170,10 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
   });
 
   it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
-    // Lilith's 30 jelly: a first level of each of the six powers on offer, at 5 each (in its own order). None of Gamaliel's reliquaries is reached in the hour.
+    // Lilith's 45 jelly, its bounty and completion: a first level of each of the six powers on offer, at 5 each (in its own order), then a second at 8. None of Gamaliel's reliquaries is reached in the hour.
     expect(gamaliel!.reliquaries).toBe(0);
-    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn']);
-    expect(report.state.queen).toEqual({ Venus: 1, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
+    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus']);
+    expect(report.state.queen).toEqual({ Venus: 2, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
@@ -189,7 +190,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
   // Nothing marked: the hive stays on Propylaia at its fall, so the run ends on the ground it counted.
-  const report = runPace(2.5, staysOn(grown()), 'propylaia');
+  const report = runPace(2.5, grown(), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
 
   it('counts every deposit taken, not only the first', () => {

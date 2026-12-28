@@ -13,7 +13,7 @@ import { breatherRate } from './rates';
 import type { HandChange } from './hive-state';
 import type { FirstHalf, GameState, ReportStart } from './state';
 
-/** A run on the session's line: the hive as it stood when the run began (or arrived on a shell it swarmed to since), the half played on a shell that fell during it, and whether it is a breather's. */
+/** A run on the session's line: the hive as it stood when the run began (or took over from the other), the half that other played, and whether it is a breather's. */
 interface Run {
   readonly from: ReportStart;
   readonly half?: FirstHalf | undefined;
@@ -25,8 +25,7 @@ const runOf = ({ session: { mode, from, half } }: GameState): Run | null => (mod
 
 /**
  * The cells the hive has taken and lost since the session began (a focus
- * session or a breather; `state.session.from`), on a shell that fell during
- * it too: the short reading beside the session's clock (ADR 0025, Focus
+ * session or a breather; `state.session.from`), by the hive that played first in it too: the short reading beside the session's clock (ADR 0025, Focus
  * keeps the panel). Both 0 in tending and in a session from a save that kept
  * no start.
  */
@@ -52,7 +51,7 @@ export interface RunTick extends HandChange {
   readonly at: number;
 }
 
-/** How long the run was on the shell that fell during it, in steps; 0 with none. */
+/** How long the first hive played of the run, in steps; 0 with one. */
 const halfSteps = (half: FirstHalf | undefined): number => (half ? half.to.played - half.from.played : 0);
 
 /** Seconds of the run a number of steps takes: one a second in focus, the breather's rate in a breather. */
@@ -74,12 +73,13 @@ function ticksOf(state: GameState, run: Run): readonly RunTick[] {
 /** The most changes the line marks, the latest: more than it has room for. */
 const TICKS_DRAWN = 240;
 
-/** How far into a run each heart taken during it fell, in seconds: the shell's it swarmed from, then the one it is on. */
+/** How far into a run each heart taken during it fell, in seconds: the first hive's, then the one's that plays. */
 function fallsOf(state: GameState, run: Run): readonly number[] {
   const { half, from } = run;
   const { fellAt } = state.hive;
   const now = fellAt !== null && fellAt > from.played && fallen(state) ? [seconds(run, halfSteps(half) + fellAt - from.played)] : [];
-  return half ? [seconds(run, halfSteps(half)), ...now] : now;
+  const before = half ? (half.fellAt ?? half.to.played) - half.from.played : 0;
+  return before > 0 ? [seconds(run, before), ...now] : now;
 }
 
 /**
@@ -110,12 +110,13 @@ export function sessionFall(state: GameState): number | null {
   return run ? (fallsOf(state, run).at(-1) ?? null) : null;
 }
 
-/** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, all of them and those its line marks, and where hearts fell. */
+/** A session or breather just ended, as the return report draws it: how long it ran, in seconds, its changes, all of them and those its line marks, where hearts fell, and when the other hive took over, null where none did. */
 export interface EndedRun extends Cells {
   readonly seconds: number;
   readonly all: readonly RunTick[];
   readonly ticks: readonly RunTick[];
   readonly falls: readonly number[];
+  readonly over: number | null;
 }
 
 /** The run the return report shows, whole; null with no report, or with one from a save that kept no start. */
@@ -126,8 +127,8 @@ export function reportRun(state: GameState): EndedRun | null {
   const all = ticksOf(state, run);
   const falls = fallsOf(state, run);
   // Time not credited (`Not working`) played nothing, so what is left is never shorter than its last change but by a part of a second.
-  const ran = Math.max(1, r.kind === 'session' ? r.credited : r.seconds, ...all.map((t) => t.at), ...falls);
-  return { seconds: ran, all, ticks: all.slice(-TICKS_DRAWN), falls, ...cellsOf(state, r.from, r.half) };
+  const ran = Math.max(1, r.kind === 'session' ? r.credited : r.seconds, ...all.map((t) => t.at), ...falls, r.half ? seconds(run, halfSteps(r.half)) : 0);
+  return { seconds: ran, all, ticks: all.slice(-TICKS_DRAWN), falls, over: r.half ? seconds(run, halfSteps(r.half)) : null, ...cellsOf(state, r.from, r.half) };
 }
 
 /**

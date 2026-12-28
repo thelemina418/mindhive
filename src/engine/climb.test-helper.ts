@@ -19,7 +19,7 @@ export const climbedTo = (shell: ShellId | number): GameState => {
 export const untimedSession = (state: GameState, at: number, to: number): GameState =>
   acted(advanceTo(acted(advanceTo(state, at), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at }), to), { type: 'endFocus', at: to }, { type: 'dismiss', at: to });
 
-/** `state`'s shell taken in an untimed session from `at` to `to` (a quarter hour from the start unless given), the hive swarming to the shell marked, by itself with auto-swarm on and by hand with it off, and the report dismissed. */
+/** `state`'s shell taken in an untimed session from `at` to `to` (a quarter hour from the start unless given), the report dismissed, and the hive swarming to the shell marked if it fell. */
 export function fallAndSwarm(state: GameState, at = 0, to = at + 15 * MIN): GameState {
   const after = untimedSession(state, at, to);
   return fallen(after) ? acted(after, { type: 'swarm', at: to }) : after;

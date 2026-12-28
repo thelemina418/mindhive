@@ -13,11 +13,11 @@ import { shellById } from './shells';
 import { TUNING } from './tuning';
 import { BUILDING_KINDS, type BuildingKind, type GameState, type Queen } from './state';
 
-/** Whether the player has met `kind`: it has work on the shell attempted now or on one beaten before. */
-const met = (state: Pick<GameState, 'ladder'>, kind: BuildingKind): boolean => [state.ladder.shell, ...state.ladder.defeats.map((d) => d.shell)].some((id) => hasWork(shellById(id), kind));
+/** Whether the player has met `kind`: it has work on a shell attempted now, by either hive, or on one beaten before. */
+const met = (state: Pick<GameState, 'ladder' | 'second'>, kind: BuildingKind): boolean => [state.ladder.shell, ...(state.second?.hive ? [state.second.hive.shell] : []), ...state.ladder.defeats.map((d) => d.shell)].some((id) => hasWork(shellById(id), kind));
 
 /** The buildings whose lever has a power on offer now, in the panel's order: those met. */
-export const offered = (state: Pick<GameState, 'ladder'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => met(state, k));
+export const offered = (state: Pick<GameState, 'ladder' | 'second'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => met(state, k));
 
 /** The royal jelly the next level of `planet`'s power costs: `price × growth^level`, whole jelly. */
 export const powerPrice = (queen: Queen, planet: Planet): number => Math.round(TUNING.queen.price * TUNING.queen.growth ** queen[planet]);

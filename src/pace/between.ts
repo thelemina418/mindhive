@@ -1,8 +1,8 @@
 /**
  * The plain player between shells (spec 06, Between shells: The plain
  * player): it never sets the mark, so it always swarms to the highest open
- * shell, by itself but for the first swarm of all, which it takes by hand in
- * the first tending after (#503); it completes none and takes no vow. In
+ * shell, in the first tending after the fall (#602); it keeps one hive, sets
+ * out to complete none and takes no vow. In
  * every tending, before its honey purchases, it buys the cheapest Queen
  * power whenever the jelly covers one, in the order of `POWER_ORDER` (spec
  * 09, The plain player). Every step goes through `apply` (`act`).

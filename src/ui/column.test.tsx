@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell } from '../engine/ground.test-helper';
+import { lastHeart } from '../engine/ground.test-helper';
 import { advanceTo, initialState, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
@@ -90,9 +90,9 @@ describe("the hive screen's column (#301, #322, #368)", () => {
   });
 
   it('after the first fall, holds this hive at its head, and nothing of the swarm (#577)', () => {
-    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
-    const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }));
-    // The hive swarmed by itself to Gamaliel at the fall: the frame is the hive's, its panel the tending panel, with this hive at its head, its Hero against its shell (#537, #579).
+    const fell = acted(advanceTo(acted(advanceTo(lastHeart(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
+    const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN }));
+    // Swarmed to Gamaliel: the frame is the hive's, its panel the tending panel, with this hive at its head, its Hero against its shell (#537, #579).
     expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
     expect(shown(root)).toEqual(['This hive', 'Bees', 'Honey', 'Buildings']);
     // The Works are beside the map (#583).

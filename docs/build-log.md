@@ -8285,3 +8285,13 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: `thrownOn` and `magicOn` in `work-rules.ts`, read by the strike plan (`strike.ts`); `movedUp`, called as ground is taken. An Onager's throw is an edge of the plan like any other, from a cell two away, so the sums on a card and the stall's reckoning read it without knowing. The map writes no count on one, and points an arrow the whole way.
 
 **Went**: the Yard, the Rampart and Raising day, with `hero.own`. The save is at version 56.
+
+## 602: a second hive, and auto-swarm gone
+
+**Built**: the slot, the hive at rest and the two ways of swapping (`src/engine/second-hive.ts`); the place at the foot of Plan, its sheet and the button over the map (`src/ui/SecondHive.tsx`); a swarm, a mark and a Hero that keep clear of the other hive.
+
+**Why**: the author wanted the rest of a session kept after a heart falls, but not a hive that leaves by itself.
+
+**How**: the state still holds one hive, the one playing, so nothing that reads it changed. A hive at rest is the part of the state that is a hive's own (`atRest`), and swapping exchanges the two (`playing`). A play stops at the heart's fall, as it did, and now at the last cell too; the other hive plays what is left. A session's first half was already kept for a hive that swarmed by itself, and is the first hive's now. Cooldowns are run down by the focus each hive played.
+
+**The pace**: the plain player's attempts end at its swarm, in the tending after the fall, so each is longer by what was left of that session. Recorded again at #490. The save is at version 57.
