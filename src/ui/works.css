@@ -1,22 +1,35 @@
 /* The Works: in the map's ground (`workArt.tsx`; #536), their rail beside it (`WorksRail.tsx`; #583), the card that reads one (`WorkCard.tsx`), and what asks before one is taken down (`TakeDown.tsx`). Imported after map.css and inspector.css. */
 
-/* A Work on the map: a darker honey laid in the cell's ground, under every mark, in an ink line thinned; dashed until it stands. */
+/* A Work on the map (#597): ink at the head of its cell, over its bees; a Granary, a band round the inside of its rim, pale as the corners it joins. Dashed until it stands. */
 :is(.map, .map-key) .work path {
   stroke-linejoin: round;
 }
 
 :is(.map, .map-key) .work .laid {
-  fill: color-mix(in srgb, var(--on-honey) 26%, var(--honey));
+  fill: var(--on-honey);
 }
 
 :is(.map, .map-key) .work .shape {
   fill: none;
   stroke: var(--on-honey);
-  stroke-opacity: 0.62;
-  stroke-width: 0.45;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.7 1.2;
 }
 
-:is(.map, .map-key) .work.under-way .shape {
+:is(.map, .map-key) .work .store {
+  fill: none;
+  stroke: var(--on-shell);
+  stroke-width: 1.2;
+}
+
+:is(.map, .map-key) .work .store.case {
+  stroke: var(--on-honey);
+  stroke-width: 1.9;
+}
+
+:is(.map, .map-key) .work .store.plan {
+  stroke: var(--on-honey);
+  stroke-width: 0.45;
   stroke-dasharray: 1 0.8;
 }
 

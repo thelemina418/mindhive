@@ -133,16 +133,16 @@ describe('the hive’s two views (#504)', () => {
   it('puts the Tree in the map’s place with the panel and the line kept, and the map back again', async () => {
     const app = draw(fell());
     const pressed = () => [...app.root.querySelectorAll('.watch .choice button[aria-pressed="true"]')].map(text);
-    expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Tree');
+    expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Plan');
     expect(pressed()).toEqual(['Map']);
     const stands = text(app.root.querySelector('.watch .stands'));
-    await app.click('Tree');
-    expect(pressed()).toEqual(['Tree']);
+    await app.click('Plan');
+    expect(pressed()).toEqual(['Plan']);
     expect(app.root.querySelector('main.hive .shell-tree')).not.toBeNull();
     expect(app.root.querySelector('svg.map')).toBeNull();
     expect(app.root.querySelector('.column .panel')).not.toBeNull();
     // The line there is the page's title: what is about the map is gone from it (#591), and back with the map.
-    expect(text(app.root.querySelector('.watch'))).toBe('MapTreePlan your next hive');
+    expect(text(app.root.querySelector('.watch'))).toBe('MapPlanPlan your next hive');
     // The hive is still the screen the strip marks.
     expect([...app.root.querySelectorAll('.views button[aria-pressed="true"]')].map(text)).toEqual(['Hive']);
     await app.click('Map');

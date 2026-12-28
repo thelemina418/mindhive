@@ -222,7 +222,7 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 
 > The old queen asked for a hive and was drawn a city. She laughed, so the plans left at night, and so did everyone who had read them.
 
-Passive: Works are built twice as fast.
+Passive: the hive may have two Works more than the Lodge allows *(#596; it was: Works are built twice as fast)*.
 
 | Ability | Does | Upgrade | Or |
 |---|---|---|---|
@@ -931,6 +931,16 @@ From the author's play of #591.
 - **The return report plays the session back** (`replay.ts`, `Replay.tsx`): a small map of plain cells over the session's line, honey for the hive's and the shell's hue for its own, kept in time with the line for two to six seconds. A tick pointed at sets it to that moment; pressing it plays it again. Where the hive swarmed by itself it goes on to the next shell.
 - **A hive is played back whole**, in eight seconds, from its first cell to the heart taken: on the sheet that confirms a swarm, and on the return report of the session its shell fell in (`This session | Whole hive`).
 - **What is kept for it**: the hive's last 1500 changes, where it kept 240, and for a hive that swarmed by itself its changes before the session and the ground it held at the fall. A hive that kept too few is played from the first there is.
+
+### Made exact: Plan, the Architect's Works, and the marks on a cell (#596, #597)
+
+From the author's play of #593 and #594.
+
+- **The view beside the map is `Plan`**, in every word on screen. This spec and the code go on calling it the Tree.
+- **The Architect has two Works more** than the Lodge allows, from the first one. A Work takes the builders 7 to 10 minutes on most ground, so building one twice as fast was worth little.
+- **A comb is on its deposit's corners**: a corner more is filled at each level, round and round, to three rounds.
+- **A Granary is a band round the inside of its cell**, joining the corners. Every other Work stands in ink at the head of its cell with the bees under it.
+- **The auto-swarm switch** is a slot shaped like a long cell, which the cell in it fits at either end.
 
 ## Order of building
 

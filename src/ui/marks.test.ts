@@ -50,7 +50,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('counts 67 workers out as a fifty, a ten, a five and two ones, all of them, at about full size (#418)', () => {
-    const wants = stack('1,0', { ...NO_BEES, worker: 67 }, false);
+    const wants = stack('1,0', { ...NO_BEES, worker: 67 }, 'open');
     expect(wants.map((w) => w.tier)).toEqual([50, 10, 5, 1, 1]);
     expect(wants[0]!.size).toBeGreaterThanOrEqual(FLOOR);
   });
@@ -58,7 +58,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
   it('leaves out the small change before drawing a line’s soldiers small: they keep about one size however many share the edge (#418)', () => {
     for (const n of [9, 28, 75, 140, 190]) {
       const line = { to: '2,0', dir: { x: 1, y: 0 }, soldiers: n };
-      const wants = stack('1,0', { ...NO_BEES, soldier: n }, false, { lines: new Map([['1,0', [line]]]) });
+      const wants = stack('1,0', { ...NO_BEES, soldier: n }, 'open', { lines: new Map([['1,0', [line]]]) });
       for (const w of wants) expect(w.size, `${n} soldiers`).toBeGreaterThanOrEqual(FLOOR);
     }
   });
@@ -74,7 +74,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
 
   it('goes on in fives and tens past a hundred without end: a count is as few marks at a billion as at a hundred (#476)', () => {
     expect(Array.from({ length: 9 }, (_, i) => tierAt(i))).toEqual([1, 5, 10, 50, 100, 500, 1000, 5000, 10_000]);
-    const tiers = (n: number) => stack('1,0', { ...NO_BEES, worker: n }, false).map((w) => w.tier);
+    const tiers = (n: number) => stack('1,0', { ...NO_BEES, worker: n }, 'open').map((w) => w.tier);
     expect(tiers(1000)).toEqual([1000]);
     // As 260 is: its small change is left out before its marks are drawn small.
     expect(tiers(260)).toEqual([100, 100]);
@@ -83,7 +83,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
     // Every caste at a cell, each at the count with the most marks, at every size of hive a number holds exactly.
     for (let e = 2; e <= 15; e++) {
       const n = 10 ** e - 1;
-      const wants = stack('1,0', { worker: n, builder: n, soldier: n, nurse: n, chandler: n, melissa: n }, false);
+      const wants = stack('1,0', { worker: n, builder: n, soldier: n, nurse: n, chandler: n, melissa: n }, 'open');
       expect(wants.length, `${n}`).toBeLessThanOrEqual(5 * 14);
       // Its largest mark is of the count's own size, so a hive ten times larger never looks the same.
       expect(Math.max(...wants.map((w) => w.tier)), `${n}`).toBeCloseTo(5 * 10 ** (e - 1), -(e - 3));
@@ -98,7 +98,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
 
   it('draws a crowded stack smaller, every mark by the same amount, and none over another', () => {
     // A front cell late in an attempt: soldiers, workers and nurses share it.
-    const wants = stack('1,0', { ...NO_BEES, soldier: 28, worker: 9, nurse: 9 }, false);
+    const wants = stack('1,0', { ...NO_BEES, soldier: 28, worker: 9, nurse: 9 }, 'open');
     const size = wants[0]!.size;
     expect(size).toBeLessThan(1);
     expect(size).toBeGreaterThanOrEqual(FLOOR);
@@ -107,7 +107,7 @@ describe('bees counted like change (spec 02, Bees)', () => {
     const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 ? 1.5 : 0.9) * w.size;
     for (const a of wants) for (const b of wants) if (a !== b) expect(Math.hypot(a.slot.x - b.slot.x, a.slot.y - b.slot.y)).toBeGreaterThanOrEqual(reach(a) + reach(b) - 0.25 * size);
     // The soldiers stand above the rest when two bands fit larger than one row.
-    expect(stack('1,0', { ...NO_BEES, worker: 3 }, false)[0]!.size).toBe(1);
+    expect(stack('1,0', { ...NO_BEES, worker: 3 }, 'open')[0]!.size).toBe(1);
   });
 
   it('stands a cell’s bees beside the beeline’s pennant', () => {
@@ -119,20 +119,28 @@ describe('bees counted like change (spec 02, Bees)', () => {
   });
 
   it('stacks three to a row, like dice pips, inside its cell', () => {
-    const wants = stack('0,0', { ...NO_BEES, worker: 4 }, false);
+    const wants = stack('0,0', { ...NO_BEES, worker: 4 }, 'open');
     expect(wants).toHaveLength(4);
     const rows = new Set(wants.map((w) => w.slot.y.toFixed(2)));
     expect(rows.size).toBe(2);
-    for (const w of stack('0,0', { ...NO_BEES, worker: 999, builder: 999, soldier: 999, nurse: 999 }, false)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
+    for (const w of stack('0,0', { ...NO_BEES, worker: 999, builder: 999, soldier: 999, nurse: 999 }, 'open')) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
   });
 
   it('stands beside the mark in the middle of a cell that has one (the Heart, the pennant): to its right, two to a row, clear of the mark', () => {
-    const beside = stack('0,0', { ...NO_BEES, soldier: 4, builder: 2 }, true);
+    const beside = stack('0,0', { ...NO_BEES, soldier: 4, builder: 2 }, 'low');
     expect(beside).toHaveLength(6);
     for (const w of beside) expect(w.slot.x).toBeGreaterThan(2.6);
     // Two to a row, and one caste under another.
     expect(new Set(beside.map((w) => w.slot.y.toFixed(2))).size).toBe(3);
-    for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, true)) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
+    for (const w of stack('0,0', { ...NO_BEES, worker: 999, soldier: 999 }, 'low')) expect(Math.hypot(w.slot.x, w.slot.y)).toBeLessThan(R * 0.8);
+  });
+
+  it('stands under a Work at the head of its cell, between it and the level at its foot (#597)', () => {
+    for (const n of [3, 78, 999]) {
+      const under = stack('1,0', { ...NO_BEES, worker: n, builder: 4 }, 'under');
+      expect(under.length).toBeGreaterThan(0);
+      for (const w of under) expect(Math.abs(w.slot.y - 1.75)).toBeLessThan(2.2);
+    }
   });
 
   it('counts the builders where they build', () => {
@@ -186,10 +194,10 @@ describe('soldiers stand at the edge they strike across (ADR 0025)', () => {
 
   it('keeps soldiers with nothing to strike in the cell’s middle, and every other caste with them', () => {
     // No edge struck: all seven keep the middle.
-    for (const w of stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false)) expect(w.edge).toBeNull();
+    for (const w of stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, 'open')) expect(w.edge).toBeNull();
     // Four of seven at an edge to the east: the other three keep the middle, level.
     const east = { lines: new Map([['1,0', [{ to: '2,0', dir: { x: 1, y: 0 }, soldiers: 4 }]]]) };
-    const wants = stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, false, east).filter((w) => w.caste === 'soldier');
+    const wants = stack('1,0', { ...NO_BEES, soldier: 7, worker: 5 }, 'open', east).filter((w) => w.caste === 'soldier');
     expect(wants.filter((w) => w.edge === '2,0')).toHaveLength(4);
     const waiting = wants.filter((w) => w.edge === null);
     expect(waiting).toHaveLength(3);

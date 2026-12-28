@@ -137,7 +137,7 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
       {tree && (
         <span class="choice" role="group" aria-label="Hive view">
           {at('hive', 'Map')}
-          {at('tree', 'Tree')}
+          {at('tree', 'Plan')}
         </span>
       )}
       {view.value === 'tree' ? <h1 class="tree-title">Plan your next hive</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}

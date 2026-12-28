@@ -222,7 +222,7 @@ describe('taking a Work down (#583)', () => {
 });
 
 describe('a Work on the map', () => {
-  it('lies in its cell’s ground, dashed until it stands, and is said with the cell', () => {
+  it('stands on its cell, dashed until it stands, and is said with the cell', () => {
     const at = (s: GameState) => {
       const app = playing(s);
       return { mark: app.root.querySelector('svg.map .work'), said: app.root.querySelector('[data-cell="1,0"]')!.getAttribute('aria-label')! };

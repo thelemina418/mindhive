@@ -55,7 +55,7 @@ export function Named({ state, named, onTree }: { state: GameState; named: Named
           {/* The swarm is on the Tree, and by hand (#577). */}
           {!inSession(state) && (
             <button type="button" onClick={onTree}>
-              To the Tree
+              To the plan
             </button>
           )}
         </span>

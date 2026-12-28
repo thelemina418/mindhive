@@ -19,7 +19,7 @@ import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, Beelin
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { EmblemMark, PortraitMark } from './heroArt';
 import { HERO_ITEMS, HERO_NAMES } from './heroWords';
-import { BeeFigure, Comb, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
+import { BeeFigure, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
@@ -57,11 +57,13 @@ interface CellProps {
   /** Which cell of the figure, from the left. */
   at?: number;
   hue: string;
+  /** A deposit's comb, its level. */
+  comb?: number;
   children?: ComponentChildren;
 }
 
 /** One cell's ground and what is drawn on it, the hive's or the shell's, as the map lays them. */
-function Cell({ held = false, depth = 0, woken, reached = false, yield: y = 1, heart = false, at = 0, hue, children }: CellProps) {
+function Cell({ held = false, depth = 0, woken, reached = false, yield: y = 1, comb, heart = false, at = 0, hue, children }: CellProps) {
   const fill = held ? undefined : heart ? HEART_GROUND : woken !== undefined ? wokenFill(hue, woken) : shellFill(hue, depth);
   return (
     <g transform={at === 0 ? undefined : `translate(${at * BOX} 0)`}>
@@ -69,7 +71,7 @@ function Cell({ held = false, depth = 0, woken, reached = false, yield: y = 1, h
         <polygon points={MASS} style={fill === undefined ? undefined : { fill }} />
       </g>
       <g class={held ? 'cell held' : 'cell shell'} data-reached={reached || undefined}>
-        <Corners yield={y} />
+        <Corners yield={y} comb={comb ?? null} />
         {children}
       </g>
     </g>
@@ -89,9 +91,9 @@ const GRAIN_READS: Readonly<Record<CellClass, string>> = {
   shrouded: 'scales, each with an eye',
   guarded: 'bare scales',
 };
-/** What each Work is drawn as, in the ground of its cell (`WorkGround`). */
+/** What each Work is drawn as, on its cell (`WorkGround`). */
 const WORK_READS: Readonly<Record<WorkKind, string>> = {
-  granary: 'a round-headed barn',
+  granary: 'a pale band round the inside of its cell, joining the deposit’s corners',
   yard: 'six wedges, one toward each cell beside it',
   gatehouse: 'two roofed towers and the gate between them',
   rampart: 'a battlement',
@@ -129,22 +131,14 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     return [
       {
         name: 'Comb',
-        reads: 'three cells of honeycomb in ink, on a deposit’s cell · under it a short bar for each level, a long one for each five',
+        reads: 'a deposit’s corners filled with ink, one more for each level · once round, honey shows in them, one by one again',
         cells: 3,
-        draw: [1, 2, 3].map((level, i) => (
-          <Cell key={level} held at={i} hue={hue}>
-            <Comb level={level} ghost />
-          </Cell>
-        )),
+        draw: [1, 3, 5].map((level, i) => <Cell key={level} held yield={4} comb={level} at={i} hue={hue} />),
       },
       {
         name: 'On the shell’s ground',
-        reads: 'faint, with no bars · it keeps its level for the hive’s return',
-        draw: (
-          <Cell hue={hue}>
-            <Comb level={1} lost ghost />
-          </Cell>
-        ),
+        reads: 'the same corners, faint · it keeps its level for the hive’s return',
+        draw: <Cell yield={4} comb={1} hue={hue} />,
       },
     ];
   if (page === 'Shrine')

@@ -8263,3 +8263,13 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: nothing is recorded for a playback but the changes the hive already kept, each with its step and cell: the ground at the start is the ground at the end with each undone. Two things were missing. The hive kept 240 changes and one on Gamaliel had 407, so it keeps 1500; and a hive that swarms by itself is cleared, so the session's first half keeps its ground and earlier changes. A card may now be taller than the window: it opens at its top and its buttons stay in view.
 
 Nothing in the simulation moves, so no time does. The save stays at version 55: what is added may be absent.
+
+### #596, #597 Plan, two more Works for the Architect, and marks that don't clash
+
+**Built**: the Tree's view called `Plan` on screen; the auto-swarm switch as a slot its cell fits; two Works more for the Architect in place of faster building; combs counted out on their deposit's corners, a Granary as a band joining them, the other Works in ink at the head of their cell; and the card's controls under its heading where both don't fit.
+
+**Why**: the author found combs and Works running into the bees, and the Architect's faster building worth nothing: on Gamaliel three Works take the builders about half an hour of a hive of five.
+
+**How**: `stacks.ts` gives a post's bees a third place to stand, under a Work, beside the middle and beside a mark. Nothing on a cell is drawn in the middle but bees, a demon, a heart or a pennant.
+
+The plain player leads with no Hero, so no time moves, and the save is as it was.

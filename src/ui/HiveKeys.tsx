@@ -155,9 +155,9 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, on
 
 /** Each key and what it does, as the sheet lists them. A digit for each building here. */
 export const keyLines = (state: GameState): readonly (readonly [readonly string[], string])[] => [
-  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the Tree'],
+  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the plan'],
   [['p'], 'To the panel, and back'],
-  [['t', 'm'], 'The Tree or the map; Esc too goes to the map'],
+  [['t', 'm'], 'The plan or the map; Esc too goes to the map'],
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
   [['h'], 'The Heart, then the shell’s'],
   [['f'], 'The front, a cell a press'],

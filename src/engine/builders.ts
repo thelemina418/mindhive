@@ -77,8 +77,8 @@ export interface Built {
   readonly finished: number;
 }
 
-/** `levels` and `groundworks` once each cell of `posts` has had a second's work: to its Work while one is under way (× `faster`, an Architect's), what is left past it to its level. */
-export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groundworks: Groundworks = {}, faster = 1): Built {
+/** `levels` and `groundworks` once each cell of `posts` has had a second's work: to its Work while one is under way, what is left past it to its level. */
+export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groundworks: Groundworks = {}): Built {
   if (posts.length === 0) return { levels, groundworks, risen: 0, finished: 0 };
   const out: Record<string, { level: number; work: number }> = { ...levels };
   let works = groundworks;
@@ -89,8 +89,8 @@ export function builtUp(levels: CellLevels, posts: readonly BuilderPost[], groun
     let left = rate;
     const at = works[key];
     if (at !== undefined && !at.stands) {
-      const work = at.work + rate * faster;
-      left = (work - workAsks(was.level)) / faster;
+      const work = at.work + rate;
+      left = work - workAsks(was.level);
       const stands = left >= -1e-9 * work;
       works = { ...works, [key]: { ...at, work: stands ? 0 : work, stands } };
       if (!stands) continue;

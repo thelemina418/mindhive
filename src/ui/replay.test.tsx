@@ -93,6 +93,7 @@ describe('the session played back on the return report', () => {
     const root = await report(ended(staysOn(lastCell())));
     expect(map(root).hasAttribute('data-ended')).toBe(true);
     await press(map(root));
+    await draw(100);
     expect(map(root).hasAttribute('data-ended')).toBe(false);
   });
 });

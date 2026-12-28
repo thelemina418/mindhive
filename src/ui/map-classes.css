@@ -67,7 +67,7 @@
 }
 
 /* What stands in the middle of a cell counting down keeps its place and size, faint behind the number; its corners are not in the way. */
-:is(.map, .map-key) .counting :is(.demon, .shell-heart, .comb, .beeline-end, .reliquary path) {
+:is(.map, .map-key) .counting :is(.demon, .shell-heart, .beeline-end, .reliquary path) {
   opacity: 0.3;
 }
 

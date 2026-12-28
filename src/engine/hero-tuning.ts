@@ -11,7 +11,7 @@ export const HERO_TUNING = {
   aimed: ['quarry', 'sanctuary', 'raisingDay', 'keystone', 'breach', 'lullaby'],
   /** A use's cooldown, in minutes of credited focus: `cell` for one aimed at a cell that acts for less than that, `other` for the rest. */
   cooldown: { cell: 50, other: 100 },
-  /** The passives: the minutes each cell taken cuts off a Warrior's cooldowns, how much faster an Architect's Works are built, and the bees a Matriarch's hive begins with, × this. */
+  /** The passives: the minutes each cell taken cuts off a Warrior's cooldowns, how many Works an Architect's hive may have past those its Lodge allows, and the bees a Matriarch's hive begins with, × this. */
   warrior: 5,
   architect: 2,
   matriarch: 1.5,

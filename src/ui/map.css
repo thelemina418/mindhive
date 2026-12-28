@@ -91,6 +91,23 @@
   stroke-linejoin: round;
 }
 
+/* A comb, counted out on those corners (#597): ink, then honey in it, then a drop in that; faint on a cell the shell took. */
+:is(.map, .map-key) [data-fills] > .corner {
+  fill: var(--on-honey);
+}
+
+:is(.map, .map-key) .cell.shell [data-fills] {
+  opacity: 0.55;
+}
+
+:is(.map, .map-key) .corner-honey {
+  fill: var(--honey);
+}
+
+:is(.map, .map-key) .corner-drop {
+  fill: var(--on-honey);
+}
+
 :is(.map, .map-key) .shell .corner {
   fill: color-mix(in srgb, var(--shell), white 48%);
 }
@@ -202,7 +219,7 @@
   stroke: var(--on-shell);
 }
 
-/* A comb: three cells in ink line, its level in bars under it. On a cell the shell took: the same mark drawn faint, as a demon asleep is, in the mark colour of its ground. A building's sign, drawn as it is raised, takes the same ink. */
+/* A building's sign, drawn as it is raised, in the mark colour of its ground. */
 :is(.map, .map-key) .building :is(path, circle, line) {
   fill: none;
   stroke: var(--mark);
@@ -216,22 +233,9 @@
   stroke-width: 0.86;
 }
 
-:is(.map, .map-key) .building .full {
-  fill: var(--mark);
-  stroke: none;
-}
-
 :is(.map, .map-key) .building .dot {
   fill: var(--mark);
   stroke: none;
-}
-
-:is(.map, .map-key) .building .bars line {
-  stroke-linecap: butt;
-}
-
-:is(.map, .map-key) .building.lost {
-  opacity: 0.55;
 }
 
 /* A husk: a ring in the shell's hue round the cell it flies at, a dotted path, a dart. */

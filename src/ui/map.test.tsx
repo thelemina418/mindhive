@@ -11,7 +11,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { army, broodOf, LILITH, LILITH_HEART, propylaiaHold } from '../engine/ground.test-helper';
 import { FRONT, onFront } from '../engine/laying.test-helper';
 import { Walls } from './frontArt';
-import { LevelMark } from './mapArt';
+import { cornerFills, LevelMark } from './mapArt';
 import { inspectorText } from './inspector.test-helper';
 import { luminance } from './colour.test-helper';
 
@@ -66,6 +66,11 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
     expect(root.querySelectorAll('[data-cell].shell')).toHaveLength(54);
     // The slit's gaps (spec 02, Formations): no cell, no fill, nothing to click.
     for (const gap of ['3,0', '4,0', '4,-1', '3,1']) expect(root.querySelector(`[data-cell="${gap}"]`), gap).toBeNull();
+  });
+
+  it('counts a comb out on its deposit’s corners, round and round, to three rounds (#597)', () => {
+    expect([0, 1, 3, 4, 9, 12].map((level) => cornerFills(3, level))).toEqual([[0, 0, 0], [1, 0, 0], [1, 1, 1], [2, 1, 1], [3, 3, 3], [3, 3, 3]]);
+    expect(cornerFills(6, 7)).toEqual([2, 1, 1, 1, 1, 1]);
   });
 
   it('fills a deposit’s corners, three for ×4 and all six for ×8, and none on plain ground (#505)', () => {

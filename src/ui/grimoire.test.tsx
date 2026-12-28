@@ -246,7 +246,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['a cell the next surge strikes', '.bite:not(.falls)', 'Surge'],
     ['a cell that falls to the next surge', '.bite.falls', 'Surge'],
     ['a husk', '.husk .dart', 'Husk'],
-    ['a deposit', '.corner', 'Deposit'],
+    ['a deposit', '.corners:not([data-comb])', 'Deposit'],
     ['the thorns', '.thorns', 'Surge'],
     ['malphas', '.demon.malphas', 'Demon'],
     ['bael', '.demon.bael', 'Demon'],
@@ -267,8 +267,8 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
     ['the shell’s heart taken', '.shell-heart.fallen', 'Shell'],
-    ['a deposit’s comb', '.building.comb:not(.lost)', 'Comb'],
-    ['a comb on the shell’s ground', '.building.comb.lost', 'Comb'],
+    ['a deposit’s comb', '.held .corners[data-comb]', 'Comb'],
+    ['a comb on the shell’s ground', '.shell .corners[data-comb]', 'Comb'],
   ];
 
   it('explains each of the map’s marks once, on the page of the thing it marks, drawn through the map’s own functions', () => {
@@ -280,7 +280,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100', 'bee worker t500', 'bee worker t1000', 'bee worker t10000', 'bee worker t1000000']);
     expect([...on('Bee').querySelectorAll('.beads')].map((b) => b.getAttribute('data-beads'))).toEqual(['1', '1', '2', '4']);
     // A comb's level is bars, with no top: levels 1 to 3 drawn.
-    expect([...on('Comb').querySelectorAll('.bars')].map((b) => b.getAttribute('data-bars'))).toEqual(['1', '2', '3']);
+    expect([...on('Comb').querySelectorAll('.corners')].map((c) => c.getAttribute('data-comb'))).toEqual(['1', '3', '5', '1']);
     expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
     expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(3 * (3 + 6));
     // The shell's ground by depth, and each named shell's own sigil in its own hue, on its page.

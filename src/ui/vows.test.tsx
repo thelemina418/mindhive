@@ -55,7 +55,7 @@ async function treeFrom(start: GameState) {
   drawn.redraw();
   await click('End');
   await click('Tend');
-  await click('Tree');
+  await click('Plan');
   const tap = async (name: string) => {
     drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
@@ -166,7 +166,7 @@ describe('the vows on the Tree (spec 09, What lasts)', () => {
     await app.click('Swarm');
     await app.click('Swarm to a fresh Lilith');
     expect(app.tab.state.value.vows).toEqual({ ascesis: 1 });
-    await app.click('Tree');
+    await app.click('Plan');
     expect(text(group(app.root, 'Vows')!.querySelector('.tree-head span'))).toBe('This hive: Ascesis I');
     expect(vowRows(group(app.root, 'Vows'))[2]!.level).toBe('none');
     // The shell attempted reads what its fall pays now, under the vow bound: its first in full, not a retake's 2.

@@ -88,11 +88,10 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
   );
 }
 
-/** The switch: a track with a seat for a cell at each side, and the cell in one of them (tree-foot.css moves it). */
+/** The switch: a slot as long as two cells, its ends the sides of a cell, so the cell in it fits at either (tree-foot.css moves it). */
 const Switch = () => (
   <svg class="switch" viewBox="0 0 48 24" aria-hidden="true">
-    <rect class="track" x="0.75" y="0.75" width="46.5" height="22.5" rx="4" />
-    <path class="seat" d="M12.00,3.40L19.45,7.70L19.45,16.30L12.00,20.60L4.55,16.30L4.55,7.70Z M36.00,3.40L43.45,7.70L43.45,16.30L36.00,20.60L28.55,16.30L28.55,7.70Z" />
-    <path class="knob" d="M12.00,5.20L17.89,8.60L17.89,15.40L12.00,18.80L6.11,15.40L6.11,8.60Z" />
+    <path class="track" d="M47.20,12.00L41.10,22.57L6.90,22.57L0.80,12.00L6.90,1.43L41.10,1.43Z" />
+    <path class="knob" d="M21.90,12.00L17.45,19.71L8.55,19.71L4.10,12.00L8.55,4.29L17.45,4.29Z" />
   </svg>
 );

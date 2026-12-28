@@ -27,7 +27,7 @@ export const HERO_STORIES: Readonly<Record<HeroId, string>> = {
 /** What each Hero gives a hive always. */
 export const PASSIVE_LINES: Readonly<Record<HeroId, string>> = {
   warrior: `Each cell taken cuts ${word(T.warrior)} minutes off every cooldown`,
-  architect: 'Works are built twice as fast',
+  architect: `The hive may have ${word(T.architect)} Works more`,
   matriarch: 'The hive begins with half as many bees again',
 };
 
