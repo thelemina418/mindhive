@@ -1,16 +1,18 @@
 /**
  * What the vows are and do (spec 06, Vows in levels; spec 09, What lasts):
  * hardships an attempt on a shell already beaten is bound to, each at a level
- * from I to III. Each level not yet fulfilled on that shell pays its first
- * bounty in full, once (`bounty`, `ladder.ts`). Each is seen on the map:
+ * from I to III. Each level not yet fulfilled on that shell pays a share of its
+ * first bounty, once, most of it at III (`bounty`, `ladder.ts`). Each gives up part of
+ * what the Queen powers give (`boundQueen`; #608), and each is seen on the map:
  * Adamant's ground recovers faster (fewer notches), Vigil's unrest starts
  * higher (more ticks reached), Ascesis starts and hatches a smaller brood.
  * Taking them on the Tree is `vow-taking.ts`'s; `play`, the swarm and the
  * readouts read what each does here. Pure.
  */
+import type { Planet } from './planets';
 import { shellById, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_VOWS, VOWS, type Defeat, type GameState, type VowId, type Vows } from './state';
+import { NO_VOWS, VOWS, type Defeat, type GameState, type Queen, type VowId, type Vows } from './state';
 
 /** Whether `vow` is one of the vows. */
 export const isVowId = (vow: unknown): vow is VowId => (VOWS as readonly unknown[]).includes(vow);
@@ -31,10 +33,20 @@ export const showsVows = (state: Pick<GameState, 'ladder'>): boolean => state.la
 /** The highest level of `vow` fulfilled among `defeats`: a shell beaten under it at that level; 0 if none. */
 export const fulfilledIn = (defeats: readonly Defeat[], vow: VowId): number => defeats.reduce((n, d) => Math.max(n, vowLevel(d.vows, vow)), 0);
 
-/** The levels of `vows` not yet fulfilled on `shell` among `defeats`: what an attempt on it under them pays for. */
-export function levelsUnpaid(defeats: readonly Defeat[], shell: ShellId, vows: Vows): number {
-  const own = defeats.filter((d) => d.shell === shell);
-  return VOWS.reduce((n, v) => n + Math.max(0, vowLevel(vows, v) - fulfilledIn(own, v)), 0);
+/** What `vow` at `level` pays on `shell`, in its first bounties: `vows.pays` for each level not yet fulfilled on it among `defeats`. */
+export function vowPays(defeats: readonly Defeat[], shell: ShellId, vow: VowId, level: number): number {
+  const paid = fulfilledIn(defeats.filter((d) => d.shell === shell), vow);
+  return TUNING.vows.pays.slice(paid, Math.max(paid, level)).reduce((n, share) => n + share, 0);
+}
+
+/** The Queen powers each vow binds, by planet: Adamant the strike and the magic, Vigil the wax, Ascesis the hatching. */
+export const BINDS: Readonly<Record<VowId, readonly Planet[]>> = { adamant: ['Mars', 'Moon'], vigil: ['Saturn'], ascesis: ['Venus'] };
+
+/** The levels of the Queen powers a hive bound to `vows` has of those held in `queen`: `vows.queen` of a power's levels given up for each level of the vow that binds it. They need not be whole. */
+export function boundQueen(queen: Queen, vows: Vows): Queen {
+  const bound = { ...queen };
+  for (const vow of vowsTaken(vows)) for (const planet of BINDS[vow]) bound[planet] = queen[planet] * Math.max(0, 1 - TUNING.vows.queen * vowLevel(vows, vow));
+  return bound;
 }
 
 /** Whether `vow` is a hardship on `shell`: Vigil is none on one that sends no surges, and is not offered there. */

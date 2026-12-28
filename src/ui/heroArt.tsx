@@ -3,10 +3,10 @@
  * author's choice of the options drawn. An emblem is the item that brings its
  * Hero and leads everywhere: its lines are the ink of the words beside it, and
  * what lies on its honey is the dark that marks honey on the map, the same on
- * both sheets. A portrait stands beside it only on the Hero's own page, never
- * on the map: a honey cell with the head in the same dark and its eyes in the
- * pale that marks the shell's ground, so nothing in it turns over with the
- * sheet. Both in a 104-unit box centred on the origin; styled in hero-art.css.
+ * both sheets. A portrait stands beside it on the Hero's own page, on Plan and
+ * on a hive's cell (`HiveCell.tsx`, #609), never on the map: a cell of the Hero's
+ * colour with the head in the same dark and its eyes in the pale that marks the
+ * shell's ground, so nothing in it turns over with the sheet. Both in a 104-unit box centred on the origin; styled in hero-art.css.
  */
 import type { HeroId } from '../engine/engine';
 
@@ -93,9 +93,16 @@ const BOX = '-52 -52 104 104';
 /** The marks alone, in the 104-unit box: for a drawing that has its own `svg`. */
 export const EmblemMark = ({ hero }: { hero: HeroId }) => <g class="hero-emblem">{EMBLEMS[hero]}</g>;
 
+/** A portrait's head and shoulders with no cell round them, for a drawing that cuts them off itself. */
+export const PortraitHead = ({ hero }: { hero: HeroId }) => (
+  <g class="hero-portrait" data-hero={hero}>
+    {PORTRAITS[hero]}
+  </g>
+);
+
 /** The marks of a portrait, its cell cutting it off (`id` names the cut, once a page). */
 export const PortraitMark = ({ hero, id }: { hero: HeroId; id: string }) => (
-  <g class="hero-portrait">
+  <g class="hero-portrait" data-hero={hero}>
     <clipPath id={id}>
       <path d={CELL} />
     </clipPath>

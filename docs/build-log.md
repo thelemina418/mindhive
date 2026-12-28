@@ -8303,3 +8303,17 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **How**: Plan reads the second hive from `planningSecond`, the state with the first hive at rest already, so its shell and Hero are refused by the rules that refuse them for any hive at rest, and what is chosen is sent to the state itself. The shell it would begin on is marked as Plan turns to it, so the vows answer for the same shell the page shows. `tookOver` reads the takeover from the session's first half, which the save keeps, so it is told after a reload too.
 
 **Drawn and not taken**: the cell split along a diagonal, whose emblems were cut by its edges, and one of two half emblems, which could not be told at the line's size. A picker over the map's corner was measured on every shell: neither corner at the right is free on all of them, and Acherontia fills both at 1440×900.
+
+## 608: vows that resist
+
+**Built**: `boundQueen` in `vows.ts`, the Queen's levels as the vows leave them, read wherever a power acts on the hive (`levers.ts`, `play.ts`, `hive.ts`); `vowPays` and `vowBounty`, what each level pays; and what a vow takes, in its row (`vow-taking.ts`, `Vows.tsx`).
+
+**Tried**: more hold on every cell. Even × 256 took Braula only from 29 minutes to 91, because the powers grow by powers of three. Giving up a third of the levels at each step made III impossible; a quarter gives 49, 109 and 322 minutes.
+
+**Note**: what an old defeat under a vow paid is worked out, not kept, so where it is shown again it reads by the new shares. The royal jelly held is as it was. A hive already bound feels the change at once.
+
+## 609: a colour for each Hero
+
+**Built**: two tokens, `hero-warrior` and `hero-matriarch` (the Architect's is honey), set by `data-hero` in `hero-art.css`; the portrait on a hive's cell (`HiveCell.tsx`).
+
+**Drawn and not taken**: the emblem on each colour, portraits all on honey, a portrait filling the whole cell, and a rose for the Matriarch, which is too near the Warrior's red.

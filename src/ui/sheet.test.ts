@@ -46,13 +46,13 @@ const CASTES = [
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', 'hero-warrior', 'hero-matriarch', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
     // Honey, and the marks on honey and on the shell's ground, are the same on both sheets.
     // So are the planets' hues, in the Almanac and on the castes.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'on-honey', 'on-shell']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'on-honey', 'on-shell', 'hero-warrior', 'hero-matriarch']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
   it('fills each caste’s bar, mix segment and mark with its planet’s hue, the workers’ with honey, no texture (#497)', () => {

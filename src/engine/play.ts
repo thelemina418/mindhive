@@ -36,7 +36,8 @@ import { harvesting, huskPace } from './rates';
 import { regnumReach } from './regnum';
 import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, pastThorns, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
-import { TRAINED, unlined, type CellLevels, type CellWax, type GameState, type Groundworks } from './state';
+import { boundQueen } from './vows';
+import { TRAINED, unlined, type CellLevels, type GameState, type Groundworks } from './state';
 import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './taken-back';
@@ -110,11 +111,11 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
   let woken = wokenOn(shell, cells, state.woken);
-  // Each building as it works on the ground now.
-  const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, state.queen, acting.train);
+  // The Queen powers as the vows leave them, and each building as it works on the ground now.
+  const queen = boundQueen(state.queen, state.vows);
+  const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, queen, acting.train);
   let works = read();
-  let wax: CellWax = state.wax;
-  let husks = state.husks;
+  let { wax, husks } = state;
   // The shell's push back, kept with the ground: its unrest, the wax a husk takes at it, the cells Vinea thins, the hive's cells a husk may strike, and its demons sending husks of their own.
   let unrest = 0;
   let takes = 0;
@@ -172,7 +173,7 @@ function playMs(state: GameState, ms: number): GameState {
   // What the castes do, read again when a bee is trained or a building changes how it works.
   const cast = (): void => {
     const at = classes.trained;
-    hatch = hatchRate(at.nurses * works.nursery.each, state.queen, state.vows, hatching) * acting.hatch;
+    hatch = hatchRate(at.nurses * works.nursery.each, queen, state.vows, hatching) * acting.hatch;
     posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks);
     muster(called);
     chandlers = at.chandlers;

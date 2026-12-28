@@ -275,7 +275,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for the Gate, ${TUNING.bounty.base} for ${nameOf('lilith')}, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before, unless it fulfils a vow.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for the Gate, ${TUNING.bounty.base} for ${nameOf('lilith')}, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before; a vow first fulfilled there adds to it.`,
     ],
   },
   Reliquary: {
@@ -324,8 +324,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, taken under Plan, on a shell already banished, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
-      `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, the shell’s unrest starts ${TUNING.vows.unrest} steps higher, where it sends surges; Ascesis, the brood ×${TUNING.vows.brood}.`,
+      `A hardship bound to the next hive, under Plan, on a shell already banished, at level I to III. Each level pays ×${TUNING.vows.pays.join(', ×')} the first bounty, once a shell. It opens once a shell falls under the one below.`,
+      `Each level takes a quarter of a Queen power’s levels while it binds, and more: Adamant, of strike and magic, with shell recovery ×${TUNING.vows.recovery}; Vigil, of wax, with unrest +${TUNING.vows.unrest}; Ascesis, of hatching, with the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {

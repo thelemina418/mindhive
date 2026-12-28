@@ -202,7 +202,7 @@ A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other, and for an aimed one that acts for 50 minutes: Keystone, and Sanctuary with its longer upgrade *(the author, 2026-12-27)*.
 - **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
-- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and, since #579, on the Tree, never on the map.
+- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and, since #579, on the Tree, never on the map. A hive's own cell shows it too (#609).
 
 ### The Warrior · the Broken Sting
 
@@ -287,7 +287,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
 - **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
-- **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
+- **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once *(a quarter, three quarters and two of it since #608, when a vow began to bind the Queen powers too)*. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
 - **Parked** (`parked.md`): the paths, Aeons, ambrosia, arcana, instincts. The numbered shells wait with the Aeons.
 - **Cut**: talismans and their points, blessings, options, the kit, champions, harrying.
@@ -364,7 +364,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
 | A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
-| A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65 |
+| A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65. Each gives up a quarter of the Queen's levels it binds (#608) |
 
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
 |---|---|
@@ -897,7 +897,7 @@ From the author's play: the shell and the vows were wanted in reach during focus
 
 - **A shell is marked and a vow taken at any time.** Neither touches the hive that is playing. The swarm by hand and the Queen powers still wait for tending *(so did the next hive's Hero and auto-swarm, until #589)*.
 - **The Tree is headed `Plan your next hive`**, and reads in that order: the shell, who leads, the vows; then what outlasts any hive, the Queen and the sphere powers.
-- **A vow is a row** (`Vows.tsx`): its icon, filled with ink while taken; its hardship and its pay as two figures; `−`, its level and `+`; and a line for its next level: `II needs a shell banished at I`, `Every level is open`, `The highest level`. On a shell not banished yet they are read, and can't be pressed.
+- **A vow is a row** (`Vows.tsx`): its icon, filled with ink while taken; its hardship and its pay as two figures; `−`, its level and `+`; and a line for its next level: `II opens after I`, `Every level is open`, `The highest level`. On a shell not banished yet they are read, and can't be pressed.
 - **`Sphere powers`** has a place and a sheet as the Queen has (`Spheres.tsx`): Regnum's steps, and every achievement with its deed, each active or not yet. The other spheres' come with their abilities (#486), and nothing there promises them.
 - **A way in to a sheet is never honey and never has a price on it**: it says how many powers can be raised, or are active.
 - **Honey is a pot and royal jelly a dollop in a crown** (`goodsArt.tsx`), after every amount of either *(before it, until #589)* that is a total, a price or a pay. The words stay for a screen reader.
@@ -985,6 +985,24 @@ From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive b
 - **The slot is bought on the Queen's sheet**, under the powers. Bought, it is an open cell on the line until it is filled.
 - **Pressing the open cell turns Plan to the second hive**: the page's heading says so, the first's shell and Hero can't be chosen, and the foot ends in `Begin`. There is no sheet to confirm it, as nothing is left. The cell of the hive that plays turns Plan back, and so does leaving the page.
 - **Once the other hive has taken over in a session, the block under the map says so** until it is closed or a cell is pressed: both hives, where it is now, why, and how long ago. A swap or a swarm by hand says nothing, and the return report tells it once the session is over.
+
+### Made exact: vows that resist (#608)
+
+From the author's play, 2026-12-28: a shell outgrown and retaken under all three vows at I fell in 13 minutes of focus and paid three first bounties. A fixed hardship is nothing once the Queen powers have outgrown the shell: with the author's own, Braula took the plain player 28 minutes plain and 29 under all three.
+
+- **A vow also binds Queen powers**: for each of its levels, a quarter of theirs give nothing while the hive is bound (`TUNING.vows.queen`). Adamant binds the strike and the magic, Vigil the wax, Ascesis the hatching. The levels stay the player's, and the hive after has them whole. What each vow did already stays.
+- **So a vow is harder the more it is needed**: with no powers it takes none, and the higher they are the more it takes.
+- **What a level pays rises with it**: × 0.25, × 0.75 and × 2 of the shell's first bounty at I, II and III (`TUNING.vows.pays`), each once a shell, over what the retake pays. A vow taken all the way pays what it did.
+- **Each vow's row says what it takes** from the powers held now, a lever at a time: `÷5.2 ÷3`, `strike, magic`. The Heart's card gives the powers as they act in this hive.
+- **Measured** with the plain player and the author's powers, all three vows at once, in minutes of focus to the fall of Braula: 28 with none, 49 at I, 109 at II, 322 at III. Acherontia: 134 with none, 213 at I. All first guesses.
+
+### Made exact: a colour for each Hero (#609)
+
+From the author's play of #605: the hives on the line over the map were small, and the emblems hard to tell apart.
+
+- **Each Hero has a colour**: the Warrior red (`hero-warrior`), the Architect honey, the Matriarch cream (`hero-matriarch`). All are warm, for hue means side.
+- **It is the ground of the Hero's portrait** wherever that stands, and of the Hero's cell at the panel's head. A cell of the hive's ground stays honey, on the map and on the card.
+- **A hive's own cell shows the portrait**, cut to its half, in place of the emblem. The two on the line over the map are larger.
 
 ## Order of building
 

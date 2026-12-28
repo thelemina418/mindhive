@@ -8,8 +8,8 @@
 import { add, D, gt, ZERO } from './num';
 import { CHORONZON, PROPYLAIA_PLACE, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { levelsUnpaid } from './vows';
-import { type Defeat, type GameState, type Vows } from './state';
+import { vowPays } from './vows';
+import { VOWS, type Defeat, type GameState, type VowId, type Vows } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
@@ -35,16 +35,17 @@ const inFull = (shell: Shell): number => TUNING.bounty.base * TUNING.bounty.grow
 /** `shell`'s first bounty, in whole jelly. */
 export const firstBounty = (shell: Shell): number => Math.round(inFull(shell));
 
+/** The royal jelly `vow` at `level` adds on `shell`, with `defeats` already recorded: a share of its first bounty for each level first fulfilled there (`vowPays`), in whole jelly. */
+export const vowBounty = (shell: Shell, defeats: readonly Defeat[], vow: VowId, level: number): number => Math.round(vowPays(defeats, shell.id, vow, level) * firstBounty(shell));
+
 /**
  * The royal jelly `shell` pays on a defeat under `vows`, with `defeats`
- * already recorded (spec 09, What lasts): the shell's first bounty in full the first
- * time, and in full again for each level of `vows` not yet fulfilled on it;
- * on any other defeat it × `repeat` for each before, rounded.
+ * already recorded (spec 09, What lasts): the shell's first bounty, × `repeat` for
+ * each defeat before, rounded; and over it what each of `vows` pays (`vowBounty`).
  */
 export function bounty(shell: Shell, defeats: readonly Defeat[], vows: Vows): number {
   const before = defeatsOf(defeats, shell.id);
-  const full = levelsUnpaid(defeats, shell.id, vows) + (before === 0 ? 1 : 0);
-  return full > 0 ? full * firstBounty(shell) : Math.round(inFull(shell) * TUNING.bounty.repeat ** before);
+  return Math.round(inFull(shell) * TUNING.bounty.repeat ** before) + VOWS.reduce((n, vow) => n + vowBounty(shell, defeats, vow, vows[vow] ?? 0), 0);
 }
 
 /** What the shell attempted now pays when its heart is taken, under the attempt's vows. */

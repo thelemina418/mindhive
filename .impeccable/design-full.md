@@ -12,6 +12,8 @@ colors:
   honey: "#e8a316"
   paint: "#d9542b"
   paint-dark: "#e0603a"
+  hero-warrior: "#c23c34"
+  hero-matriarch: "#f6e4b4"
   on-honey: "#22201c"
   on-shell: "#f4efe2"
   shell-propylaia: "#5063ca"
@@ -222,6 +224,7 @@ Two neutrals, two warm colours for the hive, one cold hue for whichever shell is
 - **Ground** (`ground`, `ground-dark`): the sheet. Also what cases a mark that lies across both sides.
 - **Ink** (`ink`, `ink-dark`): text, rules, outlines, building marks, walls, the fill of a control that is on.
 - **Soft ink** (`soft`, `soft-dark`): captions, effects, what is unavailable.
+- **The Heroes' colours** (`hero-warrior`, `hero-matriarch`; the Architect's is honey; #609): the ground of a Hero's portrait, and of the Hero's cell at the panel's head. Warm, as the hive's side is. Never on the map.
 - **On honey** (`on-honey`) and **on the shell** (`on-shell`): the colour of a mark drawn on the hive's honey and on its ground. The same on both sheets, since the honey and the shell's hue are.
 - **The ink thinned**, never a second ink: a ruled line between groups is ink at 22% (`--rule`), an unavailable control's outline ink at 45% (`--faint`), the pencil ring ink at 85% (`--pencil`).
 

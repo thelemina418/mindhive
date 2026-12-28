@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, unrest, unrestReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowedShell, vowReadout, type Defeat, type GameState, type ShellId, type VowId, type Vows } from './engine';
+import { advance, advanceTo, hatchingNow, workingNow, unrest, unrestReadout, bees, grimoireEntries, ladderReadout, permits, showsVows, vowedShell, vowReadout, type Defeat, type GameState, type ShellId, type VowId, type Vows } from './engine';
 import { D } from './num';
+import { powersHeld } from './queen-readout';
+import { boundQueen } from './vows';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
 import { lastCell, lastHeart } from './ground.test-helper';
@@ -98,14 +100,14 @@ describe('the vows offered (spec 09, What lasts)', () => {
   });
 
   it('reads each vow on the shell: the level taken and bound, what it does, what it pays, and when its next level opens', () => {
-    const next = 'II needs a shell banished at I';
+    const next = 'II opens after I';
     expect(vowReadout(take(again(), { ascesis: 1 }))).toEqual({
       shell: 'Galleria',
       beaten: true,
       vows: [
-        { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, word: 'shell recovery', figure: '×1.4', pays: 30, next },
-        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, word: 'unrest', figure: '+2', pays: 30, next },
-        { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, word: 'brood', figure: '×0.65', pays: 30, next },
+        { vow: 'adamant', name: 'Adamant', level: 0, bound: 0, open: 1, acts: true, word: 'shell recovery', figure: '×1.4', takes: [], pays: 8, next },
+        { vow: 'vigil', name: 'Vigil', level: 0, bound: 0, open: 1, acts: true, word: 'unrest', figure: '+2', takes: [], pays: 8, next },
+        { vow: 'ascesis', name: 'Ascesis', level: 1, bound: 0, open: 1, acts: true, word: 'brood', figure: '×0.65', takes: [], pays: 8, next },
       ],
     });
   });
@@ -135,8 +137,9 @@ describe('the vows in levels (spec 06, Vows in levels)', () => {
   it('reads what a level pays: each not yet fulfilled on the shell, whatever fell elsewhere', () => {
     const paid = (s: GameState, vows: Vows) => vowReadout(take(s, vows)).vows[0]!.pays;
     // Adamant I fulfilled on Propylaia opens II, and pays for both on Lilith.
-    expect(paid(fulfilled({ adamant: 1 }, 'propylaia'), { adamant: 2 })).toBe(60);
-    expect(paid(fulfilled({ adamant: 1 }), { adamant: 2 })).toBe(30);
+    expect(paid(fulfilled({ adamant: 1 }, 'propylaia'), { adamant: 2 })).toBe(30);
+    expect(paid(fulfilled({ adamant: 1 }), { adamant: 2 })).toBe(23);
+    expect(paid(fulfilled({ adamant: 2 }), { adamant: 3 })).toBe(60);
     expect(paid(fulfilled({ adamant: 1 }), { adamant: 1 })).toBe(0);
     expect(vowReadout(fulfilled({ adamant: 3 })).vows[0]).toMatchObject({ open: 3, next: null });
   });
@@ -149,10 +152,12 @@ describe('the vows in levels (spec 06, Vows in levels)', () => {
 });
 
 describe('the bounty under vows (spec 09, What lasts)', () => {
-  it('pays the shell’s first bounty in full for each level not yet fulfilled on it, once', () => {
-    expect(pays({ adamant: 1 }, [beaten()])).toBe(30);
-    expect(pays({ adamant: 1, vigil: 1, ascesis: 1 }, [beaten()])).toBe(90);
-    expect(pays({ adamant: 2 }, [beaten({ adamant: 1 })])).toBe(30);
+  it('pays a quarter, three quarters and two of the shell’s first bounty for levels I to III first fulfilled on it, over what a retake pays (#608)', () => {
+    // A second fall pays 30 / 4, rounded to 8, and the third 30 / 16.
+    expect(pays({ adamant: 1 }, [beaten()])).toBe(8 + 8);
+    expect(pays({ adamant: 1, vigil: 1, ascesis: 1 }, [beaten()])).toBe(8 + 3 * 8);
+    expect(pays({ adamant: 2 }, [beaten({ adamant: 1 })])).toBe(8 + 23);
+    expect(pays({ adamant: 3 }, [beaten({ adamant: 2 })])).toBe(8 + 60);
     // The same level again is a retake like any other: a quarter for each defeat before.
     expect(pays({ adamant: 1 }, [beaten(), beaten({ adamant: 1 })])).toBe(Math.round(30 / 16));
     expect(pays({}, [beaten()])).toBe(Math.round(30 / 4));
@@ -161,8 +166,8 @@ describe('the bounty under vows (spec 09, What lasts)', () => {
   it('is the bounty the Tree shows for the shell while they are taken', () => {
     const lilith = (s: GameState) => ladderReadout(s).find((r) => r.shell === 'lilith')!.bounty;
     expect(lilith(again())).toBe(8);
-    expect(lilith(take(again(), { adamant: 1 }))).toBe(30);
-    expect(lilith(take(again(), { adamant: 1, ascesis: 1 }))).toBe(60);
+    expect(lilith(take(again(), { adamant: 1 }))).toBe(16);
+    expect(lilith(take(again(), { adamant: 1, ascesis: 1 }))).toBe(24);
   });
 
   it('records the vows on the defeat, which opens the next level and pays no level twice', () => {
@@ -170,10 +175,39 @@ describe('the bounty under vows (spec 09, What lasts)', () => {
     const last = { ...lastCell(), ladder: left.ladder, vows: left.vows, mark: 'lilith' as const, jelly: left.jelly };
     const fell = played(advanceTo(last, 0), 1);
     expect(fell.ladder.defeats.at(-1)).toEqual({ shell: 'lilith', vows: { adamant: 1, ascesis: 1 }, credited: expect.any(Number) });
-    expect(fell.jelly.toNumber() - left.jelly.toNumber()).toBe(60);
+    expect(fell.jelly.toNumber() - left.jelly.toNumber()).toBe(2 + 2 * 8);
     const tending = acted(fell, { type: 'endFocus', at: fell.clock! + MIN });
     expect(permits(tending, { type: 'takeVow', vow: 'adamant', level: 2 })).toBe(true);
     expect(vowReadout(tending)!.vows[0]!.pays).toBe(0);
+  });
+});
+
+describe('what a vow takes from the Queen powers (#608)', () => {
+  const held = { ...again().queen, Venus: 4, Mars: 6, Moon: 2, Saturn: 4, Sun: 2 };
+
+  it('gives up a quarter of the levels it binds for each of its own, and no other power’s', () => {
+    expect(boundQueen(held, {})).toEqual(held);
+    expect(boundQueen(held, { adamant: 1 })).toEqual({ ...held, Mars: 4.5, Moon: 1.5 });
+    expect(boundQueen(held, { vigil: 2, ascesis: 3 })).toEqual({ ...held, Saturn: 2, Venus: 1 });
+  });
+
+  it('acts on what the hive does while it is bound, and leaves the levels held', () => {
+    const plain = { ...leftUnder(), queen: held };
+    const bound = { ...leftUnder('adamant', 'ascesis'), queen: held };
+    const each = (s: GameState) => workingNow(s).armoury.each;
+    expect(each(bound) / each(plain)).toBeCloseTo(3 ** -1.5, 9);
+    expect(hatchingNow(bound) / hatchingNow(plain)).toBeCloseTo(0.65 / 3, 9);
+    const hatched = (s: GameState) => played(s, 1).hive.brood - s.hive.brood;
+    expect(hatched(bound) / hatched(plain)).toBeCloseTo(0.65 / 3, 6);
+    expect(bound.queen).toEqual(held);
+    expect([powersHeld(plain), powersHeld(bound)]).toEqual([expect.stringContaining('hatching ×81'), expect.stringContaining('hatching ×27')]);
+  });
+
+  it('is read beside the vow, a lever at a time, of the powers held', () => {
+    const takes = (s: GameState) => vowReadout(s).vows.map((v) => v.takes);
+    expect(takes(again())).toEqual([[], [], []]);
+    expect(takes({ ...again(), queen: held })[2]).toEqual([{ word: 'hatching', figure: '÷3' }]);
+    expect(takes(take({ ...fulfilled({ ascesis: 2 }), queen: held }, { ascesis: 3 }))[2]).toEqual([{ word: 'hatching', figure: '÷27' }]);
   });
 });
 

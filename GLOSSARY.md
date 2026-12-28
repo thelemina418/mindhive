@@ -429,7 +429,7 @@ The player's choice, at any time, of the shell the next swarm goes to: the marke
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:
-A hardship the player binds an attempt to, on a shell already beaten, in return for the shell's bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree, in a session too, while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
+A hardship the player binds an attempt to, on a shell already beaten, in return for more of the shell's bounty: each level not yet fulfilled on that shell pays a share of it once, the highest the most. While bound, part of what the Queen powers give is lost. Taken or set aside on the Tree, in a session too, while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -455,7 +455,7 @@ Attention won back from a shell, and what lasts from one attempt to the next: pa
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
-The royal jelly a shell pays the moment its heart is taken: in full the first time, and in full again for each vow level first fulfilled on it; little on any other defeat. A shell further up the ladder pays a larger first bounty.
+The royal jelly a shell pays the moment its heart is taken: in full the first time, and little on any other defeat, with a share of the first for each vow level first fulfilled on it. A shell further up the ladder pays a larger first bounty.
 _Avoid_: Reward, loot, prize
 
 **Queen power**:

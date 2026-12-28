@@ -12,6 +12,8 @@ colors:
   honey: "#e8a316"
   paint: "#d9542b"
   paint-dark: "#e0603a"
+  hero-warrior: "#c23c34"
+  hero-matriarch: "#f6e4b4"
   on-honey: "#22201c"
   on-shell: "#f4efe2"
   shell-propylaia: "#5063ca"
@@ -177,7 +179,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Mindhive
-Colors: neutral: ground #f4efe2 (dark sheet #1c1a16), ink #22201c (dark #efe8d6), soft #5e584c (dark #a69e8c); the hive: honey #e8a316, paint #d9542b (dark #e0603a); on a side's ground: on-honey #22201c, on-shell #f4efe2; each shell its own hue: shell-propylaia #5063ca, shell-lilith #a74696, shell-gamaliel #1a6fb2, shell-samael #047970, shell-aarab-zaraq #257a4b, shell-thagirion #616c80, shell-golachab #8954b2, shell-ghagsheblah #6e56d7, shell-choronzon #037687, shell-satariel #437186, shell-ghagiel #864bd3, shell-thaumiel #4a7274, shell-numbered #706783
+Colors: neutral: ground #f4efe2 (dark sheet #1c1a16), ink #22201c (dark #efe8d6), soft #5e584c (dark #a69e8c); the hive: honey #e8a316, paint #d9542b (dark #e0603a); a Hero's own ground, warm as the hive is: hero-warrior #c23c34, the Architect's honey, hero-matriarch #f6e4b4; on a side's ground: on-honey #22201c, on-shell #f4efe2; each shell its own hue: shell-propylaia #5063ca, shell-lilith #a74696, shell-gamaliel #1a6fb2, shell-samael #047970, shell-aarab-zaraq #257a4b, shell-thagirion #616c80, shell-golachab #8954b2, shell-ghagsheblah #6e56d7, shell-choronzon #037687, shell-satariel #437186, shell-ghagiel #864bd3, shell-thaumiel #4a7274, shell-numbered #706783
 Fonts: Jost 400 to 600 (body, readout, label, control, title, figure, clock); Noto Sans Symbols with Noto Sans Symbols 2 (symbol); monospace (save-text)
 Spacing: hairline 0.15rem, xs 0.2rem, sm 0.5rem, md 0.75rem, lg 1rem, xl 2rem
 Radius: none 0, control 3px
@@ -216,7 +218,7 @@ Don't:
 - Don't add a shadow, a gradient, a glow, a blur or a surface behind a group, and don't box a group.
 - Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.
 - Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.
-- Don't draw a face, a mascot or scenery. The one exception is a Hero's portrait, on its own page, on the Tree and on the sheet that confirms a swarm, with its emblem in sight (ADR 0039; #579): a honey cell, its head in on-honey and its eyes in on-shell, so it reads the same on both sheets (`src/ui/heroArt.tsx`).
+- Don't draw a face, a mascot or scenery. The one exception is a Hero's portrait, on its own page, on the Tree, on the sheet that confirms a swarm and on a hive's own cell (`HiveCell.tsx`), never on the map (ADR 0039; #579, #609): a cell of the Hero's colour, its head in on-honey and its eyes in on-shell, so it reads the same on both sheets (`src/ui/heroArt.tsx`).
 - Don't copy a sigil from an occult source or another game.
 - Don't add a second text face, an italic, or a colour outside the tokens.
 - Don't let a number, a mode, a selection or a disclosure move anything.
