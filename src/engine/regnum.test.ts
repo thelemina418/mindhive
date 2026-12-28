@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unrest, frontWalls, grimoireEntries, initialState, regnumLine, regnumRank, type GameState } from './engine';
+import { unrest, frontWalls, grimoireEntries, initialState, regnumRank, regnumReadout, type GameState } from './engine';
 import { habited } from './cadence.test-helper';
 import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
 import { held } from './ground.test-helper';
@@ -15,16 +15,21 @@ const climbed = (place: number, planetTime: GameState['planetTime'] = {}): GameS
 describe('Regnum (spec 06, Virtues)', () => {
   it('is granted at rank 1 by Lilith’s first defeat, and not before', () => {
     expect(regnumRank(climbed(0, { Sun: 400 * H }))).toBe(0);
-    expect(regnumLine(climbed(0))).toBe('Malkuth · Regnum · opens when Lilith is banished');
+    expect(regnumReadout(climbed(0)).steps.some((r) => r.held)).toBe(false);
     expect(regnumRank(climbed(1))).toBe(1);
   });
 
   it('gives a starting cell for each milestone of all credited focus, at least 1, counting time from before the defeat', () => {
     expect(regnumRank(climbed(1, { Sun: 4 * H }))).toBe(1);
-    expect(regnumLine(climbed(1, { Sun: 4 * H }))).toMatch(/^Malkuth · Regnum · 1 starting cell · the next at /);
     expect(regnumRank(climbed(1, { Sun: 30 * H }))).toBe(2);
-    expect(regnumLine(climbed(1, { Sun: 30 * H }))).toBe('Malkuth · Regnum · 2 starting cells · the next at 50h');
+    expect(regnumReadout(climbed(1, { Sun: 30 * H }))).toEqual({
+      rank: 2,
+      hours: 30,
+      steps: [[1, 0], [2, 25], [3, 50], [4, 100], [5, 200]].map(([cells, hours], i) => ({ cells, hours, held: i < 2 })),
+    });
     expect(regnumRank(climbed(1, { Sun: 400 * H }))).toBe(6);
+    // Its steps never run out: always one past the rank.
+    expect(regnumReadout(climbed(1, { Sun: 400 * H })).steps.at(-1)).toEqual({ cells: 7, hours: 800, held: false });
   });
 
   it('comes with the fall in play, and the swarm after keeps it', () => {

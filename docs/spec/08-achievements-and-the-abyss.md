@@ -51,13 +51,13 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 - Every deed is a choice made or a wall taken, never a total. A built count awards one achievement at ≥ 1, never one per unit.
 - The built deed `shellsFallen` awards nothing: those shells aren't the rewrite's ladder. The record stays in the save, untouched.
-- The three import-only achievements can't be earned in the rewrite. Only held achievements are shown, so they add nothing for a new player to chase.
+- The three import-only achievements can't be earned in the rewrite. They are shown only where held.
 - An achievement is derived (`achievementsHeld(state)`, from `ladder.defeats` and `deeds`), never stored, never lost, and gates nothing. Its factor multiplies its rate in the helper every readout of that rate reads, so readouts equal play. It acts from the next played second, never in tending.
 - Votum and Triplex mark vows, which the plain player never takes (ADR 0005): their bonuses are tested in the fast set, not tuned against.
 
 ### Where achievements are shown
 
-No panel of their own (bible principle 8), and no list of those not held. Gold line only, no hue (The Side Rule).
+No panel of their own (bible principle 8). *All that can be earned are listed with their deeds, on the sheet `Sphere powers` opens on the Tree, by the author's wish (#586); a shell not met yet keeps its name back there.* Gold line only, no hue (The Side Rule).
 - **The bivouac**: readout lines under the Queen powers (`Transitus · hatching ×1.05`), once any is held.
 - **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`): every one held by name, in the table's order, however many (eight at most). *Taken out by #382 (ADR 0025): the Inspector is a card with one second line, the Heart's is its Queen powers, and the achievements held are read in the bivouac and the Grimoire.*
 - **The return report**, in the session that earned one: `Achievement · <name> · <rate> ×<factor>`, with its fall line.

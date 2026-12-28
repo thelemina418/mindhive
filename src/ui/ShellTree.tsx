@@ -13,14 +13,14 @@
  * question mark, its name kept back. The cell chosen has one heavy ink line
  * round it, cased in the sheet's ground, and the one pointed at a lighter one,
  * the same on whatever stands under them. Choosing a cell reads it
- * beside the figure: its name, the sphere, its defeats and bounty, and on
- * Lilith Regnum with its rank (spec 06, Virtues), with `Mark`, or `Marked`
+ * beside the figure: its name, the sphere, its defeats and bounty, with `Mark`, or `Marked`
  * on the shell marked: one always is (#577). The shell attempted now
  * has a band of honey inside its edge: honey is the hive's side, and it is there. Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
 import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, shellReadout, type GameState, type Intent, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
+import { JellyAmount } from './goodsArt';
 import { Sigil } from './mapArt';
 import { lookOf } from './sigils';
 
@@ -73,8 +73,12 @@ function opensAfter(s: GameState, r: ShellReadout): string {
   return before?.known ? `opens once ${before.name} is banished` : 'opens once the shells before it are banished';
 }
 
-/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`. */
-export const defeatsLine = (r: ShellReadout): string => `${r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty ${r.bounty}`;
+/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly. */
+const DefeatsLine = ({ r }: { r: ShellReadout }) => (
+  <>
+    {r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty <JellyAmount>{r.bounty}</JellyAmount>
+  </>
+);
 
 /** The numbered shell a hive past Thaumiel may be sent to, the highest open; null until then. */
 function beyond(s: GameState): ShellId | null {
@@ -171,7 +175,7 @@ function Ring({ of, look, here }: { of: Sphere; look: string; here: boolean }) {
   );
 }
 
-/** The readout of the shell chosen: its name and sphere, its defeats and bounty, Regnum's line on Lilith (spec 06, Virtues), or that it is undiscovered and what opens it, and Mark (`Marked` where it is). Every line's room is always kept, so choosing or marking moves nothing. */
+/** The readout of the shell chosen: its name and sphere, its defeats and bounty, or that it is undiscovered and what opens it, and Mark (`Marked` where it is). Every line's room is always kept, so choosing or marking moves nothing. */
 function Readout({ state, reading: r, send }: { state: GameState; reading: ShellReadout; send: Send }) {
   const intent = { type: 'mark', shell: r.shell } as const;
   return (
@@ -181,8 +185,7 @@ function Readout({ state, reading: r, send }: { state: GameState; reading: Shell
         {sphereLine(r)}
         {r.here && ' · here now'}
       </p>
-      <p class="tree-defeats">{r.known ? defeatsLine(r) : opensAfter(state, r)}</p>
-      <p class="tree-virtue">{r.virtue ?? ''}</p>
+      <p class="tree-defeats">{r.known ? <DefeatsLine r={r} /> : opensAfter(state, r)}</p>
       <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={!r.marked && permits(state, intent) !== true} onClick={() => send(intent)}>
         {r.marked ? 'Marked' : 'Mark'}
       </button>

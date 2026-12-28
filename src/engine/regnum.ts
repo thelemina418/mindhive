@@ -15,7 +15,7 @@ import { byKey } from './front';
 import { demonsOf } from './demons';
 import { depthOf, distance, heartOf, HEART, mapCells, type ShellMap } from './map';
 import { reliquariesOf } from './reliquaries';
-import { shellById, shellOf, type Shell } from './shells';
+import { shellOf, type Shell } from './shells';
 import { unrestOf, takenWax } from './husks';
 import { TUNING } from './tuning';
 import { D } from './num';
@@ -39,11 +39,18 @@ export function regnumRank(state: Ranked): number {
   return Math.max(1, n);
 }
 
-/** Regnum's line on the Tree: `Malkuth · Regnum · 2 starting cells · the next at 50h`; before, `Malkuth · Regnum · opens when Lilith is banished`. */
-export function regnumLine(state: Ranked): string {
+/** One of Regnum's steps: how many cells the hive begins holding, the hours of all credited focus it asks (0 for the first, Lilith's defeat), and whether it is reached. */
+export interface RegnumStep {
+  readonly cells: number;
+  readonly hours: number;
+  readonly held: boolean;
+}
+
+/** Regnum as the Tree reads it: its rank, which is its cells, the hours credited, and its steps, `least` of them and always one past the rank. The first milestone adds nothing over the defeat's cell, so the second step asks the second's hours. */
+export function regnumReadout(state: Ranked, least = TUNING.regnum.length): { readonly rank: number; readonly hours: number; readonly steps: readonly RegnumStep[] } {
   const rank = regnumRank(state);
-  if (rank === 0) return `Malkuth · Regnum · opens when ${shellById('lilith').name} is banished`;
-  return `Malkuth · Regnum · ${rank} ${rank === 1 ? 'starting cell' : 'starting cells'} · the next at ${regnumMilestone(rank + 1)}h`;
+  const steps = Array.from({ length: Math.max(least, rank + 1) }, (_, i) => ({ cells: i + 1, hours: i === 0 ? 0 : regnumMilestone(i + 1), held: rank > i }));
+  return { rank, hours: (state.planetTime.Sun ?? 0) / 3600, steps };
 }
 
 /**

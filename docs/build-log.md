@@ -8225,3 +8225,13 @@ No time moves: the pace runner's plain player sets no limit. The save is version
 **How**: the rail takes 3.5rem of the map's width, which the shells played so far don't need: their fit is set by the map's height. The room the Works left in the panel goes to its rows on a short window. The card's own control doesn't ask, for it names the Work and is never pressed by a slip of the mouse on the map.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #586, #587 The next hive planned at any time, the sphere powers on a sheet, and honey and royal jelly drawn
+
+**Built**: marking a shell and taking a vow in focus and breathers; the vows as rows with icons, figures and `−`/`+`; the Tree's header; the sheet that lists every sphere power and achievement, active or with what it needs; a way in to the Queen's sheet that doesn't look like a price; symbols for honey and royal jelly; and the Lodge's level for the next Work on the Works' rail.
+
+**Why**: the author wanted to plan the next hive while this one plays, and found the vows, and what the ladder gives for good, hard to read.
+
+**How**: `permits` lets `mark`, `takeVow` and `setAsideVow` through in every mode: they write only what the next swarm reads. `vowReadout` reads the vows on any shell, `regnumReadout` gives Regnum's steps in place of its line, and `achievementRows` lists those not held too.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

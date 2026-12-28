@@ -87,5 +87,11 @@ const readout = ({ id, rate, factor }: AchievementRow): AchievementReadout => ({
 /** The achievements `state` holds, as the Tree, the Inspector and the return report read them. */
 export const achievementReadout = (state: DeedsOf): readonly AchievementReadout[] => heldRows(state).map(readout);
 
+/** Every achievement there is to earn, and any held that came with an import, each with whether it is held: what the Tree's sheet lists (#586). */
+export function achievementRows(state: DeedsOf): readonly (AchievementReadout & { readonly held: boolean })[] {
+  const held = new Set(achievementsHeld(state));
+  return TUNING.achievements.filter((r) => BY_DEFEATS[r.id] !== undefined || held.has(r.id)).map((r) => ({ ...readout(r), held: held.has(r.id) }));
+}
+
 /** The achievements the built save's `deeds` alone award, defeats aside, as the carried plate reads them. */
 export const deedsReadout = (deeds: Deeds | null): readonly AchievementReadout[] => TUNING.achievements.filter(awardedBy(deeds)).map(readout);

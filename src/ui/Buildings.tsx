@@ -30,7 +30,8 @@ import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, P
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
-import { HoneyMark, KindMark } from './buildArt';
+import { KindMark } from './buildArt';
+import { HoneyMark } from './goodsArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { Chevron, Upgrade } from './Upgrade';

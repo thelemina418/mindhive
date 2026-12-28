@@ -5,14 +5,16 @@
  * control that opens the sheet. The sheet is where the powers are bought: a
  * row each, its building, what it multiplies now and next, what the hive
  * makes with each, and its price. It stays open as they are bought. The
- * control is filled with honey while one may be bought now. In a session both
- * are read, and `permits` refuses every price.
+ * control is a way in and no purchase (#586): no price on it and no honey,
+ * only how many powers may be raised. In a session both are read, and
+ * `permits` refuses every price.
  */
 import { useState } from 'preact/hooks';
 import { jellyGiven, permits, queenReadout, type GameState, type Intent, type PowerReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { KindMark } from './buildArt';
 import { figures } from './figures';
+import { JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { QueenPortrait } from './queenArt';
 import { capitalise } from './words';
@@ -35,11 +37,15 @@ export interface QueenProps {
 export function QueenPlace({ state: s, send }: QueenProps) {
   const [open, setOpen] = useState(false);
   const powers = queenReadout(s);
+  // Those the royal jelly held would raise, a session's wait aside.
+  const within = powers.filter((r) => !Object.hasOwn(Object(permits(s, buys(r))), 'refused')).length;
   return (
     <section class="tree-group queen-place" aria-label="Queen">
       <div class="tree-head">
         <h2 class="label">Queen</h2>
-        <span>{fmt(D(jellyGiven(s.queen)))} royal jelly given</span>
+        <span class="queen-jelly">
+          <JellyAmount>{fmt(s.jelly)}</JellyAmount> to give · {fmt(D(jellyGiven(s.queen)))} given
+        </span>
       </div>
       <div class="queen-row">
         <QueenPortrait id="queen-place" />
@@ -51,8 +57,8 @@ export function QueenPlace({ state: s, send }: QueenProps) {
             </li>
           ))}
         </ul>
-        <button type="button" class="queen-open" aria-haspopup="dialog" data-ready={powers.some((r) => permits(s, buys(r)) === true) || undefined} onClick={() => setOpen(true)}>
-          <b>Queen powers</b> <span>{fmt(s.jelly)} royal jelly</span>
+        <button type="button" class="way-in" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <b>Queen powers</b> <span>{within === 0 ? 'none within reach' : `${within} can be raised`}</span>
         </button>
       </div>
       {open && <QueenSheet state={s} send={send} powers={powers} onClose={() => setOpen(false)} />}
@@ -69,13 +75,14 @@ function QueenSheet({ state: s, send, powers, onClose }: QueenProps & { powers: 
           <h2>Queen powers</h2>
           <p>Each multiplies what every bee of its building does, in this hive and all after it.</p>
           <p class="queen-jelly">
+            <JellyMark />
             <b>{fmt(s.jelly)}</b> royal jelly
           </p>
         </div>
       </div>
       <ul>
         {powers.map((r) => {
-          const price = `${fmt(D(r.price))} jelly`;
+          const price = fmt(D(r.price));
           return (
             <li key={r.planet} class="tree-row power" data-held={r.level > 0 || undefined}>
               <span class="mark">
@@ -91,8 +98,8 @@ function QueenSheet({ state: s, send, powers, onClose }: QueenProps & { powers: 
                 <span class="dot"> · </span>
                 <span class="effect">{powerNow(r)}</span>
               </span>
-              <button type="button" aria-label={`${capitalise(r.kind)}, next level, ${price}`} disabled={permits(s, buys(r)) !== true} onClick={() => send(buys(r))}>
-                {price}
+              <button type="button" aria-label={`${capitalise(r.kind)}, next level, ${price} royal jelly`} disabled={permits(s, buys(r)) !== true} onClick={() => send(buys(r))}>
+                <JellyAmount>{price}</JellyAmount>
               </button>
             </li>
           );

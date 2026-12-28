@@ -1,7 +1,7 @@
 /**
  * The Works (spec 09, Works; #536, #583), a rail of icons at the map's left
  * edge once the Lodge is raised: how many the hive has of those the Lodge
- * allows, and a control for each Work offered here, by its shape as the map
+ * allows, at which level it allows the next (#587), and a control for each Work offered here, by its shape as the map
  * draws it, with how many stand. A Work is picked up here and set down on a
  * cell beside it (#579): in hand, it is filled with ink and follows the mouse
  * (`HeldWork.tsx`). The one pointed at, or in hand, is read on the card under
@@ -15,7 +15,7 @@
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { isOwnWork, permits, takesWork, waitsFor, workOn, worksHere, worksOf, type Action, type GameState, type Intent, type WorkKind } from '../engine/engine';
+import { isOwnWork, nextWorkAt, permits, takesWork, waitsFor, workOn, worksHere, worksOf, type Action, type GameState, type Intent, type WorkKind } from '../engine/engine';
 import { cellsFor, type Held } from './heldWork';
 import { inSession } from './MarkRow';
 import { sender } from './send';
@@ -77,6 +77,9 @@ export function WorksRail({ state: s, dispatch, now, read, forCell, held, onHold
       <h2>Works</h2>
       <p class="works-count" aria-label={`${has} of ${may} placed`}>
         {has}/{may}
+      </p>
+      <p class="works-next">
+        {may === 0 ? 'first' : 'next'} at <span>Lodge {nextWorkAt(s)}</span>
       </p>
       {kinds.map((kind) => {
         const n = placed(kind);

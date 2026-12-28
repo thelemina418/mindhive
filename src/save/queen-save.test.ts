@@ -132,7 +132,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
   it('keeps the vows bound to the attempt under way, and those taken for the next', () => {
     const s = load()!;
     expect([s.vows, s.nextVows]).toEqual([{ adamant: 1, vigil: 1 }, { adamant: 1 }]);
-    expect(vowReadout(s)?.shell).toBe('Lilith');
+    expect(vowReadout(s).shell).toBe('Lilith');
   });
 
   it('keeps all the rest exactly: the hive and all real time', () => {

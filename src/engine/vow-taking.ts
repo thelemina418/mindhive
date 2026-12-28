@@ -1,6 +1,6 @@
 /**
- * Taking vows on the Tree (spec 06, Vows in levels; spec 09, What lasts): in
- * any tending, for the next attempt, while the shell marked is one already
+ * Taking vows on the Tree (spec 06, Vows in levels; spec 09, What lasts): at
+ * any time, a session's too (#586), for the next attempt, while the shell marked is one already
  * beaten. The swarm binds them, and they are taken afresh for the attempt
  * after, since a level pays once a shell. A vow's level opens once the one
  * below it has been fulfilled on any shell. Pure.
@@ -21,7 +21,7 @@ export function vowedShell(state: GameState): ShellId | null {
 /** The highest level of `vow` open: one past the highest fulfilled on any shell, at most `vows.levels`. */
 export const vowOpen = (state: Pick<GameState, 'ladder'>, vow: VowId): number => Math.min(TUNING.vows.levels, fulfilledIn(state.ladder.defeats, vow) + 1);
 
-/** Whether `vow` may be taken at `level` for the next attempt now: on a shell already beaten where it is a hardship, the level open, and not the level already taken. `permits` waits for tending. */
+/** Whether `vow` may be taken at `level` for the next attempt now: on a shell already beaten where it is a hardship, the level open, and not the level already taken. */
 export function mayTakeVow(state: GameState, vow: VowId, level: number): boolean {
   const on = vowedShell(state);
   return isVowId(vow) && on !== null && vowActsOn(on, vow) && Number.isInteger(level) && level >= 1 && level <= vowOpen(state, vow) && vowLevel(state.nextVows, vow) !== level;
@@ -42,10 +42,12 @@ export const roman = (n: number): string => ['', 'I', 'II', 'III', 'IV', 'V', 'V
 /**
  * One vow as the Tree reads it, on the shell marked: its name; the level
  * taken for the next attempt and the level the attempt now is bound to (0 for
- * none); the highest level open; what it does at the level taken (before one is, the level
- * bound, else level I), and the royal jelly that pays, 0 once fulfilled on the shell;
- * what its next level opens on (`III opens when fulfilled at II`) while one
- * is left; and whether it is a hardship on the shell at all.
+ * none); the highest level open; whether it is a hardship on the shell at
+ * all; its hardship in a word and a figure (`shell recovery`, `×1.96`) at the
+ * level taken (before one is, the level bound, else level I); the royal
+ * jelly that pays, 0 once fulfilled on the shell, null on one not banished
+ * yet, where none is taken; and what its next level opens on (`III needs
+ * a shell is banished at II`), null once every level is open.
  */
 export interface VowReadout {
   readonly vow: VowId;
@@ -54,54 +56,60 @@ export interface VowReadout {
   readonly bound: number;
   readonly open: number;
   readonly acts: boolean;
-  readonly effect: string;
-  readonly pays: number;
+  readonly word: string;
+  readonly figure: string;
+  readonly pays: number | null;
   readonly next: string | null;
 }
 
-const NAMES: Readonly<Record<VowId, string>> = { adamant: 'Adamant', vigil: 'Vigil', ascesis: 'Ascesis' };
+/** A vow's name, as every readout shows it. */
+export const VOW_NAME: Readonly<Record<VowId, string>> = { adamant: 'Adamant', vigil: 'Vigil', ascesis: 'Ascesis' };
 
 /** A factor to three places at most: 0.421875 reads 0.422. */
-const factor = (x: number): number => Math.round(x * 1000) / 1000;
+const factor = (x: number): string => `×${Math.round(x * 1000) / 1000}`;
 
-const EFFECTS: Readonly<Record<VowId, (level: number) => string>> = {
-  adamant: (n) => `shell recovery ×${factor(TUNING.vows.recovery ** n)}`,
-  vigil: (n) => `unrest starts at ${TUNING.vows.unrest * n}`,
-  ascesis: (n) => `brood ×${factor(TUNING.vows.brood ** n)}`,
+/** What a vow makes harder, and by how much at a level. */
+const HARDSHIP: Readonly<Record<VowId, { readonly word: string; readonly at: (level: number) => string }>> = {
+  adamant: { word: 'shell recovery', at: (n) => factor(TUNING.vows.recovery ** n) },
+  vigil: { word: 'unrest', at: (n) => `+${TUNING.vows.unrest * n}` },
+  ascesis: { word: 'brood', at: (n) => factor(TUNING.vows.brood ** n) },
 };
 
 /** The vows an attempt is bound to, by name and level: `Adamant I · Vigil II`; null with none. */
 export const boundWords = (vows: Vows): string | null => {
   const taken = vowsTaken(vows);
-  return taken.length === 0 ? null : taken.map((v) => `${NAMES[v]} ${roman(vowLevel(vows, v))}`).join(' · ');
+  return taken.length === 0 ? null : taken.map((v) => `${VOW_NAME[v]} ${roman(vowLevel(vows, v))}`).join(' · ');
 };
 
-/** The vows as the Tree shows them: the shell they are taken on, and each of them there. */
+/** The vows as the Tree shows them: the shell marked, whether it is one already banished, where they may be taken, and each of them there. */
 export interface VowsReadout {
   readonly shell: string;
+  readonly beaten: boolean;
   readonly vows: readonly VowReadout[];
 }
 
-/** Every vow on the shell marked, in `VOWS`' order; null while that is no shell beaten, when none can be taken. */
-export function vowReadout(state: GameState): VowsReadout | null {
-  const on = vowedShell(state);
-  if (on === null) return null;
+/** Every vow on the shell marked, in `VOWS`' order: read there even while it isn't beaten and none can be taken (#586). */
+export function vowReadout(state: GameState): VowsReadout {
+  const on = swarmsTo(state);
+  const beaten = vowedShell(state) !== null;
   const vows = VOWS.map((vow): VowReadout => {
-    const level = vowLevel(state.nextVows, vow);
+    // Those taken wait while a shell not beaten is marked: the next attempt has none.
+    const level = beaten ? vowLevel(state.nextVows, vow) : 0;
     const bound = vowLevel(state.vows, vow);
     const shown = Math.max(1, level || bound);
     const open = vowOpen(state, vow);
     return {
       vow,
-      name: NAMES[vow],
+      name: VOW_NAME[vow],
       level,
       bound,
       open,
       acts: vowActsOn(on, vow),
-      effect: EFFECTS[vow](shown),
-      pays: levelsUnpaid(state.ladder.defeats, on, { [vow]: shown }) * firstBounty(shellById(on)),
-      next: open < TUNING.vows.levels ? `${roman(open + 1)} opens when fulfilled at ${roman(open)}` : null,
+      word: HARDSHIP[vow].word,
+      figure: HARDSHIP[vow].at(shown),
+      pays: beaten ? levelsUnpaid(state.ladder.defeats, on, { [vow]: shown }) * firstBounty(shellById(on)) : null,
+      next: open < TUNING.vows.levels ? `${roman(open + 1)} needs a shell banished at ${roman(open)}` : null,
     };
   });
-  return { shell: shellById(on).name, vows };
+  return { shell: shellById(on).name, beaten, vows };
 }

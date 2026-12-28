@@ -46,7 +46,7 @@ describe('version 28 of the save: vows in levels, Vigil for Unwalled (spec 06, V
     const loaded = load(v27(state));
     expect(loaded.ladder).toEqual(everyHero(state.ladder));
     const marked = acted(loaded, { type: 'mark', shell: 'gamaliel', at: loaded.clock! });
-    expect(vowReadout(marked)?.vows[1]).toMatchObject({ vow: 'vigil', open: 2 });
+    expect(vowReadout(marked).vows[1]).toMatchObject({ vow: 'vigil', open: 2 });
     expect(permits(marked, { type: 'takeVow', vow: 'vigil', level: 2 })).toBe(true);
     expect(achievementsHeld(loaded)).toEqual(['votum']);
   });

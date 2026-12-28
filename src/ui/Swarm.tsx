@@ -10,13 +10,14 @@
  * it changes. This hive is on the panel's head (`HeroGroup.tsx`).
  */
 import { useSignal } from '@preact/signals';
-import { boundOn, boundWords, fallen, leadsNext, permits, shellById, shellOf, showsHeroes, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, type Action, type GameState } from '../engine/engine';
+import { boundOn, fallen, leadsNext, permits, shellById, shellOf, showsHeroes, showsSwarm, swarmLine, swarmsNowTo, swarmsTo, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
 import { lookOf } from './sigils';
 import { SwarmSheet } from './SwarmSheet';
+import { VowsBound } from './Vows';
 
 export interface SwarmProps {
   state: GameState;
@@ -50,7 +51,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
             {hero === null ? 'no Hero' : HERO_NAMES[hero]}
           </span>
         )}
-        <span class="vows">{boundWords(boundOn(to.id, s.ladder.defeats, s.nextVows)) ?? 'no vows'}</span>
+        <VowsBound vows={boundOn(to.id, s.ladder.defeats, s.nextVows)} />
       </div>
       <div class="auto-swarm" role="group" aria-label="Auto-swarm">
         <span class="name">Auto-swarm</span>

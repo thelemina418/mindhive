@@ -1,39 +1,27 @@
 /**
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
  * screen in the map's place, the panel kept beside it (#504), where the next
- * attempt is planned. At its left the shells as one figure (`ShellTree`,
+ * hive is planned, and headed so (#586). At its left the shells as one figure (`ShellTree`,
  * #557) with the one chosen read under it, where the next is marked. At its
- * right, each under a caption: who leads and what each ability does (`HeroPick`); the Queen, the powers
- * as they stand and the way to the sheet they are bought on (`Queen`, #584); the vows for the next attempt (once a shell has fallen), each at a
- * level its control chooses; and the achievements held, read-only, once any
- * is. At its foot, always in view, what all of it comes to: the next hive,
+ * right, each under a caption: who leads and what each ability does
+ * (`HeroPick`); the vows (`Vows`, #586); then what goes on past any hive: the
+ * Queen, the powers as they stand and the way to the sheet they are bought on
+ * (`Queen`, #584), and what the ladder gives for good, with the way to the
+ * sheet that lists it all (`Spheres`, #586). At its foot, always in view, what all of it comes to: the next hive,
  * auto-swarm, and `Swarm`, the page's main action (`Swarm`, #577, #579).
+ * A shell is marked and a vow taken in a session too; the rest waits for tending.
  * Every number is a pure engine readout, and every control asks
  * `permits`, so it is drawn disabled where the engine would refuse it. No
  * control acts on more than one row.
  */
-import { achievementReadout, boundWords, roman, showsVows, vowReadout, waitsFor, type Action, type GameState, type HeroId, type Intent, type VowReadout } from '../engine/engine';
+import type { Action, GameState, HeroId } from '../engine/engine';
 import { HeroPick } from './HeroPick';
 import { QueenPlace } from './Queen';
 import { sender } from './send';
 import { ShellTree } from './ShellTree';
+import { SpheresPlace } from './Spheres';
 import { Swarm } from './Swarm';
-
-/**
- * A vow's readout (spec 09, What lasts) on the shell marked: `Adamant · II ·
- * pays 30 jelly · shell recovery ×1.96 · III opens when fulfilled at II`,
- * level I's pay and hardship before one is taken (`not taken`). A level
- * fulfilled on the shell pays nothing more and says so; a vow that is no hardship
- * on the shell says why instead. While the attempt now is bound to it, `bound now at
- * I` stands where `not taken` would, and after a level taken for the next.
- */
-export const vowLine = (r: VowReadout, shell: string): { readonly number: string; readonly effect: string } => {
-  const now = r.bound === 0 ? null : `bound now at ${roman(r.bound)}`;
-  const bound = now !== null && r.level > 0 ? [now] : [];
-  if (!r.acts) return { number: 'not on it', effect: [`${shell} sends no surges`, ...(now ? [now] : [])].join(' · ') };
-  const pays = r.pays === 0 ? `fulfilled on ${shell}, pays nothing more` : `pays ${r.pays} jelly`;
-  return { number: r.level === 0 ? (now ?? 'not taken') : roman(r.level), effect: [pays, r.effect, ...(r.next ? [r.next] : []), ...bound].join(' · ') };
-};
+import { Vows } from './Vows';
 
 export interface TreeProps {
   state: GameState;
@@ -51,100 +39,19 @@ export function TreePage({ state: s, dispatch, now, onHero, onSwarmed }: TreePro
     <>
       <section class="tree-page" aria-label="Tree">
         <div class="tree-sheet">
+          <h1 class="tree-title">Plan your next hive</h1>
           <section class="tree-group" aria-label="Shells">
             <ShellTree state={s} send={send} />
           </section>
           <div class="tree-rest">
             <HeroPick state={s} send={send} onHero={onHero} />
+            <Vows state={s} send={send} />
             <QueenPlace state={s} send={send} />
-            <VowsTaken state={s} send={send} />
-            <AchievementsHeld state={s} />
+            <SpheresPlace state={s} />
           </div>
         </div>
       </section>
       <Swarm state={s} dispatch={dispatch} now={now} onSwarmed={onSwarmed} />
     </>
-  );
-}
-
-/**
- * The vows for the next attempt (spec 09, What lasts), once shown
- * (`showsVows`): each vow's line with its level chosen at the right, from
- * `not taken` and each level it has opened. Choosing a level takes it at
- * that level (`takeVow`); `not taken` sets it aside. With no beaten shell
- * marked there is none to take, and one line says so.
- */
-function VowsTaken({ state: s, send }: { state: GameState; send: (intent: Intent) => void }) {
-  if (!showsVows(s)) return null;
-  const taking = vowReadout(s);
-  if (taking === null) {
-    const bound = boundWords(s.vows);
-    return (
-      <section class="tree-group" aria-label="Vows">
-        <h2 class="label">Vows</h2>
-        <p class="tree-note">
-          {bound === null ? '' : `Bound now · ${bound}. `}
-          Taken on a shell already banished: mark one to take it again under a vow.
-        </p>
-      </section>
-    );
-  }
-  return (
-    <section class="tree-group" aria-label="Vows">
-      <h2 class="label">Vows</h2>
-      <ul>
-        {taking.vows.map((r) => {
-          const { number, effect } = vowLine(r, taking.shell);
-          const levels = Array.from({ length: r.open }, (_, i) => i + 1);
-          return (
-            <li key={r.vow} class="tree-row">
-              <span class="readout">
-                <span class="name">{r.name}</span>
-                <span class="dot"> · </span>
-                <span class="value">{number}</span>
-                <span class="dot"> · </span>
-                <span class="effect">{effect}</span>
-              </span>
-              <select
-                aria-label={`${r.name} level`}
-                value={r.level === 0 ? '' : String(r.level)}
-                disabled={waitsFor(s, 'takeVow') !== null || !r.acts}
-                onChange={(e) => {
-                  const level = Number((e.currentTarget as HTMLSelectElement).value);
-                  send(level === 0 ? { type: 'setAsideVow', vow: r.vow } : { type: 'takeVow', vow: r.vow, level });
-                }}>
-                <option value="" selected={r.level === 0}>not taken</option>
-                {levels.map((n) => (
-                  <option key={n} value={String(n)} selected={n === r.level}>
-                    {roman(n)}
-                  </option>
-                ))}
-              </select>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
-/** The achievements held, under the rest: `Transitus · hatching ×1.05` each, read-only. Nothing with none held. */
-function AchievementsHeld({ state }: { state: GameState }) {
-  const held = achievementReadout(state);
-  return held.length === 0 ? null : (
-    <section class="tree-group" aria-label="Achievements">
-      <h2 class="label">Achievements</h2>
-      <ul>
-        {held.map((a) => (
-          <li key={a.id} class="tree-row">
-            <span class="readout">
-              <span class="name">{a.name}</span>
-              <span class="dot"> · </span>
-              <span class="effect">{a.effect}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -405,11 +405,11 @@ Whether the hive swarms by itself the moment a heart falls. Off until the player
 _Avoid_: Auto-prestige, automation, auto-advance
 
 **Mark**:
-The player's choice, in tending, of the shell the next swarm goes to: the marked shell. Unless the player marks another, it is the highest open shell, so one always is. It was called scouting.
+The player's choice, at any time, of the shell the next swarm goes to: the marked shell. Unless the player marks another, it is the highest open shell, so one always is. It was called scouting.
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:
-A hardship the player binds an attempt to, on a shell already beaten, in return for the shell's bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
+A hardship the player binds an attempt to, on a shell already beaten, in return for the shell's bounty in full: each level not yet fulfilled on that shell pays it once. Taken or set aside on the Tree, in a session too, while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
 _Avoid_: Challenge, modifier, difficulty, heat
 
 **Adamant**:
@@ -443,8 +443,8 @@ A lever strengthened for good with royal jelly, in any tending: seven, one a lev
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
-What a redeemed sphere grants the hive, for good and for nothing. Malkuth's is Regnum; for each planet's sphere it is that the planet's building may take both abilities of its first offer. Derived from the shells defeated, never bought, stored or lost. Shown on its sphere on the Tree.
-_Avoid_: Queen power (that is bought with jelly), sphere power, perk, tech, unlock
+What a redeemed sphere grants the hive, for good and for nothing. Malkuth's is Regnum; for each planet's sphere it is that the planet's building may take both abilities of its first offer. Derived from the shells defeated, never bought, stored or lost. In copy it is a sphere power, and the Tree lists each with what it needs.
+_Avoid_: Queen power (that is bought with jelly), perk, tech, unlock
 
 **Regnum**:
 Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time.
@@ -467,7 +467,7 @@ A planet's lifelong standing, earned by credited focus time under it (☉'s by a
 _Avoid_: Planet XP, rank, tier
 
 **Achievement**:
-A one-time deed the player did, each multiplying one rate the hive already has by a small factor, for good. Derived from the shells defeated and under which vows, and from the built save's deeds; never stored, so never lost, and gating nothing. Only those held are ever shown.
+A one-time deed the player did, each multiplying one rate the hive already has by a small factor, for good. Derived from the shells defeated and under which vows, and from the built save's deeds; never stored, so never lost, and gating nothing. The Tree lists those held and those still to earn, with their deeds.
 _Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest, unlock
 
 **Votum**:

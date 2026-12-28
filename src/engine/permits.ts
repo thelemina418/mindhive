@@ -109,11 +109,12 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
-  mark: { waits: TENDING, legal: (s, a) => mayMark(s, a.shell) },
+  // Planning the next hive waits for nothing: only the swarm by hand does (#586).
+  mark: { waits: ANY, legal: (s, a) => mayMark(s, a.shell) },
   setAutoSwarm: { waits: TENDING, legal: (s, a) => showsSwarm(s) && s.autoSwarm !== a.on },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
-  takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
-  setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },
+  takeVow: { waits: ANY, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
+  setAsideVow: { waits: ANY, legal: (s, a) => maySetAsideVow(s, a.vow) },
 };
 
 /** Whether `wait` holds in `state`. */

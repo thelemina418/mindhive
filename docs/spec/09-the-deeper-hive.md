@@ -891,6 +891,18 @@ From the author's play on 2026-12-27: taking a Work down meant its cell, then th
 - **On the Tree each ability of the Hero shown has a row**: its icon, its name, what it does in the form it has, and its cooldown.
 - **The Queen has a small place on the Tree** (`Queen.tsx`): a portrait, what each power multiplies now, and the royal jelly given in all (`jellyGiven`). `Queen powers` opens the sheet where all of them are bought; it stays open as they are.
 
+### Made exact: planning the next hive, and what the hive earns drawn (#586, #587)
+
+From the author's play: the shell and the vows were wanted in reach during focus, the vows' section was long lines and selects, `Queen powers` looked like a purchase, and what the ladder gives for good was one line on Lilith.
+
+- **A shell is marked and a vow taken at any time.** Neither touches the hive that is playing. The swarm by hand, the Hero for the next hive, auto-swarm and the Queen powers still wait for tending.
+- **The Tree is headed `Plan your next hive`**, and reads in that order: the shell, who leads, the vows; then what outlasts any hive, the Queen and the sphere powers.
+- **A vow is a row** (`Vows.tsx`): its icon, filled with ink while taken; its hardship and its pay as two figures; `−`, its level and `+`; and a line for its next level: `II needs a shell banished at I`, `Every level is open`, `The highest level`. On a shell not banished yet they are read, and can't be pressed.
+- **`Sphere powers`** has a place and a sheet as the Queen has (`Spheres.tsx`): Regnum's steps, and every achievement with its deed, each active or not yet. The other spheres' come with their abilities (#486), and nothing there promises them.
+- **A way in to a sheet is never honey and never has a price on it**: it says how many powers can be raised, or are active.
+- **Honey is a pot and royal jelly a dollop in a crown** (`goodsArt.tsx`), before every amount of either that is a total, a price or a pay. The words stay for a screen reader.
+- **The Works' rail says at which level of the Lodge the next is allowed**, always.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:
