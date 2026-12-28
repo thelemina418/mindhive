@@ -9,7 +9,7 @@
  */
 import { Demon } from './demonArt';
 import { Acted, BeelineEnd, Bite, Opened, Picked, Reliquary, Rings, TimeLeft, Traces, Walls } from './frontArt';
-import { Comb, Corners, HiveHeart, LevelMark, ShellHeart } from './mapArt';
+import { Corners, DEPOSIT_LEVEL_WIDE, HiveHeart, LevelMark, ShellHeart } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
 import type { Yield } from '../engine/engine';
@@ -35,13 +35,12 @@ export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, p
       {c.open && <Opened />}
       {c.struck && <Traces {...c.struck} />}
       {c.struck && c.struck.rings !== null && <Rings lit={c.struck.rings} />}
-      <Corners yield={y} />
+      <Corners yield={y} comb={c.comb} />
       {c.walls && <Walls full={c.walls.full} part={c.walls.part} holds={c.walls.holds} />}
       {c.bite !== null && <Bite edge={c.bite} falls={!c.walls?.stands} />}
-      {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} />}
+      {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} {...(y > 1 ? { span: DEPOSIT_LEVEL_WIDE } : {})} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.reliquary !== null && <Reliquary pays={c.reliquary} />}
-      {c.comb !== null && <Comb level={c.comb} lost={c.side !== 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.falls !== null && <TimeLeft seconds={c.falls} />}
       {c.acted.length > 0 && <Acted />}

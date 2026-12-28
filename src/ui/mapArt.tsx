@@ -74,68 +74,7 @@ export function Sign({ kind }: { kind: BuildingKind }) {
   );
 }
 
-/* ---------- A deposit's comb (spec 04, Combs): a piece of honeycomb, three cells of honey, its level in bars under it. ---------- */
-
-/** The comb's three cells' centres. */
-const COMB_CELLS: readonly (readonly [number, number])[] = [
-  [-1.4, 0.85],
-  [1.4, 0.85],
-  [0, -1.55],
-];
-/** A comb cell's outline path. */
-const combCell = ([x, y]: readonly [number, number]): string => `M${hexAt(x, y, 1.5).split(' ').join('L')}Z`;
-
-/** Where a comb stands in its cell, and its bars under it. */
-const MARK_Y = -1.9;
-const BARS_Y = 1.75;
-
-/** The most a row of bars spans: past it the bars draw closer and shorter together. */
-const BARS_WIDE = 12.5;
-
-/** A level in bars side by side: a long bar for each five and a short one for each over, as the bees are counted out like change, so a level without end keeps to its cell. Never the marks at a cell's foot, which are the cell's own. */
-function Bars({ level }: { level: number }) {
-  const bars = [...Array.from({ length: Math.floor(level / 5) }, () => 3.2), ...Array.from({ length: level % 5 }, () => 1.3)];
-  const gap = 0.6;
-  const wide = bars.reduce((n, b) => n + b, 0) + gap * (bars.length - 1);
-  const k = Math.min(1, BARS_WIDE / Math.max(wide, 1));
-  let x = (-wide / 2) * k;
-  return (
-    <g class="bars" data-bars={level}>
-      {bars.map((b, i) => {
-        const at = x;
-        x += (b + gap) * k;
-        return <line key={i} x1={f2(at)} y1={BARS_Y} x2={f2(at + b * k)} y2={BARS_Y} />;
-      })}
-    </g>
-  );
-}
-
-/**
- * A deposit's comb on its cell (spec 04, Combs): three cells of
- * honeycomb in ink line, each holding honey, and its level in bars under
- * it. The cell's corners say what the deposit yields. On ground the shell has taken back it is drawn faint
- * (`.lost`), with no bars: it keeps its level for the hive's return.
- * `data-comb` is its level; a `ghost` (the Grimoire's, a flourish's) carries
- * no data attributes.
- */
-export function Comb({ level, lost = false, ghost = false }: { level: number; lost?: boolean; ghost?: boolean }) {
-  return (
-    <g class={lost ? 'building comb lost' : 'building comb'} data-comb={ghost ? undefined : level}>
-      <g transform={`translate(0 ${MARK_Y})`}>
-        {COMB_CELLS.map((at, i) => (
-          <g key={i}>
-            <path d={combCell(at)} />
-            {/* Honey in the cell, inside its wall, so the comb keeps its shape. */}
-            <polygon class="full" points={hexAt(at[0], at[1], 0.82)} />
-          </g>
-        ))}
-      </g>
-      {!lost && <Bars level={level} />}
-    </g>
-  );
-}
-
-/* ---------- A deposit: the corners of its cell filled in, three for ×4 and all six for ×8 (none for ×1: plain ground carries none). ---------- */
+/* ---------- A deposit: the corners of its cell filled in, three for ×4 and all six for ×8 (none for ×1: plain ground carries none), and its comb's level counted out on them. ---------- */
 
 /** The corners a yield fills, clockwise from the upper right: every other one from the top for ×4. */
 const FILLED: Readonly<Record<Yield, readonly number[]>> = { 1: [], 4: [5, 1, 3], 8: [0, 1, 2, 3, 4, 5] };
@@ -150,14 +89,39 @@ export function cornerFill(i: number): string {
   return `${f2(at.x)},${f2(at.y)} ${toward(next)} ${toward({ x: 0, y: 0 })} ${toward(last)}`;
 }
 
-/** What lies on a deposit's cell (#505): under every other mark, whoever holds it, so a deposit reads the same with a comb or a building on it. */
-export function Corners({ yield: y }: { yield: Yield }) {
+/** How far a comb fills a corner: not at all, whole, whole with honey in it, whole with honey in it and a drop in that. */
+const FILLS = 3;
+
+/** How often each of `n` corners has been filled by a comb at `level`: one corner a level, round and round, as far as a corner has fills to show. */
+export const cornerFills = (n: number, level: number): number[] => Array.from({ length: n }, (_, i) => Math.min(FILLS, Math.floor((level + n - 1 - i) / n)));
+
+/** Corner `i`'s rhombus drawn in toward its own middle, to `k` of its size. */
+function core(i: number, k: number): string {
+  const points = cornerFill(i).split(' ').map((p) => p.split(',').map(Number) as [number, number]);
+  const [x, y] = [0, 1].map((axis) => points.reduce((sum, p) => sum + p[axis]!, 0) / points.length) as [number, number];
+  return points.map(([px, py]) => `${f2(x + (px - x) * k)},${f2(y + (py - y) * k)}`).join(' ');
+}
+
+/**
+ * What lies on a deposit's cell (#505): under every other mark, whoever holds
+ * it. Its comb is counted out on the same corners (spec 04, Combs; #597), so
+ * the middle of the cell is the bees' alone: each level fills the next one
+ * round, and once all are filled goes round them again. `data-comb` is its level.
+ */
+export function Corners({ yield: y, comb = null }: { yield: Yield; comb?: number | null }) {
+  const at = FILLED[y];
+  if (at.length === 0) return null;
+  const fills = cornerFills(at.length, comb ?? 0);
   return (
-    <>
-      {FILLED[y].map((i) => (
-        <polygon key={i} class="corner" points={cornerFill(i)} />
+    <g class="corners" data-comb={comb ?? undefined}>
+      {at.map((i, n) => (
+        <g key={i} data-fills={fills[n]! || undefined}>
+          <polygon class="corner" points={cornerFill(i)} />
+          {fills[n]! > 1 && <polygon class="corner-honey" points={core(i, 0.56)} />}
+          {fills[n]! > 2 && <polygon class="corner-drop" points={core(i, 0.24)} />}
+        </g>
       ))}
-    </>
+    </g>
   );
 }
 
@@ -168,8 +132,9 @@ const PIP = 0.56;
 const PIP_GAP = 0.44;
 /** How far below a cell's middle its level stands: high enough that the last of its marks is clear of a wall on the cell's lower side. */
 const PIP_Y = 4.7;
-/** The most a level's marks span at the foot of a cell, clear of its walls. */
+/** The most a level's marks span at the foot of a cell, clear of its walls, and between a deposit's lower corners. */
 const LEVEL_WIDE = 9.8;
+export const DEPOSIT_LEVEL_WIDE = 7.9;
 /** The least a level's marks are drawn at before its ones are left out. */
 const LEVEL_FLOOR = 0.74;
 /** A level's marks, largest first: what each stands for and how wide it is. */
@@ -215,13 +180,13 @@ function LevelPip({ worth, x }: { worth: LevelWorth; x: number }) {
  * after it. A level too wide for its cell is drawn smaller, and one that
  * would be too small to read leaves out its ones: the Inspector gives it.
  */
-export function LevelMark({ level, next = null }: { level: number; next?: number | null }) {
+export function LevelMark({ level, next = null, span = LEVEL_WIDE }: { level: number; next?: number | null; span?: number }) {
   const ring = next === null ? 0 : 2 * PIP + (level > 0 ? PIP_GAP : 0);
   const widthOf = (marks: readonly { wide: number }[]) => marks.reduce((w, m) => w + m.wide, 0) + PIP_GAP * Math.max(0, marks.length - 1) + ring;
   let marks = changeOf(level, false);
-  if (LEVEL_WIDE / widthOf(marks) < LEVEL_FLOOR) marks = changeOf(level, true);
+  if (span / widthOf(marks) < LEVEL_FLOOR) marks = changeOf(level, true);
   const wide = widthOf(marks);
-  const k = Math.min(1, LEVEL_WIDE / Math.max(wide, 0.01));
+  const k = Math.min(1, span / Math.max(wide, 0.01));
   let x = -wide / 2;
   const placed = marks.map((m) => {
     const at = x + m.wide / 2;

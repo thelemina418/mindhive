@@ -26,14 +26,17 @@ export const workOn = (state: Pick<GameState, 'groundworks'>, key: string): Grou
 /** How many of `groundworks` the Lodge counts, those under way among them: all but the free ones, and the one on `own`. */
 export const worksCounted = (groundworks: Groundworks, own: string | null | undefined): number => Object.entries(groundworks).filter(([key, w]) => key !== own && w.free !== true).length;
 
-/** How many Works the hive has, but for the one an Architect's Raising day set off on (`hero.own`) and the free ones, and how many the Lodge's raised levels allow: one each `works.each`. */
+/** How many Works the Lodge's raised levels allow. */
+const allowed = (state: Pick<GameState, 'buildings'>): number => Math.floor(state.buildings.lodge.level / TUNING.works.each);
+
+/** How many Works the hive has, but for the one an Architect's Raising day set off on (`hero.own`) and the free ones, and how many it may: one for each `works.each` raised levels of the Lodge, and an Architect's more (#597). */
 export const worksOf = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): { readonly has: number; readonly may: number } => ({
   has: worksCounted(state.groundworks, state.hero?.own),
-  may: Math.floor(state.buildings.lodge.level / TUNING.works.each),
+  may: allowed(state) + (state.hero?.id === 'architect' ? TUNING.heroes.architect : 0),
 });
 
 /** The Lodge's raised level that allows one Work more than it does now. */
-export const nextWorkAt = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): number => (worksOf(state).may + 1) * TUNING.works.each;
+export const nextWorkAt = (state: Pick<GameState, 'groundworks' | 'buildings' | 'hero'>): number => (allowed(state) + 1) * TUNING.works.each;
 
 /** Whether `cell` may ever have a Work: a held cell, never the Heart. */
 export const takesWork = (state: Pick<GameState, 'map'>, cell: string): boolean => cell !== HEART && state.map.cells[cell]?.side === 'hive';
@@ -66,5 +69,5 @@ export function workSeconds(state: GameState, key: string): number | null {
   // What kind it is changes nothing: a Yard hastens the cells beside it, never its own.
   const on = under === null || under.stands ? orderWork(state, key, 'granary') : state;
   const at = buildersNow(on).find((b) => b.key === key);
-  return at === undefined || at.rate <= 0 ? null : Math.max(0, workAsks(levelIn(state.levels, key)) - on.groundworks[key]!.work) / (at.rate * actingNow(state).works);
+  return at === undefined || at.rate <= 0 ? null : Math.max(0, workAsks(levelIn(state.levels, key)) - on.groundworks[key]!.work) / at.rate;
 }

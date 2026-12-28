@@ -146,8 +146,8 @@ describe('the fall, announced (#400)', () => {
     const app = inBrowser(staying()).open();
     await afterTheFall(app);
     // In tending the line leads to the Tree, where the swarm is (#577).
-    expect(text(app.root.querySelector('.named'))).toBe('Lilith is banishedTo the Tree');
-    await app.click('To the Tree');
+    expect(text(app.root.querySelector('.named'))).toBe('Lilith is banishedTo the plan');
+    await app.click('To the plan');
     expect(app.view.value).toBe('tree');
     await app.click('Map');
     app.begin();
@@ -169,7 +169,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await app.click('Tend');
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
     expect(app.root.querySelector('.swarm-foot')).toBeNull();
-    expect(buttonNamed(app.root, 'Tree')).toBeUndefined();
+    expect(buttonNamed(app.root, 'Plan')).toBeUndefined();
   });
 
   it('stands at the foot of the Tree after the first fall, by the next hive, and waits in focus', async () => {
@@ -177,7 +177,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await afterTheFall(app);
     // Nowhere on the map's view: not in the panel, nor in the session bar (#577).
     expect(buttonNamed(app.root, 'Swarm')).toBeUndefined();
-    await app.click('Tree');
+    await app.click('Plan');
     expect(app.root.querySelector('.tree-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true); // Outside what scrolls.
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
     expect(next(app.root)).toEqual(['Samael', 'none', '120 royal jelly', 'none']);
@@ -190,7 +190,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
   it('from a shell that still stands, confirms on a sheet that names where it flies and what is left unearned: a fresh Gamaliel while it is the highest open', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
-    await app.click('Tree');
+    await app.click('Plan');
     const seed = app.tab.state.value.map.seed;
     expect(text(app.root.querySelector('.swarm-foot .swarm'))).toBe('Swarm');
     await app.click('Swarm');
@@ -210,7 +210,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     const app = inBrowser(staying()).open();
     await afterTheFall(app);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Gamaliel');
-    await app.click('Tree');
+    await app.click('Plan');
     expect(app.root.querySelector('.swarm-foot .swarm')!.hasAttribute('data-fell')).toBe(true);
     const jelly = app.tab.state.value.jelly.toNumber();
     await app.click('Swarm');
@@ -224,10 +224,10 @@ describe('the Swarm control (spec 06, Between shells)', () => {
   it('turns auto-swarm on and off, off at first, and says so on every view while it is on (#577)', async () => {
     const app = inBrowser(staying()).open();
     await afterTheFall(app);
-    await app.click('Tree');
+    await app.click('Plan');
     await app.click('Swarm');
     await app.click('Swarm to Gamaliel');
-    await app.click('Tree');
+    await app.click('Plan');
     const on = () => app.root.querySelector('.auto-swarm')!.getAttribute('aria-checked') === 'true';
     const goalLine = () => text(app.root.querySelector('.goal .value'));
     expect(on()).toBe(false);
@@ -238,7 +238,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(goalLine()).toBe('Banish Gamaliel · auto-swarm to Samael');
     app.begin();
     expect(goalLine()).toBe('Banish Gamaliel · auto-swarm to Samael');
-    await app.click('Tree');
+    await app.click('Plan');
     await app.click('Auto-swarm'); // In the session as well (#589).
     expect([on(), goalLine()]).toEqual([false, 'Banish Gamaliel']);
   });
@@ -256,7 +256,7 @@ describe('the Tree (spec 06, Between shells)', () => {
   it('draws the shells, the one attempted marked, the marked one where the hive goes when the shell falls, and reads each tapped', async () => {
     const app = inBrowser(lastCell()).open();
     await afterTheFall(app);
-    await app.click('Tree');
+    await app.click('Plan');
     // The eleven spheres: neither the threshold nor the numbered shells are on it (#557).
     expect(openCells(app.root)).toEqual(['Lilith', 'Gamaliel']);
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
@@ -291,7 +291,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     const { b, open } = inBrowser(lastCell());
     const app = open();
     await afterTheFall(app);
-    await app.click('Tree');
+    await app.click('Plan');
     await app.tap('Lilith');
     await app.click('Mark Lilith');
     expect(app.tab.state.value.mark).toBe('lilith');
@@ -301,7 +301,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     b.pass(1_000);
     const again = open();
     expect(again.tab.state.value.mark).toBe('lilith');
-    await again.click('Tree');
+    await again.click('Plan');
     expect(next(again.root)[0]).toBe('Lilith');
     // Pressed again it stays marked: another is marked in its place.
     await again.tap('Lilith');
@@ -331,7 +331,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await afterTheFall(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Choronzon · auto-swarm to Satariel');
-    await app.click('Tree');
+    await app.click('Plan');
     await app.tap('Choronzon');
     expect(reading(app.root)).toEqual(["Choronzon", "averse to Da'ath · here now", 'not yet banished · bounty 11520 royal jelly', 'Mark']);
     await app.click('Grimoire');
@@ -365,7 +365,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     await afterTheFall(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Shell 11 · auto-swarm to Shell 12');
-    await app.click('Tree');
+    await app.click('Plan');
     // 30 × 2^11.
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
     await app.click('Shell 11, past the Tree');
@@ -383,7 +383,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
     const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
     await afterTheFall(app);
-    await app.click('Tree');
+    await app.click('Plan');
     await app.tap('Thaumiel');
     await app.click('Mark Thaumiel');
     expect(app.tab.state.value.mark).toBe('thaumiel');

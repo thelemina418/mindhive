@@ -70,8 +70,10 @@ export interface Want {
 export const pitchOf = (tier: Tier): number => (tier >= 500 ? 5.2 : tier >= 50 ? 5 : tier === 10 ? 3.3 : tier === 5 ? 2.6 : 2);
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
-/** The room a stack may take: in the middle of a cell, over its number; or beside the mark in the middle of a cell (a building's, the Heart's, the beeline's pennant), to its right. `rows` are the marks to a row it may try, the first where there is room. */
-const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.3, h: 7.6, x: 5.35, y: -0.9, rows: [2, 1, 3] } } as const;
+/** The room a stack may take: in the middle of a cell, over its number; beside the mark in the middle of a cell (the Heart's, the beeline's pennant), to its right; or under a Work, which takes the head of its cell (#597). `rows` are the marks to a row it may try, the first where there is room. */
+const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.3, h: 7.6, x: 5.35, y: -0.9, rows: [2, 1, 3] }, under: { w: 10.6, h: 4.4, x: 0, y: 1.75, rows: [6, 4, 5, PER_ROW] } } as const;
+/** Where a post's stack stands in its cell. */
+export type Place = keyof typeof ROOM;
 /** The gap between castes' blocks. */
 const GAP = 1.2;
 /** The least a stack is drawn at before its small change is left out: a bee keeps about one size however crowded its cell (#418). */
@@ -186,8 +188,8 @@ function behind(room: Room, backs: readonly { dir: Point; back: number }[]): Roo
 }
 
 /** The room the middle's stack has beside the lines: beside a mark in the middle it stands at the mark's right, or at its left when the lines leave more room there. */
-function roomFor(low: boolean, backs: readonly { dir: Point; back: number }[]): Room {
-  if (!low) return behind(ROOM.open, backs);
+function roomFor(place: Place, backs: readonly { dir: Point; back: number }[]): Room {
+  if (place !== 'low') return behind(ROOM[place], backs);
   const [right, left] = [behind(ROOM.low, backs), behind({ ...ROOM.low, x: -ROOM.low.x }, backs)];
   return left.w * left.h > right.w * right.h * 1.3 ? left : right;
 }
@@ -240,7 +242,7 @@ function banded(bands: readonly Laid[]): Laid {
  * mark of it by the same amount, so none covers another; one that would
  * fall under `FLOOR` leaves out its small change, a tier at a time.
  */
-export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boolean, aim: Aims = NO_AIMS): Want[] {
+export function stack(post: string, c: Readonly<Record<Caste, number>>, place: Place, aim: Aims = NO_AIMS): Want[] {
   const lines = (aim.lines.get(post) ?? []).map((line) => ({ ...line, soldiers: Math.min(line.soldiers, c.soldier) })).filter((line) => line.soldiers > 0);
   const out: Want[] = [];
   const backs: { dir: Point; back: number }[] = [];
@@ -251,8 +253,8 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boo
   }
   // What keeps the middle: every caste but those standing in a line.
   const middle = { ...c, soldier: Math.max(0, c.soldier - lines.reduce((n, l) => n + l.soldiers, 0)) };
-  const room = roomFor(low, backs);
-  const tries = low ? ROOM.low.rows : ROOM.open.rows;
+  const room = roomFor(place, backs);
+  const tries = ROOM[place].rows;
   let best: Laid = { blocks: [], w: 0, h: 0 };
   let k = 1;
   for (const keep of KEEPS) {
@@ -262,7 +264,7 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, low: boo
         const rows = rowsOf(marksOf(middle[caste], keep), perRow);
         return { caste, rows, w: Math.max(...rows.map(widthOf)), h: rows.reduce((t, row) => t + depthOf(row), 0) };
       });
-      const ways = low ? [banded(blocks.map((b) => abreast([b])))] : [abreast(blocks), banded([abreast(blocks.filter((b) => b.caste === 'soldier')), abreast(blocks.filter((b) => b.caste !== 'soldier'))])];
+      const ways = place === 'low' ? [banded(blocks.map((b) => abreast([b])))] : [abreast(blocks), banded([abreast(blocks.filter((b) => b.caste === 'soldier')), abreast(blocks.filter((b) => b.caste !== 'soldier'))])];
       for (const laid of ways) {
         const fits = Math.min(1, room.w / Math.max(laid.w, 0.01), room.h / Math.max(laid.h, 0.01));
         if (fits > k + 1e-9) [best, k] = [laid, fits];

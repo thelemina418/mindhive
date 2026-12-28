@@ -276,36 +276,36 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, from the foot of the Tree, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
+      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, at the foot of Plan, beside the map, even from a shell still standing, which pays no bounty. With auto-swarm on, set there too, the hive leaves by itself the moment a heart falls, mid-session if need be. It is off at first.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Mark: {
     title: 'Mark',
-    body: ['The shell the next swarm goes to, set on the Tree in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The foot of the Tree says where the next hive goes, and who leads it.'],
+    body: ['The shell the next swarm goes to, set under Plan in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The foot of Plan says where the next hive goes, and who leads it.'],
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open, drawn on the Tree as the Tree of Life, each shell on the sphere it is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
+    body: ['The order in which shells open, drawn under Plan as the Tree of Life, each shell on the sphere it is averse to. Each holds harder than the last. Propylaia, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
   },
   'Queen power': {
     title: 'Queen power',
     body: [
-      `A permanent gift to the hive, one a building, bought with royal jelly in any tending, from the Queen on the Tree. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
+      `A permanent gift to the hive, one a building, bought with royal jelly in any tending, from the Queen under Plan. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
       `The first level costs ${TUNING.queen.price} royal jelly, and each after ×${TUNING.queen.growth} the last. A building’s power is offered once a shell has let you raise it.`,
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship you bind the next attempt to, taken on the Tree, on a shell already banished, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
+      `A hardship you bind the next attempt to, taken under Plan, on a shell already banished, at a level, I to III. Each level not yet fulfilled on that shell pays its first bounty again, in full, once. A level opens once a shell falls under the one below.`,
       `Each level is one more step: Adamant, the shell’s ground recovers ×${TUNING.vows.recovery}; Vigil, the shell’s unrest starts ${TUNING.vows.unrest} steps higher, where it sends surges; Ascesis, the brood ×${TUNING.vows.brood}.`,
     ],
   },
   Achievement: {
     title: 'Achievement',
     body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The Tree’s Sphere powers list them all, and the return report names one as it is won.',
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. Sphere powers, under Plan, lists them all, and the return report names one as it is won.',
       'Nothing waits on one, and no swarm takes one away.',
     ],
   },
@@ -334,7 +334,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Virtue: {
     title: 'Sphere power',
     body: [
-      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with Lilith’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. The Tree’s Sphere powers list it.`,
+      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with Lilith’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. Sphere powers, under Plan, lists it.`,
     ],
   },
 };

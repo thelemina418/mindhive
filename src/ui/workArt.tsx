@@ -7,7 +7,7 @@
  * their names off the map.
  */
 import type { WorkKind } from '../engine/engine';
-import { f2 } from './mapArt';
+import { corner, f2 } from './mapArt';
 
 /** A Yard's wedge toward the side at `i` × 60°: it works outward. */
 function wedge(i: number): string {
@@ -18,8 +18,8 @@ function wedge(i: number): string {
 
 /** Each kind's shape round the cell's middle. */
 const SHAPES: Readonly<Record<WorkKind, string>> = {
-  // A round-headed barn.
-  granary: 'M-5.4 3.2V-2.4C-5.4 -5.8 -2.8 -7.6 0 -7.6C2.8 -7.6 5.4 -5.8 5.4 -2.4V3.2Z',
+  // A store round the inside of a cell.
+  granary: 'M0 -8.4L7.27 -4.2V4.2L0 8.4L-7.27 4.2V-4.2ZM0 -5.4L-4.68 -2.7V2.7L0 5.4L4.68 2.7V-2.7Z',
   // Six wedges, one toward each cell beside it.
   yard: Array.from({ length: 6 }, (_, i) => wedge(i)).join(''),
   // Two towers with roofs, and the gate between them.
@@ -32,23 +32,45 @@ const SHAPES: Readonly<Record<WorkKind, string>> = {
   spire: 'M-4.6 3.2L0 -8.8L4.6 3.2Z',
 };
 
-/** The shapes' head and foot, which the filling rises between. */
-const [HEAD, FOOT] = [-8.8, 6.6];
+/** How large each shape is drawn at the head of a cell, over its bees, and where its middle is. */
+const AT_HEAD: Readonly<Record<Exclude<WorkKind, 'granary'>, { readonly k: number; readonly mid: number }>> = {
+  yard: { k: 0.4, mid: 0 },
+  gatehouse: { k: 0.58, mid: -2 },
+  rampart: { k: 0.6, mid: -1 },
+  trench: { k: 0.58, mid: -1.25 },
+  spire: { k: 0.52, mid: -2.8 },
+};
+/** The middle of the head of a cell, clear of a deposit's top corner and of the bees under it. */
+const HEAD_Y = -3.1;
+/** The shapes' own top and foot, which the filling rises between. */
+const [TOP, FOOT] = [-8.8, 7.6];
 
-/** A Work in its cell's ground, `built` of it (0–1) done: whole at 1. `id` names its filling, one a cell. */
+/** A Granary on the map: a store built along the inside of its cell's sides, through the corners a deposit fills. */
+const STORE = `M${[5, 0, 1, 2, 3, 4].map((i) => corner(i, 0.83)).map(({ x, y }) => `${f2(x)} ${f2(y)}`).join('L')}Z`;
+
+/** A Work on its cell, `built` of it (0–1) done: whole at 1. A Granary runs round the rim, the rest stand at the head. `id` names its filling, one a cell. */
 export function WorkGround({ kind, built, id }: { kind: WorkKind; built: number; id: string }) {
-  const d = SHAPES[kind];
   const stands = built >= 1;
-  const top = FOOT - (FOOT - HEAD) * built;
+  const cls = stands ? 'work' : 'work under-way';
+  if (kind === 'granary')
+    return (
+      <g class={cls} data-work={kind} data-built={built.toFixed(2)}>
+        {!stands && <path class="store plan" d={STORE} />}
+        {built > 0 && ['store case', 'store'].map((c) => <path key={c} class={c} d={STORE} pathLength={1} stroke-dasharray={stands ? undefined : `${built.toFixed(3)} 1`} />)}
+      </g>
+    );
+  const { k, mid } = AT_HEAD[kind];
+  const d = SHAPES[kind];
+  const top = FOOT - (FOOT - TOP) * built;
   return (
-    <g class={stands ? 'work' : 'work under-way'} data-work={kind} data-built={built.toFixed(2)}>
+    <g class={cls} data-work={kind} data-built={built.toFixed(2)} transform={`translate(0 ${f2(HEAD_Y - mid * k)}) scale(${k})`}>
       {!stands && (
         <clipPath id={id}>
           <rect x={-10} y={f2(top)} width={20} height={f2(FOOT - top)} />
         </clipPath>
       )}
       {built > 0 && <path class="laid" d={d} clip-path={stands ? undefined : `url(#${id})`} />}
-      <path class="shape" d={d} />
+      {!stands && <path class="shape" d={d} />}
     </g>
   );
 }

@@ -229,7 +229,7 @@ function playMs(state: GameState, ms: number): GameState {
     const joined = now.trained !== classes.trained && TRAINED.some((c) => now.trained[c] !== classes.trained[c]);
     if (joined) t.trained = Object.fromEntries(TRAINED.map((c) => [c, t.trained[c] + now.trained[c] - classes.trained[c]])) as unknown as ByCaste;
     // 2. Builders raise cells, and build Works.
-    const up = builtUp(levels, posts, groundworks, acting.works);
+    const up = builtUp(levels, posts, groundworks);
     ({ levels, groundworks } = up);
     t.levels += up.risen;
     t.works += up.finished;

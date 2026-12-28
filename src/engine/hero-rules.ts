@@ -45,8 +45,6 @@ export interface Acting {
   readonly flow: { readonly full: boolean; readonly deposits: number };
   /** The shell's cells that recover nothing: all of them, or the one named. */
   readonly unhealed: 'all' | string | null;
-  /** How much faster the builders build a Work, always: the Architect's. */
-  readonly works: number;
 }
 
 /** What a hive with no Hero, or one with nothing under way, has. */
@@ -67,7 +65,6 @@ export const NOT_ACTING: Acting = {
   wax: { faster: 1, free: false, walls: 0 },
   flow: { full: false, deposits: 1 },
   unhealed: null,
-  works: 1,
 };
 
 const T = TUNING.heroes;
@@ -95,7 +92,7 @@ export const formOf = (hero: HiveHero, ability: HeroAbilityId): Form => hero.slo
 /** What `hero` does to a second on `shell`, its uses that act taken together. */
 export function actingOf(shell: Shell, hero: HiveHero | null): Acting {
   if (hero === null) return NOT_ACTING;
-  let out: Acting = hero.id === 'architect' ? { ...NOT_ACTING, works: T.architect } : NOT_ACTING;
+  let out: Acting = NOT_ACTING;
   for (const { ability, form } of hero.slots) {
     const use = hero.uses[ability];
     if (isActing(use)) out = { ...out, ...changes(shell, ability, form, use) };

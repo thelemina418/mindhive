@@ -37,7 +37,7 @@ export function TreePage({ state: s, dispatch, now, onHero, onSwarmed }: TreePro
   const send = sender(s, dispatch, now);
   return (
     <>
-      <section class="tree-page" aria-label="Tree">
+      <section class="tree-page" aria-label="Plan">
         <div class="tree-sheet">
           <HeroPick state={s} send={send} onHero={onHero} />
           <div class="tree-left">

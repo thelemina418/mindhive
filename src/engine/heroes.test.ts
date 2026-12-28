@@ -1,6 +1,6 @@
 /** The Heroes (spec 09, Heroes; ADR 0039; #537): choosing one, setting each Hero ability off in each of its forms, and its cooldown. */
 import { describe, expect, it } from 'vitest';
-import { advance, bees, buildersNow, fullShellHold, harvestOrderOf, hatchingNow, HEART, honeyRate, initialState, layingNow, levelIn, magics, neighbours, permits, posts, shellOf, shellRecoveryOn, slotReadouts, strikePlanOf, strikes, swarm, takesWork, TUNING, unrestReadout, workingNow, workOn, workSeconds, worksOf, HERO_ABILITIES, type Form, type GameState, type HeroAbilityId, type HeroId, type HeroSlot } from './engine';
+import { advance, bees, buildersNow, fullShellHold, harvestOrderOf, hatchingNow, HEART, honeyRate, initialState, layingNow, levelIn, magics, neighbours, nextWorkAt, permits, posts, shellOf, shellRecoveryOn, slotReadouts, strikePlanOf, strikes, swarm, takesWork, TUNING, unrestReadout, workingNow, workOn, workSeconds, worksOf, HERO_ABILITIES, type Form, type GameState, type HeroAbilityId, type HeroId, type HeroSlot } from './engine';
 import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
 import { alsoHeld, crafted, held, raised, trained } from './ground.test-helper';
@@ -180,13 +180,12 @@ describe('the Warrior', () => {
 describe('the Architect', () => {
   const s = asIs(trained(raised(ground(), { lodge: 3 }), { builders: 12 }));
   const order = (g: GameState, cell = '1,0'): GameState => acted(g, { type: 'orderWork', cell, kind: 'granary', at: 0 });
-  it('builds Works twice as fast, as its card says and as it plays, and cells no faster', () => {
-    const [mine, none] = [order(led(s, 'sanctuary')), order(s)];
-    expect(workSeconds(mine, '1,0')).toBeCloseTo(workSeconds(none, '1,0')! / 2, 9);
-    const seconds = Math.ceil(workSeconds(mine, '1,0')!);
-    expect(workOn(advance(focusing(mine), seconds - 1, 'focus'), '1,0')!.stands).toBe(false);
-    expect(workOn(advance(focusing(mine), seconds, 'focus'), '1,0')!.stands).toBe(true);
-    expect(buildersNow(led(s, 'sanctuary'))).toEqual(buildersNow(s));
+  it('may have two Works more than the Lodge allows, and builds one no faster', () => {
+    const mine = led(s, 'sanctuary');
+    expect([worksOf(s).may, worksOf(mine).may]).toEqual([1, 3]);
+    expect([nextWorkAt(s), nextWorkAt(mine)]).toEqual([6, 6]);
+    expect([s, mine].map((g) => permits(order(g), { type: 'orderWork', cell: '0,1', kind: 'granary' }) === true)).toEqual([false, true]);
+    expect(workSeconds(order(mine), '1,0')).toBeCloseTo(workSeconds(order(s), '1,0')!, 9);
   });
 
   /** `g` with a husk about to strike each held cell a husk may, none waxed. */
@@ -219,12 +218,13 @@ describe('the Architect', () => {
   });
 
   it('Raising day, second: ends with a Work built there, one the Lodge doesn’t count', () => {
-    // One builder, so it is nowhere near done; the Lodge's one Work is had already.
-    const few = order(asIs(trained(raised(ground(), { lodge: 3 }), { builders: 1 })), '0,1');
-    const deep = { ...few, levels: { '1,0': { level: 9, work: 0 } } };
+    // One builder, so it is nowhere near done; the hive has as many Works as it may.
+    const few = asIs(trained(raised(ground(), { lodge: 3 }), { builders: 1 }));
+    const had = Object.fromEntries(['0,1', '2,0', '1,1'].map((cell) => [cell, { kind: 'granary' as const, work: 0, stands: cell !== '0,1' }]));
+    const deep = { ...few, groundworks: had, levels: { '1,0': { level: 9, work: 0 } } };
     expect(permits(led(deep, 'raisingDay', 'second'), { type: 'orderWork', cell: '1,0', kind: 'granary' })).toEqual({ refused: true });
     const t = order(off(deep, 'raisingDay', 'second', '1,0'));
-    expect(worksOf(t).has).toBe(1);
+    expect(worksOf(t)).toEqual({ has: 3, may: 3 });
     expect(workOn(after(t, 24), '1,0')).toMatchObject({ stands: false });
     const done = after(t, 25);
     expect(workOn(done, '1,0')).toEqual({ kind: 'granary', work: 0, stands: true });

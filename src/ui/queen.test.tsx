@@ -52,7 +52,7 @@ async function onTree() {
   drawn.redraw();
   await click('End');
   await click('Tend');
-  await click('Tree');
+  await click('Plan');
   return { ...drawn, click };
 }
 
@@ -119,7 +119,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     await app.click('Hive');
     expect(group(app.root, 'Queen')).toBeNull();
     // Swarmed by hand to a fresh Gamaliel, confirmed on its sheet, which gives way to the map.
-    await app.click('Tree');
+    await app.click('Plan');
     await app.click('Swarm');
     await app.click('Swarm to a fresh Gamaliel');
     // The shell's own 36 bees, hatching three times as fast.

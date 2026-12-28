@@ -73,7 +73,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const app = await fallFrom(lastCell());
     expect(app.root.textContent).not.toMatch(/Achievement/);
     await app.click('Tend');
-    await app.click('Tree');
+    await app.click('Plan');
     expect(group(app.root, 'Shells')).not.toBeNull();
     expect(text(group(app.root, 'Sphere powers'))).toBe('Sphere powers 1 of 6 active');
     await app.click('Grimoire');
@@ -91,7 +91,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
   it('says under the Tree how many are active, and lists all there are on the sheet, each with its deed (#586, #589)', async () => {
     const app = await fallFrom(underAVow());
     await app.click('Tend');
-    await app.click('Tree');
+    await app.click('Plan');
     expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
     await app.click('Sphere powers 2 of 6 active');
     const sheet = app.root.querySelector('.spheres-sheet')!;

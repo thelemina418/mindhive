@@ -10,9 +10,9 @@
  * never anywhere it couldn't have walked to. At its post a mark stands still
  * but for what its bees do (`work.ts`). Pure: the UI hands in the time.
  */
-import { axialOf, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, type Cell, type GameState, type Shell } from '../engine/engine';
+import { axialOf, hexDistance as distance, HEART, heartOf, neighbours, posts, shellOf, strikePlanOf, workOn, type Cell, type GameState, type Shell } from '../engine/engine';
 import { centre } from './geometry';
-import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Point, type Tier, type Want } from './stacks';
+import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Place, type Point, type Tier, type Want } from './stacks';
 
 export { CASTES, FLOOR, NO_BEES, pitchOf, stack, tierAt, type Aims, type Caste, type Line, type Tier } from './stacks';
 
@@ -127,19 +127,22 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
 /** Whether a post's bees stand beside the mark in the middle of its cell: the Heart's, the shell's taken heart's sigil, or the beeline's pennant. */
 const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.orders.beeline?.cells.at(-1) === key;
 
-/** The signature of a layout: each post's counts, whether it stacks beside a mark, and its lines. */
+/** Where a post's bees stand in its cell: beside a mark in its middle, under a Work at its head (a Granary is its rim), or in the middle of it. */
+const placeIn = (state: GameState, key: string): Place => (beside(state, key) ? 'low' : (workOn(state, key)?.kind ?? 'granary') === 'granary' ? 'open' : 'under');
+
+/** The signature of a layout: each post's counts, where it stacks, and its lines. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>
   [...c]
     .map(([k, v]) => {
       const lines = (aim.lines.get(k) ?? []).map((l) => `${l.to}=${l.soldiers}`).join(',');
-      return `${k}:${CASTES.map((caste) => v[caste]).join('/')}${beside(state, k) ? 'b' : ''}@${lines}`;
+      return `${k}:${CASTES.map((caste) => v[caste]).join('/')}${placeIn(state, k)}@${lines}`;
     })
     .join(';');
 
 /** The marks `state`'s posts want, handed to `prev`'s marks where they can be, else new ones. */
 function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Caste, number>>, aim: Aims, next: number): { marks: Mark[]; next: number } {
   const wants: Want[] = [];
-  for (const [k, v] of c) wants.push(...stack(k, v, beside(state, k), aim));
+  for (const [k, v] of c) wants.push(...stack(k, v, placeIn(state, k), aim));
   const pool = new Map<string, Mark[]>();
   for (const m of prev) pool.set(`${m.caste}|${m.tier}`, [...(pool.get(`${m.caste}|${m.tier}`) ?? []), m]);
   const kept: Mark[] = [];

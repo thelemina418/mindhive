@@ -101,7 +101,7 @@
   display: none;
 }
 
-/* ---------- Auto-swarm: a switch over its word, a seat for its cell at each side; on, the cell is at the right and the track in ink. ---------- */
+/* ---------- Auto-swarm: a switch over its word, a slot its cell fits at either end; on, the cell is at the right and the slot in ink. ---------- */
 
 .auto-swarm {
   display: grid;
@@ -117,17 +117,13 @@
 }
 
 .switch .track {
-  fill: none;
+  fill: color-mix(in srgb, currentColor 10%, transparent);
+  stroke-linejoin: round;
   stroke: currentColor;
   stroke-width: 1.5;
 }
 
 /* The seats, sunk in the track: a shade of the ink, the empty one seen. */
-.switch .seat {
-  fill: color-mix(in srgb, currentColor 14%, transparent);
-  stroke: currentColor;
-  stroke-width: 1;
-}
 
 .switch .knob {
   fill: currentColor;
@@ -139,14 +135,10 @@
   stroke: var(--ink);
 }
 
-[aria-checked='true'] > .switch .seat {
-  fill: color-mix(in srgb, var(--ground) 22%, transparent);
-  stroke: var(--ground);
-}
 
 [aria-checked='true'] > .switch .knob {
   fill: var(--ground);
-  transform: translateX(24px);
+  transform: translateX(22px);
 }
 
 @media (prefers-reduced-motion: reduce) {
