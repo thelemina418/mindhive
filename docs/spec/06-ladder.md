@@ -263,7 +263,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 ### Guardrails, as revised
 
 - **Farming has a ceiling**, as before: a repeat defeat's bounty is reduced, a reliquary pays jelly only once ever, and only a first completion pays. A reliquary's honey is spent within its own attempt.
-- **The other hive taking over never surprises the player**: the header says it beforehand on every view, with where to (`Banish Braula · then swap to Acherontia`), and the second hive's sheet says when (#602).
+- **The other hive taking over never surprises the player**: the header says it beforehand on every view, with where to (`Banish Braula · then swap to Acherontia`), and the sheet of the two hives says when (#602); once it has, the block under the map says so until it is closed (#606).
 - **Progress is bought or won**, as before: a shell still opens on a defeat.
 
 ### The plain player

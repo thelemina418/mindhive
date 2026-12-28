@@ -28,20 +28,22 @@ export interface HeroPickProps {
   send: (intent: Intent) => void;
   /** Opens the Heroes' page. */
   onHero?: ((hero: HeroId) => void) | undefined;
+  /** Whether it is for the second hive, not begun yet (#605). */
+  second?: boolean;
 }
 
-export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
+export function HeroPick({ state: s, send, onHero, second = false }: HeroPickProps) {
   // The slots each was last chosen with while the Tree is open: looking at another and coming back loses none.
   const kept = useRef<Partial<Record<HeroId, readonly HeroSlot[]>>>({});
   // The Hero looked at, until one is chosen; the one chosen when none is.
   const [looked, look] = useState<HeroId | null>(null);
   if (!showsHeroes(s)) return null;
   // This hive's while it may still be chosen; in a session, as always after, the next one's (#589).
-  const here = picksHero(s) && !inSession(s);
+  const here = !second && picksHero(s) && !inSession(s);
   const chosen = here ? s.hero : leadsNext(s);
   if (chosen !== null) kept.current[chosen.id] = chosen.slots;
   const won = heroesWon(s);
-  const hive = here ? 'this hive' : 'the next hive';
+  const hive = here ? 'this hive' : second ? 'the second hive' : 'the next hive';
   const shown = looked ?? chosen?.id ?? won.find((id) => !leadsOther(s, id)) ?? won[0] ?? 'warrior';
   const slots = (id: HeroId) => asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id));
   const stands = !won.includes(shown)

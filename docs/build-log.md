@@ -8295,3 +8295,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **How**: the state still holds one hive, the one playing, so nothing that reads it changed. A hive at rest is the part of the state that is a hive's own (`atRest`), and swapping exchanges the two (`playing`). A play stops at the heart's fall, as it did, and now at the last cell too; the other hive plays what is left. A session's first half was already kept for a hive that swarmed by itself, and is the first hive's now. Cooldowns are run down by the focus each hive played.
 
 **The pace**: the plain player's attempts end at its swarm, in the tending after the fall, so each is longer by what was left of that session. Recorded again at #490. The save is at version 57.
+
+## 605, 606: both hives in sight
+
+**Built**: a hive as a split cell (`src/ui/HiveCell.tsx`); both on the line over the map, and the sheet of the two (`src/ui/SecondHive.tsx`); the slot on the Queen's sheet; Plan turned to the second hive; and the word that the hive has moved (`src/ui/Moved.tsx`).
+
+**How**: Plan reads the second hive from `planningSecond`, the state with the first hive at rest already, so its shell and Hero are refused by the rules that refuse them for any hive at rest, and what is chosen is sent to the state itself. The shell it would begin on is marked as Plan turns to it, so the vows answer for the same shell the page shows. `tookOver` reads the takeover from the session's first half, which the save keeps, so it is told after a reload too.
+
+**Drawn and not taken**: the cell split along a diagonal, whose emblems were cut by its edges, and one of two half emblems, which could not be told at the line's size. A picker over the map's corner was measured on every shell: neither corner at the right is free on all of them, and Acherontia fills both at 1440×900.

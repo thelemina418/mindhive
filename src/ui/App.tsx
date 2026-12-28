@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, goal, hasUnseen, stepAhead, permits, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { between, goal, hasUnseen, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -26,6 +26,7 @@ import { BeeMark, HoneyMark } from './goodsArt';
 import { Jelly } from './Jelly';
 import { TreePage } from './Tree';
 import { Watch } from './Watch';
+import { Moved } from './Moved';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
@@ -133,6 +134,21 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tree = showsSwarm(s);
   const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
   const onHive = screen === 'hive' || screen === 'tree';
+  // Whether Plan is for the hive that is to fill the second slot (#605), until the page is left; its shell is marked as it turns to it, so what Plan reads is what is set. UI state, never saved.
+  const second = useSignal(false);
+  const forSecond = second.value && screen === 'tree' && s.second !== null && s.second.hive === null;
+  useLayoutEffect(() => {
+    if (!forSecond) second.value = false;
+  }, [forSecond, second.value]);
+  const onSecond = () => {
+    send({ type: 'mark', shell: secondTo(s) });
+    second.value = true;
+    view.value = 'tree';
+  };
+  // The takeover last closed, by the run it was in: until then the block under the map says the hive has moved (#606). UI state, never saved.
+  const movedSeen = useSignal<string | null>(null);
+  const { half } = s.session;
+  const moved = half === undefined ? null : `${half.shell} ${half.from.played}`;
   // It is in hand only where it can be set down: on the map, in tending.
   const mayHold = screen === 'hive' && waitsFor(s, 'orderWork') === null;
   const inHand = mayHold ? held.value : null;
@@ -156,6 +172,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   };
   /** A cell of the map pressed: the Work in hand is set down on it where it takes one, and its card opened; else the cell is selected. */
   const press = (cell: string) => {
+    movedSeen.value = moved;
     if (inHand === null) return clickCell(cell, selected);
     if (takes?.has(cell) !== true) return;
     send({ type: 'orderWork', cell, kind: inHand.kind });
@@ -258,9 +275,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
         <div class="frame" data-view={screen}>
           <main class="hive">
-            <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} />
+            <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} second={second} onSecond={onSecond} />
             {screen === 'tree' ? (
-              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} />
+              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} second={forSecond} onSecond={onSecond} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -298,6 +315,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <div class="map-foot">
             {workShown !== null ? (
               <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
+            ) : moved !== null && movedSeen.value !== moved ? (
+              <Moved state={s} onClose={() => (movedSeen.value = moved)} />
             ) : inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} onTree={() => (view.value = 'tree')} />

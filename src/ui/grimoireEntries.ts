@@ -294,7 +294,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   'Second hive': {
     title: 'Second hive',
     body: [
-      `A slot bought once for ${TUNING.second.price} royal jelly, at the foot of Plan, holds a hive at rest beside the one that plays. At rest it makes nothing and nothing strikes it.`,
+      `A slot bought once for ${TUNING.second.price} royal jelly, among the Queen powers, holds a hive at rest beside the one that plays. At rest it makes nothing and nothing strikes it.`,
       'The two swap freely in tending. In a session the other takes over when a heart falls, or once every cell is taken, as chosen.',
       'Each has its own shell, Hero, honey and buildings. Royal jelly, Queen powers, renown and sphere powers serve both.',
     ],

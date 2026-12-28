@@ -3,11 +3,12 @@
  * always in view under the page. What is chosen above, each over its word: the
  * next hive's shell and the Hero who leads it, the largest; the bounty that
  * shell would pay (#589); and its vows, smaller, one icon and how many where
- * there is less room. Then the second hive's slot (`SecondHive.tsx`; #602), and `Swarm`, the page's main
+ * there is less room. Then `Swarm`, the page's main
  * action: in honey once the shell is banished, outlined while it stands, for
  * leaving then earns nothing, and disabled in a session or while a report is
  * owed. It opens the sheet that says all of that and confirms it
- * (`SwarmSheet.tsx`). Each keeps its place whatever is chosen.
+ * (`SwarmSheet.tsx`). For the second hive it is `Begin` instead, with nothing to
+ * confirm, as nothing is left (#605). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
 import { boundOn, fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, type Action, type GameState } from '../engine/engine';
@@ -15,7 +16,6 @@ import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
-import { SecondPlace } from './SecondHive';
 import { sender } from './send';
 import { lookOf } from './sigils';
 import { SwarmSheet } from './SwarmSheet';
@@ -27,12 +27,14 @@ export interface SwarmProps {
   now: () => number;
   /** The hive has swarmed. */
   onSwarmed?: (() => void) | undefined;
+  /** The state itself while it is the second hive that is planned, `state` then being as it is read (`planningSecond`); null for the next. */
+  second?: GameState | null;
 }
 
-export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
+export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: SwarmProps) {
   const open = useSignal(false);
   if (!showsSwarm(s)) return null;
-  const send = sender(s, dispatch, now);
+  const send = sender(second ?? s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
   const fell = fallen(s);
   const to = shellById(swarmsTo(s));
@@ -44,7 +46,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
         <div class="next-hive" role="group" aria-label="Next hive" style={{ '--shell': look.hue }}>
           <p class="shell">
             <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
-            <b>{to.name}</b> <span class="word">next hive</span>
+            <b>{to.name}</b> <span class="word">{second === null ? 'next hive' : 'second hive'}</span>
           </p>
           {showsHeroes(s) && (
             <p class="led">
@@ -64,12 +66,26 @@ export function Swarm({ state: s, dispatch, now, onSwarmed }: SwarmProps) {
             </p>
           )}
         </div>
-        <SecondPlace state={s} dispatch={dispatch} now={now} onSwarmed={onSwarmed} />
-        <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
-          Swarm
-        </button>
+        {second === null ? (
+          <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
+            Swarm
+          </button>
+        ) : (
+          <button
+            type="button"
+            class="swarm"
+            data-fell
+            disabled={permits(second, { type: 'beginSecond' }) !== true}
+            onClick={() => {
+              send({ type: 'beginSecond' });
+              onSwarmed?.();
+            }}
+          >
+            Begin
+          </button>
+        )}
       </div>
-      {open.value && may && (
+      {open.value && may && second === null && (
         <SwarmSheet
           state={s}
           onStay={() => (open.value = false)}

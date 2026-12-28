@@ -100,6 +100,8 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
       { readout: 'Armoury · strike ×1 → ×3 · now 0/s → 24.3', button: '5 royal jelly' },
       { readout: 'Chandlery · wax ×1 → ×3 · none at work now', button: '5 royal jelly' },
       { readout: 'Shrine · magic ×1 → ×3 · now 0/s → 19.6', button: '5 royal jelly' },
+      // The second hive's slot, under the powers (#605).
+      { readout: 'Second hive · Keep two and play one at a time. In a session the other takes over when a heart falls.', button: '45 royal jelly' },
     ]);
     // 30 jelly: every first level is within reach.
     expect(buttonNamed(app.root, 'Heart, next level, 5 royal jelly')?.disabled).toBe(false);

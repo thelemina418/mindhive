@@ -8,7 +8,7 @@
 
 .foot-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 9.5rem 8rem;
+  grid-template-columns: minmax(0, 1fr) 9rem;
   align-items: center;
   column-gap: 1.25rem;
   min-height: 3rem;
@@ -118,7 +118,7 @@
 /* Less room: the vows are one icon and how many. */
 @container (max-width: 55.99rem) {
   .foot-row {
-    grid-template-columns: minmax(0, 1fr) 8rem 6rem;
+    grid-template-columns: minmax(0, 1fr) 7rem;
     column-gap: 0.625rem;
   }
 
@@ -165,7 +165,7 @@
   }
 
   .swarm-foot .swarm {
-    grid-area: 2 / 4;
+    grid-area: 2 / 3 / 3 / 5;
   }
 }
 
