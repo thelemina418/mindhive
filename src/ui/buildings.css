@@ -227,18 +227,18 @@ span.staff.each .of-caste {
   box-sizing: border-box;
   display: grid;
   align-content: center;
-  justify-items: center;
+  justify-items: end;
   row-gap: 0.0625rem;
   width: 100%;
   height: 100%;
-  padding: 0 0.25rem;
+  padding: 0 0.625rem 0 0.25rem;
   overflow: visible;
   font-size: 0.75rem;
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* The price leads: what a level costs is what the button is read for (#503). */
+/* The price leads: what a level costs is what the button is read for (#503). Both lines end at one edge, so down the panel the marks stand in one column and the figures before them do too (#591). */
 .lever-price .price {
   display: inline-flex;
   align-items: center;

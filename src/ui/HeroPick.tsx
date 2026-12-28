@@ -48,9 +48,9 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
     ? itemsOwed(s) > 0
       ? 'Not won yet: an item waits to be picked'
       : 'Not won yet: a reliquary holds its item'
-    : chosen?.id === shown
-      ? `Leads ${hive}`
-      : `Choose who leads ${hive}`;
+    : chosen === null
+      ? `Choose who leads ${hive}`
+      : null;
   const abilities: readonly HeroSlot[] = won.includes(shown) ? slots(shown) : abilitiesOf(s.heroes.trees[shown], shown).map((ability) => ({ ability, form: 'plain' }));
   return (
     <section class="tree-group hero-chosen" aria-label="Hero">
@@ -96,8 +96,8 @@ export function HeroPick({ state: s, send, onHero }: HeroPickProps) {
           <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
             {itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
           </button>
-          <p class="hero-stand">{stands}</p>
           <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
+          {stands !== null && <p class="hero-stand">{stands}</p>}
         </div>
       </div>
       <ul class="hero-abilities" aria-label={`Abilities of the ${HERO_NAMES[shown]}`}>

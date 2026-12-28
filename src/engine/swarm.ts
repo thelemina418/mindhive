@@ -9,8 +9,7 @@
  */
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
-import { completed, completionPays, highestFallen, opens, pastTheGate } from './ladder';
-import { isBanished } from './shell-words';
+import { highestFallen, opens, pastTheGate } from './ladder';
 import { shellAt, shellById, shellOf, type ShellId } from './shells';
 import { boundOn, lessBound, vowBrood } from './vows';
 import { begunWithRegnum } from './regnum';
@@ -70,23 +69,6 @@ const named = (state: GameState, to: ShellId): string => (to === state.ladder.sh
 
 /** Where a swarm by hand would fly now, in words: the shell marked, `a fresh Gamaliel` where it is the one attempted. */
 export const swarmsNowTo = (state: GameState): string => named(state, marked(state));
-
-/**
- * What the next swarm waits for, in one line (spec 06, Guardrails: a swarm by
- * itself never surprises the player; #577): with auto-swarm on, that it goes
- * the moment the heart falls and where; with it off, that the hive stays;
- * once the heart has fallen, that it waits for the player, and what the
- * shell's completion would still pay.
- */
-export function swarmLine(state: GameState): string {
-  const { name } = shellOf(state);
-  if (fallen(state)) {
-    // A shell's first completion pays, and only then is it worth staying for.
-    const more = playsOn(state) && !completed(state, state.ladder.shell) ? ` Its every cell taken pays ${completionPays(shellOf(state))} jelly, once.` : '';
-    return `${isBanished(shellOf(state))}. The hive stays until you swarm.${more}`;
-  }
-  return state.autoSwarm ? `The moment ${name} is banished, mid-session too, the hive swarms to ${named(state, swarmsTo(state))}.` : `Once ${name} is banished the hive stays, until you swarm.`;
-}
 
 /** The seed of the next attempt's layout, derived purely from the last: the first roll of its generator. */
 export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32);

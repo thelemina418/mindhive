@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, completed, fallen, goal, playsOn, returnReport, swarmLine, type GameState } from './engine';
+import { advance, advanceTo, completed, fallen, goal, playsOn, returnReport, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { armed, army, lastCell, oneMoreOnShell, staysOn } from './ground.test-helper';
 import { climbedTo } from './climb.test-helper';
@@ -56,17 +56,15 @@ describe('the shell’s completion (spec 06, Between shells)', () => {
     expect(jelly(s)).toBe(30);
   });
 
-  it('with cells of the shell’s left at the fall, the hive plays on to them, and the Swarm line says what they pay', () => {
+  it('with cells of the shell’s left at the fall, the hive plays on to them', () => {
     const s = advance(acted(advanceTo(oneLeft(), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 1, 'focus');
     expect(fallen(s)).toBe(true);
     expect(completed(s, 'lilith')).toBe(false);
     expect(playsOn(s)).toBe(true);
     expect(goal(s)).toBe('Swarm to Gamaliel');
-    expect(swarmLine(s)).toBe('Lilith is banished. The hive stays until you swarm. Its every cell taken pays 15 jelly, once.');
     const later = advance(s, 4 * 3600, 'focus');
     expect(completed(later, 'lilith')).toBe(true);
     expect(playsOn(later)).toBe(false);
-    expect(swarmLine(later)).toBe('Lilith is banished. The hive stays until you swarm.');
   });
 
   it('pays nothing over time after the fall', () => {

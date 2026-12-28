@@ -1,9 +1,9 @@
 /**
  * The Tree (spec 06, The Tree; Between shells; ADR 0027): a view of the hive
  * screen in the map's place, the panel kept beside it (#504), where the next
- * hive is planned, and headed so (#586). At its left the shells as one figure (`ShellTree`,
+ * hive is planned, and headed so on the line over it (`Watch`, #591). At its left the shells as one figure (`ShellTree`,
  * #557) with the one chosen read under it, where the next is marked. At its
- * right, each under a caption: who leads and what each ability does
+ * right, each under a caption, and in one column before the shells: who leads and what each ability does
  * (`HeroPick`); the vows (`Vows`, #586); then what goes on past any hive: the
  * Queen, the powers as they stand and the way to the sheet they are bought on
  * (`Queen`, #584), and what the ladder gives for good, with the way to the
@@ -39,18 +39,15 @@ export function TreePage({ state: s, dispatch, now, onHero, onSwarmed }: TreePro
     <>
       <section class="tree-page" aria-label="Tree">
         <div class="tree-sheet">
+          <HeroPick state={s} send={send} onHero={onHero} />
           <div class="tree-left">
-            <h1 class="tree-title">Plan your next hive</h1>
             <section class="tree-group" aria-label="Shells">
               <ShellTree state={s} send={send} />
             </section>
             <SpheresPlace state={s} />
           </div>
-          <div class="tree-rest">
-            <HeroPick state={s} send={send} onHero={onHero} />
-            <Vows state={s} send={send} />
-            <QueenPlace state={s} send={send} />
-          </div>
+          <Vows state={s} send={send} />
+          <QueenPlace state={s} send={send} />
         </div>
       </section>
       <Swarm state={s} dispatch={dispatch} now={now} onSwarmed={onSwarmed} />

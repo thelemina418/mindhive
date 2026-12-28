@@ -35,6 +35,7 @@ import './ui/tree-plan.css';
 import './ui/swarm-sheet.css';
 import './ui/tree-queen.css';
 import './ui/tree-next.css';
+import './ui/tree-foot.css';
 import './ui/tree-fit.css';
 import './ui/session.css';
 import './ui/begin.css';

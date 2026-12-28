@@ -8245,3 +8245,11 @@ Nothing in the simulation moves, so no time does, and the save is as it was.
 **How**: measured at ten window sizes on three saves. `permits` lets `planHero` and `setAutoSwarm` through; the Hero of the hive under way still waits.
 
 Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #591 The Tree on small windows, and a simpler foot
+
+**Why**: the author's play of #589 in a small desktop window: the page scrolled past its end, the foot ran over itself, and the line over the Tree was about the map.
+
+**How**: words kept for a screen reader are placed absolutely, and in the Tree's scroller they were placed in the page, which they lengthened by the scroller's whole overflow; the scroller and the screen now hold them, and `sheet.test.ts` keeps it so. Measured at 21 window sizes on four saves for the page's own scroll, anything in the foot over anything else, and any name cut.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.

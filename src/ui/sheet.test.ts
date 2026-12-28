@@ -184,8 +184,20 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
   });
 });
 
+describe('the page never scrolls past the hive screen (#591)', () => {
+  // What scrolls holds words kept for a screen reader, placed absolutely: placed in it, they are cut with it; in the page, they lengthen it.
+  it.each([
+    ['frame.css', '.screen[data-frame]'],
+    ['tree.css', '.tree-page'],
+  ])('%s: %s places what is out of the flow within itself', (file, selector) => {
+    const sheet = css(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = sheet.slice(sheet.indexOf(`${selector} {`)).split('}')[0];
+    expect(rule).toMatch(/position: relative;/);
+  });
+});
+
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'keys.css', 'works.css', 'heroes.css', 'hero-page.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'keys.css', 'works.css', 'heroes.css', 'hero-page.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

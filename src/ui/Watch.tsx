@@ -11,8 +11,9 @@
  * coming in a ring that fills, and what each husk of it takes, with how many
  * come (`unrestArt.tsx`), in words for a screen reader; pointed at, it rings
  * the cells that surge would strike. It keeps
- * its place and its height on both views and in every mode, so nothing under
- * it moves.
+ * its place and its height in every mode, so nothing under it moves. On the
+ * Tree all of that is gone, for it is about the map: the two views keep their
+ * place, and the page's title stands beside them (#591).
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
@@ -126,11 +127,6 @@ function LimitChoice({ state: s, dispatch, now, unrest }: Pick<WatchProps, 'stat
 }
 
 export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchProps) {
-  const falls = falling(s);
-  const halted = atLimit(s);
-  // Worked out once a second played, or as something is changed in tending: never on every frame.
-  const mover = useMemo(() => moverWords(s), [s.hive.played, s.hive.trained, s.map, s.levels, s.buildings, s.orders, s.session.mode]);
-  const unrest = unrestReadout(s);
   const at = (to: 'hive' | 'tree', name: string) => (
     <button type="button" aria-pressed={(view.value === 'tree') === (to === 'tree')} onClick={() => (view.value = to)}>
       {name}
@@ -144,6 +140,20 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
           {at('tree', 'Tree')}
         </span>
       )}
+      {view.value === 'tree' ? <h1 class="tree-title">Plan your next hive</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
+    </div>
+  );
+}
+
+/** What is about the map: the aim and its limits, and what stands at a glance. */
+function OverMap({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'dispatch' | 'now'>) {
+  const falls = falling(s);
+  const halted = atLimit(s);
+  // Worked out once a second played, or as something is changed in tending: never on every frame.
+  const mover = useMemo(() => moverWords(s), [s.hive.played, s.hive.trained, s.map, s.levels, s.buildings, s.orders, s.session.mode]);
+  const unrest = unrestReadout(s);
+  return (
+    <>
       <AimChoice state={s} dispatch={dispatch} now={now} />
       {unrest !== null && <LimitChoice state={s} dispatch={dispatch} now={now} unrest={unrest.unrest} />}
       <div class="stands">
@@ -172,6 +182,6 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing }: WatchPr
           </p>
         )}
       </div>
-    </div>
+    </>
   );
 }

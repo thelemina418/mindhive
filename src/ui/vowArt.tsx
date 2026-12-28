@@ -37,3 +37,13 @@ export const VowSign = ({ vow }: { vow: VowId }) => (
     <VowMark vow={vow} />
   </svg>
 );
+
+/** Any vow: a cord tied, for a hive bound (#591). */
+export const BoundSign = () => (
+  <svg class="vow-sign" viewBox="-36 -36 72 72" aria-hidden="true">
+    <g class="ability-mark">
+      <path d="M-4,-6 C-14,-26 -34,-24 -32,-8 C-31,4 -14,2 -4,-6 M4,-6 C14,-26 34,-24 32,-8 C31,4 14,2 4,-6 M-4,0 L-20,27 M4,0 L20,27" />
+      <circle class="solid" cy="-4" r="8" />
+    </g>
+  </svg>
+);
