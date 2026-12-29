@@ -92,18 +92,18 @@ describe('the plain player builds (spec 09, The plain player)', () => {
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
   it('pins Propylaia’s and Lilith’s, set by play, and names each later one against progression-map.md’s cumulative time ±15% from Lilith’s pin (#352)', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['propylaia-falls', 'The Gate falls', 'set by play, pinned at 1:26:11'],
-      ['lilith-falls', 'Galleria falls', 'set by play, pinned at 4:16:15'],
-      ['gamaliel-falls', 'Braula falls', '7:01 to 9:31'],
-      ['samael-falls', 'Acherontia falls', '11:42 to 15:51'],
-      ['aarab-zaraq-falls', "Merops falls", '18:04 to 24:28'],
-      ['thagirion-falls', 'Aethina falls', '26:34 to 35:58'],
-      ['golachab-falls', 'Philanthus falls', '38:03 to 51:30'],
-      ['ghagsheblah-falls', "Mellivora falls", '53:21 to 72:12'],
-      ['choronzon-falls', 'Nosema falls', '95:51 to 129:42'],
-      ['satariel-falls', 'Varroa falls', '121:21 to 164:12'],
-      ['ghagiel-falls', 'Ursus falls', '153:39 to 207:54'],
-      ['thaumiel-falls', 'Vespa falls', '191:54 to 259:39'],
+      ['propylaia-falls', 'The Gate falls', 'set by play, pinned at 1:24:30'],
+      ['lilith-falls', 'Galleria falls', 'set by play, pinned at 5:00:00'],
+      ['gamaliel-falls', 'Braula falls', '7:39 to 10:21'],
+      ['samael-falls', 'Acherontia falls', '12:19 to 16:41'],
+      ['aarab-zaraq-falls', "Merops falls", '18:42 to 25:18'],
+      ['thagirion-falls', 'Aethina falls', '27:12 to 36:48'],
+      ['golachab-falls', 'Philanthus falls', '38:40 to 52:20'],
+      ['ghagsheblah-falls', "Mellivora falls", '53:58 to 73:02'],
+      ['choronzon-falls', 'Nosema falls', '96:28 to 130:32'],
+      ['satariel-falls', 'Varroa falls', '121:58 to 165:02'],
+      ['ghagiel-falls', 'Ursus falls', '154:16 to 208:44'],
+      ['thaumiel-falls', 'Vespa falls', '192:31 to 260:29'],
       ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Vespa’s'],
     ]);
   });

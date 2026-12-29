@@ -28,14 +28,14 @@ function arrived(vow = 0, queen: Partial<Queen> = { Venus: 1, Sun: 1, Mars: 1 })
 const run = (tending: (s: GameState) => GameState, sessions?: number): Played => playedFrom(arrived(), tending, sessions);
 
 describe('Lilith as played (spec 06, Lilith, as played)', () => {
-  it('falls to the reference player between 2:45 and 3:30, losing three to eight cells, a tenth of its honey at most going to wax', () => {
-    // Played: 3:29:13 in 9 sessions, 5 cells lost, wax 5.6% of the honey made. The plain player, with its queue, combs and breathers, takes 2:59:06 and loses 6.
+  it('falls to the reference player between 4:15 and 5:00, losing one to eight cells, a tenth of its honey at most going to wax', () => {
+    // Played: 4:37:25 in 12 sessions, 2 cells lost, wax 2.3% of the honey made (#490). The plain player, with its queue, combs and breathers, takes about 3:05 in sessions as long.
     const p = run(raiseAll);
     say('reference', p);
     expect(p.fellAt).not.toBeNull();
-    expect(p.fellAt!).toBeGreaterThanOrEqual(2.75 * 3600);
-    expect(p.fellAt!).toBeLessThanOrEqual(3.5 * 3600);
-    expect(p.lost).toBeGreaterThanOrEqual(3);
+    expect(p.fellAt!).toBeGreaterThanOrEqual(4.25 * 3600);
+    expect(p.fellAt!).toBeLessThanOrEqual(5 * 3600);
+    expect(p.lost).toBeGreaterThanOrEqual(1);
     expect(p.lost).toBeLessThanOrEqual(8);
     expect(p.wax).toBeGreaterThan(0.02);
     expect(p.wax).toBeLessThan(0.1);
@@ -43,7 +43,7 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
   });
 
   it('holds more than an hour longer against the same player with no chandlery, and takes ten times the ground back', () => {
-    // Played: 5:29:24 against 3:29:13, 394 cells lost against 5.
+    // Played: 8:41:33 against 4:37:25, 721 cells lost against 2.
     const [p, walled] = [run(without('chandlery')), run(raiseAll)];
     say('no chandlery', p);
     expect(p.fellAt).not.toBeNull();
@@ -65,7 +65,7 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
   });
 
   it('takes the reference player longer under the vow at I with a third shell’s powers than plain with its own, never losing the Heart (#623)', () => {
-    // Held as Gamaliel is. Played: 5:14:25 in 13 sessions, 215 cells lost.
+    // Held as Gamaliel is. Played: 5:24:17 in 13 sessions, 162 cells lost.
     const p = playedFrom(arrived(1, { Venus: 2, Sun: 2, Mars: 3, Saturn: 1 }), raiseAll, 40);
     say('vow I', p);
     expect(p.fellAt).not.toBeNull();

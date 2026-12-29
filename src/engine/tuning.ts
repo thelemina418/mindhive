@@ -155,13 +155,13 @@ export const TUNING = {
    */
   played: {
     propylaia: { holds: { base: 1400, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
-    lilith: { holds: { base: 4000, growth: 1.27, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 70, harder: 1.2, back: 0.5 } },
-    gamaliel: { holds: { base: 4500, growth: 1.52, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 450, harder: 1.2, back: 0.5 } },
+    lilith: { holds: { base: 4000, growth: 1.27, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 50, harder: 1.25, back: 0.5 } },
+    gamaliel: { holds: { base: 4500, growth: 1.52, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 200, harder: 1.3, back: 0.5 } },
     samael: { holds: { base: 20000, growth: 2.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6000, harder: 1.35, back: 0.5 } },
-    'aarab-zaraq': { holds: { base: 1e5, growth: 4.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 3e5, harder: 1.3, back: 0.5 } },
-    thagirion: { holds: { base: 1e6, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 5e7, harder: 1.3, back: 0.5 } },
-    golachab: { holds: { base: 1e7, growth: 8.2, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e9, harder: 1.3, back: 0.5 } },
-    ghagsheblah: { holds: { base: 1e8, growth: 5.8, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e10, harder: 1.3, back: 0.5 } },
+    'aarab-zaraq': { holds: { base: 1e5, growth: 4.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6e4, harder: 1.9, back: 0.5 } },
+    thagirion: { holds: { base: 1e6, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 5e5, harder: 2.1, back: 0.5 } },
+    golachab: { holds: { base: 1e7, growth: 7.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e7, harder: 2.2, back: 0.5 } },
+    ghagsheblah: { holds: { base: 1e8, growth: 5.8, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e8, harder: 1.9, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Surges (spec 09, Push back): what every shell's past Gamaliel derive from

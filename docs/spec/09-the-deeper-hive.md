@@ -348,7 +348,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Start | 36 bees, 540 honey |
 | Hold | 4,000, × 1.27 a depth; its heart × 1.25 *(#622)* |
 | Raids | every 90 s at every alarm; two husks more each step |
-| A husk takes | 70 wax, × 1.2 a step *(#622)* |
+| A husk takes | 50 wax, × 1.25 a step *(#490)* |
 | First bounty | 30 jelly |
 
 | Samael's in the app *(for the author to judge by play)* | Value |
@@ -371,7 +371,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Start | 36 bees, 780 honey |
 | Hold | 4,500, × 1.52 a depth; its heart × 1.5 *(#622)* |
 | Raids | every 120 s at every alarm; one husk more each step |
-| A husk takes | 450 wax, × 1.2 a step *(#622)* |
+| A husk takes | 200 wax, × 1.3 a step *(#490)* |
 | First bounty | 60 jelly |
 
 Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. The prototype's Samael, first of the tables above, is not in the code: its hold fell in about an hour there.
@@ -388,7 +388,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 - Takes the first ability of each pair as soon as the pollen covers it, and the second too where both may be had. The Armoury's, the Shrine's and the Chandlery's go first.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
 
-**Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played her in the app. The one ticket that re-derives them runs last, and replaces #435. ADR 0005's method stands: her shells move, not the hive.
+**Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played it in the app. #490 derived the numbers through Gha'agsheblah and pinned them, by ADR 0005's method: the shells move, not the hive. Choronzon and the shells past it hold stand-ins, and fall early, until each has a design.
 
 **Known, and not solved**: the ground does not yet steer what is raised. Works are the first answer to it (2026-12-26); judge them when played. A level costs 3.5 times the last, so keeping buildings close together is nearly always right, and Queen powers count for more than her classes. The later generations of abilities are where a build should come to differ. Judge it again when they have been played.
 
@@ -1136,8 +1136,8 @@ From the author's play: three vows were three boxes always ticked together, and 
 - **Guarded ground is new** to a region here: until now it was the hearts' alone. It asks for both arms at once.
 - **A hive already on the old ground of either** plays on there to its swarm, Plain and with no demon (`redrawn` in `shells.ts`). The next one lands on the new.
 - **Pollen** is drawn on about one cell in seven, the most of it off the road, and little where the hive comes only as the shell falls.
-- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 8.2 and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
-- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. A husk takes 300,000, 50,000,000, 2 billion and 20 billion now, and the plain player loses some 12 to 55 cells a shell.
+- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 7.9 *(#490)* and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
+- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. A husk takes 60,000 wax × 1.9 a step on Merops, 500,000 × 2.1 on Aethina, 20 million × 2.2 on Philanthus and 100 million × 1.9 on Mellivora *(#490)*: little at first and steeply more as unrest climbs. With one flat price for all of a shell, whatever could threaten a grown hive took a new one's first cells back every six minutes for an hour.
 - **Nosema and the shells past it are Plain**, with pollen by the seed and the stand-in's numbers, and can be played. Nosema falls in about 8 hours, sooner than Mellivora, until it has a design.
 
 **Pace** (the plain player climbing from a new game, 25-minute sessions, abilities taken, its focus on each shell alone):
@@ -1146,8 +1146,8 @@ From the author's play: three vows were three boxes always ticked together, and 
 |---|---|---|---|
 | Merops | 2.9 h | 7.9 h | 7.5 h |
 | Aethina | 3.3 h | 10.4 h | 10 h |
-| Philanthus | 5.4 h | 13.3 h | 13.5 h |
-| Mellivora | 6.7 h | 16.7 h | 18 h |
+| Philanthus | 5.4 h | 12.1 h | 13.5 h |
+| Mellivora | 6.7 h | 18.3 h | 18 h |
 
 The longest it goes without taking ground is one to two hours, late in each shell. In 50-minute sessions the four take 7.5, 8.3, 15 and 16.7 hours. Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
 

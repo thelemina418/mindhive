@@ -62,14 +62,14 @@ describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   const fell = (...falls: ReturnType<typeof at>[]) => report({ reached: [...report().reached, ...falls], credited: Math.max(...falls.map((f) => f.hours)) });
 
   it('pin Propylaia and Lilith, set by play, judging only that each falls within twice its pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
-    expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5171) / 3600 });
-    expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 15375) / 3600 });
-    expect(fallTarget('lilith')).toBe('set by play, pinned at 4:16:15');
-    expect(fallBand('gamaliel').from).toBeCloseTo(8.2708 * 0.85);
-    expect(fallBand('gamaliel').to).toBeCloseTo(8.2708 * 1.15);
-    expect(fallTarget('gamaliel')).toBe('7:01 to 9:31');
-    expect(fallBand('ghagsheblah').from).toBeCloseTo(62.7708 * 0.85);
-    expect(fallBand('ghagsheblah').to).toBeCloseTo(62.7708 * 1.15);
+    expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5070) / 3600 });
+    expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 18000) / 3600 });
+    expect(fallTarget('lilith')).toBe('set by play, pinned at 5:00:00');
+    expect(fallBand('gamaliel').from).toBeCloseTo(9 * 0.85);
+    expect(fallBand('gamaliel').to).toBeCloseTo(9 * 1.15);
+    expect(fallTarget('gamaliel')).toBe('7:39 to 10:21');
+    expect(fallBand('ghagsheblah').from).toBeCloseTo(63.5 * 0.85);
+    expect(fallBand('ghagsheblah').to).toBeCloseTo(63.5 * 1.15);
   });
 
   it('meet a fall within its band, and any fall of a shell set by play', () => {
@@ -78,11 +78,11 @@ describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   });
 
   it('name a fall outside its band', () => {
-    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9.6, 1)))).toEqual(['Braula fell at 9:36:00, not within 7:01 to 9:31']);
+    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 10.6, 1)))).toEqual(['Braula fell at 10:36:00, not within 7:39 to 10:21']);
   });
 
   it('name a shell that never fell in a run past its band, and wait on a shorter one', () => {
-    expect(missed(report({ credited: 10, changes: [0, 0, 0] }))).toEqual(['Galleria never fell', 'Braula never fell']);
+    expect(missed(report({ credited: 11, changes: [0, 0, 0] }))).toEqual(['Galleria never fell', 'Braula never fell']);
     expect(missed(report({ credited: 8.5 }))).toEqual([]);
   });
 });
@@ -149,10 +149,10 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
   const named = (lines: string[], ...names: string[]) => lines.filter((l) => names.some((n) => l.includes(n)));
 
   it('give Choronzon and the supernal shells their cumulative times ±15%', () => {
-    expect(fallTarget('choronzon')).toBe('95:51 to 129:42');
-    expect(fallTarget('thaumiel')).toBe('191:54 to 259:39');
+    expect(fallTarget('choronzon')).toBe('96:28 to 130:32');
+    expect(fallTarget('thaumiel')).toBe('192:31 to 260:29');
     expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Shell 11') || l.includes('trend'))).toEqual([]);
-    expect(named(missed(ladder({ choronzon: 76.4 })), 'Nosema')).toEqual(['Nosema fell at 76:24:00, not within 95:51 to 129:42']);
+    expect(named(missed(ladder({ choronzon: 76.4 })), 'Nosema')).toEqual(['Nosema fell at 76:24:00, not within 96:28 to 130:32']);
   });
 
   it('judge Shell 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {

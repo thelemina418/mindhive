@@ -35,7 +35,7 @@ A control appears when the thing it acts on exists (`philosophy.md`, Disclosure)
 - **Propylaia and Lilith are set by play** (ADR 0019): the runner pins the plain player's falls on them and judges them only by the hard checks, no flat stretch over 3 hours, no flicker, a fall on every seed. Their soft targets are reported, not judged.
 - Past Lilith every shell falls within its band (`progression-map.md`, The ladder) with the plain player, derived by ADR 0005's method.
 
-Since #474 and until the ladder is re-derived the pins are not met; `docs/build-log.md` (#474, #475) has the times as they stand.
+The pins are #490's, on the deeper hive, through Gha'agsheblah (`docs/build-log.md`, #490).
 
 ## Combs
 

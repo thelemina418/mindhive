@@ -70,8 +70,8 @@ const walled = (walls = 3, bare: readonly string[] = []): GameState => {
 describe('the shell’s unrest over the map (spec 09, Push back)', () => {
   it('is read on Lilith: its unrest, with when its next surge comes, its husks and what each takes; a cell’s walls are its reading in the Inspector', () => {
     const app = play();
-    // A new game: unrest 0, the shell's next surge in 90 s, one husk taking 70 wax; no more than one while no cell past the Heart's ring is held.
-    expect(text(unrestRow(app.root))).toBe('Unrest 0 · a husk in 1:30, 70 wax');
+    // A new game: unrest 0, the shell's next surge in 90 s, one husk taking 50 wax; no more than one while no cell past the Heart's ring is held.
+    expect(text(unrestRow(app.root))).toBe('Unrest 0 · a husk in 1:30, 50 wax');
     // No cell's walls are listed in the panel: each is that cell's reading, in the Inspector and on the map.
     expect(app.root.querySelector('.panel .front-walls, .panel [data-walls]')).toBeNull();
     expect(inspectorLines(play(walled()).host.state.value, '3,-1')).toContain('Walls · 3/3');

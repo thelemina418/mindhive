@@ -27,7 +27,7 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
   });
 
   it('sends surges, where Propylaia sends none (a value in its table)', () => {
-    expect(SURGES).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 70, harder: 1.2, back: 0.5 });
+    expect(SURGES).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 50, harder: 1.25, back: 0.5 });
     expect(shellById('propylaia').surges).toBeNull();
   });
 
@@ -42,7 +42,7 @@ describe('what the shell’s unrest sets (spec 09, Push back)', () => {
   it('on Lilith a step brings two husks more, a husk that takes more wax, and dearer wax, its surges as often', () => {
     expect([0, 1, 2, 3, 4, 15].map((a) => surgeSize(SURGES, a))).toEqual([1, 3, 5, 7, 9, 31]);
     expect([0, 15].map((a) => surgeEvery(SURGES, a))).toEqual([90, 90]);
-    expect([0, 1, 5, 10, 15].map((a) => huskTakes(SURGES, a))).toEqual([70, 84, 174, 433, 1078]);
+    expect([0, 1, 5, 10, 15].map((a) => huskTakes(SURGES, a))).toEqual([50, 63, 153, 466, 1421]);
     expect(waxPrice(0)).toBe(1.5);
     expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
   });

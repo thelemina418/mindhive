@@ -44,16 +44,16 @@ describe('the return report (spec 03, The return report)', () => {
     const s = acted(advanceTo(acted(start, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 }), 60 * MIN), { type: 'endFocus', at: 60 * MIN });
     expect(returnReport(s)).toEqual([
       { kind: 'header', name: '60 min of focus', value: '☽ Moon', detail: 'Writing' },
-      { kind: 'ground', name: 'Ground', value: '4 → 8', detail: '+6 taken · 2 lost' },
-      { kind: 'lostToHusks', name: 'Lost to husks', value: '2', detail: '1,2 · 2,-1' },
-      { kind: 'honey', name: 'Honey', value: '+18\u2009638', detail: 'made' },
+      { kind: 'ground', name: 'Ground', value: '4 → 10', detail: '+6 taken' },
+      { kind: 'deposits', name: 'Deposits', value: '+1', detail: '×4' },
+      { kind: 'honey', name: 'Honey', value: '+19\u2009368', detail: 'made' },
       // 3,600 s at 0.003 bees/s: 10 more, 36 → 46; the lodge, the armoury and the chandlery fill their room, 5 each, and 2 builders stood already.
       { kind: 'bees', name: 'Bees', value: '+10', detail: '46 · trained 3 builders, 5 soldiers, 5 chandlers' },
-      { kind: 'levels', name: 'Cells', value: '+32', detail: 'levels raised' },
-      { kind: 'wax', name: 'Wax laid', value: '4\u2009917', detail: '8\u2009380 honey · 45% of the honey made' },
-      // A surge every 90 s, of more husks as the shell's unrest rises: each takes a wall, and five chandlers with no Queen power fall behind them for an hour untended.
-      { kind: 'surges', name: 'Surges', value: '27', detail: '58 husks struck, 56 died on the wax' },
-      { kind: 'heart', name: 'Galleria', value: '15 cells to its heart', detail: 'was 16' },
+      { kind: 'levels', name: 'Cells', value: '+34', detail: 'levels raised' },
+      { kind: 'wax', name: 'Wax laid', value: '5\u2009088', detail: '8\u2009762 honey · 45% of the honey made' },
+      // A surge every 90 s, of more husks as the shell's unrest rises: each takes a wall, and five chandlers with no Queen power keep up with them for an hour untended.
+      { kind: 'surges', name: 'Surges', value: '27', detail: '74 husks struck, 74 died on the wax' },
+      { kind: 'heart', name: 'Galleria', value: '14 cells to its heart', detail: 'was 16' },
       { kind: 'level', name: '☉ Sun', value: 'level 1', detail: null },
       { kind: 'level', name: '☽ Moon', value: 'level 1', detail: null },
       { kind: 'banked', name: 'Breather banked', value: '12 min', detail: null },

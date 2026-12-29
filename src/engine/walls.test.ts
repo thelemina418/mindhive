@@ -30,7 +30,7 @@ describe('the shell’s unrest (spec 09, Push back)', () => {
     expect(unrest(s)).toBe(0);
   });
 
-  it('reaches at most 15, beside the shell’s heart: every 1:30 a husk for each cell they may strike, each taking 1,078', () => {
+  it('reaches at most 15, beside the shell’s heart: every 1:30 a husk for each cell they may strike, each taking 1,421', () => {
     const s0 = initialState(5, 'lilith');
     const all = alsoHeld(s0, ...mapCells(LILITH).map((p) => p.key).filter((k) => k !== SHELL_HEART));
     const r = unrestReadout(all)!;
@@ -39,8 +39,8 @@ describe('the shell’s unrest (spec 09, Push back)', () => {
     // The cells beside the shell's heart are all its husks may strike: 31 would come, and each strikes one of its own.
     const struck = struckable(LILITH, all.map.cells).length;
     expect(struck).toBeLessThan(31);
-    expect([r.size, r.takes]).toEqual([struck, 1078]);
-    expect(r.next).toEqual({ every: 90, size: struck, takes: 1294, price: waxPrice(16) });
+    expect([r.size, r.takes]).toEqual([struck, 1421]);
+    expect(r.next).toEqual({ every: 90, size: struck, takes: 1776, price: waxPrice(16) });
   });
 
   it('is none on Propylaia, who sends no surges', () => {

@@ -30,11 +30,11 @@ export const isPinned = (shell: ShellId): boolean => (PINNED as readonly ShellId
 
 /**
  * The plain player's falls on the shells set by play, in credited hours, as
- * pinned (#352, from `npm run pace`; every seed alike, since both formations
+ * pinned (#490, from `npm run pace`; every seed alike to six minutes, since both formations
  * and their deposits are fixed). The ladder's cumulative targets past Lilith
  * run from Lilith's.
  */
-export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5171 / 3600, lilith: 15375 / 3600 };
+export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5070 / 3600, lilith: 18000 / 3600 };
 
 /** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times its pinned fall. */
 export const PINNED_SLACK = 2;
