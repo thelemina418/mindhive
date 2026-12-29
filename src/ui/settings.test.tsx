@@ -59,7 +59,7 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     expect(app.root.querySelector('nav.views')).toBeNull();
     expect(app.sheet()).toBeNull();
     await app.open();
-    expect([...app.sheet()!.querySelectorAll('.setting > span:first-child')].map((e) => e.textContent)).toEqual(['Sheet', 'Numbers', 'Chime', 'Overrun', 'Single keys']);
+    expect([...app.sheet()!.querySelectorAll('.setting > span:first-child')].map((e) => e.textContent)).toEqual(['Sheet', 'Numbers', 'Chime', 'Overrun', 'Single keys', 'Feedback', 'Version']);
     await app.close();
     expect(app.sheet()).toBeNull();
   });
@@ -124,6 +124,15 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
       expect(advanceTo(begun, 26 * MIN).session.mode).toBe(mode);
       document.body.innerHTML = '';
     }
+  });
+
+  it('link the feedback form in a tab of its own, telling it nothing, and show the version to write on it (#631, #632)', async () => {
+    const app = await playing();
+    await app.open();
+    const link = app.sheet()!.querySelector<HTMLAnchorElement>('a')!;
+    expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer']);
+    expect(new URL(link.href).search).toBe('');
+    expect(app.sheet()!.querySelector('.version')?.textContent).toMatch(/^\d+\.\d+\.\d+( · [0-9a-f]{7})?$/);
   });
 
   it('change nothing of the hive', async () => {

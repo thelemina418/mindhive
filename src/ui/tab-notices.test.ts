@@ -105,6 +105,18 @@ describe('the holding tab announces the end of a session or breather', () => {
     expect(tab.page.notices).toEqual([]);
   });
 
+  it('sounds the chime as it is turned on, and not as it is turned off', () => {
+    const b = browser();
+    const tab = b.open();
+    const heard: boolean[] = [];
+    // Heard once the setting stands, so the page finds itself unmuted.
+    tab.page.soundChime = () => void heard.push(tab.state.value.mute);
+    tab.dispatch({ type: 'setMute', on: true, at: b.now() });
+    expect(heard).toEqual([]);
+    tab.dispatch({ type: 'setMute', on: false, at: b.now() });
+    expect(heard).toEqual([false]);
+  });
+
   it('asks to notify on Begin', () => {
     const b = browser();
     const tab = b.open();
