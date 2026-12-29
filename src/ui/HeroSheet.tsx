@@ -8,7 +8,8 @@
  * cell is chosen at a time, and what it is stands beside the figure: the
  * Hero's story and what it always gives; an ability, what it does, its
  * cooldown and its two upgrades, to buy or change; a slot and its price. A
- * Hero not won is read, and picked here while an item waits. All that grows is
+ * Hero not won shows what it begins with and nothing more, with the way to the
+ * choice while a relic waits (`RelicSheet.tsx`). All that grows is
  * paid in its own renown. Slots are filled for this hive while it may still
  * take a Hero or is only given more (`addsTo`), else for the next. Every
  * control asks `permits`.
@@ -17,7 +18,7 @@ import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
   within,
-  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, itemsOwed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
+  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, relicsOwed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
@@ -26,12 +27,14 @@ import { Modal } from './Modal';
 import { slotsAtFirst } from './heroSlots';
 import { sender } from './send';
 import { inSession } from './MarkRow';
-import { abilityLine, ABILITY_NAMES, HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES, standing, upgradeLine } from './heroWords';
+import { abilityLine, ABILITY_NAMES, HERO_RELICS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES, standing, upgradeLine } from './heroWords';
 
 export interface HeroSheetProps {
   state: GameState;
   /** The Hero it opens on, or null while it is closed. */
   open: Signal<HeroId | null>;
+  /** Goes to the choice of a relic. */
+  onRelic: () => void;
   dispatch: (action: Action) => void;
   now: () => number;
 }
@@ -49,7 +52,7 @@ const PLACES = ['ne', 'e', 'se'] as const;
 /** The cell chosen: the Hero, one of its abilities, or a slot with none. */
 type Chosen = 'hero' | 'slot' | HeroAbilityId;
 
-function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: HeroId }) {
+function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & { at: HeroId }) {
   const [hero, setHero] = useState<HeroId>(at);
   const [slots, setSlots] = useState(() => slotsAtFirst(s, at));
   const [chosen, choose] = useState<Chosen>('hero');
@@ -81,7 +84,6 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
   );
   const thisHive = !inSession(s) && (picksHero(s) || addsTo(s, hero, slots));
   const lead: Intent = { type: thisHive ? 'lead' : 'planHero', hero, slots };
-  const pick: Intent = { type: 'pickItem', hero };
   const resting = HERO_ABILITIES[hero].filter((a) => !slots.some((t) => t.ability === a));
   const cellOf = (ability: HeroAbilityId) => {
     const had = !won || has.includes(ability);
@@ -113,7 +115,7 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
               <PortraitMark hero={hero} id={`portrait-${hero}`} />
             </Face>
           </button>
-          {PLACES.map((place, i) => {
+          {PLACES.slice(0, won ? PLACES.length : places).map((place, i) => {
             const slot = slots[i];
             return (
               <div key={place} class="hero-place" data-place={place}>
@@ -135,7 +137,7 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
                 {HERO_NAMES[hero]} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
               </h2>
               <p class="hero-item">
-                {HERO_ITEMS[hero]} · {standing(s, hero)}
+                {HERO_RELICS[hero]} · {standing(s, hero)}
               </p>
               <p class="hero-story">{HERO_STORIES[hero]}</p>
               <p class="hero-passive">{PASSIVE_LINES[hero]}.</p>
@@ -159,12 +161,14 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
           )}
         </div>
       </div>
-      <div class="hero-rest" role="group" aria-label="In no slot">
-        {resting.map(cellOf)}
-        <p>{resting.length === 0 ? 'Every ability is in a slot.' : 'In no slot'}</p>
-      </div>
+      {won && (
+        <div class="hero-rest" role="group" aria-label="In no slot">
+          {resting.map(cellOf)}
+          <p>{resting.length === 0 ? 'Every ability is in a slot.' : 'In no slot'}</p>
+        </div>
+      )}
       <div class="hero-foot">
-        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : itemsOwed(s) > 0 ? 'One item to pick. The others are still to be found.' : 'A reliquary holds its item, the first taken on each shell past the gate.'}</p>
+        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : relicsOwed(s) > 0 ? 'A relic waits to be chosen.' : 'A reliquary holds its relic, the first taken on each shell past the gate.'}</p>
         <button type="button" class="hero-close" onClick={close}>
           Close
         </button>
@@ -181,9 +185,9 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
             {thisHive ? (s.hero?.id === hero && !picksHero(s) ? 'Add to this hive' : `Lead as the ${HERO_NAMES[hero]}`) : 'Lead the next hive'}
           </button>
         ) : (
-          itemsOwed(s) > 0 && (
-            <button type="button" class="hero-lead" disabled={permits(s, pick) !== true} onClick={() => send(pick)}>
-              {`Take ${HERO_ITEMS[hero]}`}
+          relicsOwed(s) > 0 && (
+            <button type="button" class="hero-lead" onClick={onRelic}>
+              Choose a relic
             </button>
           )
         )}
@@ -238,25 +242,27 @@ function Told({ s, hero, ability, won, slots, places, waits, put, shape, priced 
             ))}
         </div>
       )}
-      <ul class="hero-upgrades" aria-label={`${name}, its upgrades`} data-had={mine || undefined}>
-        {UPGRADES.map((up) => {
-          const what = upgradeLine(ability, up);
-          const on = mine && slot?.form === up;
-          return (
-            <li key={up} data-picked={on || undefined}>
-              <span>{what}</span>
-              {mine &&
-                (hasForm(tree, ability, up) ? (
-                  <button type="button" class="hero-grow" aria-pressed={on} aria-label={`${name}: ${what}`} disabled={waits || slot === undefined} onClick={() => shape(ability, on ? 'plain' : up)}>
-                    {on ? 'Picked' : 'Pick'}
-                  </button>
-                ) : (
-                  priced({ kind: 'upgrade', ability, form: up }, `${name}: ${what}`)
-                ))}
-            </li>
-          );
-        })}
-      </ul>
+      {won && (
+        <ul class="hero-upgrades" aria-label={`${name}, its upgrades`} data-had={mine || undefined}>
+          {UPGRADES.map((up) => {
+            const what = upgradeLine(ability, up);
+            const on = mine && slot?.form === up;
+            return (
+              <li key={up} data-picked={on || undefined}>
+                <span>{what}</span>
+                {mine &&
+                  (hasForm(tree, ability, up) ? (
+                    <button type="button" class="hero-grow" aria-pressed={on} aria-label={`${name}: ${what}`} disabled={waits || slot === undefined} onClick={() => shape(ability, on ? 'plain' : up)}>
+                      {on ? 'Picked' : 'Pick'}
+                    </button>
+                  ) : (
+                    priced({ kind: 'upgrade', ability, form: up }, `${name}: ${what}`)
+                  ))}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }

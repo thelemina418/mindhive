@@ -201,12 +201,12 @@ A **Hero** leads a hive. It is chosen as the hive begins, and stays to its swarm
 - **It costs** 3 for the third ability, 4 for the fourth and 5 for the fifth, whichever they are, 2 for each upgrade and 4 for the third slot: 36 for a Hero in full, which one that leads every hive has at the tenth shell past the gate. Using an ability costs none.
 - **An ability is set off in tending only**, and acts from the next session's first second. Its time is the hive's own, so what is left of it runs on in a breather.
 - **Every use costs a cooldown**, which runs down in focus time alone: a breather doesn't count, nor does away time not credited. First guess: 50 minutes of focus for one aimed at a cell, 100 for any other, and for an aimed one that acts for 50 minutes: Keystone, and Sanctuary with its longer upgrade *(the author, 2026-12-27)*.
-- **Each Hero has an item** that brings it. When Propylaia's gate opens the player picks one of three. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
-- **Drawn by its item's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and, since #579, on the Tree, never on the map. A hive's own cell shows it too (#609).
+- **Each Hero has a relic** that brings it *(called an item until 2026-12-29)*. When Propylaia's gate opens the player takes one of three, in a sheet that opens by itself as that session's report is closed (`RelicSheet.tsx`): the relics drawn large, and the Hero each brings, with what it always gives and the two abilities it begins with. What its tree sells is on its own page, once it is won. The first one taken leads the hive and the next. The first reliquary taken on each shell after brings another: on Lilith one of the two left, on Gamaliel the last.
+- **Drawn by its relic's emblem**, which leads everywhere. A minimal portrait may stand beside it, on the Hero's own page and, since #579, on the Tree, never on the map. A hive's own cell shows it too (#609).
 
 ### The Warrior · the Broken Sting
 
-> The last guard standing when the old hive fell. Pulled the sting from the gate and walked out with it, and has defended nothing since.
+> I was the last guard standing when the old hive fell. I pulled the sting from the gate and walked out with it. I have defended nothing since.
 
 Passive: each cell taken cuts five minutes off its cooldowns.
 
@@ -220,7 +220,7 @@ Passive: each cell taken cuts five minutes off its cooldowns.
 
 ### The Architect · the First Cell
 
-> The old queen asked for a hive and was drawn a city. She laughed, so the plans left at night, and so did everyone who had read them.
+> The old queen asked me for a hive, and I drew her a city. She laughed. So I left at night with the plans, and everyone who had read them came too.
 
 Passive: the hive may have two Works more than the Lodge allows *(#596; it was: Works are built twice as fast)*.
 
@@ -234,7 +234,7 @@ Passive: the hive may have two Works more than the Lodge allows *(#596; it was: 
 
 ### The Matriarch · the Cradle
 
-> Never raised a sting. Raised nine hundred daughters through a winter that should have killed them, and any one of them would fly into the dark if asked.
+> I never raised a sting. I raised nine hundred daughters through a winter that should have killed them. Any one of them would fly into the dark if I asked.
 
 Passive: each hive begins with half as many bees again.
 

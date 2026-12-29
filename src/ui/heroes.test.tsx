@@ -6,7 +6,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { allWon } from '../engine/heroes.test-helper';
 import { NO_HEROES } from '../engine/state';
 import { alsoHeld } from '../engine/ground.test-helper';
-import { demonsOf, FORMS, HERO_ABILITIES, HERO_IDS, shellOf, turnsAny, type Form, type GameState, type HeroAbilityId, type HeroId, type ShellId } from '../engine/engine';
+import { advanceTo, demonsOf, FORMS, HERO_ABILITIES, HERO_IDS, shellOf, turnsAny, type Form, type GameState, type HeroAbilityId, type HeroId, type ShellId } from '../engine/engine';
 import { ABILITY_NAMES, abilityLine, HERO_STORIES, upgradeLine } from './heroWords';
 import { opened, playing as drawn, textOf, type Playing } from './panel-play.test-helper';
 
@@ -63,20 +63,66 @@ describe('winning, growing and choosing a Hero', () => {
     return app;
   };
 
-  it('is met once the gate is passed, not before, and picks one item of three', () => {
+  const relics = (app: Playing) => app.root.querySelector('.relic-sheet');
+  const relicButton = (app: Playing, name: string) => [...relics(app)!.querySelectorAll('button')].find((b) => textOf(b) === name) ?? null;
+
+  it('is met once the gate is passed, not before, by one relic of three, whose Hero leads at once', () => {
     expect(group(playing(opened('propylaia')))).toBeNull();
     const app = playing(fresh());
     app.click(group(app)!.querySelector('button'));
-    expect(textOf(sheet(app)!.querySelector('.hero-story'))).toBe(HERO_STORIES.warrior);
-    app.click(inSheet(app, 'Architect'));
-    app.click(inSheet(app, 'Take the First Cell'));
+    expect([...relics(app)!.querySelectorAll('.relic')].map(textOf)).toEqual(['The Broken Sting', 'The First Cell', 'The Cradle']);
+    expect(textOf(relics(app)!.querySelector('.hero-story'))).toBe(HERO_STORIES.warrior);
+    app.click(relicButton(app, 'The First Cell'));
+    expect(textOf(relics(app)!.querySelector('.hero-story'))).toBe(HERO_STORIES.architect);
+    // What it begins with, and nothing its tree sells later.
+    expect([...relics(app)!.querySelectorAll('.hero-abilities b')].map(textOf)).toEqual(['Moving day', 'Sanctuary']);
+    expect(relics(app)!.textContent).not.toMatch(/renown|slot|not had yet/);
+    app.click(relicButton(app, 'Take the First Cell'));
+    expect(relics(app)).toBeNull();
     expect(app.host.state.value.heroes.picked).toEqual(['architect']);
-    // It may lead at once, with the two abilities it starts with; the slot not had yet is on its page alone.
-    app.click(inSheet(app, 'Lead as the Architect'));
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }]);
     expect(group(app)!.querySelector('.section-head')).toBeNull();
     expect(reads(app)).toBe('Always ');
     expect([...group(app)!.querySelectorAll('.hero-slot')].map((b) => (b as HTMLElement).dataset.state)).toEqual(['ready', 'ready']);
+  });
+
+  it('is asked for by itself as the report it came with is closed, once, and again where it was put off', () => {
+    const app = playing(acted(advanceTo(acted(fresh(), focus), 60_000), { type: 'endFocus', at: 60_000 }));
+    app.pass(60_016);
+    expect(relics(app)).toBeNull();
+    app.host.dispatch({ type: 'dismiss', at: app.at() });
+    // One frame closes the report, and the next draws what that opened.
+    app.pass(16);
+    app.pass(16);
+    expect(relics(app)).not.toBeNull();
+    app.click(relicButton(app, 'Later'));
+    expect(relics(app)).toBeNull();
+    app.host.dispatch({ ...focus, at: app.at() });
+    app.pass(60_000);
+    app.host.dispatch({ type: 'endFocus', at: app.at() });
+    app.host.dispatch({ type: 'dismiss', at: app.at() });
+    app.pass(16);
+    app.pass(16);
+    expect(relics(app)).toBeNull();
+    app.click(group(app)!.querySelector('button'));
+    expect(relics(app)).not.toBeNull();
+  });
+
+  it('leaves who leads as it is where one does, and shows a Hero not won with what it begins with alone', () => {
+    const s = fresh();
+    // The gate's relic taken, and one of Lilith's.
+    const app = playing(acted({ ...s, heroes: { ...NO_HEROES, picked: ['architect'] }, ladder: { ...s.ladder, reliquaries: { lilith: [0] } } }, { type: 'lead', hero: 'architect', slots: [{ ability: 'movingDay', form: 'plain' }, { ability: 'sanctuary', form: 'plain' }], at: 0 }));
+    app.click(group(app)!.querySelector('.hero-name'));
+    app.click(inSheet(app, 'Matriarch'));
+    expect(inSlots(app)).toHaveLength(2);
+    expect(sheet(app)!.querySelectorAll('.hero-rest, .hero-upgrades, [aria-label*="not had yet"]')).toHaveLength(0);
+    app.click(inSheet(app, 'Choose a relic'));
+    expect(sheet(app)).toBeNull();
+    expect([...relics(app)!.querySelectorAll('.relic')].map(textOf)).toEqual(['The Broken Sting', 'The Cradle']);
+    app.click(relicButton(app, 'The Cradle'));
+    app.click(relicButton(app, 'Take the Cradle'));
+    expect(app.host.state.value.heroes.picked).toEqual(['architect', 'matriarch']);
+    expect([app.host.state.value.hero!.id, app.host.state.value.heroes.next]).toEqual(['architect', null]);
   });
 
   it('shows the Hero and its slots as cells, those in no slot under them, and tells the one chosen', () => {
@@ -268,8 +314,11 @@ describe('the words', () => {
       }
   });
 
-  it('tell each Hero’s story in the third person', () => {
-    for (const hero of HERO_IDS) expect(HERO_STORIES[hero]).not.toMatch(/\byou/i);
+  it('tell each Hero’s story as the Hero tells it, to no one in particular', () => {
+    for (const hero of HERO_IDS) {
+      expect(HERO_STORIES[hero]).toMatch(/\bI\b/);
+      expect(HERO_STORIES[hero]).not.toMatch(/\byou/i);
+    }
   });
 
   it('agree with the numbers played where an upgrade is named by its minutes', () => {

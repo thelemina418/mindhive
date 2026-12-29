@@ -16,7 +16,7 @@ import { setAim, setLimit } from './orders';
 import { setPriority } from './builders';
 import { orderWork, takeWorkDown } from './groundworks';
 import { lead, setOff } from './heroes';
-import { growHero, pickItem, planHero } from './hero-trees';
+import { growHero, pickRelic, planHero } from './hero-trees';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
@@ -60,7 +60,7 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
 export { keepingFocus } from './keep-focus';
 export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
-export { abilitiesOf, asGrown, bringsItem, growsNext, growthPrice, hasForm, heroesWon, itemsOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, treeAllows } from './hero-trees';
+export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, heroesWon, relicsOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, startsWith, treeAllows } from './hero-trees';
 export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './hero-rules';
 export type { Acting } from './acting';
 export { strikeCounts } from './ability-rules';
@@ -185,8 +185,8 @@ export function apply(state: GameState, action: Action): GameState {
       return takeWorkDown(state, action.cell);
     case 'lead':
       return lead(state, action.hero, action.slots);
-    case 'pickItem':
-      return pickItem(state, action.hero);
+    case 'pickRelic':
+      return pickRelic(state, action.hero);
     case 'growHero':
       return growHero(state, action.hero, action.grows);
     case 'planHero':

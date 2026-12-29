@@ -52,6 +52,7 @@ import './ui/settings.css';
 import './ui/works.css';
 import './ui/heroes.css';
 import './ui/hero-page.css';
+import './ui/relics.css';
 import './ui/hero-art.css';
 import './ui/almanac.css';
 import './ui/almanac-marks.css';

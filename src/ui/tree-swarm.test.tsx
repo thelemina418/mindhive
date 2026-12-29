@@ -84,7 +84,7 @@ describe('who leads, on the Tree (#577)', () => {
   it('shows one not won, choosing nothing, and opens the page of the one shown', async () => {
     const page = opened(led());
     await page.click('Matriarch, not won yet', '.hero-cells');
-    expect(shown(page.root)).toEqual(['Matriarch', 'Not won yet: a reliquary holds its item']);
+    expect(shown(page.root)).toEqual(['Matriarch', 'Not won yet: a reliquary holds its relic']);
     expect(chosen(page.root)).toEqual(['Warrior']);
     await page.click('Abilities', '.hero-chose');
     expect(page.heroes).toEqual(['matriarch']);

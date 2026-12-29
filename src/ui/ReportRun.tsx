@@ -11,12 +11,12 @@
  * that confirms a swarm by hand (`HiveRun`). With reduced motion it is there whole.
  */
 import { useSignal } from '@preact/signals';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { EndedRun, HiveReplay, Replay } from '../engine/engine';
 import { span, timer, wholeMinutes } from './format';
 import { ReplayMap, usePlayback } from './Replay';
 import { ChangeMark, FallMark, gaps } from './SessionLine';
-import { placedAt, SessionTicks, type Tick } from './SessionTicks';
+import { crowdedTicks, placedAt, SessionTicks, type Tick } from './SessionTicks';
 
 const cells = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'cells'} ${word}`;
 
@@ -77,11 +77,12 @@ function Played({ replay, what, ms, hue, seconds, ticks, falls, gained, lost, le
   );
 }
 
-/** A whole hive, played back: its changes are too many to mark on the line, so it marks the fall alone. */
+/** A whole hive, played back. Its changes are too many for a mark each, so one stands for all in its place on the line, the taller the more (`crowdedTicks`). */
 export function HiveRun({ hive, hue }: { hive: HiveReplay; hue: string }) {
   const { seconds, played, gained, lost, fell } = hive;
+  const ticks = useMemo(() => crowdedTicks(hive.stretches.flatMap((t) => t.changes), seconds), [hive, seconds]);
   const reads = [span(played), cells(gained, 'gained'), cells(lost, 'lost'), ...(fell === null ? [] : ['ends with the heart taken'])].join(' · ');
-  return <Played replay={hive} what="the hive" ms={HIVE_PLAYS} hue={hue} seconds={seconds} ticks={[]} falls={fell === null ? [] : [fell]} gained={gained} lost={lost} length={span(played)} reads={reads} />;
+  return <Played replay={hive} what="the hive" ms={HIVE_PLAYS} hue={hue} seconds={seconds} ticks={ticks} falls={fell === null ? [] : [fell]} gained={gained} lost={lost} length={span(played)} reads={reads} />;
 }
 
 export function ReportRun({ run, hue, replay = null, hive = null, hiveHue = hue }: { run: EndedRun; hue: string; replay?: Replay | null; hive?: HiveReplay | null; hiveHue?: string | undefined }) {

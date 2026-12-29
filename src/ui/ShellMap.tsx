@@ -119,11 +119,9 @@ export interface ShellMapProps {
   rail?: ComponentChildren;
   /** Opens the sheet of keys (#524): its button stands beside `Fit`. None when not given. */
   onKeys?: () => void;
-  /** Opens the Settings (#543): its button stands before `Keys`. None when not given. */
-  onSettings?: () => void;
 }
 
-export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, placing = null, onMenu, rail, onKeys, onSettings }: ShellMapProps) {
+export function ShellMap({ state, selected, wall, onCell = (key) => (selected.value = key), viewport, pointing, trace, tracing = null, tickCell, placing = null, onMenu, rail, onKeys }: ShellMapProps) {
   const now = wall();
   const swarmRef = useRef<Swarm | null>(null);
   const swarm = (swarmRef.current = settle(swarmRef.current, state, now / 1000));
@@ -361,11 +359,6 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
         <PlanetLevels state={state} />
         {showsBeeline(state) && <BeelineReadout state={state} />}
         <PlayedTime state={state} />
-        {onSettings && (
-          <button type="button" class="fit" onClick={onSettings}>
-            Settings
-          </button>
-        )}
         {onKeys && (
           <button type="button" class="fit keys-open" onClick={onKeys}>
             Keys

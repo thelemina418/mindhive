@@ -101,7 +101,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   orderWork: { waits: TENDING, legal: (s, a) => mayOrderWork(s, a.cell, a.kind) },
   takeWorkDown: { waits: TENDING, legal: (s, a) => workOn(s, a.cell) !== null },
   lead: { waits: TENDING, legal: (s, a) => mayLead(s, a.hero, a.slots) },
-  pickItem: { waits: TENDING, legal: (s, a) => mayPick(s, a.hero) },
+  pickRelic: { waits: TENDING, legal: (s, a) => mayPick(s, a.hero) },
   growHero: { waits: TENDING, legal: (s, a) => mayGrow(s, a.hero, a.grows) },
   planHero: { waits: ANY, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
   setOff: { waits: TENDING, legal: (s, a) => maySetOff(s, a.ability, a.cell) },

@@ -118,8 +118,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(map.querySelector('.shell-heart')).not.toBeNull();
     expect(root.querySelector('[data-shell]')?.getAttribute('data-shell')).toBe('propylaia');
     expect(root.querySelector('[data-shell]')?.getAttribute('style')).toContain('--shell: #5063ca');
-    // The map's own line under it: the Settings (#543), Keys (#524) and Fit (#298).
-    expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Settings', 'Keys', 'Fit']);
+    // The map's own line under it: Keys (#524) and Fit (#298).
+    expect([...root.querySelectorAll('.map-tools > *')].map((e) => e.textContent?.trim())).toEqual(['Keys', 'Fit']);
     // Outside the map: the honey and the bee count (the top strip's), the Goal, Begin focus, then the panel's groups under
     // their captions with their controls (#368, #477): Bees, Honey and Buildings; and over the map the aim and the front's word (#504, #556). Nothing else.
     // 36 bees, every one a worker, on four held cells of 4 places: 20 crowd them. The 540 honey a new game starts with
@@ -158,7 +158,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     // The card reads the Heart until a cell is inspected (#573).
     const heart = ['Heart', 'the hive’s · depth 0', 'Hatching10.8/h', 'Honey 0.52/sBeesPlacesCrowdingWorkers4/45'];
     expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Begin focus', ...heart]);
-    expect(buttons(root)).toEqual(['Begin focus']);
+    // And the gear, the way to the Settings (#543).
+    expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
   });
 
   it('holds nine things, philosophy’s seven, the buildings and the honey whole, and nothing else (philosophy, Disclosure; #346, #477)', () => {
@@ -181,8 +182,8 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings']);
     for (const later of ['Planets', 'Screens', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
-    // The top strip holds the honey, the bee count, the Goal and the session's control, and nothing else (#368).
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'session-bar']);
+    // The top strip holds the honey, the bee count, the Goal, the way to the Settings and the session's control, and nothing else (#368, #543).
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'settings-open', 'session-bar']);
     expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-rest')).toBe('true');
     expect(root.querySelector('.swarm-row')).toBeNull();
   });

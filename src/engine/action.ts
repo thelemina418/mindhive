@@ -64,8 +64,8 @@ export type Action =
   | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
   /** The Hero that leads the hive, with the Hero abilities in its slots, each in its form (spec 09, Heroes). */
   | { readonly type: 'lead'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
-  /** A Hero's item picked, which wins it (spec 09, Heroes; #538). */
-  | { readonly type: 'pickItem'; readonly hero: HeroId; readonly at: number }
+  /** A Hero's relic taken, which wins it (spec 09, Heroes; #538). */
+  | { readonly type: 'pickRelic'; readonly hero: HeroId; readonly at: number }
   /** One thing grown on a Hero's tree with royal jelly, in any tending. */
   | { readonly type: 'growHero'; readonly hero: HeroId; readonly grows: Growth; readonly at: number }
   /** The Hero that leads the next hive, and its slots. */

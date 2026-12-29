@@ -1,6 +1,6 @@
 /**
  * What the player keeps of the Heroes from hive to hive (spec 09, Heroes;
- * ADR 0039; #538): those won, each by the item that brings it, each one's
+ * ADR 0039; #538): those won, each by the relic that brings it, each one's
  * tree grown with the renown it has earned (#555), and the Hero planned for
  * the next hive. Leading a hive by one is `heroes.ts`'s. Pure.
  */
@@ -10,25 +10,25 @@ import { TUNING } from './tuning';
 
 const T = TUNING.heroes;
 
-/** How many items the player has come upon: one as a first shell falls (Propylaia's gate opened), and one with the first reliquary ever taken on each shell after, until every Hero is won. */
-export function itemsMet({ ladder }: Pick<GameState, 'ladder'>): number {
+/** How many relics the player has come upon: one as a first shell falls (Propylaia's gate opened), and one with the first reliquary ever taken on each shell after, until every Hero is won. */
+export function relicsMet({ ladder }: Pick<GameState, 'ladder'>): number {
   if (ladder.defeats.length === 0) return 0;
   return Math.min(HERO_IDS.length, 1 + Object.values(ladder.reliquaries).filter((taken) => taken !== undefined && taken.length > 0).length);
 }
 
-/** The Heroes won: those whose item was picked, and all of them once there are as many items as Heroes. */
-export const heroesWon = (state: Pick<GameState, 'ladder' | 'heroes'>): readonly HeroId[] => (itemsMet(state) >= HERO_IDS.length ? HERO_IDS : state.heroes.picked);
+/** The Heroes won: those whose relic was picked, and all of them once there are as many relics as Heroes. */
+export const heroesWon = (state: Pick<GameState, 'ladder' | 'heroes'>): readonly HeroId[] => (relicsMet(state) >= HERO_IDS.length ? HERO_IDS : state.heroes.picked);
 
-/** How many items wait to be picked. */
-export const itemsOwed = (state: Pick<GameState, 'ladder' | 'heroes'>): number => Math.max(0, itemsMet(state) - heroesWon(state).length);
+/** How many relics wait to be picked. */
+export const relicsOwed = (state: Pick<GameState, 'ladder' | 'heroes'>): number => Math.max(0, relicsMet(state) - heroesWon(state).length);
 
-/** Whether a reliquary taken now on the shell attempted would bring an item: the first ever there, while a Hero is still to be won. */
-export const bringsItem = (state: Pick<GameState, 'ladder'>): boolean => itemsMet(state) < HERO_IDS.length && state.ladder.defeats.length > 0 && (state.ladder.reliquaries[state.ladder.shell] ?? []).length === 0;
+/** Whether a reliquary taken now on the shell attempted would bring a relic: the first ever there, while a Hero is still to be won. */
+export const bringsRelic = (state: Pick<GameState, 'ladder'>): boolean => relicsMet(state) < HERO_IDS.length && state.ladder.defeats.length > 0 && (state.ladder.reliquaries[state.ladder.shell] ?? []).length === 0;
 
-/** Whether `hero`'s item may be picked now. */
-export const mayPick = (state: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId): boolean => itemsOwed(state) > 0 && HERO_IDS.includes(hero) && !heroesWon(state).includes(hero);
+/** Whether `hero`'s relic may be picked now. */
+export const mayPick = (state: Pick<GameState, 'ladder' | 'heroes'>, hero: HeroId): boolean => relicsOwed(state) > 0 && HERO_IDS.includes(hero) && !heroesWon(state).includes(hero);
 
-export const pickItem = (state: GameState, hero: HeroId): GameState => ({ ...state, heroes: { ...state.heroes, picked: [...state.heroes.picked, hero] } });
+export const pickRelic = (state: GameState, hero: HeroId): GameState => ({ ...state, heroes: { ...state.heroes, picked: [...state.heroes.picked, hero] } });
 
 /** The Hero abilities `hero` starts with: as many as it has slots. */
 export const startsWith = (hero: HeroId): readonly HeroAbilityId[] => HERO_ABILITIES[hero].slice(0, T.slots);

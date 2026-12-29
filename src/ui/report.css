@@ -148,6 +148,16 @@
   height: 1.25rem;
 }
 
+/* Where one stands for several, as tall as its share of the most. */
+.report-run .tick[style*='--tall'] .change-mark {
+  height: calc(0.375rem + 0.75rem * var(--tall));
+}
+
+.report-run .tick[style*='--tall'] {
+  width: 0.75rem;
+  margin-left: -0.375rem;
+}
+
 .report-run .run {
   top: calc(50% - 3px);
   height: 7px;

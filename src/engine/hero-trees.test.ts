@@ -1,6 +1,6 @@
 /** The Heroes kept from hive to hive (spec 09, Heroes; #538): won by items, grown with renown, planned for the next hive. */
 import { describe, expect, it } from 'vitest';
-import { abilitiesOf, bringsItem, heroesWon, initialState, itemsOwed, leadsNext, permits, reliquaryLine, renown, renownFrom, swarm, TUNING, type GameState, type Intent } from './engine';
+import { abilitiesOf, bringsRelic, heroesWon, initialState, relicsOwed, leadsNext, permits, reliquaryLine, renown, renownFrom, swarm, TUNING, type GameState, type Intent } from './engine';
 import { renownAt } from './hero-trees';
 import { defeat } from './ladder';
 import { reliquariesNow } from './reliquaries';
@@ -15,7 +15,7 @@ const at = (...taken: ShellId[]): GameState => {
   const s = crafted({}, 200);
   return { ...s, ladder: { ...s.ladder, defeats: fell('propylaia'), reliquaries: Object.fromEntries(taken.map((id) => [id, [0]])) } };
 };
-const pick = (hero: 'warrior' | 'architect' | 'matriarch'): Intent & { at: number } => ({ type: 'pickItem', hero, at: 0 });
+const pick = (hero: 'warrior' | 'architect' | 'matriarch'): Intent & { at: number } => ({ type: 'pickRelic', hero, at: 0 });
 const TREE = TUNING.heroes.tree;
 /** `s` with each of `shells` banished once by a hive the Warrior led. */
 const earned = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vow: 0, credited: 0, hero: 'warrior' as const }))] } });
@@ -24,7 +24,7 @@ const LED: ShellId[] = ['lilith', 'gamaliel', 'samael'];
 
 describe('winning a Hero', () => {
   it('picks one item of three once the gate is passed, and no more until another is found', () => {
-    expect(itemsOwed(initialState(0))).toBe(0);
+    expect(relicsOwed(initialState(0))).toBe(0);
     expect(permits(initialState(0), pick('warrior'))).toEqual({ refused: true });
     const s = acted(at(), pick('matriarch'));
     expect(heroesWon(s)).toEqual(['matriarch']);
@@ -33,19 +33,19 @@ describe('winning a Hero', () => {
 
   it('finds another with the first reliquary taken on each shell after: two shells win all three', () => {
     const one = acted(at('lilith'), pick('warrior'));
-    expect(itemsOwed(one)).toBe(1);
+    expect(relicsOwed(one)).toBe(1);
     expect(permits(one, pick('warrior'))).toEqual({ refused: true });
     expect(heroesWon(acted(one, pick('architect')))).toEqual(['warrior', 'architect']);
     // The last has nothing to pick between, so it is won as it is found.
     expect(heroesWon(at('lilith', 'gamaliel'))).toEqual(['warrior', 'architect', 'matriarch']);
-    expect(itemsOwed(at('lilith', 'gamaliel'))).toBe(0);
+    expect(relicsOwed(at('lilith', 'gamaliel'))).toBe(0);
   });
 
   it('is said by the reliquary that would bring one', () => {
     const s = at();
     const key = reliquariesNow(s)[0]!;
-    expect(bringsItem(s)).toBe(true);
-    expect(reliquaryLine(s, key)).toMatch(/ royal jelly and a Hero’s item$/);
+    expect(bringsRelic(s)).toBe(true);
+    expect(reliquaryLine(s, key)).toMatch(/ royal jelly and a Hero’s relic$/);
     expect(reliquaryLine(at('lilith'), reliquariesNow(s)[1]!)).toMatch(/ royal jelly$/);
   });
 });

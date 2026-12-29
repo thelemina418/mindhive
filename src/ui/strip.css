@@ -1,13 +1,13 @@
-/* The top strip at the widths where its line is short: the Goal over the screens (#471), and the rates that go (#504). The rest of the strip is in layout.css, imported before this. */
+/* The top strip at the widths where its line is short: the Goal over the screens (#471), and the rates that go (#504); and the gear. The rest of the strip is in layout.css, imported before this. */
 
 /* From 1248 px to 1727 px: the Goal stands over the screens, at the right of the ledger, for beside them a long run of honey, bees and royal jelly leaves it no room (#471, #504). */
 @media (min-width: 78rem) and (max-width: 107.99rem) and (min-height: 37.5rem) {
   .standing {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'ledgers goal'
-      'ledgers views';
+      'ledgers goal settings'
+      'ledgers views views';
     grid-template-rows: minmax(0, 1fr) 1.75rem;
   }
 
@@ -70,5 +70,42 @@
   .views button {
     padding: 0 0.4375rem;
     font-size: 0.875rem;
+  }
+}
+
+/* The way to the Settings, at the strip's end on every screen: a gear with no box, for it opens a sheet and is no screen of its own. */
+.settings-open {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2rem;
+  margin: 0 0.375rem 0 auto;
+  padding: 0;
+  border: 0;
+  color: var(--soft);
+  background: transparent;
+}
+
+.gear {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+/* Where the strip is a grid, its own place (layout.css, and above). */
+@media (min-width: 48rem) and (max-width: 107.99rem) {
+  .settings-open {
+    grid-area: settings;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .settings-open {
+    margin-right: -0.5rem;
   }
 }
