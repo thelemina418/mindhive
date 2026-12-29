@@ -321,7 +321,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       `A slot bought once for ${TUNING.second.price} royal jelly, among the Queen powers, holds a hive at rest beside the one that plays. At rest it makes nothing and nothing strikes it.`,
       'The two swap freely in tending. In a session the other takes over when a heart falls, or once every cell is taken, as chosen.',
-      'Each has its own hollow, Hero, honey and buildings. Royal jelly, Queen powers, renown and sphere powers serve both.',
+      'Each has its own hollow, Hero, honey and buildings. Royal jelly, Queen powers, renown and acorns serve both.',
     ],
   },
   Crossroads: {
@@ -390,10 +390,10 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     ],
   },
   Virtue: {
-    title: 'Sphere power',
+    title: 'Acorn',
     body: [
-      `What freeing a hollow leaves the hive for good. Regnum is the first: each new hive starts with extra cells. One comes with ${nameOf('lilith')}’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on.`,
-      `The hollows past ${nameOf('lilith')} each let one building have both of its abilities. The Oak, at the crossroads, shows each beside its hollow.`,
+      `What the Oak gives the hive for a hollow freed, kept for good. ${nameOf('lilith')}’s has each new hive start with extra cells: one as it is freed, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on.`,
+      `Each hollow past it lets one building have both of its abilities. The Oak, at the crossroads, shows each beside its hollow.`,
     ],
   },
 };

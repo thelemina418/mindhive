@@ -455,11 +455,11 @@ A lever strengthened for good with royal jelly, in any tending: seven, one a lev
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
-What a redeemed sphere grants the hive, for good and for nothing. Malkuth's is Regnum; for each planet's sphere it is that the planet's building may take both abilities of its first offer. Derived from the shells defeated, never bought, stored or lost. In copy it is a sphere power, and the Tree lists each with what it needs.
+What a redeemed sphere grants the hive, for good and for nothing. Malkuth's is Regnum; for each planet's sphere it is that the planet's building may take both abilities of its first offer. Derived from the shells defeated, never bought, stored or lost. On screen it is an **acorn**, which the Oak gives for a hollow freed (ADR 0041), and the Oak shows each beside its hollow.
 _Avoid_: Queen power (that is bought with jelly), perk, tech, unlock
 
 **Regnum**:
-Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time.
+Malkuth's virtue, granted by Lilith's first defeat: every attempt starts holding more of the shell's shallowest ground, one cell more for each milestone of all the player's credited focus time. Its name is not on screen.
 _Avoid_: Starting kit (a Queen upgrade of the game as built), head start, free cells
 
 **Habit**:

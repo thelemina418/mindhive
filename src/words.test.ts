@@ -326,8 +326,8 @@ describe('UI copy', () => {
   });
 });
 
-/** What the screen calls a hollow and the Oak (#652), by the names the code keeps: between words, never in a class or an identifier. */
-const OFF_SCREEN = /(?<![-\w./])shells?(?![-\w])|\bthe tree\b/i;
+/** What the screen calls a hollow, the Oak (#652) and an acorn (#655), by the names the code keeps: between words, never in a class or an identifier. */
+const OFF_SCREEN = /(?<![-\w./])(?:shells?|spheres?|regnum)(?![-\w])|\bthe tree\b/i;
 
 describe('on screen a shell is a hollow, and the Tree the Oak (#652; GLOSSARY.md)', () => {
   /** A template's own code left out, and what is one word alone: a side, a kind, a class. */
@@ -342,7 +342,7 @@ describe('on screen a shell is a hollow, and the Tree the Oak (#652; GLOSSARY.md
   });
 
   it('finds them, and passes a class and what the code calls them', () => {
-    expect(["'The shell’s heart'", "'Shells left'", '<b>The Tree</b>', '`Shell ${place}`'].every((c) => said(`x ${c} y`).some((t) => OFF_SCREEN.test(t)))).toBe(true);
+    expect(["'The shell’s heart'", "'Shells left'", "'Sphere power'", "'Regnum gives'", '<b>The Tree</b>', '`Shell ${place}`'].every((c) => said(`x ${c} y`).some((t) => OFF_SCREEN.test(t)))).toBe(true);
     expect(["'tree-group crossroads-shell'", "'shell'", "'the next hollow'", "'./shells'"].some((c) => said(`x ${c} y`).some((t) => OFF_SCREEN.test(t)))).toBe(false);
   });
 });

@@ -1184,6 +1184,13 @@ The author's, 2026-12-29. No rule of play changes, and no save.
 - **Renown is drawn as one mark**, a cut gem in the colour of the Hero whose it is, after every amount of it: on the Heroes' page and its prices, in the return report, on the swarm's sheet.
 - **The bar at the foot of the crossroads says what renown the next hive would earn its Hero**, beside the bounty: `0` where that Hero has it from that shell already, `none` with no Hero.
 
+### Made exact: acorns (#655)
+
+The author's, 2026-12-29. No rule of play changes, and no save.
+
+- **A sphere's power is an acorn on screen** (ADR 0041), `active`, or `once freed`, with a drawing of its own: full of honey once held, in outline until then.
+- **Regnum has no name on screen**: Galleria's acorn says that each new hive starts with extra cells.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

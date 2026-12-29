@@ -11,6 +11,7 @@
 import { useState } from 'preact/hooks';
 import { achievementRows, ladderReadout, regnumReadout, shellById, sphereReadout, type AchievementId, type GameState, type NamedShellId, type ShellId } from '../engine/engine';
 import { KindMark } from './buildArt';
+import { AcornMark } from './goodsArt';
 import { Modal } from './Modal';
 import type { sender } from './send';
 import { opensOn, ordinal, ShellTree } from './ShellTree';
@@ -34,21 +35,23 @@ export function deedOf(s: GameState, id: AchievementId): string {
 
 const cells = (n: number): string => (n === 1 ? 'extra cell' : 'extra cells');
 
-/** The power `shell`'s sphere leaves once it is banished, active or not yet; nothing of a shell with none. */
+/** The power `shell`'s sphere leaves once it is banished, on screen its acorn (#655), active or not yet; nothing of a shell with none. */
 export function PowerOf({ state: s, shell, steps = false }: { state: GameState; shell: ShellId; steps?: boolean }) {
   const { rank } = regnumReadout(s);
   const sphere = sphereReadout(s).find((r) => r.shell === shell);
   if (shell !== 'lilith' && sphere === undefined) return null;
   const held = sphere?.held ?? rank > 0;
   return (
-    <div class="power-of" role="group" aria-label="Sphere power" data-held={held || undefined}>
+    <div class="power-of" role="group" aria-label="Acorn" data-held={held || undefined}>
       <p class="power-head">
-        <span class="label">Sphere power</span> <span>{held ? 'active' : 'once banished'}</span>
+        <span class="label acorn-of">
+          <AcornMark />
+          Acorn
+        </span>{' '}
+        <span>{held ? 'active' : 'once freed'}</span>
       </p>
       {sphere === undefined ? (
-        <p>
-          <b>Regnum</b> {`Each new hive starts with ${Math.max(1, rank)} ${cells(Math.max(1, rank))}.`}
-        </p>
+        <p>{`Each new hive starts with ${Math.max(1, rank)} ${cells(Math.max(1, rank))}.`}</p>
       ) : (
         <p>
           <b class="sphere-of">

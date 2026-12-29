@@ -46,6 +46,12 @@
   fill: var(--honey);
 }
 
+/* An acorn not given yet: an outline. */
+:is(.power-of:not([data-held]), .waits) .acorn-mark path {
+  fill: none;
+  stroke: var(--soft);
+}
+
 /* What a control can't be pressed for yet: an outline, in the control's own ink. */
 button:disabled .goods :is(path, polygon, ellipse) {
   fill: none;
