@@ -256,10 +256,19 @@
   min-height: 2.75rem;
 }
 
+/* The pointer underlines the label alone, not the readout after it. */
+.almanac .save summary:hover {
+  text-decoration: none;
+}
+
+.almanac .save summary:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 0.25em;
+}
+
 /* How much focus no copy of the save holds (#629): a readout after the label, the quiet dot before it once a copy is worth taking. */
-/* A box of its own, so the label's underline stops before it. */
 .almanac .save .since {
-  display: inline-block;
   margin-left: 0.75rem;
   font-weight: 400;
   letter-spacing: 0;

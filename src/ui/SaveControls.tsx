@@ -83,7 +83,7 @@ export function SaveControls({ exportText, credited, now, setAside, importText, 
   return (
     <details class="save">
       <summary data-unseen={copyDue(credited) || undefined}>
-        Save
+        <span class="name">Save</span>
         {credited >= 60 && <span class="since">{copyLine(credited)}</span>}
       </summary>
       <div class="copies">
