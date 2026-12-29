@@ -47,13 +47,13 @@ describe('what the shell’s unrest sets (spec 09, Push back)', () => {
     expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
   });
 
-  it('past Samael, whose surges are its own, is derived from `TUNING.surges` on Lilith’s ground: at its heart its surges are as large, and a husk takes as much more, as at Lilith’s, and they come `ladder.surges.every` slower a place (#352)', () => {
+  it('past Gha’agsheblah, whose surges are its own as those before it are, is derived from `TUNING.surges` on Lilith’s ground: at its heart its surges are as large, and a husk takes as much more, as at Lilith’s, and they come `ladder.surges.every` slower a place (#352)', () => {
     const reach = startToHeart(LILITH);
     const SURGES = TUNING.surges;
     // A step brings those surges sooner, and every second one husk more.
     expect([0, 1, 2, 3, 4, 15].map((a) => surgeSize(SURGES, a))).toEqual([1, 1, 2, 2, 3, 8]);
     expect(surgeEvery(SURGES, 15)).toBeCloseTo(360 * 0.92 ** 15, 9);
-    for (const id of ['aarab-zaraq', 'choronzon', 'thaumiel', 'shell-12'] as const) {
+    for (const id of ['choronzon', 'thaumiel', 'shell-12'] as const) {
       const shell = shellById(id);
       const surges = shell.surges!;
       const own = startToHeart(shell);

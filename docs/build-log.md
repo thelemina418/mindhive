@@ -8344,7 +8344,7 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 
 **How it comes out**, if it does: the abilities lay their changes over the Hero's in one set (`Acting`, now `acting.ts`), which `play` and every readout already took. Emptying `CHANGES` stops all of them; without them the fields after `unhealed` in `Acting`, the files above and the `abilities` field of a hive go.
 
-**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. Shells before Acherontia do not move. No pin is re-recorded (#490).
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. *(Those powers were a level or two short of what its climb has bought by then: with them, 211 → 155, #489.)* Shells before Acherontia do not move. No pin is re-recorded (#490).
 
 **Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).
 
@@ -8363,3 +8363,13 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Tried**: holding at half, and at a third, of the shell so many places up. It took 5 to 15% off the time, as a hive's levers grow by the same steps the holds do, so a level holds in full.
 
 **Pace**: no first attempt changes. The tables are in spec 09. The levels above IV are measured over shells not tuned yet (#489). No pin is re-recorded (#490).
+
+## 489: the ground, pollen and numbers of the shells from Merops to Mellivora
+
+**Built**: regions and pollen for the four in `formations.ts`, with Guarded ground drawn as `g`; Aethina and Philanthus drawn again as open ground; their numbers, start and raids in `TUNING.played`; Choronzon's formation and the supernal shells' moved to `formations-abyss.ts` for the file limit. `groundOf` knows the two old formations by their count of cells and heart, so a hive under way plays on; no change to the save. The review sheet (`scripts/formations-sheet.ts`) draws a classed formation in the map's own grain, with its pollen and its first demons.
+
+**Tried**: a higher base hold with a gentler climb, which shortens nothing but the start. On open ground a gentle climb falls in two to four hours, since the whole width goes at once.
+
+**Found**: tuning from a save with its Queen powers set by hand misjudges a shell, since a power's level is × 3 on its lever and a level fewer of each about triples the time. The four are tuned from the arrivals of one climb from a new game.
+
+**Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.9 hours of its own, Aethina 10.4, Philanthus 13.3, Mellivora 16.7, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).

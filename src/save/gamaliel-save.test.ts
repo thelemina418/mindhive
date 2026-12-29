@@ -82,8 +82,8 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
 
   it('keeps a Halphas’s clock on a shell that stands one', () => {
     const golachab = initialState(5, 'golachab');
-    const halphas = '12,-4';
-    const vepar = '10,6';
+    const halphas = '8,1';
+    const vepar = '15,2';
     const old = { ...golachab, husks: { ...golachab.husks, demons: { [halphas]: 50, [vepar]: 20 } } };
     const blob = { format: 'hive', version: 41, revision: 1, savedAt: 0, state: encode(old) };
     const s = load(JSON.stringify(blob))!;

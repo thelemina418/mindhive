@@ -59,17 +59,19 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
     expect(malphasHolds(shellById('lilith'))).toBe(TUNING.demons.malphas);
   });
 
-  it('begins an attempt with its own bees and honey, Lilith with as much, Gamaliel and Samael with more honey, and every shell past them with the shared start (#477, #479, #482)', () => {
+  it('begins an attempt with its own bees and honey, Lilith with as much, Gamaliel and those up to Gha’agsheblah with more honey, and every shell past them with the shared start (#477, #479, #482, #489)', () => {
     expect([fresh.hive.brood, fresh.honey.toNumber()]).toEqual([36, 540]);
     const lilith = initialState(5, 'lilith');
     expect([lilith.hive.brood, lilith.honey.toNumber()]).toEqual([36, 540]);
     const gamaliel = initialState(5, 'gamaliel');
     // A first level for each of the shell's first three cells, and one of them raised again.
     expect([gamaliel.hive.brood, gamaliel.honey.toNumber()]).toEqual([36, 3 * 120 + 420]);
-    const samael = initialState(5, 'samael');
-    expect([samael.hive.brood, samael.honey.toNumber()]).toEqual([36, 900]);
-    const aarab = initialState(5, 'aarab-zaraq');
-    expect([aarab.hive.brood, aarab.honey.toNumber()]).toEqual([TUNING.brood.start, TUNING.honey.start]);
+    for (const id of ['samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'] as const) {
+      const start = initialState(5, id);
+      expect([start.hive.brood, start.honey.toNumber()], id).toEqual([36, 900]);
+    }
+    const choronzon = initialState(5, 'choronzon');
+    expect([choronzon.hive.brood, choronzon.honey.toNumber()]).toEqual([TUNING.brood.start, TUNING.honey.start]);
     // Enough for each of the four first levels, or for two levels of one.
     expect(levelPrice(0).mul(4).toNumber()).toBeLessThanOrEqual(540);
     expect(levelPrice(0).add(levelPrice(1)).toNumber()).toBeLessThanOrEqual(540);

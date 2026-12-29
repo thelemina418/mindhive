@@ -31,10 +31,10 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 | 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4:16, pinned as played (#352); 4:10 on the deeper hive in 25-minute sessions, her own 2:59 (#480, not pinned); her own 3:09 since #622 |
 | 2 | Gamaliel | Yesod | about 3:00, set for the author to play (#483); 4h before the deeper hive | 8.3h; 6:50 on the deeper hive in 25-minute sessions, her own 2:40, and 3:00 on average over sessions of 15 to 50 minutes (#483, not pinned); her own 3:04 since #622 |
 | 3 | Samael | Hod | about 5h, the author's word (2026-12-28; 5.5h before); 4:47 on the deeper hive in 25-minute sessions (#622, not pinned) | 13.8h |
-| 4 | A'arab Zaraq | Netzach | 7.5h | 21.3h |
-| 5 | Thagirion | Tiphareth | 10h | 31.3h |
-| 6 | Golachab | Geburah | 13.5h | 44.8h |
-| 7 | Gha'agsheblah | Chesed | 18h | 62.8h |
+| 4 | A'arab Zaraq | Netzach | 7.5h; 7.9h on the deeper hive in 25-minute sessions, a first setting (#489, not pinned) | 21.3h |
+| 5 | Thagirion | Tiphareth | 10h; 10.4h likewise | 31.3h |
+| 6 | Golachab | Geburah | 13.5h; 13.3h likewise | 44.8h |
+| 7 | Gha'agsheblah | Chesed | 18h; 16.7h likewise | 62.8h |
 | — | **Choronzon** | Da'ath, the Abyss | **50h** | **112.8h** |
 | 8 | Satariel | Binah | 30h | 142.8h |
 | 9 | Ghagiel | Chokmah | 38h | 180.8h |

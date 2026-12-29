@@ -79,9 +79,9 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     expect(loaded.map.seed).toBe((before.map as GameState['map']).seed);
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
-    // 12 bees, all workers, and 160 honey: Fecund and Viaticum, which began it on more, are gone (version 41).
-    expect(bees(loaded)).toMatchObject({ total: 12, workers: 12 });
-    expect(loaded.honey).toEqual(D(160));
+    // The shell's own start, all workers: Fecund and Viaticum, which began it on more, are gone (version 41).
+    expect(bees(loaded)).toMatchObject({ total: 36, workers: 36 });
+    expect(loaded.honey).toEqual(D(900));
   });
 
   it('leaves no field, count or entry of the cut layers anywhere', () => {

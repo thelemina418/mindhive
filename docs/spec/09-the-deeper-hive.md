@@ -734,7 +734,7 @@ From the author's short sessions on Samael, 2026-12-26.
 - **An upgrade may be given to the hive under way**, as an empty slot may be filled, but not to an ability while it acts. It stays to the swarm.
 - **A swarm lands with buildings standing**, as **What lasts** has it.
 - **Samael fell in 15 minutes** to the plain player, on numbers derived before this hive. It has numbers of its own now: 3:51 in 25-minute sessions, 3:25 in 15, 5:14 in 50, losing 4 to 21 cells. Its target is 5.5 hours, with ☿ still to come (#485).
-- **The shells past Samael hold a stand-in** until #490: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
+- **The shells past Samael hold a stand-in** *(those to Gha'agsheblah have numbers of their own since #489)*: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
 - **The game may be started over with the focus kept** (`keepingFocus`): time, planet levels, habits, history, plan, own lines and settings stay, and the hive and all it won goes.
 - **The save is version 51.** A second ability bought before is had for nothing now, so its 5 jelly come back; a fork bought is both upgrades.
 
@@ -1046,7 +1046,7 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
 - **A cell's class line** reads what it turns with Rams, and with melissae on it under Unveiling.
 - **Sphere powers** lists the seven buildings, each with the shell that lets it have both, once pollen is met.
 
-**What it does to the pace.** The plain player on Acherontia (the powers of a first arrival, 25-minute sessions): 511 → 331 minutes of focus. With one ability alone it takes:
+**What it does to the pace.** The plain player on Acherontia in 25-minute sessions, arriving with the powers its own climb has bought (most at level 3): 211 → 155 minutes of focus. The figures first given here, and the table, are of a hive with a level or two fewer of each *(found by #489)*: 511 → 331. They compare the abilities with one another, and say nothing of how long the shell lasts. With one ability alone that hive takes:
 
 | | One | Or |
 |---|---|---|
@@ -1093,7 +1093,7 @@ Works, Heroes and abilities came after these shells were tuned, and made them qu
 From the author's play: three vows were three boxes always ticked together, and a vow that took Queen levels away felt bad. A vow makes the shell stronger and its rules harsher, and takes nothing the player has.
 
 - **One vow, with six levels, kept a shell at a time.** Under Plan the player takes it or sets it aside; there is no level to choose. A hive that swarms to a shell already banished is bound at the level after the last that shell has fallen under. It stands taken until it is set aside, and binds nothing on a shell never banished.
-- **At level k the shell holds as the shell k places up the ladder**, from its first ground to its heart, on its own cells; its surges take as much wax as that shell's (`underVow` in `shells.ts`).
+- **At level k the shell holds as the shell k places up the ladder**, from its first ground to its heart, on its own cells; its surges take as much wax as that shell's, never less than its own (`underVow` in `shells.ts`).
 - **Each level adds a rule and keeps those below** (`VOW_RULES`, `TUNING.vows`):
 
 | Level | Rule |
@@ -1113,11 +1113,45 @@ From the author's play: three vows were three boxes always ticked together, and 
 |---|---|---|---|
 | 2 | Braula 3.4 | Galleria I 2.8, The Gate II 2.8 | The Gate I 0.9 |
 | 3 | Acherontia 6.1 | Braula I 9.6, Galleria II 8.7, The Gate III 8.5 | Galleria I 1.3, The Gate II 1.5 |
-| 4 | Merops 3.9 (not tuned yet) | Acherontia I 3.9, Braula II 5.5, Galleria III 4.9, The Gate IV 5.3 | Braula I 4.5, Galleria II 3.9, The Gate III 3.9 |
+| 4 | Merops 8 to 9 (#489) | Acherontia I 8.3, Braula II 12.9, Galleria III 11.9, The Gate IV 11.2 | Braula I 4.5, Galleria II 3.9, The Gate III 3.9 |
+| 5 | Aethina 10 | Merops I 10.8, Acherontia II 10.9, The Gate V 16.5 | |
 
-- **A place further up than that is a wall**: The Gate V took 13 hours with four shells banished, and VI did not fall in 25. With six banished V takes 3.8 and VI 9.5.
+- **A place further up than that is a wall**: The Gate V took 13 hours with four shells banished, and VI did not fall in 25. With six banished V takes 8.3, and VI did not fall in 16 (#489's numbers).
 - **Vows pay for themselves, and no more**: a climb that keeps every level it can match reaches Acherontia's fall at 13.9 hours, and one that takes none at 14.2.
 - **Save version 62**: the levels of the vows a shell fell under are added up, to VI at most, so three at I read III. A hive under way plays on with none, and a vow chosen for the next stands taken.
+
+### Made exact: the shells from Merops to Mellivora (#489)
+
+- **Two formations are drawn again** (the author, 2026-12-28): Aethina's ring and Philanthus's zigzag were corridors two cells wide, as most shells are, and a range that crosses gaps reads oddly on them. Both are open ground now, eleven and fifteen rows across, where the front is wide and the player picks the way. Merops and Mellivora keep the formations of #304 and the demons of #454.
+- **New on all four** are the classes of their ground, their pollen cells and their numbers.
+- **Each shell's road asks for both arms, in an order of its own.** Acherontia's is melissae, then soldiers.
+
+| Shell | The road to its heart | Off the road |
+|---|---|---|
+| **Merops** | the bar Stone, Veiled, then Bulwark | each chevron asks for the arm the bar beside it leaves idle: Veiled, Stone, Shrouded |
+| **Aethina**, the beetle's back: an oval eleven rows wide, its two wings parted by a seam | either wing, the upper Veiled and the lower Stone, so either arm may lead; then a belt of Bulwark across the whole back, one of Shrouded, and the ground beside the heart Guarded | the other wing |
+| **Philanthus**, a fan opening from the Heart to fifteen rows, with eight burrows in it | bands across, as the beewolf's: Stone, Veiled, Bulwark, Shrouded, then Stone, and the ground beside the heart, in the upper corner, Guarded | the last band's lower half, Veiled |
+| **Mellivora** | the bar in three lanes, Stone above, Veiled below, Plain and then Guarded between, so either arm leads; the rim Bulwark, the cup's floor Shrouded and then Stone; the far tooth Guarded, one cell wide | the near tooth Bulwark, the cup's far wall Shrouded |
+
+- **Guarded ground is new** to a region here: until now it was the hearts' alone. It asks for both arms at once.
+- **A hive already on the old ground of either** plays on there to its swarm, Plain and with no demon (`redrawn` in `shells.ts`). The next one lands on the new.
+- **Pollen** is drawn on about one cell in seven, the most of it off the road, and little where the hive comes only as the shell falls.
+- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 8.2 and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
+- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. A husk takes 300,000, 50,000,000, 2 billion and 20 billion now, and the plain player loses some 12 to 55 cells a shell.
+- **Nosema and the shells past it are Plain**, with pollen by the seed and the stand-in's numbers, and can be played. Nosema falls in about 8 hours, sooner than Mellivora, until it has a design.
+
+**Pace** (the plain player climbing from a new game, 25-minute sessions, abilities taken, its focus on each shell alone):
+
+| Shell | Before | Now | `progression-map.md` |
+|---|---|---|---|
+| Merops | 2.9 h | 7.9 h | 7.5 h |
+| Aethina | 3.3 h | 10.4 h | 10 h |
+| Philanthus | 5.4 h | 13.3 h | 13.5 h |
+| Mellivora | 6.7 h | 16.7 h | 18 h |
+
+The longest it goes without taking ground is one to two hours, late in each shell. In 50-minute sessions the four take 7.5, 8.3, 15 and 16.7 hours. Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
+
+**To judge by playing**: whether shells this long are wanted; whether open ground is more fun than a road; and whether Mellivora's one-cell tooth is a finish or a wall.
 
 ## Order of building
 

@@ -88,7 +88,7 @@ export function drawn(art: readonly string[]): Formation {
 }
 
 /** The letters regions are drawn in. */
-const REGION: Readonly<Record<string, CellClass>> = { s: 'stone', v: 'veiled', b: 'bulwark', u: 'shrouded' };
+const REGION: Readonly<Record<string, CellClass>> = { s: 'stone', v: 'veiled', b: 'bulwark', u: 'shrouded', g: 'guarded' };
 
 /** The cells drawn as `letter`, over a formation's own art. */
 const lettered = (art: readonly string[], letter: string): readonly string[] => {
@@ -99,7 +99,7 @@ const lettered = (art: readonly string[], letter: string): readonly string[] => 
 /** The pollen cells of a formation, drawn over its own art as `p`. */
 export const flowers = (art: readonly string[]): readonly string[] => lettered(art, 'p');
 
-/** The classes of a formation's cells, drawn over its own art: `s` Stone, `v` Veiled, `b` Bulwark and `u` Shrouded in place of an `o`, and the rest as `drawn` has it. */
+/** The classes of a formation's cells, drawn over its own art: `s` Stone, `v` Veiled, `b` Bulwark, `u` Shrouded and `g` Guarded in place of an `o`, and the rest as `drawn` has it. */
 export function regions(art: readonly string[]): Readonly<Record<string, CellClass>> {
   const out: Record<string, CellClass> = {};
   for (const [letter, name] of Object.entries(REGION)) for (const key of lettered(art, letter)) out[key] = name;

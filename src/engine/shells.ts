@@ -8,7 +8,8 @@
  * patches it first). Imports only `TUNING`, the formations and the map's
  * ground (whose shells are a type alone), so every module may import it.
  */
-import { rectangle, type Formation } from './formation';
+import { HEART } from './axial';
+import { byRow, rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
 import { depthOf, distance, fullShellHold, heartOf } from './map';
 import { formationAt } from './numbered-formation';
@@ -202,6 +203,17 @@ function rectangleOf(shell: Shell): Formation {
 /** Each shell as it stood before #304, and a cell of that rectangle that is not of its formation, by which a saved map shows it was laid out on the rectangle. */
 const RECTANGLES = new WeakMap<Shell, { readonly shell: Shell; readonly probe: string }>();
 
+/** The shells whose formations #489 drew again: how many cells the one before had, and its shell's heart. */
+const REDRAWN: Readonly<Record<string, { readonly cells: number; readonly heart: string }>> = { thagirion: { cells: 84, heart: '8,0' }, golachab: { cells: 120, heart: '16,0' } };
+const BEFORE_489 = new WeakMap<Shell, Shell>();
+
+/** `shell` on the formation it had before #489, read from the map itself: Plain, with no demon, so a hive under way plays on to its swarm. */
+function redrawn(shell: Shell, cells: Readonly<Record<string, unknown>>, heart: string): Shell {
+  let known = BEFORE_489.get(shell);
+  if (!known) BEFORE_489.set(shell, (known = { ...shell, formation: { cells: Object.keys(cells).sort(byRow), hiveHeart: HEART, shellHeart: heart } }));
+  return known;
+}
+
 /**
  * `shell` on the ground `cells` were laid out on: its formation, or, for an
  * attempt saved before #304 and still being played, the rectangle it stood
@@ -211,6 +223,8 @@ const RECTANGLES = new WeakMap<Shell, { readonly shell: Shell; readonly probe: s
 export function groundOf(shell: Shell, cells: Readonly<Record<string, unknown>>): Shell {
   // Propylaia came after #304: no attempt was ever laid out on a rectangle of the shell's.
   if (shell.place === PROPYLAIA_PLACE) return shell;
+  const old = REDRAWN[shell.id];
+  if (old !== undefined && cells[old.heart] !== undefined && Object.keys(cells).length === old.cells) return redrawn(shell, cells, old.heart);
   let known = RECTANGLES.get(shell);
   if (!known) {
     const formation = rectangleOf(shell);
@@ -244,7 +258,7 @@ export function underVow(shell: Shell, vow: number): Shell {
   const { heart } = shell.holds;
   const holds = { ...shell.holds, base: as.holds.base, growth: over(as.holds.base * heart, fullShellHold(as, heartOf(as)).toNumber(), depthOf(shell, heartOf(shell))) };
   const own = shell.surges ?? (vowHas(vow, 'unrest') ? as.surges : null);
-  const surges = own === null || as.surges === null ? null : { ...own, takes: as.surges.takes, harder: as.surges.harder ** (reach(as) / reach(shell)) };
+  const surges = own === null || as.surges === null ? null : { ...own, takes: Math.max(own.takes, as.surges.takes), harder: as.surges.harder ** (reach(as) / reach(shell)) };
   const { demons, filled } = shell.formation;
   const formation = { ...shell.formation, filled: (filled ?? demons?.length ?? 0) + vowDemons(vow) };
   const vowed = { ...shell, holds, surges, formation, vow };
