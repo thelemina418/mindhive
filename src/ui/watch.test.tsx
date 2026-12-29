@@ -22,7 +22,7 @@ function draw(state: GameState, view = signal<View>('hive')) {
     render(<App state={signal(state)} dispatch={() => {}} now={() => 0} view={view} selected={signal<string | null>(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
   redraw();
   const click = async (name: string) => {
-    [...root.querySelectorAll('button')].find((b) => text(b) === name)!.click();
+    [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name)!.click();
     await new Promise((done) => setTimeout(done));
     redraw();
   };
@@ -124,30 +124,30 @@ describe('the limit on unrest (#563, #580)', () => {
   });
 });
 
-describe('the hive’s two views (#504)', () => {
-  it('offers no Tree before a shell has fallen, here or among the screens', () => {
+describe('the places on the line over the map (#504, #648)', () => {
+  it('offers no crossroads before a shell has fallen, here or among the screens', () => {
     const { root } = draw(seen(initialState(5)));
-    expect(root.querySelector('.watch .choice')).toBeNull();
+    expect(root.querySelector('.watch .hive-slots')).toBeNull();
   });
 
-  it('puts the Tree in the map’s place with the panel and the line kept, and the map back again', async () => {
+  it('puts the crossroads in the map’s place with the panel and the line kept, and the map back again', async () => {
     const app = draw(fell());
-    const pressed = () => [...app.root.querySelectorAll('.watch .choice button[aria-pressed="true"]')].map(text);
-    expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Plan');
-    expect(pressed()).toEqual(['Map']);
+    const pressed = () => [...app.root.querySelectorAll('.watch .slot[aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
+    expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Crossroads');
+    expect(pressed()).toEqual(['The hive at Galleria, playing']);
     const stands = text(app.root.querySelector('.watch .stands'));
-    await app.click('Plan');
-    expect(pressed()).toEqual(['Plan']);
-    expect(app.root.querySelector('main.hive .shell-tree')).not.toBeNull();
+    await app.click('Crossroads');
+    expect(pressed()).toEqual(['Crossroads']);
+    expect(app.root.querySelector('main.hive .crossroads-shell')).not.toBeNull();
     expect(app.root.querySelector('svg.map')).toBeNull();
     expect(app.root.querySelector('.column .panel')).not.toBeNull();
     // The line there is the page's title: what is about the map is gone from it (#591), and back with the map.
-    expect(text(app.root.querySelector('.watch'))).toBe('MapPlanPlan your next hive');
+    expect(text(app.root.querySelector('.watch'))).toBe('Crossroads');
     // The hive is still the screen the strip marks.
     expect([...app.root.querySelectorAll('.views button[aria-pressed="true"]')].map(text)).toEqual(['Hive']);
-    await app.click('Map');
+    await app.click('The hive at Galleria, playing');
     expect(text(app.root.querySelector('.watch .stands'))).toBe(stands);
     expect(app.root.querySelector('svg.map')).not.toBeNull();
-    expect(app.root.querySelector('.shell-tree')).toBeNull();
+    expect(app.root.querySelector('.crossroads-shell')).toBeNull();
   });
 });

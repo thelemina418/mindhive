@@ -349,7 +349,7 @@ The state of a hive whose front holds still: its soldiers can beat no cell's rec
 _Avoid_: Defeat, loss, stuck, wall
 
 **Swarm**:
-The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the foot of the Tree, and confirmed on a sheet that says what the hive earned and what it leaves unearned: abandoning a shell that stands pays no bounty. A hive never swarms by itself. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
+The hive leaving one shell, defeated or abandoned, for the marked shell. It is taken by hand in tending once any shell has fallen, from the foot of the crossroads, and confirmed on a sheet that says what the hive earned and what it leaves unearned: abandoning a shell that stands pays no bounty. A hive never swarms by itself. Honey, pollen, bees, buildings, abilities, ground and combs are cleared; everything permanent stays.
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Second hive**:
@@ -420,8 +420,12 @@ _Avoid_: Shell 10, final shell, last boss
 The hive taking every cell of a shell whose heart has fallen, which it plays on to do only when no shell is marked. A shell's first completion pays royal jelly; a later one pays nothing.
 _Avoid_: Tribute (the trickle it replaced), clear, full clear, 100%
 
+**Crossroads**:
+The view of the hive screen where every hive is planned: which shell it goes to next, who leads it and its vow, with the Queen beside them. It opens the Tree. It stands first on the line over the map, by a signpost, left of the hives, from the first shell banished.
+_Avoid_: Plan (that is the next focus session's), home, hub, base, menu
+
 **Tree**:
-The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. In tending it is where the player marks the next shell and takes or sets aside the vow, for the next attempt.
+The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. Opened from the crossroads, it is where the player marks the next shell, and reads what each sphere gives.
 _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
 
 **Serpent**:

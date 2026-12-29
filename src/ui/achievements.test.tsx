@@ -29,7 +29,6 @@ function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, n
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
-const group = (root: Element, name: string) => root.querySelector(`.tree-group[aria-label="${name}"]`);
 const reportLines = (root: Element) => [...root.querySelectorAll('.report-line')].map((p) => text(p));
 const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
 
@@ -73,9 +72,10 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const app = await fallFrom(lastCell());
     expect(app.root.textContent).not.toMatch(/Achievement/);
     await app.click('Tend');
-    await app.click('Plan');
-    expect(group(app.root, 'Shells')).not.toBeNull();
-    expect(text(group(app.root, 'Sphere powers'))).toBe('Sphere powers 1 of 6 active');
+    await app.click('Crossroads');
+    expect(text(app.root.querySelector('.crossroads-page'))).not.toMatch(/Achievement/);
+    // Galleria's power is Regnum, held since its first fall (#648).
+    expect(text(app.root.querySelector('.crossroads-shell .power-of'))).toBe('Sphere power activeRegnum Each new hive starts with 1 extra cell.');
     await app.click('Grimoire');
     expect(titles(app.root)).not.toContain('Achievement');
     expect(inspectorLines(initialState(), HEART).join(' ')).not.toMatch(/Achievement/);
@@ -88,14 +88,27 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(lines).toContain('Achievement · Votum · wax ×1.05');
   });
 
-  it('says under the Tree how many are active, and lists all there are on the sheet, each with its deed (#586, #589)', async () => {
+  it('reads each shell’s power beside it on the Tree, and every achievement at its foot, each with its deed (#586, #648)', async () => {
     const app = await fallFrom(underAVow());
     await app.click('Tend');
-    await app.click('Plan');
-    expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
-    await app.click('Sphere powers 4 of 13 active');
-    const sheet = app.root.querySelector('.spheres-sheet')!;
+    await app.click('Crossroads');
+    await app.click('The Tree choose the next shell');
+    const sheet = app.root.querySelector('.the-tree')!;
+    const power = async (name: string) => {
+      sheet.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await Promise.resolve();
+      app.redraw();
+      return text(sheet.querySelector('.power-of'));
+    };
+    expect(await power('Galleria')).toMatch(/^Sphere power activeRegnum Each new hive starts with 1 extra cell\./);
     expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Galleria, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
+    // Each planet's sphere lets its building have both, by its own shell (#486).
+    expect(await power('Braula')).toBe('Sphere power activeShrine may have both of its abilities.');
+    expect(await power('Acherontia')).toBe('Sphere power activeDance floor may have both of its abilities.');
+    expect(await power('Merops')).toBe('Sphere power once banishedNursery may have both of its abilities.');
+    // Not met yet: its power is said and its name kept back; and one with none says nothing.
+    expect(await power('Undiscovered, the seventh shell')).toBe('Sphere power once banishedArmoury may have both of its abilities.');
+    expect(await power('Undiscovered, the ninth shell')).toBeUndefined();
     const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
       ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
@@ -105,18 +118,6 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
       ['Transitus', "The ninth shell banished", 'hatching ×1.05', 'not yet'],
       ['Corona', 'The twelfth shell banished', 'breathers ×1.05', 'not yet'],
     ]);
-    // Each planet's sphere over its building, by its own shell (#486).
-    expect([...sheet.querySelectorAll('[aria-label="Abilities"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)))).toEqual([
-      ['Shrine', 'Braula banished', 'both abilities', 'active'],
-      ['Dance floor', 'Acherontia banished', 'both abilities', 'active'],
-      ['Nursery', 'Merops banished', 'both abilities', 'not yet'],
-      ['Heart', 'Aethina banished', 'both abilities', 'not yet'],
-      ['Armoury', 'The seventh shell banished', 'both abilities', 'not yet'],
-      ['Lodge', 'The eighth shell banished', 'both abilities', 'not yet'],
-      ['Chandlery', 'The tenth shell banished', 'both abilities', 'not yet'],
-    ]);
-    // Nothing on it is bought: it only closes.
-    expect([...sheet.querySelectorAll('button')].map((b) => text(b))).toEqual(['Close']);
   });
 
   it('leaves those held off the Heart’s card: they are the Tree’s and the Grimoire’s (#382)', async () => {

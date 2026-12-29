@@ -57,7 +57,7 @@ async function onTree() {
   await session();
   tab.dispatch({ type: 'swarm', at: b.now() });
   await session();
-  await click('Plan');
+  await click('Crossroads');
   return { ...drawn, click };
 }
 
@@ -126,7 +126,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     await app.click('Hive');
     expect(group(app.root, 'Queen')).toBeNull();
     // Swarmed by hand to a fresh Gamaliel, confirmed on its sheet, which gives way to the map.
-    await app.click('Plan');
+    await app.click('Crossroads');
     await app.click('Swarm');
     await app.click('Swarm to a fresh Braula');
     // The shell's own 36 bees, hatching three times as fast.

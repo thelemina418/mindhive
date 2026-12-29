@@ -1,4 +1,4 @@
-/* The hives as cells (`HiveCell.tsx`; #605): both on the line over the map, the sheet that sets them side by side, the slot on the Queen's sheet, and the word that the hive has moved (`Moved.tsx`; #606). Imported after tree-foot.css. */
+/* The hives as cells (`HiveCell.tsx`; #605): on the line over the map, the slot on the Queen's sheet, and the word that the hive has moved (`Moved.tsx`; #606). Imported after tree-foot.css. */
 
 /* ---------- One hive as a cell: its Hero on the Hero's colour, or honey with none; its shell on its hue. ---------- */
 
@@ -42,19 +42,19 @@
 
 .hive-cell .bare {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--soft);
   stroke-width: 3;
   stroke-dasharray: 9 6;
 }
 
 .hive-cell .plus {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--soft);
   stroke-width: 6;
   stroke-linecap: round;
 }
 
-/* ---------- Both on the line over the map: cells and no boxes, as tall as the line lets them be. ---------- */
+/* ---------- On the line over the map, the crossroads' icon before them: cells and no boxes, as tall as the line lets them be. ---------- */
 
 .hive-slots {
   flex: none;
@@ -79,44 +79,18 @@
   width: 2.125rem;
 }
 
-/* The one playing: the line under it, as under the screen chosen. */
+/* Where the player is: the line under it, as under the screen chosen. */
 .hive-slots .slot[aria-pressed='true'] {
   border-bottom-color: var(--honey);
 }
 
+/* The crossroads' own icon stands a little apart from the hives. */
+.hive-slots .crossroads {
+  margin-right: 0.375rem;
+}
+
 .hive-slots .slot:disabled .hive-cell {
   opacity: 0.6;
-}
-
-.hive-slots .more {
-  display: grid;
-  place-content: center;
-  width: 1.5rem;
-  height: 1.875rem;
-  padding: 0;
-}
-
-.hive-slots .more svg {
-  width: 0.625rem;
-  height: 0.375rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-/* With both hives on it the line is longer: the front stands over the unrest in wider windows too. */
-@media (max-width: 95.99rem) {
-  .watch:has(> .hive-slots) .stands {
-    flex-direction: column;
-    align-items: flex-end;
-    font-size: 0.8125rem;
-    line-height: 1.2;
-  }
-
-  .watch:has(> .hive-slots) .stands .unrest-mark {
-    width: 0.9375rem;
-    height: 0.9375rem;
-  }
 }
 
 @media (max-width: 40rem), (min-width: 48rem) and (max-width: 63.99rem) {
@@ -131,10 +105,6 @@
     gap: 0.4375rem;
   }
 
-  .watch:has(> .hive-slots) .choice button {
-    padding: 0 0.5rem;
-  }
-
   .watch:has(> .hive-slots) .limit button {
     padding: 0 0.375rem;
   }
@@ -145,10 +115,6 @@
 
   .hive-slots .slot .hive-cell {
     width: 1.75rem;
-  }
-
-  .hive-slots .more {
-    width: 1rem;
   }
 }
 
@@ -237,95 +203,6 @@
   flex: none;
   min-width: 6rem;
   min-height: 2.5rem;
-  font-size: 1rem;
-}
-
-/* ---------- The sheet: the two side by side. ---------- */
-
-.report-modal:has(> .second-sheet) {
-  grid-template-columns: minmax(0, 29rem);
-}
-
-.second-sheet h2 {
-  margin: 0 0 0.75rem;
-  text-align: center;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.875rem;
-  letter-spacing: -0.01em;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.second-sheet .second-soft {
-  font-size: 0.875rem;
-  color: var(--soft);
-}
-
-.second-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.second-pair .second-hive {
-  display: grid;
-  justify-items: center;
-  padding: 0.75rem 0.5rem;
-  font-weight: 400;
-  line-height: 1.5rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.second-pair .second-hive[aria-pressed='true'] {
-  border-width: 3px;
-  padding: calc(0.75rem - 1.5px) calc(0.5rem - 1.5px);
-  background: none;
-  color: var(--ink);
-}
-
-.second-pair .second-word {
-  font-size: var(--caption);
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
-.second-pair .hive-cell {
-  width: 6rem;
-  margin: 0.375rem 0;
-}
-
-.second-pair b {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.75rem;
-}
-
-.second-when {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--rule);
-}
-
-.second-when p {
-  margin: 0 0 0.375rem;
-  font-weight: 600;
-}
-
-.second-when .choice {
-  display: flex;
-}
-
-.second-when .choice button {
-  flex: 1 1 0;
-  min-height: 2.25rem;
-  font-size: 0.875rem;
-}
-
-.second-sheet .report-actions button {
-  flex: 1 1 0;
-  min-height: 2.75rem;
   font-size: 1rem;
 }
 

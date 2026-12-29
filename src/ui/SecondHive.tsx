@@ -1,23 +1,22 @@
 /**
- * The second hive (spec 09, The second hive; #602, #605). On the line over
- * the map, in every view, both hives stand as cells (`HiveSlots`), each in
- * the slot it keeps (#611): the one playing marked, the other pressed to change them about, which costs
- * nothing and the same press undoes. Beside them the way to the sheet that
- * sets the two side by side, larger, each pressed to play it, with the
- * choice of when they change places in a session. The slot is bought on the
- * Queen's sheet (`SlotRow`); bought and empty it is an open cell on the
- * line, which turns Plan to the hive that is to fill it (`Tree.tsx`).
- * `permits` answers for each.
+ * The hives among each other (spec 09, The second hive, The crossroads;
+ * #602, #605, #648). At the left of the line over the hive screen the row of
+ * places to be (`HiveSlots`): the crossroads by its own icon, then each hive
+ * as a cell, in the slot it keeps (#611). A hive's cell opens its map, the one
+ * at rest changing places with the other as it does, which costs nothing and
+ * the same press undoes; a slot bought and empty is a cell plainly not
+ * active, and opens the crossroads on the hive that is to fill it. One of
+ * them is marked: where the player is. On the crossroads itself the two
+ * stand again at its head (`Hives`), each pressed to plan it, with the choice
+ * of when they change places in a session. The slot is bought on the Queen's
+ * sheet (`SlotRow`). `permits` answers for each.
  */
-import { useSignal, type Signal } from '@preact/signals';
-import { bees, fallen, isBanished, offersSlot, permits, playing, shellOf, slotPrice, swapped, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
-import { D, fmt } from '../engine/num';
+import type { Signal } from '@preact/signals';
+import { fallen, offersSlot, permits, playing, shellOf, slotPrice, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
 import type { View } from './App';
-import { span } from './format';
-import { BeeMark, HoneyMark, JellyAmount } from './goodsArt';
+import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
-import { EmptyCell, HiveCell } from './HiveCell';
-import { Modal } from './Modal';
+import { CrossroadsMark, EmptyCell, HiveCell } from './HiveCell';
 import { sender } from './send';
 
 const SWAP: Intent = { type: 'swap' };
@@ -30,108 +29,84 @@ export interface HiveSlotsProps {
   dispatch: (action: Action) => void;
   now: () => number;
   view: Signal<View>;
-  /** Whether Plan is for the hive that is to fill the empty slot. */
+  /** Whether the crossroads are for the hive that is to fill the empty slot. */
   second: Signal<boolean>;
-  /** Turns Plan to it. */
+  /** Turns them to it. */
   onSecond: () => void;
 }
 
 export function HiveSlots({ state: s, dispatch, now, view, second, onSecond }: HiveSlotsProps) {
-  const open = useSignal(false);
-  if (s.second === null) return null;
-  const rests = s.second.hive === null ? null : playing(s, s.second.hive);
-  const planning = rests === null && second.value && view.value === 'tree';
+  const onMap = view.value !== 'crossroads';
+  const rests = resting(s);
+  const toMap = () => {
+    second.value = false;
+    view.value = 'hive';
+  };
+  const slot = s.second?.slot ?? 0;
   const plays = (
-    <button key={s.second.slot} type="button" class="slot" aria-pressed={!planning} aria-label={`The hive at ${within(shellOf(s))}, playing`} onClick={() => (second.value = false)}>
+    <button key={slot} type="button" class="slot" aria-pressed={onMap} aria-label={`The hive at ${within(shellOf(s))}, playing`} onClick={toMap}>
       <HiveCell state={s} />
     </button>
   );
   const other =
-    rests === null ? (
-      <button key={1 - s.second.slot} type="button" class="slot" aria-pressed={planning} aria-label="Plan a second hive" onClick={onSecond}>
+    s.second === null ? null : rests === null ? (
+      <button key={1 - slot} type="button" class="slot" aria-pressed={false} aria-label="Second hive, not begun" onClick={onSecond}>
         <EmptyCell />
       </button>
     ) : (
-      <button key={1 - s.second.slot} type="button" class="slot" aria-pressed={false} aria-label={`Swap to the hive at ${within(shellOf(rests))}`} disabled={permits(s, SWAP) !== true} onClick={() => sender(s, dispatch, now)(SWAP)}>
+      <button
+        key={1 - slot}
+        type="button"
+        class="slot"
+        aria-pressed={false}
+        aria-label={`Swap to the hive at ${within(shellOf(rests))}`}
+        disabled={permits(s, SWAP) !== true}
+        onClick={() => {
+          sender(s, dispatch, now)(SWAP);
+          toMap();
+        }}
+      >
         <HiveCell state={rests} />
       </button>
     );
   return (
-    <span class="hive-slots" role="group" aria-label="Hives">
-      {inSlots(s, plays, other)}
-      {rests !== null && (
-        <button type="button" class="more" aria-label="The two hives" aria-haspopup="dialog" onClick={() => (open.value = true)}>
-          <svg viewBox="0 0 10 6" aria-hidden="true">
-            <path d="M1 1l4 4 4-4" />
-          </svg>
-        </button>
-      )}
-      {open.value && rests !== null && <HivesSheet state={s} dispatch={dispatch} now={now} onClose={() => (open.value = false)} />}
+    <span class="hive-slots" role="group" aria-label="Crossroads and hives">
+      <button type="button" class="slot crossroads" aria-pressed={!onMap} aria-label="Crossroads" onClick={() => (view.value = 'crossroads')}>
+        <CrossroadsMark ready={fallen(s) && permits(s, { type: 'swarm' }) === true} />
+      </button>
+      {other === null ? plays : inSlots(s, plays, other)}
     </span>
   );
 }
 
-/** Both hives side by side, each pressed to play it, and when they change places in a session. */
-function HivesSheet({ state: s, dispatch, now, onClose }: Pick<HiveSlotsProps, 'state' | 'dispatch' | 'now'> & { onClose: () => void }) {
-  const send = sender(s, dispatch, now);
-  const may = permits(s, SWAP) === true;
+/** The hive at rest as it would play; null with none. */
+const resting = (s: GameState): GameState | null => (s.second?.hive ? playing(s, s.second.hive) : null);
+
+/** At the crossroads' head, with a slot for a second hive: both, each pressed to plan it, and when they swap in a session. One hive alone needs no choosing. */
+export function Hives({ state: s, send, second, onSecond, onFirst }: { state: GameState; send: (intent: Intent) => void; second: boolean; onSecond?: (() => void) | undefined; onFirst?: (() => void) | undefined }) {
+  if (s.second === null) return null;
+  const rests = resting(s);
   return (
-    <Modal class="report-modal" card="report second-sheet" label="Two hives" kind="hives" onDismiss={onClose} opensOn=".second-close">
-      <h2>Two hives</h2>
-      <div class="second-pair">
+    <div class="hives">
+      <div class="hives-pick" role="group" aria-label="The hive planned">
         {inSlots(
           s,
-          <Stands key="plays" state={s} on onPick={onClose} />,
-          <Stands
-            key="rests"
-            state={swapped(s)}
-            onPick={
-              may
-                ? () => {
-                    send(SWAP);
-                    onClose();
-                  }
-                : null
-            }
-          />,
+          <Planned key="plays" state={s} on={!second} onPick={() => onFirst?.()} />,
+          <Planned key="rests" state={rests} on={second} onPick={rests === null ? () => onSecond?.() : permits(s, SWAP) === true ? () => send(SWAP) : null} />,
         )}
       </div>
-      <When at={s.second!.swapsAt} send={send} />
-      <div class="report-actions">
-        <button type="button" class="second-close" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </Modal>
+      {rests !== null && <When at={s.second.swapsAt} send={send} />}
+    </div>
   );
 }
 
-/** One of the two hives as it stands, pressed to play it; `onPick` null where it can't be played now. */
-function Stands({ state: s, on = false, onPick }: { state: GameState; on?: boolean; onPick: (() => void) | null }) {
-  const shell = shellOf(s);
-  const cells = Object.values(s.map.cells);
-  const held = cells.filter((c) => c.side === 'hive').length;
-  const far = toHeart(s);
+/** One of the two at the crossroads' head: its cell, its shell, who leads it and how it stands; `state` null for the slot not filled, `onPick` null where it can't be turned to now. */
+function Planned({ state: s, on, onPick }: { state: GameState | null; on: boolean; onPick: (() => void) | null }) {
+  const far = s === null ? 0 : toHeart(s);
   return (
-    <button type="button" class="second-hive" aria-pressed={on} disabled={onPick === null} onClick={() => onPick?.()}>
-      <span class="second-word">{on ? 'Playing' : 'At rest'}</span>
-      <HiveCell state={s} />
-      <b>{shell.name}</b>
-      <span class="second-soft">{s.hero === null ? 'no Hero yet' : HERO_NAMES[s.hero.id]}</span>
-      <span>{fallen(s) ? isBanished(shell) : `${far} ${far === 1 ? 'cell' : 'cells'} from its heart`}</span>
-      <span>{`${held} of ${cells.length} cells`}</span>
-      <span>
-        <span class="goods-amount">
-          {fmt(s.honey)}
-          <HoneyMark />
-        </span>{' '}
-        <span class="goods-amount">
-          {fmt(D(bees(s).total))}
-          <BeeMark />
-        </span>
-        <span class="visually-hidden"> honey and bees</span>
-      </span>
-      <span class="second-soft">{`played ${span(s.hive.played)}`}</span>
+    <button type="button" class="planned" aria-pressed={on} disabled={onPick === null} onClick={() => onPick?.()}>
+      {s === null ? <EmptyCell /> : <HiveCell state={s} />}
+      <b>{s === null ? 'Second hive' : shellOf(s).name}</b> <span>{s === null ? 'not begun' : `${s.hero === null ? 'no Hero' : HERO_NAMES[s.hero.id]} · ${fallen(s) ? 'banished' : `${far} to its heart`}`}</span>
     </button>
   );
 }
@@ -142,20 +117,18 @@ const WHEN: readonly (readonly [SwapsAt, string])[] = [
 ];
 
 /** When the other hive takes over in a session. */
-function When({ at, send }: { at: SwapsAt; send: (intent: Intent) => void }) {
-  return (
-    <div class="second-when">
-      <p id="second-when">In a session, swap</p>
-      <span class="choice" role="group" aria-labelledby="second-when">
-        {WHEN.map(([swapsAt, words]) => (
-          <button key={swapsAt} type="button" aria-pressed={at === swapsAt} onClick={() => at !== swapsAt && send({ type: 'setSwapsAt', swapsAt })}>
-            {words}
-          </button>
-        ))}
-      </span>
-    </div>
-  );
-}
+const When = ({ at, send }: { at: SwapsAt; send: (intent: Intent) => void }) => (
+  <label class="hives-when">
+    <span>In a session, swap</span>{' '}
+    <select value={at} onChange={(e) => send({ type: 'setSwapsAt', swapsAt: (e.currentTarget as HTMLSelectElement).value as SwapsAt })}>
+      {WHEN.map(([swapsAt, words]) => (
+        <option key={swapsAt} value={swapsAt} selected={swapsAt === at}>
+          {words}
+        </option>
+      ))}
+    </select>
+  </label>
+);
 
 /** The slot on the Queen's sheet, under the powers: its price, then the way to plan what fills it, then that it is held. */
 export function SlotRow({ state: s, send, onPlan }: { state: GameState; send: (intent: Intent) => void; onPlan?: (() => void) | undefined }) {

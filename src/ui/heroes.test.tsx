@@ -190,7 +190,7 @@ describe('winning, growing and choosing a Hero', () => {
     app.host.dispatch({ type: 'endFocus', at: app.at() });
     app.host.dispatch({ type: 'dismiss', at: app.at() });
     app.pass(16);
-    app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => textOf(b) === 'Plan'));
+    app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => b.getAttribute('aria-label') === 'Crossroads'));
     app.click(group(app)!.querySelector('.hero-name'));
     app.click(inSheet(app, 'Matriarch'));
     app.click(inSheet(app, 'Lead the next hive'));

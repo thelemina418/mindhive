@@ -2,7 +2,7 @@
 /** The foot of the Tree and who leads on it (#577, #579): the next hive, following what is marked and who is chosen. */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
-import { TreePage } from './Tree';
+import { CrossroadsPage } from './Crossroads';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, HERO_ABILITIES, type GameState, type HeroId } from '../engine/engine';
@@ -15,7 +15,7 @@ function opened(state: GameState) {
   const root = document.createElement('div');
   document.body.append(root);
   const page = { root, state, click, heroes: [] as HeroId[] };
-  const draw = () => render(<TreePage state={page.state} dispatch={(a) => ((page.state = acted(page.state, a)), draw())} now={() => page.state.clock ?? 0} onHero={(id) => page.heroes.push(id)} />, root);
+  const draw = () => render(<CrossroadsPage state={page.state} dispatch={(a) => ((page.state = acted(page.state, a)), draw())} now={() => page.state.clock ?? 0} onHero={(id) => page.heroes.push(id)} />, root);
   async function click(name: string, at: string) {
     const button = [...root.querySelectorAll<HTMLElement>(`${at} button, ${at} .tree-cell`)].find((b) => text(b) === name || b.getAttribute('aria-label') === name);
     if (!button) throw new Error(`no ${name}`);
@@ -41,17 +41,19 @@ describe('the foot of the Tree (#579)', () => {
     const page = opened(onGamaliel());
     const next = () => text(page.root.querySelector('.next-hive .shell b'));
     expect(next()).toBe('Acherontia');
+    await page.click('The Tree choose the next shell', '.crossroads-shell');
     await page.click('Galleria', '.tree');
     await page.click('Mark Galleria', '.tree-readout');
     expect(next()).toBe('Galleria');
+    await page.click('Close', '.the-tree');
     await page.click('Swarm', '.foot-row');
     await page.click('Stay', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('gamaliel');
     await page.click('Swarm', '.foot-row');
     await page.click('Swarm to Galleria', '.swarm-sheet');
     expect(page.state.ladder.shell).toBe('lilith');
-    // The Tree marks the shell as the shell attempted now.
-    expect(page.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Galleria');
+    // The one shell shown is the one the hive is on now (#648).
+    expect(text(page.root.querySelector('.road-name'))).toBe('Galleria');
   });
 });
 

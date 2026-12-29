@@ -6,7 +6,7 @@
  * Queen, each under a caption; else one, who leads before the figure (#591).
  * Never in a box. What is chosen and marked moves nothing.
  */
-.tree-page {
+.crossroads-page {
   /* What is kept in it for a screen reader is placed within it, so it never lengthens the page past the screen (#591). */
   position: relative;
   /* Its padding within its width, so a phone's screen holds it whole (#471). */
@@ -17,13 +17,13 @@
   padding: 0.75rem 1rem 2rem;
 }
 
-.tree-sheet {
+.crossroads-grid {
   max-width: 38rem;
   margin: 0 auto;
 }
 
 @container (min-width: 44rem) {
-  .tree-sheet {
+  .crossroads-grid {
     display: grid;
     grid-template-columns: 17rem minmax(0, 1fr);
     /* The last takes what a taller figure leaves, so the groups stay together. */
@@ -32,11 +32,11 @@
     max-width: 58rem;
   }
 
-  .tree-sheet > .tree-group {
+  .crossroads-grid > .tree-group {
     grid-column: 2;
   }
 
-  .tree-sheet > .tree-left {
+  .crossroads-grid > .crossroads-shell {
     grid-area: 1 / 1 / 4 / 2;
     padding-bottom: 0;
   }
@@ -44,21 +44,21 @@
 
 /* The Tree in the map's place: it scrolls there, the line over it and the panel beside it staying. */
 @media (min-width: 48rem) and (min-height: 37.5rem) {
-  .frame[data-view='tree'] .hive {
+  .frame[data-view='crossroads'] .hive {
     grid-row: 1 / -1;
   }
 
-  .hive .tree-page {
+  .hive .crossroads-page {
     flex: 1 1 0;
     min-height: 0;
     padding: 0.75rem 0 0.5rem;
-    overflow-y: auto;
+    overflow: hidden auto;
   }
 }
 
 /* ---------- The groups. ---------- */
 
-.tree-sheet > * {
+.crossroads-grid > * {
   padding-bottom: 1.5rem;
 }
 
@@ -198,8 +198,8 @@
  * small: filled with its hue, its sigil on it in the mark colour of its
  * ground (hue means side). The next one, not open yet, is a faint wash of its hue, its
  * sigil soft; those past it are bare, with a question mark. The shell marked is on: filled with ink, its sigil in the
- * sheet's ground; the shell attempted now has a
- * band of honey inside its edge, where the hive is. The one chosen has a heavy line round it, drawn over its neighbours.
+ * sheet's ground; each hive
+ * stands on its own as a small cell of its Hero's. The one chosen has a heavy line round it, drawn over its neighbours.
  */
 .shell-tree {
   display: flex;
@@ -262,18 +262,26 @@
   stroke: var(--ground);
 }
 
-/* Where the hive is: its honey, which means its side everywhere, drawn again over the casing of a ring round it, so it is there chosen or not. */
+/* Each hive on its shell: a small cell at its corner, on its Hero's colour, cased in the sheet's ground. */
 .tree .here {
-  fill: none;
-  stroke: var(--honey);
-  stroke-width: 2.1;
-  stroke-linejoin: round;
+  color: var(--on-honey);
+  pointer-events: none;
 }
 
-/* A hive at rest: its band broken, a stroke to a side. */
-.tree-cell[data-rests] .here {
-  stroke-dasharray: 4.9 3.6;
-  stroke-dashoffset: -1.8;
+.tree .here .cell {
+  fill: var(--hero, var(--honey));
+  stroke: var(--ground);
+  stroke-width: 9;
+}
+
+.tree .here .none {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+}
+
+.tree .here .dot {
+  fill: currentColor;
 }
 
 /* One not met yet: the sheet's ground a shade darker, no hue and no sigil. */

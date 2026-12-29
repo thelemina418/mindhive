@@ -195,9 +195,9 @@ describe('the panel and the Tree by keyboard (#556)', () => {
     expect(await press(app, 'Escape')).toBe(false);
   });
 
-  it('t opens the Tree on its shell chosen, and m goes back to the map; before the first shell falls there is none', async () => {
+  it('c opens the crossroads on its first control, and m goes back to the map; before the first shell falls there is none', async () => {
     const early = playing(rich());
-    expect(await press(early, 't')).toBe(false);
+    expect(await press(early, 'c')).toBe(false);
     render(null, early.root);
     const s = rich();
     const app = playing({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } });
@@ -207,12 +207,12 @@ describe('the panel and the Tree by keyboard (#556)', () => {
     app.host.dispatch({ type: 'endFocus', at: app.at() });
     app.host.dispatch({ type: 'dismiss', at: app.at() });
     app.pass(16);
-    await press(app, 't');
+    await press(app, 'c');
     await new Promise((r) => setTimeout(r, 40));
-    expect(document.activeElement?.getAttribute('data-tree-cell')).toBe(app.root.querySelector('.tree-cell[aria-pressed="true"]')!.getAttribute('data-tree-cell'));
+    expect(document.activeElement).toBe(app.root.querySelector('.crossroads-page button'));
     await press(app, 'm');
     await new Promise((r) => setTimeout(r, 40));
-    expect(app.root.querySelector('.tree-page')).toBeNull();
+    expect(app.root.querySelector('.crossroads-page')).toBeNull();
     expect(at()).not.toBeNull();
   });
 });
