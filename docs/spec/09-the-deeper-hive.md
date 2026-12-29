@@ -1168,6 +1168,14 @@ From the author's play, 2026-12-29: the map, `Plan` and the hives' cells were ha
 - **Each hive stands on its shell on the Tree** as a small cell of its Hero's, where a band of honey said it.
 - **Keys**: `c` opens the crossroads (`t` still does), `m` the map.
 
+### Made exact: the crossroads by themselves (#650)
+
+From the author's play, 2026-12-29. No rule of play changes, and no save.
+
+- **The tending panel is not shown at the crossroads.** With a hive to begin, the page was about one hive and the panel about another. So nothing is raised from there.
+- **The Tree is drawn small on the button that opens it**: the shell the hive is on in its hue, the next ringed, the rest one quiet shade.
+- **Keys that go round**: `q` the places on the line over the map, `e` the screens, `Shift` the other way; `,` the Settings. Spec 02, **Keys**.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

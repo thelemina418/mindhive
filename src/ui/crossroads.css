@@ -203,9 +203,39 @@
   line-height: 1.375rem;
 }
 
-.tree-open {
+.way-in.tree-open {
   width: 100%;
   margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.tree-open span,
+.tree-open b {
+  display: block;
+}
+
+/* The Tree small: where the hive is, in its hue; the next ringed in ink; the rest one quiet shade. */
+.small-tree {
+  flex: none;
+  height: 5.5rem;
+}
+
+.small-tree .hex {
+  fill: color-mix(in srgb, var(--ink) 18%, var(--ground));
+}
+
+.small-tree .hex[data-small-at] {
+  fill: var(--hue);
+}
+
+.small-tree .next {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
 }
 
 /* ---------- A sphere's power. ---------- */

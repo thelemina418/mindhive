@@ -480,6 +480,12 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 | Key | Does |
 | --- | --- |
 | Arrows | Walk the map cell by cell (`mapKeys.ts`), from the cell last walked to when focus is on none |
+| `q`, `Shift` `q` | Round the places on the line over the map, as it draws them: the crossroads, then each hive, swapping to the one at rest; an empty slot is the crossroads for the hive to begin (#650) |
+| `c` | The crossroads, and back (#648) |
+| `e`, `Shift` `e` | Round the screens: the Hive, the Almanac, the Grimoire (#650) |
+| `m` | The map |
+| `,` | The Settings (#650) |
+| `p` | The panel, and back |
 | `Enter` | Keep the cell in the Inspector, or let it go |
 | `h` | The Heart, then her heart |
 | `f`, `Shift` `f` | The front's next cell in the aim's order, or the one before |
@@ -491,6 +497,7 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 | `1` to `9` | Raise that building, in the panel's order |
 | `?` | The sheet that lists the keys, as the map's `Keys` button |
 
+- **`q`, `c`, `e`, `m`, `,` and `?` act on every screen** (`ScreenKeys.tsx`; #650), each only once what it goes to is disclosed. The rest act on the hive screen, and at the crossroads none raises a building, for the panel is not there.
 - **A key does what a control does**, and asks `permits` as it does: `b`, `w` and the digits do nothing in a session.
 - **None acts** while a dialog is open, on a key a focused control has used, in a field typed into, or with Ctrl, Alt or Meta held. A slider keeps its arrows. A key held down walks, jumps and zooms on, and never raises or draws again.
 - **They can be turned off**, on the sheet or in the Settings (`Single keys · on`, `keys` in the save, version 45), for a screen reader or a voice that types letters. The arrows stay.

@@ -176,6 +176,20 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
   );
 }
 
+/** The Tree small, on the way in to it (#650): the shell the hive is on filled with its hue, the next ringed, the rest the shape they stand in. A shell off the Tree marks none. */
+export function SmallTree({ at, next }: { at: ShellId; next: ShellId | null }) {
+  const spheres = Object.keys(CELLS) as Sphere[];
+  return (
+    <svg class="small-tree" viewBox={SPAN} aria-hidden="true">
+      {spheres.map((shell) => {
+        const { x, y } = placeOf(shell);
+        return <polygon key={shell} class="hex" data-small-at={shell === at ? shell : undefined} style={shell === at ? { '--hue': lookOf({ id: shell }).hue } : undefined} points={hex(0.94)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} />;
+      })}
+      {next !== null && isSphere(next) && <polygon class="next" data-small-next={next} points={hex(0.88)} transform={`translate(${placeOf(next).x.toFixed(2)} ${placeOf(next).y.toFixed(2)})`} />}
+    </svg>
+  );
+}
+
 /** A hive on its shell: a small cell at the shell's corner with its Hero's emblem, on the Hero's colour, or the Heart's ring and dot on honey with none. */
 function Here({ at, hero, rests }: { at: Sphere; hero: HeroId | null; rests: boolean }) {
   const { x, y } = placeOf(at);

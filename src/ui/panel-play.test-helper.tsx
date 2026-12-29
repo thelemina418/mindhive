@@ -33,6 +33,7 @@ export function playing(state: GameState = opened(), start = 0) {
     host,
     root,
     selected,
+    view,
     at: () => t,
     pass,
     click(el: Element | null | undefined) {

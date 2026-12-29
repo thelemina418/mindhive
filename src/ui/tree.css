@@ -42,8 +42,13 @@
   }
 }
 
-/* The Tree in the map's place: it scrolls there, the line over it and the panel beside it staying. */
+/* The crossroads take the map's place and the panel's (#650): the page scrolls there, the line over it staying. */
 @media (min-width: 48rem) and (min-height: 37.5rem) {
+  .frame[data-view='crossroads'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hive' 'foot';
+  }
+
   .frame[data-view='crossroads'] .hive {
     grid-row: 1 / -1;
   }

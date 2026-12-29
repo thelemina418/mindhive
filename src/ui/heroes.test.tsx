@@ -183,7 +183,7 @@ describe('winning, growing and choosing a Hero', () => {
     expect(app.host.state.value.hero!.slots).toHaveLength(3);
   });
 
-  it('once the hive has played, chooses for the next, with the Tree open too', () => {
+  it('once the hive has played, chooses for the next, from the crossroads too', () => {
     const app = playing(led('warrior', 'warCry', 'charge'));
     app.host.dispatch(focus);
     app.pass(15 * 60_000);
@@ -191,7 +191,7 @@ describe('winning, growing and choosing a Hero', () => {
     app.host.dispatch({ type: 'dismiss', at: app.at() });
     app.pass(16);
     app.click([...app.root.querySelectorAll('.watch button, .hive button')].find((b) => b.getAttribute('aria-label') === 'Crossroads'));
-    app.click(group(app)!.querySelector('.hero-name'));
+    app.click([...app.root.querySelectorAll('.crossroads-page button')].find((b) => b.textContent === 'Abilities'));
     app.click(inSheet(app, 'Matriarch'));
     app.click(inSheet(app, 'Lead the next hive'));
     expect(app.host.state.value.hero!.id).toBe('warrior');

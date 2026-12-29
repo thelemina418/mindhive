@@ -1,11 +1,11 @@
 /**
  * The crossroads (spec 09, Made exact: the crossroads; #648; ADR 0027): the
  * view of the hive screen where every hive is planned, in the map's place,
- * the panel kept beside it (#504). It has its own icon on the line over it,
+ * and the tending panel's too (#650). It has its own icon on the line over it,
  * left of the hives (`HiveSlots`). With a slot for a second hive, both stand
  * at its head, each pressed to plan it (`Hives`). Under them, at the left,
  * the one shell the hive is on, the next one, and the way to the Tree, a
- * sheet, where the next is marked (`TreeSheet`). At the right, each under a
+ * sheet, where the next is marked (`TreeSheet`), with the Tree drawn small on it. At the right, each under a
  * caption, and in one column before the shell: who leads and what each
  * ability does (`HeroPick`); the vow (`Vows`, #623); and the Queen, whose
  * powers are every hive's (`Queen`, #584). At its foot, always in view, what
@@ -24,7 +24,7 @@ import { HeroPick } from './HeroPick';
 import { QueenPlace } from './Queen';
 import { Hives } from './SecondHive';
 import { sender } from './send';
-import { creatureLine } from './ShellTree';
+import { creatureLine, SmallTree } from './ShellTree';
 import { lookOf } from './sigils';
 import { Swarm } from './Swarm';
 import { PowerOf, TreeSheet } from './TreeSheet';
@@ -101,7 +101,10 @@ function Road({ state: s, send, second }: { state: GameState; send: ReturnType<t
         </div>
       )}
       <button type="button" class="way-in tree-open" aria-haspopup="dialog" onClick={() => (open.value = true)}>
-        <b>The Tree</b> <span>{second ? 'choose where it begins' : 'choose the next shell'}</span>
+        <SmallTree at={at.id} next={second ? null : to.id} />
+        <span>
+          <b>The Tree</b> <span>{second ? 'choose where it begins' : 'choose the next shell'}</span>
+        </span>
       </button>
       {open.value && <TreeSheet state={s} send={send} onClose={() => (open.value = false)} />}
     </section>

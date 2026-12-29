@@ -130,7 +130,7 @@ describe('the places on the line over the map (#504, #648)', () => {
     expect(root.querySelector('.watch .hive-slots')).toBeNull();
   });
 
-  it('puts the crossroads in the map’s place with the panel and the line kept, and the map back again', async () => {
+  it('puts the crossroads in the map’s place and the panel’s, the line kept, and the map back again', async () => {
     const app = draw(fell());
     const pressed = () => [...app.root.querySelectorAll('.watch .slot[aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
     expect([...app.root.querySelectorAll('.views button')].map(text)).not.toContain('Crossroads');
@@ -140,7 +140,7 @@ describe('the places on the line over the map (#504, #648)', () => {
     expect(pressed()).toEqual(['Crossroads']);
     expect(app.root.querySelector('main.hive .crossroads-shell')).not.toBeNull();
     expect(app.root.querySelector('svg.map')).toBeNull();
-    expect(app.root.querySelector('.column .panel')).not.toBeNull();
+    expect(app.root.querySelector('.column')).toBeNull(); // The page may be about the other hive (#650).
     // The line there is the page's title: what is about the map is gone from it (#591), and back with the map.
     expect(text(app.root.querySelector('.watch'))).toBe('Crossroads');
     // The hive is still the screen the strip marks.
@@ -148,6 +148,7 @@ describe('the places on the line over the map (#504, #648)', () => {
     await app.click('The hive at Galleria, playing');
     expect(text(app.root.querySelector('.watch .stands'))).toBe(stands);
     expect(app.root.querySelector('svg.map')).not.toBeNull();
+    expect(app.root.querySelector('.column .panel')).not.toBeNull();
     expect(app.root.querySelector('.crossroads-shell')).toBeNull();
   });
 });

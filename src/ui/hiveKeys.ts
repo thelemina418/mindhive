@@ -1,7 +1,7 @@
 /**
  * The hive screen's keys (#524): what each key does wherever focus is on
- * the screen, read from the key alone. The walk from a focused cell is
- * `mapKeys.ts`'s, and what a key acts on `HiveKeys.tsx`'s. Pure.
+ * the screen, and those that act on every screen (#650), read from the key alone. The walk from a focused cell is
+ * `mapKeys.ts`'s, and what a key acts on `HiveKeys.tsx`'s and `ScreenKeys.tsx`'s. Pure.
  */
 import { demonReadings, depthOf, HEART, heartOf, shellOf, strikePlanOf, type GameState } from '../engine/engine';
 import { isArrow, type Arrow } from './mapKeys';
@@ -15,7 +15,8 @@ export type KeyAct =
   | { readonly act: 'zoom'; readonly by: number }
   | { readonly act: 'jump'; readonly to: Jump; readonly back: boolean }
   | { readonly act: 'raise'; readonly nth: number }
-  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'crossroads' | 'swap' };
+  | { readonly act: 'places' | 'screens'; readonly back: boolean }
+  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'crossroads' | 'swap' | 'settings' };
 
 /** Where a jump goes: the hearts, the cells of the front, or the shell's demons. */
 export type Jump = 'heart' | 'front' | 'demon';
@@ -48,6 +49,9 @@ export function readKey(e: Pressed, on: boolean): KeyAct | null {
   if (key === 'p') return { act: 'panel' };
   if (key === 'm') return { act: 'map' };
   if (key === 'c' || key === 't') return { act: 'crossroads' };
+  if (key === 'q') return { act: 'places', back: e.shiftKey };
+  if (key === 'e') return { act: 'screens', back: e.shiftKey };
+  if (key === ',') return { act: 'settings' };
   if (key === 's') return { act: 'swap' };
   if (key === '?') return { act: 'help' };
   return /^[1-9]$/.test(key) ? { act: 'raise', nth: Number(key) - 1 } : null;
@@ -64,8 +68,8 @@ export function stopsOf(state: GameState, to: Jump): readonly string[] {
     .sort((a, b) => deep(a) - deep(b));
 }
 
-/** The cell a jump goes to from `from`: the next of `stops` round from it, or the one before (`back`); the first (or the last) from anywhere else; null with none. */
-export function nextStop(stops: readonly string[], from: string | null, back: boolean): string | null {
+/** Where a jump, or a key that goes round places or screens, goes from `from`: the next of `stops` round from it, or the one before (`back`); the first (or the last) from anywhere else; null with none. */
+export function nextStop<T extends string>(stops: readonly T[], from: T | null, back: boolean): T | null {
   const at = from === null ? -1 : stops.indexOf(from);
   if (at === -1) return (back ? stops.at(-1) : stops[0]) ?? null;
   return stops[(at + (back ? -1 : 1) + stops.length) % stops.length] ?? null;
