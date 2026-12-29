@@ -8441,3 +8441,9 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Fixed**: the author heard no chime in Safari. The game made its sound on Begin and never asked for it to start, which Chrome does unasked and Safari, by all signs, does not. Now any click or key asks, so a page reloaded mid-session is covered too. Turning the chime on sounds it.
 
 **Not tested**: the fix in Safari itself. WebKit on Linux starts sound with no click at all, so it could not show the fault.
+
+## 632: what a shared link shows
+
+**Built**: a description on the page, and a card with a picture (`public/share.png`): Acherontia mid-session, from a hive the plain player played, so no one's save. A link shows it from the first release that carries it.
+
+**Held**: the README, until early access (#635), as the public address still serves the game as built.
