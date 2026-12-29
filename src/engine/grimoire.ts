@@ -25,7 +25,7 @@ import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Dance floor', 'Pollen', 'Ability', 'Comb', 'Work', 'Hero', 'Warrior', 'Architect', 'Matriarch', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Second hive', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Dance floor', 'Pollen', 'Ability', 'Comb', 'Work', 'Hero', 'Warrior', 'Architect', 'Matriarch', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Crossroads', 'Swarm', 'Second hive', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -132,7 +132,8 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   Swarm: flagged('Swarm'),
   Ladder: flagged('Swarm'),
   'Queen power': flagged('Swarm'),
-  // From the first defeat: the mark, the shell's completion and the second hive's slot are on Plan, which the defeats open.
+  // From the first defeat: the mark, the shell's completion and the second hive's slot are at the crossroads, which the defeats open.
+  Crossroads: (s) => s.ladder.defeats.length > 0,
   Mark: (s) => s.ladder.defeats.length > 0,
   Completion: (s) => s.ladder.defeats.length > 0,
   'Second hive': (s) => s.ladder.defeats.length > 0,

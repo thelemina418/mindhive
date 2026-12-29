@@ -34,24 +34,13 @@
   padding: 0.5rem 1rem 0;
 }
 
-/* The line over the map (`Watch.tsx`, #504): the hive's two views at its left, the front and the shell's unrest at its right, one height whatever it holds. */
+/* The line over the map (`Watch.tsx`, #504): the crossroads and the hives at its left, the front and the shell's unrest at its right, one height whatever it holds. */
 .watch {
   flex: none;
   min-height: 2rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.watch .choice {
-  flex: none;
-}
-
-.watch .choice button {
-  height: 1.875rem;
-  padding: 0 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1;
 }
 
 /* The aim: its name in soft ink, and the one control that chooses it, no wider than its longest word. */
@@ -122,7 +111,7 @@
   }
 }
 
-/* A phone, or a narrow map beside the panel: the front and the unrest under the views and the aim. */
+/* A phone, or a narrow map beside the panel: the front and the unrest under the places and the aim. */
 @media (max-width: 40rem), (min-width: 48rem) and (max-width: 63.99rem) {
   .watch {
     flex-wrap: wrap;

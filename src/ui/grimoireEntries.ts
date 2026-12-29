@@ -196,7 +196,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       `At level ${TUNING.abilities.level} each building offers two abilities, always the same two. One of them may be taken for ${TUNING.abilities.price} pollen, for this hive, and is never swapped. The offer waits until it is taken.`,
       'The building’s symbol opens them: honey when one can be paid for, ink once taken.',
-      'Once the shell of a building’s own planet is banished, that building may have both. Sphere powers, under Plan, lists which.',
+      'Once the shell of a building’s own planet is banished, that building may have both. The Tree, at the crossroads, shows which.',
     ],
   },
   Comb: {
@@ -324,39 +324,46 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       'Each has its own shell, Hero, honey and buildings. Royal jelly, Queen powers, renown and sphere powers serve both.',
     ],
   },
+  Crossroads: {
+    title: 'Crossroads',
+    body: [
+      'Where a hive is planned: its icon stands over the map, left of the hives, and turns to honey once the shell is banished. Beside it each hive is a cell, its Hero on one half and its shell on the other, and opens its own map.',
+      'Here you choose who leads the next hive and the vow it takes, and on the Tree the shell it goes to. The Queen is here too.',
+    ],
+  },
   Swarm: {
     title: 'Swarm',
     body: [
-      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, at the foot of Plan, beside the map, even from a shell still standing, which pays no bounty. The hive never leaves by itself.',
+      'The hive leaving its shell for the marked shell. Once any shell is banished you may swarm in tending, at the foot of the crossroads, even from a shell still standing, which pays no bounty. The hive never leaves by itself.',
       'Honey, buildings, combs and ground are left behind. Royal jelly, habits and planet time go with the hive.',
     ],
   },
   Mark: {
     title: 'Mark',
-    body: ['The shell the next swarm goes to, set under Plan in any tending. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The foot of Plan says where the next hive goes, and who leads it.'],
+    body: ['The shell the next swarm goes to, set on the Tree at any time. Unless you mark another, it is the highest open shell, so a first banishing leads on to the shell it opens. The foot of the crossroads says where the next hive goes, and who leads it.'],
   },
   Ladder: {
     title: 'Ladder',
-    body: ['The order in which shells open, drawn under Plan. Each holds harder than the last. The Gate, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
+    body: ['The order in which shells open, drawn as the Tree, which the crossroads open. Each holds harder than the last. The Gate, the first, is open from the start; every other shell opens when the one before it is first banished, never on royal jelly; any shell already banished may be marked again.'],
   },
   'Queen power': {
     title: 'Queen power',
     body: [
-      `A permanent gift to the hive, one a building, bought with royal jelly in any tending, from the Queen under Plan. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
+      `A permanent gift to the hive, one a building, bought with royal jelly in any tending, from the Queen at the crossroads. Each level multiplies by ${TUNING.queen.gives} what that building’s bees do, at once and in every hive after; the swarm never clears it.`,
       `The first level costs ${TUNING.queen.price} royal jelly, and each after ×${TUNING.queen.growth} the last. A building’s power is offered once a shell has let you raise it.`,
     ],
   },
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship taken under Plan on a shell already banished, a level at a time, I to ${roman(VOW_LEVELS)}. The shell holds as the one that many places up. Each level pays ×${TUNING.vows.pays} that shell’s first bounty, once.`,
+      `A hardship taken at the crossroads on a shell already banished, a level at a time, I to ${roman(VOW_LEVELS)}. The shell holds as the one that many places up. Each level pays ×${TUNING.vows.pays} that shell’s first bounty, once.`,
       `Each level adds a rule: ${VOW_RULES.map((rule) => vowRule(rule).replace(/^./, (c) => c.toLowerCase())).join('; ')} after ${TUNING.vows.returns / 60} minutes, unless every cell beside is held.`,
     ],
   },
   Achievement: {
     title: 'Achievement',
     body: [
-      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. Sphere powers, under Plan, lists them all, and the return report names one as it is won.',
+      'A deed done once on the ladder, such as a shell taken under a vow. Each multiplies one rate the hive already has by a little, for good. The foot of the Tree lists them all, and the return report names one as it is won.',
       'Nothing waits on one, and no swarm takes one away.',
     ],
   },
@@ -386,7 +393,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Sphere power',
     body: [
       `What banishing a shell leaves the hive for good. Regnum is the first: each new hive starts with extra cells. One comes with ${nameOf('lilith')}’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on.`,
-      `The shells past ${nameOf('lilith')} each let one building have both of its abilities. Sphere powers, under Plan, lists them all.`,
+      `The shells past ${nameOf('lilith')} each let one building have both of its abilities. The Tree, at the crossroads, shows each beside its shell.`,
     ],
   },
 };

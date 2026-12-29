@@ -49,8 +49,10 @@ async function treeFrom(start: GameState) {
   await click('Tend');
   tab.dispatch({ type: 'swarm', at: b.now() });
   drawn.redraw();
-  await click('Plan');
+  await click('Crossroads');
+  /** Opens the Tree where it isn't, and chooses the shell of that name on it. */
   const tap = async (name: string) => {
+    if (drawn.root.querySelector('.the-tree') === null) await click('The Tree choose the next shell');
     drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     drawn.redraw();
@@ -82,7 +84,7 @@ const vow = (root: Element) => {
 /** The six levels, each its words, and whether it is kept, the next, or later. */
 const levels = (root: Element) => [...group(root, 'Vow')!.querySelectorAll('.vow-levels li')].map((li) => `${li.getAttribute('data-is')}: ${text(li)}`);
 
-describe('the vow under Plan (spec 09, Made exact: one vow; #623)', () => {
+describe('the vow at the crossroads (spec 09, Made exact: one vow; #623)', () => {
   it('is read from the first fall, with nothing to press while the shell marked is not banished', async () => {
     const app = await treeFrom(lastCell());
     expect(vow(app.root)).toEqual({ says: 'No vow here Acherontia is not banished yet. A vow is for a shell that is.', button: 'Take', may: false });
@@ -93,7 +95,7 @@ describe('the vow under Plan (spec 09, Made exact: one vow; #623)', () => {
 
   it('says what each level adds and pays, after the Hero', async () => {
     const app = await onLilithAgain(1);
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Shells', 'Sphere powers', 'Vow', 'Queen']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Shell', 'Vow', 'Queen']);
     expect(levels(app.root)).toEqual([
       'kept: I2 more demonskept',
       'next: IIUnrest starts 4 higher+60 royal jelly',
@@ -119,7 +121,7 @@ describe('the vow under Plan (spec 09, Made exact: one vow; #623)', () => {
     const app = await treeFrom(lastCell());
     await app.tap('Galleria');
     await app.click('Mark Galleria');
-    const lilith = () => text(group(app.root, 'Shells')!.querySelector('.tree-defeats'));
+    const lilith = () => text(app.root.querySelector('.tree-defeats'));
     // Beaten once: 30 × 0.25 is 8, rounded.
     expect(lilith()).toBe('banished 1 · bounty 8 royal jelly');
     await app.click('Take');
@@ -149,11 +151,11 @@ describe('the vow under Plan (spec 09, Made exact: one vow; #623)', () => {
     await app.click('Swarm');
     await app.click('Swarm to a fresh Galleria');
     expect(app.tab.state.value.vow).toBe(1);
-    await app.click('Plan');
+    await app.click('Crossroads');
     expect(text(group(app.root, 'Vow')!.querySelector('.tree-head span'))).toBe('This hive: I');
     expect(vow(app.root).button).toBe('Set aside');
     // The shell attempted reads what its fall pays now, under the vow bound: a retake's 2, and 30 for the vow.
     await app.tap('Galleria');
-    expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toMatch(/here now ?banished 2 · bounty 32 royal jelly/);
+    expect(text(app.root.querySelector('.tree-readout'))).toMatch(/here now ?banished 2 · bounty 32 royal jelly/);
   });
 });

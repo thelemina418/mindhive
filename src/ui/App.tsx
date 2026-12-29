@@ -26,7 +26,7 @@ import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
 import { BeeMark, HoneyMark } from './goodsArt';
 import { Jelly } from './Jelly';
-import { TreePage } from './Tree';
+import { CrossroadsPage } from './Crossroads';
 import { Watch } from './Watch';
 import { Moved } from './Moved';
 import { disclose, pageDisclosure } from './disclosure';
@@ -44,8 +44,8 @@ import { TakeDown } from './TakeDown';
 import { cellsFor, type Held } from './heldWork';
 import { HeldWork } from './HeldWork';
 
-/** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
-export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
+/** The screen shown: the hive, or the crossroads, the Almanac or the Grimoire once disclosed. */
+export type View = 'hive' | 'crossroads' | 'almanac' | 'grimoire';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -78,7 +78,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * beside the bees (#504). The honesty and
  * return reports, while owed, are a modal over the whole screen on every
  * screen (#324). The Almanac holds the save controls, and
- * the Grimoire comes with it. From the first defeat the Tree, where the next attempt is
+ * the Grimoire comes with it. From the first defeat the crossroads, where the next attempt is
  * planned in any tending (spec 06, Between shells; ADR 0027), is the hive screen's other view:
  * it takes the map's place, with the panel kept beside it (#504). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
@@ -140,20 +140,20 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
-  // The Tree from the first defeat, where the next attempt is planned (spec 06, Between shells).
+  // The crossroads from the first defeat, where the next attempt is planned (spec 06, Between shells).
   const tree = showsSwarm(s);
-  const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
-  const onHive = screen === 'hive' || screen === 'tree';
-  // Whether Plan is for the hive that is to fill the second slot (#605), until the page is left; its shell is marked as it turns to it, so what Plan reads is what is set. UI state, never saved.
+  const screen = !almanac || (view.value === 'crossroads' && !tree) ? 'hive' : view.value;
+  const onHive = screen === 'hive' || screen === 'crossroads';
+  // Whether the crossroads are for the hive that is to fill the second slot (#605), until they are left; its shell is marked as they turn to it, so what they read is what is set. UI state, never saved.
   const second = useSignal(false);
-  const forSecond = second.value && screen === 'tree' && s.second !== null && s.second.hive === null;
+  const forSecond = second.value && screen === 'crossroads' && s.second !== null && s.second.hive === null;
   useLayoutEffect(() => {
     if (!forSecond) second.value = false;
   }, [forSecond, second.value]);
   const onSecond = () => {
     send({ type: 'mark', shell: secondTo(s) });
     second.value = true;
-    view.value = 'tree';
+    view.value = 'crossroads';
   };
   // The takeover last closed, by the run it was in: until then the block under the map says the hive has moved (#606). UI state, never saved.
   const movedSeen = useSignal<string | null>(null);
@@ -254,7 +254,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           </p>
           {almanac && (
             <nav class="views" aria-label="Screens">
-              {/* The Tree is a view of this one, beside the map (`Watch.tsx`; #504). */}
+              {/* The crossroads are a view of this one, in the map's place (`Watch.tsx`; #504). */}
               <button type="button" aria-pressed={onHive} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
@@ -290,8 +290,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <div class="frame" data-view={screen}>
           <main class="hive">
             <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} second={second} onSecond={onSecond} />
-            {screen === 'tree' ? (
-              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} second={forSecond} onSecond={onSecond} />
+            {screen === 'crossroads' ? (
+              <CrossroadsPage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} second={forSecond} onSecond={onSecond} onFirst={() => (second.value = false)} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -333,7 +333,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <Moved state={s} onClose={() => (movedSeen.value = moved)} />
             ) : inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
-            <Named state={s} named={happenings.named} onTree={() => (view.value = 'tree')} />
+            <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} tree={tree} open={keysOpen} />

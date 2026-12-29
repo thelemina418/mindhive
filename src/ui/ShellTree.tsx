@@ -14,13 +14,15 @@
  * round it, cased in the sheet's ground, and the one pointed at a lighter one,
  * the same on whatever stands under them. Choosing a cell reads it
  * beside the figure: its name, the enemy of bees it is, its defeats and bounty, with `Mark`, or `Marked`
- * on the shell marked: one always is (#577). The shell attempted now
- * has a band of honey inside its edge: honey is the hive's side, and it is there; where a hive is at rest the band is broken (#602). Every number is a pure engine readout (`shellReadout`), and
+ * on the shell marked: one always is (#577). Each hive stands on its shell as a small cell of its Hero's, as on
+ * the line over the map, the one at rest too (#648). Drawn on the Tree's sheet (`TreeSheet`). Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
 import { useState } from 'preact/hooks';
-import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, shellById, shellReadout, type GameState, type Intent, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
+import type { ComponentChildren } from 'preact';
+import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, shellById, shellReadout, type GameState, type HeroId, type Intent, type NamedShellId, type ShellId, type ShellReadout } from '../engine/engine';
 import { JellyAmount } from './goodsArt';
+import { CELL, EmblemMark } from './heroArt';
 import { Sigil } from './mapArt';
 import { lookOf } from './sigils';
 
@@ -90,13 +92,22 @@ function beyond(s: GameState): ShellId | null {
 }
 
 /** The shell read as the Tree opens: the one marked, else the one attempted; Lilith from the threshold. */
-function opensOn(s: GameState): ShellId {
+export function opensOn(s: GameState): ShellId {
   const at = ladderReadout(s).find((c) => c.marked)?.shell ?? s.ladder.shell;
   return at === 'propylaia' ? 'lilith' : isSphere(at) ? at : (beyond(s) ?? 'thaumiel');
 }
 
-export function ShellTree({ state: s, send }: { state: GameState; send: Send }) {
-  const [selected, select] = useState<ShellId>(() => opensOn(s));
+export interface ShellTreeProps {
+  state: GameState;
+  send: Send;
+  /** The shell read, and what chooses it. */
+  selected: ShellId;
+  select: (shell: ShellId) => void;
+  /** What more is said of it, under its readout. */
+  children?: ComponentChildren;
+}
+
+export function ShellTree({ state: s, send, selected, select, children }: ShellTreeProps) {
   const [pointed, point] = useState<ShellId | null>(null);
   const past = beyond(s);
   const cells = ladderReadout(s).filter((r) => isSphere(r.shell));
@@ -136,7 +147,6 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
               }}
             >
               <polygon class="hex" points={hex(1)} />
-              {(r.here || r.rests) && <Here />}
               {r.known ? (
                 <Sigil strokes={sigil} size={R * 1.12} width={1} />
               ) : (
@@ -148,8 +158,9 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
           );
         })}
         {/* Over every cell, so no neighbour covers them: the one pointed at or focused, then the one chosen. */}
-        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" here={pointed === s.ladder.shell} />}
-        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} here={selected === s.ladder.shell} />}
+        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" />}
+        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} />}
+        {cells.map((r) => (r.here || r.rests) && <Here key={r.shell} at={r.shell as Sphere} hero={(r.here ? s.hero : s.second?.hive?.hero)?.id ?? null} rests={r.rests} />)}
       </svg>
       {past !== null && (
         // Off the Tree, and still where a hive may go: marked from here, as nothing else would mark it again.
@@ -159,21 +170,38 @@ export function ShellTree({ state: s, send }: { state: GameState; send: Send }) 
       )}
       <div class="tree-beside">
         <Readout state={s} reading={shellReadout(s, selected)} send={send} />
+        {children}
       </div>
     </div>
   );
 }
 
-/** The band of honey inside the edge of the cell the hive is on. */
-const Here = () => <polygon class="here" points={hex(0.85)} />;
+/** A hive on its shell: a small cell at the shell's corner with its Hero's emblem, on the Hero's colour, or the Heart's ring and dot on honey with none. */
+function Here({ at, hero, rests }: { at: Sphere; hero: HeroId | null; rests: boolean }) {
+  const { x, y } = placeOf(at);
+  return (
+    <g class="here" data-hive-at={at} data-hero={hero ?? undefined} data-rests={rests || undefined} transform={`translate(${(x + 0.62 * R).toFixed(2)} ${(y - 0.66 * SIDE).toFixed(2)}) scale(.075)`} aria-hidden="true">
+      <path class="cell" d={CELL} />
+      {hero === null ? (
+        <g class="none" transform="scale(.6)">
+          <circle r={34} />
+          <circle class="dot" r={9} />
+        </g>
+      ) : (
+        <g transform="scale(.75)">
+          <EmblemMark hero={hero} />
+        </g>
+      )}
+    </g>
+  );
+}
 
-/** A line round a cell, along the edges it shares, cased in the sheet's ground, and on the cell the hive is on in its honey. */
-function Ring({ of, look, here }: { of: Sphere; look: string; here: boolean }) {
+/** A line round a cell, along the edges it shares, cased in the sheet's ground. */
+function Ring({ of, look }: { of: Sphere; look: string }) {
   const { x, y } = placeOf(of);
   return (
     <g class={`tree-ring ${look}`} data-ring={of} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} aria-hidden="true">
       <polygon class="case" points={hex(0.99)} />
-      {here && <Here />}
       <polygon class="line" points={hex(0.99)} />
     </g>
   );

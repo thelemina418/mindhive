@@ -1,7 +1,6 @@
 /**
- * The line over the map (#504): at its left the two views of the hive, `Map`
- * and `Plan`, once a shell has fallen, both hives, once there is a
- * slot for a second (`HiveSlots`; #605), and the aim (spec 04, Orders; #556),
+ * The line over the hive screen (#504): at its left, once a shell has
+ * fallen, the places to be, the crossroads and each hive (`HiveSlots`; #605, #648), and the aim (spec 04, Orders; #556),
  * chosen from its four in tending and read in a session, and on a shell that
  * sends surges how far the two arms may raise its unrest (#563, #580): no
  * higher than it is, up to a number, or freely; at its right what
@@ -13,8 +12,8 @@
  * come (`unrestArt.tsx`), in words for a screen reader; pointed at, it rings
  * the cells that surge would strike. It keeps
  * its place and its height in every mode, so nothing under it moves. On the
- * Tree all of that is gone, for it is about the map: the two views keep their
- * place, and the page's title stands beside them (#591).
+ * crossroads all of that is gone, for it is about the map: the places keep
+ * theirs, and the page's title stands beside them (#591).
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
@@ -51,12 +50,12 @@ export function moverWords(state: GameState): string | null {
 export interface WatchProps {
   state: GameState;
   view: Signal<View>;
-  /** Whether the Tree is a view yet. */
+  /** Whether the crossroads are a view yet. */
   tree: boolean;
   dispatch: (action: Action) => void;
   now: () => number;
   pointing: Pointing;
-  /** Whether Plan is for the hive that is to fill the empty slot, and what turns it to that (#605). */
+  /** Whether the crossroads are for the hive that is to fill the empty slot, and what turns them to that (#605). */
   second: Signal<boolean>;
   onSecond: () => void;
 }
@@ -132,21 +131,10 @@ function LimitChoice({ state: s, dispatch, now, unrest }: Pick<WatchProps, 'stat
 }
 
 export function Watch({ state: s, view, tree, dispatch, now, pointing, second, onSecond }: WatchProps) {
-  const at = (to: 'hive' | 'tree', name: string) => (
-    <button type="button" aria-pressed={(view.value === 'tree') === (to === 'tree')} onClick={() => (view.value = to)}>
-      {name}
-    </button>
-  );
   return (
     <div class="watch" {...rowPointing(pointing)}>
-      {tree && (
-        <span class="choice" role="group" aria-label="Hive view">
-          {at('hive', 'Map')}
-          {at('tree', 'Plan')}
-        </span>
-      )}
-      <HiveSlots state={s} dispatch={dispatch} now={now} view={view} second={second} onSecond={onSecond} />
-      {view.value === 'tree' ? <h1 class="tree-title">{second.value ? 'Plan your second hive' : 'Plan your next hive'}</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
+      {tree && <HiveSlots state={s} dispatch={dispatch} now={now} view={view} second={second} onSecond={onSecond} />}
+      {view.value === 'crossroads' ? <h1 class="tree-title">Crossroads</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
     </div>
   );
 }

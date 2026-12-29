@@ -32,7 +32,7 @@ export interface HiveKeysProps {
   onWork: (cell: string) => void;
   /** Asks whether to take down the Work on a cell. */
   onDown: (cell: string) => boolean;
-  /** The view shown, and whether the Tree is one yet. */
+  /** The view shown, and whether the crossroads are one yet. */
   view: Signal<View>;
   tree: boolean;
   /** Whether the sheet of keys is open. */
@@ -48,8 +48,8 @@ function takes(el: Element | null, act: KeyAct): boolean {
 /** Moves focus to the map's one stop in the tab order: the cell last focused, else the one selected, else the Heart. */
 export const toMap = (): void => document.querySelector<SVGElement>('svg.map [data-cell][tabindex="0"]')?.focus();
 
-/** Moves focus to the Tree's shell chosen. */
-const toTree = (): void => document.querySelector<SVGElement>('.tree-page .tree-cell[aria-pressed="true"]')?.focus();
+/** Moves focus to the crossroads' first control. */
+const toCrossroads = (): void => document.querySelector<HTMLElement>('.crossroads-page button:not(:disabled)')?.focus();
 
 export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, onDown, view, tree, open }: HiveKeysProps) {
   const act = (does: KeyAct): boolean => {
@@ -58,26 +58,26 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, on
     const send = sender(state, dispatch, now);
     const here = cellAt(document.activeElement);
     const panel = document.querySelector('.column .panel');
-    const page = document.querySelector('.tree-page');
+    const page = document.querySelector('.crossroads-page');
     if (does.act === 'help') open.value = true;
     else if (does.act === 'swap') {
       if (!state.second?.hive) return false;
       send({ type: 'swap' });
     } else if (does.act === 'panel') {
-      // From the panel back to where it came from: the map, or the Tree in its place.
-      if (panel?.contains(document.activeElement)) (page === null ? toMap : toTree)();
+      // From the panel back to where it came from: the map, or the crossroads in its place.
+      if (panel?.contains(document.activeElement)) (page === null ? toMap : toCrossroads)();
       else (stayed.current?.isConnected ? stayed.current : panel === null ? null : controlsIn(panel)[0])?.focus();
     } else if (does.act === 'map') {
       // Escape, with focus nowhere it leaves, is not this screen's.
       if (page !== null) view.value = 'hive';
       else if (here !== null) return false;
       requestAnimationFrame(toMap);
-    } else if (does.act === 'tree') {
+    } else if (does.act === 'crossroads') {
       if (!tree) return false;
-      view.value = page === null ? 'tree' : 'hive';
-      requestAnimationFrame(page === null ? toTree : toMap);
+      view.value = page === null ? 'crossroads' : 'hive';
+      requestAnimationFrame(page === null ? toCrossroads : toMap);
     } else if (does.act === 'walk' && [panel, page, document.querySelector('.works-rail')].some((at) => at !== null && walkControls(at, does.arrow))) return true;
-    else if (does.act === 'walk' && page !== null) toTree();
+    else if (does.act === 'walk' && page !== null) toCrossroads();
     else if (does.act === 'raise') {
       const building = buildingsHere(state)[does.nth];
       if (building === undefined) return false;
@@ -158,9 +158,9 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, on
 
 /** Each key and what it does, as the sheet lists them. A digit for each building here. */
 export const keyLines = (state: GameState): readonly (readonly [readonly string[], string])[] => [
-  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the plan'],
+  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the crossroads'],
   [['p'], 'To the panel, and back'],
-  [['t', 'm'], 'The plan or the map; Esc too goes to the map'],
+  [['c', 'm'], 'The crossroads or the map; Esc too goes to the map'],
   ...(state.second?.hive ? [[['s'], 'Swap to the other hive, in tending'] as const] : []),
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
   [['h'], 'The Heart, then the shell’s'],

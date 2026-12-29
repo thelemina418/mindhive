@@ -47,10 +47,20 @@ export function HiveCell({ state: s }: { state: GameState }) {
   );
 }
 
-/** A slot with no hive in it yet: a bare cell with a plus. */
+/** A slot with no hive in it: the same cell, split and bare, its edge broken, a plus where a hive would begin. */
 export const EmptyCell = () => (
   <svg class="hive-cell" viewBox="-46 -53 92 106" aria-hidden="true" focusable="false">
     <path class="bare" d={CELL} />
     <path class="plus" d="M0,-17V17M-17,0H17" />
+  </svg>
+);
+
+/** The crossroads: a cell with a signpost, in honey once its hive may leave a shell banished (`ready`). */
+export const CrossroadsMark = ({ ready = false }: { ready?: boolean }) => (
+  <svg class="hive-cell crossroads-mark" data-ready={ready || undefined} viewBox="-46 -53 92 106" aria-hidden="true" focusable="false">
+    <path class="ground" d={CELL} />
+    <path class="post" d="M0,-34V34" />
+    <path class="boards" d="M-24,-25H15L27,-14L15,-3H-24ZM24,3H-15L-27,14L-15,25H24Z" />
+    <path class="edge" d={CELL} />
   </svg>
 );

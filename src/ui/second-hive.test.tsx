@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The second hive on the screen (#602): its slot on the Queen's sheet and on the line over the map, Plan turned to it, the sheet of both, and the button and key that swap (#605); and that the hive has moved (#606). */
+/** The second hive on the screen (#602): its slot on the Queen's sheet and on the line over the map, the crossroads turned to it (#648), and the button and key that swap (#605); and that the hive has moved (#606). */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { acted } from '../engine/cadence.test-helper';
@@ -25,7 +25,6 @@ const click = async (app: Playing, name: string) => {
   await settle();
   app.pass(16);
 };
-const sheet = () => document.querySelector('.second-sheet');
 const state = (app: Playing) => app.host.state.value;
 
 /** `state` in tending at 0, its Opening seen, with the habits of a game under way. */
@@ -39,52 +38,59 @@ afterEach(async () => {
   await new Promise((r) => setTimeout(r, 60));
 });
 
-/** The cells on the line over the map, each by its name, the one marked starred. */
+/** The places on the line over the map, each by its name, the one marked starred. */
 const slots = (app: Playing) => [...app.root.querySelectorAll('.hive-slots .slot')].map((b) => `${b.getAttribute('aria-label')}${b.getAttribute('aria-pressed') === 'true' ? ' *' : ''}`);
+/** The hives at the crossroads' head, each by its shell, the one planned starred. */
+const planned = (app: Playing) => [...app.root.querySelectorAll('.planned')].map((b) => `${text(b.querySelector('b'))}${b.getAttribute('aria-pressed') === 'true' ? ' *' : ''}`);
 const foot = (app: Playing) => text(app.root.querySelector('.swarm-foot'));
 const focus = (app: Playing) => app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: app.at() });
 const openQueen = async (app: Playing) => {
-  await click(app, 'Plan');
+  await click(app, 'Crossroads');
   app.root.querySelector<HTMLButtonElement>('.queen-place .way-in')!.click();
   await settle();
   app.pass(16);
 };
 
 describe('the slot', () => {
-  it('is bought on the Queen’s sheet, stands open on the line, and is filled from Plan', async () => {
+  it('is bought on the Queen’s sheet, stands empty on the line, and is filled from the crossroads', async () => {
     const app = playing(tended());
-    expect(slots(app)).toEqual([]);
+    // One hive has its cell on the row too (#648).
+    expect(slots(app)).toEqual(['Crossroads', 'The hive at Braula, playing *']);
     await openQueen(app);
     await click(app, 'Second hive, 45 royal jelly');
     expect(state(app).jelly.toNumber()).toBe(15);
-    expect(slots(app)).toEqual(['The hive at Braula, playing *', 'Plan a second hive']);
+    expect(slots(app)).toEqual(['Crossroads *', 'The hive at Braula, playing', 'Second hive, not begun']);
     await click(app, 'Plan it');
     expect(document.querySelector('.queen-sheet')).toBeNull();
-    expect(slots(app)).toEqual(['The hive at Braula, playing', 'Plan a second hive *']);
-    expect(text(app.root.querySelector('.tree-title'))).toBe('Plan your second hive');
+    expect(slots(app)).toEqual(['Crossroads *', 'The hive at Braula, playing', 'Second hive, not begun']);
+    expect(planned(app)).toEqual(['Braula', 'Second hive *']);
+    expect(text(app.root.querySelector('.crossroads-shell'))).toMatch(/^Begins at ?Galleria/);
     // Braula is the first hive's, so the shell below it is marked.
     expect(foot(app)).toContain('Galleria second hive');
+    await click(app, 'The Tree choose where it begins');
     app.root.querySelector<SVGElement>('[data-tree-cell="gamaliel"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.pass(16);
     expect((named('Mark Braula') as HTMLButtonElement).disabled).toBe(true);
     await click(app, 'Begin');
     expect(state(app).ladder.shell).toBe('lilith');
     expect(app.root.querySelector('svg.map')).not.toBeNull();
-    expect(slots(app)).toEqual(['Swap to the hive at Braula', 'The hive at Galleria, playing *']);
+    expect(slots(app)).toEqual(['Crossroads', 'Swap to the hive at Braula', 'The hive at Galleria, playing *']);
   });
 
-  it('turns Plan back to the next hive by the cell of the one that plays, and by leaving the page', async () => {
+  it('opens the crossroads on the hive to begin, which turn back to the one that plays there, and by leaving them', async () => {
     const app = playing({ ...tended(), second: { hive: null, swapsAt: 'fall', slot: 0 } });
-    const title = () => text(app.root.querySelector('.tree-title'));
-    await click(app, 'Plan a second hive');
-    expect(title()).toBe('Plan your second hive');
-    await click(app, 'The hive at Braula, playing');
-    expect(title()).toBe('Plan your next hive');
+    await click(app, 'Second hive, not begun');
+    expect(planned(app)).toEqual(['Braula', 'Second hive *']);
+    app.root.querySelector<HTMLButtonElement>('.planned')!.click();
+    await settle();
+    app.pass(16);
+    expect(planned(app)).toEqual(['Braula *', 'Second hive']);
     expect(named('Begin')).toBeUndefined();
-    await click(app, 'Plan a second hive');
-    await click(app, 'Map');
-    await click(app, 'Plan');
-    expect(title()).toBe('Plan your next hive');
+    await click(app, 'Second hive, not begun');
+    await click(app, 'The hive at Braula, playing');
+    expect(app.root.querySelector('svg.map')).not.toBeNull();
+    await click(app, 'Crossroads');
+    expect(planned(app)).toEqual(['Braula *', 'Second hive']);
   });
 
   it('can’t be bought with too little jelly', async () => {
@@ -94,38 +100,50 @@ describe('the slot', () => {
   });
 });
 
-describe('the two side by side', () => {
-  it('each is pressed to play it, with when they swap in a session, chosen in a session too', async () => {
+describe('the two at the crossroads (#648)', () => {
+  it('each is pressed to plan it, which stays there, with when they swap in a session, chosen in a session too', async () => {
     const app = playing(withSecond(tended(), 'lilith'));
-    await click(app, 'The two hives');
-    const hives = () => [...sheet()!.querySelectorAll<HTMLButtonElement>('.second-hive')];
-    expect(hives().map((x) => `${text(x.querySelector('.second-word'))} ${text(x.querySelector('b'))}`)).toEqual(['Playing Braula', 'At rest Galleria']);
-    hives()[1]!.click();
+    await click(app, 'Crossroads');
+    expect(planned(app)).toEqual(['Braula *', 'Galleria']);
+    const pick = () => [...app.root.querySelectorAll<HTMLButtonElement>('.planned')];
+    pick()[1]!.click();
     await settle();
     app.pass(16);
-    expect(sheet()).toBeNull();
+    // Each has kept its side (#611), and only the shell of the one planned is shown.
+    expect(planned(app)).toEqual(['Braula', 'Galleria *']);
+    expect(text(app.root.querySelector('.road-name'))).toBe('Galleria');
     expect(state(app).ladder.shell).toBe('lilith');
     focus(app);
     app.pass(16);
-    await click(app, 'The two hives');
-    const pressed = () => text(sheet()!.querySelector('.second-when [aria-pressed="true"]'));
-    expect(pressed()).toBe('when the heart falls');
-    await click(app, 'once every cell is taken');
-    expect(pressed()).toBe('once every cell is taken');
+    expect(pick()[0]!.disabled).toBe(true);
+    const when = app.root.querySelector<HTMLSelectElement>('.hives-when select')!;
+    expect(when.value).toBe('fall');
+    when.value = 'last';
+    when.dispatchEvent(new Event('change', { bubbles: true }));
     expect(state(app).second!.swapsAt).toBe('last');
-    // Each has kept its side (#611).
-    expect(hives().map((x) => text(x.querySelector('.second-word')))).toEqual(['At rest', 'Playing']);
-    expect(hives()[0]!.disabled).toBe(true);
+  });
+
+  it('are not there with one hive and no slot: there is nothing to choose', async () => {
+    const app = playing(tended());
+    await click(app, 'Crossroads');
+    expect(app.root.querySelector('.hives')).toBeNull();
+  });
+
+  it('are left for the map by a hive’s cell on the row, the one at rest swapped in', async () => {
+    const app = playing(withSecond(tended(), 'lilith'));
+    await click(app, 'Crossroads');
+    await click(app, 'Swap to the hive at Galleria');
+    expect(state(app).ladder.shell).toBe('lilith');
+    expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('lilith');
   });
 });
 
 describe('swapping', () => {
   it('is one press on the map’s line, or the key s, in tending and not in a session', async () => {
-    expect(slots(playing(tended()))).toEqual([]);
-    const app = playing(withSecond(tended(), 'lilith'));
-    expect(slots(app)).toEqual(['The hive at Braula, playing *', 'Swap to the hive at Galleria']);
+        const app = playing(withSecond(tended(), 'lilith'));
+    expect(slots(app)).toEqual(['Crossroads', 'The hive at Braula, playing *', 'Swap to the hive at Galleria']);
     await click(app, 'Swap to the hive at Galleria');
-    expect([state(app).ladder.shell, ...slots(app)]).toEqual(['lilith', 'Swap to the hive at Braula', 'The hive at Galleria, playing *']);
+    expect([state(app).ladder.shell, ...slots(app)]).toEqual(['lilith', 'Crossroads', 'Swap to the hive at Braula', 'The hive at Galleria, playing *']);
     // The player has just done it: nothing says the hive has moved.
     expect(app.root.querySelector('.moved')).toBeNull();
     const press = async () => {

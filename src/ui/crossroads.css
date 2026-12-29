@@ -1,0 +1,342 @@
+/* The crossroads (`Crossroads.tsx`; #648): its icon on the line over the map, the hives at its head, the shell the hive is on, and the Tree's sheet (`TreeSheet.tsx`). Imported after second-hive.css. */
+
+/* ---------- Its icon: a cell of ink with a signpost; honey once the hive may leave a shell banished. ---------- */
+
+.crossroads-mark .ground {
+  fill: var(--ink);
+}
+
+.crossroads-mark .post {
+  stroke: var(--ground);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.crossroads-mark .boards {
+  fill: var(--ground);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.crossroads-mark[data-ready] .ground {
+  fill: var(--honey);
+}
+
+.crossroads-mark[data-ready] .post {
+  stroke: var(--on-honey);
+}
+
+.crossroads-mark[data-ready] .boards {
+  fill: var(--on-honey);
+  stroke: var(--honey);
+}
+
+/* ---------- The hives, over the page: pressed to plan one, and when they swap. ---------- */
+
+.hives {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 58rem;
+  margin: 0 auto 0.875rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hives-pick {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.planned {
+  display: grid;
+  grid-template-columns: 2.25rem auto;
+  column-gap: 0.625rem;
+  min-width: 11.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.375rem;
+  text-align: left;
+  line-height: 1.25rem;
+}
+
+.planned .hive-cell {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.planned b {
+  align-self: end;
+  font-weight: 600;
+}
+
+.planned > span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Chosen: a heavy line and no fill, so its cell keeps its colours. */
+.planned[aria-pressed='true'] {
+  background: none;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.hives-when {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.hives-when select {
+  height: 1.875rem;
+  font-size: 0.875rem;
+}
+
+/* A phone: the two share its width. */
+@container (max-width: 34.99rem) {
+  .hives-pick {
+    flex: 1 1 100%;
+    gap: 0.375rem;
+  }
+
+  .planned {
+    flex: 1 1 0;
+    min-width: 0;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: 0.375rem;
+    padding-right: 0.25rem;
+  }
+}
+
+/* A short window: each hive one line, its cell and its shell, so the page still fits (tree-fit.css). */
+@media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 53.99rem) {
+  .hives {
+    margin-bottom: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+
+  .planned {
+    display: flex;
+    align-items: center;
+    column-gap: 0.5rem;
+    min-width: 0;
+    padding-block: 0;
+    height: 1.875rem;
+  }
+
+  .planned .hive-cell {
+    width: 1.375rem;
+  }
+
+  .planned > span {
+    display: none;
+  }
+}
+
+/* ---------- The shell the hive is on, and the next. ---------- */
+
+.crossroads-shell p {
+  margin: 0;
+}
+
+.road-now {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.road-now .cell-emblem {
+  width: 9rem;
+}
+
+.road-name {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+}
+
+.road-soft {
+  color: var(--soft);
+}
+
+.crossroads-shell > .power-of {
+  margin-top: 0.75rem;
+}
+
+.road-next {
+  display: grid;
+  grid-template-columns: 0.75rem 2.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.625rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.road-arrow {
+  width: 0.75rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.road-next p > * {
+  display: block;
+}
+
+.road-next b {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.tree-open {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+/* ---------- A sphere's power. ---------- */
+
+.power-of {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.power-of p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.power-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.power-of[data-held] .power-head > :last-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.power-of b {
+  font-weight: 600;
+}
+
+.power-of .sphere-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: bottom;
+}
+
+.power-of .sphere-of > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ---------- The Tree's sheet: the figure, the shell chosen beside it, the achievements under both. ---------- */
+
+.report-modal:has(> .the-tree) {
+  grid-template-columns: minmax(0, 46rem);
+}
+
+.the-tree h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.the-tree h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.the-tree > section {
+  margin-top: 1rem;
+}
+
+.the-tree > section p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.the-tree ul {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .the-tree .shell-tree {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+
+  .the-tree .tree {
+    max-height: max(16rem, 100dvh - 27rem);
+  }
+
+  .the-tree .tree-beside {
+    grid-area: 1 / 2;
+    padding-top: 2.5rem;
+  }
+
+  .the-tree .tree-beyond {
+    justify-self: center;
+  }
+
+  .the-tree ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+}
+
+.the-tree .power-of {
+  margin-top: 1rem;
+}
+
+.the-tree .report-actions button {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+/* A short window: the shell a step smaller, so its column is no longer than the other. */
+@media (min-width: 48rem) and (min-height: 37.5rem) and (max-height: 53.99rem) {
+  .road-now {
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+  }
+
+  .road-now .cell-emblem {
+    width: 6.5rem;
+  }
+}

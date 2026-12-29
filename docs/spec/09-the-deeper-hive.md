@@ -936,7 +936,7 @@ From the author's play of #591.
 
 From the author's play of #593 and #594.
 
-- **The view beside the map is `Plan`**, in every word on screen. This spec and the code go on calling it the Tree.
+- **The view beside the map is `Plan`**, in every word on screen. This spec and the code go on calling it the Tree *(the `Crossroads`, which open the Tree: #648)*.
 - **The Architect has two Works more** than the Lodge allows, from the first one. A Work takes the builders 7 to 10 minutes on most ground, so building one twice as fast was worth little.
 - **A comb is on its deposit's corners**: a corner more is filled at each level, round and round, to three rounds.
 - **A Granary is a band round the inside of its cell**, joining the corners. Every other Work stands in ink at the head of its cell with the bees under it.
@@ -981,7 +981,7 @@ From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive b
 
 - **A hive among others is one cell, split down its middle**: the Hero's emblem on honey at the left, the shell's sigil on its hue at the right.
 - **Both stand on the line over the map**, on every view, the one playing marked. Each keeps its slot, there and on the sheet, whichever plays and wherever it swarms, so the mark moves and they don't *(#611; the one playing stood first)*. Pressing the other swaps, as `S` does. Not laid over the map: no corner of it is free on every shell.
-- **A sheet beside them sets the two side by side**, larger, each pressed to play it, with the choice of when they swap in a session.
+- **A sheet beside them sets the two side by side**, larger, each pressed to play it, with the choice of when they swap in a session *(at the head of the crossroads: #648)*.
 - **The slot is bought on the Queen's sheet**, under the powers. Bought, it is an open cell on the line until it is filled.
 - **Pressing the open cell turns Plan to the second hive**: the page's heading says so, the first's shell and Hero can't be chosen, and the foot ends in `Begin`. There is no sheet to confirm it, as nothing is left. The cell of the hive that plays turns Plan back, and so does leaving the page.
 - **Once the other hive has taken over in a session, the block under the map says so** until it is closed or a cell is pressed: both hives, where it is now, why, and how long ago. A swap or a swarm by hand says nothing, and the return report tells it once the session is over.
@@ -1152,6 +1152,21 @@ From the author's play: three vows were three boxes always ticked together, and 
 The longest it goes without taking ground is one to two and a half hours, late in each shell. In 50-minute sessions the four take 8, 9.7, 12 and 17.7 hours (#490). Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
 
 **To judge by playing**: whether shells this long are wanted; whether open ground is more fun than a road; and whether Mellivora's one-cell tooth is a finish or a wall.
+
+### Made exact: the crossroads (#648)
+
+From the author's play, 2026-12-29: the map, `Plan` and the hives' cells were hard to tell apart, and with two hives it was hard to say which hive, on which shell, a page was about. No rule of play changes, and no save.
+
+- **The view beside the map is the `Crossroads`**, on screen and here *(`Plan`, #596)*. The Tree is what it opens.
+- **The line over the hive screen begins with the places to be**: the crossroads, by an icon of its own, a signpost, then each hive as its split cell. One of them is marked, where the player is. A hive's cell opens its map, swapping to it if it is at rest. The `Map | Plan` switch is gone, and so is the sheet that set the two hives side by side.
+- **One hive has its cell there too**, from the first shell banished, as the crossroads have.
+- **A slot with no hive in it** is a bare cell with a broken edge, and opens the crossroads on the hive to begin.
+- **The icon is honey once the hive may leave a shell banished.**
+- **With a slot for a second hive, both stand at the head of the page**, each pressed to plan it, which swaps to it as everywhere; beside them, when they swap in a session. With one hive there is nothing to choose and nothing is drawn.
+- **One shell is shown: the one the hive is on**, with what its sphere gives, then the next, smaller. For a hive not begun, the shell it begins on.
+- **The Tree is a sheet**, opened under them. The shell chosen on it is read beside the figure with `Mark` and its sphere's power, active or once banished. The sheet of sphere powers is gone; the achievements stand under the Tree.
+- **Each hive stands on its shell on the Tree** as a small cell of its Hero's, where a band of honey said it.
+- **Keys**: `c` opens the crossroads (`t` still does), `m` the map.
 
 ## Order of building
 

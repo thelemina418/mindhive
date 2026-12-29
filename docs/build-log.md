@@ -8455,3 +8455,11 @@ From the author's second playthrough, as the Gate fell.
 **Found**: the panel asked to `Pick an item` where three Heroes stood to be chosen, and nothing said what an item was. A whole hive played back drew the legend of its cells gained and lost and no mark of either.
 
 **Built**: `Choose a Hero` opens by itself as the report is closed: three relics, and the Hero each brings, in its own words, with only what it begins with. An item is a relic now. The whole hive's line has a mark for all that went one way in each of 32 places, as tall as its share of the most. The Settings' gear stands on the top strip on every screen. The feedback link fills in the form's Game Version.
+
+## The crossroads (#648, 2026-12-29)
+
+From the author's play: the map, `Plan` and the hives' cells were hard to tell apart, most of all with two hives.
+
+**Built**: `Plan` is the Crossroads, with a signpost of its own at the left of the hives, honey once the hive may leave a shell banished. The `Map | Plan` switch is gone: a hive's cell opens its map, from the first shell banished. A slot with no hive in it opens the crossroads on the hive to begin. The page shows the one shell the hive is on and the next, and with a second slot which hive it is for. The Tree is a sheet it opens, each shell beside its sphere's power, the achievements at its foot; the sheet of sphere powers and the sheet of two hives are gone.
+
+**Looked at** at nine sizes from 320 to 1440 with one hive, an empty slot and two hives. With two at 1100 × 720 the page still scrolls 11 px.

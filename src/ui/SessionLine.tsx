@@ -42,7 +42,7 @@ const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'c
  * a screen reader hears what it comes to hold; empty, it draws nothing and
  * takes no room.
  */
-export function Named({ state, named, onTree }: { state: GameState; named: NamedChange | null; onTree?: () => void }) {
+export function Named({ state, named, onCrossroads }: { state: GameState; named: NamedChange | null; onCrossroads?: () => void }) {
   const shell = shellOf(state);
   // Once the shell's heart is taken the line holds the fall, not a change: nothing more plays until the swarm (#400).
   const fell = fallen(state);
@@ -52,10 +52,10 @@ export function Named({ state, named, onTree }: { state: GameState; named: Named
         <span key={`fell ${shell.id}`} class="named-line">
           <FallMark />
           <span class="phrase">{isBanished(shell)}</span>
-          {/* The swarm is on the Tree, and by hand (#577). */}
+          {/* The swarm is at the crossroads, and by hand (#577). */}
           {!inSession(state) && (
-            <button type="button" onClick={onTree}>
-              To the plan
+            <button type="button" onClick={onCrossroads}>
+              To the crossroads
             </button>
           )}
         </span>

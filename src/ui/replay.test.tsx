@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { Reports } from './ReturnReport';
 import { crowdedTicks, tickReads } from './SessionTicks';
-import { TreePage } from './Tree';
+import { CrossroadsPage } from './Crossroads';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell, withSecond } from '../engine/ground.test-helper';
 import { advanceTo, shellById, mapCells, type GameState } from '../engine/engine';
@@ -125,7 +125,7 @@ describe('a whole hive played back', () => {
     let s = acted(ended(lastCell()), { type: 'dismiss', at: 10 * MIN });
     const root = document.createElement('div');
     document.body.append(root);
-    render(<TreePage state={s} dispatch={(a) => (s = acted(s, a))} now={() => 10 * MIN} onHero={() => {}} />, root);
+    render(<CrossroadsPage state={s} dispatch={(a) => (s = acted(s, a))} now={() => 10 * MIN} onHero={() => {}} />, root);
     await press(root.querySelector('.foot-row .swarm')!);
     expect(map(root.querySelector('.swarm-sheet')!).dataset.shell).toBe('lilith');
   });
