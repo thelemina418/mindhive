@@ -53,8 +53,8 @@ export function wantedOf({ wants }: Pick<Orders, 'wants'>, { works, work }: Pick
   return want === 'all' ? Math.min(work[caste] ?? Infinity, room) : Math.min(want, room);
 }
 
-/** The workers training may take from a hive of `total` bees with `workers` workers: those past the two in five that stay (`levers.workers`), at least one. */
-export const spareWorkers = (total: number, workers: number): number => Math.max(0, workers - Math.max(1, Math.ceil(TUNING.levers.workers * total - 1e-9)));
+/** The workers training may take from a hive of `total` bees with `workers` workers: those past the share that stays (`stay`: two in five, or what Quick studies leaves), at least one. */
+export const spareWorkers = (total: number, workers: number, stay: number = TUNING.levers.workers): number => Math.max(0, workers - Math.max(1, Math.ceil(stay * total - 1e-9)));
 
 /** What training reads besides the bees: the orders, the buildings as they work, and how many of a caste the front has work for (`frontWork`), where it says. */
 export interface Trainers {

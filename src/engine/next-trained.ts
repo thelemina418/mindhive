@@ -7,6 +7,7 @@
  */
 import { secondsAhead } from './rates';
 import { workNow } from './lever-readout';
+import { actingNow } from './hero-rules';
 import { leverOf, workingNow } from './levers';
 import { bees, mayTrain, spareWorkers, wantedOf } from './training';
 import type { BuildingKind, GameState, TrainedCaste } from './state';
@@ -33,7 +34,7 @@ export function nextTrained(state: GameState, kind: Exclude<BuildingKind, 'heart
   const asked = queue.some((c, i) => c === caste && may[i]);
   if (!asked && trained[caste] >= wantedOf(state.orders, { works, work: workNow(state) }, caste)) return { waits: trained[caste] >= room ? 'room' : 'wanted' };
   const { total, workers } = bees(state);
-  const spare = spareWorkers(total, workers);
+  const spare = spareWorkers(total, workers, actingNow(state).stay);
   const claims = queue.filter((_, i) => may[i]);
   if (!asked && claims.length > 0 && claims.length >= spare) return { waits: 'queue', after: claims[0]! };
   if (training[caste] >= 1 - 1e-9 && spare === 0) return { waits: 'worker' };

@@ -93,10 +93,10 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     await app.click('Tend');
     await app.click('Plan');
     expect(app.root.querySelector('.tree-left')!.contains(group(app.root, 'Sphere powers'))).toBe(true);
-    await app.click('Sphere powers 2 of 6 active');
+    await app.click('Sphere powers 4 of 13 active');
     const sheet = app.root.querySelector('.spheres-sheet')!;
     expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Galleria, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
-    const deeds = [...sheet.querySelectorAll('.deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
+    const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
       ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
       ['Triplex', 'A shell banished under all three vows at once', 'strike ×1.05', 'not yet'],
@@ -104,6 +104,16 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
       // Not met yet: the shell's name is kept back.
       ['Transitus', "The ninth shell banished", 'hatching ×1.05', 'not yet'],
       ['Corona', 'The twelfth shell banished', 'breathers ×1.05', 'not yet'],
+    ]);
+    // Each planet's sphere over its building, by its own shell (#486).
+    expect([...sheet.querySelectorAll('[aria-label="Abilities"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)))).toEqual([
+      ['Shrine', 'Braula banished', 'both abilities', 'active'],
+      ['Dance floor', 'Acherontia banished', 'both abilities', 'active'],
+      ['Nursery', 'Merops banished', 'both abilities', 'not yet'],
+      ['Heart', 'Aethina banished', 'both abilities', 'not yet'],
+      ['Armoury', 'The seventh shell banished', 'both abilities', 'not yet'],
+      ['Lodge', 'The eighth shell banished', 'both abilities', 'not yet'],
+      ['Chandlery', 'The tenth shell banished', 'both abilities', 'not yet'],
     ]);
     // Nothing on it is bought: it only closes.
     expect([...sheet.querySelectorAll('button')].map((b) => text(b))).toEqual(['Close']);

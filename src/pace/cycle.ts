@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, bestComb, depositReadout, isSession, leverReadout, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
+import { apply, bestComb, depositReadout, isSession, leverReadout, offerOf, permits, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -60,6 +60,17 @@ export function tend(state: GameState, at: number): GameState {
 export function raiseCombs(state: GameState, at: number): GameState {
   for (let cell = combFor(state); cell !== null; cell = combFor(state)) state = act(state, { type: 'raiseComb', cell, at });
   return state;
+}
+
+/** The abilities the plain player takes (spec 09, The plain player): every one the pollen covers, a pair's first before its second, the buildings in the order it raises them in. */
+export function takeAbilities(state: GameState, at: number): GameState {
+  for (;;) {
+    const next = purchases(state)
+      .flatMap(({ what }) => offerOf(state, what)?.pair ?? [])
+      .find(({ ability }) => permits(state, { type: 'takeAbility', ability }) === true);
+    if (next === undefined) return state;
+    state = act(state, { type: 'takeAbility', ability: next.ability, at });
+  }
 }
 
 /** A building's level on sale: whose it is, its price in honey, whether the honey covers it, and the action that raises it. */

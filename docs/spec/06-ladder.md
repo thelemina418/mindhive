@@ -340,7 +340,7 @@ What the build settled where this part left it open, or read it one way of sever
 
 ### Virtues
 
-*Regnum is the one virtue (spec 09, **What lasts**). The other spheres' (six built by #448, two never built) and the paths' (fourteen built by #449) were taken out by #474; ADR 0031 and `docs/build-log.md` have what they were. A redeemed sphere past Malkuth grants nothing until spec 09's abilities are built.*
+*Regnum is Malkuth's. Each planet's sphere lets that planet's building have both abilities of its first pair (spec 09, **Made exact: the first abilities**; #486). The other spheres' (six built by #448, two never built) and the paths' (fourteen built by #449) were taken out by #474; ADR 0031 and `docs/build-log.md` have what they were.*
 
 - **A virtue is granted for good and for nothing** (ADR 0030), derived from the shells defeated, never stored and never lost. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
 - **Shown on the Tree under `Sphere powers`** *(#586)*, with a sheet that lists each and what it needs. In copy a virtue is a sphere power.

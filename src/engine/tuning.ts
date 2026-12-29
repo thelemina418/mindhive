@@ -1,5 +1,6 @@
 import type { AchievementRow } from './achievements';
 import type { CellClass } from './formation';
+import { ABILITY_TUNING } from './ability-tuning';
 import { HERO_TUNING } from './hero-tuning';
 import type { BuildingKind, Caste } from './hive-state';
 import type { Planet } from './planets';
@@ -325,6 +326,8 @@ export const TUNING = {
   works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, trench: 2, onager: 1, spire: 1, obelisk: { near: 2, gives: 1.5 } },
   /** Heroes (spec 09, Heroes; ADR 0039): `hero-tuning.ts`'s. */
   heroes: HERO_TUNING,
+  /** The abilities (spec 09, Pollen and abilities): `ability-tuning.ts`'s. */
+  abilities: ABILITY_TUNING,
   /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },
   /**

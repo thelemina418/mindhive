@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
+import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
 import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -294,7 +294,7 @@ function templateOf(s: GameState): GameState {
 }
 
 /** All a hive at rest keeps (`RestingHive`). */
-const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, wax: true, husks: true, hive: true };
+const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, abilities: true, wax: true, husks: true, hive: true };
 
 /** Whether the second slot is null, or bought: empty, or with a hive at rest that would make a game state in the place of the one that plays, on another shell and with another Hero. */
 function secondFits(s: GameState): boolean {
@@ -327,6 +327,7 @@ export function isGameState(state: unknown): state is GameState {
     planFits(s.plan) &&
     deedsFit(s.deeds) &&
     mapFits(s.map) &&
+    someOf(s.abilities, ABILITIES) &&
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&

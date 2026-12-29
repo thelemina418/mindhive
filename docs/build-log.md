@@ -8337,3 +8337,13 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 516 → 511 minutes. No pin is re-recorded (#490).
 
 **Changed beside it**: Mercury's orange is a little darker (`#d9671e`), so a scout's bar stands 3:1 off the light sheet; and the Works beside the map keep over the session's line in a short window.
+
+## 486: the first abilities, and the spheres that let a building have both
+
+**Built**: the pairs (`ability-state.ts`, `ability-tuning.ts`), what each changes (`ability-rules.ts`), the offers and the taking (`abilities.ts`), the panel (`Abilities.tsx`, `abilities.css`, `abilityWords.ts`), the seven rows on the Sphere powers sheet. The save is at version 61.
+
+**How it comes out**, if it does: the abilities lay their changes over the Hero's in one set (`Acting`, now `acting.ts`), which `play` and every readout already took. Emptying `CHANGES` stops all of them; without them the fields after `unhealed` in `Acting`, the files above and the `abilities` field of a hive go.
+
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. Shells before Acherontia do not move. No pin is re-recorded (#490).
+
+**Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).

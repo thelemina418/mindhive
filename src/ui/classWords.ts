@@ -13,16 +13,16 @@ const turned = ({ strike, magic }: Ratings): string => {
 
 const part = (rating: number): string => (rating === 0 ? 'none' : `${rating}%`);
 
-/** What a class turns away: `turns 90% of strike, none of magic`, `turns 50% of both`, `turns nothing`; under a Breach, `less` of it (`Acting.breached`). */
-export function turnsLine(c: CellClass, less = 0): string {
+/** What a class turns away: `turns 90% of strike, none of magic`, `turns 50% of both`, `turns nothing`; under a Breach, `less` of it (`Acting.breached`), and of what strike it turns the share that `counts` (`strikeCounts`). */
+export function turnsLine(c: CellClass, less = 0, counts = 1): string {
   const { strike, magic } = TUNING.classes[c];
   const left = (rating: number): number => Math.round(rating * (1 - less));
-  return turned({ strike: left(strike), magic: left(magic) });
+  return turned({ strike: left(strike * counts), magic: left(magic) });
 }
 
 /** A shell cell's class and what it turns: `Stone · turns 90% of strike, none of magic`, or, under a Breach that leaves it `less` to turn (`Acting.breached`), `Stone, breached · turns nothing`. Null on a shell before magic is met, whose ground is all Plain. */
-export function classLine(shell: Shell, key: string, less = 0): string | null {
+export function classLine(shell: Shell, key: string, less = 0, counts = 1): string | null {
   if (!hasMagic(shell)) return null;
   const at = classOf(shell, key);
-  return `${capitalise(at)}${less > 0 && at !== 'plain' ? ', breached' : ''} · ${turnsLine(at, less)}`;
+  return `${capitalise(at)}${less > 0 && at !== 'plain' ? ', breached' : ''} · ${turnsLine(at, less, counts)}`;
 }

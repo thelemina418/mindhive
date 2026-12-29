@@ -385,7 +385,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 
 - `All` of every caste, and nothing in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
-- Takes the first ability of each pair as soon as the pollen covers it.
+- Takes the first ability of each pair as soon as the pollen covers it, and the second too where both may be had. The Armoury's, the Shrine's and the Chandlery's go first.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
 
 **Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played her in the app. The one ticket that re-derives them runs last, and replaces #435. ADR 0005's method stands: her shells move, not the hive.
@@ -1022,6 +1022,43 @@ From the author's play into Merops, 2026-12-28: past a million every amount was 
 - **☿'s Queen power** is on offer once the Dance floor is met, as every lever's is.
 - **On the map**: a flower of five petals, quiet out of the scouts' reach, pale within it, honey while scouts bring from it. A scout is two wings. The hive's pollen stands over the buildings, at the right of their name, from Acherontia on.
 - **The return report** says what was brought and won: `Pollen · +13.5`.
+
+### Made exact: the first abilities (#486)
+
+A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too much")*: ☿ has no job without pollen, and pollen buys nothing without these.
+
+- **Where**: wherever pollen is, so from Acherontia on. A building offers its pair from its fifth level raised. The pairs of levels 10 and 15 and past them are not named anywhere until they are built (#487).
+- **One is taken in tending**, for 10 pollen, and acts from the next second played. It is kept to the swarm; a hive at rest keeps its own.
+- **Both**, where the planet's own shell has ever been banished, so an old save has those already. A shell that falls with the hive still on it counts at once.
+- **What each does, settled by the build**:
+  - Rich ground and a Honeyflow multiply, as Brood song and a High summer do. Under an Architect's Footings, Scaffolding adds nothing.
+  - Quick studies' room is a third more of the whole room, free levels' among it, rounded down.
+  - Foundations adds 0.015 to what a level of the Heart's cell multiplies each caste by: × 1.07 is × 1.085, the scouts' × 1.01 is × 1.025.
+  - Spearhead's cell is the first of the front in the aim's order that the orders let the hive strike, whether or not the soldiers can beat it.
+  - Rams halve what is left of a rating after a Breach.
+  - Thick wax doubles the walls a cell holds, before a Buttress's one more. What is laid already counts for more walls at once.
+  - Burning wax burns an eighth of a cell's full hold, the shell's heart among them, for each husk. A husk that dies under a Sanctuary burns too. A cell burnt to nothing is taken in the next second.
+  - Unveiling sends one melissa to each cell that turns strike and that the soldiers would beat with one there, before the arms are placed as ever.
+  - Waggle dance counts any cell with a scout on it, whatever else is there.
+- **On the row**: the building's symbol stands in a cell, dotted before level 5, in outline while the offer waits, honey once 10 pollen are there, ink once taken. Pressed, it opens the pair under the row, in a session too, where it is only read. The level that brings an offer has pollen's flower beside its gain, and beside `Buildings` stands how many could be taken now.
+- **A cell's class line** reads what it turns with Rams, and with melissae on it under Unveiling.
+- **Sphere powers** lists the seven buildings, each with the shell that lets it have both, once pollen is met.
+
+**What it does to the pace.** The plain player on Acherontia (the powers of a first arrival, 25-minute sessions): 511 → 331 minutes of focus. With one ability alone it takes:
+
+| | One | Or |
+|---|---|---|
+| Heart | Rich ground 467 | Open meadow 516 |
+| Nursery | Brood song 475 | Quick studies 431 |
+| Lodge | Foundations 390 | Scaffolding 489 |
+| Armoury | Spearhead 467 | Rams 485 |
+| Chandlery | Thick wax 517 | Burning wax 493 |
+| Shrine | Choir 510 | Unveiling 500 |
+| Dance floor | Full baskets 511 | Waggle dance 517 |
+
+The second of every pair together: 399. A spread of ten minutes either way is noise.
+
+**Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little.
 
 ## Order of building
 

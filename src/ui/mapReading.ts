@@ -38,6 +38,7 @@ import {
   isOpen,
   TUNING,
   actingNow,
+  strikeCounts,
   coveredBy,
   slotReadouts,
   type CellClass,
@@ -106,6 +107,8 @@ export interface CellReading {
   readonly ground: CellClass | null;
   /** The share less it turns away under a Breach (`Acting.breached`), 0 without one. */
   readonly less: number;
+  /** The share of its strike rating it turns by (`strikeCounts`): 1 but for Rams and an Unveiling. */
+  readonly counts: number;
   /** Whether it is a cell of the shell's worn open, waiting for the hive to touch it (spec 09, The two arms). */
   readonly open: boolean;
   /** A cell of the shell's struck, worked on, or short of its hold: the hold left, and how many of its rings are lit. */
@@ -218,7 +221,8 @@ export function readMap(state: GameState, still = false): MapReading {
   const gathering = new Map(gatheringNow(state).map((g) => [g.key, g.scouts]));
   const pollenAt = (key: string): CellReading['pollen'] => (pollen.has(key) ? { reach: gathering.has(key) ? 'worked' : near.has(key) ? 'near' : 'far', scouts: gathering.get(key) ?? 0 } : null);
   const acting = slotReadouts(state).map((t) => ({ ability: t.ability, on: new Set(coveredBy(state, t)) }));
-  const { breached } = actingNow(state);
+  const changes = actingNow(state);
+  const { breached } = changes;
   const stirred = shell.surges !== null && cells[shellHeart]?.side === 'shell' ? unrest(state) : 0;
   const wakes = (key: string): number | null => {
     const steps = distance(shell, key, shellHeart);
@@ -264,6 +268,7 @@ export function readMap(state: GameState, still = false): MapReading {
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
       less: breached.get(key) ?? 0,
+      counts: strikeCounts(changes, c?.melissae ?? 0),
       ground: held || open || !hasMagic(shell) ? null : breached.get(key) === 1 ? 'plain' : classOf(shell, key),
       open,
       struck: !held && !open && (wears > 0 || hold < WHOLE) ? { hold, rings: c && wears > 0 ? ringsOf(fullShellHold(shell, key).toNumber(), wears - c.recovery) : null } : null,
@@ -324,7 +329,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (c.bite !== null) out.push(c.walls.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
-  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground, c.less)}`);
+  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground, c.less, c.counts)}`);
   if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);

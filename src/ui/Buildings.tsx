@@ -3,7 +3,8 @@
  * tending panel: one entry a building, in the levers' order, read from what
  * the hive has to what it can buy.
  *
- *   What it has    its planet's symbol, as the map draws it, its name and its
+ *   What it has    its planet's symbol, as the map draws it (from Samael on in
+ *                  the cell its abilities open from, `Abilities.tsx`), its name and its
  *                  level (`12 + 3`, the levels raised and those its planet
  *                  gives); under them what its caste makes now, in all.
  *   Its caste      how many there are and of what room, and the caste's name.
@@ -26,11 +27,11 @@
  * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
  * they are.
  */
-import { DEFAULT_ORDERS, groundPlaces, hasPollen, leverReadout, permits, priorityReadout, PRIORITIES, shellOf, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { buildingsHere, DEFAULT_ORDERS, groundPlaces, hasPollen, leverReadout, permits, priorityReadout, PRIORITIES, shellOf, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
-import { KindMark } from './buildArt';
+import { AbilityCell, AbilityPair, bringsOffer, readyNow } from './Abilities';
 import { HoneyMark } from './goodsArt';
 import { PollenMark } from './pollenArt';
 import { CasteMark, type Mark } from './CasteMark';
@@ -40,7 +41,7 @@ import { nextWords } from './nextWords';
 import { useRows } from './PanelRows';
 import { Rising } from './Rising';
 import { sender } from './send';
-import { capitalise, levelWords } from './words';
+import { capitalise, levelWords, word } from './words';
 
 export interface BuildingsProps {
   state: GameState;
@@ -50,16 +51,29 @@ export interface BuildingsProps {
   now: () => number;
 }
 
+/** What is open under a building's row. */
+interface Opened {
+  readonly kind: BuildingKind;
+  readonly what: 'caste' | 'abilities';
+}
+
 const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa', scouts: 'scout' };
 
 export function Buildings({ state: s, honey = s.honey, dispatch, now }: BuildingsProps) {
   const send = sender(s, dispatch, now);
-  // One caste's settings open at a time. The page's own, never saved.
-  const open = useSignal<BuildingKind | null>(null);
+  // One building's caste's settings, or its abilities, open at a time. The page's own, never saved.
+  const open = useSignal<Opened | null>(null);
+  const ready = readyNow(s, buildingsHere(s));
+  const toggle = (kind: BuildingKind, what: Opened['what']) => () => (open.value = open.value?.kind === kind && open.value.what === what ? null : { kind, what });
   return (
     <section class="group buildings" aria-label="Buildings">
       <h2 class="section-head">
         Buildings
+        {ready !== null && (
+          <button type="button" class="abilities-ready" onClick={() => (open.value = { kind: ready.first, what: 'abilities' })}>
+            {ready.n === 1 ? 'An ability to take' : `${capitalise(word(ready.n))} abilities to take`}
+          </button>
+        )}
         {hasPollen(shellOf(s)) && (
           <span class="pollen-have goods-amount">
             {figure(toNumber(s.pollen))}
@@ -70,7 +84,7 @@ export function Buildings({ state: s, honey = s.honey, dispatch, now }: Building
       </h2>
       <ul class="levers">
         {leverReadout(s).map((r) => (
-          <Lever key={r.kind} s={s} honey={honey} r={r} send={send} open={open.value === r.kind} toggle={() => (open.value = open.value === r.kind ? null : r.kind)} />
+          <Lever key={r.kind} s={s} honey={honey} r={r} send={send} open={open.value?.kind === r.kind ? open.value.what : null} toggle={toggle} />
         ))}
       </ul>
     </section>
@@ -115,18 +129,17 @@ const worksAt = (kind: BuildingKind): string => (kind === 'dance floor' ? 'the p
 export const allLine = ({ all, room, kind }: LeverReadout): string | null =>
   all === null || room === null || all >= room ? null : all === 0 && kind === 'dance floor' ? 'All is none now: no pollen is in reach. Set a number to have more' : `All is ${fmt(D(all))} now, as ${worksAt(kind)} has work for. Set a number to have more`;
 
-/** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings, once opened. */
-function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
+/** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings or its abilities, once opened. */
+function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; r: LeverReadout; send: (intent: Intent) => void; open: Opened['what'] | null; toggle: (kind: BuildingKind, what: Opened['what']) => () => void }) {
   const ring = useRows();
   const name = capitalise(r.kind);
   const raise: Intent = { type: 'raise', building: r.kind };
   const trained = r.caste === 'workers' ? null : r.caste;
+  const brings = bringsOffer(s, r.kind);
   return (
     <li class="lever" data-building={r.kind} {...ring(`building:${r.kind}`)}>
       <div class="lever-row">
-        <span class="mark">
-          <KindMark kind={r.kind} />
-        </span>
+        <AbilityCell s={s} kind={r.kind} open={open === 'abilities'} toggle={toggle(r.kind, 'abilities')} />
         <span class="title">
           <span class="name">{name}</span>
           <span class="visually-hidden"> · level </span>
@@ -137,10 +150,15 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
           </span>
         </span>
         <span class="makes">{nowLine(r)}</span>
-        {trained === null ? <Workers s={s} r={r} /> : <Staff s={s} r={r} caste={trained} open={open} toggle={toggle} />}
+        {trained === null ? <Workers s={s} r={r} /> : <Staff s={s} r={r} caste={trained} open={open === 'caste'} toggle={toggle(r.kind, 'caste')} />}
         <Upgrade
           s={s}
-          gain={gainLine(r)}
+          gain={
+            <>
+              {gainLine(r)}
+              {brings && <PollenMark />}
+            </>
+          }
           price={
             <>
               {fmt(r.price)}
@@ -149,12 +167,13 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
           }
           paid="honey"
           saved={share(toNumber(honey.div(r.price)), 1)}
-          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${nextLine(r)}`}
+          label={`Raise the ${name} a level, ${fmt(r.price)} honey · ${nextLine(r)}${brings ? ', and an ability to choose' : ''}`}
           intent={raise}
           send={send}
         />
       </div>
-      {trained !== null && open && (
+      {open === 'abilities' && <AbilityPair s={s} kind={r.kind} send={send} />}
+      {trained !== null && open === 'caste' && (
         <div class="caste-set" role="group" aria-label={`${capitalise(trained)}, how many`}>
           <Wanted s={s} r={r} caste={trained} send={send} />
           {trained === 'builders' && <PriorityRow s={s} send={send} />}

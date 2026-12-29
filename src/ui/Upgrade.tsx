@@ -12,8 +12,8 @@ import { inSession } from './MarkRow';
 
 export interface UpgradeProps {
   s: GameState;
-  /** What the next level gains: `+1.65/s`. */
-  gain: string;
+  /** What the next level gains: `+1.65/s`, and pollen's mark where it brings an ability. */
+  gain: preact.ComponentChildren;
   /** Its price, its mark before it. */
   price: preact.ComponentChildren;
   /** What the price is paid in, for a screen reader. */

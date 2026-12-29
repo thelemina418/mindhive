@@ -20,6 +20,7 @@ import { mayQueue, mayWant } from './training';
 import { mayBeeline } from './beeline';
 import { mayRaise } from './buildings';
 import { mayRaiseComb } from './combs';
+import { mayTakeAbility } from './abilities';
 import { mayMark, restsOn, showsSwarm } from './swarm';
 import { mayBeginSecond, mayBuySlot } from './second-hive';
 import { mayBuyPower } from './queen';
@@ -110,6 +111,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // In tending only: no building rises during a session.
   raise: { waits: TENDING, legal: (s, a) => mayRaise(s, a.building) },
   raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
+  takeAbility: { waits: TENDING, legal: (s, a) => mayTakeAbility(s, a.ability) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
   // Planning the next hive waits for nothing, its Hero too: only the swarm does (#586, #589).

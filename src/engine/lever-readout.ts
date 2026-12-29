@@ -10,6 +10,7 @@
  */
 import { buildingsHere, mayRaise, withLevel } from './buildings';
 import { buildersNow, gatheringNow, hatchingNow, honeyRate, strikePlanOf, waxNow } from './hive';
+import { actingNow } from './hero-rules';
 import { leverOf, levelPrice, planetOf, workingNow, type Workings } from './levers';
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
@@ -91,7 +92,7 @@ export const workNow = (state: GameState): Partial<ByCaste> => ({ ...frontWork(s
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {
   const all = bees(up);
-  return Math.max(all[caste], Math.min(wantedOf(up.orders, { works, work: workNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers)));
+  return Math.max(all[caste], Math.min(wantedOf(up.orders, { works, work: workNow(up) }, caste), all[caste] + spareWorkers(all.total, all.workers, actingNow(up).stay)));
 }
 
 /** Every caste wanted in full. */

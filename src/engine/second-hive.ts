@@ -33,7 +33,7 @@ export const mayBuySlot = (state: GameState): boolean => offersSlot(state) && gt
 export const buySlot = (state: GameState): GameState => ({ ...state, jelly: sub(state.jelly, slotPrice()), second: { hive: null, swapsAt: 'fall', slot: 0 } });
 
 /** `state` as its hive rests: all that is its own. */
-export const atRest = ({ ladder, heroes, vows, nextVows, mark, orders, honey, pollen, map, buildings, combs, regnum, woken, levels, groundworks, hero, wax, husks, hive }: GameState): RestingHive => ({
+export const atRest = ({ ladder, heroes, vows, nextVows, mark, orders, honey, pollen, map, buildings, combs, regnum, woken, levels, groundworks, hero, abilities, wax, husks, hive }: GameState): RestingHive => ({
   shell: ladder.shell,
   next: heroes.next,
   vows,
@@ -50,6 +50,7 @@ export const atRest = ({ ladder, heroes, vows, nextVows, mark, orders, honey, po
   levels,
   groundworks,
   hero,
+  abilities,
   wax,
   husks,
   hive,

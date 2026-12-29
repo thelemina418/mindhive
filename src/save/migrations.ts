@@ -25,6 +25,7 @@ import { withKeptSlots, withSecondSlot } from './second-hive-migration';
 import { withLimit } from './limit-migration';
 import { withMovingDay } from './moving-day-migration';
 import { withOrders, withReportCounts } from './early-migrations';
+import { withAbilitiesTaken } from './abilities-migration';
 import { withWaxLaid } from './wax-migration';
 import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
@@ -50,7 +51,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 60;
+export const SAVE_VERSION = 61;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -184,6 +185,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'letters' } : blob.state }),
   // 60 brings pollen, the Dance floor and its scouts (#485).
   59: (blob) => ({ ...blob, version: 60, state: withPollen(blob.state) }),
+  // 61 keeps the abilities a hive has taken (#486).
+  60: (blob) => ({ ...blob, version: 61, state: withAbilitiesTaken(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
