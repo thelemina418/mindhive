@@ -299,19 +299,15 @@ describe('Settings (spec 03, Settings and saves)', () => {
     expect(a.state.value.keys).toBe(true);
   });
 
-  it('holds the way numbers are written, scientific by default, and the strip follows the one picked (#613)', () => {
+  it('holds the way numbers are written, in letters by default, and the strip follows the one picked (#613)', () => {
     const rich = played();
     const a = almanacOf({ ...rich, honey: rich.honey.mul(0).add(12.5e6), hive: { ...rich.hive, brood: 2_500_000 } });
     const figures = () => [...a.root.querySelectorAll('.top .ledger .figure')].slice(0, 2).map((f) => f.textContent);
-    const [scientific] = figures();
-    expect(scientific).toBe('1.25e7');
-    const letters = button(a.root, '12.12M');
-    expect(letters?.getAttribute('aria-pressed')).toBe('false');
-    a.click(letters);
-    expect(a.state.value.numbers).toBe('letters');
+    expect(button(a.root, '12.12M')?.getAttribute('aria-pressed')).toBe('true');
     expect(figures()).toEqual(['12.50M', '2.50M']);
     expect(a.root.querySelector('.top [data-slot="bees"]')?.hasAttribute('data-long')).toBe(true);
     a.click(button(a.root, '1.21e7'));
+    expect(a.state.value.numbers).toBe('scientific');
     expect(figures()).toEqual(['1.25e7', '2.50e6']);
   });
 

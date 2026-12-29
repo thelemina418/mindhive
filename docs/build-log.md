@@ -8324,6 +8324,6 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 
 ## 613, 614: numbers in letters, and a still strip
 
-**Built**: `Numbers` and `writeNumbers` in `num.ts`, set by `App` from the player's setting before anything is drawn, so `fmt`'s callers are as they were; the setting (`Settings.tsx`); `long` on the ledger, and the bees' second slot (`strip.css`). The save is at version 59.
+**Built**: `Numbers` and `writeNumbers` in `num.ts`, set by `App` from the player's setting before anything is drawn, so `fmt`'s callers are as they were; the setting (`Settings.tsx`); `long` on the ledger, and the bees' second slot (`strip.css`). The save is at version 59. #616 took the letters on to a decillion and made them a new game's.
 
 **Measured**: honey's slot had 30 px it never used at any width, and they went to the bees.

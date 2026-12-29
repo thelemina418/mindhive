@@ -179,8 +179,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   56: (blob) => ({ ...blob, version: 57, state: withSecondSlot(blob.state) }),
   // 58 has each of two hives keep its slot (#611).
   57: (blob) => ({ ...blob, version: 58, state: withKeptSlots(blob.state) }),
-  // 59 brings the way numbers are written (#613): every older save keeps scientific.
-  58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'scientific' } : blob.state }),
+  // 59 brings the way numbers are written (#613): an older save takes the letters, as a new game does (#616).
+  58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'letters' } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

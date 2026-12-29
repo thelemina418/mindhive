@@ -11,7 +11,7 @@
  * bees and the walls are `inspectWork.ts`.
  */
 import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
-import { D, fmt, fmtRate, fmtSteady, perSecond, type Num } from '../engine/num';
+import { D, fmt, fmtRate, fmtSteady, fmtThree, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { timer } from './format';
 import { ABILITY_NAMES } from './heroWords';
@@ -259,7 +259,7 @@ export const inspectorLines = (state: GameState, key: string): string[] => reado
 export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2)}/min`;
 
 /** The strip's hatching rate, a minute: from four figures its tenths say nothing, and take the room of the slot, as honey's do. */
-const hatched = (n: number): string => (n >= 1000 ? fmtSteady(D(n)) : perSecond(n).slice(0, -2));
+const hatched = (n: number): string => (n >= 1000 ? fmtThree(D(n)) : perSecond(n).slice(0, -2));
 
 /**
  * The top strip's ledger and what left it for the panel (#368): the honey and
@@ -274,7 +274,7 @@ export function ledgerLines(state: GameState, honey: Num = state.honey): { honey
   return {
     honey: fmtSteady(honey),
     // From five figures its tenths say nothing, and take the room of the slot.
-    rate: `+${rate.gte(10_000) ? fmtSteady(rate) : fmtRate(rate)}/s`,
+    rate: `+${rate.gte(10_000) ? fmtThree(rate) : fmtRate(rate)}/s`,
     bees: fmtSteady(D(total)),
     long: total >= 10_000,
     hatching: next === null ? null : `+${hatched(60 / next.each)}/min`,

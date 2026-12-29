@@ -123,9 +123,10 @@ const CUT = /^(glyphs?|qi|routes?|routing|tints?|tinted|zodiacs?|zodiacal|decans
 
 /**
  * The deed spec 01 names: what the built save had made, kept for chunk 08's
- * achievements. Its one cut word is the built system it records.
+ * achievements. Its one cut word is the built system it records. And the
+ * letters of a quintillion (#616), as `num.ts` and its test write them.
  */
-const ALLOWED = ['stonesMade'];
+const ALLOWED = ['stonesMade', "'Qi'", '12.5Qi'];
 
 /**
  * Files that name the shell's class Stone (GLOSSARY.md, Class; spec 09, The two arms;

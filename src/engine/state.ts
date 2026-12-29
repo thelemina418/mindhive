@@ -67,7 +67,7 @@ export interface GameState {
   readonly keys: boolean;
   /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
   readonly sheet: Sheet;
-  /** How amounts from a million up are written (#613): in letters or scientific (the default). Display alone. */
+  /** How amounts from a million up are written (#613): in letters (the default) or scientific. Display alone. */
   readonly numbers: Numbers;
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived with a planet at a level, seen once dismissed, never owed by a new game. */
@@ -223,7 +223,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   mute: false,
   keys: true,
   sheet: 'system',
-  numbers: 'scientific',
+  numbers: 'letters',
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',

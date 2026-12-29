@@ -55,7 +55,7 @@
 /*
  * The ledger's fixed slots (The No-Shift Rule): each reserves the width of
  * its number's realistic run, so a digit gained moves no other slot. Honey to
- * `999 999 · +999 999/s`, and past it to `1.23e45` or `123.45M` (#577, #613);
+ * `999 999 · +999 999/s`, and past it to `1.23e45` or `123.45Qa` (#577, #616);
  * bees to four digits and their hatching rate, then from 10 000 to the longest
  * run of both (#614), so a young hive's strip has no hole in it and an old one's
  * moves once. A longer run widens its slot rather than overflow it.
@@ -87,7 +87,7 @@
 }
 
 .top .ledger[data-slot='honey'] {
-  min-width: calc(4.8 * var(--figure) + 6.7rem);
+  min-width: calc(4.9 * var(--figure) + 7rem);
 }
 
 .top .ledger .value {
@@ -258,7 +258,7 @@
 /* Where such a window has the room, the slots are still fixed. */
 @media (min-width: 60rem) and (max-width: 77.99rem) {
   .top .ledger[data-slot='honey'] {
-    min-width: calc(4.8 * var(--figure) + 6.7rem);
+    min-width: calc(4.9 * var(--figure) + 7rem);
   }
 
   .top .ledger[data-slot='bees'] {
