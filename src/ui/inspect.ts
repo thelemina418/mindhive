@@ -10,7 +10,7 @@
  * to it, a line each. `inspectorLines` says all of it in words. The sum, the
  * bees and the walls are `inspectWork.ts`.
  */
-import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikeCounts, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, fmtSteady, fmtThree, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { figure } from './figures';
@@ -240,6 +240,13 @@ function pollenLine(state: GameState, key: string, holds: number): string {
   return [...flow, `${figure(holds)} when taken`].join(' · ');
 }
 
+/** The class of a cell of the shell's and what it turns, as the hive's Hero and abilities leave it. */
+function groundLine(state: GameState, key: string): string | null {
+  const acting = actingNow(state);
+  const plan = strikePlanOf(state);
+  return classLine(shellOf(state), key, acting.breached.get(key), strikeCounts(acting, [...plan.front, ...plan.deep].find((c) => c.key === key)?.melissae ?? 0));
+}
+
 /** The side a card's plate is drawn for: the Heart, the hive's other cells, or the shell's. */
 export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell' => (key === HEART ? 'heart' : state.map.cells[key]?.side === 'hive' ? 'hive' : 'shell');
 
@@ -253,7 +260,7 @@ export function inspection(state: GameState, key: string, run: Between | null = 
   const demon = demonAt(shellOf(state), state.map.cells, key);
   const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  const ground = side === 'shell' ? classLine(shellOf(state), key, actingNow(state).breached.get(key)) : workLine(state, key);
+  const ground = side === 'shell' ? groundLine(state, key) : workLine(state, key);
   const said = { ...head, ...(ground === null ? {} : { ground }), says: says(state, key), crews: crews(state, key), more: second(state, key) };
   if (side === 'shell') {
     const sum = sumOn(state, key);

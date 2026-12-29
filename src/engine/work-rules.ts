@@ -6,7 +6,8 @@
  */
 import { cellWork, levelIn } from './cell-levels';
 import { distance, heartOf, neighbours, type Cell } from './map';
-import { actingNow, NOT_ACTING, type Acting } from './hero-rules';
+import { NOT_ACTING, type Acting } from './acting';
+import { actingNow } from './hero-rules';
 import type { Shell } from './shells';
 import { TUNING } from './tuning';
 import type { CellLevels, GameState, Groundworks, WorkKind } from './state';
@@ -24,7 +25,7 @@ export function stoodIn(groundworks: Groundworks, { keystone }: Pick<Acting, 'ke
 }
 
 /** The Works standing now, as the hive's Hero leaves them. */
-export const stoodOf = (state: Pick<GameState, 'groundworks' | 'hero' | 'ladder' | 'map'>): Stood => stoodIn(state.groundworks, actingNow(state));
+export const stoodOf = (state: Pick<GameState, 'groundworks' | 'hero' | 'abilities' | 'ladder' | 'map'>): Stood => stoodIn(state.groundworks, actingNow(state));
 
 /** A rate a Work makes × `more`, adding what it adds `times` over. */
 const addedTo = (more: number, times: number | undefined): number => 1 + (more - 1) * (times ?? 0);

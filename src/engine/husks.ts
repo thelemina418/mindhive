@@ -80,8 +80,8 @@ export const surgeEvery = (surges: Surges, unrest: number): number => surges.eve
 /** The husks of a surge at `unrest`: one, and one more each `more` steps. */
 export const surgeSize = (surges: Surges, unrest: number): number => 1 + Math.floor(unrest / surges.more + SLACK);
 
-/** The wax a husk takes at `unrest`, which is what a wall is: `takes × harder^unrest`, rounded. */
-export const huskTakes = (surges: Surges, unrest: number): number => Math.round(surges.takes * surges.harder ** unrest);
+/** The wax a husk takes at `unrest`, which is what a wall is: `takes × harder^unrest`, × `less` under Thick wax, rounded. */
+export const huskTakes = (surges: Surges, unrest: number, less = 1): number => Math.round(surges.takes * surges.harder ** unrest * less);
 
 /** The honey a wax costs at `unrest`: `wax.honey × wax.dearer^unrest`. */
 export const waxPrice = (unrest: number): number => TUNING.wax.honey * TUNING.wax.dearer ** unrest;
@@ -92,8 +92,8 @@ export const wallsIn = (wax: number, takes: number, holds: number): number => Ma
 /** Whether a cell with `wax` on it stands a husk that takes `takes`. */
 export const stands = (wax: number, takes: number): boolean => wax >= takes * (1 - SLACK);
 
-/** The wax a cell just taken starts with at `unrest`: `walls`, `wax.taken` unless a Footings gives more, never past the `holds` it holds. */
-export const takenWax = (surges: Surges, unrest: number, holds: number, walls: number = TUNING.wax.taken): number => Math.min(walls, holds) * huskTakes(surges, unrest);
+/** The wax a cell just taken starts with: `walls`, `wax.taken` unless a Footings gives more, never past the `holds` it holds, each what a husk `takes`. */
+export const takenWax = (takes: number, holds: number, walls: number = TUNING.wax.taken): number => Math.min(walls, holds) * takes;
 
 /** The hive's cells the shell's husks may strike, in no order: every held cell beside the shell's but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));

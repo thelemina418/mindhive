@@ -39,7 +39,7 @@ function run(full: number, laid: number): string {
   if (full === 0 && laid === 0) return '';
   const start = side(0, WALL_K);
   const points = [`M${start.x1} ${start.y1}`];
-  for (let i = 0; i < full; i++) {
+  for (let i = 0; i < Math.min(full, 6); i++) {
     const s = side(i, WALL_K);
     points.push(i === 5 ? 'Z' : `L${s.x2} ${s.y2}`);
   }

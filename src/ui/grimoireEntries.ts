@@ -187,7 +187,15 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     body: [
       'It lies on some of the shell’s cells, more on deeper ones and most off the straight road to its heart.',
       'Scouts bring it a little at a time, and a cell never runs out while the shell holds it. Taking the cell wins a lump at once and ends that.',
-      'A swarm clears it.',
+      'It buys abilities. A swarm clears it.',
+    ],
+  },
+  Ability: {
+    title: 'Ability',
+    body: [
+      `At level ${TUNING.abilities.level} each building offers two abilities, always the same two. One of them may be taken for ${TUNING.abilities.price} pollen, for this hive, and is never swapped. The offer waits until it is taken.`,
+      'The building’s symbol opens them: honey when one can be paid for, ink once taken.',
+      'Once the shell of a building’s own planet is banished, that building may have both. Sphere powers, under Plan, lists which.',
     ],
   },
   Comb: {
@@ -376,7 +384,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Virtue: {
     title: 'Sphere power',
     body: [
-      `What banishing a shell leaves the hive for good. There is one so far, Regnum: each new hive starts with extra cells. The first comes with ${nameOf('lilith')}’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. Sphere powers, under Plan, lists it.`,
+      `What banishing a shell leaves the hive for good. Regnum is the first: each new hive starts with extra cells. One comes with ${nameOf('lilith')}’s banishing, the second at ${regnumMilestone(2)} hours of focus in all, then one more at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on.`,
+      `The shells past ${nameOf('lilith')} each let one building have both of its abilities. Sphere powers, under Plan, lists them all.`,
     ],
   },
 };

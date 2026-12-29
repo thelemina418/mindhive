@@ -93,6 +93,9 @@ const READS_OLD_POWERS = new Set(['src/save/migrations.ts', 'src/save/early-migr
 /** The Queen powers #480 took out (spec 09, What lasts), whole words in any case. */
 const OLD_POWERS = /^(fecund|viaticum|quickening)$/i;
 
+/** Files that name the Lodge's ability Scaffolding (spec 09, Pollen and abilities; #486), and only by that word. */
+const NAMES_SCAFFOLDING = new Set(['src/engine/ability-state.ts', 'src/engine/ability-rules.ts', 'src/engine/abilities.test.ts', 'src/ui/abilityWords.ts']);
+
 /** Scaffolds, which #479 took out (spec 09, Push back), whole words in any case. */
 const OLD_SCAFFOLDS = /^(scaffolds?|scaffolded|scaffolding)$/i;
 
@@ -187,7 +190,7 @@ describe('no retired building kind (#342: the fort and the spur)', () => {
 describe('no word of a scaffold (#479: chandlers lay the wax itself)', () => {
   it('in any source file, string, identifier or comment', () => {
     const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_SCAFFOLDS.has(f));
-    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_SCAFFOLDS.test(w)).map((w) => `${f}: ${w}`));
+    const offending = files.flatMap((f) => words(readFileSync(join(ROOT, f), 'utf8')).filter((w) => OLD_SCAFFOLDS.test(w) && !(NAMES_SCAFFOLDING.has(f) && /^scaffolding$/i.test(w))).map((w) => `${f}: ${w}`));
     expect(offending).toEqual([]);
   });
 

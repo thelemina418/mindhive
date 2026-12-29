@@ -16,7 +16,7 @@ import { demonsOf } from './demons';
 import { depthOf, distance, heartOf, HEART, mapCells, type ShellMap } from './map';
 import { reliquariesOf } from './reliquaries';
 import { shellOf, type Shell } from './shells';
-import { unrestOf, takenWax } from './husks';
+import { huskTakes, unrestOf, takenWax } from './husks';
 import { TUNING } from './tuning';
 import { D } from './num';
 import type { GameState } from './state';
@@ -85,7 +85,7 @@ export function begunWithRegnum(state: GameState): GameState {
   if (surges !== null) {
     const unrest = unrestOf(shell, cells, state.vows, regnumReach(shell, regnum));
     const thinned = thinnedBy(shell, cells);
-    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(surges, unrest, wallsHeld(thinned, k))])) };
+    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(huskTakes(surges, unrest), wallsHeld(thinned, k))])) };
   }
   return { ...state, map: { ...state.map, cells }, wax, regnum };
 }

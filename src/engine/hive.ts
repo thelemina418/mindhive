@@ -4,7 +4,8 @@
  * they make. Pure.
  */
 import { add, D, mul, type Num } from './num';
-import { actingNow, heals, NOT_ACTING, type Acting } from './hero-rules';
+import { NOT_ACTING, type Acting } from './acting';
+import { actingNow, heals } from './hero-rules';
 import { depthOf, HEART, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { beelineInEffect } from './beeline';
@@ -20,7 +21,7 @@ import { achievementFactor, type DeedsOf } from './achievements';
 import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
-import { flowersNow, gatheringOn, type Gathering } from './pollen';
+import { dancedOn, flowersNow, gatheringOn, type Gathering } from './pollen';
 import { regnumReach } from './regnum';
 import { boundQueen, vowBrood } from './vows';
 import type { Combs, GameState, Queen, Vows } from './state';
@@ -74,6 +75,7 @@ export function armsInput(state: GameState, works: Workings): StrikeInput {
   const stood = stoodOf(state);
   return {
     acting,
+    danced: dancedOn(acting, gatheringNow(state)),
     barred: barredNow(state, () => reachedOn(shell, cells, magic > 0, stood)),
     counted: countedOn(shell, cells, state.levels),
     stood,
@@ -130,21 +132,21 @@ export interface Worked {
  * itself never changes. Its places are
  * `places.workers`, and a Granary's more (`stood`). A
  * deposit is worth × its comb's `combHoney` more (spec 04, Combs). The deposit an awake Valefor robs is worth ×
- * `demons.valefor` (spec 02, The shells' demons). Under a Honeyflow (`flow`) those crowding do as much as those in places, and a deposit may give more.
+ * `demons.valefor` (spec 02, The shells' demons). Under a Honeyflow (`flow`) those crowding do as much as those in places, and a deposit may give more; with Rich ground it does, and with Open meadow every other cell (`meadow`).
  */
-export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken, stood: Stood = NO_WORKS, flow: Acting['flow'] = NOT_ACTING.flow): readonly Worked[] {
+export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>, honey: Harvesting, counted: Counted, combs: Combs, woken: Woken, stood: Stood = NO_WORKS, { flow, meadow }: Pick<Acting, 'flow' | 'meadow'> = NOT_ACTING): readonly Worked[] {
   const held: (Worked & { depth: number })[] = [];
   const robbed = robbedBy(shell, cells, woken);
   for (const [key, cell] of Object.entries(cells)) {
     if (cell.side !== 'hive') continue;
-    const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) * flow.deposits : honey.harvest;
+    const more = cell.yield > 1 ? honey.harvest * honey.deposits * combHoney(combIn(combs, key)) * (robbed.has(key) ? TUNING.demons.valefor : 1) * flow.deposits : honey.harvest * meadow;
     held.push({ key, worth: cell.yield * cellGives(counted(key)) * more, places: workerPlaces(stood, key), does: flow.full ? 1 : crowdDoes(stood.granary, key), depth: depthOf(shell, key) });
   }
   return held.sort((a, b) => b.worth - a.worth || a.depth - b.depth || byKey(a.key, b.key)).map(({ key, worth, places, does }) => ({ key, worth, places, does }));
 }
 
 /** The held cells in the order workers take posts now. */
-export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state), actingNow(state).flow);
+export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state), actingNow(state));
 
 /** The brood's growth per second (spec 09, Bees): `brood.hatch` × the power on the hatching in `queen` (as the vows leave it, `boundQueen`), plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
 export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
@@ -263,13 +265,13 @@ export function layingNow(state: GameState): Laying[] {
   const now = roused(state);
   if (now === null) return [];
   const works = workingNow(state);
-  const takes = huskTakes(shell.surges!, now);
+  const { wax, thick } = actingNow(state);
+  const takes = huskTakes(shell.surges!, now, thick.takes);
   const thinned = thinnedBy(shell, cells);
   const stood = stoodOf(state);
-  const { wax } = actingNow(state);
   return layingOn(shell, struckable(shell, cells), state.wax, state.hive.trained.chandlers + calledNow(state).chandlers, {
     takes,
-    most: (key) => wallsHeld(thinned, key, wax.walls) * takes,
+    most: (key) => wallsHeld(thinned, key, wax.walls, thick.holds) * takes,
     faster: (key) => laidFaster(stood, key) * wax.faster,
     counted: countedOn(shell, cells, state.levels),
     each: works.chandlery.each * achievementFactor(state, 'wax'),

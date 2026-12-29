@@ -7,6 +7,7 @@
  * it is derived, never stored, so an attempt under way when pollen came has
  * it too. Pure.
  */
+import type { Acting } from './acting';
 import type { Cell, ShellMap } from './map';
 import { add, D, type Num } from './num';
 import { depthOf, heartOf, mapCells, neighbours } from './map';
@@ -105,8 +106,13 @@ export function gatheringOn(flowers: readonly Flower[], scouts: number, each: nu
 /** The pollen `at` brings a second in all. */
 export const broughtBy = (at: readonly Gathering[]): number => at.reduce((n, g) => n + g.brings, 0);
 
-/** The pollen the cells of `taken` give up as the hive takes them. */
-export const lumpOf = (pollen: PollenCells, taken: Iterable<string>): number => [...taken].reduce((n, key) => n + (pollen.get(key) ?? 0), 0);
+const NOWHERE: ReadonlySet<string> = new Set();
+
+/** The cells soldiers and melissae work harder on, each with a scout there, under a Waggle dance; none without one. */
+export const dancedOn = ({ waggle }: Pick<Acting, 'waggle'>, at: readonly Gathering[]): ReadonlySet<string> => (waggle === 1 ? NOWHERE : new Set(at.map((g) => g.key)));
+
+/** The pollen the cells of `taken` give up as the hive takes them, × `baskets` with Full baskets. */
+export const lumpOf = (pollen: PollenCells, taken: Iterable<string>, baskets = 1): number => baskets * [...taken].reduce((n, key) => n + (pollen.get(key) ?? 0), 0);
 
 /** The pollen cells of the shell `state` attempts, held by either side. */
 export const pollenHere = (state: Pick<GameState, 'ladder' | 'map'>): PollenCells => pollenOf(shellOf(state), state.map);

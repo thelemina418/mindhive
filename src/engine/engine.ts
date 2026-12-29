@@ -21,6 +21,7 @@ import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
 import { raiseComb } from './combs';
+import { takeAbility } from './abilities';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
 import { mark, swarm } from './swarm';
@@ -60,7 +61,10 @@ export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, wo
 export { keepingFocus } from './keep-focus';
 export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
 export { abilitiesOf, asGrown, bringsItem, growsNext, growthPrice, hasForm, heroesWon, itemsOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, treeAllows } from './hero-trees';
-export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny, type Acting } from './hero-rules';
+export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './hero-rules';
+export type { Acting } from './acting';
+export { strikeCounts } from './ability-rules';
+export { offerOf, sphereReadout, takesBoth, type OfferReadout, type SphereReadout } from './abilities';
 export { crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
@@ -198,6 +202,8 @@ export function apply(state: GameState, action: Action): GameState {
       return raise(state, action.building);
     case 'raiseComb':
       return raiseComb(state, action.cell);
+    case 'takeAbility':
+      return takeAbility(state, action.ability);
     case 'swarm':
       return swarm(state);
     case 'mark':

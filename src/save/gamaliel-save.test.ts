@@ -102,7 +102,7 @@ describe('version 42 of the save: the demons on the new rules, and Gamaliel’s 
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 48's (`shell-words-save.test.ts`).
     const was = decode(withPollen(withLimit(withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept))))))))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept), 'keys', 'numbers', 'pollen', 'groundworks', 'hero', 'heroes', 'second'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept), 'keys', 'numbers', 'pollen', 'abilities', 'groundworks', 'hero', 'heroes', 'second'].sort());
   });
 
   it('plays on where it stood, its report reads, and round-trips', () => {
