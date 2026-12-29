@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { advanceTo, frontWalls, unrestReadout, between, nextBee, secondsAhead, stepAhead, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { D } from './num';
-import { crafted, trained } from './ground.test-helper';
+import { armed, crafted, trained } from './ground.test-helper';
 
 /** Lilith's ground with bees at every post and ground beside it to strike, in a focus session with nothing carried. */
 const focusing = (): GameState => {
   const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
-  const s = trained({ ...ground, openingSeen: true, honey: D(500) }, { nurses: 0, builders: 2, soldiers: 20, chandlers: 0 });
+  const s = armed(trained({ ...ground, openingSeen: true, honey: D(500) }, { nurses: 0, builders: 2, soldiers: 20, chandlers: 0 }));
   return acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
 };
 const breathing = (): GameState => acted(advanceTo({ ...acted(focusing(), { type: 'endFocus', at: 0 }), report: null, banked: 600 }, 0), { type: 'takeBreather', at: 0 });

@@ -4,8 +4,9 @@
 
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
-> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum; the vows' hardships, their levels, how those open, and Legion.
+> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum.
 > - **Replaced by spec 09** (built by #480): the four Queen powers, by one a lever; what a vow pays, and that it is taken only on a shell already beaten, for one attempt; the vows' part in a reliquary and a completion; every virtue but Regnum. The act called scouting is called marking, here too.
+> - **Replaced by one vow** (#623; spec 09, **Made exact: one vow, in rising levels**): the three vows and Legion, their levels and how those open. What is said of them here is history.
 > - **Taken out by #474**: the kit, Temenos, every virtue but Regnum, and the paths' virtues as built, with their sections here. A vow, a bounty and jelly still work as **Between shells** and **Vows** say.
 > - **Parked** (`docs/design/parked.md`): Aeons, Arcana and instincts, The paths' virtues, Demons in the Aeons. Nothing of them is in the code. Where they name a virtue, a blessing, a talisman, an option, the kit or Temenos, they name what was cut after they were designed.
 
@@ -71,7 +72,7 @@ Propylaia (`GLOSSARY.md`) is the threshold shell: first on the ladder, open from
 
 *Decided by the author on 2026-12-16, from six played rounds of the Naamah tending prototype (ADR 0019; `prototypes/naamah-tending/README.md` on that prototype's branch). It wins over anything else in this section where the two differ, and is not built (spec 02, The tended hive, Push back).*
 
-- **Her numbers are set by play**, not derived: spec 02's table, **Propylaia as played**. Her cells hold 1,190 (990 until #520), × 1.055 a depth, her heart ×1.5 and the Malphas at her door ×3, and an attempt on her begins with 36 bees and 540 honey (#477); she presses nothing. #308's entry for her (7,281 × 1.2^depth) is replaced when this is built. She is easy by her size, and hard only where the hive arrives cold.
+- **Her numbers are set by play**, not derived: spec 02's table, **Propylaia as played**. Her cells hold 1,400 (1,190 until #622, 990 until #520), × 1.055 a depth, her heart ×1.5 and the Malphas at her door ×3, and an attempt on her begins with 36 bees and 540 honey (#477); she presses nothing. #308's entry for her (7,281 × 1.2^depth) is replaced when this is built. She is easy by her size, and hard only where the hive arrives cold.
 - **Her time**: about **1:20**, within 1:10 to 1:45, where it was about 1 hour within 0:40 to 1:40. The author took her at 81:29, 89:38 and 76:36 played in rounds 4 to 6, in sessions of 25 minutes. In round 6 three tendings carried the attempt, each a pivot point. The glossary's "within the first session or two" becomes "within the first few sessions".
 - **Her deposits are fixed, two of them**: `3,-2` in her court, as decision 3 has it, and `4,2` in her chamber. Nothing else is rolled on her. Both were played at ×2, where decision 3 and the glossary's yields give ×4. *Open*: ×4 on these rules, or ×2 as a yield of the glossary's.
 - **Her elites**: stout at `4,0`, the chamber's first cell behind her door; close at `5,1` and mending at `6,-1`, both beside her heart. The stout door was the attempt's turning point in round 5, where the author found little to answer it with. *(Harrying, which felled it in under eleven minutes in round 6, was taken out by #474: until her numbers are set again for spec 09, it holds until the hive has raised its Armoury.)* The close cell fell late and the mending cell was never taken in round 6.

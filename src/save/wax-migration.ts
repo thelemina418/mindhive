@@ -4,6 +4,7 @@
  * from `migrations.ts` for its length. What doesn't fit is passed on for the
  * shape check to reject.
  */
+import { vigilSteps } from './vigil-migration';
 import { unrestOf, HEART, huskTakes, isShellId, surgeEvery, regnumReach, shellById, struckable, thinnedBy, wallsHeld, type GameState, type Shell } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
@@ -44,7 +45,7 @@ function roused(state: Plain): { shell: Shell; cells: GameState['map']['cells'];
   const cells = state.map.cells as GameState['map']['cells'];
   if (shell.surges === null || !Object.values(cells).every(isPlain) || cells[HEART] === undefined) return null;
   const regnum = Array.isArray(state.regnum) ? state.regnum.filter((k): k is string => typeof k === 'string' && k in cells) : [];
-  return { shell, cells, unrest: unrestOf(shell, cells, state.vows, regnumReach(shell, regnum)) };
+  return { shell, cells, unrest: unrestOf(shell, cells, regnumReach(shell, regnum)) + vigilSteps(state.vows) };
 }
 
 /** The wax on each cell: as many walls as it had, each now what a husk takes, a part-filled one as much of its own. Cells her surges never strike keep none. */

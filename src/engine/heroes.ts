@@ -13,7 +13,6 @@ import { shellOf } from './shells';
 import { heroesWon, leadsNext, leadsOther, sameSlots, treeAllows } from './hero-trees';
 import { attemptBees, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
 import { TUNING } from './tuning';
-import { vowBrood } from './vows';
 
 const T = TUNING.heroes;
 
@@ -41,7 +40,7 @@ export const mayLead = (state: GameState, hero: HeroId, slots: readonly HeroSlot
   heroesWon(state).includes(hero) && !leadsOther(state, hero) && treeAllows(state.heroes.trees[hero], hero, slots) && (addsTo(state, hero, slots) || (picksHero(state) && !(state.hero?.id === hero && sameSlots(slots, state.hero.slots))));
 
 /** The bees a hive begins with past its own where `hero` leads it: the Matriarch's. */
-const moreBees = (state: Pick<GameState, 'ladder' | 'vows'>, hero: HeroId | undefined): number => (hero === 'matriarch' ? attemptBees(state.ladder.shell) * vowBrood(state.vows) * (T.matriarch - 1) : 0);
+const moreBees = (state: Pick<GameState, 'ladder'>, hero: HeroId | undefined): number => (hero === 'matriarch' ? attemptBees(state.ladder.shell) * (T.matriarch - 1) : 0);
 
 /** `state` led by `hero` with `slots`, nothing set off yet, or its own Hero given more (`addsTo`). A Matriarch’s bees come with the choice, and go when another is chosen instead. */
 export function lead(state: GameState, hero: HeroId, slots: readonly HeroSlot[]): GameState {
@@ -115,7 +114,7 @@ export interface SlotReadout extends HeroSlot {
 }
 
 /** The cells a Hero ability acts on now: those it was aimed at, and where its form takes them in, the held ones beside them, the shell's ones beside a Breach's, and every demon of a Lullaby's kind. */
-export function coveredBy(state: Pick<GameState, 'map' | 'ladder' | 'hero'>, { ability, form, cells }: SlotReadout): string[] {
+export function coveredBy(state: Pick<GameState, 'map' | 'ladder' | 'vow' | 'hero'>, { ability, form, cells }: SlotReadout): string[] {
   const shell = shellOf(state);
   const on = (key: string, side: 'hive' | 'shell'): boolean => state.map.cells[key]?.side === side;
   if (cells.length === 0) return [];

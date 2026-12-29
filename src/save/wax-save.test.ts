@@ -8,6 +8,7 @@ import { decode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { createSaveStore } from './store';
 import { fakeStorage, KEY } from './store.test-helper';
+import { withOneVow } from './one-vow-migration';
 import { withPlanets } from './planet-migration';
 
 /**
@@ -21,7 +22,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v38-mid-session.sa
 /** The fixture's state as version 38 held it, its numbers decoded. */
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
-const kept = withPlanets(before) as Record<string, any>;
+const kept = withOneVow(withPlanets(before)) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */

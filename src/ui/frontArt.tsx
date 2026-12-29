@@ -137,8 +137,8 @@ export function Rings({ lit }: { lit: number }) {
 }
 
 /** The seconds left in a falling cell, in its middle whatever else stands there. */
-export const TimeLeft = ({ seconds }: { seconds: number }) => (
-  <text class="number falls" y={0} aria-hidden="true">
+export const TimeLeft = ({ seconds, held = false }: { seconds: number; held?: boolean }) => (
+  <text class={held ? 'number falls held' : 'number falls'} y={0} aria-hidden="true">
     {fallTimer(seconds)}
   </text>
 );

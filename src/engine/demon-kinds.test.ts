@@ -5,7 +5,7 @@
  * finds its demon on the shell's list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, unrest, unrestOf, unrestReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
+import { advance, unrest, unrestOf, unrestReadout, demonReading, demonsOf, demonSites, depthOf, distance, flight, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
 import { countedOn } from './cell-levels';
 import { harvestOrder } from './hive';
@@ -27,10 +27,10 @@ function pathTo(id: ShellId, key: string): string[] {
   return out;
 }
 
-/** A fresh attempt on `id` with the way to `key` held as far as `away` cells from it. */
+/** A fresh attempt on `id` with the way to `key` held as far as the first cell within `away` of it, over gaps too. */
 const near = (id: ShellId, key: string, away: number): GameState => {
   const way = pathTo(id, key);
-  return alsoHeld(initialState(5, id), ...way.slice(0, way.length + 1 - away));
+  return alsoHeld(initialState(5, id), ...way.slice(0, way.findIndex((k) => flight(shellById(id), k, key) <= away) + 1));
 };
 
 /** `state` with every held cell's yield 1 but `key`'s, a ×4 deposit, spread by hand: deposits are rolled. */
@@ -58,8 +58,9 @@ describe('each planet\'s shell stands its own demon in the first Aeon\'s fill (s
       expect(demonSites(shell).length - Object.keys(demonsOf(shell)).length, id).toBe(12);
       expect(demonSites(shell).filter((d) => !met.has(d.kind) && d.kind !== 'vinea'), id).toEqual([]);
     });
-    // Propylaia's and Lilith's lists are their demons as played.
-    expect(demonSites(shellById('lilith')).map((d) => d.cell)).toEqual(['6,0', '8,0', '10,0', '11,-1']);
+    // Propylaia's and Lilith's stand their demons as played, and have four more for a vow (#623).
+    expect(demonSites(shellById('lilith')).map((d) => d.cell)).toEqual(['6,0', '8,0', '10,0', '11,-1', '3,-1', '5,1', '9,-1', '12,0']);
+    for (const id of ['propylaia', 'lilith'] as const) expect(demonSites(shellById(id)).length - Object.keys(demonsOf(shellById(id))).length, id).toBe(4);
   });
 });
 
@@ -108,11 +109,11 @@ describe('Valefor (reaching)', () => {
 
   it('two Valefors picking one deposit take half of it once (stacking)', () => {
     const golachab = shellById('golachab');
-    const twice = { ...golachab, formation: { ...golachab.formation, demons: [{ cell: '5,4', kind: 'valefor' as const }, { cell: '5,3', kind: 'valefor' as const }], filled: 2 } };
+    const twice = { ...golachab, formation: { ...golachab.formation, demons: [{ cell: '7,4', kind: 'valefor' as const }, { cell: '7,3', kind: 'valefor' as const }], filled: 2 } };
     const s = initialState(5, 'golachab');
-    const cells = { ...s.map.cells, '4,2': { ...s.map.cells['4,2']!, side: 'hive' as const, yield: 4 as const }, '4,3': { ...s.map.cells['4,3']!, side: 'hive' as const, yield: 1 as const } };
+    const cells = { ...s.map.cells, '6,2': { ...s.map.cells['6,2']!, side: 'hive' as const, yield: 4 as const }, '6,3': { ...s.map.cells['6,3']!, side: 'hive' as const, yield: 1 as const } };
     const once = { ...golachab, formation: { ...twice.formation, filled: 1 } };
-    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, { harvest: 1, deposits: 1 }, () => 0, {}, []).find((w) => w.key === '4,2')!.worth;
+    const at = (shell: typeof golachab): number => harvestOrder(shell, cells, { harvest: 1, deposits: 1 }, () => 0, {}, []).find((w) => w.key === '6,2')!.worth;
     expect(at(twice)).toBeCloseTo(at(once), 6);
     expect(at(once)).toBeCloseTo(4 * TUNING.demons.valefor, 6);
   });
@@ -159,7 +160,7 @@ describe('Amdusias (on its own shell)', () => {
     const s = near('samael', amdusias, 1);
     const other = neighbours(shell, amdusias).find((k) => s.map.cells[k]!.side === 'shell')!;
     const two = { ...shell, formation: { ...shell.formation, demons: [{ cell: amdusias, kind: 'amdusias' as const }, { cell: other, kind: 'amdusias' as const }], filled: 2 } };
-    expect(unrestOf(two, s.map.cells, {})).toBe(unrest(s));
+    expect(unrestOf(two, s.map.cells)).toBe(unrest(s));
   });
 });
 

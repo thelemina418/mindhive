@@ -83,9 +83,9 @@ export function begunWithRegnum(state: GameState): GameState {
   let { wax } = state;
   const { surges } = shell;
   if (surges !== null) {
-    const unrest = unrestOf(shell, cells, state.vows, regnumReach(shell, regnum));
+    const unrest = unrestOf(shell, cells, regnumReach(shell, regnum));
     const thinned = thinnedBy(shell, cells);
-    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(huskTakes(surges, unrest), wallsHeld(thinned, k))])) };
+    wax = { ...wax, ...Object.fromEntries(regnum.filter((k) => struckAt(shell, k)).map((k) => [k, takenWax(shell, huskTakes(surges, unrest), wallsHeld(thinned, k))])) };
   }
   return { ...state, map: { ...state.map, cells }, wax, regnum };
 }

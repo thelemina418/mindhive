@@ -53,10 +53,10 @@ async function fallFrom(start: GameState) {
   return { ...drawn, click, tab };
 }
 
-/** Samael on its last cell, Lilith and Gamaliel fallen, the attempt bound to Adamant: its fall holds Votum. */
+/** Samael on its last cell, Lilith and Gamaliel fallen, the attempt under the vow at I: its fall holds Votum. */
 const underAVow = (): GameState => {
   const s = lastCell('samael');
-  return { ...s, vows: { adamant: 1 }, ladder: { shell: 'samael', defeats: [{ shell: 'lilith', vows: {}, credited: 0 }, { shell: 'gamaliel', vows: {}, credited: 0 }], completions: [], reliquaries: {} } };
+  return { ...s, vow: 1, ladder: { shell: 'samael', defeats: [{ shell: 'lilith', vow: 0, credited: 0 }, { shell: 'gamaliel', vow: 0, credited: 0 }], completions: [], reliquaries: {} } };
 };
 
 beforeEach(() => {
@@ -99,7 +99,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
       ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
-      ['Triplex', 'A shell banished under all three vows at once', 'strike ×1.05', 'not yet'],
+      ['Triplex', 'A shell banished under a vow at III or higher', 'strike ×1.05', 'not yet'],
       ['Iterum', 'A shell banished a second time', 'harvest ×1.05', 'not yet'],
       // Not met yet: the shell's name is kept back.
       ['Transitus', "The ninth shell banished", 'hatching ×1.05', 'not yet'],

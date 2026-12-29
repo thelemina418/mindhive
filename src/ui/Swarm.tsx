@@ -2,7 +2,7 @@
  * The foot of the Tree (spec 06, Between shells; #577, #579, #591): one row,
  * always in view under the page. What is chosen above, each over its word: the
  * next hive's shell and the Hero who leads it, the largest; the bounty that
- * shell would pay (#589); and its vows, smaller, one icon and how many where
+ * shell would pay (#589); and the level of its vow, smaller, where
  * there is less room. Then `Swarm`, the page's main
  * action: in honey once the shell is banished, outlined while it stands, for
  * leaving then earns nothing, and disabled in a session or while a report is
@@ -11,7 +11,7 @@
  * confirm, as nothing is left (#605). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
-import { boundOn, fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, type Action, type GameState } from '../engine/engine';
+import { fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { JellyAmount } from './goodsArt';
@@ -19,7 +19,7 @@ import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
 import { lookOf } from './sigils';
 import { SwarmSheet } from './SwarmSheet';
-import { VowsBound } from './Vows';
+import { VowBound } from './Vows';
 
 export interface SwarmProps {
   state: GameState;
@@ -62,7 +62,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: Swa
           </p>
           {showsVows(s) && (
             <p class="bound">
-              <VowsBound vows={boundOn(to.id, s.ladder.defeats, s.nextVows)} /> <span class="word">vows</span>
+              <VowBound vow={s.nextVow ? vowNext(s.ladder.defeats, to.id) : 0} /> <span class="word">vow</span>
             </p>
           )}
         </div>

@@ -25,7 +25,7 @@ afterEach(async () => {
 /** Lilith, the gate passed, every Hero won and grown in full. */
 const hive = (): GameState => {
   const s = opened('lilith');
-  return { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } };
+  return { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } };
 };
 const led = (hero: HeroId, a: HeroAbilityId, b: HeroAbilityId, form: Form = 'plain'): GameState => acted(hive(), { type: 'lead', hero, slots: [{ ability: a, form }, { ability: b, form: 'plain' }], at: 0 });
 const group = (app: Playing) => app.root.querySelector('.panel .group.hero');
@@ -54,7 +54,7 @@ describe('winning, growing and choosing a Hero', () => {
   /** The gate passed, no item picked, and a shell banished for every Hero for each of `shells`. */
   const fresh = (...shells: ShellId[]): GameState => {
     const s = hive();
-    return { ...s, heroes: NO_HEROES, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vows: {}, credited: 0, hero: 'every' as const }))] } };
+    return { ...s, heroes: NO_HEROES, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vow: 0, credited: 0, hero: 'every' as const }))] } };
   };
   const architect = (...shells: ShellId[]): Playing => {
     const s = fresh(...shells);
@@ -225,7 +225,7 @@ describe('setting a Hero ability off', () => {
   it('says why a Breach or a Lullaby goes nowhere, and what they have done where they went', () => {
     const at = (ability: HeroAbilityId, other: HeroAbilityId, hero: HeroId, shell: ShellId) => {
       const s = opened(shell);
-      return playing(acted({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } }, { type: 'lead', hero, slots: [{ ability, form: 'plain' }, { ability: other, form: 'plain' }], at: 0 }));
+      return playing(acted({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } }, { type: 'lead', hero, slots: [{ ability, form: 'plain' }, { ability: other, form: 'plain' }], at: 0 }));
     };
     const says = (app: Playing, ability: HeroAbilityId) => {
       over(app, slot(app, ability));

@@ -50,7 +50,7 @@ Marks used below:
 | Worker | a held cell | 4 a cell |
 | Builder | a held cell | 2 a cell |
 | Soldier | an edge of the front | 4 an edge |
-| Melissa | a cell of hers, up to two deep | 8 a cell |
+| Melissa | a cell of the shell's within two of the hive's ground, over gaps too | 8 a cell |
 | Chandler | a hive's cell of the front | 3 a cell |
 | Scout | a pollen cell in reach | 3 a cell |
 | Nurse | the Nursery | its room |
@@ -129,7 +129,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 - **Her heart is Guarded** from Gamaliel on. Propylaia and Lilith are all Plain, since the Shrine comes with Gamaliel. From then on each formation has regions that lean hard one way, drawn with it, so that the road to her heart asks for both arms.
 - **The name and the grain say who to send** *(#516)*. Stone is a wall, for soldiers to break; Veiled a mist, for melissae to lift; Bulwark mostly soldiers', Shrouded mostly melissae's. Until #516 each pair's names stood the other way round, on the same ratings.
 - **Soldiers** strike across the front's edges, at the level of the held cell each stands on.
-- **Melissae** work on any cell of hers up to two deep. A cell worn to nothing that the hive does not yet touch stays open, and is taken as soon as it does.
+- **Melissae** work on any cell of the shell's within two of the hive's ground, over gaps too *(#621)*. A cell worn to nothing that the hive does not yet touch stays open, and is taken as soon as it does.
 - **Where they go.** Both follow the aim. Each arm fills the places of the first cells in the aim's order that it beats, melissae counting the strike already there; what is left goes to the first cell the two can beat together.
 - **The aim** is `Wide`, `Toward deposits`, `Toward her heart` or the beeline (spec 04, **The beeline**), as now.
 - **A map click never spends or places anything.** It selects.
@@ -287,7 +287,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
 - **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
-- **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once *(a quarter, three quarters and two of it since #608, when a vow began to bind the Queen powers too)*. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
+- **A vow** is taken only on a shell already beaten: one, in six rising levels a shell, each met in order and each paying once, half the first bounty of the shell it then holds as (#623, **One vow** below; until then there were three, each with levels). A retake with none pays little.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
 - **Parked** (`parked.md`): the paths, Aeons, ambrosia, arcana, instincts. The numbered shells wait with the Aeons.
 - **Cut**: talismans and their points, blessings, options, the kit, champions, harrying.
@@ -346,17 +346,17 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Lilith's *(set by #480, for the author to judge by play, #481)* | Value |
 |---|---|
 | Start | 36 bees, 540 honey |
-| Hold | 3,500, × 1.2 a depth; her heart × 1.25 |
+| Hold | 4,000, × 1.27 a depth; its heart × 1.25 *(#622)* |
 | Raids | every 90 s at every alarm; two husks more each step |
-| A husk takes | 52 wax, × 1.2 a step |
+| A husk takes | 70 wax, × 1.2 a step *(#622)* |
 | First bounty | 30 jelly |
 
 | Samael's in the app *(for the author to judge by play)* | Value |
 |---|---|
 | Start | 36 bees, 900 honey |
-| Hold | 20,000, × 2 a depth; its heart × 2.5 |
+| Hold | 20,000, × 2.9 a depth; its heart × 2.5 *(#622)* |
 | Surges | every 180 s, × 0.98 a step; one husk more each step |
-| A husk takes | 3,000 wax, × 1.3 a step |
+| A husk takes | 6,000 wax, × 1.35 a step *(#622)* |
 | First bounty | 120 jelly |
 
 | Every shell's *(set by #480)* | Value |
@@ -364,14 +364,14 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
 | A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
-| A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65. Each gives up a quarter of the Queen's levels it binds (#608) |
+| The vow at level k | holds as the shell k places up; 2 more demons at I and again at IV, unrest 4 steps higher at II, recovery × 1.5 at III, all demons awake at IV, no wax on ground taken at V, demons back after 300 s at VI. Pays 0.5 × the first bounty k places up, once (#623) |
 
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
 |---|---|
 | Start | 36 bees, 780 honey |
-| Hold | 4,500, × 1.3 a depth; her heart × 1.5 |
+| Hold | 4,500, × 1.52 a depth; its heart × 1.5 *(#622)* |
 | Raids | every 120 s at every alarm; one husk more each step |
-| A husk takes | 280 wax, × 1.18 a step |
+| A husk takes | 450 wax, × 1.2 a step *(#622)* |
 | First bounty | 60 jelly |
 
 Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. The prototype's Samael, first of the tables above, is not in the code: its hold fell in about an hour there.
@@ -988,6 +988,8 @@ From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive b
 
 ### Made exact: vows that resist (#608)
 
+*Replaced by one vow (#623, below).*
+
 From the author's play, 2026-12-28: a shell outgrown and retaken under all three vows at I fell in 13 minutes of focus and paid three first bounties. A fixed hardship is nothing once the Queen powers have outgrown the shell: with the author's own, Braula took the plain player 28 minutes plain and 29 under all three.
 
 - **A vow also binds Queen powers**: for each of its levels, a quarter of theirs give nothing while the hive is bound (`TUNING.vows.queen`). Adamant binds the strike and the magic, Vigil the wax, Ascesis the hatching. The levels stay the player's, and the hive after has them whole. What each vow did already stays.
@@ -1060,37 +1062,96 @@ The second of every pair together: 399. A spread of ten minutes either way is no
 
 **Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little.
 
+### Made exact: what flies crosses gaps (#621)
+
+From the author's reading of the later shells' maps: a range that follows the ground makes a winding shell's far side unreachable, and Onagers were built that did nothing.
+
+- **Over gaps, in a straight line** (`flight` in `map.ts`): melissae's magic and a Spire's reach, an Onager's throw, an Obelisk's two cells, scouts, husks (whom a surge strikes first, and how long one flies), and every reach of a demon: what wakes it, what it picks, and the cells near it.
+- **Along the ground still**: the front and what stands beside a cell, depth, the shell's unrest, the aim's order and the beeline, and where reliquaries lie. The hive walks.
+- **No ground of a shell's holds more than its heart's depth gives it** (`fullShellHold`). A dead end that ran past the heart held more than the heart did: on Philanthus as first drawn, 15 cells deeper.
+- **Magic is measured from the hive's ground**, where it was from the front's cells: the same but for gaps.
+
+### Made exact: the early shells' numbers (#622)
+
+Works, Heroes and abilities came after these shells were tuned, and made them quick: Braula fell sooner than Galleria. The plain player, from a new game, in 25-minute sessions; each shell's own time of focus:
+
+| Shell | Before | Now | Cells lost |
+|---|---|---|---|
+| The Gate | 0:59 | 1:11 | 0 |
+| Galleria | 2:28 | 3:09 | 5 |
+| Braula | 1:41 | 3:04 | 9 |
+| Acherontia | 2:27 | 4:47 | 9 |
+
+- With 50-minute sessions: 1:25, 3:20, 3:41 and 6:12. On another seed: 1:11, 3:09, 3:20 and 4:42.
+- **The longest flat** in any of them is 26 to 42 minutes.
+- **The Gate's cells hold 1,400**, where they held 1,190.
+- **These are measured on a climb from a new game**, each shell met with the powers the last one paid for. A Queen power is × 3 on its lever, so one level fewer of each about triples a shell's time, and numbers set against powers chosen by hand mislead.
+- **A hive under way** on one of them keeps the hold its cells had, and they recover to the new one.
+
+### Made exact: one vow, in rising levels (#623)
+
+From the author's play: three vows were three boxes always ticked together, and a vow that took Queen levels away felt bad. A vow makes the shell stronger and its rules harsher, and takes nothing the player has.
+
+- **One vow, with six levels, kept a shell at a time.** Under Plan the player takes it or sets it aside; there is no level to choose. A hive that swarms to a shell already banished is bound at the level after the last that shell has fallen under. It stands taken until it is set aside, and binds nothing on a shell never banished.
+- **At level k the shell holds as the shell k places up the ladder**, from its first ground to its heart, on its own cells; its surges take as much wax as that shell's, never less than its own (`underVow` in `shells.ts`).
+- **Each level adds a rule and keeps those below** (`VOW_RULES`, `TUNING.vows`):
+
+| Level | Rule |
+|---|---|
+| I | Two more demons, from further down the formation's list. The Gate's and Galleria's lists have four more for it |
+| II | Unrest starts four steps higher. The Gate, which sends no surges, sends them |
+| III | The shell's ground recovers × 1.5 |
+| IV | Two more demons again, and none is asleep |
+| V | Ground the hive takes starts with no wax. A Footings' walls still count |
+| VI | A demon that falls comes back at full hold after five minutes, unless the hive holds every cell beside it. Its cell counts down on the map |
+
+- **It pays once a level**: half the first bounty of the shell it holds as, over what the retake pays (`vowBounty`). Galleria pays 30, 60, 120, 240, 480 and 960. Nothing is paid for levels skipped, as none can be.
+- **Votum** is a shell banished under any level, **Triplex** under III or higher.
+- **Measured** with the plain player on a climb from a new game, 45-minute sessions, hours of its own time. A level is about as hard as the first shell not yet beaten at that place, and quick a shell later:
+
+| Shells banished | The next shell | Vows that hold as it does | Vows that hold a place lower |
+|---|---|---|---|
+| 2 | Braula 3.4 | Galleria I 2.8, The Gate II 2.8 | The Gate I 0.9 |
+| 3 | Acherontia 6.1 | Braula I 9.6, Galleria II 8.7, The Gate III 8.5 | Galleria I 1.3, The Gate II 1.5 |
+| 4 | Merops 8 to 9 (#489) | Acherontia I 8.3, Braula II 12.9, Galleria III 11.9, The Gate IV 11.2 | Braula I 4.5, Galleria II 3.9, The Gate III 3.9 |
+| 5 | Aethina 10 | Merops I 10.8, Acherontia II 10.9, The Gate V 16.5 | |
+
+- **A place further up than that is a wall**: The Gate V took 13 hours with four shells banished, and VI did not fall in 25. With six banished V takes 8.3, and VI did not fall in 16 (#489's numbers).
+- **Vows pay for themselves, and no more**: a climb that keeps every level it can match reaches Acherontia's fall at 13.9 hours, and one that takes none at 14.2.
+- **Save version 62**: the levels of the vows a shell fell under are added up, to VI at most, so three at I read III. A hive under way plays on with none, and a vow chosen for the next stands taken.
+
 ### Made exact: the shells from Merops to Mellivora (#489)
 
-- **Their formations stand**, as approved in #304, and their demons where #454 drafted them. New are the classes of their ground, their pollen cells and their numbers. *The regions wait for the author's approval.*
+- **Two formations are drawn again** (the author, 2026-12-28): Aethina's ring and Philanthus's zigzag were corridors two cells wide, as most shells are, and a range that crosses gaps reads oddly on them. Both are open ground now, eleven and fifteen rows across, where the front is wide and the player picks the way. Merops and Mellivora keep the formations of #304 and the demons of #454.
+- **New on all four** are the classes of their ground, their pollen cells and their numbers.
 - **Each shell's road asks for both arms, in an order of its own.** Acherontia's is melissae, then soldiers.
 
 | Shell | The road to its heart | Off the road |
 |---|---|---|
 | **Merops** | the bar Stone, Veiled, then Bulwark | each chevron asks for the arm the bar beside it leaves idle: Veiled, Stone, Shrouded |
-| **Aethina** | the ring's south-west Veiled, its south Stone, its east Bulwark, the hollow Shrouded, and the ground beside the heart Guarded | the ring's broken north Stone, the bar's east end Veiled |
-| **Philanthus** | the zigzag's four legs Stone, Veiled, Bulwark, Shrouded | the bracket above Veiled, then Shrouded; the one below Stone, then Bulwark |
+| **Aethina**, the beetle's back: an oval eleven rows wide, its two wings parted by a seam | either wing, the upper Veiled and the lower Stone, so either arm may lead; then a belt of Bulwark across the whole back, one of Shrouded, and the ground beside the heart Guarded | the other wing |
+| **Philanthus**, a fan opening from the Heart to fifteen rows, with eight burrows in it | bands across, as the beewolf's: Stone, Veiled, Bulwark, Shrouded, then Stone, and the ground beside the heart, in the upper corner, Guarded | the last band's lower half, Veiled |
 | **Mellivora** | the bar in three lanes, Stone above, Veiled below, Plain and then Guarded between, so either arm leads; the rim Bulwark, the cup's floor Shrouded and then Stone; the far tooth Guarded, one cell wide | the near tooth Bulwark, the cup's far wall Shrouded |
 
 - **Guarded ground is new** to a region here: until now it was the hearts' alone. It asks for both arms at once.
-- **A few Plain cells stand in Philanthus's last trough.** With every cell of it Shrouded a whole depth stood or fell as one, and the plain player took no ground for three hours.
+- **A hive already on the old ground of either** plays on there to its swarm, Plain and with no demon (`redrawn` in `shells.ts`). The next one lands on the new.
 - **Pollen** is drawn on about one cell in seven, the most of it off the road, and little where the hive comes only as the shell falls.
-- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.7, 1,000,000 × 5.65, 10,000,000 × 6.3 and 100,000,000 × 5.6, each heart × 2.5. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
-- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. The plain player loses 4 to 10 cells a shell now.
+- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 8.2 and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
+- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. A husk takes 300,000, 50,000,000, 2 billion and 20 billion now, and the plain player loses some 12 to 55 cells a shell.
 - **Nosema and the shells past it are Plain**, with pollen by the seed and the stand-in's numbers, and can be played. Nosema falls in about 8 hours, sooner than Mellivora, until it has a design.
 
 **Pace** (the plain player climbing from a new game, 25-minute sessions, abilities taken, its focus on each shell alone):
 
 | Shell | Before | Now | `progression-map.md` |
 |---|---|---|---|
-| Merops | 2.9 h | 7.5 h | 7.5 h |
-| Aethina | 3.3 h | 10 h | 10 h |
-| Philanthus | 5.4 h | 15 h | 13.5 h |
-| Mellivora | 6.7 h | 16.3 h | 18 h |
+| Merops | 2.9 h | 7.9 h | 7.5 h |
+| Aethina | 3.3 h | 10.4 h | 10 h |
+| Philanthus | 5.4 h | 13.3 h | 13.5 h |
+| Mellivora | 6.7 h | 16.7 h | 18 h |
 
-The longest it goes without taking ground is under two and a half hours, on Philanthus and Mellivora. In 50-minute sessions Merops and Aethina take about a quarter longer. Another roll of deposits moves a shell by up to a tenth.
+The longest it goes without taking ground is one to two hours, late in each shell. In 50-minute sessions the four take 7.5, 8.3, 15 and 16.7 hours. Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
 
-**To judge by playing**: whether a shell this long is wanted after Acherontia, which falls in under three hours; and whether Mellivora's one-cell tooth is a finish or a wall.
+**To judge by playing**: whether shells this long are wanted; whether open ground is more fun than a road; and whether Mellivora's one-cell tooth is a finish or a wall.
 
 ## Order of building
 

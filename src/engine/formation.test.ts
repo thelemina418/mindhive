@@ -96,10 +96,10 @@ describe('the named formations (`FORMATIONS`)', () => {
 describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
   it('keeps every rule, draws back to itself, the shell’s two deposits with it, and is first on the ladder', () => {
     expect(flaw(PROPYLAIA)).toBeNull();
-    const { demons, ...ground } = PROPYLAIA;
+    const { demons, filled, ...ground } = PROPYLAIA;
     expect(drawn(art(PROPYLAIA))).toEqual(ground);
     expect(PROPYLAIA.deposits).toEqual({ '3,-2': 4, '4,2': 4 });
-    expect(demons).toEqual([{ cell: '4,0', kind: 'malphas' }, { cell: '5,1', kind: 'bael' }, { cell: '6,-1', kind: 'buer' }]);
+    expect(demons!.slice(0, filled)).toEqual([{ cell: '4,0', kind: 'malphas' }, { cell: '5,1', kind: 'bael' }, { cell: '6,-1', kind: 'buer' }]);
     expect(flaw({ ...PROPYLAIA, demons: [{ cell: '1,0', kind: 'malphas' }] })).toMatch(/demon site at 1,0/);
     expect(flaw({ ...PROPYLAIA, demons: [{ cell: '6,0', kind: 'bael' }] })).toMatch(/demon site at 6,0/);
     expect(flaw({ ...PROPYLAIA, demons: [{ cell: '4,0', kind: 'bael' }, { cell: '4,0', kind: 'buer' }] })).toMatch(/demon site at 4,0/);

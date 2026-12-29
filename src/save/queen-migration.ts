@@ -8,6 +8,7 @@
 import { completionPays, isShellId, paid, reliquaryJelly, shellById, type Defeat, type GameState } from '../engine/engine';
 import { add, D, max } from '../engine/num';
 import { encode, numOf } from './codec';
+import { fell } from './one-vow-migration';
 import { reheld, sending, type Holds } from './reheld';
 import { defeatFits, isPlain, reliquariesFit, renamedEntry, type Plain } from './shape';
 
@@ -34,8 +35,9 @@ function oldLevels(queen: unknown): readonly (readonly [number, number])[] | nul
 /** The royal jelly everything in `ladder` would pay now: every defeat's bounty, each reliquary's first taking and each shell's first completion. Null for a ladder that doesn't fit. */
 function wouldPay(ladder: unknown): number | null {
   if (!isPlain(ladder)) return null;
-  const { defeats, completions, reliquaries } = ladder;
-  if (!Array.isArray(defeats) || !defeats.every(defeatFits) || !Array.isArray(completions) || !completions.every(defeatFits) || !reliquariesFit(reliquaries)) return null;
+  const { reliquaries } = ladder;
+  const [defeats, completions] = [ladder.defeats, ladder.completions].map((list) => (Array.isArray(list) ? list.map(fell) : null)) as [unknown[] | null, unknown[] | null];
+  if (!defeats?.every(defeatFits) || !completions?.every(defeatFits) || !reliquariesFit(reliquaries)) return null;
   const bounties = (defeats as Defeat[]).reduce((n, _, i) => n + paid(defeats as Defeat[], i), 0);
   const completed = [...new Set((completions as Defeat[]).map((c) => c.shell))].reduce((n, shell) => n + completionPays(shellById(shell)), 0);
   const relics = Object.entries(reliquaries as Record<string, readonly number[]>).reduce((n, [id, taken]) => n + (isShellId(id) ? taken.length * reliquaryJelly(shellById(id)) : 0), 0);

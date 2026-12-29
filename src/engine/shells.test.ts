@@ -69,6 +69,26 @@ describe('the shells (spec 06, Shells)', () => {
     expect(groundOf(propylaia, LILITH_RECTANGLE.formation.cells.reduce((o, k) => ({ ...o, [k]: {} }), {}))).toBe(propylaia);
   });
 
+  it('plays a hive on, on the ground Thagirion and Golachab had before #489, to the shell’s heart it had', () => {
+    const before = [
+      ['thagirion', 84, '8,0'],
+      ['golachab', 120, '16,0'],
+    ] as const;
+    for (const [id, size, heart] of before) {
+      const shell = shellById(id);
+      // Any ground of that many cells round that heart: the map itself says which cells they were.
+      const own = Array.from({ length: size - 1 }, (_, i) => `${i % 16 === 0 && i > 0 ? 17 : i % 16},${Math.floor(i / 16)}`).filter((k) => k !== heart);
+      const keys = [...new Set([...own, heart])];
+      while (keys.length < size) keys.push(`-1,${keys.length}`);
+      const cells = Object.fromEntries(keys.map((k) => [k, {}]));
+      const old = groundOf(shell, cells);
+      expect(old.formation.shellHeart).toBe(heart);
+      expect([...old.formation.cells].sort()).toEqual([...keys].sort());
+      expect([old.holds, old.surges]).toEqual([shell.holds, shell.surges]);
+      expect(groundOf(shell, Object.fromEntries(shell.formation.cells.map((k) => [k, {}])))).toBe(shell);
+    }
+  });
+
   it('lays a fixed deposit in place of its roll, and rolls every other cell as the seed always did', () => {
     // Gamaliel's ground (it rolls the shell's) with Propylaia's way of fixing a deposit: one cell ×8 on every seed, the rest unchanged.
     const gamaliel = shellById('gamaliel');
@@ -81,14 +101,15 @@ describe('the shells (spec 06, Shells)', () => {
     }
   });
 
-  it('lays each out on the shell’s formation, its heart no shallower than the one before’s to Gha’agsheblah, Choronzon’s deepest of all', () => {
+  it('lays each out on the shell’s formation, its heart no shallower than the one before’s to Gha’agsheblah but on the two open shells (#489), Choronzon’s deepest of all', () => {
     const sizes = SHELLS.map((s) => Object.keys(layOut(1, s).cells).length);
     expect(sizes).toEqual(SHELLS.map((s) => s.formation.cells.length));
     expect(sizes.slice(0, 2)).toEqual([27, 58]);
     // A shell grows harder by formation, not area (spec 02, Formations): its heart lies deeper along the ground.
     const depths = SHELLS.map((s) => depthOf(s, heartOf(s)));
-    expect(depths).toEqual([7, 17, 19, 20, 20, 22, 24, 29, 54, 38, 48, 53]);
-    for (let i = 1; i < 8; i++) expect(depths[i]).toBeGreaterThanOrEqual(depths[i - 1]!);
+    expect(depths).toEqual([7, 17, 19, 20, 20, 18, 21, 29, 54, 38, 48, 53]);
+    // Thagirion's and Golachab's open ground is wide, not deep.
+    for (const i of [1, 2, 3, 4, 7]) expect(depths[i]).toBeGreaterThanOrEqual(depths[i - 1]!);
     // The supernal shells lie shallower past the Abyss, each deeper than the one before.
     for (let i = 10; i < 12; i++) expect(depths[i]).toBeGreaterThan(depths[i - 1]!);
     expect(Math.max(...depths)).toBe(depths[8]);

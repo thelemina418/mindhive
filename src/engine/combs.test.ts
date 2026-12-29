@@ -68,7 +68,7 @@ describe('a comb, a deposit’s own build-up (spec 09, Honey)', () => {
     const lost: GameState = { ...s, map: { ...s.map, cells: { ...s.map.cells, '1,0': { ...s.map.cells['1,0']!, side: 'shell' } } } };
     expect(combOf(lost, '1,0')).toBe(1);
     expect(permits(lost, raise())).toEqual({ refused: true });
-    const fell: GameState = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } };
+    const fell: GameState = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vow: 0, credited: 0 }] } };
     expect(swarm(fell).combs).toEqual({});
   });
 });

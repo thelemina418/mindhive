@@ -200,7 +200,7 @@ describe('the panel and the Tree by keyboard (#556)', () => {
     expect(await press(early, 't')).toBe(false);
     render(null, early.root);
     const s = rich();
-    const app = playing({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+    const app = playing({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } });
     // A session ended, as one is before any shell falls: the first brings the other screens.
     app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: null, minutes: 10, at: app.at() });
     app.pass(10 * 60_000);

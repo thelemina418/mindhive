@@ -16,7 +16,6 @@ import { PLANETS, type Planet } from './planets';
 import { shellOf, type Shell } from './shells';
 import { BUILDING_KINDS, type Buildings, type BuildingKind, type CellLevels, type GameState, type Queen, type TrainedCaste } from './state';
 import { TUNING, type Lever } from './tuning';
-import { boundQueen } from './vows';
 
 /** The planet whose lever each building is. */
 const PLANET_OF: Readonly<Record<BuildingKind, Planet>> = Object.fromEntries(PLANETS.map((p) => [TUNING.levers.planets[p].building, p])) as Record<BuildingKind, Planet>;
@@ -78,7 +77,7 @@ export type Workings = Readonly<Record<BuildingKind, Working>>;
 /** The room a building of `level` and `free` levels has for its caste: none before its first, and never the session's own half, since a bee trained for that would have no room after it; × `times` (Quick studies'). */
 const roomAt = (level: number, free: number, times: number): number => (level < 1 ? 0 : Math.floor(times * TUNING.levers.room * TUNING.levers.roomGrowth ** (level + free - 1) + 1e-9));
 
-/** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers as the hive's vows leave them (`boundQueen`), and what the hive's Hero and abilities change of them (`acting`). */
+/** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers, and what the hive's Hero and abilities change of them (`acting`). */
 export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen, acting: Pick<Acting, 'train' | 'room' | 'core' | 'baskets'> = NOT_ACTING): Workings {
   const thrown = thrownBy(ground.shell, ground.cells, buildings, ground.woken);
   // The Heart's cell strengthens every caste, wherever its bees work (spec 09, Buildings).
@@ -105,10 +104,10 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
 }
 
 /** `state` as `workings` reads it. */
-export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen' | 'vows' | 'hero' | 'abilities'>;
+export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen' | 'vow' | 'hero' | 'abilities'>;
 
 /** Each building as it works now. */
-export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), boundQueen(state.queen, state.vows), actingNow(state));
+export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen, actingNow(state));
 
 /** The honey the level after `level` costs (spec 09, Starting numbers): `price × priceGrowth^level`, rounded, the same on every shell and never less for a free level. */
 export const levelPrice = (level: number): Num => mul(TUNING.levers.price, pow(TUNING.levers.priceGrowth, level)).round();

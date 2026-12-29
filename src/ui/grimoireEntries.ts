@@ -3,10 +3,11 @@
  * dry sentences in the glossary's terms, and the words of the plate "The
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
-import { byLaterShell, DEMON_CLASS, regnumMilestone, shellById, TUNING, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
+import { byLaterShell, DEMON_CLASS, regnumMilestone, roman, shellById, TUNING, VOW_LEVELS, VOW_RULES, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
 import { turnsLine } from './classWords';
 import { HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
 import { OPENING } from './Opening';
+import { vowRule } from './vowWords';
 import { capitalise, word } from './words';
 
 /** One entry's words: a title and its paragraphs, at most about 80 words in all. */
@@ -169,7 +170,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Shrine: {
     title: 'Shrine',
     body: [
-      '☽’s building. It trains melissae, who work magic from the Heart on any cell of the shell’s up to two deep. Magic wears a cell’s hold as strike does.',
+      '☽’s building. It trains melissae, who work magic from the Heart on any cell of the shell’s up to two away, over gaps too. Magic wears a cell’s hold as strike does.',
       `They follow the aim, ${word(TUNING.places.melissae)} places to a cell, and the cells the hive touches come first. A deeper cell worn to nothing stays open: the hive takes it as soon as it touches it.`,
       `All of them is ${word(TUNING.magic.all)} for each cell of the shell’s front.`,
     ],
@@ -178,7 +179,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Dance floor',
     body: [
       '☿’s building. It trains scouts, who bring pollen from the shell’s pollen cells to the Heart.',
-      `They fly to pollen cells within ${word(TUNING.pollen.reach)} cells of the hive’s ground, ${word(TUNING.places.scouts)} places to a cell, the richest first.`,
+      `They fly to pollen cells within ${word(TUNING.pollen.reach)} cells of the hive’s ground, over gaps too, ${word(TUNING.places.scouts)} places to a cell, the richest first.`,
       `All of them is ${word(TUNING.places.scouts)} for each pollen cell in reach.`,
     ],
   },
@@ -299,7 +300,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Bounty: {
     title: 'Bounty',
     body: [
-      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for the Gate, ${TUNING.bounty.base} for ${nameOf('lilith')}, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before; a vow first fulfilled there adds to it.`,
+      `The royal jelly a shell pays the moment its heart is taken: ${Math.round(TUNING.bounty.base / TUNING.bounty.growth)} for the Gate, ${TUNING.bounty.base} for ${nameOf('lilith')}, and ×${TUNING.bounty.growth} for each shell after it on the ladder. Banishing the same shell again pays ×${TUNING.bounty.repeat} the one before; a level of the vow first kept there adds to it.`,
     ],
   },
   Reliquary: {
@@ -348,8 +349,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Vow: {
     title: 'Vow',
     body: [
-      `A hardship bound to the next hive, under Plan, on a shell already banished, at level I to III. Each level pays ×${TUNING.vows.pays.join(', ×')} the first bounty, once a shell. It opens once a shell falls under the one below.`,
-      `Each level takes a quarter of a Queen power’s levels while it binds, and more: Adamant, of strike and magic, with shell recovery ×${TUNING.vows.recovery}; Vigil, of wax, with unrest +${TUNING.vows.unrest}; Ascesis, of hatching, with the brood ×${TUNING.vows.brood}.`,
+      `A hardship taken under Plan on a shell already banished, a level at a time, I to ${roman(VOW_LEVELS)}. The shell holds as the one that many places up. Each level pays ×${TUNING.vows.pays} that shell’s first bounty, once.`,
+      `Each level adds a rule: ${VOW_RULES.map((rule) => vowRule(rule).replace(/^./, (c) => c.toLowerCase())).join('; ')} after ${TUNING.vows.returns / 60} minutes, unless every cell beside is held.`,
     ],
   },
   Achievement: {

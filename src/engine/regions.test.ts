@@ -36,7 +36,10 @@ describe('the regions of the shells past Samael (#489)', () => {
   it('ask for the arms in an order of each shell’s own', () => {
     expect(order(shellById('aarab-zaraq'))).toEqual(['soldiers', 'melissae', 'soldiers']);
     expect(order(shellById('thagirion'))).toEqual(['melissae', 'soldiers', 'melissae']);
-    expect(order(shellById('golachab'))).toEqual(['soldiers', 'melissae', 'soldiers', 'melissae']);
+    expect(order(shellById('golachab'))).toEqual(['soldiers', 'melissae', 'soldiers', 'melissae', 'soldiers']);
+    // Thagirion's two wings let either arm lead, as far as the belt across them.
+    const back = shellById('thagirion');
+    expect([reaches(back, 'strike', '11,1'), reaches(back, 'magic', '10,-1')]).toEqual([true, true]);
     // Gha'agsheblah's bar lets either arm lead along a lane of its own, all the way to the cup's rim.
     const shell = shellById('ghagsheblah');
     expect([reaches(shell, 'strike', '15,-1'), reaches(shell, 'magic', '14,1')]).toEqual([true, true]);

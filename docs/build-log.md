@@ -8348,12 +8348,28 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 
 **Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).
 
+## 621, 622: what flies crosses gaps, and the early shells' numbers
+
+**Built**: `flight` beside `distance` in `map.ts`, read by magic, Works, scouts, husks and demons; the cap in `fullShellHold`; new rows for the first four shells in `TUNING.played`. No change to the save.
+
+**Pace** (the plain player from a new game, 25-minute sessions, each shell's own time): The Gate 0:59 → 1:11, Galleria 2:28 → 3:09, Braula 1:41 → 3:04, Acherontia 2:27 → 4:47. No pin is re-recorded (#490).
+
+**Found**: tests that met Galleria with no power on the Armoury stood on ground that now recovers faster than it is struck. They are given what a hive arrives with (`armed`).
+
+## 623: one vow, in rising levels
+
+**Built**: the rules (`vows.ts`), the shell as a vow leaves it (`underVow` in `shells.ts`, so every rule that reads a shell follows), the demons that come back (`returning.ts`), the taking and the readout (`vow-taking.ts`), the panel (`Vows.tsx`, `vowWords.ts`), and four more demon sites on the Gate and Galleria. The three vows went, with what they took from the Queen powers. The save is at version 62 (`one-vow-migration.ts`).
+
+**Tried**: holding at half, and at a third, of the shell so many places up. It took 5 to 15% off the time, as a hive's levers grow by the same steps the holds do, so a level holds in full.
+
+**Pace**: no first attempt changes. The tables are in spec 09. The levels above IV are measured over shells not tuned yet (#489). No pin is re-recorded (#490).
+
 ## 489: the ground, pollen and numbers of the shells from Merops to Mellivora
 
-**Built**: regions and pollen for the four in `formations.ts`, with Guarded ground drawn as `g`; their numbers, start and raids in `TUNING.played`; Choronzon's formation and the supernal shells' moved to `formations-abyss.ts` for the file limit. The review sheet (`scripts/formations-sheet.ts`) draws a classed formation in the map's own grain, with its pollen and its first demons.
+**Built**: regions and pollen for the four in `formations.ts`, with Guarded ground drawn as `g`; Aethina and Philanthus drawn again as open ground; their numbers, start and raids in `TUNING.played`; Choronzon's formation and the supernal shells' moved to `formations-abyss.ts` for the file limit. `groundOf` knows the two old formations by their count of cells and heart, so a hive under way plays on; no change to the save. The review sheet (`scripts/formations-sheet.ts`) draws a classed formation in the map's own grain, with its pollen and its first demons.
 
-**Tried**: Philanthus's last trough all Shrouded, which left the plain player at a standstill for three hours; and higher base holds with a gentler climb, which lengthened the standstills and not the shell.
+**Tried**: a higher base hold with a gentler climb, which shortens nothing but the start. On open ground a gentle climb falls in two to four hours, since the whole width goes at once.
 
 **Found**: tuning from a save with its Queen powers set by hand misjudges a shell, since a power's level is × 3 on its lever and a level fewer of each about triples the time. The four are tuned from the arrivals of one climb from a new game.
 
-**Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.5 hours of its own, Aethina 10, Philanthus 15, Mellivora 16.3, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).
+**Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.9 hours of its own, Aethina 10.4, Philanthus 13.3, Mellivora 16.7, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).

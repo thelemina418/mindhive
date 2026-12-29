@@ -83,7 +83,7 @@ _Avoid_: Warrior, fighter, guard, champion (a cut word)
 _Avoid_: Wax-layer (its working name), guard, defender
 
 **Melissa**:
-☽'s caste, trained by the Shrine: it works magic on the shell's cells, up to two deep. Plural melissae. The priestesses of Artemis and Demeter were called so, "bees".
+☽'s caste, trained by the Shrine: it works magic on the shell's cells within two of the hive's ground, over gaps too. Plural melissae. The priestesses of Artemis and Demeter were called so, "bees".
 _Avoid_: Mage, priestess, witch, caster
 
 **Scout**:
@@ -241,11 +241,11 @@ What taking a shell's heart does: the shell goes back to its own habitation, and
 _Avoid_: Defeat, kill, destroy, conquer (in copy)
 
 **Demon**:
-A cell of a shell's with something of its own, standing on a site of its formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on the shell's ground (its own cell or the shell's cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). From Gamaliel on each kind has a class of its own. The vow Legion stands more of them on a shell. It was called an elite.
+A cell of a shell's with something of its own, standing on a site of its formation and seen from the first tending. It changes its own cell or the cells near it, never the whole shell. Each kind is named for a spirit of the Goetia whose office is what it does. Ten kinds: Malphas, Bael and Buer, which any shell may hold, and seven that each belong to a planet's shell and press on that planet's lever: Vepar, Amdusias, Valefor, Focalor, Halphas, Raum and Vinea. A demon is of one of three shapes: on the shell's ground (its own cell or the shell's cells near it), on the hive's ground near it, or reaching (it picks the nearest of something the hive has). From Gamaliel on each kind has a class of its own. A vow stands more of them on a shell, and at its last level brings back those that fall. It was called an elite.
 _Avoid_: Elite (its old name), boss, miniboss, guardian, special cell, spirit, champion (that is the hive's)
 
 **Demon site**:
-A cell of a formation where a demon may stand, each with its kind, in an order drawn once for the formation. A shell fills the first few; the vow Legion fills further down the same list.
+A cell of a formation where a demon may stand, each with its kind, in an order drawn once for the formation. A shell fills the first few; a vow fills further down the same list.
 _Avoid_: Spawn point, slot, elite cell
 
 **Malphas**:
@@ -309,7 +309,7 @@ The hold soldiers take off a cell of the front each second, each from the held c
 _Avoid_: Damage, DPS, attack
 
 **Magic**:
-The hold melissae take off a cell of the shell's each second, up to two deep. With strike, one of the hive's two arms.
+The hold melissae take off a cell of the shell's each second. With strike, one of the hive's two arms.
 _Avoid_: Spell, mana, damage, ward
 
 **Rating**:
@@ -337,7 +337,7 @@ A bee of the shell's. The shell's heart sends them in surges; each flies to one 
 _Avoid_: Enemy, enemy bee, drone, raider, wasp
 
 **Unrest**:
-How far a shell is stirred up: one number, a step for each cell the hive has come nearer its heart than it began (starting higher under Vigil). With each step surges come sooner, a husk takes more wax, and wax costs more. It rises with ground taken, never with time. It is shown with what the next step brings.
+How far a shell is stirred up: one number, a step for each cell the hive has come nearer its heart than it began (starting higher under a vow from its second level). With each step surges come sooner, a husk takes more wax, and wax costs more. It rises with ground taken, never with time. It is shown with what the next step brings.
 _Avoid_: Alarm (its name before ADR 0038), heat (avoided under Vow too), threat, threat level, curse, aggro
 
 **Stall**:
@@ -417,7 +417,7 @@ The hive taking every cell of a shell whose heart has fallen, which it plays on 
 _Avoid_: Tribute (the trickle it replaced), clear, full clear, 100%
 
 **Tree**:
-The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. In tending it is where the player marks the next shell and takes or sets aside its vows, for the next attempt.
+The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. In tending it is where the player marks the next shell and takes or sets aside the vow, for the next attempt.
 _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
 
 **Serpent**:
@@ -429,24 +429,8 @@ The player's choice, at any time, of the shell the next swarm goes to: the marke
 _Avoid_: Scout (that is a bee), queue, next hive, target, choose (in copy)
 
 **Vow**:
-A hardship the player binds an attempt to, on a shell already beaten, in return for more of the shell's bounty: each level not yet fulfilled on that shell pays a share of it once, the highest the most. While bound, part of what the Queen powers give is lost. Taken or set aside on the Tree, in a session too, while the marked shell is one already beaten, bound to the attempt from the swarm that begins it until the next, and seen on the map. Each is taken at a level, I to III, each level one more step of its hardship; a vow's next level opens once its level below has been fulfilled on any shell. A vow fulfilled is a shell defeated under it. Four: Adamant, Vigil, Ascesis and Legion.
-_Avoid_: Challenge, modifier, difficulty, heat
-
-**Adamant**:
-The vow under which the shell's ground recovers faster: its struck cells read fewer notches, and fall later.
-_Avoid_: Hard ground, hard mode, tough shell
-
-**Vigil**:
-The vow under which the shell's unrest starts steps higher, more for each level: surges are larger, husks take more, and wax costs more, from the first cell. Not offered on a shell that sends no surges.
-_Avoid_: Unwalled (the vow it replaced), alert, heat, hard mode
-
-**Legion**:
-The vow under which more demons stand on the shell, two more for each level, on its formation's demon sites after those already filled. A level is offered on a shell only while those sites last.
-_Avoid_: Horde, swarm (that is the hive's), elite vow, hard mode
-
-**Ascesis**:
-The vow under which the brood starts and hatches smaller: fewer bees all attempt.
-_Avoid_: Thin brood, starvation, fewer bees
+A hardship the player binds an attempt to, on a shell already beaten, for more of its bounty. One, in six levels, I to VI, each shell's kept in order: the vow is always met at the level after the last that shell fell under. At each level the shell holds as the one that many places up the ladder, and has every rule of the levels below and one of its own. It takes nothing the player has. Each level pays once a shell. Taken or set aside under Plan at any time, it stands until it is set aside, and binds each attempt on a beaten shell from the swarm that begins it. A vow kept is a shell defeated under it. It was three vows, Adamant, Vigil and Ascesis, each with levels of its own.
+_Avoid_: Challenge, modifier, difficulty, heat, ascension; Adamant, Vigil, Ascesis, Legion, Unwalled (the vows it replaced)
 
 ### Permanence
 
@@ -455,7 +439,7 @@ Attention won back from a shell, and what lasts from one attempt to the next: pa
 _Avoid_: Prestige points, reward, loot
 
 **Bounty**:
-The royal jelly a shell pays the moment its heart is taken: in full the first time, and little on any other defeat, with a share of the first for each vow level first fulfilled on it. A shell further up the ladder pays a larger first bounty.
+The royal jelly a shell pays the moment its heart is taken: in full the first time, and little on any other defeat, with half the first bounty of the shell it holds as for a vow level first kept on it. A shell further up the ladder pays a larger first bounty.
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
@@ -487,15 +471,15 @@ A planet's lifelong standing, earned by credited focus time under it (☉'s by a
 _Avoid_: Planet XP, rank, tier
 
 **Achievement**:
-A one-time deed the player did, each multiplying one rate the hive already has by a small factor, for good. Derived from the shells defeated and under which vows, and from the built save's deeds; never stored, so never lost, and gating nothing. The Tree lists those held and those still to earn, with their deeds.
+A one-time deed the player did, each multiplying one rate the hive already has by a small factor, for good. Derived from the shells defeated and under which level of the vow, and from the built save's deeds; never stored, so never lost, and gating nothing. The Tree lists those held and those still to earn, with their deeds.
 _Avoid_: Milestone (a design-doc pacing term), trophy, badge, quest, unlock
 
 **Votum**:
-The achievement for a shell defeated under at least one vow, or a vow fulfilled in the game as built. It multiplies the wax each chandler lays.
+The achievement for a shell defeated under a vow, or a vow fulfilled in the game as built. It multiplies the wax each chandler lays.
 _Avoid_: Vow kept (its working name), vow badge
 
 **Triplex**:
-The achievement for a shell defeated under any three vows at once. It multiplies each soldier's strike.
+The achievement for a shell defeated under a vow at III or higher. It multiplies each soldier's strike.
 _Avoid_: Three vows kept (its working name), triple vow, hard mode
 
 **Iterum**:

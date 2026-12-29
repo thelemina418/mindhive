@@ -2,8 +2,8 @@
  * The two arms (spec 09, Bees, Places; The two arms; spec 04, The beeline;
  * ADRs 0025 and 0035). Soldiers strike from a held cell into a cell of the shell's
  * beside it, and from an Onager into those two away (spec 09, Works), each at what that held cell's level gives; an edge has places
- * for so many (`edgePlaces`). Melissae work magic on any cell of the shell's up to
- * two deep, so many places to a cell. A cell's ratings turn a part of each
+ * for so many (`edgePlaces`). Melissae work magic on any cell of the shell's
+ * within two cells of the hive's ground, over gaps too, so many places to a cell. A cell's ratings turn a part of each
  * away. The aim ranks the shell's cells for both, the beeline's first while it is
  * `beeline`. Each arm fills the places of the first cells they beat, and
  * those left over crowd the first cell the two beat together. A cell the orders
@@ -20,7 +20,7 @@ import { NOT_ACTING, type Acting } from './acting';
 import type { Shell } from './shells';
 import type { Aim, CellLevels } from './state';
 import { TUNING } from './tuning';
-import { crowdDoes, facing, magicOn, NO_WORKS, placesFrom, shellFrom, thrownOn, type Stood } from './work-rules';
+import { crowdDoes, magicOn, NO_WORKS, placesFrom, shellFrom, thrownOn, type Stood } from './work-rules';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -130,11 +130,11 @@ function edgesOf(shell: Shell, cells: Cells, { counted, stood, barred, each, mag
   });
 }
 
-/** The shell's cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, along the ground, and `works.spire` deeper from each of `spires`. */
+/** The shell's cells past the front that melissae reach: up to `magic.deep` cells from the hive's ground, over gaps, and `works.spire` deeper from each of `spires`. */
 export function deepOf(shell: Shell, cells: Cells, front: readonly string[], spires: ReadonlyMap<string, number> = NO_WORKS.spire): string[] {
   const { deep } = TUNING.magic;
-  const seen = shellFrom(shell, cells, front, deep);
-  for (const [spire, times] of spires) for (const key of shellFrom(shell, cells, facing(shell, cells, spire), deep + TUNING.works.spire * times)) seen.add(key);
+  const seen = shellFrom(shell, cells, Object.keys(cells).filter((key) => cells[key]!.side === 'hive'), deep);
+  for (const [spire, times] of spires) for (const key of shellFrom(shell, cells, [spire], deep + TUNING.works.spire * times)) seen.add(key);
   const on = new Set(front);
   return [...seen].filter((key) => !on.has(key)).sort(byKey);
 }

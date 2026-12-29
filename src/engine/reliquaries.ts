@@ -101,7 +101,7 @@ function lay(shell: Shell, map: Pick<ShellMap, 'seed' | 'cells'>, count: number)
 }
 
 /** The reliquaries of the shell `state` attempts, on its map. */
-export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'map'>): readonly string[] => reliquariesOf(shellOf(state), state.map);
+export const reliquariesNow = (state: Pick<GameState, 'ladder' | 'vow' | 'map'>): readonly string[] => reliquariesOf(shellOf(state), state.map);
 
 /** The royal jelly a reliquary of `shell` pays on its first take ever: `reliquary.jelly` × the shell's first bounty, at least 1, rounded. */
 export const reliquaryJelly = (shell: Shell): number => Math.round(Math.max(1, TUNING.reliquary.jelly * firstBounty(shell)));
@@ -110,7 +110,7 @@ export const reliquaryJelly = (shell: Shell): number => Math.round(Math.max(1, T
 export const reliquaryHoney = (shell: Shell): number => Math.round(toNumber(levelPrice(TUNING.reliquary.level - 1)) * shell.prices);
 
 /** What the reliquary on `key` is to `state`: its place in the shell's list, whether it was taken before by any attempt, and whether this attempt has taken it; null where none is. */
-export function reliquaryAt(state: Pick<GameState, 'ladder' | 'map' | 'hive'>, key: string): { readonly index: number; readonly ever: boolean; readonly now: boolean } | null {
+export function reliquaryAt(state: Pick<GameState, 'ladder' | 'vow' | 'map' | 'hive'>, key: string): { readonly index: number; readonly ever: boolean; readonly now: boolean } | null {
   const index = reliquariesNow(state).indexOf(key);
   if (index < 0) return null;
   return { index, ever: (state.ladder.reliquaries[state.ladder.shell] ?? []).includes(index), now: state.hive.reliquaries.includes(index) };

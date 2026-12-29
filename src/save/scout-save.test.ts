@@ -27,7 +27,7 @@ const fell = (): GameState => {
  * and the Grimoire's Bivouac and Tribute read, Tribute flagged.
  */
 function v26(state: GameState, pause: { shell: string; vows: string[] } | null): string {
-  const { mark: _s, attuning: _a, nextVows: _n, heldSinceSwarm, ...rest } = beforePlanets(state) as Record<string, any>;
+  const { mark: _s, attuning: _a, vow: _v, nextVow: _n, heldSinceSwarm, ...rest } = beforePlanets(state) as Record<string, any>;
   const { completions: _c, reliquaries: _r, ...ladder } = state.ladder;
   const { reliquaries: _hr, ...hive } = state.hive;
   const tally = (t: GameState['hive']['tally']) => (({ reliquaries: _1, reliquaryJelly: _2, reliquaryHoney: _3, completionJelly: _4, ...kept }) => kept)(t);
@@ -45,11 +45,11 @@ function v26(state: GameState, pause: { shell: string; vows: string[] } | null):
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 describe('version 27 of the save: the next attempt planned in tending (spec 06, Between shells; #443)', () => {
-  it('keeps a save in an attempt, the mark following the highest open shell and no vows taken for the next', () => {
+  it('keeps a save in an attempt, the mark following the highest open shell and no vow taken for the next', () => {
     const state = fell();
     const loaded = load(v26(state, null));
     expect(loaded).toEqual({ ...begunAgain(state), mark: 'highest' });
-    expect(loaded.nextVows).toEqual({});
+    expect(loaded.nextVow).toBe(false);
   });
 
   it('swarms a save in the pause at once, on load, to the shell it had chosen, on the layout it showed', () => {
@@ -65,8 +65,8 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     expect({ ...loaded.map, cells: { ...loaded.map.cells, [granted!]: layout.cells[granted!] } }).toEqual(layout);
     expect(Object.keys(loaded.map.cells)).toHaveLength(mapCells(shellById('gamaliel')).length);
     // Version 37 begins every attempt again bound to no vow; those taken for the next are kept.
-    expect(loaded.vows).toEqual({});
-    expect(loaded.nextVows).toEqual({ adamant: 1 });
+    expect(loaded.vow).toBe(0);
+    expect(loaded.nextVow).toBe(true);
     // Gamaliel's own 36 bees and 780 honey.
     expect(loaded.hive.brood).toBe(36);
     expect(loaded.honey).toEqual(D(780));
@@ -83,13 +83,13 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
     expect(loaded.grimoire.flagged).not.toContain('Vow');
   });
 
-  it('round-trips the mark, the vows taken, completions, reliquaries and a report’s first half exactly', () => {
+  it('round-trips the mark, completions, reliquaries and a report’s first half exactly', () => {
     const begun = acted(advanceTo(withSecond(lastCell(), 'gamaliel'), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const halves = acted(advanceTo(begun, 30 * MIN), { type: 'endFocus', at: 30 * MIN });
     expect(halves.report?.half).toBeDefined();
     const acting = acted(fell(), { type: 'mark', shell: 'lilith', at: AT });
     // A completion and a reliquary recorded by hand: no short play reaches both.
-    const planned = { ...acting, ladder: { ...acting.ladder, completions: [{ shell: 'lilith' as const, vows: {}, credited: 600 }], reliquaries: { lilith: [1] } }, hive: { ...acting.hive, reliquaries: [1] } };
+    const planned = { ...acting, ladder: { ...acting.ladder, completions: [{ shell: 'lilith' as const, vow: 2, credited: 600 }], reliquaries: { lilith: [1] } }, hive: { ...acting.hive, reliquaries: [1] } };
     const store = createSaveStore(fakeStorage());
     for (const state of [halves, planned]) {
       const text = store.exportText(state);
@@ -106,7 +106,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
       { ...s, ladder: { ...s.ladder, reliquaries: { lilith: [-1] } } },
       { ...s, ladder: { ...s.ladder, reliquaries: { kether: [0] } as never } },
       { ...s, hive: { ...s.hive, reliquaries: [0.5] } },
-      { ...s, nextVows: undefined as never },
+      { ...s, nextVow: undefined as never },
     ];
     const saved = (state: GameState) => JSON.stringify({ format: 'hive', version: SAVE_VERSION, revision: 1, savedAt: 0, state: encode(state) });
     for (const state of wrong) expect(createSaveStore(fakeStorage()).importText(saved(state))).toEqual({ ok: false, refusal: 'unreadable' });

@@ -4,6 +4,7 @@
  * next surge comes no later than its surges come now. What doesn't fit is
  * passed on for the shape check to reject.
  */
+import { vigilSteps } from './vigil-migration';
 import { unrestOf, depthOf, fullShellHold, groundOf, HEART, heartOf, surgeEvery, regnumReach, shellById, type GameState, type Shell, type ShellId } from '../engine/engine';
 import { D } from '../engine/num';
 import { decode, encode } from './codec';
@@ -51,5 +52,5 @@ export function sending(state: Plain, id: ShellId): unknown {
   const on = attemptOn(state, id);
   if (on === null || !isPlain(state.husks) || typeof state.husks.next !== 'number' || !isPlain(state.vows)) return state.husks;
   const regnum = Array.isArray(state.regnum) ? state.regnum.filter((k): k is string => typeof k === 'string' && k in on.cells) : [];
-  return { ...state.husks, next: Math.min(state.husks.next, surgeEvery(on.shell.surges!, unrestOf(on.shell, on.cells, state.vows, regnumReach(on.shell, regnum)))) };
+  return { ...state.husks, next: Math.min(state.husks.next, surgeEvery(on.shell.surges!, unrestOf(on.shell, on.cells, regnumReach(on.shell, regnum)) + vigilSteps(state.vows))) };
 }

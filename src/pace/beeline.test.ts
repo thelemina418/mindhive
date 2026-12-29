@@ -14,9 +14,15 @@ function near(state: GameState, key: string): GameState {
 
 const awake = (s: GameState, key: string): boolean => demonReadings(s).find((d) => d.key === key)?.awake ?? false;
 
-// Golachab's Halphas stands on 12,-4, its Valefor on 5,4.
-const HALPHAS = '12,-4';
-const VALEFOR = '5,4';
+// Golachab's Halphas stands on 8,1, its Valefor on 6,4.
+const HALPHAS = '8,1';
+const VALEFOR = '6,4';
+
+/** Beside the Valefor with the Halphas taken: it stands three cells off, and would wake with it. */
+const nearValefor = (): GameState => {
+  const s = near(initialState(5, 'golachab'), VALEFOR);
+  return { ...s, map: { ...s.map, cells: { ...s.map.cells, [HALPHAS]: { ...s.map.cells[HALPHAS]!, side: 'hive' } } } };
+};
 
 describe('the plain player’s beeline (spec 02, The shells’ demons; spec 04, The beeline)', () => {
   it('draws none while no Halphas, Raum or Valefor is awake', () => {
@@ -27,7 +33,7 @@ describe('the plain player’s beeline (spec 02, The shells’ demons; spec 04, 
   });
 
   it('taps a beeline to a waking Valefor when no Halphas is awake', () => {
-    const s = near(initialState(5, 'golachab'), VALEFOR);
+    const s = nearValefor();
     expect([awake(s, VALEFOR), awake(s, HALPHAS)]).toEqual([true, false]);
     const drawn = drawBeeline(s, 0);
     expect(drawn.orders).toMatchObject({ aim: 'beeline', beeline: { cells: shortestBeeline(s, VALEFOR), was: 'wide' } });
@@ -39,12 +45,12 @@ describe('the plain player’s beeline (spec 02, The shells’ demons; spec 04, 
     const s = near(near(initialState(5, 'golachab'), VALEFOR), HALPHAS);
     expect([awake(s, VALEFOR), awake(s, HALPHAS)]).toEqual([true, true]);
     expect(beelineWanted(s)).toBe(HALPHAS);
-    expect(drawBeeline(drawBeeline(near(initialState(5, 'golachab'), VALEFOR), 0), 0).orders.beeline?.cells.at(-1)).toBe(VALEFOR);
+    expect(drawBeeline(drawBeeline(nearValefor(), 0), 0).orders.beeline?.cells.at(-1)).toBe(VALEFOR);
     expect(drawBeeline(s, 0).orders.beeline?.cells).toEqual(shortestBeeline(s, HALPHAS));
   });
 
   it('draws it in tending', () => {
-    const s = near(initialState(5, 'golachab'), VALEFOR);
+    const s = nearValefor();
     expect(tend(s, 0).orders.beeline?.cells.at(-1)).toBe(VALEFOR);
   });
 });

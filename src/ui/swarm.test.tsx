@@ -91,8 +91,8 @@ async function swarmedOn(app: ReturnType<ReturnType<typeof inBrowser>['open']>) 
   app.redraw();
 }
 
-/** The next hive at the Tree's foot: its shell, its Hero, its bounty and its vows, each over its word. */
-const next = (root: Element) => [...root.querySelectorAll('.next-hive > p')].map((p) => text(p.querySelector('.each') ?? p.querySelector('b')));
+/** The next hive at the Tree's foot: its shell, its Hero, its bounty and its vow, each over its word. */
+const next = (root: Element) => [...root.querySelectorAll('.next-hive > p')].map((p) => text(p.querySelector('b')));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -299,7 +299,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
   const onGhagsheblah = (): GameState => {
     const s = lastCell('ghagsheblah');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab'] as const;
-    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } };
   };
 
   it('swarms to Choronzon after Gha’agsheblah’s fall, the Goal naming its heart, the Tree it and the Grimoire its entry', async () => {
@@ -333,7 +333,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
   const onThaumiel = (): GameState => {
     const s = lastCell('thaumiel');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel'] as const;
-    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } };
+    return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } };
   };
 
   it('swarms to Shell 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
@@ -362,7 +362,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
   it('keeps a way back past the Tree from a shell marked on it: a button under the figure for the highest numbered open', async () => {
     const s = lastCell('shell-12');
     const below = ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel', 'thaumiel', 'shell-11'] as const;
-    const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vows: {}, credited: 0 })) } }).open();
+    const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } }).open();
     await swarmedOn(app);
     await app.click('Plan');
     await app.tap('Vespa');

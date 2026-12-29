@@ -7,6 +7,7 @@ import { withPlanets } from './planet-migration';
 import { advanceTo, beganAgainLines, bees, initialState, layOut, planetLevel, PLANETS, returnReport, shellOf, showsBeganAgain, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
+import { withOneVow } from './one-vow-migration';
 import { everyHero, fakeStorage, KEY } from './store.test-helper';
 
 /**
@@ -23,7 +24,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v36-mid-session.sa
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const planeted = withPlanets(before) as Record<string, any>;
-const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
+const kept = withOneVow({ ...planeted, ladder: everyHero(planeted.ladder) }) as Record<string, any>;
 const load = (text: string = TEXT): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 /** The fixture with its state changed by `change`. */
@@ -41,9 +42,9 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(before.vows).toEqual({ adamant: 1 });
   });
 
-  it('keeps planet time, habits, intentions, history, settings, and the ladder with its vows exactly', () => {
+  it('keeps planet time, habits, intentions, history, settings, and the ladder with what each shell fell under', () => {
     const loaded = load() as unknown as Record<string, unknown>;
-    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVows', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
+    for (const field of ['credited', 'planetTime', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'ladder', 'nextVow', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'sheet', 'overrun', 'banked', 'clock']) {
       expect(loaded[field], field).toEqual(kept[field]);
     }
     expect(PLANETS.map((p) => planetLevel(load().planetTime[p] ?? 0, p)).every((level) => level > 0)).toBe(true);
@@ -52,7 +53,7 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
   it('begins the hive again on the shell it was attacking, from the same seed, bound to no vow', () => {
     const loaded = load();
     expect(shellOf(loaded).id).toBe('aarab-zaraq');
-    expect(loaded.vows).toEqual({});
+    expect(loaded.vow).toBe(0);
     const layout = layOut(before.map.seed, shellOf(loaded));
     const mine = Object.keys(loaded.map.cells).filter((k) => loaded.map.cells[k]!.side === 'hive');
     const first = Object.keys(layout.cells).filter((k) => layout.cells[k]!.side === 'hive');

@@ -54,10 +54,10 @@ describe("Lilith's map (spec 02, The map and Formations)", () => {
     const held = Object.entries(cells).filter(([, c]) => c.side === 'hive').map(([k]) => k);
     expect(held.sort()).toEqual([HEART, ...NEAR_HEART].sort());
     for (const k of held) expect(eq(cells[k]!.hold, 100)).toBe(true);
-    // Lilith as played (#344): 3,500 × 1.2^depth (#480); round the slit, depth 7, not 5; the shell's heart, depth 17, ×1.25.
-    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 3);
-    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 7);
-    expect(cells[LILITH_HEART]!.hold.toNumber()).toBeCloseTo(3500 * 1.2 ** 17 * 1.25, 6);
+    // Lilith as played (#344): 4,000 × 1.27^depth (#622); round the slit, depth 7, not 5; the shell's heart, depth 17, ×1.25.
+    expect(cells['2,1']!.hold.toNumber()).toBeCloseTo(4000 * 1.27 ** 3);
+    expect(cells['5,0']!.hold.toNumber()).toBeCloseTo(4000 * 1.27 ** 7);
+    expect(cells[LILITH_HEART]!.hold.toNumber()).toBeCloseTo(4000 * 1.27 ** 17 * 1.25, 6);
   });
 });
 

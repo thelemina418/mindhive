@@ -33,13 +33,10 @@ const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 
 /** What a save keeps, as version 47 gives its sessions to planets (`planet-save.test.ts`). */
 const kept = (before: unknown) => withPlanets(before) as Record<string, unknown>;
 
-/** A list of vows as version 28 holds it: each at level I (none here is Vigil's old name). */
-const leveled = (vows: readonly string[]) => Object.fromEntries(vows.map((v) => [v, 1]));
-
-/** The ladder as version 28 holds it: no completion or reliquary recorded before version 27, each defeat's vows at level I and, from version 52, counted for every Hero. */
+/** The ladder as it loads now: no completion or reliquary recorded before version 27, each defeat with one vow, at the count of those it fell under, and, from version 52, counted for every Hero. */
 const laddered = (ladder: unknown) => {
   const { defeats, ...rest } = ladder as { defeats: { shell: string; vows: string[] }[] };
-  return { ...rest, defeats: defeats.map((d) => ({ ...d, vows: leveled(d.vows), ...(d.shell === 'propylaia' ? {} : { hero: 'every' }) })), completions: [], reliquaries: {} };
+  return { ...rest, defeats: defeats.map(({ vows, ...d }) => ({ ...d, vow: vows.length, ...(d.shell === 'propylaia' ? {} : { hero: 'every' }) })), completions: [], reliquaries: {} };
 };
 
 describe('version 19 of the save: the tended hive (#350)', () => {
@@ -50,7 +47,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.ladder.shell).toBe('lilith');
     // Version 37 begins it bound to no vow.
-    expect(loaded.vows).toEqual({});
+    expect(loaded.vow).toBe(0);
     expect(loaded.session.mode).toBe('tending');
     // Nothing raised or built up: the attempt has played no second.
     expect(loaded.buildings).toEqual(initialState().buildings);
@@ -105,7 +102,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const loaded = load(BIVOUAC);
     for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before)[field]);
     expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
-    expect(loaded.nextVows).toEqual(leveled(before.vows as string[]));
+    expect(loaded.nextVow).toBe((before.vows as string[]).length > 0);
     expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
     expect(loaded.mark).toBe('highest');
     // Version 37 begins every attempt again, and says so.

@@ -9,7 +9,7 @@ import { allWon } from './heroes.test-helper';
 import { crafted } from './ground.test-helper';
 import type { ShellId } from './shells';
 
-const fell = (...shells: ShellId[]) => shells.map((shell) => ({ shell, vows: {}, credited: 0 }));
+const fell = (...shells: ShellId[]) => shells.map((shell) => ({ shell, vow: 0, credited: 0 }));
 /** On Lilith, the gate passed, a reliquary taken on each of `taken`. */
 const at = (...taken: ShellId[]): GameState => {
   const s = crafted({}, 200);
@@ -18,7 +18,7 @@ const at = (...taken: ShellId[]): GameState => {
 const pick = (hero: 'warrior' | 'architect' | 'matriarch'): Intent & { at: number } => ({ type: 'pickItem', hero, at: 0 });
 const TREE = TUNING.heroes.tree;
 /** `s` with each of `shells` banished once by a hive the Warrior led. */
-const earned = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vows: {}, credited: 0, hero: 'warrior' as const }))] } });
+const earned = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...shells.map((shell) => ({ shell, vow: 0, credited: 0, hero: 'warrior' as const }))] } });
 /** 7 renown for the Warrior: 2, 2 and 3. */
 const LED: ShellId[] = ['lilith', 'gamaliel', 'samael'];
 

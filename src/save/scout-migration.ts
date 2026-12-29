@@ -8,7 +8,7 @@ import { begin, isPlanet, isShellId, PLANETS, type GameState, type Orders } from
 import { D } from '../engine/num';
 import { encode } from './codec';
 import { isPlain, type Plain } from './shape';
-import { isOldVows, vowsOfOld } from './vigil-migration';
+import { isOldVows } from './vigil-migration';
 
 /** The field that held the pause between attempts before version 27: the shell chosen there and the vows taken. */
 const OLD_PAUSE = 'bivouac';
@@ -70,7 +70,7 @@ function swarmed(state: Plain, pause: Plain): unknown {
   const { map, orders, habits } = state;
   if (!isShellId(shell) || !isOldVows(vows)) return state;
   if (!isPlain(map) || typeof map.seed !== 'number' || !isPlain(orders) || !Array.isArray(habits)) return state;
-  const begun = begin({ map: { seed: map.seed }, orders: { aim: orders.aim, beeline: null } as Pick<Orders, 'aim' | 'beeline'> }, shell, vowsOfOld(vows));
+  const begun = begin({ map: { seed: map.seed }, orders: { aim: orders.aim, beeline: null } as Pick<Orders, 'aim' | 'beeline'> }, shell);
   const holding = PLANETS.filter((p) => habits.some((h: unknown) => isPlain(h) && h.archived === false && isPlanet(h.planet) && h.planet === p));
   return { ...state, ...(encode(begun as unknown as GameState) as object), ladder: { ...(state.ladder as Plain), shell }, vows, nextVows: vows, heldSinceSwarm: holding };
 }

@@ -50,6 +50,8 @@ interface Grid {
   readonly depth: ReadonlyMap<string, number>;
   /** Each cell's distance along the ground to a cell, by that cell: worked out when first read. */
   readonly toward: Map<string, ReadonlyMap<string, number>>;
+  /** Each cell's distance over gaps from a cell asked about (`flight`), kept as it is read. */
+  readonly flights: Map<string, Map<string, number>>;
 }
 
 /** Each shell's grid, laid out once. */
@@ -79,7 +81,7 @@ function gridOf(shell: Shell): Grid {
   const places = cells.map((key) => ({ key, ...axialOf(key) })).sort((a, b) => a.r - b.r || a.q - b.q);
   const onMap = new Set(cells);
   const beside = new Map(places.map((p) => [p.key, besideOn(onMap, p.key)]));
-  const grid = { places, onMap, heart: shellHeart, beside, depth: fieldFrom(beside, HEART), toward: new Map() };
+  const grid = { places, onMap, heart: shellHeart, beside, depth: fieldFrom(beside, HEART), toward: new Map(), flights: new Map() };
   GRIDS.set(shell, grid);
   return grid;
 }
@@ -115,20 +117,30 @@ export function distance(shell: Shell, a: string, b: string): number {
   return field.get(a) ?? hexDistance(a, b);
 }
 
+/** The distance in cells between two cells of `shell` as what flies goes, straight and over gaps (#621): magic, scouts, what an Onager throws, husks, and how far a demon or a Work reaches. */
+export function flight(shell: Shell, a: string, b: string): number {
+  const { flights } = gridOf(shell);
+  let from = flights.get(b);
+  if (!from) flights.set(b, (from = new Map()));
+  let far = from.get(a);
+  if (far === undefined) from.set(a, (far = hexDistance(a, b)));
+  return far;
+}
+
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
 /** What a Malphas on `shell` multiplies its cell's hold by: its own where play has set it (`holds.malphas`), else `demons.malphas`. */
 export const malphasHolds = (shell: Shell): number => shell.holds.malphas ?? TUNING.demons.malphas;
 
-/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a Malphas × `malphasHolds`. */
+/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground, and none past its heart's: #621), the shell's heart ×`heart`, and a Malphas × `malphasHolds`. */
 export function fullShellHold(shell: Shell, key: string): Num {
   let known = FULL_HOLDS.get(shell);
   if (!known) FULL_HOLDS.set(shell, (known = new Map()));
   const cached = known.get(key);
   if (cached) return cached;
   const { base, growth, heart } = shell.holds;
-  const hold = mul(base, pow(growth, depthOf(shell, key)));
+  const hold = mul(base, pow(growth, Math.min(depthOf(shell, key), depthOf(shell, heartOf(shell)))));
   const hearted = key === heartOf(shell) ? mul(hold, heart) : hold;
   const full = (shell.formation.demons ?? []).slice(0, shell.formation.filled).some((d) => d.cell === key && d.kind === 'malphas') ? mul(hearted, malphasHolds(shell)) : hearted;
   known.set(key, full);

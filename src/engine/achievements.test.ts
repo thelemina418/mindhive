@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, huskPace, cellHoneyRate, HEART, hatchingNow, honeyRate, initialState, shellRecoveryOn, strikes, type Deeds, type Defeat, type GameState, type ShellId, type Vows, TUNING } from './engine';
+import { achievementReadout, achievementsHeld, advance, returnReport, advanceTo, breatherRate, huskPace, cellHoneyRate, HEART, hatchingNow, honeyRate, initialState, shellRecoveryOn, strikes, type Deeds, type Defeat, type GameState, type ShellId, TUNING } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { army, broodOf, crafted, lastCell } from './ground.test-helper';
 import { D } from './num';
@@ -7,10 +7,10 @@ import { laying, shortOfWax } from './laying.test-helper';
 
 const MIN = 60_000;
 
-/** `shell`'s last cell, with `defeats` already behind it and the attempt bound to `vows`. */
-const onLast = (shell: ShellId, vows: Vows = {}, before: readonly ShellId[] = []): GameState => {
+/** `shell`'s last cell, with `defeats` already behind it and the attempt under the vow at `vow`. */
+const onLast = (shell: ShellId, vow = 0, before: readonly ShellId[] = []): GameState => {
   const s = lastCell(shell);
-  return { ...s, vows, ladder: { ...s.ladder, defeats: before.map((b) => ({ shell: b, vows: {}, credited: 0 })) } };
+  return { ...s, vow, ladder: { ...s.ladder, defeats: before.map((b) => ({ shell: b, vow: 0, credited: 0 })) } };
 };
 
 /** `s` falling in the first second of a minute's untimed session, its report left up. */
@@ -22,41 +22,37 @@ describe('achievements held (spec 08, The achievements)', () => {
     expect(achievementsHeld(fell(onLast('lilith')))).toEqual([]);
   });
 
-  it('holds Votum after a shell falls under one vow, and not before', () => {
-    const s = onLast('samael', { adamant: 1 }, ['lilith', 'gamaliel']);
+  it('holds Votum after a shell falls under a vow, and not before', () => {
+    const s = onLast('samael', 1, ['lilith', 'gamaliel']);
     expect(achievementsHeld(s)).toEqual([]);
     expect(achievementsHeld(fell(s))).toEqual(['votum']);
   });
 
-  it('holds Votum after a shell falls under a vow at a higher level too', () => {
-    expect(achievementsHeld(fell(onLast('samael', { vigil: 3 }, ['lilith', 'gamaliel'])))).toEqual(['votum']);
-  });
-
-  it('holds Triplex (and Votum) after a shell falls under all three vows at once, at any levels', () => {
-    const two = fell(onLast('samael', { adamant: 2, vigil: 1 }, ['lilith', 'gamaliel']));
-    expect(achievementsHeld(two)).toEqual(['votum']);
-    const s = onLast('samael', { adamant: 1, vigil: 3, ascesis: 2 }, ['lilith', 'gamaliel']);
+  it('holds Triplex (and Votum) after a shell falls under a vow at III or higher (#623)', () => {
+    expect(achievementsHeld(fell(onLast('samael', 2, ['lilith', 'gamaliel'])))).toEqual(['votum']);
+    expect(achievementsHeld(fell(onLast('samael', 5, ['lilith', 'gamaliel'])))).toEqual(['votum', 'triplex']);
+    const s = onLast('samael', 3, ['lilith', 'gamaliel']);
     expect(achievementsHeld(s)).toEqual([]);
     expect(achievementsHeld(fell(s))).toEqual(['votum', 'triplex']);
   });
 
   it('holds Iterum after a shell falls a second time', () => {
-    const s = onLast('lilith', {}, ['lilith']);
+    const s = onLast('lilith', 0, ['lilith']);
     expect(achievementsHeld(s)).toEqual([]);
     expect(achievementsHeld(fell(s))).toEqual(['iterum']);
   });
 
   it('holds Transitus after Choronzon falls, and Corona after Thaumiel', () => {
-    const choronzon = onLast('choronzon', {}, ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah']);
+    const choronzon = onLast('choronzon', 0, ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah']);
     expect(achievementsHeld(choronzon)).toEqual([]);
     expect(achievementsHeld(fell(choronzon))).toEqual(['transitus']);
-    const thaumiel = onLast('thaumiel', {}, ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel']);
+    const thaumiel = onLast('thaumiel', 0, ['lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon', 'satariel', 'ghagiel']);
     expect(achievementsHeld(thaumiel)).toEqual(['transitus']);
     expect(achievementsHeld(fell(thaumiel))).toEqual(['transitus', 'corona']);
   });
 
   it('loses none to a swarm or an abandoned attempt, and none in tending', () => {
-    const won = acted(fell(onLast('samael', { adamant: 1 }, ['lilith', 'gamaliel'])), { type: 'endFocus', at: MIN }, { type: 'dismiss', at: MIN });
+    const won = acted(fell(onLast('samael', 1, ['lilith', 'gamaliel'])), { type: 'endFocus', at: MIN }, { type: 'dismiss', at: MIN });
     expect(achievementsHeld(won)).toEqual(['votum']);
     const swarmed = acted(won, { type: 'swarm', at: MIN });
     expect(achievementsHeld(swarmed)).toEqual(['votum']);
@@ -70,11 +66,11 @@ describe('achievements held (spec 08, The achievements)', () => {
 /** `state` with `defeats` behind it: a ladder play could reach, spread to keep the test fast. */
 const withDefeats = (defeats: readonly Defeat[], state: GameState = habited()): GameState => ({ ...state, ladder: { ...state.ladder, defeats } });
 
-const plainly = (shell: ShellId): Defeat => ({ shell, vows: {}, credited: 0 });
+const plainly = (shell: ShellId): Defeat => ({ shell, vow: 0, credited: 0 });
 
 /** The defeats that hold each achievement alone. */
-const VOTUM: readonly Defeat[] = [plainly('lilith'), { shell: 'gamaliel', vows: { adamant: 1 }, credited: 0 }];
-const TRIPLEX_ALSO_VOTUM: readonly Defeat[] = [{ shell: 'lilith', vows: { adamant: 1, vigil: 1, ascesis: 1 }, credited: 0 }];
+const VOTUM: readonly Defeat[] = [plainly('lilith'), { shell: 'gamaliel', vow: 1, credited: 0 }];
+const TRIPLEX_ALSO_VOTUM: readonly Defeat[] = [{ shell: 'lilith', vow: 3, credited: 0 }];
 const ITERUM = [plainly('lilith'), plainly('lilith')];
 const TRANSITUS = [plainly('choronzon')];
 const CORONA = [plainly('thaumiel')];
@@ -147,7 +143,7 @@ describe('the return report names an achievement first held during it', () => {
   const ended = (s: GameState): GameState => acted(fell(s), { type: 'endFocus', at: MIN });
 
   it('after its fall line and the bounty, one line each', () => {
-    const lines = returnReport(ended(onLast('samael', { adamant: 1, vigil: 1, ascesis: 1 }, ['lilith', 'gamaliel'])));
+    const lines = returnReport(ended(onLast('samael', 3, ['lilith', 'gamaliel'])));
     expect(lines[0]).toMatchObject({ kind: 'falls', name: 'Acherontia banished' });
     const earned = lines.filter((l) => l.kind === 'achievement');
     expect(earned).toEqual([
@@ -159,7 +155,7 @@ describe('the return report names an achievement first held during it', () => {
 
   it('names none on a plain first fall, nor one already held', () => {
     expect(returnReport(ended(onLast('lilith'))).some((l) => l.kind === 'achievement')).toBe(false);
-    const again = onLast('lilith', {}, ['lilith', 'lilith']);
+    const again = onLast('lilith', 0, ['lilith', 'lilith']);
     expect(achievementsHeld(again)).toEqual(['iterum']);
     expect(returnReport(ended(again)).some((l) => l.kind === 'achievement')).toBe(false);
   });

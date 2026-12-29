@@ -15,7 +15,7 @@ const text = (state: unknown, version: number): string => JSON.stringify({ forma
 
 /** `s` led by a Matriarch whose Lullaby acts on `demon`. */
 const lulledBy = (s: GameState, demon: string): GameState => {
-  const met = { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] } };
+  const met = { ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] } };
   return acted(met, { type: 'lead', hero: 'matriarch', slots: [{ ability: 'lullaby', form: 'plain' }], at: 0 }, { type: 'setOff', ability: 'lullaby', cell: demon, at: 0 });
 };
 
@@ -34,7 +34,7 @@ describe('version 52 of the save: a Hero grows by renown', () => {
     const v51 = {
       ...s,
       jelly: D(1),
-      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }, { shell: 'lilith', vows: {}, credited: 5 }] },
+      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }, { shell: 'lilith', vow: 0, credited: 5 }] },
       heroes: { picked: ['warrior', 'architect'], trees, next: { id: 'warrior', slots: [{ ability: 'warCry', form: 'first' }, { ability: 'charge', form: 'plain' }] } },
       hero: { ...architect, uses: { sanctuary: { cells: ['1,0'], left: 812, wait: 2300 } } },
     };
@@ -50,7 +50,7 @@ describe('version 52 of the save: a Hero grows by renown', () => {
 
   it('refuses a defeat led by no Hero of the ladder’s', () => {
     const s = crafted({});
-    const fell = (hero: string) => ({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0, hero }] } });
+    const fell = (hero: string) => ({ ...s, ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vow: 0, credited: 0, hero }] } });
     expect(createSaveStore(fakeStorage()).importText(text(fell('matriarch'), SAVE_VERSION)).ok).toBe(true);
     expect(createSaveStore(fakeStorage()).importText(text(fell('oracle'), SAVE_VERSION)).ok).toBe(false);
   });
