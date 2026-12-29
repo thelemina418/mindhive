@@ -4,6 +4,7 @@ import { App, type View } from './ui/App';
 import { Elsewhere } from './ui/Elsewhere';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
+import { askToKeep } from './ui/keeper';
 import { initialState, toSeed, type GameState } from './engine/engine';
 import { speeded } from './ui/speed';
 import { shellParam, standing } from './ui/shell-param';
@@ -71,7 +72,7 @@ const begun = (fresh: GameState): GameState => (import.meta.env.DEV ? standing(l
 // no save of its own, the store imports the game as built's (ADR 0017). A
 // new game's map is laid out from a seed the host draws here.
 const notifier = browserNotifier(() => host.state.value.mute);
-const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier }, now, fresh: () => begun(initialState(toSeed(Math.random() * 2 ** 32), shell)) });
+const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier, askToKeep }, now, fresh: () => begun(initialState(toSeed(Math.random() * 2 ** 32), shell)) });
 // The view on screen: the hive, or the Almanac once disclosed.
 const view = signal<View>('hive');
 // The cell clicked into the Inspector.
@@ -96,6 +97,7 @@ render(
       selected={selected}
       saves={{
         exportText: host.exportText,
+        setAside: host.setAside,
         importText: host.importText,
         clearSave: (keepFocus) => {
           if (host.clearSave(keepFocus)) view.value = 'hive';

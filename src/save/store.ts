@@ -17,6 +17,8 @@ export { SAVE_VERSION } from './migrations';
 export const SAVE_KEY = 'mindhive.hive';
 /** Where the game as built saved. The rewrite reads it once, and never writes it. */
 export const BUILT_KEY = 'mindhive.save';
+/** Where saves this build could not read are set aside, as a JSON array of their texts, oldest first (#629). */
+export const ASIDE_KEY = 'mindhive.hive.aside';
 
 /** Why save text was not taken: unreadable, a built save too old to import, or a newer save in storage. */
 export type Refusal = 'unreadable' | 'builtTooOld' | 'stale';
@@ -67,6 +69,8 @@ export interface SaveStore {
   /**
    * The stored game; with none of its own, the game as built's save
    * imported, if storage holds one it can read (left as it was); else null.
+   * A save of its own it can't read is set aside before anything is written
+   * over it (#629).
    */
   load(): GameState | null;
   /**
@@ -78,6 +82,8 @@ export interface SaveStore {
   save(state: GameState): SaveResult;
   /** `state` as save text, for the player to keep. */
   exportText(state: GameState): string;
+  /** The texts of the saves set aside as unreadable, oldest first. */
+  setAside(): readonly string[];
   /**
    * Reads save text, the rewrite's or the game as built's. If it is readable,
    * writes it as the next revision and returns its state. A failed write
@@ -105,11 +111,23 @@ function revisionIn(text: string | null): number {
   }
 }
 
+/** The save texts set aside in storage, oldest first. */
+function asideIn(storage: SaveStorage): readonly string[] {
+  try {
+    const kept: unknown = JSON.parse(storage.getItem(ASIDE_KEY) ?? '[]');
+    return Array.isArray(kept) ? kept.filter((t) => typeof t === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveStoreOptions = {}): SaveStore {
   /** The revision this store last read or wrote. */
   let revision = 0;
   /** The state last read or written, but for its clock, as text: a save that matches it writes nothing. */
   let last: string | null = null;
+  /** An unreadable save found in storage and not yet set aside: nothing is written over it until it is. */
+  let unread: string | null = null;
   const content = (state: GameState): string => JSON.stringify(encode({ ...state, clock: null }));
 
   const blobText = (state: GameState, rev: number): string => {
@@ -117,9 +135,18 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
     return JSON.stringify(blob);
   };
 
+  /** Sets the unreadable save aside, once however often it is met. Throws when storage has no room for it. */
+  const keepUnread = (): void => {
+    if (unread === null) return;
+    const kept = asideIn(storage);
+    if (!kept.includes(unread)) storage.setItem(ASIDE_KEY, JSON.stringify([...kept, unread]));
+    unread = null;
+  };
+
   /** Writes the next revision, claiming it only once storage accepts it. */
   const write = (state: GameState): boolean => {
     try {
+      keepUnread();
       storage.setItem(SAVE_KEY, blobText(state, revision + 1));
     } catch {
       return false;
@@ -154,6 +181,7 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
         if (!(e instanceof Refused)) throw e;
         // This tab has seen that revision, so starting fresh may write past it.
         revision = revisionIn(text);
+        unread = text;
         return null;
       }
     },
@@ -163,6 +191,7 @@ export function createSaveStore(storage: SaveStorage, { now = Date.now }: SaveSt
       return write(state) ? 'saved' : 'failed';
     },
     exportText: (state) => blobText(state, revision),
+    setAside: () => asideIn(storage),
     importText(text) {
       let state: GameState;
       try {
