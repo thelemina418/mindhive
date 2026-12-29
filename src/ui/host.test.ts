@@ -132,11 +132,55 @@ describe('host', () => {
       expect(host.state.value.honesty).toBeNull();
     });
 
-    it('credits the time since a save made while visible as trusted', () => {
-      const host = createHost(savedAt5s(false), 1_865_000);
-      host.dispatch({ type: 'endFocus', at: 1_865_000 });
-      expect(host.state.value.credited).toBe(1865);
+    it('credits a short time since a save made while visible as trusted', () => {
+      const host = createHost(savedAt5s(false), 5_000 + TUNING.stopped * 1000);
+      host.dispatch({ type: 'endFocus', at: 5_000 + TUNING.stopped * 1000 });
+      expect(host.state.value.credited).toBe(5 + TUNING.stopped);
       expect(host.state.value.honesty).toBeNull();
+    });
+  });
+
+  describe('a page in view that stopped running: a dead battery, a crash, a machine asleep (#509)', () => {
+    /** A session of `minutes` begun at 0, in view, its last frame at one minute. */
+    const stoppedAt1m = (minutes: number | null, on = true) => {
+      const host = createHost(writing(), 0);
+      host.dispatch({ type: 'setOverrun', on, at: 0 });
+      host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes, at: 0 });
+      host.frame(MIN);
+      return host;
+    };
+    const MIN = 60_000;
+
+    it('credits a planned session to its plan, and asks about the rest', () => {
+      const { state } = createHost(stoppedAt1m(25).state.value, 600 * MIN);
+      expect(state.value.session.mode).toBe('tending');
+      expect(state.value.credited).toBe(25 * 60);
+      expect(state.value.honesty?.seconds).toBe(155 * 60);
+      expect(apply(state.value, { type: 'answerHonesty', working: false, at: 600 * MIN }).credited).toBe(25 * 60);
+    });
+
+    it('does the same on waking as on reopening', () => {
+      const host = stoppedAt1m(25);
+      host.frame(60 * MIN);
+      expect(host.state.value.session.mode).toBe('focus');
+      expect(host.state.value.visible).toBe(true);
+      host.dispatch({ type: 'endFocus', at: 61 * MIN });
+      // The plan, and the minute in view once awake.
+      expect(host.state.value.credited).toBe(26 * 60);
+      expect(host.state.value.honesty?.seconds).toBe(35 * 60);
+    });
+
+    it('asks about all of a long stop in an untimed session, and trusts one under 30 minutes', () => {
+      const long = createHost(stoppedAt1m(null).state.value, 600 * MIN).state.value;
+      expect([long.credited, long.honesty?.seconds]).toEqual([60, 179 * 60]);
+      const short = stoppedAt1m(null);
+      short.dispatch({ type: 'endFocus', at: 21 * MIN });
+      expect([short.state.value.credited, short.state.value.honesty]).toEqual([21 * 60, null]);
+    });
+
+    it('asks nothing with Overrun off: the session ended at its plan', () => {
+      const { state } = createHost(stoppedAt1m(25, false).state.value, 600 * MIN);
+      expect([state.value.credited, state.value.honesty]).toEqual([25 * 60, null]);
     });
   });
 });

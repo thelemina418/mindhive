@@ -10,7 +10,7 @@ import { fakeStorage } from '../save/store.test-helper';
 
 const MIN = 60_000;
 
-/** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
+/** The App drawn through a host on a fake clock: `pass` moves the clock on, a minute at a time as a page in view runs it, and renders a frame. */
 function play(initial: GameState = initialState()) {
   let t = 0;
   // The Opening seen: these tests begin on the first screen.
@@ -36,8 +36,8 @@ function play(initial: GameState = initialState()) {
     host,
     root,
     pass(ms: number) {
-      t += ms;
-      host.frame(t);
+      const end = t + ms;
+      for (; t < end; host.frame(t)) t = Math.min(end, t + MIN);
       draw();
     },
     redraw: draw,

@@ -18,7 +18,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
 - Credited minutes go to the planet the session is given to, and to ☉ whatever it is.
 - The hive plays at ×1: one simulated second per credited second.
-- **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
+- **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. A gap of over 5 minutes in which the page was not running at all (a dead battery, a crash, a machine asleep) is hidden time too, though the page was last in view *(#509)*. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
 The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live. Viewing is never locked by the mode of play: once disclosed, the Hive, Almanac and Grimoire views open in focus, a paused focus and a breather as in tending, and a tending action inside a view is drawn disabled there.
 

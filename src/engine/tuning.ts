@@ -119,6 +119,12 @@ export const TUNING = {
    */
   awayStretch: 30 * 60,
   /**
+   * The page runs its clock at least once a second in view. A gap in it
+   * longer than this many seconds is a page that was not running (a dead
+   * battery, a crash, a machine asleep), and passes as hidden time (#509).
+   */
+  stopped: 5 * 60,
+  /**
    * Deposits (spec 02): each cell but the two hearts and the cells beside the
    * Heart rolls once, ×8 at `x8`, ×4 at `x4`, else ×1.
    */

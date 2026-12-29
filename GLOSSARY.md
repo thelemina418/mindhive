@@ -531,7 +531,7 @@ Describes a planned focus session that has run past its length. All of it counts
 _Avoid_: Overtime, extra time, bonus time
 
 **Away time**:
-Focus time while the game's tab was hidden that is held, not credited or played, until the honesty report is answered.
+Focus time while the game's tab was hidden, or not running at all, that is held, not credited or played, until the honesty report is answered.
 _Avoid_: Idle time, AFK
 
 **Honesty report**:
