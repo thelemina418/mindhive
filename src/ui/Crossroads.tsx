@@ -77,7 +77,7 @@ function Road({ state: s, send, second }: { state: GameState; send: ReturnType<t
   const at = second ? to : shellOf(s);
   const fresh = to.id === at.id;
   return (
-    <section class="tree-group crossroads-shell" aria-label="Shell">
+    <section class="tree-group crossroads-shell" aria-label="Hollow">
       <h2 class="label">{second ? 'Begins at' : 'Now at'}</h2>
       <div class="road-now" style={{ '--shell': lookOf(at).hue }}>
         <CellEmblem mark={{ side: 'shell', sigil: lookOf(at).sigil }} />
@@ -103,7 +103,7 @@ function Road({ state: s, send, second }: { state: GameState; send: ReturnType<t
       <button type="button" class="way-in tree-open" aria-haspopup="dialog" onClick={() => (open.value = true)}>
         <SmallTree at={at.id} next={second ? null : to.id} />
         <span>
-          <b>The Tree</b> <span>{second ? 'choose where it begins' : 'choose the next shell'}</span>
+          <b>The Oak</b> <span>{second ? 'choose where it begins' : 'choose the next hollow'}</span>
         </span>
       </button>
       {open.value && <TreeSheet state={s} send={send} onClose={() => (open.value = false)} />}

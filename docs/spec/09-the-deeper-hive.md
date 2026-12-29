@@ -1176,6 +1176,14 @@ From the author's play, 2026-12-29. No rule of play changes, and no save.
 - **The Tree is drawn small on the button that opens it**: the shell the hive is on in its hue, the next ringed, the rest one quiet shade.
 - **Keys that go round**: `q` the places on the line over the map, `e` the screens, `Shift` the other way; `,` the Settings. Spec 02, **Keys**.
 
+### Made exact: the hollows of the Oak, and renown's mark (#652, #653)
+
+The author's, 2026-12-29. No rule of play changes, and no save.
+
+- **On screen a shell is a hollow and the Tree is the Oak** (ADR 0041). Who holds it is banished, the hollow is freed. This spec, the code and the saves keep their words.
+- **Renown is drawn as one mark**, a cut gem in the colour of the Hero whose it is, after every amount of it: on the Heroes' page and its prices, in the return report, on the swarm's sheet.
+- **The bar at the foot of the crossroads says what renown the next hive would earn its Hero**, beside the bounty: `0` where that Hero has it from that shell already, `none` with no Hero.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

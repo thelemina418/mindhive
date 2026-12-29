@@ -82,7 +82,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const loaded = load(MID);
     expect(loaded.beganAgain).toBe('owed');
     expect(showsBeganAgain(loaded)).toBe(true);
-    expect(beganAgainLines(loaded)).toEqual(['Galleria · the attempt begins again under the hive’s new rules', 'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows']);
+    expect(beganAgainLines(loaded)).toEqual(['Galleria · the attempt begins again under the hive’s new rules', 'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, hollows freed, vows']);
   });
 
   it('shows the plate once: dismissed, it is seen, and a reload keeps it seen', () => {

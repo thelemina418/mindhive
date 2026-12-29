@@ -23,6 +23,7 @@ import {
 } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { Emblem, PortraitMark } from './heroArt';
+import { RenownAmount, RenownMark } from './goodsArt';
 import { Modal } from './Modal';
 import { slotsAtFirst } from './heroSlots';
 import { sender } from './send';
@@ -79,7 +80,7 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
   };
   const priced = (grows: Growth, what: string) => (
     <button type="button" class="hero-grow" aria-label={`${what}, ${growthPrice(tree, grows)} renown`} disabled={permits(s, { type: 'growHero', hero, grows }) !== true} onClick={() => grow(grows)}>
-      {growthPrice(tree, grows)} renown
+      <RenownAmount hero={hero}>{growthPrice(tree, grows)}</RenownAmount>
     </button>
   );
   const thisHive = !inSession(s) && (picksHero(s) || addsTo(s, hero, slots));
@@ -134,7 +135,7 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
           {chosen === 'hero' ? (
             <>
               <h2>
-                {HERO_NAMES[hero]} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+                {HERO_NAMES[hero]} {won && <Has s={s} hero={hero} />}
               </h2>
               <p class="hero-item">
                 {HERO_RELICS[hero]} · {standing(s, hero)}
@@ -146,7 +147,7 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
           ) : chosen === 'slot' ? (
             <>
               <h2>
-                {slots.length < places ? 'Empty slot' : 'Third slot'} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+                {slots.length < places ? 'Empty slot' : 'Third slot'} {won && <Has s={s} hero={hero} />}
               </h2>
               <p class="hero-does">{slots.length < places ? 'Choose an ability below to put here.' : 'A hive takes three abilities, not two.'}</p>
               {won && !tree.slot && slots.length >= places && (
@@ -168,7 +169,7 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
         </div>
       )}
       <div class="hero-foot">
-        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : relicsOwed(s) > 0 ? 'A relic waits to be chosen.' : 'A reliquary holds its relic, the first taken on each shell past the gate.'}</p>
+        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : relicsOwed(s) > 0 ? 'A relic waits to be chosen.' : 'A reliquary holds its relic, the first taken in each hollow past the gate.'}</p>
         <button type="button" class="hero-close" onClick={close}>
           Close
         </button>
@@ -196,12 +197,26 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
   );
 }
 
+/** The renown `hero` has to spend, beside what is read. */
+const Has = ({ s, hero }: { s: GameState; hero: HeroId }) => (
+  <span class="hero-renown">
+    <RenownAmount hero={hero}>{renown(s, hero)}</RenownAmount>
+  </span>
+);
+
 /** What banishing the shell attempted would earn `hero`: `Earns 2 renown as its hive banishes Gamaliel.` */
-function earns(s: GameState, hero: HeroId): string {
+function earns(s: GameState, hero: HeroId): preact.JSX.Element {
   const shell = shellOf(s);
   const name = within(shell);
   const more = renownFrom(s, hero, shell.id);
-  return more === 0 ? `Has banished ${name}, which gives no more renown. Each shell gives it once.` : `Earns ${more} renown as a hive it leads banishes ${name}, once.`;
+  if (more === 0) return <>{`Has banished ${name}, which gives no more renown. Each hollow gives it once.`}</>;
+  return (
+    <span class="goods-amount words">
+      Earns {more}
+      <RenownMark hero={hero} />
+      {` renown as a hive it leads banishes ${name}, once.`}
+    </span>
+  );
 }
 
 /** An ability chosen: what it does in the form it has, its cooldown, its place in the slots, and its two upgrades. */
@@ -214,7 +229,7 @@ function Told({ s, hero, ability, won, slots, places, waits, put, shape, priced 
   return (
     <>
       <h2>
-        {name} {won && <span class="hero-renown">{renown(s, hero)} renown</span>}
+        {name} {won && <Has s={s} hero={hero} />}
       </h2>
       <p class="hero-does">{abilityLine(ability, form)}.</p>
       <p class="hero-item">

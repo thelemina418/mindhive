@@ -22,8 +22,8 @@ export function vowRule(rule: VowRule, quiet = false): string {
 
 /** The line under the vow's level: what the shell holds as under it, or why there is none to take. */
 export function vowLine(r: VowReadout): string {
-  if (!r.beaten) return `${r.name} is not banished yet. A vow is for a shell that is.`;
+  if (!r.beaten) return `${r.name} is not banished yet. A vow is for a hollow already freed.`;
   if (r.next === 0) return `Every level is kept on ${r.name}`;
   const { as } = r.steps[r.next - 1]!;
-  return as === null ? `${r.name} holds as a shell not met yet` : `${r.name} holds as ${shellById(as).name}`;
+  return as === null ? `${r.name} holds as a hollow not met yet` : `${r.name} holds as ${shellById(as).name}`;
 }

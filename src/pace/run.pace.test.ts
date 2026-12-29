@@ -155,7 +155,7 @@ describe('the plain player on the ladder', () => {
     expect(burst(report).filter((b) => b.missed)).toEqual([]);
   });
 
-  it('ends at Shell 11’s fall, holding Transitus and Corona from Choronzon’s and Thaumiel’s', () => {
+  it('ends at Hollow 11’s fall, holding Transitus and Corona from Choronzon’s and Thaumiel’s', () => {
     expect(report.reached.at(-1)?.id).toBe('shell-11-falls');
     expect(report.achievements.map((a) => a.id)).toEqual(expect.arrayContaining(['transitus', 'corona']));
   });

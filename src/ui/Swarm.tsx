@@ -2,7 +2,7 @@
  * The foot of the Tree (spec 06, Between shells; #577, #579, #591): one row,
  * always in view under the page. What is chosen above, each over its word: the
  * next hive's shell and the Hero who leads it, the largest; the bounty that
- * shell would pay (#589); and the level of its vow, smaller, where
+ * shell would pay (#589), and the renown it would give that Hero, 0 where it has already (#653); and the level of its vow, smaller, where
  * there is less room. Then `Swarm`, the page's main
  * action: in honey once the shell is banished, outlined while it stands, for
  * leaving then earns nothing, and disabled in a session or while a report is
@@ -11,10 +11,10 @@
  * confirm, as nothing is left (#605). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
-import { fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
+import { fallen, leadsNext, nextBounty, permits, renownFrom, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
-import { JellyAmount } from './goodsArt';
+import { JellyAmount, RenownAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
 import { lookOf } from './sigils';
@@ -60,6 +60,11 @@ export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: Swa
             </b>{' '}
             <span class="word">bounty</span>
           </p>
+          {showsHeroes(s) && (
+            <p class="renown">
+              <b>{hero === null ? 'none' : <RenownAmount hero={hero}>{renownFrom(s, hero, to.id)}</RenownAmount>}</b> <span class="word">renown</span>
+            </p>
+          )}
           {showsVows(s) && (
             <p class="bound">
               <VowBound vow={s.nextVow ? vowNext(s.ladder.defeats, to.id) : 0} /> <span class="word">vow</span>

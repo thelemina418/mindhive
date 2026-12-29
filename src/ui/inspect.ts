@@ -81,12 +81,12 @@ function whose(state: GameState, key: string): string {
 /** What each demon but a Malphas does (spec 02, Demons), written whole: no number hidden. A Malphas's hold is its shell's (`malphasHolds`). */
 const DEMON_LINES: Readonly<Record<Exclude<DemonKind, 'malphas'>, string>> = {
   bael: 'only the first soldier at each edge strikes in full',
-  buer: `the shell’s cells beside it recover ×${TUNING.demons.buer}`,
+  buer: `the hollow’s cells beside it recover ×${TUNING.demons.buer}`,
   vepar: 'a husk of its own with every surge, at the front’s cell nearest it',
-  amdusias: `the shell’s unrest +${TUNING.demons.amdusias} while it stands within ${TUNING.demons.rouses} of the hive’s ground`,
+  amdusias: `the hollow’s unrest +${TUNING.demons.amdusias} while it stands within ${TUNING.demons.rouses} of the hive’s ground`,
   valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
   focalor: `the levels of the hive’s cells within ${TUNING.demons.near} count ×${TUNING.demons.focalor}`,
-  halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× the shell’s heart’s`,
+  halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× the hollow’s heart’s`,
   raum: `the hive’s highest building works ${TUNING.demons.raum} levels lower`,
   vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };

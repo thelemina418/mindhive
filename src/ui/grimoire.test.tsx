@@ -83,9 +83,9 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
     // The buildings and their castes are on the first screen, so their entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Shell', 'Demon', 'The Gate', 'Focus session']);
+    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Hollow', 'Demon', 'The Gate', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
-    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Shells', 'Focus']);
+    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Hollows', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
     expect(root.querySelector('.grimoire h2')?.textContent).toBe('Grimoire');
     expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('The Opening');
@@ -112,8 +112,8 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
     await click(buttonNamed(root, 'Demon'));
     redraw();
-    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Shells');
-    expect(onPage(root)).toEqual(['Shell', 'Demon', 'The Gate']);
+    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Hollows');
+    expect(onPage(root)).toEqual(['Hollow', 'Demon', 'The Gate']);
     expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Demon']);
     expect(scrolled).toEqual(['Demon']);
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Demon');
@@ -138,7 +138,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(first.root, 'Grimoire'));
     first.redraw();
     // The Opening was read before the first screen, and the map's plate is a key, never marked: every other section is dotted.
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Hollows', 'Focus']);
     await click(buttonNamed(first.root, 'The hive'));
     first.redraw();
     // Opening the section reads nothing: every entry is dotted on the page and in the index, and watched.
@@ -150,7 +150,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
     expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
     expect(buttonNamed(first.root, 'Cell')?.hasAttribute('data-unseen')).toBe(true);
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Hollows', 'Focus']);
     // A glimpse is not a reading; an entry taller than twice the view is read once it fills half of it.
     seen.show('Cell', 0.3);
     first.redraw();
@@ -163,7 +163,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     for (const title of hive.slice(2)) seen.show(title, 1);
     first.redraw();
     expect(unseenOnPage(first.root)).toEqual([]);
-    expect(dottedSections(first.root)).toEqual(['Buildings', 'Shells', 'Focus']);
+    expect(dottedSections(first.root)).toEqual(['Buildings', 'Hollows', 'Focus']);
     expect(dotted(first.root)).toBe(true);
 
     // A reload keeps what was read, and the dot for what was not.
@@ -172,7 +172,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
     expect(dotted(second.root)).toBe(true);
     expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const name of ['Buildings', 'Shells', 'Focus']) {
+    for (const name of ['Buildings', 'Hollows', 'Focus']) {
       await click(buttonNamed(second.root, name));
       second.redraw();
       for (const title of seen.watched()) seen.show(title, 1);
@@ -193,7 +193,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     redraw();
     expect(unseenOnPage(root)).toEqual([]);
     expect(buttonNamed(root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    expect(dottedSections(root)).toEqual(['Buildings', 'Shells', 'Focus']);
+    expect(dottedSections(root)).toEqual(['Buildings', 'Hollows', 'Focus']);
   });
 });
 
@@ -210,7 +210,7 @@ describe('the Grimoire’s words', () => {
 
   it('gives the Opening its own words, and Propylaia and Lilith one line each', () => {
     expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
-    expect(ENTRIES.Propylaia.body).toEqual(['The way in, and the first shell a hive takes.']);
+    expect(ENTRIES.Propylaia.body).toEqual(['The way in, and the first hollow a hive takes.']);
     expect(ENTRIES.Lilith.body).toEqual(['The wax moth. Its young tunnel through comb and leave it in webs.']);
   });
 });
@@ -266,9 +266,9 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
     ['the beeline', '.beeline-end', 'Beeline'],
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
-    ['the shell’s heart taken', '.shell-heart.fallen', 'Shell'],
+    ['the hollow’s heart taken', '.shell-heart.fallen', 'Shell'],
     ['a deposit’s comb', '.held .corners[data-comb]', 'Comb'],
-    ['a comb on the shell’s ground', '.shell .corners[data-comb]', 'Comb'],
+    ['a comb on the hollow’s ground', '.shell .corners[data-comb]', 'Comb'],
   ];
 
   it('explains each of the map’s marks once, on the page of the thing it marks, drawn through the map’s own functions', () => {

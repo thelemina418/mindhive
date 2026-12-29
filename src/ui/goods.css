@@ -23,6 +23,14 @@
   fill: var(--honey);
 }
 
+.goods .gem {
+  fill: var(--hero);
+}
+
+.goods .facets {
+  stroke-width: 1;
+}
+
 .goods .stripe {
   stroke-width: 2.6;
 }
@@ -46,6 +54,11 @@ button:disabled .goods :is(path, polygon, ellipse) {
 
 .goods-amount {
   white-space: nowrap;
+}
+
+/* A whole sentence with an amount in it still wraps. */
+.goods-amount.words {
+  white-space: normal;
 }
 
 /* In a line of words it hangs a little under the figures' foot, as tall over them. */

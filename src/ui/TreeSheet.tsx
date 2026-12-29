@@ -16,19 +16,19 @@ import type { sender } from './send';
 import { opensOn, ordinal, ShellTree } from './ShellTree';
 import { capitalise } from './words';
 
-/** A named shell as a deed names it: its name once met, else its place on the ladder. */
-function named(s: GameState, shell: NamedShellId): string {
+/** A shell's fall as a deed names it: who holds it is banished once met, else a hollow is freed, by its place on the ladder. */
+function done(s: GameState, shell: NamedShellId): string {
   const r = ladderReadout(s).find((c) => c.shell === shell)!;
-  return r.known ? r.name : ordinal(shell);
+  return r.known ? `${r.name} banished` : `${capitalise(ordinal(shell))} freed`;
 }
 
 /** What earns each achievement, in words; those only an imported save holds say so. */
 export function deedOf(s: GameState, id: AchievementId): string {
-  if (id === 'votum') return 'A shell banished under a vow';
-  if (id === 'triplex') return 'A shell banished under a vow at III or higher';
-  if (id === 'iterum') return 'A shell banished a second time';
-  if (id === 'transitus') return `${capitalise(named(s, 'choronzon'))} banished`;
-  if (id === 'corona') return `${capitalise(named(s, 'thaumiel'))} banished`;
+  if (id === 'votum') return 'A hollow freed under a vow';
+  if (id === 'triplex') return 'A hollow freed under a vow at III or higher';
+  if (id === 'iterum') return 'A hollow freed a second time';
+  if (id === 'transitus') return done(s, 'choronzon');
+  if (id === 'corona') return done(s, 'thaumiel');
   return 'Carried over from the hive before';
 }
 
@@ -92,8 +92,8 @@ function Steps({ state: s }: { state: GameState }) {
 export function TreeSheet({ state: s, send, onClose }: { state: GameState; send: ReturnType<typeof sender>; onClose: () => void }) {
   const [selected, select] = useState<ShellId>(() => opensOn(s));
   return (
-    <Modal class="report-modal" card="report the-tree" label="The Tree" kind="tree" onDismiss={onClose} opensOn=".tree-readout .choose">
-      <h2>The Tree</h2>
+    <Modal class="report-modal" card="report the-tree" label="The Oak" kind="tree" onDismiss={onClose} opensOn=".tree-readout .choose">
+      <h2>The Oak</h2>
       <ShellTree state={s} send={send} selected={selected} select={select}>
         <PowerOf state={s} shell={selected} steps />
       </ShellTree>

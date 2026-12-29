@@ -137,7 +137,7 @@ const DOES: Readonly<Record<AbilityId, readonly [line: string, does: () => void]
     },
   ],
   rams: [
-    'The shell’s cells turn half as much strike away',
+    'The hollow’s cells turn half as much strike away',
     () => {
       const none = { ...s, hive: { ...s.hive, trained: { ...s.hive.trained, melissae: 0 } }, buildings: { ...s.buildings, shrine: { level: 0 } } };
       const turned = Object.keys(s.map.cells).find((k) => ratingsOf(shellOf(s), k).strike === 90 && neighbours(shellOf(s), k).some((n) => classOf(shellOf(s), n) === 'plain'))!;
@@ -166,7 +166,7 @@ const DOES: Readonly<Record<AbilityId, readonly [line: string, does: () => void]
     },
   ],
   burningWax: [
-    'A husk that dies on wax burns an eighth off the hold of each of the shell’s cells beside it',
+    'A husk that dies on wax burns an eighth off the hold of each of the hollow’s cells beside it',
     () => {
       const key = frontWalls(s)[0]!.key;
       const idle = asIs({ ...s, hive: { ...s.hive, trained: { ...s.hive.trained, soldiers: 0, melissae: 0 } } });
@@ -194,7 +194,7 @@ const DOES: Readonly<Record<AbilityId, readonly [line: string, does: () => void]
     },
   ],
   unveiling: [
-    'Where melissae work, the shell’s cells turn no strike away',
+    'Where melissae work, the hollow’s cells turn no strike away',
     () => {
       const shell = shellOf(s);
       const turned = Object.keys(s.map.cells).find((k) => ratingsOf(shell, k).strike === 90 && neighbours(shell, k).some((n) => classOf(shell, n) === 'plain'))!;

@@ -28,9 +28,9 @@ const FAR = [11, 12, 13, 20, 50, 100, 500, 1000, 1200];
 describe('the numbered shells (spec 08, Numbered shells)', () => {
   it('names each by its place on the ladder, and no enemy of bees', () => {
     expect([11, 12, 40].map((p) => [shellAt(p).id, shellAt(p).name, shellAt(p).place, shellAt(p).creature])).toEqual([
-      ['shell-11', 'Shell 11', 11, null],
-      ['shell-12', 'Shell 12', 12, null],
-      ['shell-40', 'Shell 40', 40, null],
+      ['shell-11', 'Hollow 11', 11, null],
+      ['shell-12', 'Hollow 12', 12, null],
+      ['shell-40', 'Hollow 40', 40, null],
     ]);
     expect(shellById('shell-11')).toBe(shellAt(11));
   });
@@ -68,11 +68,11 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     }
   });
 
-  it('opens Shell 11 on Thaumiel’s fall, and each numbered shell the next: nextUp never clamps', () => {
+  it('opens Hollow 11 on Thaumiel’s fall, and each numbered shell the next: nextUp never clamps', () => {
     const b = fallAndSwarm(climbedTo(10));
     expect(b.ladder.shell).toBe('shell-11');
-    expect(goal(b)).toBe("Banish Shell 11");
-    expect(ladderReadout(b).map((l) => l.name).at(-1)).toBe('Shell 11');
+    expect(goal(b)).toBe("Banish Hollow 11");
+    expect(ladderReadout(b).map((l) => l.name).at(-1)).toBe('Hollow 11');
     expect(fallAndSwarm(climbedTo(11)).ladder.shell).toBe('shell-12');
     for (const p of [12, 99, 2000]) expect(nextUp(defeatsBelow(p + 1))).toBe(`shell-${p + 1}`);
   });
@@ -80,10 +80,10 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
   it('reads a numbered shell’s name in the return report’s fall line', () => {
     const s = acted(advanceTo(climbedTo(11), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
-    expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Shell 11 banished', value: '1 min in', detail: null });
+    expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Hollow 11 banished', value: '1 min in', detail: null });
   });
 
-  it('shows the Numbered shells entry in the Grimoire from Shell 11’s opening', () => {
+  it('shows the Numbered shells entry in the Grimoire from Hollow 11’s opening', () => {
     const concepts = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
     expect(concepts(climbedTo(10))).not.toContain('Numbered shells');
     expect(concepts(fallAndSwarm(climbedTo(10)))).toContain('Numbered shells');
@@ -95,10 +95,10 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     expect(cells).toHaveLength(13);
     expect(cells[0]!.name).toBe('The Gate');
     expect(cells[11]!.name).toBe('Vespa');
-    expect(cells[12]).toMatchObject({ name: 'Shell 501', open: true, defeats: 0, marked: false, here: true });
+    expect(cells[12]).toMatchObject({ name: 'Hollow 501', open: true, defeats: 0, marked: false, here: true });
     expect(highestNumberedOpen(b)).toBe(501);
     expect(highestNumberedOpen(climbedTo(10))).toBeNull();
-    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Shell 500', open: true, defeats: 1, marked: false });
+    expect(shellReadout(b, 'shell-500')).toMatchObject({ name: 'Hollow 500', open: true, defeats: 1, marked: false });
     expect(shellReadout(b, 'shell-502')).toMatchObject({ open: false, marked: true });
     expect(mayMark(b, 'shell-11')).toBe(true);
     expect(mayMark(b, 'lilith')).toBe(true);

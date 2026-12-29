@@ -17,6 +17,7 @@ import { Demon, DEMON_SIGILS } from './demonArt';
 import { COUNT_AT, EdgeCount, HuskFlight } from './FrontMarks';
 import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Rings, TimeLeft, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
+import { RenownMark } from './goodsArt';
 import { EmblemMark, PortraitMark } from './heroArt';
 import { HERO_RELICS, HERO_NAMES } from './heroWords';
 import { BeeFigure, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
@@ -137,7 +138,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         draw: [1, 3, 5].map((level, i) => <Cell key={level} held yield={4} comb={level} at={i} hue={hue} />),
       },
       {
-        name: 'On the shell’s ground',
+        name: 'On the hollow’s ground',
         reads: 'the same corners, faint · it keeps its level for the hive’s return',
         draw: <Cell yield={4} comb={1} hue={hue} />,
       },
@@ -158,7 +159,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
     case MAP_PLATE:
       return [
         { name: 'The hive’s ground', reads: 'flat honey', draw: <Cell held hue={hue} /> },
-        { name: `${shell.name}’s ground`, reads: 'the shell’s own hue', draw: <Cell hue={hue} /> },
+        { name: `${shell.name}’s ground`, reads: 'the hollow’s own hue', draw: <Cell hue={hue} /> },
         { name: 'Pointed at', reads: 'a loose pencil ring', draw: [<Cell key="c" held hue={hue} />, <PencilRing key="p" />] },
         { name: 'Selected', reads: 'a full ink outline', draw: [<Cell key="c" hue={hue} />, <Picked key="p" />] },
         { name: 'Its tick pointed at', reads: 'an ink circle marked like a sight · the cell a tick on the session’s line points to', draw: [<Cell key="c" held hue={hue} />, <ChangeRing key="r" />] },
@@ -241,7 +242,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Soldiers striking / the edge’s places',
-          reads: 'written in the shell’s cell, in the corner clockwise of an edge struck across with places free',
+          reads: 'written in the hollow’s cell, in the corner clockwise of an edge struck across with places free',
           cells: EDGE / BOX + 1,
           draw: [...pair(hue), <EdgeCount key="e" x={EDGE / 2 + COUNT_AT.in} y={-COUNT_AT.along} soldiers={2} places={TUNING.places.soldiers} />],
         },
@@ -253,7 +254,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
       ];
     case 'Deposit':
-      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · pale once held, honey in the hive’s reach, in the shell’s hue deeper in`, cells: 3, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="reached" at={1} reached yield={y} hue={hue} />, <Cell key="deep" at={2} depth={0.5} yield={y} hue={hue} />] }));
+      return ([4, 8] as const).map((y) => ({ name: `×${y}`, reads: `${y === 4 ? 'three corners' : 'all six corners'} of the cell filled in · pale once held, honey in the hive’s reach, in the hollow’s hue deeper in`, cells: 3, draw: [<Cell key="held" held yield={y} hue={hue} />, <Cell key="reached" at={1} reached yield={y} hue={hue} />, <Cell key="deep" at={2} depth={0.5} yield={y} hue={hue} />] }));
     case 'Building':
       return [{ name: 'A building raised', reads: 'its planet’s symbol swells from the Heart, once, and is gone', draw: <Cell held heart hue={hue}><g class="building"><Sign kind="nursery" /></g></Cell> }];
     case 'Work':
@@ -271,6 +272,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: capitalise(HERO_RELICS[id]), reads: 'its emblem', draw: small(<EmblemMark hero={id} />) },
         { name: HERO_NAMES[id], reads: 'its portrait, on its colour', draw: small(<PortraitMark hero={id} id={`plate-portrait-${id}`} />) },
+        { name: 'Its renown', reads: 'a cut gem, in its colour', draw: <g transform="translate(-9 -9)"><RenownMark hero={id} /></g> },
       ];
     }
     case 'Wax':
@@ -281,15 +283,15 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Surge':
       return [
-        { name: 'Struck by the next surge', reads: 'a notch in the shell’s hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
+        { name: 'Struck by the next surge', reads: 'a notch in the hollow’s hue · a wall there stands the husk', draw: <Cell held hue={hue}><Walls full={1} part={null} holds={1} /><Bite edge={0} /></Cell> },
         { name: 'Falls to the next surge', reads: 'the notch filled · no wall stands', draw: <Cell held hue={hue}><Bite edge={0} falls /></Cell> },
-        { name: 'Thorns', reads: 'the shell’s edge barbed · taking a cell past it raises unrest', cells: EDGE / BOX + 1, draw: [...pair(hue), <g key="line" transform={`translate(${EDGE / 2} 0) rotate(-90)`}><ThornLine edges={[{ at: '', over: 'honey', notched: false }]} ghost /></g>] },
+        { name: 'Thorns', reads: 'the hollow’s edge barbed · taking a cell past it raises unrest', cells: EDGE / BOX + 1, draw: [...pair(hue), <g key="line" transform={`translate(${EDGE / 2} 0) rotate(-90)`}><ThornLine edges={[{ at: '', over: 'honey', notched: false }]} ghost /></g>] },
       ];
     case 'Husk':
       return [
         {
           name: 'A husk',
-          reads: 'a dart in the shell’s hue on a dotted path · a ring in its hue round the cell it flies at',
+          reads: 'a dart in the hollow’s hue on a dotted path · a ring in its hue round the cell it flies at',
           cells: FLIGHT / BOX + 1,
           draw: [
             <Cell key="from" heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell>,
@@ -301,7 +303,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         },
         {
           name: 'Over the map',
-          reads: 'the shell’s unrest · a ring filling to its next surge · the wax each husk takes, and how many come',
+          reads: 'the hollow’s unrest · a ring filling to its next surge · the wax each husk takes, and how many come',
           cells: 3,
           draw: [<UnrestSign key="unrest" />, <SurgeSign key="surge" through={0.6} />, <HuskSign key="husk" />].map((sign, at) => <g key={at} transform={`translate(${at * BOX} 0) scale(1.1)`}>{sign}</g>),
         },
@@ -314,10 +316,10 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       ];
     case 'Shell':
       return [
-        { name: 'The shell’s ground', reads: 'the shell’s hue · darker with depth', cells: 2, draw: [0, 1].map((depth) => <Cell key={depth} depth={depth} at={depth} hue={hue} />) },
-        { name: 'The shell’s heart', reads: 'black, its sigil lit · a winding turns into it as the hive plays', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
+        { name: 'The hollow’s ground', reads: 'the hollow’s hue · darker with depth', cells: 2, draw: [0, 1].map((depth) => <Cell key={depth} depth={depth} at={depth} hue={hue} />) },
+        { name: 'The hollow’s heart', reads: 'black, its sigil lit · a winding turns into it as the hive plays', draw: <Cell heart hue={hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell> },
         // A heart taken is drawn once one has been.
-        ...(state.ladder.defeats.length > 0 ? [{ name: 'The shell’s heart, taken', reads: 'the shell’s sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
+        ...(state.ladder.defeats.length > 0 ? [{ name: 'The hollow’s heart, taken', reads: 'the hollow’s sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];
     case 'Class':
       return CLASSES.map((ground) => ({ name: capitalise(ground), reads: `${GRAIN_READS[ground]} · ${turnsLine(ground)}`, draw: <Cell hue={hue}><ClassGrain ground={ground} /></Cell> }));
@@ -359,7 +361,7 @@ const pair = (hue: string) => [
 /** A named shell's page: its heart, in its own hue with its own sigil. */
 function shellMark(shell: Shell): Mark {
   const look = lookOf(shell);
-  return { name: `${shell.name}’s heart`, reads: 'the shell’s sigil, in its hue', draw: <g style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue) }}><Cell heart hue={look.hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell></g> };
+  return { name: `${shell.name}’s heart`, reads: 'the hollow’s sigil, in its hue', draw: <g style={{ '--shell': look.hue, '--shell-dark': shellDark(look.hue) }}><Cell heart hue={look.hue}><ShellHeart strokes={look.sigil} fallen={false} /></Cell></g> };
 }
 
 /** A page's marks under their caption: each a drawing and its line. Nothing for a page with none. */

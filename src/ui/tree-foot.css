@@ -18,7 +18,7 @@
 /* Each in room of its own, so none moves as another is chosen. */
 .next-hive {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 11.5rem) 5.25rem 7.75rem;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 11.5rem) 5.25rem 4rem 7.75rem;
   align-items: center;
   column-gap: 1rem;
 }
@@ -112,7 +112,7 @@
   }
 
   .next-hive {
-    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr) 5.125rem 2.875rem;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 10fr) 5.125rem 3.5rem 2.875rem;
     column-gap: 0.625rem;
   }
 
@@ -128,7 +128,7 @@
 /* A narrow window and a phone: the shell and the Hero over the rest. */
 @container (max-width: 40.99rem) {
   .foot-row {
-    grid-template-columns: 4.5rem 2.5rem 5.5rem minmax(0, 1fr);
+    grid-template-columns: 5.125rem 3.75rem 2.5rem minmax(0, 1fr);
     column-gap: 1rem;
     row-gap: 0.625rem;
   }
@@ -146,14 +146,14 @@
   }
 
   .swarm-foot .swarm {
-    grid-area: 2 / 3 / 3 / 5;
+    grid-area: 2 / 4;
   }
 }
 
 /* A phone. */
 @container (max-width: 25.99rem) {
   .foot-row {
-    grid-template-columns: 4.5rem 2.25rem 4.75rem minmax(0, 1fr);
+    grid-template-columns: 4.5rem 3.25rem 2.25rem minmax(0, 1fr);
     column-gap: 0.625rem;
   }
 

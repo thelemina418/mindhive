@@ -151,23 +151,23 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
   it('give Choronzon and the supernal shells their cumulative times ±15%', () => {
     expect(fallTarget('choronzon')).toBe('96:28 to 130:32');
     expect(fallTarget('thaumiel')).toBe('192:31 to 260:29');
-    expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Shell 11') || l.includes('trend'))).toEqual([]);
+    expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Hollow 11') || l.includes('trend'))).toEqual([]);
     expect(named(missed(ladder({ choronzon: 76.4 })), 'Nosema')).toEqual(['Nosema fell at 76:24:00, not within 96:28 to 130:32']);
   });
 
-  it('judge Shell 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {
+  it('judge Hollow 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {
     expect(fallTarget('shell-11')).toBe('its own 1.15× to 1.55× Vespa’s');
     expect(fallMissed(ladder(), 'shell-11')).toBe(false);
     // Thaumiel's own 45h: 75h is 1.67×, 50h is 1.11×.
-    expect(named(missed(ladder({ 'shell-11': 300.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.67× Vespa’s, not 1.15× to 1.55×']);
-    expect(named(missed(ladder({ 'shell-11': 275.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.11× Vespa’s, not 1.15× to 1.55×']);
+    expect(named(missed(ladder({ 'shell-11': 300.5 })), 'Hollow 11')).toEqual(['Hollow 11’s own time was 1.67× Vespa’s, not 1.15× to 1.55×']);
+    expect(named(missed(ladder({ 'shell-11': 275.5 })), 'Hollow 11')).toEqual(['Hollow 11’s own time was 1.11× Vespa’s, not 1.15× to 1.55×']);
   });
 
-  it('wait on Shell 11 until its ratio’s band has closed, then name it never fallen', () => {
+  it('wait on Hollow 11 until its ratio’s band has closed, then name it never fallen', () => {
     expect(fallMissed(ladder({ 'shell-11': null }, 291), 'shell-11')).toBe(false);
-    expect(named(missed(ladder({ 'shell-11': null }, 296)), 'Shell 11')).toEqual(['Shell 11 never fell']);
+    expect(named(missed(ladder({ 'shell-11': null }, 296)), 'Hollow 11')).toEqual(['Hollow 11 never fell']);
     // Thaumiel never fell: its own miss is named, Shell 11 not judged.
-    expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Shell 11', 'Vespa')).toEqual(['Vespa never fell', 'Vespa’s own time over the 1.35× trend from Mellivora’s (59:47:14): it never fell']);
+    expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Hollow 11', 'Vespa')).toEqual(['Vespa never fell', 'Vespa’s own time over the 1.35× trend from Mellivora’s (59:47:14): it never fell']);
   });
 
   it('judge the burst: each supernal shell’s own time under the 1.35× trend from Gha’agsheblah’s', () => {

@@ -28,7 +28,7 @@ const SECTIONS: readonly { readonly name: string; readonly from: Concept }[] = [
   { name: 'The hive', from: 'Heart' },
   { name: 'Buildings', from: 'Building' },
   { name: 'Push back', from: 'Wax' },
-  { name: 'Shells', from: 'Shell' },
+  { name: 'Hollows', from: 'Shell' },
   { name: 'The ladder', from: 'Ladder' },
   { name: 'Focus', from: 'Focus session' },
 ];

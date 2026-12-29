@@ -92,7 +92,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     const app = await fallFrom(underAVow());
     await app.click('Tend');
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     const sheet = app.root.querySelector('.the-tree')!;
     const power = async (name: string) => {
       sheet.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -107,16 +107,16 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(await power('Acherontia')).toBe('Sphere power activeDance floor may have both of its abilities.');
     expect(await power('Merops')).toBe('Sphere power once banishedNursery may have both of its abilities.');
     // Not met yet: its power is said and its name kept back; and one with none says nothing.
-    expect(await power('Undiscovered, the seventh shell')).toBe('Sphere power once banishedArmoury may have both of its abilities.');
-    expect(await power('Undiscovered, the ninth shell')).toBeUndefined();
+    expect(await power('Undiscovered, the seventh hollow')).toBe('Sphere power once banishedArmoury may have both of its abilities.');
+    expect(await power('Undiscovered, the ninth hollow')).toBeUndefined();
     const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
-      ['Votum', 'A shell banished under a vow', 'wax ×1.05', 'active'],
-      ['Triplex', 'A shell banished under a vow at III or higher', 'strike ×1.05', 'not yet'],
-      ['Iterum', 'A shell banished a second time', 'harvest ×1.05', 'not yet'],
+      ['Votum', 'A hollow freed under a vow', 'wax ×1.05', 'active'],
+      ['Triplex', 'A hollow freed under a vow at III or higher', 'strike ×1.05', 'not yet'],
+      ['Iterum', 'A hollow freed a second time', 'harvest ×1.05', 'not yet'],
       // Not met yet: the shell's name is kept back.
-      ['Transitus', "The ninth shell banished", 'hatching ×1.05', 'not yet'],
-      ['Corona', 'The twelfth shell banished', 'breathers ×1.05', 'not yet'],
+      ['Transitus', "The ninth hollow freed", 'hatching ×1.05', 'not yet'],
+      ['Corona', 'The twelfth hollow freed', 'breathers ×1.05', 'not yet'],
     ]);
   });
 

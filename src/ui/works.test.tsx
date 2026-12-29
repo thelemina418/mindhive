@@ -78,7 +78,7 @@ describe('ordering a Work', () => {
     // Veiled: every cell of the shell's, and the Heart, which takes none. Clicked, they take nothing and it stays in hand.
     const cells = Object.values(app.host.state.value.map.cells);
     expect(app.root.querySelectorAll('.map .veil')).toHaveLength(cells.filter((c) => c.side === 'shell').length + 1);
-    for (const [cell, why] of [['0,0', 'Not on the Heart.'], ['2,0', 'Not on the shell’s ground.']] as const) {
+    for (const [cell, why] of [['0,0', 'Not on the Heart.'], ['2,0', 'Not on the hollow’s ground.']] as const) {
       app.click(on(app, cell));
       point(app, cell);
       expect(said(app), cell).toBe(why);

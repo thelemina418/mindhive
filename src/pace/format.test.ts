@@ -128,9 +128,9 @@ describe('formatReport past Gha’agsheblah (spec 08, Pace runner)', () => {
     return report({ reached: [...report().reached, ...falls], credited: credited ?? Math.max(...falls.map((f) => f.hours)) });
   };
 
-  it('prints Shell 11’s fall with its own time’s ratio to Thaumiel’s, against its band', () => {
-    expect(formatReport(ladder(), 0)).toContain('285:15:00  Shell 11 falls, its own 60:45:00, 1.35× Vespa’s  (target its own 1.15× to 1.55× Vespa’s)');
-    expect(formatReport(ladder({ 'shell-11': 299.5 }), 0)).toContain('299:30:00  Shell 11 falls, its own 75:00:00, 1.67× Vespa’s  (target its own 1.15× to 1.55× Vespa’s) ✗');
+  it('prints Hollow 11’s fall with its own time’s ratio to Thaumiel’s, against its band', () => {
+    expect(formatReport(ladder(), 0)).toContain('285:15:00  Hollow 11 falls, its own 60:45:00, 1.35× Vespa’s  (target its own 1.15× to 1.55× Vespa’s)');
+    expect(formatReport(ladder({ 'shell-11': 299.5 }), 0)).toContain('299:30:00  Hollow 11 falls, its own 75:00:00, 1.67× Vespa’s  (target its own 1.15× to 1.55× Vespa’s) ✗');
   });
 
   it('prints the burst: each supernal shell’s own time against the trend from Gha’agsheblah’s', () => {
@@ -147,11 +147,11 @@ describe('formatReport past Gha’agsheblah (spec 08, Pace runner)', () => {
     expect(formatReport(report(), 0)).toContain('Achievements held, each first held at · none');
   });
 
-  it('give the grid Shell 11’s fall, its ratio, the burst and the achievements held', () => {
+  it('give the grid Hollow 11’s fall, its ratio, the burst and the achievements held', () => {
     const [head, , row] = formatGrid([{ seed: 1, report: { ...ladder({ thaumiel: 245, 'shell-11': 245 + 1.35 * 65.5 }), achievements: [{ id: 'transitus', hours: 111.5 }] } }]);
     const cell = (name: string) => row!.split(' | ')[head!.split(' | ').findIndex((h) => h.startsWith(name))];
-    expect(cell('Shell 11 falls')).toBe('333:25:30');
-    expect(cell('Shell 11’s own time')).toBe('1.35×');
+    expect(cell('Hollow 11 falls')).toBe('333:25:30');
+    expect(cell('Hollow 11’s own time')).toBe('1.35×');
     expect(cell('The burst')).toBe('30.0h · 38.0h · 65.5h ✗');
     expect(cell('Achievements held')).toBe('Transitus 111.5h');
   });
@@ -174,7 +174,7 @@ describe('formatGrid', () => {
         { seed: 4, report: report({ changes: [1, 7, 2], reached: late, credited: 10.2, attempts: [attempt({ to: 10.2, afford: [3, 0, 0, 1], early: { honey: 1500, price: 3000 }, flicker: [{ cell: '1,0', taken: 1, lost: 1.1 }] })] }) },
       ]),
     ).toEqual([
-      "| Seed | The Gate falls (set by play, pinned at 1:24:30) | Galleria falls (set by play, pinned at 5:00:00) | Braula falls (7:39 to 10:21) | Acherontia falls (12:19 to 16:41) | Merops falls (18:42 to 25:18) | Aethina falls (27:12 to 36:48) | Philanthus falls (38:40 to 52:20) | Mellivora falls (53:58 to 73:02) | Nosema falls (96:28 to 130:32) | Varroa falls (121:58 to 165:02) | Ursus falls (154:16 to 208:44) | Vespa falls (192:31 to 260:29) | Shell 11 falls (its own 1.15× to 1.55× Vespa’s) | Shell 11’s own time ÷ Vespa’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Mellivora’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
+      "| Seed | The Gate falls (set by play, pinned at 1:24:30) | Galleria falls (set by play, pinned at 5:00:00) | Braula falls (7:39 to 10:21) | Acherontia falls (12:19 to 16:41) | Merops falls (18:42 to 25:18) | Aethina falls (27:12 to 36:48) | Philanthus falls (38:40 to 52:20) | Mellivora falls (53:58 to 73:02) | Nosema falls (96:28 to 130:32) | Varroa falls (121:58 to 165:02) | Ursus falls (154:16 to 208:44) | Vespa falls (192:31 to 260:29) | Hollow 11 falls (its own 1.15× to 1.55× Vespa’s) | Hollow 11’s own time ÷ Vespa’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Mellivora’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(30),
       '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 · dance floor 0 | no | 4 | — | — |',
       '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 · dance floor 0 | no | 7 | — | — |',

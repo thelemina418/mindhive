@@ -58,7 +58,7 @@ describe('the plate of an attempt begun again (#350)', () => {
     const shown = plate(root)!;
     expect([...shown.querySelectorAll('p:not(.carried-actions)')].map(text)).toEqual([
       'Galleria · the attempt begins again under the hive’s new rules',
-      'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows',
+      'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, hollows freed, vows',
     ]);
     expect([...root.querySelectorAll('button')].map(text)).toEqual(['Continue']);
     expect(root.querySelector('svg.map')).toBeNull();

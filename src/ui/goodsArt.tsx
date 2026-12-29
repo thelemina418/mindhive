@@ -1,6 +1,7 @@
 /**
  * What the hive has and spends, as drawings (#587, #589, #593), each reduced
- * to one shape: honey, a cell full of it; royal jelly, a crown; and a bee, a
+ * to one shape: honey, a cell full of it; royal jelly, a crown; a Hero's
+ * renown, a cut gem in its own colour (#653); and a bee, a
  * striped body under two wings. One stands after an amount wherever there is
  * one: the top strip, a price, a bounty. The crown and the wings are the pale
  * of the shell's marks and the cell and the body honey, in the dark that
@@ -9,6 +10,7 @@
  * the words beside it, or kept for a screen reader, say which it is. Styled
  * in goods.css.
  */
+import type { HeroId } from '../engine/engine';
 
 export const HoneyMark = () => (
   <svg class="goods honey-mark" viewBox="-12 -12 24 24" aria-hidden="true">
@@ -29,6 +31,23 @@ export const BeeMark = () => (
     <ellipse class="honey" cy="4" rx="5.6" ry="7" />
     <path class="stripe" d="M-4.8,2 H4.8 M-4.8,6.6 H4.8" />
   </svg>
+);
+
+/** Renown (#653): a cut gem, in the colour of the Hero whose it is, as no Hero's may be spent on another. */
+export const RenownMark = ({ hero }: { hero: HeroId }) => (
+  <svg class="goods renown-mark" data-hero={hero} viewBox="-12 -12 24 24" aria-hidden="true">
+    <path class="gem" d="M-6.2,-8.6 H6.2 L10.6,-2.4 L0,10.2 L-10.6,-2.4Z" />
+    <path class="facets" d="M-10.6,-2.4 H10.6 M-4,-2.4 L0,10.2 L4,-2.4" />
+  </svg>
+);
+
+/** An amount of a Hero's renown: the number, its mark, and its name for a screen reader. */
+export const RenownAmount = ({ hero, children }: { hero: HeroId; children: preact.ComponentChildren }) => (
+  <span class="goods-amount">
+    {children}
+    <RenownMark hero={hero} />
+    <span class="visually-hidden"> renown</span>
+  </span>
 );
 
 /** An amount of royal jelly: the number, its mark, and its name for a screen reader. */

@@ -37,7 +37,7 @@ describe('the shells (spec 06, Shells)', () => {
     const places = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     expect(places.map((p) => shellAt(p).name)).toEqual(['The Gate', 'Galleria', 'Braula', 'Acherontia', "Merops", 'Aethina', 'Philanthus', "Mellivora", 'Nosema', 'Varroa', 'Ursus', 'Vespa']);
     expect(places.map((p) => shellAt(p).place)).toEqual(places);
-    expect(shellAt(11).name).toBe('Shell 11');
+    expect(shellAt(11).name).toBe('Hollow 11');
     expect(() => shellAt(-2)).toThrow();
     expect(() => shellAt(1.5)).toThrow();
   });

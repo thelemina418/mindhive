@@ -5,7 +5,7 @@ import { render } from 'preact';
 import { CrossroadsPage } from './Crossroads';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, HERO_ABILITIES, type GameState, type HeroId } from '../engine/engine';
+import { advanceTo, HERO_ABILITIES, renownFrom, type GameState, type HeroId } from '../engine/engine';
 
 const MIN = 60_000;
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
@@ -41,7 +41,7 @@ describe('the foot of the Tree (#579)', () => {
     const page = opened(onGamaliel());
     const next = () => text(page.root.querySelector('.next-hive .shell b'));
     expect(next()).toBe('Acherontia');
-    await page.click('The Tree choose the next shell', '.crossroads-shell');
+    await page.click('The Oak choose the next hollow', '.crossroads-shell');
     await page.click('Galleria', '.tree');
     await page.click('Mark Galleria', '.tree-readout');
     expect(next()).toBe('Galleria');
@@ -67,6 +67,16 @@ describe('who leads, on the Tree (#577)', () => {
   const chosen = (root: Element) => [...root.querySelectorAll('.hero-cells [aria-pressed="true"]')].map((b) => b.getAttribute('aria-label'));
   const next = (root: Element) => text(root.querySelector('.next-hive .led b'));
   const shown = (root: Element) => [text(root.querySelector('.hero-who')), text(root.querySelector('.hero-stand'))];
+  const renown = (root: Element) => [text(root.querySelector('.next-hive .renown b')), root.querySelector('.renown-mark')?.getAttribute('data-hero')];
+
+  it('says at its foot the renown the next hive would earn who leads it, and none it has had (#653)', async () => {
+    const s = led();
+    expect(renown(opened(s).root)).toEqual([`${renownFrom(s, 'warrior', 'samael')} renown`, 'warrior']);
+    // The Warrior has banished it before, and a shell gives a Hero its renown once.
+    const had = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'samael' as const, vow: 0, credited: 0, hero: 'warrior' as const }] }, mark: 'samael' as const };
+    expect(renown(opened(had).root)[0]).toBe('0 renown');
+  });
+
 
   it('shows the Hero chosen, and pressing another plans it for the next hive, this one led as it was', async () => {
     const page = opened(led());

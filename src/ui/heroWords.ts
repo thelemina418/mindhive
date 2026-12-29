@@ -64,7 +64,7 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
     case 'warCry':
       return `Soldiers strike ${TIMES[T.warCry[at]!]} as hard ${time}`;
     case 'quarry':
-      return `One cell of the shell’s takes ${TIMES[T.quarry]} as much ${time}${form === 'first' ? ', and recovers nothing' : second ? '; when it falls, the next one does' : ''}`;
+      return `One cell of the hollow’s takes ${TIMES[T.quarry]} as much ${time}${form === 'first' ? ', and recovers nothing' : second ? '; when it falls, the next one does' : ''}`;
     case 'charge':
       return `${second ? 'Soldiers and melissae' : 'Soldiers'} crowding work in full ${time}`;
     case 'movingDay':
@@ -78,9 +78,9 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
     case 'callToArms':
       return `A quarter of the workers crowding the honey ${second ? 'lay wax' : 'strike at the front'} ${time}`;
     case 'stillness':
-      return `The shell sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
+      return `The hollow sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
     case 'breach':
-      return `One cell of the shell’s turns no strike or magic away ${time}${form === 'first' ? `, and those beside it ${LESS} less` : second ? `; when it falls, the next one turns ${LESS} less` : ''}`;
+      return `One cell of the hollow’s turns no strike or magic away ${time}${form === 'first' ? `, and those beside it ${LESS} less` : second ? `; when it falls, the next one turns ${LESS} less` : ''}`;
     case 'riposte':
       return `${capitalise(time)}, each husk that dies on wax costs the front a minute of strike${second ? ' and cuts a minute off every cooldown' : ''}`;
     case 'footings':
@@ -117,7 +117,7 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
     case 'callToArms':
       return first ? acts : 'The workers lay wax instead';
     case 'stillness':
-      return first ? acts : 'The shell’s cells recover nothing';
+      return first ? acts : 'The hollow’s cells recover nothing';
     case 'breach':
       return first ? `The cells beside it turn ${LESS} less away` : `When the cell falls, it moves on: the next turns ${LESS} less away`;
     case 'riposte':
@@ -134,7 +134,7 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
 }
 
 /** Where a Hero ability that is aimed goes, as its button asks for it. */
-const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the shell’s', sanctuary: 'pick a held cell', keystone: 'pick a Work', breach: 'pick a cell of the shell’s', lullaby: 'pick a demon' };
+const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'pick a cell of the hollow’s', sanctuary: 'pick a held cell', keystone: 'pick a Work', breach: 'pick a cell of the hollow’s', lullaby: 'pick a demon' };
 
 /** What the button of `ability` says where it can't be set off on `cell`: that it does nothing on this shell, the cell it asks for, or why this one won't do. */
 export function asksFor(state: GameState, ability: HeroAbilityId, cell: string | null): string {

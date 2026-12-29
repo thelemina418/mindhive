@@ -21,5 +21,5 @@ export const seeBeganAgain = (state: GameState): GameState => (state.beganAgain 
 /** The plate's lines: the shell whose attempt began again, then what was kept. */
 export const beganAgainLines = (state: GameState): string[] => [
   `${shellOf(state).name} · the attempt begins again under the hive’s new rules`,
-  'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows',
+  'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, hollows freed, vows',
 ];

@@ -10,12 +10,12 @@
  * or a click on the scrim closes it.
  */
 import { useMemo } from 'preact/hooks';
-import { attemptEarned, fallen, hiveReplay, isBanished, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState } from '../engine/engine';
+import { attemptEarned, fallen, hiveReplay, isBanished, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState, type HeroId } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { span } from './format';
 import { Portrait } from './heroArt';
 import { HERO_NAMES } from './heroWords';
-import { JellyAmount, JellyMark } from './goodsArt';
+import { JellyAmount, JellyMark, RenownAmount } from './goodsArt';
 import { Modal } from './Modal';
 import { HiveRun } from './ReportRun';
 import { lookOf } from './sigils';
@@ -26,6 +26,8 @@ interface Line {
   readonly value: string;
   /** Whether it is an amount of royal jelly. */
   readonly jelly?: boolean;
+  /** Whose renown it is an amount of. */
+  readonly hero?: HeroId;
   readonly earned: boolean;
 }
 
@@ -36,7 +38,7 @@ export function earnedLines(s: GameState): readonly Line[] {
   const left = Object.values(s.map.cells).filter((c) => c.side === 'shell').length;
   return [
     { name: `${name} banished`, value: String(bounty.amount), jelly: true, earned: bounty.earned },
-    ...(renown === null ? [] : [{ name: `Renown for the ${HERO_NAMES[renown.hero]}`, value: String(renown.amount), earned: renown.earned }]),
+    ...(renown === null ? [] : [{ name: `Renown for the ${HERO_NAMES[renown.hero]}`, value: String(renown.amount), hero: renown.hero, earned: renown.earned }]),
     // Once the heart has fallen its other cells are still there to take; before, there is the heart to take first.
     ...(completion === null || (!completion.earned && !playsOn(s)) ? [] : [{ name: completion.earned ? 'Its every cell taken' : `Its last ${left === 1 ? 'cell' : `${left} cells`}`, value: String(completion.amount), jelly: true, earned: completion.earned }]),
     ...(reliquaries.taken === 0 ? [] : [{ name: reliquaries.taken === 1 ? 'A reliquary' : `${reliquaries.taken} reliquaries`, value: reliquaries.jelly === 0 ? 'honey' : String(reliquaries.jelly), jelly: reliquaries.jelly > 0, earned: true }]),
@@ -62,7 +64,7 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
             {those.map((l) => (
               <div key={l.name}>
                 <dt>{l.name}</dt>
-                <dd>{l.jelly ? <JellyAmount>{l.value}</JellyAmount> : l.value}</dd>
+                <dd>{l.jelly ? <JellyAmount>{l.value}</JellyAmount> : l.hero === undefined ? l.value : <RenownAmount hero={l.hero}>{l.value}</RenownAmount>}</dd>
               </div>
             ))}
           </dl>
