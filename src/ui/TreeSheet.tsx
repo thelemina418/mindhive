@@ -6,7 +6,8 @@
  * begins with (spec 06, Virtues); from the shell pollen is met on, a planet's
  * sphere lets its building have both of its abilities (#486). At its foot
  * every achievement with its deed (#586). A shell not met yet keeps its name
- * back. Nothing here is bought.
+ * back. Nothing here is bought. At its foot the story so
+ * far may be read again (#533).
  */
 import { useState } from 'preact/hooks';
 import { achievementRows, ladderReadout, regnumReadout, shellById, sphereReadout, type AchievementId, type GameState, type NamedShellId, type ShellId } from '../engine/engine';
@@ -14,6 +15,7 @@ import { KindMark } from './buildArt';
 import { AcornMark } from './goodsArt';
 import { Modal } from './Modal';
 import type { sender } from './send';
+import { Plates, storySoFar } from './Story';
 import { opensOn, ordinal, ShellTree } from './ShellTree';
 import { capitalise } from './words';
 
@@ -94,6 +96,14 @@ function Steps({ state: s }: { state: GameState }) {
 
 export function TreeSheet({ state: s, send, onClose }: { state: GameState; send: ReturnType<typeof sender>; onClose: () => void }) {
   const [selected, select] = useState<ShellId>(() => opensOn(s));
+  // The story read again, in the sheet's place until it is done.
+  const [story, read] = useState(false);
+  if (story)
+    return (
+      <Modal class="report-modal" card="report story-card" label="The story so far" kind="story" onDismiss={() => read(false)} opensOn=".plate-on">
+        <Plates plates={storySoFar(s)} last="Back to the Oak" onDone={() => read(false)} />
+      </Modal>
+    );
   return (
     <Modal class="report-modal" card="report the-tree" label="The Oak" kind="tree" onDismiss={onClose} opensOn=".tree-readout .choose">
       <h2>The Oak</h2>
@@ -118,6 +128,9 @@ export function TreeSheet({ state: s, send, onClose }: { state: GameState; send:
         </ul>
       </section>
       <div class="report-actions">
+        <button type="button" class="tree-story" onClick={() => read(true)}>
+          Read the story again
+        </button>
         <button type="button" class="tree-close" onClick={onClose}>
           Close
         </button>

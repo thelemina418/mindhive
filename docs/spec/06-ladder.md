@@ -156,7 +156,7 @@ As built by #305: `NamedShellId` and `SHELLS` take `propylaia` first, so a looku
 
 ## Propylaia and Hekate
 
-*Decided by the author on 2026-12-17 ([ADR 0020](../adr/0020-hekate-keeps-the-threshold.md)). Not built.*
+*Decided by the author on 2026-12-17 ([ADR 0020](../adr/0020-hekate-keeps-the-threshold.md)). [ADR 0042](../adr/0042-the-story-is-told-in-plates.md) and spec 10, part 3, replace what is said here of her lines: she tells the story in plates, and teaches nothing. The table of lines #346 built is gone.*
 
 - **The threshold shell is Propylaia.** Everything **Propylaia, the threshold** says of her place, formation, hold, bounty and saves stands under the new name. Built by #339: the code's names (`PROPYLAIA`, her row in `SHELLS`, her sigil) and the copy (`Take Propylaia's heart`, `Propylaia · 4 cells to her heart`, `Propylaia falls · 47 min in`, the Tree's readout) are hers. A save that names her by her old id, `naamah`, opens as before: version 14 of the save renames it (`src/save/migrations.ts`).
 - **Hekate is the guide** (`GLOSSARY.md`): she keeps the threshold and speaks to the player, there and when something is first met. She is not in `SHELLS`, holds no ground, and has no heart to take.

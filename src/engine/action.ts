@@ -46,6 +46,8 @@ export type Action =
   | { readonly type: 'setNumbers'; readonly numbers: Numbers; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
+  /** What the story tells now has been read, or skipped: it is not told again by itself. */
+  | { readonly type: 'hearStory'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
   | { readonly type: 'seeCarried'; readonly at: number }
   /** The plate of an attempt begun again: dismissed, it never shows again. */

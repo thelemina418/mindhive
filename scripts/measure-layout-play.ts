@@ -59,7 +59,7 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
     await watch(`${mode}, the Heart inspected`);
     await point(mode);
     await heart.dispatchEvent('click');
-    await page.locator('.inspector[data-rest]').waitFor({ state: 'attached' });
+    await page.locator('.inspector:is([data-rest], [data-card])').waitFor({ state: 'attached' });
     await watch(`${mode}, cleared`);
   };
   /** Watches the return report the step before opened, then closes it. */

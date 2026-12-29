@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, goal, hasUnseen, heroesWon, relicsOwed, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { between, cardShown, goal, hasUnseen, heroesWon, relicsOwed, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -18,7 +18,7 @@ import { Gear } from './sessionArt';
 import { Named, SessionLine } from './SessionLine';
 import { happen, type Happenings } from './happenings';
 import { Reports } from './ReturnReport';
-import { Opening } from './Opening';
+import { Opening, Told } from './Story';
 import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
@@ -28,8 +28,7 @@ import { Jelly } from './Jelly';
 import { CrossroadsPage } from './Crossroads';
 import { Watch } from './Watch';
 import { Moved } from './Moved';
-import { disclose, pageDisclosure } from './disclosure';
-import { Hekate } from './Hekate';
+import { Card } from './Card';
 import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
@@ -57,8 +56,6 @@ export interface AppProps {
   /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
   saves: Saves;
-  /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
-  hekate?: HekateTable | undefined;
 }
 
 /** Whether the Almanac and the Grimoire are disclosed: once the history holds an entry, an imported save's included. Habits alone do not disclose them. */
@@ -71,8 +68,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * Goal, the screens once the Almanac is disclosed (spec 03), and, over the
  * panel's column, the session's control (`SessionBar`). Under it the hive
  * screen's frame: the map at the left, and under the map, in a band the map
- * never reaches, the Inspector's one fixed block (Hekate's lines in it while
- * it is blank, #346); at the right the tending panel in its three groups (`Column`). The
+ * never reaches, the Inspector's one fixed block (the tutorial's card in it
+ * while no cell is read, #507); at the right the tending panel in its three groups (`Column`). The
  * caste breakdown is the panel's Bees group, the front's word and the shell's unrest
  * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
  * beside the bees (#504). The honesty and
@@ -87,7 +84,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * under the bee count at all times (`MixStrip`). A breather is a mode of the session's control,
  * not a screen.
  */
-export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
+export function App({ state, dispatch, now, wall = now, view, selected, saves }: AppProps) {
   const s = state.value;
   // How the player has amounts written, before anything on the screen writes one (#613).
   writeNumbers(s.numbers);
@@ -132,8 +129,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
     selected.value = tickCell.value = held.value = downAt.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
-  // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
-  const page = useRef(pageDisclosure(s));
   // The last cell worth naming that changed hands (ADR 0025): UI state, never saved. The line's ticks are read from the save.
   const happened = useRef<Happenings | null>(null);
   const happenings = (happened.current = happen(happened.current, s, wall()));
@@ -196,9 +191,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
+  if (storyOwed(s) !== null) return <Told state={s} dispatch={dispatch} now={now} />;
   const next = takesOverNext(s);
-  const lines = disclose(page.current, s, hekate);
-  // The cell the Inspector reads; with none, its block is where Hekate's lines are shown (#346), and with none of those it reads the Heart (#573).
+  const card = cardShown(s);
+  // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
   // The cell the Works' card and rail answer for, while it is the one selected.
   const asked = selected.value !== null && forCell.value === selected.value ? selected.value : null;
@@ -329,7 +325,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
             ) : moved !== null && movedSeen.value !== moved ? (
               <Moved state={s} onClose={() => (movedSeen.value = moved)} />
-            ) : inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+            ) : inspected === null && card !== null ? <Card state={s} card={card} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>

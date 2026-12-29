@@ -72,7 +72,9 @@ describe('the top strip (#368)', () => {
 
 describe('the Inspector with the map (#368)', () => {
   it('is one block in the map’s foot, a cell’s card or with none inspected the Heart’s (#573), with the side’s emblem in a cell at its left (#571)', () => {
-    const rest = draw(seen());
+    // Past the first sessions, so none of the tutorial's cards stands in its place (#507).
+    const session = acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
+    const rest = draw({ ...session, history: [...session.history, ...session.history] });
     expect(rest.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-rest')).toBe('true');
     expect(text(rest.querySelector('.inspector-head'))).toBe('Heart');
     // No cell of the map is marked for it, and it offers no beeline to the Heart.

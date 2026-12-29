@@ -184,19 +184,34 @@
   flex: none;
 }
 
-/* Hekate's lines, in the Inspector's block while it is blank. */
-.inspector.hekate {
+/* The tutorial's card, in the Inspector's block while no cell is read (`Card.tsx`). */
+.inspector.card {
   padding-left: 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
 }
 
-.inspector.hekate .inspector-read {
+.inspector.card .inspector-read {
+  display: block;
   overflow-y: auto;
 }
 
-.inspector.hekate p + p {
-  margin-top: 0.25rem;
+.inspector.card h2 {
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.inspector.card p {
+  max-width: 40rem;
+  text-wrap: pretty;
+}
+
+.inspector.card b {
+  font-weight: 600;
 }
 
 /* ---------- Two columns: who and what happens to it, beside what decides it and the bees. The last row is never less than it holds, so a full card scrolls and no group runs over another (#575). ---------- */

@@ -8489,3 +8489,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: chosen by the author from three layouts. The seven planets are one comb, ☉ in the middle, each cell filled with the way to its next level. Under it is all focus, split between the planets, or the planet pressed, with its habits. A calendar in place of the 30-day chart opens any day since the first; the page opens on today, and lists that day alone. Breathers are in the list only when asked for.
 
 **Looked at** at 390, 1024, 1280 and 1440 wide, on both sheets, with a month of sessions.
+
+## The story in plates, and the tutorial's cards (#533, #507, 2026-12-29)
+
+**Found**: the Opening was one plate of instructions, and Hekate's lines had a place on the screen and no words. Drafts that made her teach read dry.
+
+**Built**: ADR 0042. The Opening is six woodcuts, written with the author; the Gate has a second once it is passed, told in tending before the relics are offered. All of it may be read again from the Oak. Four plain cards take over the teaching, in the Inspector's block, shown by what has been done. The empty table of Hekate's lines and the page's record of what it had disclosed, which nothing read, are gone. The Grimoire's first page is How it works. Save version 63 keeps what has been told; hollows an older save had freed count as told.
+
+**Looked at** at 320, 390, 768, 1280 and 1920 wide.

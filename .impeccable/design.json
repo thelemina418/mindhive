@@ -690,7 +690,7 @@
       "Don't box a group. The Inspector's card is the one box.",
       "Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.",
       "Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.",
-      "Don't draw a face, a mascot or scenery.",
+      "Don't draw a face, a mascot or scenery, but for a Hero's portrait and the story's plates.",
       "Don't copy a sigil from an occult source or another game.",
       "Don't add a second text face, an italic, or a colour outside the tokens.",
       "Don't let a number, a mode, a selection or a disclosure move anything (The No-Shift Rule)."

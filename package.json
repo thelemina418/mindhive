@@ -12,7 +12,8 @@
     "test:pace": "vitest run --project pace --passWithNoTests",
     "test:all": "vitest run",
     "pace": "tsx scripts/pace.ts",
-    "measure": "tsx scripts/measure.ts"
+    "measure": "tsx scripts/measure.ts",
+    "story": "tsx scripts/story/cut.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",

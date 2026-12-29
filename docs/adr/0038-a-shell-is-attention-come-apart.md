@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR-0042 (Hekate is drawn, a bee)
 ---
 # A shell is attention come apart, and has no will
 

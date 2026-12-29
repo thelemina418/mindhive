@@ -248,8 +248,8 @@ const OLD_SHELL_WORDS = /^(alarms?|alarmed|raids?|raided|raiding|raiders?)$/i;
 /** A shell is "it" (ADR 0038). */
 const SHE = /^(she|hers?|herself)$/i;
 
-/** Files that tell a goddess's myth, or write a person's name for her: Venus and the Moon are "she". */
-const TELLS_A_MYTH = new Set(['src/ui/planetLines.ts', 'src/ui/begin-sheet.test.tsx', 'src/ui/heroWords.ts']);
+/** Files that tell a goddess's myth, write a person's name for her, or draw her: Venus, the Moon and Hekate are "she". */
+const TELLS_A_MYTH = new Set(['src/ui/planetLines.ts', 'src/ui/begin-sheet.test.tsx', 'src/ui/heroWords.ts', 'src/ui/storyWords.ts', 'scripts/story/figures.ts', 'scripts/story/plates.ts']);
 
 describe('a shell is “it”, and has no mind (#532: unrest and surges for the alarm and the raids)', () => {
   const files = [...sources('src'), ...sources('scripts'), 'index.html'].filter((f) => !READS_OLD_SHELL_WORDS(f));
@@ -332,8 +332,8 @@ const OFF_SCREEN = /(?<![-\w./])(?:shells?|spheres?|regnum)(?![-\w])|\bthe tree\
 describe('on screen a shell is a hollow, and the Tree the Oak (#652; GLOSSARY.md)', () => {
   /** A template's own code left out, and what is one word alone: a side, a kind, a class. */
   const said = (source: string): string[] => copyOf(source.replace(/\$\{[^{}]*\}/g, '…')).filter((c) => /[ ’]/.test(c) && !/[=;()]/.test(c));
-  /** What no player reads: an error for whoever draws a formation, and the ids of the Grimoire's pages. */
-  const unseen = (f: string, c: string): boolean => f === 'src/engine/formation.ts' || c === 'Numbered shells' || c.startsWith('no shell ') || c.startsWith('cell shell');
+  /** What no player reads: an error for whoever draws a formation, and the ids of the Grimoire's pages. The story's one shell is the ruined world itself, by the author's own line. */
+  const unseen = (f: string, c: string): boolean => f === 'src/engine/formation.ts' || c === 'Numbered shells' || c.startsWith('no shell ') || c.startsWith('cell shell') || c.includes('the shell of a world gone to ruin');
 
   it('in every component, readout and page of the Grimoire', () => {
     const files = sources('src').filter((f) => /^src\/(ui|engine)\/.*\.tsx?$/.test(f) && !/\.test(-helper)?\.tsx?$/.test(f));

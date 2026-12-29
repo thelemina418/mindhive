@@ -8,6 +8,7 @@ import { beginFocus, setPlan } from './plan';
 import { breathe, endBreather, skipBreather, takeBreather } from './breather';
 import { permits } from './permits';
 import { seeOpening } from './opening';
+import { hearStory } from './story';
 import { seeCarried } from './carried';
 import { seeBeganAgain } from './began-again';
 import { noteConcepts, readEntry } from './grimoire';
@@ -23,7 +24,7 @@ import { raise } from './buildings';
 import { raiseComb } from './combs';
 import { takeAbility } from './abilities';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
-export { DISCLOSED, disclosedNow, HEKATE_LINES, HEKATE_TOPICS, hekateLines, type Disclosed, type HekateLine, type HekateTable, type HekateTopic } from './disclosure';
+export { cardShown, type CardId } from './cards';
 import { mark, swarm } from './swarm';
 import { beginSecond, buySlot, setSwapsAt, swapped } from './second-hive';
 import { buyPower } from './queen';
@@ -103,6 +104,7 @@ export { roman, vowedShell, vowReadout, type VowReadout, type VowStep } from './
 export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
+export { mayReread, STORIES, storyOwed, type StoryId } from './story';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, shellOfConcept, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
@@ -167,6 +169,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.numbers === action.numbers ? state : { ...state, numbers: action.numbers };
     case 'seeOpening':
       return seeOpening(state);
+    case 'hearStory':
+      return hearStory(state);
     case 'seeCarried':
       return seeCarried(state);
     case 'seeBeganAgain':

@@ -87,7 +87,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
     const { root, redraw } = inBrowser(carriedSave(false)).open();
     expect(opening(root)).not.toBeNull();
     expect(plate(root)).toBeNull();
-    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
     expect(opening(root)).toBeNull();
     expect(plate(root)).not.toBeNull();
@@ -97,7 +97,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
     const { tab, root, redraw } = inBrowser(apply(hived(), { type: 'seeOpening', at: 0 })).open();
     expect(tab.importText(BUILT_V30)).toBe(true);
     redraw();
-    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
     expect(text(plate(root)!)).toContain('☉ Sun · level 11');
     await click(plate(root)?.querySelector('button'));
@@ -107,7 +107,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
 
   it('a new game never shows it, however much planet time it then earns', async () => {
     const { tab, root, redraw } = inBrowser(initialState(5)).open();
-    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
     expect(plate(root)).toBeNull();
     // Planet time spread over the state: hours of play are slow to reach.
@@ -121,7 +121,7 @@ describe('the carried plate (spec 07, Disclosure)', () => {
     const { tab, root, redraw } = inBrowser(carriedSave()).open();
     expect(tab.clearSave()).toBe(true);
     redraw();
-    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
     expect(plate(root)).toBeNull();
   });
@@ -136,7 +136,7 @@ describe('the carried plate’s achievements (spec 08, The built save’s deeds)
     const first = open();
     expect(first.tab.importText(BUILT_V30)).toBe(true);
     first.redraw();
-    await click([...first.root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
+    await click([...first.root.querySelectorAll('button')].find((el) => text(el) === 'Skip'));
     first.redraw();
     // The fixture: 12 swarms and five planets unsealed, `stonesMade` 0, no vow fulfilled, the Abyss uncrossed.
     expect(lines(first.root)).toEqual(['♄ Saturn · level 7', '☉ Sun · level 11', '☽ Moon · level 12', 'Examen · breathers ×1.05', 'Apertum · expansion ×1.05']);
@@ -157,7 +157,7 @@ describe('the carried plate’s achievements (spec 08, The built save’s deeds)
 
   it('a new game never shows them', async () => {
     const { tab, root, redraw } = inBrowser(initialState(5)).open();
-    await click([...root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
+    await click([...root.querySelectorAll('button')].find((el) => text(el) === 'Skip'));
     redraw();
     expect(tab.state.value.carriedDeeds).toBe('never');
     expect(plate(root)).toBeNull();

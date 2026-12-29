@@ -19,8 +19,8 @@ import { useReadOnSight } from './readOnSight';
 
 export { ENTRIES, MAP_PLATE, type Entry, type Page } from './grimoireEntries';
 
-/** The Opening's section: the Opening and the map's plate, before every caption. */
-export const OPENING_SECTION = 'The Opening';
+/** The Opening's section: how the game works and the map's plate, before every caption. */
+export const OPENING_SECTION = 'How it works';
 
 /** The sections, in the Grimoire's order: each name and the concept it begins at. */
 const SECTIONS: readonly { readonly name: string; readonly from: Concept }[] = [

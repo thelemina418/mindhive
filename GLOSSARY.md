@@ -389,12 +389,16 @@ The threshold shell, first on the ladder and open from the start, averse to no s
 _Avoid_: Naamah (its name before ADR 0020), tutorial, Shell 0, practice shell, intro level
 
 **Hekate**:
-The keeper of the threshold and the hive's guide: a voice, never drawn. She speaks the Opening, teaches each rite the first time it is done, and says a line or two when something is first met: imposing and friendly, guiding and never threatening. She is not a shell: she holds no ground and her heart is never taken. The Grimoire stays the reference; nothing she says is needed twice.
+The keeper of the gates, who tells the story (ADR 0042): a bee, and the Serpent's crown. She names herself Hekate of the Secret Hive once, and is Hekate after. She is old, fond of the player and a little unsettling, and she teaches nothing: that is the cards' and the Grimoire's. She is not a shell: she holds no ground and her heart is never taken.
 _Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
 
-**Rite**:
-One of the four turns of the game's rhythm, as Hekate teaches it, once, the first time the player does it: beginning a focus session, tending, taking a breather, swarming. A word of hers alone: buttons and readouts keep their plain names.
-_Avoid_: Ritual, quest, tutorial step
+**Plate** (of the story):
+One woodcut with Hekate's words. A telling is what a hollow says before it and after it is freed, a plate each.
+_Avoid_: Panel (the tending panel's word), cutscene, card (that is the tutorial's)
+
+**Card** (of the tutorial):
+One of four plain notes on what to do next: beginning a focus session, tending, taking a breather, swarming. No part of the story. They were called rites, and were Hekate's.
+_Avoid_: Rite, quest, tip, tooltip
 
 **Redeem**:
 What a shell's first defeat does to the sphere it is averse to. A redeemed sphere grants its virtue, for good: derived from the shells defeated, never stored and never lost. Malkuth is redeemed by Lilith's first defeat. A shell averse to no sphere redeems none.
@@ -429,8 +433,8 @@ On screen **the Oak** (ADR 0041). The ladder drawn as the Tree of Life, each nam
 _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
 
 **Serpent**:
-The line drawn on the Tree from Propylaia's gate up through each sphere redeemed, in the order they were. It shows the way climbed and does nothing.
-_Avoid_: Snake, progress bar, path (parked, and another thing)
+The snake that is the player in the story (ADR 0042), and the line drawn on the Tree from Propylaia's gate up through each sphere redeemed, in the order they were. It sheds its skin after each. On the Tree it shows the way climbed and does nothing. Hekate calls it little one; its pictures' words may say snake.
+_Avoid_: Progress bar, path (parked, and another thing)
 
 **Mark**:
 The player's choice, at any time, of the shell the next swarm goes to: the marked shell. Unless the player marks another, it is the highest open shell, so one always is. It was called scouting.
@@ -601,7 +605,7 @@ The strip beneath the session bar that shows the hive's stores and the front's w
 _Avoid_: Resource bar, HUD, stats
 
 **Opening**:
-The quiet plate shown once, before the first screen: a wilderness, one drop of honey, and Hekate's voice, with one plain line saying what the game is and how a session works. The drop is the player's attention, and becomes the Heart. It stays as the Grimoire's first entry.
+The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one drop of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.
 _Avoid_: Tutorial, onboarding, intro, tour
 
 **Carried plate**:

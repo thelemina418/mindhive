@@ -6,6 +6,7 @@
  */
 import { D, ZERO, type Num, type Numbers } from './num';
 import type { Planet } from './planets';
+import type { StoryId } from './story';
 import { layOut, type ShellMap } from './map';
 import { shellById, underVow, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
@@ -74,6 +75,8 @@ export interface GameState {
   /** How amounts from a million up are written (#613): in letters (the default) or scientific. Display alone. */
   readonly numbers: Numbers;
   readonly openingSeen: boolean;
+  /** What of the story has been told (`story.ts`), each once. */
+  readonly told: readonly StoryId[];
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived with a planet at a level, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
   /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
@@ -232,6 +235,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   sheet: 'light',
   numbers: 'letters',
   openingSeen: false,
+  told: [],
   carried: 'never',
   carriedDeeds: 'never',
   beganAgain: 'never',
