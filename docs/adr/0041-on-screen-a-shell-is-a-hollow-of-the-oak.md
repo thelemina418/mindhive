@@ -7,7 +7,9 @@ Bees nest in the hollows of trees, and a swarm leaves one for another. So on scr
 
 The enemy is **banished** and the hollow is **freed**: `Banish Braula`, and `a vow is for a hollow already freed`.
 
-The code, the saves, the specs, the other ADRs and the glossary's entries keep `shell` and `Tree`, as they kept the qliphoth's names when the shells were given others on screen (#598). `src/words.test.ts` keeps both words off the screen.
+What a freed hollow leaves the hive for good, a sphere's virtue in the code and a `sphere power` on screen before, is an **acorn** (#655). Regnum has no name on screen: it is Galleria's acorn, and says what it does.
+
+The code, the saves, the specs, the other ADRs and the glossary's entries keep `shell`, `Tree`, `sphere` and `Regnum`, as they kept the qliphoth's names when the shells were given others on screen (#598). `src/words.test.ts` keeps those words off the screen.
 
 This amends [ADR 0038](0038-a-shell-is-attention-come-apart.md) in the word alone: a hollow has no will either, and is "it".
 

@@ -75,7 +75,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     await app.click('Crossroads');
     expect(text(app.root.querySelector('.crossroads-page'))).not.toMatch(/Achievement/);
     // Galleria's power is Regnum, held since its first fall (#648).
-    expect(text(app.root.querySelector('.crossroads-shell .power-of'))).toBe('Sphere power activeRegnum Each new hive starts with 1 extra cell.');
+    expect(text(app.root.querySelector('.crossroads-shell .power-of'))).toBe('Acorn activeEach new hive starts with 1 extra cell.');
     await app.click('Grimoire');
     expect(titles(app.root)).not.toContain('Achievement');
     expect(inspectorLines(initialState(), HEART).join(' ')).not.toMatch(/Achievement/);
@@ -100,14 +100,14 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
       app.redraw();
       return text(sheet.querySelector('.power-of'));
     };
-    expect(await power('Galleria')).toMatch(/^Sphere power activeRegnum Each new hive starts with 1 extra cell\./);
+    expect(await power('Galleria')).toMatch(/^Acorn activeEach new hive starts with 1 extra cell\./);
     expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Galleria, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
     // Each planet's sphere lets its building have both, by its own shell (#486).
-    expect(await power('Braula')).toBe('Sphere power activeShrine may have both of its abilities.');
-    expect(await power('Acherontia')).toBe('Sphere power activeDance floor may have both of its abilities.');
-    expect(await power('Merops')).toBe('Sphere power once banishedNursery may have both of its abilities.');
+    expect(await power('Braula')).toBe('Acorn activeShrine may have both of its abilities.');
+    expect(await power('Acherontia')).toBe('Acorn activeDance floor may have both of its abilities.');
+    expect(await power('Merops')).toBe('Acorn once freedNursery may have both of its abilities.');
     // Not met yet: its power is said and its name kept back; and one with none says nothing.
-    expect(await power('Undiscovered, the seventh hollow')).toBe('Sphere power once banishedArmoury may have both of its abilities.');
+    expect(await power('Undiscovered, the seventh hollow')).toBe('Acorn once freedArmoury may have both of its abilities.');
     expect(await power('Undiscovered, the ninth hollow')).toBeUndefined();
     const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([

@@ -8473,3 +8473,7 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 ## The hollows of the Oak, and renown's mark (#652, #653, 2026-12-29)
 
 **Built**: on screen a shell is a hollow and the Tree is the Oak, in every line of the game and the Grimoire; a guard in `src/words.test.ts` keeps the old words off it. The code, the saves and the specs are as they were. Renown is a cut gem in its Hero's colour, and the foot of the crossroads says how much the next hive would earn.
+
+## Acorns (#655, 2026-12-29)
+
+**Built**: on screen a sphere's power is an acorn, drawn, and Regnum has no name there. The guard in `src/words.test.ts` keeps both old words off it.

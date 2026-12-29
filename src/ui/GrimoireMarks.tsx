@@ -17,7 +17,7 @@ import { Demon, DEMON_SIGILS } from './demonArt';
 import { COUNT_AT, EdgeCount, HuskFlight } from './FrontMarks';
 import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Rings, TimeLeft, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
-import { RenownMark } from './goodsArt';
+import { AcornFigure, GemFigure } from './goodsArt';
 import { EmblemMark, PortraitMark } from './heroArt';
 import { HERO_RELICS, HERO_NAMES } from './heroWords';
 import { BeeFigure, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
@@ -272,7 +272,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       return [
         { name: capitalise(HERO_RELICS[id]), reads: 'its emblem', draw: small(<EmblemMark hero={id} />) },
         { name: HERO_NAMES[id], reads: 'its portrait, on its colour', draw: small(<PortraitMark hero={id} id={`plate-portrait-${id}`} />) },
-        { name: 'Its renown', reads: 'a cut gem, in its colour', draw: <g transform="translate(-9 -9)"><RenownMark hero={id} /></g> },
+        { name: 'Its renown', reads: 'a cut gem, in its colour', draw: <GemFigure hero={id} /> },
       ];
     }
     case 'Wax':
@@ -336,6 +336,8 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       const own = [{ name: page, reads: DEMON_SIGILS[kind].reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }];
       return SLEEPS.includes(kind) ? [...own, { name: `${page}, asleep`, reads: 'its sigil, faint', draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} asleep ghost /></Cell> }] : own;
     }
+    case 'Virtue':
+      return [{ name: 'An acorn', reads: 'full of honey once its hollow is freed, in outline until then', cells: 2, draw: [<AcornFigure key="held" at={0} />, <AcornFigure key="waits" at={BOX} waits />] }];
     case 'Reliquary':
       return [
         { name: 'Reliquary', reads: 'a casket, and all six corners of the cell filled in, quiet out of the hive’s reach · pays royal jelly', cells: 2, draw: [<Cell key="reached" reached hue={hue}><Reliquary pays="jelly" ghost /></Cell>, <Cell key="deep" at={1} depth={0.5} hue={hue}><Reliquary pays="jelly" ghost /></Cell>] },
@@ -369,9 +371,11 @@ export function Marks({ page, state }: { page: Page; state: GameState }) {
   const marks = marksOf(page, state);
   if (marks.length === 0) return null;
   const hue = lookOf(shellOf(state)).hue;
+  // What the map never draws: a Hero's, and an acorn.
+  const caption = isHeroPage(page) || page === 'Virtue' ? 'Its marks' : 'On the map';
   return (
-    <section class="entry-marks map-key" aria-label={isHeroPage(page) ? 'Its marks' : 'On the map'} style={{ '--shell': hue, '--shell-dark': shellDark(hue), '--widest': Math.max(...marks.map((m) => m.cells ?? 1)) }}>
-      <h5>{isHeroPage(page) ? 'Its marks' : 'On the map'}</h5>
+    <section class="entry-marks map-key" aria-label={caption} style={{ '--shell': hue, '--shell-dark': shellDark(hue), '--widest': Math.max(...marks.map((m) => m.cells ?? 1)) }}>
+      <h5>{caption}</h5>
       <ul>
         {marks.map((m) => {
           const cells = m.cells ?? 1;
