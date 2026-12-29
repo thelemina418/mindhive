@@ -160,7 +160,7 @@ export const TUNING = {
     samael: { holds: { base: 20000, growth: 2.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6000, harder: 1.35, back: 0.5 } },
     'aarab-zaraq': { holds: { base: 1e5, growth: 4.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6e4, harder: 1.9, back: 0.5 } },
     thagirion: { holds: { base: 1e6, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 5e5, harder: 2.1, back: 0.5 } },
-    golachab: { holds: { base: 1e7, growth: 7.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e7, harder: 2.2, back: 0.5 } },
+    golachab: { holds: { base: 1e7, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e7, harder: 2.2, back: 0.5 } },
     ghagsheblah: { holds: { base: 1e8, growth: 5.8, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e8, harder: 1.9, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**

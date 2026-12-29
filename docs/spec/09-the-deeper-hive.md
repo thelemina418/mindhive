@@ -1136,7 +1136,7 @@ From the author's play: three vows were three boxes always ticked together, and 
 - **Guarded ground is new** to a region here: until now it was the hearts' alone. It asks for both arms at once.
 - **A hive already on the old ground of either** plays on there to its swarm, Plain and with no demon (`redrawn` in `shells.ts`). The next one lands on the new.
 - **Pollen** is drawn on about one cell in seven, the most of it off the road, and little where the hive comes only as the shell falls.
-- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 7.9 *(#490)* and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
+- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.4, 1,000,000 × 7.4, 10,000,000 × 7.4 *(#490)* and 100,000,000 × 5.8, each heart × 2.5. Open ground is shallower, so it climbs more steeply. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
 - **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. A husk takes 60,000 wax × 1.9 a step on Merops, 500,000 × 2.1 on Aethina, 20 million × 2.2 on Philanthus and 100 million × 1.9 on Mellivora *(#490)*: little at first and steeply more as unrest climbs. With one flat price for all of a shell, whatever could threaten a grown hive took a new one's first cells back every six minutes for an hour.
 - **Nosema and the shells past it are Plain**, with pollen by the seed and the stand-in's numbers, and can be played. Nosema falls in about 8 hours, sooner than Mellivora, until it has a design.
 
@@ -1146,10 +1146,10 @@ From the author's play: three vows were three boxes always ticked together, and 
 |---|---|---|---|
 | Merops | 2.9 h | 7.9 h | 7.5 h |
 | Aethina | 3.3 h | 10.4 h | 10 h |
-| Philanthus | 5.4 h | 12.1 h | 13.5 h |
+| Philanthus | 5.4 h | 10 h | 13.5 h |
 | Mellivora | 6.7 h | 18.3 h | 18 h |
 
-The longest it goes without taking ground is one to two hours, late in each shell. In 50-minute sessions the four take 7.5, 8.3, 15 and 16.7 hours. Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
+The longest it goes without taking ground is one to two and a half hours, late in each shell. In 50-minute sessions the four take 8, 9.7, 12 and 17.7 hours (#490). Another roll of deposits moves the first three by up to a tenth, and Mellivora by up to a sixth.
 
 **To judge by playing**: whether shells this long are wanted; whether open ground is more fun than a road; and whether Mellivora's one-cell tooth is a finish or a wall.
 

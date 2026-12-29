@@ -21,24 +21,24 @@ Nothing opens because a lifetime total crossed a line. The next shell opens beca
 
 ## The ladder
 
-*The hours stand; the shells' numbers do not. Spec 09 changes what the hive is, so every shell is derived or played again on it: Propylaia to Samael by the author in the app, the rest by the runner. The "as re-derived" figures below are the tended hive's.*
+*Spec 09 changed what the hive is, so every shell through Gha'agsheblah has numbers of its own on it (#480 to #490), tuned against the hours below. Choronzon and the shells past it hold stand-ins and fall far short of theirs until each has a design (#451).*
 
 Credited hours from the start, for the pace runner's plain player. A shell's time is from the first defeat of the shell before it to its own first defeat, including any farming and vows the plain player chooses on the way.
 
 | # | Shell | Sphere it is averse to | Time for it | Falls at (cumulative) |
 |---|---|---|---|---|
-| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:26, pinned as played (#352); 1:11 on the deeper hive in 25-minute sessions and 1:20 in 50 (#480, not pinned); 1:11 and 1:25 again since #622; the author, 1:03 (#478) |
-| 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30), set by play | 4:16, pinned as played (#352); 4:10 on the deeper hive in 25-minute sessions, her own 2:59 (#480, not pinned); her own 3:09 since #622 |
-| 2 | Gamaliel | Yesod | about 3:00, set for the author to play (#483); 4h before the deeper hive | 8.3h; 6:50 on the deeper hive in 25-minute sessions, her own 2:40, and 3:00 on average over sessions of 15 to 50 minutes (#483, not pinned); her own 3:04 since #622 |
-| 3 | Samael | Hod | about 5h, the author's word (2026-12-28; 5.5h before); 4:47 on the deeper hive in 25-minute sessions (#622, not pinned) | 13.8h |
-| 4 | A'arab Zaraq | Netzach | 7.5h; 7.9h on the deeper hive in 25-minute sessions, a first setting (#489, not pinned) | 21.3h |
-| 5 | Thagirion | Tiphareth | 10h; 10.4h likewise | 31.3h |
-| 6 | Golachab | Geburah | 13.5h; 13.3h likewise | 44.8h |
-| 7 | Gha'agsheblah | Chesed | 18h; 16.7h likewise | 62.8h |
-| — | **Choronzon** | Da'ath, the Abyss | **50h** | **112.8h** |
-| 8 | Satariel | Binah | 30h | 142.8h |
-| 9 | Ghagiel | Chokmah | 38h | 180.8h |
-| 10 | Thaumiel | Kether | 45h | 225.8h |
+| — | **Propylaia**, the threshold (Naamah before ADR 0020) | none | about 1:20 (1:10 to 1:45, the first few sessions), set by play | 1:25, pinned (#490); the author, 1:03 (#478) |
+| 1 | Lilith | Malkuth | about 3:10 (2:45 to 3:30) in 25-minute sessions, set by play | 5:00, pinned (#490) in 50-minute sessions, its own 3:36; its own 3:00 in 25-minute ones |
+| 2 | Gamaliel | Yesod | 4h in 50-minute sessions; about 3:00 in 25-minute ones | 9h |
+| 3 | Samael | Hod | 5.5h in 50-minute sessions; about 5h in 25-minute ones, the author's word (2026-12-28) | 14.5h |
+| 4 | A'arab Zaraq | Netzach | 7.5h | 22h |
+| 5 | Thagirion | Tiphareth | 10h | 32h |
+| 6 | Golachab | Geburah | 13.5h | 45.5h |
+| 7 | Gha'agsheblah | Chesed | 18h | 63.5h |
+| — | **Choronzon** | Da'ath, the Abyss | **50h** | **113.5h** |
+| 8 | Satariel | Binah | 30h | 143.5h |
+| 9 | Ghagiel | Chokmah | 38h | 181.5h |
+| 10 | Thaumiel | Kether | 45h | 226.5h |
 | 11+ | Numbered shells | — | Shell 11 1.15 to 1.55× Thaumiel's, then each harder than the last | endless |
 
 - **Propylaia is the threshold**, the gate Hekate keeps (ADR 0020): small, open from the start, falling within the first few sessions so the whole loop (fall, bounty, swarm, bivouac) is seen early. She is outside the 1.35× trend and takes no number.
@@ -48,7 +48,8 @@ Credited hours from the start, for the pace runner's plain player. A shell's tim
 - The seven lower shells grow by about 1.35× each.
 - **Choronzon is the biggest single wall**: the longest time for any shell, and the longest stall. It scatters the rally marker, so it falls to the build alone.
 - **Crossing the Abyss pays a burst** (spec 08, Settled): Choronzon's first bounty is × `abyss.bounty` (starting ×3) over what her place pays, and the three supernal shells' tables are tuned below the trend, so they fall faster than the climb before the wall would predict (30h, 38h, 45h against about 33h, 44h, 60h). Her achievement, Transitus, is no larger than any other.
-- **As re-derived** (#352, the plain player for the tended hive, seed 0; Propylaia and Lilith pinned as the tables stood, the same on every seed): Propylaia falls at 1:26:11 and Lilith at 4:16:15; Lilith loses 11,2 back twice, in the breather after it is taken (a flicker, pinned as a miss). Gamaliel to Golachab each fall within their band: Gamaliel 8:20 (her own 4:05), Samael 13:44 (5:24), A'arab Zaraq 19:59 (6:15), Thagirion 27:35 (7:36), Golachab 39:10 (11:35). From Gha'agsheblah on no single attempt runs as long as her band without a flat stretch over 3h, since within an attempt the hive's strike saturates; each is derived to fall as late as a flat stretch under 3h allows, and misses her band: Gha'agsheblah 47:05 (her own 7:55), Choronzon 70:00 (22:55), Satariel 85:12 (15:12), Ghagiel 106:28 (21:16), Thaumiel 129:12 (22:44), Shell 11 144:20 (0.67× Thaumiel's own). The targets stand; the misses are pinned by name in the pace test, for #399. No flat stretch over 3h on any attempt on seeds 0, 1 and 4. `docs/build-log.md` (#352) has the numbers. Before it, #321 had the ladder within its bands on the game before the tended hive.
+- **As re-derived** (#490, the plain player on the deeper hive, 50-minute sessions, seed 0): Propylaia falls at 1:24:30, Lilith at 5:00:00, Gamaliel 8:35 (its own 3:35), Samael 15:22 (6:47), A'arab Zaraq 23:22 (8:00), Thagirion 33:07 (9:45), Golachab 45:05 (11:58) and Gha'agsheblah 62:45 (17:40), each within its band. The longest flat stretch is 2.6h, on Golachab. **Misses, pinned by name**: Lilith flickers twice in a breather and Golachab once; Golachab's and Gha'agsheblah's first deposits come one and two minutes after the first session. On seeds 1 and 2 the falls through Golachab come up to a tenth later, and seed 1 flickers 22 times on A'arab Zaraq, where its first deposit comes late.
+- **Choronzon to Shell 11 are stand-ins**: they fall 6 to 9 hours apart, at 72, 78, 86, 94 and 103 hours, begin with too little honey for a first level, and take their first ground after an hour and more. #451 designs them.
 - **Numbered shells** are named by place (`Shell 11`), each on her own generated formation (spec 02, Numbered shells), her heart about 69 deep, the deepest on the ladder; past Shell 11 each grows only in how hard she holds (×`ladder.numbered.step` a place) and in her prices.
 - Thaumiel falls at about 225h, inside the 200–250h horizon the game as built tuned for.
 

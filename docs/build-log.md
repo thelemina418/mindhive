@@ -8373,3 +8373,31 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Found**: tuning from a save with its Queen powers set by hand misjudges a shell, since a power's level is × 3 on its lever and a level fewer of each about triples the time. The four are tuned from the arrivals of one climb from a new game.
 
 **Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.9 hours of its own, Aethina 10.4, Philanthus 13.3, Mellivora 16.7, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).
+
+## 490: the ladder on the deeper hive, and to master
+
+**Built**: raids that begin gently and climb steeply on Lilith, Gamaliel and the four from A'arab Zaraq; Golachab's climb eased; the pace pins recorded again (`run.pace.test.ts`, `lilith-played.pace.test.ts`, `gamaliel-played.pace.test.ts`, `PINNED_FALLS`).
+
+**Found by the pins**:
+
+- **The first cells of a late shell flickered for an hour.** A husk took so much wax from the first surge that a new hive lost its first cell every six minutes, 20 to 37 times a shell. The author never met it, as Samael had none. A low first price and a steep one as unrest climbs takes nothing at first and as much later: no fall moved by more than minutes.
+- **Golachab stood flat for 3.3 hours**, over the hard check, in 50-minute sessions.
+- **A Gamaliel player with no Armoury wins now**, in 5:40 against 4:31 with both arms. It is left for the author to judge (#626).
+
+**Final numbers** (`TUNING.played`):
+
+| What | Value | Was |
+|---|---|---|
+| Lilith, a husk takes | 50 × 1.25 a step | 70 × 1.2 |
+| Gamaliel, a husk takes | 200 × 1.3 | 450 × 1.2 |
+| A'arab Zaraq, a husk takes | 60,000 × 1.9 | 300,000 × 1.3 |
+| Thagirion, a husk takes | 500,000 × 2.1 | 50,000,000 × 1.3 |
+| Golachab, a husk takes | 20,000,000 × 2.2 | 2 billion × 1.3 |
+| Gha'agsheblah, a husk takes | 100,000,000 × 1.9 | 20 billion × 1.3 |
+| Golachab, hold a depth | × 7.4 | × 8.2 |
+
+**Tried**: steps of 2.7 and 3.2, which took hundreds of cells back late in A'arab Zaraq and Thagirion. Golachab at × 7.6 stood flat for 2.9 hours, × 7.4 for 2.6, × 7.2 for 2.5.
+
+**Pace**: `docs/design/progression-map.md`, As re-derived. The bands past Lilith move 44 minutes later with its pin. Met through Gha'agsheblah; Choronzon and past it are stand-ins, and their misses wait for #451.
+
+**Scan method**: `npm run pace -- --seed 0 --hours 48 --override played.golachab.holds.growth=<n>`; the raids from each shell's arrival on one climb. No CI grid was run. Seed 0 through Shell 11 takes 6 to 10 minutes now, where it took two to three hours.
