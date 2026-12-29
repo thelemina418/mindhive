@@ -6,7 +6,6 @@
 import { byLaterShell, DEMON_CLASS, regnumMilestone, roman, shellById, TUNING, VOW_LEVELS, VOW_RULES, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
 import { turnsLine } from './classWords';
 import { HERO_RELICS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
-import { OPENING } from './Opening';
 import { vowRule } from './vowWords';
 import { capitalise, word } from './words';
 
@@ -62,7 +61,7 @@ const STALLED = TUNING.frontWord.stalled / 60;
 
 /** Every concept's entry, in plain, dry sentences in the glossary's terms. */
 export const ENTRIES: Readonly<Record<Concept, Entry>> = {
-  Opening: { title: 'The Opening', body: OPENING.map((lines) => lines.join(' ')) },
+  Opening: { title: 'How it works', body: ['A hive that grows while you work. Begin a focus session and go to your work: the bees take ground, make honey and fight the hollow beside them.', 'Between sessions the hive is still, and you decide what it does next. Step away for a breather and it works harder.'] },
   Heart: {
     title: 'Heart',
     body: ['The hive’s fixed starting cell, where its bees hatch. The hive grows outward from it into the hollow’s ground, one cell at a time. Deeper ground, further from the Heart, holds harder and pushes back harder.'],

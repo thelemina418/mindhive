@@ -48,7 +48,7 @@ describe('version 27 of the save: the next attempt planned in tending (spec 06, 
   it('keeps a save in an attempt, the mark following the highest open shell and no vow taken for the next', () => {
     const state = fell();
     const loaded = load(v26(state, null));
-    expect(loaded).toEqual({ ...begunAgain(state), mark: 'highest' });
+    expect(loaded).toEqual({ ...begunAgain(state), mark: 'highest', told: state.ladder.defeats.map((d) => `${d.shell}-after`) });
     expect(loaded.nextVow).toBe(false);
   });
 

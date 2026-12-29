@@ -348,6 +348,7 @@ export function isGameState(state: unknown): state is GameState {
     isVow(s.vow) &&
     typeof s.nextVow === 'boolean' &&
     returningFits(s.hive.returning, s.map.cells) &&
+    s.told.every((id: unknown) => typeof id === 'string') &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carriedDeeds) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.beganAgain) &&

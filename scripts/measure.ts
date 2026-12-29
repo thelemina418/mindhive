@@ -84,9 +84,9 @@ async function main(): Promise<number> {
     await page.addInitScript('window.__name = (f) => f');
     await page.addInitScript(prepare, args.seed);
     await page.goto(`${url}?speed=${args.speed}&shell=${args.shell}&standing=${args.standing}`);
-    await page.waitForSelector('svg.map .bee[data-mark], .elsewhere, .opening');
-    // A fresh hive shows the Opening first (spec 03, Disclosure): Begin leaves it for the first screen.
-    if (await page.locator('.opening').count()) await page.getByRole('button', { name: 'Begin', exact: true }).click();
+    await page.waitForSelector('svg.map .bee[data-mark], .elsewhere, .story');
+    // A fresh hive shows the Opening first (spec 03, Disclosure): Skip leaves it for the first screen.
+    if (await page.locator('.story').count()) await page.getByRole('button', { name: 'Skip', exact: true }).click();
     await page.waitForSelector('svg.map .bee[data-mark], .elsewhere');
     if (await page.locator('.elsewhere').count()) throw new Error('the page shows "Open in another tab": another tab holds the hive');
     const { ok, text } = args.mode === 'layout' ? layoutReport(checkLayout(await playLayout(page, args.speed)), args) : await recordGlance(page, args);

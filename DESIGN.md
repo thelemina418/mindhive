@@ -220,7 +220,7 @@ Don't:
 - Don't add a shadow, a gradient, a glow, a blur or a surface behind a group, and don't box a group.
 - Don't add a tooltip, a floating card, explanatory text on hover or a legend over the map. Pointing at a cell previews it in the fixed Inspector and a click selects it (The Pointing Rule); the Grimoire is the key.
 - Don't move anything for decoration, loop anything without a cause in the simulation, or run a change's mark for 600 ms or more.
-- Don't draw a face, a mascot or scenery. The one exception is a Hero's portrait, on its own page, at the crossroads, on the sheet that confirms a swarm and on a hive's own cell (`HiveCell.tsx`), never on the map (ADR 0039; #579, #609): a cell of the Hero's colour, its head in on-honey and its eyes in on-shell, so it reads the same on both sheets (`src/ui/heroArt.tsx`).
+- Don't draw a face, a mascot or scenery. The two exceptions are the story's plates (ADR 0042; `scripts/story/`), prints in ink, paper and honey alone (#1b1916, #efe6d0, #e8a316), the same on both sheets, each on a screen or a card of its own; and a Hero's portrait, on its own page, at the crossroads, on the sheet that confirms a swarm and on a hive's own cell (`HiveCell.tsx`), never on the map (ADR 0039; #579, #609): a cell of the Hero's colour, its head in on-honey and its eyes in on-shell, so it reads the same on both sheets (`src/ui/heroArt.tsx`).
 - Don't copy a sigil from an occult source or another game.
 - Don't add a second text face, an italic, or a colour outside the tokens.
 - Don't let a number, a mode, a selection or a disclosure move anything.

@@ -47,13 +47,34 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 - Husk, demon, front, strike and hold stay.
 - *Built (#532).* Beside the table: `Lilith is banished` once its heart is taken, `Swarms to Samael after Gamaliel`, and `banished 1` on the Tree; of Propylaia, `The gate is open`, and `passed 1` (`src/engine/shell-words.ts`). The panel's bell is three waves. The save is version 48.
 
-## 3. The Opening, the rites and the Tree
+## 3. The story, the cards and the Tree
 
-- **The Opening**: a wilderness, one drop of honey on it, and Hekate's voice; one plain line still says what the game is and how a session works. The drop becomes the Heart as the first screen comes. She is never drawn.
-- **Four rites**, each taught by a line or two of hers the first time the player does it: beginning a focus session, tending, taking a breather, swarming. They are the tutorial (#507), and are shown where her lines already are (#346). A rite stops nothing and asks for nothing during focus. Buttons keep their plain names.
-- **Her lines are drafted for the author to rewrite**, the Opening and the four rites first, the rest of #347 after.
-- **The Tree is there from the start, dark**, as the hive screen's other view. Propylaia stands at its foot as the gate. Each sphere redeemed is lit, and the Serpent rises to it from the gate.
-- **No stage is named** and nothing here is a system: the lit spheres, the Serpent and her lines tell the climb (philosophy, Words 7).
+*Rewritten on 2026-12-29 ([ADR 0042](../adr/0042-the-story-is-told-in-plates.md)): Hekate is drawn, the rites are no longer hers to teach, and each hollow has a gate's name.*
+
+### The story
+
+- **Plates**: a woodcut and Hekate's words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
+- **The Opening** is six: the waste and the Oak, the rot, her arrival, the crown, the inside turned out with its one drop of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
+- **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed and before the relics are offered. The Gate's first is the Opening's last.
+- **All that has been told may be read again** from the Oak's sheet.
+- **A save that had already freed a hollow** when this arrived is not told it late.
+
+**As built** (#533): the Opening and the Gate's two plates. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past the Gate are #347's: a telling is added to `STORIES` and `TELLINGS`.
+
+### The cards
+
+The tutorial (#507): four plain cards in the Inspector's block while no cell is read, one at a time, the words that name a control in bold. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past its first sessions shows none.
+
+| Card | From | Until |
+|---|---|---|
+| Start a focus session | the first screen | the first session begins |
+| Spend what the hive made | the first session's end | the second begins |
+| Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
+| Swarm to the next hollow | the first hollow is freed | the first swarm |
+
+### The Tree
+
+- **The Tree is there from the start, dark**, as the hive screen's other view. Propylaia stands at its foot as the gate. Each sphere redeemed is lit, and the Serpent, the story's snake, rises to it from the gate (#534).
 
 ## Not here
 

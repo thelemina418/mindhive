@@ -1,0 +1,146 @@
+/** The two the story follows (ADR 0042): the snake, which is the player, and Hekate, a bee, its crown. */
+import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mirrored, path, PAPER, placed, ribbon, rimmed, stroke, within, mix, type Point, type Ribbon } from './line';
+
+// ---- the snake
+
+/** Its scales, cells of comb: `rows` across the body, each `size` of the room it has. */
+function scales(body: Ribbon, step: number, rows: readonly number[], size: number, from = 0): string {
+  let d = '';
+  for (let s = body.length * from; s < body.length; s += step)
+    for (const [j, row] of rows.entries()) {
+      const along = s + ((j % 2) * step) / 2;
+      if (along + step / 2 > body.length || body.half(along / body.length) < 4) continue;
+      d += path(hexagon([0, 0], 1, 0).map(([x, y]) => body.at(within(along + x * step * 0.44 * size, 0, body.length), row + y * 0.335 * size)));
+    }
+  return d;
+}
+
+/** Its body in its first skin, black, along `line`: thickening from the tail, then to `neck`. */
+export function body(line: readonly Point[], widest: number, neck: number, step: number, rim: number, rows: readonly number[] = [-0.6, 0, 0.6]): string {
+  const r = ribbon(line, (t) => (t < 0.6 ? mix(1.2, widest, (t / 0.6) ** 0.75) : mix(widest, neck, (t - 0.6) / 0.4)));
+  return rimmed(r.outline, rim) + block(r.outline, 1.5) + cut(scales(r, step, rows, 0.5, 0.05));
+}
+
+/** A skin it has shed: the shape alone, lying open. */
+export function shed(line: readonly Point[], widest: number): string {
+  const r = ribbon(line, (t) => widest * Math.sin(Math.PI * within(t, 0.004, 0.94)) ** 0.5);
+  return cut(r.outline) + stroke(r.outline, 2.2, BLACK) + stroke(scales(r, 13, [-0.6, 0, 0.6], 0.92, 0.04), 1.1, BLACK);
+}
+
+const JAW = 'M45 4C34 8 20 7 8 4';
+/** Its head from the side, looking along x, its eye open or shut. */
+export const profile = (open = true): string =>
+  rimmed('M-14 -9C-6 -17 10 -20 22 -14C34 -8 43 -3 45 3C46 8 38 11 26 12C10 14 -6 15 -14 10Z', 3) +
+  stroke(JAW, 1.8) +
+  (open ? dot([20, -5], 5.4) + stroke('M20 -10v10', 2.4, BLACK) : stroke('M13 -6C17 -1 24 -1 28 -5', 3, HONEY));
+export const TONGUE = stroke('M44 5C52 5 56 2 60 -1M55 3C58 5 61 6 64 6', 2.2);
+/** Its head from above, looking along x. */
+export const fromAbove = rimmed('M-14 -9C-6 -17 10 -18 24 -10C38 -5 43 -3 43 0C43 3 38 5 24 10C10 18 -6 17 -14 9Z', 3.6) + cut('M2 -3L12 0L2 3L-6 0Z');
+
+/** Its coils, each a height, its reach across and down, and half the body's width. */
+const COILS = [
+  [556, 178, 30, 25],
+  [517, 140, 25, 23],
+  [482, 103, 20, 20],
+] as const;
+type Coil = (typeof COILS)[number];
+
+const halfTurn = ([y, rx, ry]: Coil, from: number, to: number): Point[] => Array.from({ length: 61 }, (_, i) => [240 + rx * Math.cos(mix(from, to, i / 60)), y + ry * Math.sin(mix(from, to, i / 60))]);
+
+/** Half of a coil: the far half, or the near one with its scales. */
+function half(coil: Coil, near: boolean): string {
+  const from = near ? 0 : Math.PI;
+  const line = path(halfTurn(coil, from, from + Math.PI), true);
+  const over = path(halfTurn(coil, from - 0.03, from + Math.PI + 0.03), true);
+  const flat = (d: string, width: number, colour: string) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}"/>`;
+  const wide = 2 * coil[3];
+  const skin = near ? cut(scales(ribbon(halfTurn(coil, 0.3, Math.PI - 0.3), () => coil[3]), 17, [-0.6, 0, 0.6], 0.52)) : '';
+  return flat(line, wide + 12, BLACK) + flat(line, wide + 5.2, PAPER) + flat(over, wide, BLACK) + skin;
+}
+
+/** The snake coiled, its neck rising out of the coils, face on without its head. */
+export function coiled(): string {
+  const neck = ribbon(curve([[240, 486], [250, 455], [240, 425], [240, 380]]), (t) => mix(23, 30, t));
+  const last = COILS[2];
+  return COILS.slice(0, 2).map((c) => half(c, false) + half(c, true)).join('') + half(last, false) + rimmed(neck.outline, 2.6) + cut(scales(neck, 17, [-0.6, 0, 0.6], 0.52)) + half(last, true);
+}
+
+const FACE = 'M240 268C274 266 300 284 306 314C310 340 292 362 276 384C264 402 254 410 240 410C226 410 216 402 204 384C188 362 170 340 174 314C180 284 206 266 240 268Z';
+/** Its face, eyes shut. */
+export const face = (): string =>
+  block(FACE, 10) +
+  rimmed(FACE, 3) +
+  mirrored(
+    stroke('M257 334C266 346 284 345 293 329', 5, HONEY) +
+      cut(ribbon(curve([[284, 362], [272, 380], [256, 394]], 8), (t) => 2.6 * Math.sin(Math.PI * t)).outline) +
+      cut(ribbon(curve([[245, 350], [252, 366], [248, 382]], 8), (t) => 2.4 * Math.sin(Math.PI * t)).outline) +
+      cut(ribbon(curve([[294, 340], [290, 354], [280, 366]], 8), (t) => 2.2 * Math.sin(Math.PI * t)).outline) +
+      stroke('M250 392l5 -3', 2.6),
+  );
+
+// ---- Hekate
+
+const flame = ([x, y]: Point, s: number): string => `M${x} ${y - 15 * s}C${x + 7 * s} ${y - 6 * s} ${x + 6 * s} ${y + 3 * s} ${x} ${y + 4 * s}C${x - 6 * s} ${y + 3 * s} ${x - 7 * s} ${y - 6 * s} ${x} ${y - 15 * s}Z`;
+
+/** The down of her back: strokes out from a middle. */
+const down = ([x, y]: Point, from: number, to: number, count: number): string =>
+  Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    const reach = to * (0.94 + 0.08 * Math.sin(i * 2.4));
+    const p = (r: number, turn: number) => `${(x + r * Math.cos(turn)).toFixed(1)} ${(y + r * Math.sin(turn)).toFixed(1)}`;
+    return `M${p(from, a)}L${p(reach, a + 0.12)}`;
+  }).join('');
+
+const WINGS = ['M262 200C300 162 372 104 436 96C452 98 446 128 420 152C380 188 310 214 264 212Z', 'M264 214C306 210 372 204 392 222C396 240 360 254 326 250C300 246 276 232 264 222Z'];
+const VEINS = 'M264 204C316 172 376 128 430 108M300 178L322 194M330 157L362 180M364 133L398 160M322 194L362 180L398 160M266 217C310 218 354 222 380 230M304 218L318 240';
+const ABDOMEN = 'M240 318C224 300 211 276 213 250C214 236 224 228 240 228C256 228 266 236 267 250C269 276 256 300 240 318Z';
+const BACK = 'M240 180C260 180 270 194 268 210C266 228 254 236 240 236C226 236 214 228 212 210C210 194 220 180 240 180Z';
+const HEAD = 'M240 146C256 146 266 154 266 166C266 178 254 188 240 190C226 188 214 178 214 166C214 154 224 146 240 146Z';
+const LEGS = 'M262 226C284 236 292 258 284 282M258 234C274 252 276 266 268 280';
+const FEELERS = 'M250 148C254 128 268 122 274 108C277 100 278 92 277 84';
+
+/** Everything of her in one, `edge` wider, to keep her off what burns behind. */
+const shadow = (edge: number): string => mirrored([...WINGS, FEELERS].map((d) => block(d, edge)).join('')) + [ABDOMEN, BACK, HEAD].map((d) => block(d, edge)).join('');
+
+export const wings = (): string => mirrored(WINGS.map((d) => block(d, 12)).join('') + WINGS.map(cut).join('') + stroke(VEINS, 2.4, BLACK));
+
+/** Hekate face on, upright, but her wings: her feelers are two torches, and the three small eyes every bee has are lit. */
+export const hekate = (id: string): string =>
+  mirrored([LEGS, FEELERS].map((d) => stroke(d, 9, BLACK) + stroke(d, 4)).join('') + `<path d="${flame([277, 80], 1.8)}" fill="${HONEY}" stroke="${BLACK}" stroke-width="3"/>`) +
+  block(ABDOMEN, 10) +
+  fill(ABDOMEN, HONEY) +
+  clipped(id, ABDOMEN, [242, 258, 274, 290].map((y) => stroke(`M205 ${y}Q240 ${y + 12} 275 ${y}`, 9, BLACK)).join('')) +
+  block(BACK, 8) +
+  cut(BACK) +
+  stroke(down([240, 208], 4, 28, 24), 2.6, BLACK) +
+  block(HEAD, 7) +
+  cut(HEAD) +
+  mirrored(fill('M258 152C268 158 268 174 256 181C252 172 252 160 258 152Z', BLACK)) +
+  ([[240, 154], [234, 162], [246, 162]] as const).map((p) => dot(p, 3.6, 1.6)).join('');
+
+const SIDE = {
+  far: 'M4 -22C14 -60 4 -112 -20 -128C-36 -124 -34 -70 -6 -20Z',
+  near: 'M-2 -20C-14 -58 -52 -104 -86 -108C-100 -100 -84 -58 -14 -16Z',
+  abdomen: 'M-16 -6C-34 -20 -66 -18 -84 6C-64 22 -34 20 -14 12Z',
+  back: 'M-20 -6C-18 -24 10 -28 20 -10C26 6 14 20 -4 18C-16 17 -24 6 -20 -6Z',
+  head: 'M18 -8C24 -18 40 -14 43 -2C44 8 38 18 30 18C20 16 14 4 18 -8Z',
+};
+/** Hekate from the side, flying along x. */
+export const flying = (): string =>
+  Object.values(SIDE).map((d) => block(d, 9)).join('') +
+  cut(SIDE.far) +
+  cut(SIDE.near) +
+  stroke('M-6 -20C-30 -52 -60 -84 -84 -100M-22 -44L-46 -52M-40 -66L-66 -72M0 -24C0 -60 -8 -96 -20 -120M0 -62L-22 -66M-4 -90L-26 -92', 2, BLACK) +
+  stroke('M8 16C14 28 24 30 26 42M0 18C2 32 12 38 10 52M-8 17C-14 32 -6 42 -14 56', 3) +
+  fill(SIDE.abdomen, HONEY) +
+  ['M-32 -14C-26 -4 -26 6 -30 17', 'M-48 -15C-41 -4 -41 8 -46 18', 'M-64 -9C-58 -2 -58 8 -62 14'].map((d) => stroke(d, 7, BLACK)).join('') +
+  cut(SIDE.back) +
+  stroke(down([0, -4], 3, 17, 16), 2.2, BLACK) +
+  `<path d="${SIDE.head}" fill="${PAPER}" stroke="${BLACK}" stroke-width="2"/>` +
+  fill('M33 -6a6 9 0 1 0 .1 0Z', BLACK) +
+  stroke('M36 -12C42 -26 50 -30 62 -28M40 -8C50 -16 58 -18 70 -14', 3) +
+  ([[27, -13], [32, -12], [29.5, -8.5]] as const).map((p) => dot(p, 2.3, 1)).join('') +
+  ([[63, -28], [71, -14]] as const).map((p) => fill(flame(p, 1.05), HONEY)).join('');
+
+/** The crowned serpent small, seen from behind and above: its head with her on it, wings spread. `id` names her stripes' clip. */
+export const crowned = (at: Point, turn: number, size: number, id: string): string => placed(placed(fromAbove, [0, 0], -90, 3.4) + placed(shadow(38) + wings() + hekate(id), [-240, -290]), at, turn, size);

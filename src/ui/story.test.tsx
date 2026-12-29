@@ -1,0 +1,121 @@
+// @vitest-environment happy-dom
+/** The story on screen (spec 10, The story, The cards; ADR 0042): the Opening, what is told at a hollow, both read again, and the tutorial's cards. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { options, render } from 'preact';
+import { signal } from '@preact/signals';
+import { App, type View } from './App';
+import { acted } from '../engine/cadence.test-helper';
+import { advanceTo, heartOf, initialState, shellOf, STORIES, type Action, type GameState } from '../engine/engine';
+import { PLATES } from '../../scripts/story/plates';
+import { OPENING, TELLINGS } from './storyWords';
+
+const later = options.debounceRendering;
+beforeEach(() => {
+  options.debounceRendering = (draw) => draw();
+});
+afterEach(() => {
+  if (later) options.debounceRendering = later;
+  else delete options.debounceRendering;
+  document.body.innerHTML = '';
+});
+
+function page(seed: GameState, on: View = 'hive') {
+  const state = signal(advanceTo(seed, 0));
+  const selected = signal<string | null>(null);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const dispatch = (a: Action) => (state.value = acted(state.value, a));
+  render(<App state={state} dispatch={dispatch} now={() => 0} view={signal<View>(on)} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  const button = (name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+  return { root, state, selected, button, press: (name: string) => button(name)!.click() };
+}
+const says = (root: Element) => root.querySelector('.plate-says[data-shown] p')?.textContent;
+const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim();
+
+function atTheGate(): GameState {
+  const s = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+  const heart = heartOf(shellOf(s));
+  return { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' } } }, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } };
+}
+
+describe('the Opening', () => {
+  it('tells a plate at a time in place of the screen, goes back, and ends on the first screen with no session begun', () => {
+    const p = page(initialState(5));
+    expect(p.root.querySelector('svg.map')).toBeNull();
+    expect(p.button('Back')!.disabled).toBe(true);
+    for (const plate of OPENING.slice(0, -1)) {
+      expect(says(p.root)).toBe(plate.says);
+      p.press('Next');
+    }
+    expect(says(p.root)).toBe(OPENING.at(-1)!.says);
+    p.press('Back');
+    expect(says(p.root)).toBe(OPENING.at(-2)!.says);
+    p.press('Next');
+    p.press('Begin');
+    expect(p.root.querySelector('.story')).toBeNull();
+    expect(p.root.querySelector('svg.map')).not.toBeNull();
+    expect(p.state.value.session.mode).toBe('tending');
+  });
+
+  it('may be skipped from the first plate', () => {
+    const p = page(initialState(5));
+    p.press('Skip');
+    expect(p.state.value.openingSeen).toBe(true);
+    expect(p.root.querySelector('.story')).toBeNull();
+  });
+
+  it('hides the plates not shown from a screen reader, and says what each picture shows', () => {
+    const p = page(initialState(5));
+    expect(p.root.querySelectorAll('.plate-says:not([aria-hidden])')).toHaveLength(1);
+    expect(p.root.querySelector('.plate-art')?.getAttribute('alt')).toBe(OPENING[0]!.shows);
+  });
+});
+
+describe('what is told at a hollow', () => {
+  it('comes once the Gate is passed, and gives the screen back', () => {
+    const p = page(atTheGate());
+    expect(says(p.root)).toBe(TELLINGS['propylaia-after'][0]!.says);
+    p.press('Continue');
+    expect(p.root.querySelector('.story')).toBeNull();
+    expect(p.root.querySelector('svg.map')).not.toBeNull();
+  });
+
+  it('may be read again from the Oak, after the Opening', () => {
+    const s = acted(atTheGate(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 0 });
+    const p = page({ ...s, report: null, told: ['propylaia-after'], history: [{ kind: 'breather', at: 0, seconds: 60 }] }, 'crossroads');
+    p.root.querySelector<HTMLButtonElement>('.tree-open')!.click();
+    p.press('Read the story again');
+    expect(says(p.root)).toBe(OPENING[0]!.says);
+    expect(text(p.root.querySelector('.plate-count'))).toBe(`1 of ${OPENING.length + 1}`);
+    p.press('Skip');
+    expect(p.root.querySelector('.plates')).toBeNull();
+    expect(p.root.querySelector('.shell-tree')).not.toBeNull();
+  });
+
+  it('has a telling for each story there is', () => {
+    expect(Object.keys(TELLINGS)).toEqual([...STORIES]);
+  });
+});
+
+describe('the cards', () => {
+  it('stands in the Inspector’s place until a cell is read', () => {
+    const p = page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }));
+    expect(text(p.root.querySelector('[data-card]'))).toBe('Start a focus sessionPress Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.');
+    p.selected.value = '0,0';
+    expect(p.root.querySelector('[data-card]')).toBeNull();
+    expect(p.root.querySelector('[aria-label="Inspector"]')).not.toBeNull();
+  });
+
+  it('names the next hollow and what comes along, once the first is freed', () => {
+    const p = page({ ...atTheGate(), told: ['propylaia-after'] });
+    expect(text(p.root.querySelector('[data-card="swarm"]'))).toContain('begin a new one in Galleria. Your royal jelly, Heroes and planet levels come with you.');
+  });
+});
+
+describe('the woodcuts', () => {
+  it('are each as `npm run story` cuts them', () => {
+    for (const [name, draw] of Object.entries(PLATES)) expect(readFileSync(join(import.meta.dirname, 'story', `${name}.svg`), 'utf8') === draw(), name).toBe(true);
+  });
+});

@@ -5,7 +5,6 @@ import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
 import { ENTRIES, MAP_PLATE, type Page } from './Grimoire';
 import { Marks } from './GrimoireMarks';
-import { OPENING } from './Opening';
 import { browser } from './tab.test-helper';
 import { fakeIntersections } from './intersection.test-helper';
 import { acted } from '../engine/cadence.test-helper';
@@ -83,14 +82,14 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
     // The buildings and their castes are on the first screen, so their entries have appeared too.
-    expect(titles(root)).toEqual(['The Opening', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Hollow', 'Demon', 'The Gate', 'Focus session']);
+    expect(titles(root)).toEqual(['How it works', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Hollow', 'Demon', 'The Gate', 'Focus session']);
     // Only sections with an entry, so none leaves a gap.
-    expect(sectionNames(root)).toEqual(['The Opening', 'The hive', 'Buildings', 'Hollows', 'Focus']);
+    expect(sectionNames(root)).toEqual(['How it works', 'The hive', 'Buildings', 'Hollows', 'Focus']);
     // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
     expect(root.querySelector('.grimoire h2')?.textContent).toBe('Grimoire');
-    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('The Opening');
-    expect(onPage(root)).toEqual(['The Opening', 'The map']);
-    expect(buttonNamed(root, 'The Opening')?.getAttribute('aria-current')).toBe('page');
+    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('How it works');
+    expect(onPage(root)).toEqual(['How it works', 'The map']);
+    expect(buttonNamed(root, 'How it works')?.getAttribute('aria-current')).toBe('page');
 
     await click(buttonNamed(root, 'Buildings'));
     redraw();
@@ -101,7 +100,7 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(root.querySelector('[aria-label="Building"] .entry-marks h5')?.textContent).toBe('On the map');
     expect(root.querySelector('[aria-label="Building"] .building .sign')).not.toBeNull();
     expect(buttonNamed(root, 'Buildings')?.getAttribute('aria-current')).toBe('page');
-    expect(buttonNamed(root, 'The Opening')?.hasAttribute('aria-current')).toBe(false);
+    expect(buttonNamed(root, 'How it works')?.hasAttribute('aria-current')).toBe(false);
   });
 
   it('opens an entry linked to on its section’s page, scrolled into view, marked and focused', async () => {
@@ -208,8 +207,8 @@ describe('the Grimoire’s words', () => {
     }
   });
 
-  it('gives the Opening its own words, and Propylaia and Lilith one line each', () => {
-    expect(ENTRIES.Opening.body).toEqual(OPENING.map((lines) => lines.join(' ')));
+  it('says how the game works, and gives Propylaia and Lilith one line each', () => {
+    expect(ENTRIES.Opening.body[0]).toMatch(/^A hive that grows while you work\. Begin a focus session/);
     expect(ENTRIES.Propylaia.body).toEqual(['The way in, and the first hollow a hive takes.']);
     expect(ENTRIES.Lilith.body).toEqual(['The wax moth. Its young tunnel through comb and leave it in webs.']);
   });

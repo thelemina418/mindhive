@@ -51,6 +51,7 @@ import './ui/replay.css';
 import './ui/keys.css';
 import './ui/settings.css';
 import './ui/save.css';
+import './ui/story.css';
 import './ui/works.css';
 import './ui/heroes.css';
 import './ui/hero-page.css';

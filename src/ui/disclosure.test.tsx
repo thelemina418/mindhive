@@ -11,17 +11,6 @@ import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, leverReadout, shellOf, type Action, type GameState } from '../engine/engine';
 import { fmt } from '../engine/num';
 
-/** The Opening's words as spec 03 sets them, line for line. */
-const OPENING = [
-  'Mindhive',
-  'A hive that grows while you work.',
-  'Begin a focus session and go to your work. The bees take ground,',
-  'make honey and fight the hollow beside them.',
-  'Between sessions the hive is still, and you decide what it does next.',
-  'Step away for a breather and it works harder.',
-  'Begin',
-];
-
 /** Draws the App for a live state and dispatch into a fresh container. */
 function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now = () => 0) {
   const root = document.createElement('div');
@@ -81,21 +70,14 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the Opening (spec 03, Disclosure)', () => {
-  it('shows on a new game in place of the screen, in the spec’s words, with one Begin button', () => {
-    const { root } = draw(signal(initialState(5)), () => {});
-    expect(lines(opening(root)!)).toEqual(OPENING);
-    expect(buttons(root)).toEqual(['Begin']);
-    expect(root.querySelector('svg.map')).toBeNull();
-  });
-
-  it('is left by Begin, which starts no session, and does not come back after a reload', async () => {
+describe('the Opening (spec 10, The story)', () => {
+  it('does not come back after a reload', async () => {
     const { b, open } = inBrowser(advanceTo(initialState(5), 0));
     const first = open();
-    await click(buttonNamed(first.root, 'Begin'));
+    expect(opening(first.root)).not.toBeNull();
+    await click(buttonNamed(first.root, 'Skip'));
     first.redraw();
     expect(opening(first.root)).toBeNull();
-    expect(first.tab.state.value.session.mode).toBe('tending');
     expect(buttons(first.root)).toContain('Begin focus');
     first.tab.page.pagehide();
     b.pass(1_000);
@@ -155,9 +137,9 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[3],
     ]);
     for (const g of groups) g.remove();
-    // The card reads the Heart until a cell is inspected (#573).
-    const heart = ['Heart', 'the hive’s · depth 0', 'Hatching10.8/h', 'Honey 0.52/sBeesPlacesCrowdingWorkers4/45'];
-    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Begin focus', ...heart]);
+    // The first of the tutorial's cards, until a cell is inspected (#507).
+    const card = ['Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.'];
+    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Begin focus', ...card]);
     // And the gear, the way to the Settings (#543).
     expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
   });
@@ -180,11 +162,11 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(Object.values(nine).filter(Boolean)).toHaveLength(9);
     // The tending panel holds those four groups and nothing more; no later control, screen, row or line is there yet.
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings']);
-    for (const later of ['Planets', 'Screens', 'Hekate']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
+    for (const later of ['Planets', 'Screens', 'Story']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal, the way to the Settings and the session's control, and nothing else (#368, #543).
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'settings-open', 'session-bar']);
-    expect(root.querySelector('[aria-label="Inspector"]')?.getAttribute('data-rest')).toBe('true');
+    expect(root.querySelector('.map-foot > .inspector')?.getAttribute('data-card')).toBe('focus');
     expect(root.querySelector('.swarm-row')).toBeNull();
   });
 

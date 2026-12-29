@@ -26,6 +26,7 @@ import { withLimit } from './limit-migration';
 import { withMovingDay } from './moving-day-migration';
 import { withOrders, withReportCounts } from './early-migrations';
 import { withAbilitiesTaken } from './abilities-migration';
+import { withStory } from './story-migration';
 import { withOneVow } from './one-vow-migration';
 import { withWaxLaid } from './wax-migration';
 import { withSurges } from './shell-words-migration';
@@ -52,7 +53,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 62;
+export const SAVE_VERSION = 63;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -190,6 +191,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   60: (blob) => ({ ...blob, version: 61, state: withAbilitiesTaken(blob.state) }),
   // 62 makes the three vows one, in rising levels (#623).
   61: (blob) => ({ ...blob, version: 62, state: withOneVow(blob.state) }),
+  // 63 keeps what of the story has been told (#533).
+  62: (blob) => ({ ...blob, version: 63, state: withStory(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
