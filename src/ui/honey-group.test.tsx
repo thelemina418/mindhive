@@ -127,7 +127,7 @@ describe('a number that rises (spec 09, The panel; #477)', () => {
   });
 
   it('writes amounts to three figures, more where two would read alike, and signs a gain', () => {
-    expect([figure(4.271), figure(0.9333), figure(1204), figure(1.234e6)]).toEqual(['4.27', '0.933', '1\u2009204', '1.23e6']);
+    expect([figure(4.271), figure(0.9333), figure(1204), figure(1.234e6)]).toEqual(['4.27', '0.933', '1\u2009204', '1.23M']);
     expect(figures(10.01, 10.02)).toEqual(['10.01', '10.02']);
     expect([signed(0.83), signed(-0.3), signed(0)]).toEqual(['+0.83', '−0.3', '+0']);
   });
