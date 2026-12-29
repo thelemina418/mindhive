@@ -47,7 +47,7 @@ export function actingOf(shell: Shell, hero: HiveHero | null, abilities: readonl
 }
 
 /** What the hive's Hero and its abilities do to a second now. */
-export const actingNow = (state: Pick<GameState, 'hero' | 'abilities' | 'ladder' | 'map'>): Acting => actingOf(shellOf(state), state.hero, state.abilities);
+export const actingNow = (state: Pick<GameState, 'hero' | 'abilities' | 'ladder' | 'vow' | 'map'>): Acting => actingOf(shellOf(state), state.hero, state.abilities);
 
 /** What `use` of `ability` changes while it acts in `form`. */
 function changes(shell: Shell, ability: HeroAbilityId, form: Form, { cells, moved }: HeroUse): Partial<Acting> {

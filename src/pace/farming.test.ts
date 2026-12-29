@@ -28,7 +28,7 @@ describe('the farming check (spec 06, Pace runner)', () => {
   it('is played at the swarm after Gamaliel’s fall: a copy retakes Gamaliel, the run takes Samael', () => {
     // Gamaliel falls in the first second and the hive swarms to Samael in the tending after; the copy's retake and Samael's attempt run out of the half hour, so neither falls.
     const crafted = lastCell('gamaliel');
-    const report = runPace(0.5, { ...crafted, ladder: { ...crafted.ladder, defeats: [{ shell: 'lilith', vows: {}, credited: 0 }] } });
+    const report = runPace(0.5, { ...crafted, ladder: { ...crafted.ladder, defeats: [{ shell: 'lilith', vow: 0, credited: 0 }] } });
     expect(report.attempts.map((a) => a.shell)).toEqual(['gamaliel', 'samael']);
     expect(report.farming).toEqual([{ retaken: 'gamaliel', retake: null, next: 'samael', taken: null }]);
   });

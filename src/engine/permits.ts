@@ -122,8 +122,8 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   swap: { waits: SETTLED, legal: (s) => restsOn(s) !== null },
   setSwapsAt: { waits: ANY, legal: (s, a) => s.second !== null && s.second.swapsAt !== a.swapsAt },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
-  takeVow: { waits: ANY, legal: (s, a) => mayTakeVow(s, a.vow, a.level) },
-  setAsideVow: { waits: ANY, legal: (s, a) => maySetAsideVow(s, a.vow) },
+  takeVow: { waits: ANY, legal: (s) => mayTakeVow(s) },
+  setAsideVow: { waits: ANY, legal: (s) => maySetAsideVow(s) },
 };
 
 /** Whether `wait` holds in `state`. */

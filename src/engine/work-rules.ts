@@ -25,7 +25,7 @@ export function stoodIn(groundworks: Groundworks, { keystone }: Pick<Acting, 'ke
 }
 
 /** The Works standing now, as the hive's Hero leaves them. */
-export const stoodOf = (state: Pick<GameState, 'groundworks' | 'hero' | 'abilities' | 'ladder' | 'map'>): Stood => stoodIn(state.groundworks, actingNow(state));
+export const stoodOf = (state: Pick<GameState, 'groundworks' | 'hero' | 'abilities' | 'ladder' | 'vow' | 'map'>): Stood => stoodIn(state.groundworks, actingNow(state));
 
 /** A rate a Work makes × `more`, adding what it adds `times` over. */
 const addedTo = (more: number, times: number | undefined): number => 1 + (more - 1) * (times ?? 0);

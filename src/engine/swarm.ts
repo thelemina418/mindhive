@@ -2,7 +2,7 @@
  * The swarm (spec 06, Between shells; ADR 0027): the hive leaving one shell,
  * defeated or abandoned, for the marked shell. It is a tending action by
  * hand, offered once any shell has fallen. It clears the attempt
- * (`attempt`), binds the vows taken for the next, and keeps
+ * (`attempt`), binds the vow taken for the next, and keeps
  * everything else, a second hive at rest among it (`second-hive.ts`), whose
  * shell it never flies to. Pure.
  */
@@ -10,13 +10,13 @@ import { afresh, within } from './shell-words';
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
 import { highestFallen, opens, pastTheGate } from './ladder';
-import { PROPYLAIA_ID, PROPYLAIA_PLACE, shellAt, shellById, shellOf, type ShellId } from './shells';
-import { boundOn, lessBound, vowBrood } from './vows';
+import { PROPYLAIA_ID, PROPYLAIA_PLACE, shellAt, shellById, shellOf, underVow, type Shell, type ShellId } from './shells';
+import { vowNext } from './vows';
 import { begunWithRegnum } from './regnum';
 import { flagNow } from './grimoire';
 import { ledOn } from './heroes';
 import { hasWork } from './buildings';
-import { attempt, attemptBees, BUILDING_KINDS, DEFAULT_ORDERS, unlined, type AttemptField, type Buildings, type Defeat, type GameState, type Orders, type Mark, type Vows } from './state';
+import { attempt, BUILDING_KINDS, DEFAULT_ORDERS, unlined, type AttemptField, type Buildings, type Defeat, type GameState, type Orders, type Mark } from './state';
 
 /** Whether Swarm is offered, its cadence aside: any defeat recorded. `permits` adds the waits (tending, no report owed). */
 export const showsSwarm = (state: GameState): boolean => state.ladder.defeats.length > 0;
@@ -83,36 +83,35 @@ export const swarmsNowTo = (state: GameState): string => named(state, marked(sta
 export const nextSeed = (seed: number): number => toSeed(rolls(seed)() * 2 ** 32);
 
 /**
- * What an attempt on `shell` under `vows` begins with, laid out from
- * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) with the brood
- * it starts with, Ascesis's smaller, and its honey; and the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
+ * What an attempt on `shell` under a vow at `vow` begins with, laid out from
+ * `state`'s seed (spec 06, Swarm): a new attempt (`attempt`) with its bees
+ * and its honey; and the orders kept (spec 09, Bees), but for the beeline, which is cleared (spec
  * 04, The beeline), an aim of `beeline` going back to the aim it was drawn
  * over, and the limit on unrest, for a hive begins at none. Orders `state` does not hold are a new game's. The
  * swarm begins one, and so does a save whose attempt was in progress when
  * the tended hive arrived (#350), or the deeper hive (#475).
  */
-export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly orders: Pick<Orders, 'aim' | 'beeline'> & Partial<Orders> }, shell: ShellId, vows: Vows): Pick<GameState, AttemptField | 'orders'> {
+export function begin(state: { readonly map: Pick<GameState['map'], 'seed'>; readonly orders: Pick<Orders, 'aim' | 'beeline'> & Partial<Orders> }, shell: ShellId, vow = 0): Pick<GameState, AttemptField | 'orders'> {
   return {
-    ...attempt(state.map.seed, shell, attemptBees(shell) * vowBrood(vows)),
+    ...attempt(state.map.seed, shell, vow),
     orders: { ...unlined({ ...DEFAULT_ORDERS, ...state.orders }), limit: null },
   };
 }
 
 /** The buildings a swarm raises as it lands on `shell` (spec 09, What lasts): each that has work there, at level 1. */
-const standingOn = (shell: ShellId): Buildings => Object.fromEntries(BUILDING_KINDS.map((k) => [k, { level: hasWork(shellById(shell), k) ? 1 : 0 }])) as Record<(typeof BUILDING_KINDS)[number], { level: number }>;
+const standingOn = (shell: Shell): Buildings => Object.fromEntries(BUILDING_KINDS.map((k) => [k, { level: hasWork(shell, k) ? 1 : 0 }])) as Record<(typeof BUILDING_KINDS)[number], { level: number }>;
 
 /**
  * `state` arrived on `shell`: the attempt begun (`begin`) from a seed
- * derived from the last, bound to the vows taken for it (`boundOn`), which
- * are then taken no longer: a level pays once a shell; Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
+ * derived from the last, under the vow at the shell's next level where it is taken (`vowNext`); Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
  * mark, habits, history and planet time are kept, and the Hero planned, or
  * else the same one, leads on with every ability ready (`ledOn`). The Grimoire's Swarm
  * appears. Every building with work there stands at its first level (`standingOn`).
  */
 export function arrive(state: GameState, shell: ShellId): GameState {
-  const vows = boundOn(shell, state.ladder.defeats, state.nextVows);
-  const begun = { ...begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vows), buildings: standingOn(shell) };
-  const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vows, nextVows: lessBound(state.nextVows, vows) });
+  const vow = state.nextVow ? vowNext(state.ladder.defeats, shell) : 0;
+  const begun = { ...begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vow), buildings: standingOn(underVow(shellById(shell), vow)) };
+  const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vow });
   return flagNow(ledOn(moved, state), 'Swarm');
 }
 

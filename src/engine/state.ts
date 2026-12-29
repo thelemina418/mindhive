@@ -7,9 +7,9 @@
 import { D, ZERO, type Num, type Numbers } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
-import { shellById, type Shell, type ShellId } from './shells';
+import { shellById, underVow, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_QUEEN, NO_VOWS, type Ladder, type Queen, type Mark, type Vows } from './ladder-state';
+import { NO_QUEEN, type Ladder, type Queen, type Mark } from './ladder-state';
 import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { AbilityId } from './ability-state';
@@ -95,10 +95,10 @@ export interface GameState {
   readonly queen: Queen;
   /** The Heroes won, their trees and the one planned for the next hive (spec 09, Heroes): kept forever. */
   readonly heroes: Heroes;
-  /** The vows the attempt now is bound to, at their levels (spec 06, Vows in levels), from the swarm that began it until the next. */
-  readonly vows: Vows;
-  /** The vows taken on the Tree for the next attempt, at their levels: bound at the swarm to a shell beaten before, and waiting through one that isn't. */
-  readonly nextVows: Vows;
+  /** The level of the vow the attempt now is bound to (`vows.ts`), 0 with none, from the swarm that began it until the next. */
+  readonly vow: number;
+  /** Whether the next attempt is to be under the vow, set under Plan until set aside: bound at the swarm to a shell banished before, at its next level (`vowNext`). */
+  readonly nextVow: boolean;
   /** The shell the next swarm goes to (spec 06, Between shells: Marking). */
   readonly mark: Mark;
   /** The slot for a second hive (spec 09, The second hive): null until it is bought. */
@@ -155,7 +155,7 @@ export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 
 export type AttemptField = 'honey' | 'pollen' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'abilities' | 'wax' | 'husks' | 'hive';
 
 /** A hive at rest (spec 09, The second hive): all that is its own, just as it was left, the shell it attempts and its plan for the hive after it among them. */
-export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vows' | 'nextVows' | 'mark'> {
+export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vow' | 'nextVow' | 'mark'> {
   readonly shell: ShellId;
   readonly next: Heroes['next'];
 }
@@ -173,20 +173,19 @@ export interface SecondSlot {
 /** The honey an attempt on `id` starts with: the shell's own where play has set it (ADR 0019), else `honey.start`. */
 export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
 
-/** The bees an attempt on `id` starts with, before Ascesis's: the shell's own where play has set it, else `brood.start`. */
+/** The bees an attempt on `id` starts with: the shell's own where play has set it, else `brood.start`. */
 export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.bees ?? TUNING.brood.start;
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
  * the shell's starting honey (`attemptHoney`), no wax (its husks never strike the ground it begins on) and its first surge due, no
  * building raised (the Heart stands at level 0), no cell levels, Works or combs, no Hero, no ability, a
- * new hive of `brood` bees, all of them workers, and no reliquary taken. The
+ * new hive of the shell's bees, all of them workers, and no reliquary taken. The
  * swarm clears exactly these, and a new
- * game starts with them; the swarm's arrival passes Ascesis's
- * smaller brood (`begin`).
+ * game starts with them. The shell is as a vow at `vow` leaves it (`underVow`).
  */
-export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(id)): Pick<GameState, AttemptField> => {
-  const shell = shellById(id);
+export const attempt = (seed: number, id: ShellId, vow = 0): Pick<GameState, AttemptField> => {
+  const shell = underVow(shellById(id), vow);
   const map = layOut(seed, shell);
   return {
   honey: D(attemptHoney(id)),
@@ -202,7 +201,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(i
   groundworks: {},
   hero: null,
   abilities: [],
-  hive: { brood, trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], tally: NO_TALLY, reliquaries: [] },
+  hive: { brood: attemptBees(id), trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, returning: {}, changes: [], tally: NO_TALLY, reliquaries: [] },
   };
 };
 
@@ -242,8 +241,8 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   jelly: ZERO,
   queen: NO_QUEEN,
   heroes: NO_HEROES,
-  vows: NO_VOWS,
-  nextVows: NO_VOWS,
+  vow: 0,
+  nextVow: false,
   mark: 'highest',
   second: null,
   orders: DEFAULT_ORDERS,

@@ -40,8 +40,8 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 | Achievement | Deed | Built deed that also awards it | Rate it multiplies | Factor |
 | --- | --- | --- | --- | --- |
-| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the wax each chandler lays × (#349, #479; was the hive's recovery) | 1.05 |
-| **Triplex** | a shell defeated under all three vows at once | — | each soldier's strike × | 1.05 |
+| **Votum** | a shell defeated under a vow, at any level | `vowsFulfilled` not empty | the wax each chandler lays × (#349, #479; was the hive's recovery) | 1.05 |
+| **Triplex** | a shell defeated under a vow at III or higher *(all three vows at once until #623)* | — | each soldier's strike × | 1.05 |
 | **Iterum** | a shell defeated a second time | — | honey each worker makes × | 1.05 |
 | **Transitus** | Choronzon defeated | `abyssCrossed` | the hatching × | 1.05 |
 | **Corona** | Thaumiel defeated | — | the breather's rate × | 1.05 |

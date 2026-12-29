@@ -25,13 +25,13 @@ describe('the Goal (spec 03, The Goal)', () => {
     // The same deposit held as above, but with Propylaia behind it: a swarm cleared the buildings, and the comb no longer teaches anything.
     const rich = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }), 0);
     expect(goal(rich)).toBe('Raise a comb on a deposit');
-    const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] } };
+    const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] } };
     expect(goal(later)).toBe("Banish Galleria");
   });
 
   it('names the swarm and where it flies once the hive holds the shell’s heart, its cells left or none (spec 06, Between shells; #577)', () => {
     const fell = crafted({ [LILITH_HEART]: { side: 'hive' } });
-    const fallenOnce = { ...fell, ladder: { ...fell.ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
+    const fallenOnce = { ...fell, ladder: { ...fell.ladder, defeats: [{ shell: 'lilith' as const, vow: 0, credited: 0 }] } };
     expect(goal(fallenOnce)).toBe('Swarm to Braula');
     expect(goal({ ...fallenOnce, mark: 'lilith' })).toBe('Swarm to Galleria');
   });

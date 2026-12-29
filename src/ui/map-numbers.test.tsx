@@ -12,7 +12,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { advance, unrestReadout, initialState, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { armed, alsoHeld, army, broodOf, LILITH_HEART, trained } from '../engine/ground.test-helper';
+import { armed, alsoHeld, army, broodOf, crafted, LILITH_HEART, trained } from '../engine/ground.test-helper';
 
 function draw(state: GameState) {
   const root = document.createElement('div');
@@ -106,6 +106,18 @@ describe('nothing but the two numbers is text on the map (#367)', () => {
 describe('the map’s accessible text says what its marks say (#367)', () => {
   const named = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.getAttribute('aria-label');
 
+  it('writes the time before a fallen demon comes back over its mark, and nothing where the ground round it is all held (#623)', () => {
+    const under = (...held: string[]) => {
+      const s = crafted(Object.fromEntries(held.map((k) => [k, { side: 'hive' as const }])));
+      return draw({ ...s, vow: 6, hive: { ...s.hive, returning: { '6,0': 299 } } }).querySelector('svg.map [data-cell="6,0"]')!;
+    };
+    const cell = under('6,0');
+    expect(cell.querySelector('text.falls')!.textContent).toBe('299');
+    expect(cell.querySelector('.demon')).not.toBeNull();
+    expect(cell.getAttribute('aria-label')).toContain('its demon, buer, comes back in 299 s');
+    expect(under('6,0', '7,0', '5,0', '6,1', '6,-1', '7,-1', '5,1').querySelector('text.falls')).toBeNull();
+  });
+
   it('names a held cell’s level, walls, husk and bees', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '1,1')).toMatch(/^Cell · the hive’s · depth 2 · level 2 · 3 of 3 walls/);
@@ -118,8 +130,8 @@ describe('the map’s accessible text says what its marks say (#367)', () => {
     const root = draw(lilithMidAttempt());
     expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
     expect(named(root, LILITH_HEART)).toBe('Galleria’s heart · depth 17 · unrest 1 of 15 · next surge in 0:42');
-    // Under Vigil II the shell's unrest starts 4 higher, and reaches 4 further.
-    expect(named(draw({ ...lilithMidAttempt(), vows: { vigil: 2 } }), LILITH_HEART)).toMatch(/^Galleria’s heart · depth 17 · unrest 5 of 19 · /);
+    // Under the vow at II the shell's unrest starts 4 higher, and reaches 4 further.
+    expect(named(draw({ ...lilithMidAttempt(), vow: 2 }), LILITH_HEART)).toMatch(/^Galleria’s heart · depth 17 · hold 0% · unrest 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
     for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+ s · soldiers striking \d of \d/);

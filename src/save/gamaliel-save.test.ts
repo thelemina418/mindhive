@@ -16,6 +16,7 @@ import { advanceTo, unrest, unrestReadout, depthOf, frontWalls, fullShellHold, h
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
+import { withOneVow } from './one-vow-migration';
 import { everyHero, fakeStorage, KEY } from './store.test-helper';
 
 /**
@@ -28,7 +29,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v41-breather.save.
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const planeted = withPlanets(before) as Record<string, any>;
-const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
+const kept = withOneVow({ ...planeted, ladder: everyHero(planeted.ladder) }) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 const changed = (change: (state: Record<string, any>) => void): string => {
   const blob = JSON.parse(TEXT);

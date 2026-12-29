@@ -4,14 +4,23 @@
  * for its length. Each step passes on what it does not recognise, for the
  * shape check to reject.
  */
-import { isVowId, type Vows } from '../engine/engine';
 import { isPlain } from './shape';
+
+/** The three vows, as saves from version 28 to 61 keep them by level (#623 made them one). */
+const OLD_VOWS: readonly unknown[] = ['adamant', 'vigil', 'ascesis'];
+
+/** Whether `vows` are the three at their levels, as saves from version 28 to 61 keep them: each whole, from I to III. */
+export const isLeveled = (vows: unknown): vows is Readonly<Record<string, number>> =>
+  isPlain(vows) && Object.entries(vows).every(([v, n]) => OLD_VOWS.includes(v) && Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 3);
+
+/** The steps of unrest a level of Vigil gave. */
+export const vigilSteps = (vows: unknown): number => (isPlain(vows) && typeof vows.vigil === 'number' ? 2 * vows.vigil : 0);
 
 /** The vow Vigil replaced, as saves before version 28 name it. */
 const OLD_VIGIL = 'unwalled';
 
-/** Whether `vow` names a vow as saves before version 28 kept them: one of today's, or the one Vigil replaced. */
-export const isOldVow = (vow: unknown): boolean => vow === OLD_VIGIL || isVowId(vow);
+/** Whether `vow` names a vow as saves before version 28 kept them: one of the three, or the one Vigil replaced. */
+export const isOldVow = (vow: unknown): boolean => vow === OLD_VIGIL || OLD_VOWS.includes(vow);
 
 /**
  * A list of vows as saves before version 28 kept them, each at level I,
@@ -24,13 +33,9 @@ export function leveled(list: unknown): unknown {
 
 /**
  * Whether `vows` are vows as a migration before version 28 may meet them: a
- * list of ids as saves before it kept them, or vows at their levels, as a
- * state written with today's engine holds them.
+ * list of ids as saves before it kept them, or vows at their levels.
  */
 export const isOldVows = (vows: unknown): boolean => (Array.isArray(vows) ? vows.every(isOldVow) : isPlain(vows));
-
-/** `vows`, which `isOldVows` passed, at their levels for `begin`, which a migration before version 28 calls. */
-export const vowsOfOld = (vows: unknown): Vows => leveled(vows) as Vows;
 
 /** A defeat or a completion with its vows at their levels. */
 const fellUnder = (d: unknown): unknown => (isPlain(d) ? { ...d, vows: leveled(d.vows) } : d);

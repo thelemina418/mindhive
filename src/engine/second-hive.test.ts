@@ -70,7 +70,7 @@ describe('beginning a second hive', () => {
     const begun = then(s, { type: 'beginSecond' });
     expect([begun.ladder.shell, resting(begun).shell]).toEqual(['lilith', 'gamaliel']);
     expect(begun.hive.played).toBe(0);
-    expect(resting(begun)).toMatchObject({ map: s.map, hive: s.hive, honey: s.honey, buildings: s.buildings, mark: 'highest', nextVows: {}, next: null });
+    expect(resting(begun)).toMatchObject({ map: s.map, hive: s.hive, honey: s.honey, buildings: s.buildings, mark: 'highest', nextVow: false, next: null });
     expect(begun.map.seed).not.toBe(s.map.seed);
     // Royal jelly, Queen powers, renown and the ladder's record are the player's.
     expect([begun.jelly, begun.queen, begun.ladder.defeats, begun.heroes.trees]).toEqual([s.jelly, s.queen, s.ladder.defeats, s.heroes.trees]);

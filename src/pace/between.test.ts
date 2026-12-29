@@ -33,7 +33,7 @@ describe('the plain player between shells (spec 06, Between shells: The plain pl
     expect(bought).toEqual([]);
     expect(toNumber(state.jelly)).toBe(4);
     expect(state.mark).toBe('highest');
-    expect(state.nextVows).toEqual({});
+    expect(state.nextVow).toBe(false);
   });
 
   it('retakes the shell just beaten for the farming check: marked by hand and swarmed to', () => {

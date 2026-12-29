@@ -4,8 +4,9 @@
 
 > **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
 >
-> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum; the vows' hardships, their levels, how those open, and Legion.
+> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum.
 > - **Replaced by spec 09** (built by #480): the four Queen powers, by one a lever; what a vow pays, and that it is taken only on a shell already beaten, for one attempt; the vows' part in a reliquary and a completion; every virtue but Regnum. The act called scouting is called marking, here too.
+> - **Replaced by one vow** (#623; spec 09, **Made exact: one vow, in rising levels**): the three vows and Legion, their levels and how those open. What is said of them here is history.
 > - **Taken out by #474**: the kit, Temenos, every virtue but Regnum, and the paths' virtues as built, with their sections here. A vow, a bounty and jelly still work as **Between shells** and **Vows** say.
 > - **Parked** (`docs/design/parked.md`): Aeons, Arcana and instincts, The paths' virtues, Demons in the Aeons. Nothing of them is in the code. Where they name a virtue, a blessing, a talisman, an option, the kit or Temenos, they name what was cut after they were designed.
 

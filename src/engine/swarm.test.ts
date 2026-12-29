@@ -27,7 +27,7 @@ const swarmedOn = (): GameState => swarmAt(fallenLilith());
  */
 function standing(): GameState {
   const s = { ...alsoHeld(saved(80), '2,0', '2,-1'), wax: { '2,0': 1e6, '2,-1': 1e6 } };
-  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }], completions: [], reliquaries: {} };
+  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vow: 0, credited: 0 }], completions: [], reliquaries: {} };
   const at = s.clock!;
   const tended = acted(
     bought({ ...s, ladder }, ['nursery', 'armoury', 'lodge'], at),
@@ -174,12 +174,12 @@ describe('marking (spec 06, Between shells)', () => {
 });
 
 describe('the next hive’s bounty (#589)', () => {
-  it('is what its shell would pay, under the vows taken for it', () => {
+  it('is what its shell would pay, under the vow taken for it', () => {
     expect(nextBounty({ ...lastCell(), mark: 'lilith' })).toBe(30);
     const { ladder } = lastCell();
-    const beaten = { ...lastCell(), mark: 'lilith' as const, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vows: {}, credited: 0 }] } };
+    const beaten = { ...lastCell(), mark: 'lilith' as const, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vow: 0, credited: 0 }] } };
     expect(nextBounty(beaten)).toBe(8);
-    // A vow not fulfilled there pays a quarter of the first bounty over it.
-    expect(nextBounty({ ...beaten, nextVows: { adamant: 1 } })).toBe(8 + 8);
+    // Its vow at I pays half the first bounty of the shell a place up, over it.
+    expect(nextBounty({ ...beaten, nextVow: true })).toBe(8 + 30);
   });
 });

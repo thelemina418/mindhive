@@ -64,7 +64,7 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     expect(first.ladder.defeats.at(-1)!.shell).toBe('choronzon');
     expect(jelly(first)).toBe(11520);
     const s = left('choronzon');
-    const again = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'choronzon' as const, vows: {}, credited: 0 }] } };
+    const again = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'choronzon' as const, vow: 0, credited: 0 }] } };
     // 11,520 × 0.25.
     expect(jelly(advance(again, 1, 'breather'))).toBe(2880);
     // Satariel's is its place's alone: 30 × 2^8.

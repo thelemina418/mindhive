@@ -5,7 +5,7 @@
  * or orders don't fit is passed on for the shape check to
  * reject.
  */
-import { AIMS, begin, begunWithRegnum, CONCEPTS, FLAGGED, isShellId, NO_VOWS, type GameState, type Orders } from '../engine/engine';
+import { AIMS, begin, begunWithRegnum, CONCEPTS, FLAGGED, isShellId, type GameState, type Orders } from '../engine/engine';
 import { decode, encode } from './codec';
 import { isPlain } from './shape';
 
@@ -36,8 +36,8 @@ export function withLevers(state: unknown): unknown {
   const orders = kept(state.orders);
   if (!isShellId(shell) || !Array.isArray(defeats) || !defeats.every(isPlain) || typeof seed !== 'number' || orders === null) return state;
   const { strength: _strength, sites: _sites, buildingLevels: _levels, propolisHeld: _held, ...rest } = state;
-  const begun = begin({ map: { seed }, orders }, shell, NO_VOWS);
-  const afresh = begunWithRegnum({ ...(decode(rest) as GameState), ...begun, vows: NO_VOWS });
+  const begun = begin({ map: { seed }, orders }, shell);
+  const afresh = begunWithRegnum({ ...(decode(rest) as GameState), ...begun, vow: 0 });
   const unstarted = (holder: unknown): unknown => (isPlain(holder) ? (({ half: _half, from: _from, ...others }) => others)(holder) : holder);
   const { grimoire } = state;
   return {
@@ -45,6 +45,7 @@ export function withLevers(state: unknown): unknown {
     session: isPlain(state.session) ? { ...(unstarted(state.session) as object), from: null } : state.session,
     report: unstarted(state.report),
     grimoire: isPlain(grimoire) ? { ...grimoire, seen: known(grimoire.seen, CONCEPTS), flagged: known(grimoire.flagged, FLAGGED) } : grimoire,
+    vows: {},
     beganAgain: 'owed',
   };
 }

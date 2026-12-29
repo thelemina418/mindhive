@@ -8,8 +8,8 @@
 import { add, D, gt, ZERO } from './num';
 import { CHORONZON, PROPYLAIA_PLACE, shellById, shellOf, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { vowPays } from './vows';
-import { VOWS, type Defeat, type GameState, type VowId, type Vows } from './state';
+import { vowKept } from './vows';
+import { type Defeat, type GameState } from './state';
 
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
@@ -35,21 +35,21 @@ const inFull = (shell: Shell): number => TUNING.bounty.base * TUNING.bounty.grow
 /** `shell`'s first bounty, in whole jelly. */
 export const firstBounty = (shell: Shell): number => Math.round(inFull(shell));
 
-/** The royal jelly `vow` at `level` adds on `shell`, with `defeats` already recorded: a share of its first bounty for each level first fulfilled there (`vowPays`), in whole jelly. */
-export const vowBounty = (shell: Shell, defeats: readonly Defeat[], vow: VowId, level: number): number => Math.round(vowPays(defeats, shell.id, vow, level) * firstBounty(shell));
+/** The royal jelly the vow's `level` pays on `shell`, once: `vows.pays` of the first bounty at the place it then holds as, that many up the ladder (the Abyss's burst left out), in whole jelly. */
+export const vowBounty = (shell: Shell, level: number): number => (level <= 0 ? 0 : Math.max(1, Math.round(TUNING.vows.pays * TUNING.bounty.base * TUNING.bounty.growth ** (shell.place + level))));
 
 /**
- * The royal jelly `shell` pays on a defeat under `vows`, with `defeats`
+ * The royal jelly `shell` pays on a defeat under a vow at `vow`, with `defeats`
  * already recorded (spec 09, What lasts): the shell's first bounty, × `repeat` for
- * each defeat before, rounded; and over it what each of `vows` pays (`vowBounty`).
+ * each defeat before, rounded; and over it what that level pays, first kept there (`vowBounty`).
  */
-export function bounty(shell: Shell, defeats: readonly Defeat[], vows: Vows): number {
+export function bounty(shell: Shell, defeats: readonly Defeat[], vow = 0): number {
   const before = defeatsOf(defeats, shell.id);
-  return Math.round(inFull(shell) * TUNING.bounty.repeat ** before) + VOWS.reduce((n, vow) => n + vowBounty(shell, defeats, vow, vows[vow] ?? 0), 0);
+  return Math.round(inFull(shell) * TUNING.bounty.repeat ** before) + (vow > (vowKept(defeats, shell.id) ?? 0) ? vowBounty(shell, vow) : 0);
 }
 
-/** What the shell attempted now pays when its heart is taken, under the attempt's vows. */
-export const bountyNow = (state: GameState): number => bounty(shellOf(state), state.ladder.defeats, state.vows);
+/** What the shell attempted now pays when its heart is taken, under the attempt's vow. */
+export const bountyNow = (state: GameState): number => bounty(shellOf(state), state.ladder.defeats, state.vow);
 
 /** The place in `ladder.defeats` of the shell attempted's last fall: the hive's own, where it has fallen. The other hive's may have come since, on another shell. */
 export const fallOf = ({ ladder }: Pick<GameState, 'ladder'>): number => ladder.defeats.map((d) => d.shell).lastIndexOf(ladder.shell);
@@ -57,12 +57,12 @@ export const fallOf = ({ ladder }: Pick<GameState, 'ladder'>): number => ladder.
 /** What the defeat at `index` of `defeats` paid. */
 export function paid(defeats: readonly Defeat[], index: number): number {
   const d = defeats[index]!;
-  return bounty(shellById(d.shell), defeats.slice(0, index), d.vows);
+  return bounty(shellById(d.shell), defeats.slice(0, index), d.vow);
 }
 
 /** `state` with the shell attempted now defeated: the defeat recorded and its bounty paid. Called by `play` the step its heart is taken. */
 export function defeat(state: GameState): Pick<GameState, 'ladder' | 'jelly'> {
-  const entry: Defeat = { shell: state.ladder.shell, vows: state.vows, credited: state.credited, ...(state.hero === null ? {} : { hero: state.hero.id }) };
+  const entry: Defeat = { shell: state.ladder.shell, vow: state.vow, credited: state.credited, ...(state.hero === null ? {} : { hero: state.hero.id }) };
   return { ladder: { ...state.ladder, defeats: [...state.ladder.defeats, entry] }, jelly: add(state.jelly, D(bountyNow(state))) };
 }
 
@@ -81,6 +81,6 @@ export const completed = (state: GameState, shell: ShellId): boolean => state.la
 /** `state` with the shell attempted now completed: the completion recorded, and on its first its royal jelly paid. Called by `play` the step the shell's last cell is taken. */
 export function complete(state: GameState): Pick<GameState, 'ladder' | 'jelly'> & { readonly paid: number } {
   const paid = completed(state, state.ladder.shell) ? 0 : completionPays(shellOf(state));
-  const entry: Defeat = { shell: state.ladder.shell, vows: state.vows, credited: state.credited };
+  const entry: Defeat = { shell: state.ladder.shell, vow: state.vow, credited: state.credited };
   return { ladder: { ...state.ladder, completions: [...state.ladder.completions, entry] }, jelly: add(state.jelly, D(paid)), paid };
 }

@@ -57,7 +57,7 @@ describe('what would move the front', () => {
     expect(workingNow(s).armoury.room).toBe(0);
     expect(unstall(s)).toEqual({ raise: 'armoury', levels: 1 });
     // The shell's cells harder to beat: more levels, and one fewer would not do.
-    const hard: GameState = { ...propylaia(1, workingNow(propylaia(1)).armoury.room), vows: { adamant: 7 } };
+    const hard: GameState = { ...propylaia(1, workingNow(propylaia(1)).armoury.room), vow: 1 };
     const by = unstall(hard) as { raise: 'armoury'; levels: number };
     expect(by.raise).toBe('armoury');
     const full = (levels: number): GameState => {
@@ -72,7 +72,7 @@ describe('what would move the front', () => {
   });
 
   it('is nothing where no number near would do it', () => {
-    const s = { ...propylaia(0), vows: { adamant: 60 } };
+    const s = { ...propylaia(0), vow: 6 };
     expect(front(s).length).toBeGreaterThan(0);
     expect(unstall(s)).toBeNull();
     expect(TUNING.stall.levels).toBeGreaterThan(0);

@@ -18,6 +18,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { TUNING } from '../engine/tuning';
+import { withOneVow } from './one-vow-migration';
 import { BUILT_V30, everyHero, fakeStorage, KEY } from './store.test-helper';
 
 const MIN = 60_000;
@@ -71,7 +72,7 @@ const TEXT = readFileSync(join(import.meta.dirname, 'fixtures/v40-mid-session.sa
 const before = decode(JSON.parse(TEXT).state) as Record<string, any>;
 /** The fixture as version 47 gives its sessions to planets (`planet-save.test.ts`), for what else was kept. */
 const planeted = withPlanets(before) as Record<string, any>;
-const kept: Record<string, any> = { ...planeted, ladder: everyHero(planeted.ladder) };
+const kept = withOneVow({ ...planeted, ladder: everyHero(planeted.ladder) }) as Record<string, any>;
 const load = (text: string = TEXT): GameState | null => createSaveStore(fakeStorage({ [KEY]: text })).load();
 
 /** The fixture with its state changed by `change`. */
@@ -117,7 +118,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
 
   it('counts a defeat under a vow at what its level pays now', () => {
     const s = load(changed((x) => ((x.jelly = encode(D(0))), (x.queen = { fecund: 0, viaticum: 0, quickening: 0 }), x.ladder.defeats.push({ shell: 'propylaia', vows: { adamant: 1 }, credited: 15000 }))))!;
-    expect(s.jelly).toEqual(D(51 + 8));
+    expect(s.jelly).toEqual(D(51 + 4 + 15));
   });
 
   it('marks the shell that was scouted, its Grimoire entry read still read', () => {
@@ -130,10 +131,10 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     expect(load(changed((x) => (x.scout = 'kether')))).toBeNull();
   });
 
-  it('keeps the vows bound to the attempt under way, and those taken for the next', () => {
+  it('plays on bound to no vow, the one taken for the next still taken (version 62)', () => {
     const s = load()!;
-    expect([s.vows, s.nextVows]).toEqual([{ adamant: 1, vigil: 1 }, { adamant: 1 }]);
-    expect(vowReadout(s).shell).toBe('Galleria');
+    expect([s.vow, s.nextVow]).toEqual([0, true]);
+    expect(vowReadout(s).shell).toBe('lilith');
   });
 
   it('keeps all the rest exactly: the hive and all real time', () => {
@@ -154,7 +155,7 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     const was = (key: string) => (fullShellHold(lilith, key).toNumber() * 1000 * 1.055 ** depthOf(lilith, key)) / (base * growth ** depthOf(lilith, key)) * (key === heartOf(lilith) ? 1.5 / heart : 1);
     const cells = Object.fromEntries(Object.entries(fresh.map.cells).map(([key, c]) => [key, c.side === 'hive' ? c : { ...c, hold: D(was(key) * (key === worn ? 0.5 : 1)) }]));
     const old = { ...fresh, map: { ...fresh.map, cells }, husks: { ...fresh.husks, next: 300 } };
-    const loaded = load(JSON.stringify({ ...JSON.parse(saved(old)), version: 40 }))!;
+    const loaded = load(JSON.stringify({ ...JSON.parse(saved({ ...old, vows: {}, nextVows: {} } as GameState)), version: 40 }))!;
     for (const [key, c] of Object.entries(loaded.map.cells)) if (c.side === 'shell') expect(c.hold.toNumber() / fullShellHold(lilith, key).toNumber(), key).toBeCloseTo(key === worn ? 0.5 : 1, 6);
     expect(loaded.husks.next).toBe(TUNING.played.lilith!.surges!.every);
   });

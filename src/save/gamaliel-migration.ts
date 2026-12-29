@@ -4,7 +4,8 @@
  * with her surges. Apart from `migrations.ts` for its length. What doesn't
  * fit is passed on for the shape check to reject.
  */
-import { unrestOf, demonsOf, huskTakes, isShellId, regnumReach, shellById, type GameState } from '../engine/engine';
+import { vigilSteps } from './vigil-migration';
+import { unrestOf, demonsOf, huskTakes, isShellId, regnumReach, shellById } from '../engine/engine';
 import { MAGIC_HOLDS } from './magic-migration';
 import { attemptOn, reheld, sending } from './reheld';
 import { isPlain, type Plain } from './shape';
@@ -17,7 +18,7 @@ function rewalled(state: Plain): unknown {
   const on = attemptOn(state, 'gamaliel');
   if (on === null || !isPlain(state.wax) || !isPlain(state.vows) || on.shell.surges === null) return state.wax;
   const regnum = Array.isArray(state.regnum) ? state.regnum.filter((k): k is string => typeof k === 'string' && k in on.cells) : [];
-  const unrest = unrestOf(on.shell, on.cells, state.vows as GameState['vows'], regnumReach(on.shell, regnum));
+  const unrest = unrestOf(on.shell, on.cells, regnumReach(on.shell, regnum)) + vigilSteps(state.vows);
   const by = huskTakes(on.shell.surges, unrest) / Math.round(TOOK.takes * TOOK.harder ** unrest);
   return Object.fromEntries(Object.entries(state.wax).map(([key, wax]) => [key, typeof wax === 'number' ? wax * by : wax]));
 }

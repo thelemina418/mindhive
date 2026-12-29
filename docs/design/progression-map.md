@@ -58,8 +58,8 @@ Deeds win achievements (spec 08, Settled): each a one-time deed, never a total, 
 
 | Achievement | Deed | Built deed that also awards it | Rate it multiplies |
 |---|---|---|---|
-| Votum | a shell defeated under at least one vow | a vow fulfilled | the hive's recovery ×1.05 |
-| Triplex | a shell defeated under all three vows at once | — | each soldier's strike ×1.05 |
+| Votum | a shell defeated under a vow, at any level | a vow fulfilled | the hive's recovery ×1.05 |
+| Triplex | a shell defeated under a vow at III or higher | — | each soldier's strike ×1.05 |
 | Iterum | a shell defeated a second time | — | honey each worker makes ×1.05 |
 | Transitus | Choronzon defeated | the Abyss crossed | the hatching ×1.05 |
 | Corona | Thaumiel defeated | — | the breather's rate ×1.05 |

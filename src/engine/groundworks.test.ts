@@ -178,7 +178,7 @@ describe('losing a Work', () => {
   });
 
   it('goes at the swarm', () => {
-    const s = stands({ ...hive(6), ladder: { ...hive(6).ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 1 }] } }, '1,0', 'granary');
+    const s = stands({ ...hive(6), ladder: { ...hive(6).ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 1 }] } }, '1,0', 'granary');
     expect(swarm(s).groundworks).toEqual({});
   });
 

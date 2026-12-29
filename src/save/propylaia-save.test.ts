@@ -18,8 +18,8 @@ const hers: GameState = (() => {
     ladder: {
       shell: 'propylaia',
       defeats: [
-        { shell: 'propylaia', vows: {}, credited: 3600 },
-        { shell: 'propylaia', vows: {}, credited: 7200 },
+        { shell: 'propylaia', vow: 0, credited: 3600 },
+        { shell: 'propylaia', vow: 0, credited: 7200 },
       ],
       completions: [],
       reliquaries: {},

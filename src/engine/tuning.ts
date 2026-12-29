@@ -262,16 +262,13 @@ export const TUNING = {
   /** The slot for a second hive (spec 09, The second hive; #602): the royal jelly it costs, once. A first guess. */
   second: { price: 45 },
   /**
-   * Vows (spec 06, Vows in levels; spec 09, What lasts): each is taken on a
-   * shell already beaten, at a level from 1 to `levels`, and the three cost
-   * about alike at level 1 (#480). Each level of Adamant multiplies the
-   * shell's recovery by `recovery`, of Ascesis the starting brood and the
-   * hatching by `brood`, compounding; each of Vigil starts the shell's unrest `unrest`
-   * steps higher. Each level also gives up `queen` of the levels of the Queen
-   * powers its vow binds (`boundQueen`), so a shell outgrown resists again (#608).
-   * A level first fulfilled on a shell pays that shell's first bounty × `pays`, by level.
+   * The vow (`vows.ts`; #623): `demons` more stand at its first level and
+   * again at its fourth; the shell's unrest starts `unrest` steps higher; its
+   * ground recovers × `recovery`; and a fallen demon comes back after
+   * `returns` seconds, unless the hive holds every cell beside it. A level
+   * pays `pays` of the first bounty at the place the shell then holds as.
    */
-  vows: { recovery: 1.4, brood: 0.65, unrest: 2, queen: 0.25, pays: [0.25, 0.75, 2], levels: 3 },
+  vows: { demons: 2, unrest: 4, recovery: 1.5, returns: 300, pays: 0.5 },
   /**
    * The brood (spec 09, Bees): an attempt starts with `start` bees, all of
    * them workers, unless the shell has its own (`played`), and grows by `hatch` bees/s before the

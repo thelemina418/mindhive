@@ -44,7 +44,7 @@ describe('the shell’s completion (spec 06, Between shells)', () => {
 
   it('pays the same under a vow: a level pays in the bounty alone (spec 09, What lasts)', () => {
     const s = climbedTo('samael');
-    const under = sessionFrom({ ...s, vows: { adamant: 1 } }, 0, 15);
+    const under = sessionFrom({ ...s, vow: 1 }, 0, 15);
     // Samael's first bounty, 120, × 0.5.
     expect(under.hive.tally.completionJelly).toBe(60);
   });

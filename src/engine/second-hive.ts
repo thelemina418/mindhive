@@ -1,7 +1,7 @@
 /**
  * The second hive (spec 09, The second hive; ADR 0040; #602): a slot bought
  * once with royal jelly holds a hive at rest beside the one that plays. At
- * rest nothing of it changes. Each has its own shell, Hero, vows, honey,
+ * rest nothing of it changes. Each has its own shell, Hero, vow, honey,
  * bees, buildings, Works, unrest and plan for the hive after it, and the two
  * never share a shell or a Hero; royal jelly, Queen powers, renown and all
  * else is the player's, and both hives'. They change places by hand in
@@ -17,7 +17,7 @@ import { fallOf } from './ladder';
 import { heldNow } from './replay';
 import { reportStart } from './report';
 import { arrive, fliesTo, nextSeed, playsOn } from './swarm';
-import { NO_VOWS, type FirstHalf, type GameState, type RestingHive, type SwapsAt } from './state';
+import { type FirstHalf, type GameState, type RestingHive, type SwapsAt } from './state';
 import { TUNING } from './tuning';
 
 /** The royal jelly the slot costs. */
@@ -33,11 +33,11 @@ export const mayBuySlot = (state: GameState): boolean => offersSlot(state) && gt
 export const buySlot = (state: GameState): GameState => ({ ...state, jelly: sub(state.jelly, slotPrice()), second: { hive: null, swapsAt: 'fall', slot: 0 } });
 
 /** `state` as its hive rests: all that is its own. */
-export const atRest = ({ ladder, heroes, vows, nextVows, mark, orders, honey, pollen, map, buildings, combs, regnum, woken, levels, groundworks, hero, abilities, wax, husks, hive }: GameState): RestingHive => ({
+export const atRest = ({ ladder, heroes, vow, nextVow, mark, orders, honey, pollen, map, buildings, combs, regnum, woken, levels, groundworks, hero, abilities, wax, husks, hive }: GameState): RestingHive => ({
   shell: ladder.shell,
   next: heroes.next,
-  vows,
-  nextVows,
+  vow,
+  nextVow,
   mark,
   orders,
   honey,
@@ -84,19 +84,19 @@ export const secondTo = (state: GameState): ShellId => fliesTo(state, state.ladd
  */
 export function planningSecond(state: GameState): GameState {
   if (!mayBeginSecond(state)) return state;
-  return { ...state, mark: secondTo(state), hero: null, vows: NO_VOWS, ladder: { ...state.ladder, shell: PROPYLAIA_ID }, second: { ...state.second!, hive: atRest(state) } };
+  return { ...state, mark: secondTo(state), hero: null, vow: 0, ladder: { ...state.ladder, shell: PROPYLAIA_ID }, second: { ...state.second!, hive: atRest(state) } };
 }
 
 /**
  * `state` with a second hive begun as it was planned (the shell marked, the
- * vows taken and the Hero planned), playing in the empty slot, the first at rest as it stood
+ * vow taken and the Hero planned), playing in the empty slot, the first at rest as it stood
  * with its plan begun afresh. The Hero who leads the first stays with it: a
  * second with no other planned begins with none, and one may be chosen in
  * the tending it begins in.
  */
 export function beginSecond(state: GameState): GameState {
   if (!mayBeginSecond(state)) return state;
-  const first = atRest({ ...state, mark: 'highest', nextVows: NO_VOWS, heroes: { ...state.heroes, next: null } });
+  const first = atRest({ ...state, mark: 'highest', nextVow: false, heroes: { ...state.heroes, next: null } });
   // Its ground is laid out from a seed of its own: the first hive's next swarm takes the one after the first's.
   const apart: GameState = { ...state, hero: null, map: { ...state.map, seed: toSeed(nextSeed(state.map.seed) ^ 0x2545f491) }, second: { ...state.second!, hive: first, slot: otherSlot(state.second!.slot) } };
   return arrive(apart, secondTo(state));

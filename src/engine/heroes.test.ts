@@ -9,7 +9,7 @@ import { alsoHeld, armed, crafted, held, raised, trained } from './ground.test-h
 const MIN = 60;
 const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
 /** Propylaia's gate opened, so Heroes are met, and each won and grown in full. */
-const opened = (s: GameState): GameState => ({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+const opened = (s: GameState): GameState => ({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } });
 /** Lilith with two rings of ground, wanting no more bees of a caste than it has. */
 const ground = (brood = 200): GameState => opened(alsoHeld(crafted({}, brood), '2,0', '1,1', '2,-1'));
 const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { ...s.hive.trained } } });
@@ -54,7 +54,7 @@ describe('choosing a Hero', () => {
   });
 
   it('leads the next hive too, every ability ready', () => {
-    const open = { ...off(s, 'stillness'), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }, { shell: 'lilith' as const, vows: {}, credited: 0 }] } };
+    const open = { ...off(s, 'stillness'), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }, { shell: 'lilith' as const, vow: 0, credited: 0 }] } };
     const next = swarm(open);
     expect(next.ladder.shell).not.toBe('lilith');
     expect(next.hero).toEqual({ ...led(s, 'stillness').hero });

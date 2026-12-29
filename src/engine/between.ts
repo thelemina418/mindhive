@@ -9,7 +9,8 @@
  */
 import { cellWork, levelIn } from './cell-levels';
 import { ZERO, type Num } from './num';
-import { play, stepShare } from './play';
+import { stepShare } from './hive-state';
+import { play } from './play';
 import type { GameState } from './state';
 import { frontWalls } from './walls';
 import { workAsks } from './work-rules';
