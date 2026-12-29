@@ -1,16 +1,17 @@
 /**
- * The Almanac's planets (spec 10, part 1; ADR 0037): the seven in Tree order,
- * each a row of the panel's grammar (its symbol and name, a bar against the
- * fullest, its focus time), and under it, once there is any, today's time
- * against its intention. A row opens on its 30 days, its intention, and its
- * time by habit, each habit with a menu to rename, move or archive it, and a
- * new one's name. The archived habits are folded away at the end. Only focus
- * given to a planet is its time here: ☉'s is its own, not all of it.
+ * A planet's page in the Almanac (spec 10, part 1; #659), under the comb once
+ * its cell is pressed: its level and the way to the next, its focus time, its
+ * 30 days, its intention with today against it, and its time by habit, each
+ * habit with a menu to rename, move or archive it, a new one's name, and those
+ * archived. Only focus given to a planet is its time here: ☉'s is its own,
+ * not all of it, though its level is from all.
  */
 import { signal } from '@preact/signals';
+import { toNext } from './AlmanacComb';
+import { shownPlanet } from './almanacPlace';
 import { isIntention, levelOf, nameTaken, PLANET_SYMBOL, PLANETS, showsPlanets, type Action, type AlmanacLabel, type AlmanacPlanet, type GameState, type Habit, type Planet } from '../engine/engine';
-import { FocusBar, Strip, Symbol } from './AlmanacStats';
-import { span, wholeMinutes as minutes } from './format';
+import { Figures, FocusBar, Strip, sum, Symbol } from './AlmanacStats';
+import { span } from './format';
 
 /** The value of the form control an event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
@@ -35,10 +36,7 @@ interface Sends {
   now: () => number;
 }
 
-/** The planets whose rows are open: UI state, never saved. */
-export const openPlanets = signal<ReadonlySet<Planet>>(new Set());
-
-/** The new habit's name as typed, and the planet whose row it is typed in. UI state, never saved. */
+/** The new habit's name as typed, and the planet whose page it is typed on. UI state, never saved. */
 const newHabit = signal<{ planet: Planet; name: string } | null>(null);
 
 /** A new habit under `planet`: its name, then Create. A taken name is kept, with why beside it. */
@@ -119,82 +117,9 @@ function LabelLine({ label: l, state, dispatch, now }: Sends & { label: AlmanacL
   );
 }
 
-/** One planet's row, and what it opens on. */
-function PlanetRow({ planet: p, most, ...sends }: Sends & { planet: AlmanacPlanet; most: number }) {
-  const { state, dispatch, now } = sends;
-  const id = `intention-${p.planet}`;
-  const today = p.intention === null ? `${minutes(p.today)} min today` : `${minutes(p.today)} / ${p.intention} min today`;
-  return (
-    <li class="almanac-planet">
-      <details
-        open={openPlanets.value.has(p.planet)}
-        onToggle={(e) => {
-          const open = new Set(openPlanets.value);
-          if ((e.currentTarget as HTMLDetailsElement).open) open.add(p.planet);
-          else open.delete(p.planet);
-          if (open.size !== openPlanets.value.size) openPlanets.value = open;
-        }}>
-        <summary>
-          <span class="planet-label">
-            <Symbol planet={p.planet} /> {p.planet}
-            {showsPlanets(state) && <span class="planet-level"> level {levelOf(state, p.planet)}</span>}
-          </span>
-          <FocusBar share={most > 0 ? p.total / most : 0} planet={p.planet} />
-          <span class="value">{p.total > 0 ? span(p.total) : '–'}</span>
-          {/* Today, where there is an intention to fill or time in it: the numbers, then the same drawn. */}
-          {(p.intention !== null || p.today > 0) && (
-            <>
-              <span class="today">{today}</span>
-              {p.intention !== null && <FocusBar share={p.today / (p.intention * 60)} planet={p.planet} over={p.today >= p.intention * 60} />}
-            </>
-          )}
-        </summary>
-        <div class="planet-body">
-          {p.total > 0 && <Strip planet={p.planet} last7={p.last7} days={p.days} toCome={p.toCome} />}
-          <div class="planet-field">
-            <label class="label" for={id}>
-              Intention
-            </label>
-            <span class="control">
-              <input
-                id={id}
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                aria-label={`${p.planet} intention, minutes a day`}
-                value={editing(id) ? undefined : (p.intention ?? '')}
-                // Commits as typed, each whole number from 1 to 1440; an empty field clears the intention.
-                onInput={(e) => {
-                  const typed = typedIntention(valueOf(e));
-                  if (typed !== undefined) dispatch({ type: 'setIntention', planet: p.planet, minutes: typed, at: now() });
-                }}
-              />
-              <span>min a day</span>
-            </span>
-          </div>
-          <div class="planet-field habits-field">
-            <span class="label">Habits</span>
-            <div>
-              {p.labels.length > 0 && (
-                <ul class="habits" aria-label={`${p.planet} habits`}>
-                  {p.labels.map((l) => (
-                    <LabelLine key={l.id ?? ''} label={l} {...sends} />
-                  ))}
-                </ul>
-              )}
-              <NewHabit planet={p.planet} {...sends} />
-            </div>
-          </div>
-        </div>
-      </details>
-    </li>
-  );
-}
-
-/** The archived habits, folded away: each keeps the sessions it labels, and comes back with Restore. */
-function Archived({ state, dispatch, now }: Sends) {
-  const archived = state.habits.filter((h) => h.archived);
+/** The planet's archived habits, folded away: each keeps the sessions it labels, and comes back with Restore. */
+function Archived({ planet, state, dispatch, now }: Sends & { planet: Planet }) {
+  const archived = state.habits.filter((h) => h.archived && h.planet === planet);
   if (archived.length === 0) return null;
   return (
     <details class="archived">
@@ -202,7 +127,7 @@ function Archived({ state, dispatch, now }: Sends) {
       <ul>
         {archived.map((h) => (
           <li key={h.id}>
-            <span>{`${h.name} · ${PLANET_SYMBOL[h.planet]} ${h.planet}`}</span>
+            <span>{h.name}</span>
             <button type="button" class="quiet" aria-label={`Restore ${h.name}`} onClick={() => dispatch({ type: 'restoreHabit', habit: h.id, at: now() })}>
               Restore
             </button>
@@ -213,17 +138,67 @@ function Archived({ state, dispatch, now }: Sends) {
   );
 }
 
-export function Planets({ planets, ...sends }: Sends & { planets: readonly AlmanacPlanet[] }) {
-  const most = Math.max(0, ...planets.map((p) => p.total));
+/** Closes the page, the keys back on the cell that opened it. */
+function close(planet: Planet) {
+  shownPlanet.value = null;
+  document.querySelector<SVGElement>(`.comb-cell[data-planet="${planet}"]`)?.focus();
+}
+
+export function PlanetPage({ planet: p, ...sends }: Sends & { planet: AlmanacPlanet }) {
+  const { state, dispatch, now } = sends;
+  const id = `intention-${p.planet}`;
   return (
-    <section class="planets" aria-labelledby="almanac-planets">
-      <h3 id="almanac-planets">Planets</h3>
-      <ul class="planet-rows">
-        {planets.map((p) => (
-          <PlanetRow key={p.planet} planet={p} most={most} {...sends} />
-        ))}
-      </ul>
-      <Archived {...sends} />
+    <section class="planet-page" aria-labelledby="almanac-planet">
+      <div class="page-head">
+        <h3 id="almanac-planet">
+          <Symbol planet={p.planet} /> {p.planet}
+        </h3>
+        {showsPlanets(state) && <span class="fact">{`level ${levelOf(state, p.planet)} · ${toNext(state, p.planet)}${p.planet === 'Sun' ? ' · from all focus' : ''}`}</span>}
+        <button type="button" class="page-close" onClick={() => close(p.planet)}>
+          Close
+        </button>
+      </div>
+      <Figures
+        figures={[
+          ['All time', span(p.total)],
+          ['7 days', span(sum(p.last7))],
+          ['Today', span(p.today)],
+        ]}
+      />
+      {p.total > 0 && <Strip planet={p.planet} last7={p.last7} days={p.days} toCome={p.toCome} />}
+      <div class="planet-field">
+        <label class="label" for={id}>
+          Intention
+        </label>
+        <span class="control">
+          <input
+            id={id}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            aria-label={`${p.planet} intention, minutes a day`}
+            value={editing(id) ? undefined : (p.intention ?? '')}
+            // Commits as typed, each whole number from 1 to 1440; an empty field clears the intention.
+            onInput={(e) => {
+              const typed = typedIntention(valueOf(e));
+              if (typed !== undefined) dispatch({ type: 'setIntention', planet: p.planet, minutes: typed, at: now() });
+            }}
+          />
+          <span>min a day</span>
+        </span>
+        {p.intention !== null && <FocusBar share={p.today / (p.intention * 60)} planet={p.planet} over={p.today >= p.intention * 60} />}
+      </div>
+      <h4 class="label">Habits</h4>
+      {p.labels.length > 0 && (
+        <ul class="habits" aria-label={`${p.planet} habits`}>
+          {p.labels.map((l) => (
+            <LabelLine key={l.id ?? ''} label={l} {...sends} />
+          ))}
+        </ul>
+      )}
+      <NewHabit planet={p.planet} {...sends} />
+      <Archived planet={p.planet} {...sends} />
     </section>
   );
 }

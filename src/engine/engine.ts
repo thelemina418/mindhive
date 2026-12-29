@@ -73,7 +73,7 @@ export { edgePlaces, demonAt, demonsOf, demonSites, demonsFilled, buerOf, type D
 export { SLEEPERS, halvedBy, thinnedBy, robbedBy, thrownBy, sendersOf, wallsHeld, type Sender } from './demon-rules';
 export { demonReading, demonReadings, type DemonReading } from './demon-readouts';
 export { permits, waitsFor, type Intent, type Permit, type Wait } from './permits';
-export { almanac, almanacNow, dayView, type Almanac, type AlmanacDay, type AlmanacLabel, type AlmanacPlanet, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
+export { almanac, almanacNow, dayView, type Almanac, type AlmanacLabel, type AlmanacPlanet, type AlmanacRow, type AlmanacStats, type DayBlock, type DayView, type LocalDay } from './almanac';
 export { levelOf, levelProgress, levelThreshold, planetLevel, planetReadout, showsPlanets, type LevelProgress, type PlanetReadout } from './levels';
 export { breatherRate, huskPace, realSeconds, secondsAhead } from './rates';
 export { between, stepAhead, type Between } from './between';

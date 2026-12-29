@@ -18,7 +18,7 @@
           "oklch(85% 0.140 77)",
           "oklch(95% 0.121 77)"
         ],
-        "note": "The hive's cells, the bar under the open screen, the fill of the session's control, the Almanac's 30 days. The same on both sheets."
+        "note": "The hive's cells, the bar under the open screen, the fill of the session's control, the days of the Almanac's calendar. The same on both sheets."
       },
       "paint": {
         "role": "primary",

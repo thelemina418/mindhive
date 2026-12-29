@@ -127,7 +127,9 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 A planning view with no effect on the hive:
 
 - **Planets and their habits, intentions, and what history names**: spec 10, part 1.
-- **History**: sessions and breathers, each with its date and credited minutes.
+- **The planets as one comb** *(#659)*, ☉ in the middle, each its level and the way to the next. Under it all focus: all time, 7 days, today, the sessions and the longest, how it is split between the planets, and today against each intention. A planet pressed takes that room with its own.
+- **A calendar** *(#659, in place of the 30-day chart)*, a month at a time from the player's first day to today, weeks from Monday, each day filled by its focus, or by the pressed planet's alone.
+- **History, a day at a time** *(#659)*: today when the Almanac is opened, else the day pressed on the calendar. Its strip, and its sessions with when each began and its credited minutes; its breathers are listed once `Breathers` is pressed.
 
 Imported history (chunk 01) shows exactly as the rewrite's own.
 

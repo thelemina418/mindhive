@@ -38,6 +38,7 @@ describe('the Almanac', () => {
     // Its strip begins on the day of its first session, 8 days ago: 9 days come, 21 to come.
     expect(moon.days).toEqual([1500, 0, 0, 0, 0, 0, 0, 0, 1200]);
     expect(moon.toCome).toBe(21);
+    expect([...moon.perDay]).toEqual([['2026-11-28', 1500], ['2026-12-06', 1200]]);
   });
 
   it('breaks a planet’s time down by habit: its own first, then those it holds no longer, then the sessions with none', () => {
@@ -53,9 +54,8 @@ describe('the Almanac', () => {
   it('counts the whole of focus time in its stats, breathers apart', () => {
     const { stats } = almanac(game(history), utcDay);
     expect(stats).toMatchObject({ total: 6300, week: 4800, today: 1800, sessions: 4, longest: 3000 });
-    expect(stats.days.map((d) => d.day)).toEqual(['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
-    expect(stats.days.at(-1)).toEqual({ day: '2026-12-06', seconds: 1800 });
-    expect(stats.toCome).toBe(21);
+    expect([...stats.perDay]).toEqual([['2026-11-28', 1500], ['2026-12-05', 3000], ['2026-12-06', 1800]]);
+    expect(stats.firstDay).toBe('2026-11-28');
   });
 
   it('lists the history oldest first, each session with its planet and label, a breather with neither nor credited time, and the time it ran', () => {
@@ -67,11 +67,13 @@ describe('the Almanac', () => {
       [3, 'session', 'Moon', 'Writing', 1200, 1200],
       [4, 'session', 'Sun', null, 600, 600],
     ]);
+    // When each began: its own start, else its end less the time it ran.
+    expect(rows.slice(0, 3).map((r) => r.at - r.start)).toEqual([1_500_000, 3_000_000, 600_000]);
   });
 
   it('is empty before any session, and has no streaks or penalties to show', () => {
     const a = almanac({ ...initialState(), clock: T0 }, utcDay);
-    expect(a.stats).toMatchObject({ total: 0, sessions: 0, longest: 0 });
+    expect(a.stats).toMatchObject({ total: 0, sessions: 0, longest: 0, firstDay: '2026-12-06' });
     expect(Object.keys(a).sort()).toEqual(['history', 'planets', 'stats']);
   });
 
@@ -82,6 +84,13 @@ describe('the Almanac', () => {
     const before = dayView(game(history), utcDay, '2026-12-05');
     expect(before.blocks.map((b) => b.kind)).toEqual(['session', 'breather']);
     expect(before.now).toBeNull();
+  });
+
+  it('opens any day since the first, however long ago, and today for a day outside them (#659)', () => {
+    const s = game([{ kind: 'session', at: T0 - 400 * DAY, habit: null, planet: 'Sun', credited: 600 }, ...history]);
+    expect(dayView(s, utcDay, utcDay(T0 - 400 * DAY))).toMatchObject({ day: utcDay(T0 - 400 * DAY), now: null, blocks: [{ kind: 'session', credited: 600 }] });
+    expect(dayView(s, utcDay, utcDay(T0 - 200 * DAY)).blocks).toEqual([]);
+    expect(dayView(s, utcDay, '2020-01-01').day).toBe('2026-12-06');
   });
 });
 
@@ -119,15 +128,10 @@ describe('a time chart’s days fill from the left (#412)', () => {
     }
   });
 
-  it('starts the player’s chart on the day their first session began, though it ended the next day', () => {
+  it('takes the day their first session began for the player’s first, though it ended the next day', () => {
     const midnight = Date.UTC(2026, 11, 4);
     const { stats } = almanac(game([{ kind: 'session', at: midnight + 600_000, start: midnight - 600_000, habit: null, planet: 'Sun', credited: 1200 }]), utcDay);
-    expect(stats.days.map((d) => [d.day, d.seconds])).toEqual([
-      ['2026-12-03', 0],
-      ['2026-12-04', 1200],
-      ['2026-12-05', 0],
-      ['2026-12-06', 0],
-    ]);
+    expect([stats.firstDay, ...stats.perDay]).toEqual(['2026-12-03', ['2026-12-04', 1200]]);
   });
 
   it('starts a planet’s strip on its own first session, not the player’s', () => {
@@ -135,7 +139,7 @@ describe('a time chart’s days fill from the left (#412)', () => {
       { kind: 'session', at: T0 - 5 * DAY, habit: null, planet: 'Sun', credited: 600 },
       { kind: 'session', at: T0 - DAY, habit: 'h1', planet: 'Moon', credited: 900 },
     ]), utcDay);
-    expect(a.stats.days).toHaveLength(6);
+    expect(a.stats.firstDay).toBe('2026-12-01');
     expect(a.planets.at(-1)).toMatchObject({ days: [900, 0], toCome: 28, today: 0, last7: [0, 0, 0, 0, 0, 900, 0] });
   });
 });

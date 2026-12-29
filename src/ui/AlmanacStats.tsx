@@ -1,17 +1,13 @@
 /**
- * The Almanac's marks and bars (#407, item 7): the focus time drawn in the
- * Dance Floor's idiom (ADR 0024). A planet's focus time is drawn in that
- * planet's own hue, the Almanac's alone (DESIGN.md, The Side Rule), flat,
- * its symbol in ink beside it, as the day view draws it (`DayView.tsx`); the
- * 30 days, all the time the hive is fed, in honey. A time chart fills from the
- * left (#412): it begins on the first day, the days not yet come empty at its right.
+ * The Almanac's figures and bars (#407, item 7; #659). A planet's focus time
+ * is drawn in that planet's own hue (DESIGN.md, The Side Rule), flat, its
+ * symbol in ink beside it, so the hue is never the only sign of it.
  */
 import { span, wholeMinutes as minutes } from './format';
-import { DayView, showDay, shownDay } from './DayView';
-import { PLANET_SYMBOL, type AlmanacDay, type AlmanacStats, type GameState, type LocalDay, type Planet } from '../engine/engine';
+import { PLANET_SYMBOL, type AlmanacPlanet, type AlmanacStats, type Planet } from '../engine/engine';
 
 /** Sums seconds. */
-const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
+export const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 
 /** A share of the fullest, as a height or width in percent, to a tenth. */
 const pct = (n: number, most: number): string => `${most > 0 ? Math.round((Math.min(n, most) / most) * 1000) / 10 : 0}%`;
@@ -33,96 +29,16 @@ export function FocusBar({ share, planet, over = false }: { share: number; plane
   );
 }
 
-/** The days of a time chart not yet come: a faint tick each on the baseline, no column, after today. */
-const ToCome = ({ count, wrap }: { count: number; wrap?: boolean }) => (
-  <>
-    {Array.from({ length: count }, (_, i) =>
-      wrap ? (
-        <span key={`to-come-${i}`} class="chart-day to-come" aria-hidden="true">
-          <i />
-        </span>
-      ) : (
-        <i key={`to-come-${i}`} class="to-come" aria-hidden="true" />
-      ),
-    )}
-  </>
-);
-
-/**
- * The 30-day chart as one series of columns (the dataviz skill): a column of
- * honey a day on an ink baseline, scaled to the fullest day, whose minutes
- * label the top. It begins on the player's first day and fills rightwards, the
- * days not yet come a faint tick at the right, until it spans the last 30
- * (#412). The last 7 days stand in full honey, the older ones paler, as honey
- * pales on the map; today in honey's ink outline, named beneath. Each day is a
- * button that opens it in the day view, the day shown ringed. The history is
- * its table.
- */
-function DaysChart({ days, toCome }: { days: readonly AlmanacDay[]; toCome: number }) {
-  const most = Math.max(0, ...days.map((d) => d.seconds));
-  const today = days.at(-1)?.seconds ?? 0;
-  const last = days.length - 1;
-  const shown = shownDay.value ?? days.at(-1)?.day;
-  const n = days.length;
-  const which = toCome === 0 ? 'last 30 days' : n === 1 ? 'the first day, today' : `the first ${n} days, ${days[0]!.day} to today`;
-  const label = `Focus per day, ${which}. Most in a day: ${minutes(most)} min. Today: ${minutes(today)} min.`;
+/** Three figures under their captions, as the top strip's are: all focus, or one planet's. */
+export function Figures({ figures }: { figures: readonly (readonly [string, string])[] }) {
   return (
-    <figure class="chart">
-      <figcaption class="label">{toCome === 0 ? 'Last 30 days' : n === 1 ? 'First day' : `First ${n} days`}</figcaption>
-      <div class="chart-plot">
-        <span class="chart-max" aria-hidden="true">{`${minutes(most)} min`}</span>
-        <div class="chart-bars" role="group" aria-label={label}>
-          {/* A day with no time is a short faint tick on the baseline, so the chart reads as days, not as stray rules. */}
-          {days.map((d, i) => (
-            <button
-              key={d.day}
-              type="button"
-              class={d.day === shown ? 'chart-day shown' : 'chart-day'}
-              aria-label={`${d.day}, ${minutes(d.seconds)} min`}
-              aria-pressed={d.day === shown}
-              onClick={() => showDay(i === last ? null : d.day)}
-            >
-              <i
-                class={[i === last ? 'today' : '', i > last - 7 ? 'week' : '', d.seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined}
-                style={d.seconds > 0 ? { height: pct(d.seconds, most) } : undefined}
-              />
-            </button>
-          ))}
-          <ToCome count={toCome} wrap />
+    <div class="stat-grid">
+      {figures.map(([label, value]) => (
+        <div key={label} class="stat total">
+          <span class="label">{label}</span>
+          <span class="value">{value}</span>
         </div>
-      </div>
-      <Axis days={n} toCome={toCome} />
-    </figure>
-  );
-}
-
-/**
- * The chart's axis, read true: `30 days ago` and `today` at its ends once
- * full; while it fills, `first day` at the left and `today` under today's
- * column, or one label at the left while today is too near it to stand apart.
- */
-function Axis({ days, toCome }: { days: number; toCome: number }) {
-  if (toCome === 0) {
-    return (
-      <div class="chart-axis" aria-hidden="true">
-        <span>30 days ago</span>
-        <span>today</span>
-      </div>
-    );
-  }
-  if (days < 8) {
-    return (
-      <div class="chart-axis" aria-hidden="true">
-        <span>{days === 1 ? 'first day · today' : 'first day → today'}</span>
-      </div>
-    );
-  }
-  return (
-    <div class="chart-axis filling" aria-hidden="true">
-      <span>first day</span>
-      <span class="chart-today" style={{ left: `${Math.round(((days - 0.5) / (days + toCome)) * 1000) / 10}%` }}>
-        today
-      </span>
+      ))}
     </div>
   );
 }
@@ -147,53 +63,83 @@ export function Strip({ planet, last7, days, toCome }: { planet: Planet; last7: 
           ? `${planet}, its first day, today: ${span(sum(days))}`
           : `${planet}, ${n} days from its first session: 7 days · ${span(sum(last7))} · ${n} days · ${span(sum(days))}`;
   return (
-    <p class="strip" data-planet={planet} role="img" aria-label={label}>
-      {days.map((seconds, i) => (
-        <i key={i} class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined} style={seconds > 0 ? { height: pct(seconds, most) } : undefined} />
-      ))}
-      <ToCome count={toCome} />
-    </p>
+    <figure class="days-strip">
+      <figcaption class="label">{toCome === 0 ? 'Last 30 days' : n === 1 ? 'First day' : `First ${n} days`}</figcaption>
+      <p class="strip" data-planet={planet} role="img" aria-label={label}>
+        {days.map((seconds, i) => (
+          <i key={i} class={[i >= week ? 'week' : '', seconds > 0 ? '' : 'empty'].filter(Boolean).join(' ') || undefined} style={seconds > 0 ? { height: pct(seconds, most) } : undefined} />
+        ))}
+        {Array.from({ length: toCome }, (_, i) => (
+          <i key={`to-come-${i}`} class="to-come" aria-hidden="true" />
+        ))}
+      </p>
+    </figure>
   );
 }
 
-/**
- * The focus time as a whole: the three totals as large ledger figures under
- * their captions, the session count and the longest session beside the
- * group's caption as its fact; then the 30-day chart and the day view beneath it.
- */
-export function Stats({ stats, state, localDay }: { stats: AlmanacStats; state: GameState; localDay: LocalDay }) {
-  const totals: [string, string][] = [
-    ['All time', span(stats.total)],
-    ['7 days', span(stats.week)],
-    ['Today', span(stats.today)],
-  ];
-  const counts: [string, string][] = [
-    ['Sessions', String(stats.sessions)],
-    ['Longest', span(stats.longest)],
-  ];
+/** The share of all focus a planet needs for its symbol to stand under its part, and for its percent beside it. */
+const NAMED = 0.04;
+const COUNTED = 0.09;
+
+/** All focus as one bar, split between the planets in Tree order, each part's symbol and percent under it where there is room for them. */
+function Split({ planets, total }: { planets: readonly AlmanacPlanet[]; total: number }) {
+  const parts = planets.filter((p) => p.total > 0);
+  if (parts.length === 0) return null;
+  const share = (p: AlmanacPlanet) => `${Math.round((p.total / total) * 100)}%`;
   return (
-    <section class="stats" aria-labelledby="almanac-stats">
-      <div class="group-head">
-        <h3 id="almanac-stats">Focus</h3>
-        <span class="stat-counts">
-          {counts.map(([label, value]) => (
-            <span key={label} class="stat">
-              <span class="label">{label}</span>
-              <span class="value">{value}</span>
-            </span>
-          ))}
+    <div class="split" role="img" aria-label={`All focus by planet: ${parts.map((p) => `${p.planet} ${share(p)}`).join(', ')}`}>
+      {parts.map((p) => (
+        <span key={p.planet} data-planet={p.planet} style={{ flexGrow: p.total }}>
+          <i />
+          {p.total / total >= NAMED && <Symbol planet={p.planet} />}
+          {p.total / total >= COUNTED && share(p)}
         </span>
-      </div>
-      <div class="stat-grid">
-        {totals.map(([label, value]) => (
-          <div key={label} class="stat total">
-            <span class="label">{label}</span>
-            <span class="value">{value}</span>
-          </div>
+      ))}
+    </div>
+  );
+}
+
+/** Today against each intention set: the planet, a bar whose end is marked once it is met, and the minutes. */
+function Intentions({ planets }: { planets: readonly AlmanacPlanet[] }) {
+  const set = planets.filter((p) => p.intention !== null);
+  if (set.length === 0) return null;
+  return (
+    <section class="intentions" aria-labelledby="almanac-intentions">
+      <h4 id="almanac-intentions" class="label">
+        Intentions today
+      </h4>
+      <ul>
+        {set.map((p) => (
+          <li key={p.planet}>
+            <span>
+              <Symbol planet={p.planet} /> {p.planet}
+            </span>
+            <FocusBar share={p.today / (p.intention! * 60)} planet={p.planet} over={p.today >= p.intention! * 60} />
+            <span class="value">{`${minutes(p.today)} / ${p.intention} min`}</span>
+          </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/** All focus, under the comb while no planet's page is open: its three figures, how it is split between the planets, and today's intentions. */
+export function AllFocus({ stats, planets }: { stats: AlmanacStats; planets: readonly AlmanacPlanet[] }) {
+  return (
+    <section class="planet-page" aria-labelledby="almanac-focus">
+      <div class="page-head">
+        <h3 id="almanac-focus">All focus</h3>
+        <span class="fact">{`${stats.sessions} ${stats.sessions === 1 ? 'session' : 'sessions'} · longest ${span(stats.longest)}`}</span>
       </div>
-      <DaysChart days={stats.days} toCome={stats.toCome} />
-      <DayView state={state} localDay={localDay} />
+      <Figures
+        figures={[
+          ['All time', span(stats.total)],
+          ['7 days', span(stats.week)],
+          ['Today', span(stats.today)],
+        ]}
+      />
+      <Split planets={planets} total={stats.total} />
+      <Intentions planets={planets} />
     </section>
   );
 }

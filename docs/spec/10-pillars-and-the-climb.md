@@ -25,7 +25,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 - **Choosing a planet brings back the habit its last session had**, so a practice kept under it needs one press. `No habit` clears it.
 - **A habit's name is taken once across all seven**, so a name says one thing in history. A planet has as many as the player likes.
 - **A past session is offered only its own planet's habits**, and `Add habit` while it has none. Its planet and its minutes can't be changed.
-- **A planet's row in the Almanac counts what was given to it.** ☉'s is its own sessions, not all focus, though its level is from all of it. A row opens on its last 30 days, its intention, and its habits with their time; a habit's time stays on the planet it was focused under when the habit moves.
+- **A planet's page in the Almanac counts what was given to it** *(a row until #659)*. ☉'s is its own sessions, not all focus, though its level is from all of it. It has its last 30 days, its intention, and its habits with their time; a habit's time stays on the planet it was focused under when the habit moves.
 - **The own line** holds 120 characters. Enter keeps it, Esc leaves it as it was. The planet's card in the Inspector shows it too.
 - **Intentions that meet on a planet** are added, to a day at the most.
 
