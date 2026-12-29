@@ -8481,3 +8481,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 ## The save in the Settings (#657, 2026-12-29)
 
 **Built**: the save's copies and the ways of starting over are a folded row of the Settings, no longer under the Almanac, and the quiet dot for a copy worth taking is on the gear. They can be reached from the first screen. A save imported or a game begun again closes the sheet.
+
+## The Almanac: a comb, a calendar and one day (#659, 2026-12-29)
+
+**Found**: the Almanac was one long page, the planets under two charts, beside a history of every session there has been.
+
+**Built**: chosen by the author from three layouts. The seven planets are one comb, ☉ in the middle, each cell filled with the way to its next level. Under it is all focus, split between the planets, or the planet pressed, with its habits. A calendar in place of the 30-day chart opens any day since the first; the page opens on today, and lists that day alone. Breathers are in the list only when asked for.
+
+**Looked at** at 390, 1024, 1280 and 1440 wide, on both sheets, with a month of sessions.

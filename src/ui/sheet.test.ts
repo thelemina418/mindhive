@@ -71,6 +71,13 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     for (const file of ['map.css', 'map-bees.css', 'map-motion.css', 'beeline.css']) expect(css(file), file).not.toMatch(/--planet-|--caste/);
   });
 
+  it.each(SHEETS)('reads a planet’s level on its cell in the Almanac’s comb, and a day’s number on its fill, on the %s sheet (#659)', (sheet) => {
+    const share = sheet === 'light' ? 0.62 : 0.42;
+    const place = css('almanac-place.css');
+    for (const hue of ['--planet', '--planet, var(--honey)']) expect(place).toContain(`light-dark(color-mix(in srgb, var(${hue}) 62%, var(--ground)), color-mix(in srgb, var(${hue}) 42%, var(--ground)))`);
+    for (const name of ['honey', ...PLANET_HUES.map(([p]) => `planet-${p}`)]) expect(contrast(on('ink', sheet), mix(on(name, sheet), on('ground', sheet), share)), name).toBeGreaterThanOrEqual(AA);
+  });
+
   it('follows the system’s setting unless a sheet is picked', () => {
     const sheet = css('style.css');
     expect(sheet).toMatch(/:root\s*\{\s*color-scheme: light dark;/);
@@ -198,7 +205,7 @@ describe('the page never scrolls past the hive screen (#591)', () => {
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'abilities.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'second-hive.css', 'crossroads.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'replay.css', 'keys.css', 'settings.css', 'save.css', 'works.css', 'heroes.css', 'hero-page.css', 'relics.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'abilities.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'second-hive.css', 'crossroads.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'replay.css', 'keys.css', 'settings.css', 'save.css', 'works.css', 'heroes.css', 'hero-page.css', 'relics.css', 'hero-art.css', 'almanac.css', 'almanac-place.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

@@ -8,33 +8,10 @@
  * runs now is paler, ending in a heavy ink edge; away time held for the honesty report a dashed,
  * hollow outline until answered, honey only once it is credited.
  */
-.almanac .day-view {
-  margin: 1.25rem 0 0;
-}
-
-.almanac .day-view h3 {
-  margin: 0 0 0.5rem;
-}
-
-.almanac .day-sum {
-  font-variant-numeric: tabular-nums;
-  color: var(--soft);
-}
-
-.almanac .day-strip-wrap {
-  overflow-x: auto;
-}
-
-/* The strip fits the Almanac's column, so the whole day is read at once; below 28rem it keeps its hours legible and scrolls sideways within its own box. */
 .almanac .day-strip {
   display: block;
-  min-width: 28rem;
+  margin-bottom: 0.75rem;
   overflow: visible;
-}
-
-/* Up to 16 hours are legible on a phone, where now must not be off its edge (#471). */
-.almanac .day-strip[data-short] {
-  min-width: 0;
 }
 
 .almanac .day-baseline,
@@ -102,53 +79,7 @@
   stroke-width: 3;
 }
 
-.almanac .day-hit {
-  fill: transparent;
-}
-
 .almanac .day-symbol {
   fill: var(--ink);
   font-size: 1rem;
-}
-
-.almanac .day-mark {
-  cursor: pointer;
-  outline: none;
-}
-
-.almanac .day-mark.picked .day-block,
-.almanac .day-mark.picked .day-held,
-.almanac .day-mark:focus-visible .day-block,
-.almanac .day-mark:focus-visible .day-held {
-  stroke-width: 2;
-}
-
-.almanac .day-mark.picked .day-breather,
-.almanac .day-mark:focus-visible .day-breather {
-  stroke-width: 2;
-}
-
-.almanac .day-readout {
-  min-height: 1.4rem;
-  margin: 0.75rem 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.almanac .day-legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.4rem 1.5rem;
-}
-
-.almanac .day-legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.almanac .day-legend svg {
-  flex: none;
 }

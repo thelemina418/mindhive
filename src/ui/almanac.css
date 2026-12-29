@@ -1,11 +1,7 @@
-/* The Almanac: its frame, its focus time and its bars. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the 30-day chart is in almanac-marks.css, the planets' rows in habits.css, the history in almanac-marks.css and the day view in dayview.css. */
+/* The Almanac: its frame, its heads, its figures and its bars. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the comb and the calendar are in almanac-place.css, a planet's page in habits.css, the day's ledger in almanac-marks.css and its strip in dayview.css. */
 
-/* The caption (DESIGN.md, Typography): capitals, tracked, quieter than the body. The Almanac's labels, column heads and section heads. */
-.almanac .label,
-.almanac .chart-max,
-.almanac .chart-axis,
-.almanac h3,
-.almanac .history th {
+/* The caption (DESIGN.md, Typography): capitals, tracked, quieter than the body. */
+.almanac .label {
   font-size: var(--caption);
   font-weight: 500;
   letter-spacing: var(--caption-track);
@@ -22,68 +18,76 @@ button.quiet {
 }
 
 /*
- * The Almanac: the focus time as a whole, the planets, each a row
- * that opens on its days, intention and habits, then the history as a table. One
- * column under 64rem, each part as wide as the page (#471); from 64rem the history stands beside the rest, the Save
- * disclosure under them, the pair centred in the screen (habits.css).
+ * The page (#659): the planets and what is open under them, then the calendar
+ * and its day. One column under 64rem; from there the two side by side,
+ * centred in a wide screen. What is out of the flow is placed within it, so
+ * it is cut with the page.
  */
 .almanac {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  row-gap: 1.5rem;
-  padding: 1.5rem 1rem 2rem;
+  position: relative;
+  padding: 1.25rem 1rem 2rem;
 }
 
 .almanac-body {
-  display: contents;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  max-width: 36rem;
+  margin: 0 auto;
 }
 
-.almanac-main {
+.almanac-days {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
-/*
- * The focus time as a whole, in the hive's idiom (#407, item 7). The group
- * sits under its caption with its one fact beside it (the session count and
- * the longest session, DESIGN.md, The Ruled Line Rule); the three totals are
- * ledger figures, as the strip's honey and bees are.
- */
-.almanac .group-head {
+@media (min-width: 64rem) {
+  .almanac {
+    padding: 1.25rem 2rem 2rem;
+  }
+
+  .almanac-body {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    max-width: 75rem;
+  }
+}
+
+/* A head: its name, its one fact in soft ink beside it, its control at the end; one height with a control or without. */
+.almanac .page-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.375rem;
-  border-bottom: 1px solid var(--rule);
-  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.625rem;
+  min-height: 2rem;
+  margin-bottom: 0.5rem;
 }
 
-.almanac .group-head h3 {
+.almanac .page-head h3 {
   margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
 }
 
-.almanac .stat-counts {
-  display: flex;
-  gap: 1rem;
+.almanac .page-head > button:last-child:not(.turn) {
+  margin-left: auto;
 }
 
-.almanac .stat-counts .stat {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 0.375rem;
+.almanac .fact {
+  margin: 0;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.almanac .stat-counts .value {
-  font-size: 0.875rem;
-}
-
+/* The three figures: ledger figures, as the strip's honey and bees are; the day's the heaviest, the number that matters (The One Face Rule). */
 .almanac .stat-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
 }
 
 .almanac .stat {
@@ -94,19 +98,77 @@ button.quiet {
 }
 
 .almanac .stat .value {
+  font-size: clamp(1.375rem, 6.5vw, 1.75rem);
   font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
-/* A total: the strip's ledger figure, the day's the heaviest, the number that matters (The One Face Rule). */
-.almanac .stat.total .value {
-  font-size: clamp(1.5rem, 6.5vw, 1.875rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+.almanac .stat:last-child .value {
+  font-weight: 600;
 }
 
-.almanac .stat.total:last-child .value {
-  font-weight: 600;
+/* All focus as one bar, its parts the planets' (#659): each its share of the width, what names it under it. */
+.almanac .split {
+  display: flex;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.almanac .split span[data-planet] {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.almanac .split i {
+  display: block;
+  height: 1.375rem;
+  margin-bottom: 0.3125rem;
+  background: var(--planet);
+  border: 1px solid var(--ink);
+  border-left-width: 0;
+}
+
+.almanac .split span:first-child > i {
+  border-left-width: 1px;
+}
+
+.almanac .split .planet-symbol {
+  margin-right: 0.25rem;
+}
+
+/* Today against each intention: names, bars and minutes each in one column. */
+.almanac .intentions {
+  margin-top: 1.25rem;
+}
+
+.almanac .intentions h4 {
+  margin: 0;
+}
+
+.almanac .intentions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.almanac .intentions li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) 6.5rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: 1.875rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.almanac .intentions .value {
+  text-align: right;
 }
 
 /* A planet's symbol: ink, never soft, and large enough to tell from its neighbours on both sheets. */

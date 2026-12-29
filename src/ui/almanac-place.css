@@ -1,0 +1,187 @@
+/* What the Almanac is gone about by (#659): the comb of planets (`AlmanacComb.tsx`) and the calendar (`AlmanacCalendar.tsx`). Imported after almanac.css, which gives `data-planet` its hue. */
+
+/* The comb: its cells share their edges, each on the sheet with the way to its next level in its planet's hue, paler on the dark sheet so its words are read on it. */
+.comb {
+  display: block;
+  width: 100%;
+  max-width: 21.375rem;
+  margin: 0 auto 1rem;
+  overflow: visible;
+}
+
+.comb-cell {
+  cursor: pointer;
+  outline: none;
+}
+
+.comb-cell .ground {
+  fill: color-mix(in srgb, var(--planet) 16%, var(--ground));
+}
+
+.comb-cell .way {
+  fill: light-dark(color-mix(in srgb, var(--planet) 62%, var(--ground)), color-mix(in srgb, var(--planet) 42%, var(--ground)));
+}
+
+.comb-cell .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Pointed at, a pencil line within its edge; by keyboard a heavy one along it; pressed, an ink line of its own inside. */
+.comb-cell :is(.ring, .chosen) {
+  fill: none;
+  stroke: none;
+}
+
+.comb-cell:hover .ring {
+  stroke: var(--pencil);
+  stroke-width: 5;
+}
+
+.comb-cell:focus-visible .ring {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+
+.comb-cell[aria-pressed='true'] .chosen {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.comb-cell text {
+  fill: var(--ink);
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.comb-cell .symbol {
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.comb-cell .level {
+  font-size: 42px;
+  font-weight: 600;
+}
+
+/* The calendar: six weeks always, so nothing under it moves from month to month. */
+.almanac .weeks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.1875rem;
+}
+
+.almanac .weeks .label {
+  padding-left: 0.25rem;
+}
+
+.almanac .day {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 2.375rem;
+  min-height: 0;
+  padding: 0.0625rem 0.3125rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--faint);
+}
+
+/* A day that can be opened. */
+.almanac button.day {
+  display: flex;
+  align-items: flex-start;
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+.almanac button.day[data-out] {
+  color: var(--soft);
+}
+
+.almanac .day span {
+  position: relative;
+}
+
+/* Its focus, from its foot. */
+.almanac .day i {
+  position: absolute;
+  inset: auto 0 0;
+  background: light-dark(color-mix(in srgb, var(--planet, var(--honey)) 62%, var(--ground)), color-mix(in srgb, var(--planet, var(--honey)) 42%, var(--ground)));
+}
+
+.almanac .day[data-out] i {
+  opacity: 0.4;
+}
+
+.almanac button.day:hover {
+  border-color: var(--ink);
+}
+
+/* The pencil ring is cut by the cell: its edge says it is pointed at. */
+.almanac button.day::after {
+  content: none;
+}
+
+.almanac .day[aria-current] span {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.almanac button.day[aria-pressed='true'] {
+  background: transparent;
+  border-color: var(--ink);
+  outline: 1.5px solid var(--ink);
+  outline-offset: 0;
+}
+
+.almanac button.day:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.almanac .turn {
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+}
+
+.almanac .turn svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* The month's name in room for the longest, so the way on stands still under the pointer. */
+.almanac .calendar .page-head h3 {
+  min-width: 10.25rem;
+  text-align: center;
+}
+
+/* The narrowest phones: `Today` keeps to the month's line. */
+@media (max-width: 23.99rem) {
+  .almanac .calendar .page-head {
+    column-gap: 0.375rem;
+  }
+
+  .almanac .calendar .page-head h3 {
+    min-width: 8.5rem;
+    font-size: 1rem;
+  }
+}

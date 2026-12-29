@@ -43,6 +43,8 @@ export interface AlmanacPlanet {
   readonly days: readonly number[];
   /** The strip's days not yet come, drawn empty after today: 30 less `days`. */
   readonly toCome: number;
+  /** Credited time by local day, over its whole history; a day with none is not in it. */
+  readonly perDay: ReadonlyMap<string, number>;
   /** The daily target in minutes, or null when none is set. */
   readonly intention: number | null;
   /** Its time by label: its habits in the order made, then those it has time of but holds no longer, then the sessions with none, if any. */
@@ -55,6 +57,8 @@ export interface AlmanacRow {
   readonly entry: number;
   readonly kind: HistoryEntry['kind'];
   readonly at: number;
+  /** When it began (wall-clock ms). */
+  readonly start: number;
   /** The local day it ended on. */
   readonly day: string;
   /** The planet it was given to, or null for a breather. */
@@ -64,13 +68,6 @@ export interface AlmanacRow {
   /** Credited seconds: none for a breather. */
   readonly credited: number;
   /** The time it ran, in seconds: a session's credited time, a breather's time run. */
-  readonly seconds: number;
-}
-
-/** One local day's credited focus time, for the 30-day chart. */
-export interface AlmanacDay {
-  readonly day: string;
-  /** Credited seconds, all planets together. */
   readonly seconds: number;
 }
 
@@ -86,14 +83,10 @@ export interface AlmanacStats {
   readonly sessions: number;
   /** The longest session's credited time; 0 before any. */
   readonly longest: number;
-  /**
-   * The 30-day chart's days, oldest first, ending today: from the player's
-   * first day (the day their first focus session began; today before any),
-   * or the last 30 once 30 have passed (`chartDays`).
-   */
-  readonly days: readonly AlmanacDay[];
-  /** The chart's days not yet come, drawn empty after today: 30 less `days`. */
-  readonly toCome: number;
+  /** Credited time by local day, all planets together, over the whole history; a day with none is not in it. */
+  readonly perDay: ReadonlyMap<string, number>;
+  /** The player's first day, where the calendar begins: the day their first session began, or today before any. */
+  readonly firstDay: string;
 }
 
 export interface Almanac {
@@ -177,29 +170,28 @@ export function almanac(state: GameState, localDay: LocalDay): Almanac {
       last7: month.map((d) => perOwn.get(d) ?? 0),
       days: chart.days.map((d) => perOwn.get(d) ?? 0),
       toCome: chart.toCome,
+      perDay: perOwn,
       intention: state.intentions[planet] ?? null,
       labels: [...offered.map((id) => label(id, true)), ...past.map((id) => label(id, false)), ...(own.some((e) => e.habit === null) ? [label(null, false)] : [])],
     };
   };
 
   const all = perDay(sessions);
-  const chart = chartDays(now, localDay, sessions[0] ? beganAt(sessions[0]) : null);
-  const days = chart.days.map((day) => ({ day, seconds: all.get(day) ?? 0 }));
   const stats: AlmanacStats = {
     total: sum(sessions.map((e) => e.credited)),
     week: sum(month.map((d) => all.get(d) ?? 0)),
     today: all.get(localDay(now)) ?? 0,
     sessions: sessions.length,
     longest: Math.max(0, ...sessions.map((e) => e.credited)),
-    days,
-    toCome: chart.toCome,
+    perDay: all,
+    firstDay: localDay(Math.min(now, sessions[0] ? beganAt(sessions[0]) : now)),
   };
 
   const row = (e: HistoryEntry, entry: number): AlmanacRow => {
     const day = localDay(e.at);
-    if (e.kind === 'breather') return { entry, kind: e.kind, at: e.at, day, planet: null, label: null, credited: 0, seconds: e.seconds };
+    if (e.kind === 'breather') return { entry, kind: e.kind, at: e.at, start: e.at - e.seconds * 1000, day, planet: null, label: null, credited: 0, seconds: e.seconds };
     const habit = habitById(state, e.habit);
-    return { entry, kind: e.kind, at: e.at, day, planet: e.planet, label: habit ? { id: habit.id, name: habit.name } : null, credited: e.credited, seconds: e.credited };
+    return { entry, kind: e.kind, at: e.at, start: beganAt(e), day, planet: e.planet, label: habit ? { id: habit.id, name: habit.name } : null, credited: e.credited, seconds: e.credited };
   };
 
   return { planets: PLANETS.map(ofPlanet), stats, history: state.history.map(row) };
@@ -241,6 +233,15 @@ export interface DayView {
 /** A day's longest span, in ms, with slack for a clock change. */
 const SPAN = 26 * 3_600_000;
 
+/** A time on the local `day`, looked for from now back to the first of the history, or null with none. Half a day at a time, as `lastDayTimes`. */
+function timeOn(state: GameState, localDay: LocalDay, day: string): number | null {
+  const now = almanacNow(state);
+  const e = state.history[0];
+  const first = Math.min(now, e ? (isSession(e) ? beganAt(e) : e.at) : now) - 24 * 3_600_000;
+  for (let t = now; t >= first; t -= 12 * 3_600_000) if (localDay(t) === day) return t;
+  return null;
+}
+
 /** The first ms in (`lo`, `hi`] at which `past` holds, given it fails at `lo`, holds at `hi` and never fails again once it holds. */
 function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): number {
   while (hi - lo > 1) {
@@ -253,14 +254,14 @@ function firstWhere(lo: number, hi: number, past: (ms: number) => boolean): numb
 
 /**
  * The Almanac's day view: the local `day` (a key `localDay` gives,
- * one of the last 30), each session at the time it ran, each breather, and
+ * any since the history began), each session at the time it ran, each breather, and
  * the away time still held for the honesty report, drawn after the trusted
  * part of its session, and the session or breather running now. A planning view only: it reads the state and changes
- * nothing. A day outside the last 30 shows today.
+ * nothing. A day outside the history shows today.
  */
 export function dayView(state: GameState, localDay: LocalDay, day: string): DayView {
   const now = almanacNow(state);
-  const inDay = lastDayTimes(now, localDay, 30).find((t) => localDay(t) === day) ?? now;
+  const inDay = timeOn(state, localDay, day) ?? now;
   const shown = localDay(inDay);
   const start = firstWhere(inDay - SPAN, inDay, (ms) => localDay(ms) === shown);
   const end = firstWhere(inDay, inDay + SPAN, (ms) => localDay(ms) !== shown);
@@ -275,7 +276,7 @@ export function dayView(state: GameState, localDay: LocalDay, day: string): DayV
   });
   const blocks: DayBlock[] = [];
   for (const e of state.history) {
-    if (e.kind === 'session') blocks.push(sessionBlock(e, e.start ?? e.at - e.credited * 1000, e.at, e.credited));
+    if (e.kind === 'session') blocks.push(sessionBlock(e, beganAt(e), e.at, e.credited));
     else if (e.kind === 'breather') blocks.push({ kind: 'breather', start: e.at - e.seconds * 1000, end: e.at });
   }
   // A session whose honesty report is owed is not yet in the history: its trusted part, then its held time.
