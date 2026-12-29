@@ -101,7 +101,7 @@ export function calledNow(state: GameState): { readonly soldiers: number; readon
 /** The bees of the two arms now: the soldiers, with the workers a Call to arms has among them, and the melissae. */
 export const armsNow = (state: GameState): Arms => ({ soldiers: state.hive.trained.soldiers + calledNow(state).soldiers, melissae: state.hive.trained.melissae });
 
-/** The two arms now (`strikePlan`): the hive's soldiers on the front and its melissae up to two deep. */
+/** The two arms now (`strikePlan`): the hive's soldiers on the front and its melissae within two cells of the hive's ground. */
 export const strikePlanOf = (state: GameState): StrikePlan => strikePlan(shellOf(state), state.map.cells, armsNow(state), armsInput(state, workingNow(state)));
 
 /** The soldiers' strike per second on each cell they strike now, in the aim's order. */

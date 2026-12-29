@@ -80,7 +80,7 @@ describe('a whole hive played back (#594)', () => {
   });
 
   it('starts at the first change kept, where the hive kept too few', () => {
-    const s = played(army(initialState(5), 5), 30);
+    const s = played(army(initialState(5), 5), 60);
     const whole = hiveReplay(s)!;
     expect(whole.seconds).toBe(whole.played);
     expect(whole.fell).toBeNull();

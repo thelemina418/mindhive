@@ -8347,3 +8347,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. Shells before Acherontia do not move. No pin is re-recorded (#490).
 
 **Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).
+
+## 621, 622: what flies crosses gaps, and the early shells' numbers
+
+**Built**: `flight` beside `distance` in `map.ts`, read by magic, Works, scouts, husks and demons; the cap in `fullShellHold`; new rows for the first four shells in `TUNING.played`. No change to the save.
+
+**Pace** (the plain player from a new game, 25-minute sessions, each shell's own time): The Gate 0:59 → 1:11, Galleria 2:28 → 3:09, Braula 1:41 → 3:04, Acherontia 2:27 → 4:47. No pin is re-recorded (#490).
+
+**Found**: tests that met Galleria with no power on the Armoury stood on ground that now recovers faster than it is struck. They are given what a hive arrives with (`armed`).

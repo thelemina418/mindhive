@@ -83,7 +83,7 @@ _Avoid_: Warrior, fighter, guard, champion (a cut word)
 _Avoid_: Wax-layer (its working name), guard, defender
 
 **Melissa**:
-☽'s caste, trained by the Shrine: it works magic on the shell's cells, up to two deep. Plural melissae. The priestesses of Artemis and Demeter were called so, "bees".
+☽'s caste, trained by the Shrine: it works magic on the shell's cells within two of the hive's ground, over gaps too. Plural melissae. The priestesses of Artemis and Demeter were called so, "bees".
 _Avoid_: Mage, priestess, witch, caster
 
 **Scout**:
@@ -309,7 +309,7 @@ The hold soldiers take off a cell of the front each second, each from the held c
 _Avoid_: Damage, DPS, attack
 
 **Magic**:
-The hold melissae take off a cell of the shell's each second, up to two deep. With strike, one of the hive's two arms.
+The hold melissae take off a cell of the shell's each second. With strike, one of the hive's two arms.
 _Avoid_: Spell, mana, damage, ward
 
 **Rating**:

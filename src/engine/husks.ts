@@ -7,7 +7,7 @@
  * steps them; the readouts read them. Pure.
  */
 import { gt, toNumber, type Num } from './num';
-import { depthOf, distance, heartOf, type Cell } from './map';
+import { depthOf, distance, flight, heartOf, type Cell } from './map';
 import { byKey, fallen, hiveFrontOf } from './front';
 import { TUNING, type Surges } from './tuning';
 import { cellGives, type Counted } from './cell-levels';
@@ -101,10 +101,10 @@ export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(
 /** How many chandlers the cells of `edge`, those the shell's husks may strike, have work for, and how many melissae its cells of the `front` have, in a hive of `total` bees: what `all` of each are wanted up to (`wantedOf`). The melissae are never fewer than their share of the hive: a front that narrows to a cell or two is where the shell's hardest ground is, and magic is what opens it (#514). */
 export const frontWork = (edge: readonly string[], front: readonly string[], total: number): Pick<ByCaste, 'chandlers' | 'melissae'> => ({ chandlers: edge.length * TUNING.wax.all, melissae: Math.max(front.length * TUNING.magic.all, Math.floor(total * TUNING.magic.share)) });
 
-/** `keys` in the order a surge strikes them: the least wax first, then the nearest the shell's heart along the ground, then by key. */
+/** `keys` in the order a surge strikes them: the least wax first, then the nearest the shell's heart as husks fly, then by key. */
 export function byWaxIn(shell: Shell, keys: readonly string[], wax: CellWax): string[] {
   const heart = heartOf(shell);
-  return [...keys].sort((a, b) => waxOn(wax, a) - waxOn(wax, b) || distance(shell, a, heart) - distance(shell, b, heart) || byKey(a, b));
+  return [...keys].sort((a, b) => waxOn(wax, a) - waxOn(wax, b) || flight(shell, a, heart) - flight(shell, b, heart) || byKey(a, b));
 }
 
 /**
@@ -205,7 +205,7 @@ export function flown(shell: Shell, husks: ShellHusks, { surges, unrest, front, 
   let next = husks.next - held;
   let surged = false;
   const flying = [...husks.flying];
-  const sent = (from: string, to: string): number => Math.max(1, Math.round(surges.fly * distance(shell, from, to)));
+  const sent = (from: string, to: string): number => Math.max(1, Math.round(surges.fly * flight(shell, from, to)));
   if (!still && next <= 0) {
     next += surgeEvery(surges, unrest);
     for (const { target, from } of surgeOn(front(), surgeSize(surges, unrest), senders) as Pick<Husk, 'target' | 'from'>[]) {

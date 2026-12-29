@@ -5,7 +5,7 @@
  * how many a hive may have are `groundworks.ts`'s. Pure.
  */
 import { cellWork, levelIn } from './cell-levels';
-import { distance, heartOf, neighbours, type Cell } from './map';
+import { distance, flight, heartOf, neighbours, type Cell } from './map';
 import { NOT_ACTING, type Acting } from './acting';
 import { actingNow } from './hero-rules';
 import type { Shell } from './shells';
@@ -48,28 +48,21 @@ export const placesFrom = (stood: Stood, from: string, places: number): number =
 /** How much faster chandlers lay wax on `key`: a Trench's. */
 export const laidFaster = (stood: Stood, key: string): number => addedTo(TUNING.works.trench, stood.trench.get(key));
 
-/** The shell's cells within `deep` of the ground `from` is the edge of, along the ground: `from` itself, and each layer past it. */
-export function shellFrom(shell: Shell, cells: Cells, from: readonly string[], deep: number): Set<string> {
-  const seen = new Set(from);
-  let edge = from;
-  for (let i = 1; i < deep; i++) {
-    edge = [...new Set(edge.flatMap((key) => neighbours(shell, key)))].filter((n) => cells[n]?.side === 'shell' && !seen.has(n));
-    for (const key of edge) seen.add(key);
-  }
-  return seen;
-}
+/** The shell's cells within `deep` of any of `from`, as what flies goes (`flight`). */
+export const shellFrom = (shell: Shell, cells: Cells, from: readonly string[], deep: number): Set<string> =>
+  new Set(Object.keys(cells).filter((key) => cells[key]!.side === 'shell' && from.some((at) => flight(shell, at, key) <= deep)));
 
 /** The shell's cells beside the held cell `key`. */
 export const facing = (shell: Shell, cells: Cells, key: string): string[] => neighbours(shell, key).filter((n) => cells[n]?.side === 'shell');
 
-/** The shell's cells the soldiers on each Onager strike past those beside it: up to `works.onager` cells farther, over whatever ground, so one behind the front still reaches it. Each with the Onagers it is in reach of. */
+/** The shell's cells the soldiers on each Onager strike past those beside it: up to `works.onager` cells farther, over whatever ground or gap, so one behind the front still reaches it. Each with the Onagers it is in reach of. */
 export function thrownOn(shell: Shell, cells: Cells, stood: Stood): ReadonlyMap<string, readonly string[]> {
   const out = new Map<string, string[]>();
   if (stood.onager.size === 0) return out;
   const theirs = Object.keys(cells).filter((key) => cells[key]!.side === 'shell');
   for (const [from, times] of stood.onager)
     for (const key of theirs) {
-      const far = distance(shell, from, key);
+      const far = flight(shell, from, key);
       if (far > 1 && far <= 1 + TUNING.works.onager * times) out.set(key, [...(out.get(key) ?? []), from]);
     }
   return out;
@@ -77,7 +70,7 @@ export function thrownOn(shell: Shell, cells: Cells, stood: Stood): ReadonlyMap<
 
 /** How much stronger magic is on the shell's cell `key`: `obelisk.gives` × within `obelisk.near` of an Obelisk. Two don't stack: the better counts. */
 export const magicOn = (shell: Shell, stood: Stood, key: string): number =>
-  Math.max(1, ...[...stood.obelisk].filter(([at]) => distance(shell, at, key) <= TUNING.works.obelisk.near).map(([, times]) => addedTo(TUNING.works.obelisk.gives, times)));
+  Math.max(1, ...[...stood.obelisk].filter(([at]) => flight(shell, at, key) <= TUNING.works.obelisk.near).map(([, times]) => addedTo(TUNING.works.obelisk.gives, times)));
 
 /**
  * The Works moved up onto the cells `taken` under an Architect's Moving day

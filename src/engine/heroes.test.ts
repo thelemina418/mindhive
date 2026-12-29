@@ -4,7 +4,7 @@ import { advance, bees, distance, fullShellHold, harvestOrderOf, hatchingNow, HE
 import { D } from './num';
 import { acted } from './cadence.test-helper';
 import { allWon } from './heroes.test-helper';
-import { alsoHeld, crafted, held, raised, trained } from './ground.test-helper';
+import { alsoHeld, armed, crafted, held, raised, trained } from './ground.test-helper';
 
 const MIN = 60;
 const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
@@ -108,7 +108,7 @@ describe('setting one off', () => {
 });
 
 describe('the Warrior', () => {
-  const s = asIs(trained(ground(), { soldiers: 40 }));
+  const s = armed(asIs(trained(ground(), { soldiers: 40 })));
   it('takes five minutes off its cooldowns with each cell taken', () => {
     const played = after(off(s, 'warCry'), 5);
     expect(played.hive.cellsTaken).toBeGreaterThan(0);

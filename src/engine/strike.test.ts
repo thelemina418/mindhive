@@ -139,7 +139,7 @@ function atTheDoor(level: number, soldiers: number): GameState {
 }
 
 describe('the Malphas door (spec 06, As played: Its demons)', () => {
-  // 4,0 holds 3,679 and recovers 9.2 a second. One edge into it, from the door.
+  // 4,0 holds 5,203 and recovers 13 a second. One edge into it, from the door.
   const full = propylaiaHold(4) * 3;
   const recovers = 0.0025 * full;
 
@@ -150,8 +150,8 @@ describe('the Malphas door (spec 06, As played: Its demons)', () => {
   });
 
   it('falls to the same 3 once the door’s cell is built up, struck past what it recovers', () => {
-    const s = atTheDoor(9, 3);
-    const struck = 3 * STING * 1.16 ** 9;
+    const s = atTheDoor(10, 3);
+    const struck = 3 * STING * 1.16 ** 10;
     expect(strikes(s)['4,0']).toBeCloseTo(struck, 9);
     const seconds = Math.ceil((full - recovers) / (struck - recovers));
     expect(advance(s, seconds - 1, 'focus').map.cells['4,0']!.side).toBe('shell');

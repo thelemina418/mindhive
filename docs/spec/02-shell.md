@@ -52,7 +52,7 @@ Shells differ most by their **formation** (`GLOSSARY.md`; philosophy, Look: "she
 
 - **A cell's depth is its distance from the Heart along the ground**: the fewest steps from cell to cell beside it, never across a gap (`depthsOn`). On a full rectangle it equals straight hex distance, so an attempt saved on one before #304 keeps its depths.
 - Depth is a property of the formation, worked out once per shell (it is read on every step of `play`, as `neighbours` is): `depthOf(shell, key)`.
-- **Distances between two cells** that a rule reads (the aim toward her heart or toward deposits, the rally marker's pull and its `near`, the return report's `cells to her heart`) are along the ground too, never across a gap: `distance(shell, a, b)`, each cell's distance to a cell worked out once when first read. The straight distance (`hexDistance`) is left only to what is drawn: which bee mark walks to a post, and the recording's jump check.
+- **Distances between two cells** that a rule reads (the aim toward her heart or toward deposits, the rally marker's pull and its `near`, the return report's `cells to her heart`) are along the ground too, never across a gap: `distance(shell, a, b)`, each cell's distance to a cell worked out once when first read. **What flies crosses gaps** *(#621)*: magic, scouts, what an Onager throws, husks, and how far a demon or an Obelisk reaches read the straight distance, `flight(shell, a, b)`. What is drawn (which bee mark walks to a post, the recording's jump check) reads `hexDistance`.
 
 ### Size: the glance
 
@@ -112,7 +112,7 @@ Over 500 seeds her heart lies 66–69 deep on 179–190 cells, at 45.8 px a cell
 
 ### Every rule that reads depth or "beside"
 
-All of the engine's "beside" goes through `neighbours`, which reads only cells on the map: with a formation's cells the map, no rule reaches across a gap with no change of its own. Every depth goes through `depthOf(shell, key)`, depth along the ground; every distance between two cells through `distance(shell, a, b)`, distance along the ground.
+All of the engine's "beside" goes through `neighbours`, which reads only cells on the map: with a formation's cells the map, no rule reaches across a gap with no change of its own. Every depth goes through `depthOf(shell, key)`, depth along the ground; every distance between two cells through `distance(shell, a, b)`, distance along the ground, but for what flies, which reads `flight` (#621).
 
 | Rule | Where | Reads | Under gaps |
 |---|---|---|---|
@@ -123,7 +123,7 @@ All of the engine's "beside" goes through `neighbours`, which reads only cells o
 | Rally pull and its readout | `pushKey`, `byRally`, `rallyReadout` (`rally.ts`) | distance to the marker | Along the ground; `near` counts front cells within 2 along the ground. A marker on ground the next shell lacks is cleared, as before (spec 06). |
 | Judging a cell holdable | `judge`, `hiveFrontTaking` | beside | Unchanged: it reads the aim back and the front, both beside. |
 | Push back | `press`, `pushedOn` (`front.ts`) | beside, depth | A shell cell presses only hive cells beside it, never across a gap, at `base × growth^depth` with depth along the ground. |
-| Holds | `fullShellHold` (`map.ts`) | depth | `base × growth^depth` along the ground: a winding formation holds harder at the same straight distance. |
+| Holds | `fullShellHold` (`map.ts`) | depth | `base × growth^depth` along the ground: a winding formation holds harder at the same straight distance. No cell holds more than its shell's heart's depth gives (#621). |
 | Standing fast; the hive's first ground | `standsFast`, `layOut` | depth ≤ 1 | The Heart and its three cells east, as before. |
 | Deposits | `layOut` | the cells | Rolled for each cell of the formation, row by row, then left to right; never the hearts or the Heart's three cells. |
 | Fort cover | `fortCovers` (`front.ts`) | beside | Never across a gap. |
@@ -302,9 +302,9 @@ What #454 built, exactly (`src/engine/demons.ts`, `demon-rules.ts`, `demon-reado
 | Golachab | 8 of 20 | Halphas `12,-4`, Malphas `5,-3`, Focalor `6,2`, Bael `9,-1`, Amdusias `13,1`, Valefor `5,4`, Buer `13,3`, Vepar `10,6` | Halphas `8,-6`, Malphas `12,0`, Buer `16,-7`, Bael `4,-1`, Amdusias `8,1`, Halphas `15,2`, Valefor `12,-6`, Buer `4,6`, Focalor `11,-2`, Bael `18,-6`, Buer `5,0`, Vinea `7,7` |
 | Gha'agsheblah | 7 of 19 | Raum `15,0`, Malphas `6,0`, Focalor `10,1`, Halphas `12,5`, Valefor `6,7`, Bael `12,3`, Buer `8,4` | Raum `3,6`, Vepar `0,4`, Amdusias `9,-1`, Buer `3,1`, Bael `13,-1`, Raum `9,8`, Amdusias `11,7`, Vinea `1,8`, Halphas `7,8`, Buer `-1,7`, Vepar `12,1`, Bael `4,-1` |
 
-- **Distances** are along the ground (`distance`), as every rule's are: Focalor's and Vinea's two cells, Amdusias's three, a sleeper's three to wake, and which cell is nearest it, ties by key.
+- **Distances** are over gaps (`flight`; along the ground until #621): Focalor's and Vinea's two cells, Amdusias's three, a sleeper's three to wake, and which cell is nearest it, ties by key.
 - **Waking is kept for the attempt.** A Halphas, Valefor or Raum wakes the first time one of the hive's cells is within `demons.wakes` (3) of it, and stays awake for the rest of the attempt though the front fall back (`woken`, an attempt field `play` adds to, `wokenOn` in `demon-rules.ts`; save v35, a save before it keeping none woken; the review of #459, which replaced #454's reading that it slept again). A Vepar never sleeps (#483).
-- **A Halphas** keeps its own spell (`HerHusks.demons`, by cell, save v33): `demons.halphas` (2) × her heart's spell at her alarm, on her clock, starting a full spell when it wakes and dropped while asleep. **A Vepar** has none: its husk leaves with each raid (#483). A husk flies from the demon's cell (`Husk.from`), 2 s a cell along the ground, takes what hers take, and strikes as hers do; if its cell has left the front it strikes the front's cell nearest the demon. Two of a kind picking one cell send as one, the first by key. Her husks stop with her heart, and theirs with them.
+- **A Halphas** keeps its own spell (`HerHusks.demons`, by cell, save v33): `demons.halphas` (2) × her heart's spell at her alarm, on her clock, starting a full spell when it wakes and dropped while asleep. **A Vepar** has none: its husk leaves with each raid (#483). A husk flies from the demon's cell (`Husk.from`), 2 s a cell in a straight line (#621), takes what hers take, and strikes as hers do; if its cell has left the front it strikes the front's cell nearest the demon. Two of a kind picking one cell send as one, the first by key. Her husks stop with her heart, and theirs with them.
 - **Amdusias** adds `demons.amdusias` (2) steps to her alarm while one stands within `demons.rouses` (3) of the hive's ground (`rousedBy`; #483); they go when it is taken.
 - **Valefor** halves the worth of the held deposit (a held cell of yield above 1) nearest it (`robbedBy`, in `harvestOrder`).
 - **Focalor** makes the level of each of the hive's cells within two of it count × `demons.focalor` (0.5) wherever the level gives something: a level of 5 works as 2.5. The builders raise it from the level it has (`countedOn` in `cell-levels.ts`).
@@ -330,7 +330,7 @@ Propylaia's (#341) and Lilith's (#344, as played: mending `6,0` and `11,-1`, sto
 
 ### Propylaia as played
 
-Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. Her cells hold a fifth more since #520 (1,190), for what one level of the Heart's cell then gave the whole hive. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
+Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the deeper hive. The author played them in the app on 2026-12-25 and let them stand: she fell at 62:49 of play, in the third session of 25 minutes with two breathers, under the target of about 1:20. Her cells hold a fifth more since #520 (1,190), for what one level of the Heart's cell then gave the whole hive, and 1,400 since #622. They replace **The simulation**'s table and #308's entry for her. Past Lilith the pace runner derives each shell's as ADR 0005 says; Lilith's are **Lilith as played**, below.
 
 | Value | Propylaia |
 |---|---|
@@ -339,7 +339,7 @@ Her numbers were the prototype's, set by play (ADR 0019), and are #477's on the 
 | Hatching | 1 bee in 300 s, and what the nurses add (spec 09, Starting numbers) |
 | Honey per worker | 0.1/s × the cell's yield × 1.16 a level of the cell × the Heart's levels; a crowding worker a quarter of it (#476) |
 | Soldier strike | 1 hold/s × 1.16 a level of the cell it stands on × the Armoury's levels; a crowding soldier a quarter of it (#476) |
-| Her cells' hold | 990, × 1.055 a depth; her heart ×1.5; the Malphas at her door ×3 (every other shell's ×1.5) (#477) |
+| Her cells' hold | 1,400 (#622; 990 until #520), × 1.055 a depth; her heart ×1.5; the Malphas at her door ×3 (every other shell's ×1.5) (#477) |
 | Her recovery | 0.25% of full hold a second |
 | Push back | none |
 
@@ -351,9 +351,9 @@ Her numbers began as her prototype's round 6, set by play (ADR 0019), and were s
 |---|---|
 | Bees at the start | 36, as Propylaia (#479; 12 and 18 as played) |
 | Honey at the first tending | 540 (#479; 160 as played) |
-| Her cells' hold | 3,500 × 1.2 for each cell of depth; her heart ×1.25 (#480; 1,000 × 1.055 and ×1.5 as played) |
+| Her cells' hold | 4,000 × 1.27 for each cell of depth; her heart ×1.25 (#622; 3,500 × 1.2 from #480; 1,000 × 1.055 and ×1.5 as played) |
 | Her recovery | 0.25% of full hold a second |
-| Her raids | set anew by #480: every 90 s at every alarm; one husk, and two more each step, no more than the cells they may strike, each taking 52 wax, ×1.2 a step. At alarm 15, beside her heart, the most it reaches, each takes 801 |
+| Her raids | set anew by #480: every 90 s at every alarm; one husk, and two more each step, no more than the cells they may strike, each taking 70 wax (52 until #622), ×1.2 a step. At alarm 15, beside her heart, the most it reaches, each takes 1,078 |
 | A cell she takes back | hers at half its full hold |
 | A wall | the wax one husk takes; 3 to a cell (spec 09) |
 | Laying | 0.25 wax a second for each chandler × 1.16 a level of its cell, 3 chandlers to a cell (spec 09) |

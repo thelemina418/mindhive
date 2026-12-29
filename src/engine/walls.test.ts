@@ -30,7 +30,7 @@ describe('the shell’s unrest (spec 09, Push back)', () => {
     expect(unrest(s)).toBe(0);
   });
 
-  it('reaches at most 15, beside the shell’s heart: every 1:30 a husk for each cell they may strike, each taking 801', () => {
+  it('reaches at most 15, beside the shell’s heart: every 1:30 a husk for each cell they may strike, each taking 1,078', () => {
     const s0 = initialState(5, 'lilith');
     const all = alsoHeld(s0, ...mapCells(LILITH).map((p) => p.key).filter((k) => k !== SHELL_HEART));
     const r = unrestReadout(all)!;
@@ -39,8 +39,8 @@ describe('the shell’s unrest (spec 09, Push back)', () => {
     // The cells beside the shell's heart are all its husks may strike: 31 would come, and each strikes one of its own.
     const struck = struckable(LILITH, all.map.cells).length;
     expect(struck).toBeLessThan(31);
-    expect([r.size, r.takes]).toEqual([struck, 801]);
-    expect(r.next).toEqual({ every: 90, size: struck, takes: 961, price: waxPrice(16) });
+    expect([r.size, r.takes]).toEqual([struck, 1078]);
+    expect(r.next).toEqual({ every: 90, size: struck, takes: 1294, price: waxPrice(16) });
   });
 
   it('is none on Propylaia, who sends no surges', () => {
@@ -159,12 +159,14 @@ describe('all the chandlers (spec 09, Push back)', () => {
     const front = byWax(LILITH, s.map.cells, {}).length;
     expect(row(s).room!).toBeGreaterThan(2 * front);
     expect(row(s)).toMatchObject({ want: 'all', wanted: 2 * front, all: 2 * front });
-    // Trained up to that as the front moves; the rest go to the soldiers.
-    let [later, widest] = [{ ...s, hive: { ...s.hive, brood: 200 } } as GameState, front];
+    // Trained up to that as the front moves, to the widest it stays for a minute; the rest go to the soldiers.
+    let later: GameState = { ...s, hive: { ...s.hive, brood: 200 } };
+    const wide: number[] = [];
     for (let i = 0; i < 1200; i++) {
       later = played(later, 1);
-      widest = Math.max(widest, byWax(LILITH, later.map.cells, {}).length);
+      wide.push(byWax(LILITH, later.map.cells, {}).length);
     }
+    const widest = Math.max(...wide.slice(59).map((_, i) => Math.min(...wide.slice(i, i + 60))));
     expect(bees(later).chandlers).toBe(2 * widest);
     expect(bees(later).soldiers).toBeGreaterThan(bees(later).chandlers);
   });

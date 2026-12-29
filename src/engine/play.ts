@@ -255,7 +255,7 @@ function playMs(state: GameState, ms: number): GameState {
       t.waxLaid += done.laid;
       t.waxHoney = add(t.waxHoney, done.cost);
     }
-    // 4. Strike across the edges and magic up to two deep, and take what is worn to nothing beside the hive's ground; the rest of the shell's cells recover, but for one worn open.
+    // 4. Strike across the edges and magic within two cells of the hive's ground, and take what is worn to nothing beside the hive's ground; the rest of the shell's cells recover, but for one worn open.
     const taken = new Set(open);
     for (const { key, strike, magic } of struck.front) {
       if (strike + magic === 0) continue;

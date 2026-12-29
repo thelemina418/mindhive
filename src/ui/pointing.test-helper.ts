@@ -1,7 +1,7 @@
 /** Test helper: a hive every row of the tending panel acts on some cell of (#369). */
 import { front, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted, trained } from '../engine/ground.test-helper';
+import { armed, crafted, trained } from '../engine/ground.test-helper';
 import type { Row } from './pointing';
 
 /**
@@ -12,7 +12,7 @@ import type { Row } from './pointing';
  */
 export function busy(lined = false): GameState {
   const ground = crafted({ '2,0': { side: 'hive' }, '2,-1': { side: 'hive' } }, 60, 'lilith');
-  const built = trained({ ...ground, openingSeen: true }, { nurses: 0, builders: 2, soldiers: 20, chandlers: 2 });
+  const built = armed(trained({ ...ground, openingSeen: true }, { nurses: 0, builders: 2, soldiers: 20, chandlers: 2 }));
   return lined ? acted(built, { type: 'setBeeline', beeline: [front(built)[1]!], at: 0 }) : built;
 }
 

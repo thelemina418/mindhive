@@ -13,6 +13,7 @@ import {
   combOf,
   reliquaryAt,
   distance,
+  flight,
   demonAt,
   demonReadings,
   fallsIn,
@@ -283,9 +284,9 @@ export function readMap(state: GameState, still = false): MapReading {
   const share = still ? 0 : stepShare(state);
   return {
     cells: out,
-    edges: [...plan.front, ...plan.deep].flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places, past: distance(shell, e.from, c.key) > 1 }))),
+    edges: [...plan.front, ...plan.deep].flatMap((c) => c.edges.map((e) => ({ from: e.from, to: c.key, soldiers: e.soldiers, places: e.places, past: flight(shell, e.from, c.key) > 1 }))),
     husks: flying.map((h) => {
-      const whole = Math.max(1, Math.round(shell.surges!.fly * distance(shell, h.from ?? shellHeart, h.target)));
+      const whole = Math.max(1, Math.round(shell.surges!.fly * flight(shell, h.from ?? shellHeart, h.target)));
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
