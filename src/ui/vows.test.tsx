@@ -52,7 +52,7 @@ async function treeFrom(start: GameState) {
   await click('Crossroads');
   /** Opens the Tree where it isn't, and chooses the shell of that name on it. */
   const tap = async (name: string) => {
-    if (drawn.root.querySelector('.the-tree') === null) await click('The Tree choose the next shell');
+    if (drawn.root.querySelector('.the-tree') === null) await click('The Oak choose the next hollow');
     drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await Promise.resolve();
     drawn.redraw();
@@ -87,7 +87,7 @@ const levels = (root: Element) => [...group(root, 'Vow')!.querySelectorAll('.vow
 describe('the vow at the crossroads (spec 09, Made exact: one vow; #623)', () => {
   it('is read from the first fall, with nothing to press while the shell marked is not banished', async () => {
     const app = await treeFrom(lastCell());
-    expect(vow(app.root)).toEqual({ says: 'No vow here Acherontia is not banished yet. A vow is for a shell that is.', button: 'Take', may: false });
+    expect(vow(app.root)).toEqual({ says: 'No vow here Acherontia is not banished yet. A vow is for a hollow already freed.', button: 'Take', may: false });
     await app.tap('Galleria');
     await app.click('Mark Galleria');
     expect(vow(app.root)).toEqual({ says: 'Vow I Galleria holds as Braula · +30 royal jelly once', button: 'Take', may: true });
@@ -95,7 +95,7 @@ describe('the vow at the crossroads (spec 09, Made exact: one vow; #623)', () =>
 
   it('says what each level adds and pays, after the Hero', async () => {
     const app = await onLilithAgain(1);
-    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Shell', 'Vow', 'Queen']);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Hollow', 'Vow', 'Queen']);
     expect(levels(app.root)).toEqual([
       'kept: I2 more demonskept',
       'next: IIUnrest starts 4 higher+60 royal jelly',

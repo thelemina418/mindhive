@@ -39,7 +39,7 @@ describe('a building’s abilities in the panel', () => {
     app.click(cell(app, 'armoury'));
     expect(choices(app, 'armoury').map((c) => [...c.children].map(textOf))).toEqual([
       ['Spearhead', 'Soldiers strike twice as hard at the first cell of their aim', '10 pollen'],
-      ['Rams', 'The shell’s cells turn half as much strike away', '10 pollen'],
+      ['Rams', 'The hollow’s cells turn half as much strike away', '10 pollen'],
     ]);
     expect(textOf(pair(app, 'armoury')!.querySelector('p'))).toBe('One of the two, for this hive');
     // Those of a building not at the level yet may be read, and not pressed.

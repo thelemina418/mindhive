@@ -18,6 +18,7 @@ import { paid } from './ladder';
 import { planetLevel } from './levels';
 import { PLANET_SYMBOL, type Planet } from './planets';
 import { renownAt } from './hero-trees';
+import type { HeroId } from './hero-state';
 import { shellById } from './shells';
 import { TRAINED, type Defeat, type GameState, type ReportStart } from './state';
 
@@ -52,6 +53,8 @@ export interface ReportLine {
   readonly name: string;
   readonly value: string | null;
   readonly detail: string | null;
+  /** Whose renown it is, on that line alone. */
+  readonly hero?: HeroId;
 }
 
 /** The hive's held cells. */
@@ -152,7 +155,7 @@ export function returnReport(state: GameState): ReportLine[] {
 /** What the Hero who led earned with the defeat at `index`: `Renown · +2 · Warrior`, nothing where it earned none. */
 function renownLines(defeats: readonly Defeat[], index: number): ReportLine[] {
   const earned = renownAt(defeats, index);
-  return earned === null ? [] : [line('renown', 'Renown', `+${earned.renown}`, earned.hero[0]!.toUpperCase() + earned.hero.slice(1))];
+  return earned === null ? [] : [{ ...line('renown', 'Renown', `+${earned.renown}`, earned.hero[0]!.toUpperCase() + earned.hero.slice(1)), hero: earned.hero }];
 }
 
 /**

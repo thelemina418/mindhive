@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { fallReplay, permits, reportRun, returnReport, sessionReplay, shellById, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
 import { wholeMinutes } from './format';
-import { BeeMark, HoneyMark, JellyMark } from './goodsArt';
+import { BeeMark, HoneyMark, JellyMark, RenownMark } from './goodsArt';
 import { PollenMark } from './pollenArt';
 import { Modal } from './Modal';
 import { useMemo } from 'preact/hooks';
@@ -74,7 +74,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
                       {l.value !== null && (
                         <span class="value goods-amount">
                           {l.value}
-                          {COUNTED[l.kind]}
+                          {l.hero === undefined ? COUNTED[l.kind] : <RenownMark hero={l.hero} />}
                         </span>
                       )}
                       {l.value !== null && l.detail !== null && ' · '}

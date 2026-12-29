@@ -21,7 +21,7 @@ export function setsDown(s: GameState, kind: WorkKind, cell: string | null): str
   if (cell === null || !s.map.cells[cell]) return 'Click a cell for it.';
   const here = workOn(s, cell);
   if (permits(s, { type: 'orderWork', cell, kind }) === true) return here === null ? `${capitalise(workTime(s, cell))} to build it here.` : `It takes the place of the ${workName(here.kind)} here.`;
-  if (s.map.cells[cell].side === 'shell') return 'Not on the shell’s ground.';
+  if (s.map.cells[cell].side === 'shell') return 'Not on the hollow’s ground.';
   if (cell === HEART) return 'Not on the Heart.';
   if (here?.kind === kind) return 'This cell has one.';
   const { has, may } = worksOf(s);

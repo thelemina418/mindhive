@@ -326,6 +326,27 @@ describe('UI copy', () => {
   });
 });
 
+/** What the screen calls a hollow and the Oak (#652), by the names the code keeps: between words, never in a class or an identifier. */
+const OFF_SCREEN = /(?<![-\w./])shells?(?![-\w])|\bthe tree\b/i;
+
+describe('on screen a shell is a hollow, and the Tree the Oak (#652; GLOSSARY.md)', () => {
+  /** A template's own code left out, and what is one word alone: a side, a kind, a class. */
+  const said = (source: string): string[] => copyOf(source.replace(/\$\{[^{}]*\}/g, '…')).filter((c) => /[ ’]/.test(c) && !/[=;()]/.test(c));
+  /** What no player reads: an error for whoever draws a formation, and the ids of the Grimoire's pages. */
+  const unseen = (f: string, c: string): boolean => f === 'src/engine/formation.ts' || c === 'Numbered shells' || c.startsWith('no shell ') || c.startsWith('cell shell');
+
+  it('in every component, readout and page of the Grimoire', () => {
+    const files = sources('src').filter((f) => /^src\/(ui|engine)\/.*\.tsx?$/.test(f) && !/\.test(-helper)?\.tsx?$/.test(f));
+    const offending = files.flatMap((f) => said(readFileSync(join(ROOT, f), 'utf8')).filter((c) => OFF_SCREEN.test(c) && !unseen(f, c)).map((c) => `${f}: ${c}`));
+    expect(offending).toEqual([]);
+  });
+
+  it('finds them, and passes a class and what the code calls them', () => {
+    expect(["'The shell’s heart'", "'Shells left'", '<b>The Tree</b>', '`Shell ${place}`'].every((c) => said(`x ${c} y`).some((t) => OFF_SCREEN.test(t)))).toBe(true);
+    expect(["'tree-group crossroads-shell'", "'shell'", "'the next hollow'", "'./shells'"].some((c) => said(`x ${c} y`).some((t) => OFF_SCREEN.test(t)))).toBe(false);
+  });
+});
+
 /**
  * Files that read a save from before ADR 0025 named the order the aim, so
  * name its field by its old word: the migration and this file.

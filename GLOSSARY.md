@@ -147,7 +147,7 @@ One of the two changes renown buys a Hero ability, of which it takes one at a ti
 _Avoid_: Fork, form (in copy), talent
 
 **Renown**:
-What a Hero earns when a hive it leads banishes a shell, once a shell, more for one further up the ladder. Each Hero has its own, and it buys that Hero's tree and nothing else. Never lost.
+What a Hero earns when a hive it leads banishes a shell, once a shell, more for one further up the ladder. Each Hero has its own, and it buys that Hero's tree and nothing else. Never lost. Drawn as a cut gem in the Hero's colour.
 _Avoid_: Experience, XP, level, reputation, fame, Hero points, royal jelly (that buys Queen powers)
 
 **Quarry**:
@@ -217,7 +217,7 @@ _Avoid_: Marked cell (a shell is marked, not a cell), node, flower
 ### Shells
 
 **Shell**:
-A hive come apart: attention scattered and captured, where the hive is attention gathered. Each is averse to a sphere, and drawn in its own hue with its own sigil. On screen the first is the Gate and each after it has the name of an enemy of bees (#598); the code, the saves, the specs and this glossary go on using the names of the qliphoth. It has no will, and a shell is always "it". Taking its heart banishes it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
+A hive come apart: attention scattered and captured, where the hive is attention gathered. Each is averse to a sphere, and drawn in its own hue with its own sigil. On screen a shell is a **hollow** of the Oak, which taking its heart frees ([ADR 0041](docs/adr/0041-on-screen-a-shell-is-a-hollow-of-the-oak.md)); the first is the Gate and each after it is held by an enemy of bees, whose name it has (#598); the code, the saves, the specs and this glossary go on using the names of the qliphoth. It has no will, and a shell is always "it". Taking its heart banishes it. Shells differ by layout only (their size, deposits, demons and how hard they hold), never by a rule that covers the whole shell; only Choronzon has one.
 
 | Here and in the code | On screen | What it is |
 |---|---|---|
@@ -425,7 +425,7 @@ The view of the hive screen where every hive is planned: which shell it goes to 
 _Avoid_: Plan (that is the next focus session's), home, hub, base, menu
 
 **Tree**:
-The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. Opened from the crossroads, it is where the player marks the next shell, and reads what each sphere gives.
+On screen **the Oak** (ADR 0041). The ladder drawn as the Tree of Life, each named shell on the sphere it is averse to, there from the start and dark. Each sphere redeemed is lit, and the Serpent rises to it. Opened from the crossroads, it is where the player marks the next shell, and reads what each sphere gives.
 _Avoid_: Bivouac (the pause between shells it replaced), map, shell list, level select
 
 **Serpent**:

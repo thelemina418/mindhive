@@ -183,7 +183,7 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     await app.click('Crossroads');
     expect(app.root.querySelector('.crossroads-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true); // Outside what scrolls.
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
-    expect(next(app.root)).toEqual(['Acherontia', 'none', '120 royal jelly', 'none']);
+    expect(next(app.root)).toEqual(['Acherontia', 'none', '120 royal jelly', 'none', 'none']);
     // This hive's shell is over it, and on the small Tree, where the next is ringed (#650).
     expect(text(app.root.querySelector('.road-name'))).toBe('Braula');
     expect(app.root.querySelector('.small-tree [data-small-at]')!.getAttribute('data-small-at')).toBe('gamaliel');
@@ -244,7 +244,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     const app = inBrowser(lastCell()).open();
     await swarmedOn(app);
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     // The eleven spheres: neither the threshold nor the numbered shells are on it (#557).
     expect(openCells(app.root)).toEqual(['Galleria', 'Braula']);
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
@@ -263,10 +263,10 @@ describe('the Tree (spec 06, Between shells)', () => {
     // One past the next is undiscovered: there, with no name or sigil, saying what opens it, and it can't be marked (#563).
     expect([...app.root.querySelectorAll('.tree-cell[data-known="false"]')]).toHaveLength(8);
     expect(app.root.querySelector('.tree-cell[data-known="false"] .sigil')).toBeNull();
-    await app.tap('Undiscovered, the fifth shell');
+    await app.tap('Undiscovered, the fifth hollow');
     expect(reading(app.root)).toEqual(['Undiscovered', 'not met yet', 'opens once Acherontia is banished', 'Mark']);
-    await app.tap('Undiscovered, the twelfth shell');
-    expect(reading(app.root)).toEqual(['Undiscovered', 'not met yet', 'opens once the shells before it are banished', 'Mark']);
+    await app.tap('Undiscovered, the twelfth hollow');
+    expect(reading(app.root)).toEqual(['Undiscovered', 'not met yet', 'opens once the hollows before it are freed', 'Mark']);
     expect(buttonNamed(app.root, 'Mark it')?.disabled).toBe(true);
     // One line round the one chosen, over every cell.
     expect([...app.root.querySelectorAll('.tree-ring.chosen')].map((r) => r.getAttribute('data-ring'))).toEqual(['thaumiel']);
@@ -277,7 +277,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     const app = open();
     await swarmedOn(app);
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     await app.tap('Galleria');
     await app.click('Mark Galleria');
     expect(app.tab.state.value.mark).toBe('lilith');
@@ -288,7 +288,7 @@ describe('the Tree (spec 06, Between shells)', () => {
     const again = open();
     expect(again.tab.state.value.mark).toBe('lilith');
     await again.click('Crossroads');
-    await again.click('The Tree choose the next shell');
+    await again.click('The Oak choose the next hollow');
     expect(next(again.root)[0]).toBe('Galleria');
     // Pressed again it stays marked: another is marked in its place.
     await again.tap('Galleria');
@@ -319,7 +319,7 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Nosema');
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     await app.tap('Nosema');
     expect(reading(app.root)).toEqual(["Nosema", "the spore · here now", 'not yet banished · bounty 11520 royal jelly', 'Mark']);
     await app.click('Grimoire');
@@ -343,28 +343,28 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } };
   };
 
-  it('swarms to Shell 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
+  it('swarms to Hollow 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
     const app = inBrowser(onThaumiel()).open();
     app.view.value = 'grimoire';
     app.redraw();
-    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Numbered shells');
+    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Numbered hollows');
     app.view.value = 'hive';
     app.redraw();
     await swarmedOn(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Shell 11');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Hollow 11');
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     // 30 × 2^11.
     expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
-    await app.click('Shell 11, past Vespa');
-    expect(reading(app.root)).toEqual(['Shell 11', 'past the last name · here now', 'not yet banished · bounty 61440 royal jelly', 'Mark']);
+    await app.click('Hollow 11, past Vespa');
+    expect(reading(app.root)).toEqual(['Hollow 11', 'past the last name · here now', 'not yet banished · bounty 61440 royal jelly', 'Mark']);
     await app.click('Grimoire');
-    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered shells') as HTMLButtonElement;
+    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered hollows') as HTMLButtonElement;
     entry.click();
     await Promise.resolve();
     app.redraw();
-    expect(text(app.root.querySelector('.grimoire'))).toContain('Each shell beyond it is named by its place on the ladder, Shell 11 first');
+    expect(text(app.root.querySelector('.grimoire'))).toContain('Each hollow beyond it is named by its place on the ladder, Hollow 11 first');
   });
 
   it('keeps a way back past the Tree from a shell marked on it: a button under the figure for the highest numbered open', async () => {
@@ -373,14 +373,14 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     const app = inBrowser({ ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } }).open();
     await swarmedOn(app);
     await app.click('Crossroads');
-    await app.click('The Tree choose the next shell');
+    await app.click('The Oak choose the next hollow');
     await app.tap('Vespa');
     await app.click('Mark Vespa');
     expect(app.tab.state.value.mark).toBe('thaumiel');
     // 30 × 2^14: the one after the shell attempted, which its fall opens.
-    await app.click('Shell 13, past Vespa');
-    expect(reading(app.root).slice(0, 3)).toEqual(['Shell 13', 'past the last name · here now', 'not yet banished · bounty 245760 royal jelly']);
-    await app.click('Mark Shell 13');
+    await app.click('Hollow 13, past Vespa');
+    expect(reading(app.root).slice(0, 3)).toEqual(['Hollow 13', 'past the last name · here now', 'not yet banished · bounty 245760 royal jelly']);
+    await app.click('Mark Hollow 13');
     expect(app.tab.state.value.mark).toBe('shell-13');
   });
 });

@@ -104,11 +104,11 @@ describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace r
       ['satariel-falls', 'Varroa falls', '121:58 to 165:02'],
       ['ghagiel-falls', 'Ursus falls', '154:16 to 208:44'],
       ['thaumiel-falls', 'Vespa falls', '192:31 to 260:29'],
-      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Vespa’s'],
+      ['shell-11-falls', 'Hollow 11 falls', 'its own 1.15× to 1.55× Vespa’s'],
     ]);
   });
 
-  it('ends the run at Shell 11’s fall (spec 08, Pace runner)', () => {
+  it('ends the run at Hollow 11’s fall (spec 08, Pace runner)', () => {
     const report = runPace(10, lastCell('shell-11'));
     expect(report.state.ladder.defeats.map((d) => d.shell)).toContain('shell-11');
     const fall = report.reached.find((m) => m.id === 'shell-11-falls')!;

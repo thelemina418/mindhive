@@ -279,7 +279,7 @@ describe('setting a Hero ability off', () => {
     };
     expect(says(at('breach', 'warCry', 'warrior', 'lilith'), 'breach')).toBe('Breach no cell here turns anything away');
     const breach = at('breach', 'warCry', 'warrior', 'gamaliel');
-    expect(says(breach, 'breach')).toBe('Breach pick a cell of the shell’s');
+    expect(says(breach, 'breach')).toBe('Breach pick a cell of the hollow’s');
     const shell = shellOf(breach.host.state.value);
     const cells = Object.keys(breach.host.state.value.map.cells).filter((k) => breach.host.state.value.map.cells[k]!.side === 'shell');
     pick(breach, cells.find((k) => !turnsAny(shell, k))!);

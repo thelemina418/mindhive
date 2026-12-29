@@ -8469,3 +8469,7 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: the tending panel is gone from the crossroads, so nothing is raised there by hand or by a digit, and the page has the window's width. The button to the Tree has the Tree drawn small on it, the shell the hive is on in its hue and the next ringed. `q` goes round the crossroads and the hives, `e` round the screens, `,` to the Settings, and with `c`, `m` and `?` they act on every screen.
 
 **Looked at** at 390, 1100, 1280, 1440 and 1920 wide with one hive, an empty slot and two hives; nothing scrolls from 1100 × 720.
+
+## The hollows of the Oak, and renown's mark (#652, #653, 2026-12-29)
+
+**Built**: on screen a shell is a hollow and the Tree is the Oak, in every line of the game and the Grimoire; a guard in `src/words.test.ts` keeps the old words off it. The code, the saves and the specs are as they were. Renown is a cut gem in its Hero's colour, and the foot of the crossroads says how much the next hive would earn.

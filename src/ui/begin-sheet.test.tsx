@@ -256,7 +256,7 @@ describe('the planet the session is given to (spec 09, The panel; #477)', () => 
       '☽Moon · no free level yet',
       PLANET_LINES.Moon.myth,
       `Suits · ${PLANET_LINES.Moon.suits}Write your own`,
-      'Strengthens · nothing yet: its building comes on a later shell',
+      'Strengthens · nothing yet: its building comes in a later hollow',
       expect.stringMatching(/^Free level 1 · 0 \/ [\d.]+ h/),
     ]);
     await click(buttonNamed(sheet(root)!, 'Sun'));

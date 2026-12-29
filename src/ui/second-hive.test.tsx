@@ -67,7 +67,7 @@ describe('the slot', () => {
     expect(text(app.root.querySelector('.crossroads-shell'))).toMatch(/^Begins at ?Galleria/);
     // Braula is the first hive's, so the shell below it is marked.
     expect(foot(app)).toContain('Galleria second hive');
-    await click(app, 'The Tree choose where it begins');
+    await click(app, 'The Oak choose where it begins');
     app.root.querySelector<SVGElement>('[data-tree-cell="gamaliel"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.pass(16);
     expect((named('Mark Braula') as HTMLButtonElement).disabled).toBe(true);

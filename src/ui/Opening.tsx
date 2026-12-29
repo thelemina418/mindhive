@@ -13,7 +13,7 @@ export const OPENING: readonly (readonly string[])[] = [
   ['A hive that grows while you work.'],
   [
     'Begin a focus session and go to your work. The bees take ground,',
-    'make honey and fight the shell beside them.',
+    'make honey and fight the hollow beside them.',
     'Between sessions the hive is still, and you decide what it does next.',
     'Step away for a breather and it works harder.',
   ],

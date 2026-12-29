@@ -89,7 +89,7 @@ describe('the Moon’s practice in the session planner', () => {
   it('waits before the Shrine is met, and names it once it is: its levels, and what the session strengthens', () => {
     for (const shell of ['propylaia', 'lilith'] as ShellId[]) {
       expect(planned(opened(shell), 4.5), shell).toContain('3 free levels wait');
-      expect(planned(opened(shell), 4.5), shell).toContain('nothing yet: its building comes on a later shell');
+      expect(planned(opened(shell), 4.5), shell).toContain('nothing yet: its building comes in a later hollow');
       expect(planned(opened(shell), 4.5), shell).not.toMatch(/shrine/i);
     }
     const s = opened('gamaliel');

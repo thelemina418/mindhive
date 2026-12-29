@@ -68,7 +68,7 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Philanthus’s · depth \d+ · asleep · wakes within 3 · Bulwark · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the shell’s heart’s$/);
+    expect(head).toMatch(/^Halphas · demon · Philanthus’s · depth \d+ · asleep · wakes within 3 · Bulwark · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the hollow’s heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the levels of the hive’s cells within 2 count ×0\.5$/);
     // Awake once the front comes within three cells of it.
@@ -82,7 +82,7 @@ describe('the shells\' demons in the Inspector', () => {
     expect([vepar.rule, vepar.ground]).toEqual(['a husk of its own with every surge, at the front’s cell nearest it', 'Shrouded · turns 97% of strike, 25% of magic']);
     expect(vepar.under.join(' ')).not.toMatch(/awake|asleep/);
     expect(ruleOf('gamaliel', 'bael').rule).toBe('only the first soldier at each edge strikes in full');
-    expect(ruleOf('samael', 'amdusias').rule).toBe('the shell’s unrest +2 while it stands within 3 of the hive’s ground');
+    expect(ruleOf('samael', 'amdusias').rule).toBe('the hollow’s unrest +2 while it stands within 3 of the hive’s ground');
     expect(ruleOf('ghagsheblah', 'raum').rule).toBe('the hive’s highest building works 3 levels lower');
   });
 
@@ -99,7 +99,7 @@ describe('the shells\' demons in the Inspector', () => {
   it('gives the rule a line of its own on the card, apart from the line that is cut short (#471)', () => {
     const s = initialState(5, 'golachab');
     const { under, rule } = inspection(s, first(s, 'halphas'));
-    expect(rule).toBe('husks at the front’s cell nearest it, every 2× the shell’s heart’s');
+    expect(rule).toBe('husks at the front’s cell nearest it, every 2× the hollow’s heart’s');
     expect(under).not.toContain(rule);
     expect(inspection(s, '1,0').rule).toBeUndefined();
   });

@@ -12,7 +12,7 @@ export const WORK_LINES: Readonly<Record<WorkKind, string>> = {
   onager: `soldiers here strike cells up to ${word(1 + onager)} away, over gaps too`,
   trench: 'wax is laid here twice as fast',
   spire: `melissae reach ${spire === 1 ? 'a cell' : `${word(spire)} cells`} deeper from it`,
-  obelisk: `magic is ${obelisk.gives === 1.5 ? 'half again as' : `${obelisk.gives} times as`} strong on the shell’s cells within ${word(obelisk.near)} of it`,
+  obelisk: `magic is ${obelisk.gives === 1.5 ? 'half again as' : `${obelisk.gives} times as`} strong on the hollow’s cells within ${word(obelisk.near)} of it`,
 };
 
 export const workName = (kind: WorkKind): string => capitalise(kind);

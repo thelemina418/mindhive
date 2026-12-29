@@ -31,7 +31,7 @@ describe('Propylaia on the ladder', () => {
     const propylaia = shellById('propylaia');
     expect([propylaia.place, propylaia.name, propylaia.creature]).toEqual([-1, 'The Gate', null]);
     expect(shellById('lilith').place).toBe(0);
-    expect(shellById('shell-11').name).toBe('Shell 11');
+    expect(shellById('shell-11').name).toBe('Hollow 11');
   });
 
   it('costs one rung less than Lilith; its first bounty buys three Queen powers’ first levels', () => {

@@ -40,7 +40,7 @@ const hours = (h: number): string => String(Math.round(h * 10) / 10);
 /** What the session strengthens while it runs. */
 function strengthens(state: GameState, planet: Planet): string {
   const row = leverReadout(state).find((r) => r.planet === planet);
-  if (row === undefined) return 'nothing yet: its building comes on a later shell';
+  if (row === undefined) return 'nothing yet: its building comes in a later hollow';
   if (row.free === 0) return `${row.makes}, once it gives a free level`;
   if (row.level === 0) return `${row.makes}, once the ${capitalise(row.kind)} is raised`;
   return `${row.makes}: the ${capitalise(row.kind)} works at ${levelWords({ ...row, own: true })}`;
