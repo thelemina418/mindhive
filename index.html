@@ -8,6 +8,14 @@
   </head>
   <body>
     <div id="app"></div>
+    <!-- Shown over the game by a browser too old to draw it: every colour is a light-dark() (PRODUCT.md, Operating Context; #633). Plain styles and script, as only an old browser needs them. -->
+    <div id="too-old" role="alert" hidden style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99; box-sizing: border-box; padding: 2rem; background: #f4efe2; color: #22201c; font: 1.125rem/1.6 sans-serif">
+      <p style="max-width: 32rem"><strong>This browser is too old to draw Mindhive.</strong></p>
+      <p style="max-width: 32rem">It needs Chrome or Edge 123, Firefox 120, Safari 17.5, or a later one. A game saved in this browser is kept.</p>
+    </div>
+    <script>
+      if (!window.CSS || !CSS.supports || !CSS.supports('color', 'light-dark(#fff, #000)')) document.getElementById('too-old').hidden = false;
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

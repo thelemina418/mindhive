@@ -354,3 +354,11 @@
   flex: 1 1 9rem;
   min-width: 0;
 }
+
+/* The narrowest phones: the bar and the gaps give way, so the time stays on the sheet. */
+@media (max-width: 22.99rem) {
+  .almanac .almanac-planet summary {
+    grid-template-columns: 0.75rem minmax(0, 1fr) 1.5rem 4.5rem;
+    column-gap: 0.5rem;
+  }
+}
