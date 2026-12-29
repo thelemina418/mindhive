@@ -8433,3 +8433,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: a browser with no `light-dark()` is told which it needs, over the page.
 
 **Not tested**: Safari itself, on a Mac or a phone. WebKit on Linux is its engine, not its sound, notifications or storage.
+
+## 631: the feedback form, the version, and Safari's chime
+
+**Built**: `Feedback` and `Version` at the foot of the Settings (`about.ts`). The version is package.json's with the commit built, as it moves only at a release.
+
+**Fixed**: the author heard no chime in Safari. The game made its sound on Begin and never asked for it to start, which Chrome does unasked and Safari, by all signs, does not. Now any click or key asks, so a page reloaded mid-session is covered too. Turning the chime on sounds it.
+
+**Not tested**: the fix in Safari itself. WebKit on Linux starts sound with no click at all, so it could not show the fault.

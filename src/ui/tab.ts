@@ -37,6 +37,8 @@ export interface TabPage {
   notify(kind: Notice): void;
   /** Asks the player's leave to notify, if needed: called on every Begin focus. */
   askToNotify?: () => void;
+  /** Sounds the chime once, as it will at an end: called as it is turned on, so the player hears whether it can be heard. */
+  soundChime?: () => void;
   /** Asks the browser to keep the save when it is short of space (#629): called as a report is closed, so never before there is a session to keep nor during one. */
   askToKeep?: () => void;
 }
@@ -178,6 +180,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       host.dispatch(action);
       // Every action that changed the game is saved at once, so a takeover never loses it.
       if (host.state.value !== before) save();
+      if (action.type === 'setMute' && !action.on) page.soundChime?.();
       schedule(action.at);
     },
     useHere() {

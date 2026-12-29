@@ -1,6 +1,7 @@
 import type { Signal } from '@preact/signals';
 import { SHEETS, type Action, type GameState } from '../engine/engine';
 import { NUMBERS, type Numbers } from '../engine/num';
+import { FEEDBACK_FORM, version } from './about';
 import { Modal } from './Modal';
 
 export interface SettingsProps {
@@ -39,7 +40,8 @@ const SWITCH = ['on', 'off'] as const;
  * on (ADR 0024), light, dark or the system's; how numbers from a million up
  * are written (#613); the chime at a session's or breather's end; Overrun (a
  * planned session runs on past its length); and the hive screen's single keys
- * (`HiveKeys.tsx`; #524). None touches the hive.
+ * (`HiveKeys.tsx`; #524). None touches the hive. Under them, the feedback
+ * form (#631) and the version to write on it (#632): the game sends nothing.
  */
 export function Settings({ state, open, dispatch, now }: SettingsProps) {
   if (!open.value) return null;
@@ -53,6 +55,16 @@ export function Settings({ state, open, dispatch, now }: SettingsProps) {
       <Row name="Chime" ways={SWITCH} chosen={onOff(!state.mute)} onPick={(way) => dispatch({ type: 'setMute', on: way === 'off', at: now() })} />
       <Row name="Overrun" ways={SWITCH} chosen={onOff(state.overrun)} onPick={(way) => dispatch({ type: 'setOverrun', on: way === 'on', at: now() })} />
       <Row name="Single keys" ways={SWITCH} chosen={onOff(state.keys)} onPick={(way) => dispatch({ type: 'setKeys', on: way === 'on', at: now() })} />
+      <div class="setting">
+        <span>Feedback</span>
+        <a href={FEEDBACK_FORM} target="_blank" rel="noopener noreferrer">
+          Open the form
+        </a>
+      </div>
+      <div class="setting">
+        <span>Version</span>
+        <span class="version">{version}</span>
+      </div>
       <div class="settings-foot">
         <button type="button" class="settings-close" onClick={close}>
           Close

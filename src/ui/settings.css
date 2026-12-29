@@ -12,6 +12,22 @@
   min-width: 4.75rem;
 }
 
+/* The one way out of the game: the feedback form, in its own tab (#631). */
+.setting a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.setting a:hover {
+  text-decoration-thickness: 1.4px;
+}
+
+/* One press selects it whole, to be copied into the form. */
+.setting .version {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
 .settings-foot {
   display: flex;
   justify-content: flex-end;
