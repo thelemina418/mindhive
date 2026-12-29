@@ -128,6 +128,8 @@ A planning view with no effect on the hive:
 - **Planets and their habits, intentions, and what history names**: spec 10, part 1.
 - **History**: sessions and breathers, each with its date and credited minutes.
 
+- **Save** *(#629)*: a copy as a file or as text, and one read back in. Its line says how much focus no copy holds, and five hours of it put the quiet dot on Save and on `Almanac`, in tending alone. A save the game can't read is set aside before a new one is written, and offered back there. The browser is asked to keep the game's storage as a report is closed.
+
 Imported history (chunk 01) shows exactly as the rewrite's own.
 
 ## Grimoire

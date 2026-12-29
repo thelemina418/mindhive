@@ -256,6 +256,34 @@
   min-height: 2.75rem;
 }
 
+/* How much focus no copy of the save holds (#629): a readout after the label, the quiet dot before it once a copy is worth taking. */
+/* A box of its own, so the label's underline stops before it. */
+.almanac .save .since {
+  display: inline-block;
+  margin-left: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.almanac .save summary[data-unseen] .since {
+  color: var(--ink);
+}
+
+.almanac .save summary[data-unseen] .since::before {
+  content: '\2022';
+  margin-right: 0.35em;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.almanac .save .aside {
+  margin: 0.5rem 0;
+  color: var(--soft);
+}
+
 .almanac .save div {
   display: flex;
   flex-wrap: wrap;

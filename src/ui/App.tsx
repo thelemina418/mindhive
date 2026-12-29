@@ -33,6 +33,7 @@ import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
+import { copyDue } from './copies';
 import { HeroSheet } from './HeroSheet';
 import { HiveKeys, toMap } from './HiveKeys';
 import { focusWorks, WorksRail } from './WorksRail';
@@ -53,7 +54,7 @@ export interface AppProps {
   view: Signal<View>;
   /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
-  saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
+  saves: { exportText: () => string; setAside?: () => readonly string[]; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
   hekate?: HekateTable | undefined;
 }
@@ -253,7 +254,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <button type="button" aria-pressed={onHive} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
-              <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
+              {/* The quiet dot once a copy of the save is worth taking (#629), never in a session. */}
+              <button type="button" aria-pressed={screen === 'almanac'} data-unseen={(s.session.mode === 'tending' && copyDue(s.credited)) || undefined} onClick={() => (view.value = 'almanac')}>
                 Almanac
               </button>
               {/* The quiet dot while any entry is unread. */}
@@ -273,7 +275,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
-          <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
+          <SaveControls {...saves} credited={s.credited} now={now} locked={waitsFor(s, 'setPlan') !== null} />
         </section>
       ) : (
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.

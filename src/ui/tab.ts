@@ -37,6 +37,8 @@ export interface TabPage {
   notify(kind: Notice): void;
   /** Asks the player's leave to notify, if needed: called on every Begin focus. */
   askToNotify?: () => void;
+  /** Asks the browser to keep the save when it is short of space (#629): called as a report is closed, so never before there is a session to keep nor during one. */
+  askToKeep?: () => void;
 }
 
 /**
@@ -75,6 +77,8 @@ export interface Tab {
   useHere(): void;
   /** The current state as save text, for the player to keep. */
   exportText(): string;
+  /** The texts of the saves this browser holds that the game could not read (#629), oldest first. */
+  setAside(): readonly string[];
   /** Imports save text, the rewrite's or the game as built's: true, or why it was refused (a frozen tab refuses as `stale`). */
   importText(text: string): true | Refusal;
   /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. With `keepFocus` the new game keeps what real time earned (`keepingFocus`). */
@@ -169,6 +173,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       // Time passes first, so an end it reaches is announced before the action applies (an End after the plan, say).
       frame(action.at);
       if (action.type === 'beginFocus') page.askToNotify?.();
+      if (action.type === 'dismiss') page.askToKeep?.();
       const before = host.state.value;
       host.dispatch(action);
       // Every action that changed the game is saved at once, so a takeover never loses it.
@@ -182,6 +187,7 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       schedule(now());
     },
     exportText: () => store.exportText(host.state.value),
+    setAside: store.setAside,
     importText(text) {
       if (!held.value) return 'stale';
       const result = store.importText(text);

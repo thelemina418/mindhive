@@ -36,7 +36,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 - Built in place on `master` in sequenced chunks (`docs/spec/01`–`08`); each leaves the game playable end to end. A pace runner (`npm run pace`) checks builds against `docs/design/progression-map.md`.
 - Terminology is binding: `GLOSSARY.md` defines every noun, and its _Avoid_ words never appear in code or copy.
 - Disclosure is binding: the first screen shows exactly seven things, and nothing appears before it matters.
-- Undecided: the hosting or domain for the public release, and any monetisation (none is planned).
+- The public release is free on the web, at `mindhive.thelemina.dev`, with nothing paid before 1.0. What early access and 1.0 each hold is in `docs/design/milestones.md`.
 
 ## Brand Commitments
 

@@ -8415,3 +8415,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 ## 295: pace, a workflow of its own
 
 **Built**: `pace.yml`, on a PR to master and by hand, on GitHub's free runners only. A push makes no `pace` check, so a skipped one can no longer pass for the required check. The skip of pace on a PR that can't move it was not built: the run takes minutes since #490, where it took two to three hours.
+
+## 629: saves that are not lost
+
+**Built**: a save this build can't read is set aside (`mindhive.hive.aside`) before a new game is written, and nothing is written while there is no room to; a copy as a file, and a file read into the box; what the last copy lacks, on Save's line, with the quiet dot from five hours (`COPY_AFTER`); the browser asked to keep the storage as a report is closed.
+
+**Found**: `load` answered an unreadable save with a new game, which the tab wrote over it at once. A build rolled back below a save's version would have wiped it.
+
+**Kept out of the save**: when the last copy was taken, as it is about what one browser holds. No new save version.
