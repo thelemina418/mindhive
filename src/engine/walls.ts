@@ -18,13 +18,13 @@ import type { GameState } from './state';
 /** Whether the shell's unrest, its surges and the hive's wax show: the shell attempted sends surges (spec 09, The panel). */
 export const showsWalls = (state: GameState): boolean => shellOf(state).surges !== null;
 
-/** The shell's unrest now (`unrestOf`), Vigil's steps among it: 0 on a shell that sends no surges. */
-export const unrest = (state: GameState): number => unrestOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum));
+/** The shell's unrest now (`unrestOf`), the vow's steps among it: 0 on a shell that sends no surges. */
+export const unrest = (state: GameState): number => unrestOf(shellOf(state), state.map.cells, regnumReach(shellOf(state), state.regnum));
 
 /** The most the shell's unrest can reach by the ground on this shell now: every step from the hive's start (Regnum's cells among it) to the cell beside its heart, Vigil's among them. */
 export const unrestTop = (state: GameState): number => {
   const shell = shellOf(state);
-  return Math.max(0, unrestZero(shell, regnumReach(shell, state.regnum)) - 1) + vowUnrest(state.vows);
+  return Math.max(0, unrestZero(shell, regnumReach(shell, state.regnum)) - 1) + vowUnrest(state.vow);
 };
 
 /** The shell's unrest once the hive takes its cell `key`, and what it then sets: a step higher nearer the heart than any held, lower where a rousing Amdusias stood. Null where taking it changes nothing, at the shell's heart, and on a shell that sends no surges. */
@@ -34,7 +34,7 @@ export function unrestAfter(state: GameState, key: string): (UnrestStep & { read
   const surges = surgesOf(state);
   if (surges === null || cell?.side !== 'shell' || key === heartOf(shell)) return null;
   const cells = { ...state.map.cells, [key]: { ...cell, side: 'hive' as const } };
-  const after = unrestOf(shell, cells, state.vows, regnumReach(shell, state.regnum));
+  const after = unrestOf(shell, cells, regnumReach(shell, state.regnum));
   if (after === unrest(state)) return null;
   // The husks a surge would find a cell to strike: its Vepars', and its own.
   const size = Math.max(1, surgeOn(byWax(shell, cells, state.wax), surgeSize(surges, after), sendersOf(shell, cells, state.woken)).length);

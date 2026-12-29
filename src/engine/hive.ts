@@ -23,8 +23,7 @@ import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { dancedOn, flowersNow, gatheringOn, type Gathering } from './pollen';
 import { regnumReach } from './regnum';
-import { boundQueen, vowBrood } from './vows';
-import type { Combs, GameState, Queen, Vows } from './state';
+import type { Combs, GameState, Queen } from './state';
 import { crowdDoes, laidFaster, NO_WORKS, stoodOf, workerPlaces, type Stood } from './work-rules';
 
 export type { Bees } from './training';
@@ -56,7 +55,7 @@ const reachedOn = (shell: Shell, cells: GameState['map']['cells'], magic: boolea
 
 /** The cells among `keys` the orders stop short of (#563, #580): those that would raise unrest past the limit set, and none without one, nor once the shell's heart has fallen. */
 const barredNow = (state: GameState, keys: () => readonly string[]): ReadonlySet<string> =>
-  state.orders.limit !== null && surgesOf(state) !== null ? pastThorns(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum), state.orders.limit, keys()) : new Set();
+  state.orders.limit !== null && surgesOf(state) !== null ? pastThorns(shellOf(state), state.map.cells, regnumReach(shellOf(state), state.regnum), state.orders.limit, keys()) : new Set();
 
 /** Whether the hive has stopped at its limit on unrest: one set, and every cell of the front past it. */
 export function atLimit(state: GameState): boolean {
@@ -68,7 +67,6 @@ export function atLimit(state: GameState): boolean {
 export function armsInput(state: GameState, works: Workings): StrikeInput {
   const shell = shellOf(state);
   const cells = state.map.cells;
-  const vows = state.vows;
   const expansion = achievementFactor(state, 'expansion');
   const acting = actingNow(state);
   const magic = magicPerMelissa(works);
@@ -83,7 +81,7 @@ export function armsInput(state: GameState, works: Workings): StrikeInput {
     beeline: beelineInEffect(state)?.cells ?? null,
     each: strikePerSoldier(state, works) * acting.strike,
     magic,
-    recovery: (key) => shellRecovery(shell, cells, key, vows, expansion) * heals(acting, key),
+    recovery: (key) => shellRecovery(shell, cells, key, expansion) * heals(acting, key),
     hold: (key) => cells[key]!.hold.toNumber(),
   };
 }
@@ -114,7 +112,7 @@ export const magics = (state: GameState): Record<string, number> => magicIn(stri
 export const isOpen = (state: Pick<GameState, 'map'>, key: string): boolean => state.map.cells[key]?.side === 'shell' && state.map.cells[key]!.hold.lte(0);
 
 /** A shell cell's recovery per second now: a share of its full hold, × a Buer's beside it, under the vows the attempt is bound to, ÷ Apertum's. */
-export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), state.map.cells, key, state.vows, achievementFactor(state, 'expansion')) * heals(actingNow(state), key);
+export const shellRecoveryOn = (state: GameState, key: string): number => shellRecovery(shellOf(state), state.map.cells, key, achievementFactor(state, 'expansion')) * heals(actingNow(state), key);
 
 /** A held cell as workers take posts on it: its worth, what a worker makes there in its lever's honey, its places, and what one crowding it does. */
 export interface Worked {
@@ -148,14 +146,14 @@ export function harvestOrder(shell: Shell, cells: Readonly<Record<string, Cell>>
 /** The held cells in the order workers take posts now. */
 export const harvestOrderOf = (state: GameState): readonly Worked[] => harvestOrder(shellOf(state), state.map.cells, harvesting(state), countedOn(shellOf(state), state.map.cells, state.levels), state.combs, state.woken, stoodOf(state), actingNow(state));
 
-/** The brood's growth per second (spec 09, Bees): `brood.hatch` × the power on the hatching in `queen` (as the vows leave it, `boundQueen`), plus what the nurses add (`nursed`, which has it already), × Ascesis's factor among `vows` and × Transitus's (`hatching`). */
-export const hatchRate = (nursed: number, queen: Queen, vows: Vows, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * vowBrood(vows) * hatching;
+/** The brood's growth per second (spec 09, Bees): `brood.hatch` × the power on the hatching in `queen`, plus what the nurses add (`nursed`, which has it already)  × Transitus's (`hatching`). */
+export const hatchRate = (nursed: number, queen: Queen, hatching: number): number => (TUNING.brood.hatch * queenGives(queen, 'Venus') + nursed) * hatching;
 
 /** What the nurses at work add to the hatching now, a second, before the hive's own factors. */
 export const nursedNow = (state: GameState): number => state.hive.trained.nurses * workingNow(state).nursery.each;
 
-/** The brood's growth per second now, `nursed` of it the nurses' (as they work now unless given), under the vows the attempt is bound to. */
-export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, boundQueen(state.queen, state.vows), state.vows, achievementFactor(state, 'hatching')) * actingNow(state).hatch;
+/** The brood's growth per second now, `nursed` of it the nurses' (as they work now unless given). */
+export const hatchingNow = (state: GameState, nursed: number = nursedNow(state)): number => hatchRate(nursed, state.queen, achievementFactor(state, 'hatching')) * actingNow(state).hatch;
 
 /** Workers at one cell: those in its places, and those crowding it, each doing `does`. A share of the crowd need not be a whole bee; `posts` counts whole ones. */
 export interface AtWork {
@@ -256,7 +254,7 @@ export function buildersNow(state: GameState): BuilderPost[] {
 }
 
 /** The shell's unrest now, or null where none of its surges come (`surgesOf`). */
-const roused = (state: GameState): number | null => (surgesOf(state) === null ? null : unrestOf(shellOf(state), state.map.cells, state.vows, regnumReach(shellOf(state), state.regnum)));
+const roused = (state: GameState): number | null => (surgesOf(state) === null ? null : unrestOf(shellOf(state), state.map.cells, regnumReach(shellOf(state), state.regnum)));
 
 /** Where the hive's chandlers lay wax now (`layingOn`), and how much a second: none where none of the shell's surges come, and none where every wall stands. */
 export function layingNow(state: GameState): Laying[] {

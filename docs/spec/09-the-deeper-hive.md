@@ -287,7 +287,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
 - **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
-- **Vows** are taken only on a shell already beaten. A retake with none pays little. Each vow level not yet fulfilled on that shell pays her first bounty again, in full, once *(a quarter, three quarters and two of it since #608, when a vow began to bind the Queen powers too)*. This replaces the vows' multiplier on a bounty, a reliquary and a completion. Levels open as they do now.
+- **A vow** is taken only on a shell already beaten: one, in six rising levels a shell, each met in order and each paying once, half the first bounty of the shell it then holds as (#623, **One vow** below; until then there were three, each with levels). A retake with none pays little.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
 - **Parked** (`parked.md`): the paths, Aeons, ambrosia, arcana, instincts. The numbered shells wait with the Aeons.
 - **Cut**: talismans and their points, blessings, options, the kit, champions, harrying.
@@ -364,7 +364,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
 | A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
-| A vow's level | Adamant, her recovery × 1.4; Vigil, her alarm 2 steps higher; Ascesis, the brood × 0.65. Each gives up a quarter of the Queen's levels it binds (#608) |
+| The vow at level k | holds as the shell k places up; 2 more demons at I and again at IV, unrest 4 steps higher at II, recovery × 1.5 at III, all demons awake at IV, no wax on ground taken at V, demons back after 300 s at VI. Pays 0.5 × the first bounty k places up, once (#623) |
 
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
 |---|---|
@@ -988,6 +988,8 @@ From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive b
 
 ### Made exact: vows that resist (#608)
 
+*Replaced by one vow (#623, below).*
+
 From the author's play, 2026-12-28: a shell outgrown and retaken under all three vows at I fell in 13 minutes of focus and paid three first bounties. A fixed hardship is nothing once the Queen powers have outgrown the shell: with the author's own, Braula took the plain player 28 minutes plain and 29 under all three.
 
 - **A vow also binds Queen powers**: for each of its levels, a quarter of theirs give nothing while the hive is bound (`TUNING.vows.queen`). Adamant binds the strike and the magic, Vigil the wax, Ascesis the hatching. The levels stay the player's, and the hive after has them whole. What each vow did already stays.
@@ -1085,6 +1087,37 @@ Works, Heroes and abilities came after these shells were tuned, and made them qu
 - **The Gate's cells hold 1,400**, where they held 1,190.
 - **These are measured on a climb from a new game**, each shell met with the powers the last one paid for. A Queen power is × 3 on its lever, so one level fewer of each about triples a shell's time, and numbers set against powers chosen by hand mislead.
 - **A hive under way** on one of them keeps the hold its cells had, and they recover to the new one.
+
+### Made exact: one vow, in rising levels (#623)
+
+From the author's play: three vows were three boxes always ticked together, and a vow that took Queen levels away felt bad. A vow makes the shell stronger and its rules harsher, and takes nothing the player has.
+
+- **One vow, with six levels, kept a shell at a time.** Under Plan the player takes it or sets it aside; there is no level to choose. A hive that swarms to a shell already banished is bound at the level after the last that shell has fallen under. It stands taken until it is set aside, and binds nothing on a shell never banished.
+- **At level k the shell holds as the shell k places up the ladder**, from its first ground to its heart, on its own cells; its surges take as much wax as that shell's (`underVow` in `shells.ts`).
+- **Each level adds a rule and keeps those below** (`VOW_RULES`, `TUNING.vows`):
+
+| Level | Rule |
+|---|---|
+| I | Two more demons, from further down the formation's list. The Gate's and Galleria's lists have four more for it |
+| II | Unrest starts four steps higher. The Gate, which sends no surges, sends them |
+| III | The shell's ground recovers × 1.5 |
+| IV | Two more demons again, and none is asleep |
+| V | Ground the hive takes starts with no wax. A Footings' walls still count |
+| VI | A demon that falls comes back at full hold after five minutes, unless the hive holds every cell beside it. Its cell counts down on the map |
+
+- **It pays once a level**: half the first bounty of the shell it holds as, over what the retake pays (`vowBounty`). Galleria pays 30, 60, 120, 240, 480 and 960. Nothing is paid for levels skipped, as none can be.
+- **Votum** is a shell banished under any level, **Triplex** under III or higher.
+- **Measured** with the plain player on a climb from a new game, 45-minute sessions, hours of its own time. A level is about as hard as the first shell not yet beaten at that place, and quick a shell later:
+
+| Shells banished | The next shell | Vows that hold as it does | Vows that hold a place lower |
+|---|---|---|---|
+| 2 | Braula 3.4 | Galleria I 2.8, The Gate II 2.8 | The Gate I 0.9 |
+| 3 | Acherontia 6.1 | Braula I 9.6, Galleria II 8.7, The Gate III 8.5 | Galleria I 1.3, The Gate II 1.5 |
+| 4 | Merops 3.9 (not tuned yet) | Acherontia I 3.9, Braula II 5.5, Galleria III 4.9, The Gate IV 5.3 | Braula I 4.5, Galleria II 3.9, The Gate III 3.9 |
+
+- **A place further up than that is a wall**: The Gate V took 13 hours with four shells banished, and VI did not fall in 25. With six banished V takes 3.8 and VI 9.5.
+- **Vows pay for themselves, and no more**: a climb that keeps every level it can match reaches Acherontia's fall at 13.9 hours, and one that takes none at 14.2.
+- **Save version 62**: the levels of the vows a shell fell under are added up, to VI at most, so three at I read III. A hive under way plays on with none, and a vow chosen for the next stands taken.
 
 ## Order of building
 

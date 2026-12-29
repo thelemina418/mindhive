@@ -13,7 +13,7 @@ import type { ShellId } from './shells';
 
 const MIN = 60;
 const focusing = (s: GameState): GameState => ({ ...s, session: { ...s.session, mode: 'focus' } });
-const opened = (s: GameState): GameState => ({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vows: {}, credited: 0 }] } });
+const opened = (s: GameState): GameState => ({ ...allWon(s), ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } });
 const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { ...s.hive.trained } } });
 const HERO_OF = Object.fromEntries((Object.entries(HERO_ABILITIES) as [HeroId, readonly HeroAbilityId[]][]).flatMap(([h, all]) => all.map((a) => [a, h]))) as Record<HeroAbilityId, HeroId>;
 const slotsOf = (ability: HeroAbilityId, form: Form): HeroSlot[] => [{ ability, form }, { ability: HERO_ABILITIES[HERO_OF[ability]].find((a) => a !== ability)!, form: 'plain' }];

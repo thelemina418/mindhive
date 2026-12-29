@@ -33,7 +33,8 @@ export const PROPYLAIA: Formation = {
     ' o o . . o o o',
     '  o o . o 4 o',
   ]),
-  demons: sites({ '4,0': 'malphas', '5,1': 'bael', '6,-1': 'buer' }),
+  demons: sites({ '4,0': 'malphas', '5,1': 'bael', '6,-1': 'buer', '4,1': 'bael', '2,0': 'buer', '5,-2': 'malphas', '7,-1': 'buer' }),
+  filled: 3,
 };
 
 /** The cell of Propylaia's door: the one pass from its court into its chamber. */
@@ -55,7 +56,8 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
     ]),
     // As played (spec 06, Lilith, as played; #344): the shell's deposits fixed, as Propylaia's are, so every attempt meets the ground every played round met, and its demons, the whole of its list.
     deposits: { '3,-3': 4, '1,2': 4, '6,-1': 8, '4,3': 4, '10,-2': 4, '9,1': 8, '12,-1': 4 },
-    demons: sites({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' }),
+    demons: sites({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer', '3,-1': 'buer', '5,1': 'bael', '9,-1': 'malphas', '12,0': 'bael' }),
+    filled: 4,
   },
   /**
    * The bowl turned over, spilling: two arches nested over a rim two cells wide, a gap between them and the bowl's hollow under the inner one; three drips fall from the rim, the shell's heart in the drop at the end of the long middle one, two cells wide.

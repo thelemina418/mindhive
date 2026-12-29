@@ -18,7 +18,7 @@ const PRACTICE = Object.fromEntries(PLANETS.map((p) => [p, (4.25 * 3600) / PLANE
 
 function arrived(): GameState {
   const fresh = initialState(0, 'gamaliel');
-  const beaten = (['propylaia', 'lilith'] as const).map((shell) => ({ shell, vows: {}, credited: 0 }));
+  const beaten = (['propylaia', 'lilith'] as const).map((shell) => ({ shell, vow: 0, credited: 0 }));
   const s = { ...fresh, ladder: { ...fresh.ladder, defeats: beaten }, queen: { ...NO_QUEEN, Venus: 1, Sun: 1, Mars: 1 }, jelly: D(36), planetTime: PRACTICE, ...attempt(0, 'gamaliel') };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }

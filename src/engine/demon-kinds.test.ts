@@ -58,8 +58,9 @@ describe('each planet\'s shell stands its own demon in the first Aeon\'s fill (s
       expect(demonSites(shell).length - Object.keys(demonsOf(shell)).length, id).toBe(12);
       expect(demonSites(shell).filter((d) => !met.has(d.kind) && d.kind !== 'vinea'), id).toEqual([]);
     });
-    // Propylaia's and Lilith's lists are their demons as played.
-    expect(demonSites(shellById('lilith')).map((d) => d.cell)).toEqual(['6,0', '8,0', '10,0', '11,-1']);
+    // Propylaia's and Lilith's stand their demons as played, and have four more for a vow (#623).
+    expect(demonSites(shellById('lilith')).map((d) => d.cell)).toEqual(['6,0', '8,0', '10,0', '11,-1', '3,-1', '5,1', '9,-1', '12,0']);
+    for (const id of ['propylaia', 'lilith'] as const) expect(demonSites(shellById(id)).length - Object.keys(demonsOf(shellById(id))).length, id).toBe(4);
   });
 });
 
@@ -159,7 +160,7 @@ describe('Amdusias (on its own shell)', () => {
     const s = near('samael', amdusias, 1);
     const other = neighbours(shell, amdusias).find((k) => s.map.cells[k]!.side === 'shell')!;
     const two = { ...shell, formation: { ...shell.formation, demons: [{ cell: amdusias, kind: 'amdusias' as const }, { cell: other, kind: 'amdusias' as const }], filled: 2 } };
-    expect(unrestOf(two, s.map.cells, {})).toBe(unrest(s));
+    expect(unrestOf(two, s.map.cells)).toBe(unrest(s));
   });
 });
 

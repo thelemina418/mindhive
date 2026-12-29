@@ -153,7 +153,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
     expect(gamaliel!.from).toBe(lilith!.to);
     expect(report.state.ladder.shell).toBe('gamaliel');
     expect(report.state.mark).toBe('highest');
-    expect(report.state.vows).toEqual({});
+    expect(report.state.vow).toBe(0);
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
     // The heart was its last cell.
     expect(report.state.ladder.completions.map((c) => c.shell)).toEqual(['lilith']);

@@ -4,7 +4,7 @@
  * hive is planned, and headed so on the line over it (`Watch`, #591). At its left the shells as one figure (`ShellTree`,
  * #557) with the one chosen read under it, where the next is marked. At its
  * right, each under a caption, and in one column before the shells: who leads and what each ability does
- * (`HeroPick`); the vows (`Vows`, #586); then what goes on past any hive: the
+ * (`HeroPick`); the vow (`Vows`, #623); then what goes on past any hive: the
  * Queen, the powers as they stand and the way to the sheet they are bought on
  * (`Queen`, #584), and what the ladder gives for good, with the way to the
  * sheet that lists it all (`Spheres`, #586). At its foot, always in view, what all of it comes to: the next hive

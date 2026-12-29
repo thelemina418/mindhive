@@ -8355,3 +8355,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Pace** (the plain player from a new game, 25-minute sessions, each shell's own time): The Gate 0:59 → 1:11, Galleria 2:28 → 3:09, Braula 1:41 → 3:04, Acherontia 2:27 → 4:47. No pin is re-recorded (#490).
 
 **Found**: tests that met Galleria with no power on the Armoury stood on ground that now recovers faster than it is struck. They are given what a hive arrives with (`armed`).
+
+## 623: one vow, in rising levels
+
+**Built**: the rules (`vows.ts`), the shell as a vow leaves it (`underVow` in `shells.ts`, so every rule that reads a shell follows), the demons that come back (`returning.ts`), the taking and the readout (`vow-taking.ts`), the panel (`Vows.tsx`, `vowWords.ts`), and four more demon sites on the Gate and Galleria. The three vows went, with what they took from the Queen powers. The save is at version 62 (`one-vow-migration.ts`).
+
+**Tried**: holding at half, and at a third, of the shell so many places up. It took 5 to 15% off the time, as a hive's levers grow by the same steps the holds do, so a level holds in full.
+
+**Pace**: no first attempt changes. The tables are in spec 09. The levels above IV are measured over shells not tuned yet (#489). No pin is re-recorded (#490).

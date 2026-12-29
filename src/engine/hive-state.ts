@@ -169,6 +169,8 @@ export interface HiveLife {
   readonly cellsTaken: number;
   readonly cellsLost: number;
   readonly fellAt: number | null;
+  /** The seconds before each demon the hive has taken comes back, by its cell: under the vow's last level alone (`returning.ts`). */
+  readonly returning: Readonly<Record<string, number>>;
   readonly changes: readonly HandChange[];
   readonly tally: Tally;
   /** The reliquaries this attempt has taken, by their place in the shell's list (`reliquariesOf`): each pays once an attempt. */
@@ -204,3 +206,9 @@ export interface ReportStart {
   readonly jelly: Num;
   readonly tally: Tally;
 }
+
+/** One step of the simulation, in milliseconds. */
+export const STEP_MS = 1000;
+
+/** How far the hive is into its next step, 0 to just under 1: the play carried toward it. It follows the breather's rate and holds while nothing plays. */
+export const stepShare = (state: { readonly hive: { readonly carry: number } }): number => Math.max(0, Math.min(1, state.hive.carry / STEP_MS));

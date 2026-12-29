@@ -14,7 +14,7 @@ import { WORK_KINDS, type GameState, type Groundwork, type Groundworks, type Wor
 import { workAsks } from './work-rules';
 
 /** The Works offered on the shell attempted: a Trench only where it sends surges, a Spire and an Obelisk only where magic is met. */
-export const worksHere = (state: Pick<GameState, 'ladder' | 'map'>): readonly WorkKind[] => {
+export const worksHere = (state: Pick<GameState, 'ladder' | 'vow' | 'map'>): readonly WorkKind[] => {
   const shell = shellOf(state);
   return WORK_KINDS.filter((k) => (k === 'trench' ? shell.surges !== null : k === 'spire' || k === 'obelisk' ? hasMagic(shell) : true));
 };

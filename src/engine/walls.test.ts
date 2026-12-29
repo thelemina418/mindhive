@@ -4,7 +4,7 @@
  * cell just taken starts with.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, unrest, unrestReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, frontWalls, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, startToHeart, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
+import { advance, unrest, unrestReadout, bees, BUILDING_KINDS, buildingsHere, byWax, distance, frontWalls, heartOf, hiveFront, honeyRate, huskTakes, initialState, layingNow, leverReadout, mapCells, permits, shellById, shellOf, startToHeart, struckable, waxNow, waxPrice, workersNow, workingNow, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, army, raised } from './ground.test-helper';
 import { onFront, waxIn } from './laying.test-helper';
@@ -50,7 +50,7 @@ describe('the shell’s unrest (spec 09, Push back)', () => {
 });
 
 describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
-  const takes = (s: GameState): number => huskTakes(LILITH.surges!, unrest(s));
+  const takes = (s: GameState): number => huskTakes(shellOf(s).surges!, unrest(s));
 
   it('is laid by chandlers alone, the least wax first, three to a cell, at 0.25 a second × their building’s and the cell’s levels', () => {
     const s = onFront(4);
@@ -116,9 +116,9 @@ describe('chandlers’ wax (spec 09, Push back, Wax)', () => {
     expect(waxNow(full)).toEqual({ wax: full.wax, laid: 0, cost: 0 });
     expect(frontWalls(full).every((w) => w.full === 3 && w.part === null && w.stands)).toBe(true);
     // Walls thin as the shell is roused: the same wax is fewer of them.
-    const roused = { ...full, vows: { vigil: 1 } };
-    expect(unrest(roused)).toBe(unrest(full) + 2);
-    expect(frontWalls(roused).every((w) => w.full === 2 && w.part !== null)).toBe(true);
+    const roused = { ...full, vow: 2 };
+    expect(unrest(roused)).toBe(unrest(full) + 4);
+    expect(frontWalls(roused).every((w) => w.full === 0 && w.part! > 0)).toBe(true);
   });
 
   it('stops when fewer chandlers are wanted: with none wanted, none is laid and no honey is taken', () => {
@@ -182,7 +182,7 @@ describe('all the chandlers (spec 09, Push back)', () => {
 });
 
 /** What a husk takes at `s`'s unrest. */
-const takesOf = (s: GameState): number => huskTakes(LILITH.surges!, unrest(s));
+const takesOf = (s: GameState): number => huskTakes(shellOf(s).surges!, unrest(s));
 
 describe('a cell just taken (spec 09, Push back)', () => {
   /** `s` with the shell's cell `key`, on the front, struck down by hand to a hold the soldiers take in the next second. */
@@ -204,9 +204,9 @@ describe('a cell just taken (spec 09, Push back)', () => {
     expect(taken.hive.tally.waxHoney.toNumber()).toBe(0);
   });
 
-  it('starts with one at the shell’s unrest as Vigil raises it (spec 06, Vows in levels)', () => {
-    const s = { ...onFront(), vows: { vigil: 1 } };
-    expect(unrest(s)).toBe(unrest(onFront()) + 2);
+  it('starts with one at the shell’s unrest as a vow raises it (#623)', () => {
+    const s = { ...onFront(), vow: 2 };
+    expect(unrest(s)).toBe(unrest(onFront()) + 4);
     const key = frontCellNearest(s);
     const taken = played(nearly(s, key), 1);
     expect(taken.wax[key]).toBe(takesOf(taken));

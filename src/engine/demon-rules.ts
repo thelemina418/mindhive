@@ -17,6 +17,7 @@ import { byKey, hiveFrontOf } from './front';
 import { demonAt, demonsOf, type DemonKind } from './demons';
 import { TUNING } from './tuning';
 import type { Shell } from './shells';
+import { vowHas } from './vows';
 import { BUILDING_KINDS, type BuildingKind, type Buildings } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
@@ -41,8 +42,8 @@ export function nearestHive(shell: Shell, cells: Cells, key: string): number {
 /** The cells of the demons the attempt has woken: a Halphas, Valefor or Raum, once the hive's front came within `demons.wakes` of it. */
 export type Woken = readonly string[];
 
-/** Whether a Halphas, Valefor or Raum on `key` wakes now: the hive's front within `demons.wakes` of it. */
-const wakes = (shell: Shell, cells: Cells, key: string): boolean => nearestHive(shell, cells, key) <= TUNING.demons.wakes;
+/** Whether a Halphas, Valefor or Raum on `key` wakes now: the hive's front within `demons.wakes` of it, or at once under a vow's fourth level. */
+const wakes = (shell: Shell, cells: Cells, key: string): boolean => vowHas(shell.vow, 'awake') || nearestHive(shell, cells, key) <= TUNING.demons.wakes;
 
 /**
  * Whether the demon on `key` acts now: any standing demon but one that

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
+import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
 import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -42,9 +42,8 @@ const isCount = (x: unknown): boolean => typeof x === 'number' && Number.isInteg
 /** Whether `x` is a list of strings. */
 const isStrings = (x: unknown): boolean => Array.isArray(x) && x.every((s) => typeof s === 'string');
 
-/** Whether `x` is vows at their levels: each key a vow, each level whole, from 1 to `vows.levels` (spec 06, Vows in levels). */
-const isVows = (x: unknown): boolean =>
-  isPlain(x) && Object.entries(x).every(([v, n]) => isVowId(v) && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= TUNING.vows.levels);
+/** Whether `x` is a level of the vow: whole, 0 for none to `VOW_LEVELS` (#623). */
+const isVow = (x: unknown): boolean => isCount(x) && (x as number) <= VOW_LEVELS;
 
 /** Whether `history` is a list of entries: a focus session's (`at`, `habit`, `planet`, `credited`, and `start` when kept) or a breather's (`at`, `seconds`). */
 export const historyFits = (history: unknown): boolean =>
@@ -125,6 +124,9 @@ const hiveFits = (hive: unknown): boolean =>
   tallyFits(hive.tally) &&
   Array.isArray(hive.reliquaries) &&
   hive.reliquaries.every(isCount);
+
+/** Whether `returning` gives seconds to cells of the map. */
+const returningFits = (returning: unknown, cells: object): boolean => isPlain(returning) && Object.entries(returning).every(([key, s]) => key in cells && Number.isFinite(s) && (s as number) > 0);
 
 /** Whether `tally` is the hive's tally (#348): honey `Num`s, whole counts, wax laid a finite amount, bees trained by caste and the cells lost by key, each a count. */
 const tallyFits = (tally: unknown): boolean =>
@@ -255,8 +257,8 @@ const combsFit = (combs: unknown, cells: Readonly<Record<string, unknown>>): boo
 /** Cells of the map, each once: Regnum's (spec 06, Virtues; held or lost since), and the demons woken (spec 02, Demons). */
 const cellsFit = (cells: unknown, map: Readonly<Record<string, unknown>>): boolean => Array.isArray(cells) && cells.every((k) => typeof k === 'string' && Object.hasOwn(map, k)) && new Set(cells).size === cells.length;
 
-/** Whether `defeat` is a shell of the ladder, the vows it fell under and the credited seconds by then. */
-export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVows(defeat.vows) && typeof defeat.credited === 'number' && defeat.credited >= 0 && (defeat.hero === undefined || defeat.hero === 'every' || (HERO_IDS as readonly unknown[]).includes(defeat.hero));
+/** Whether `defeat` is a shell of the ladder, the level of the vow it fell under and the credited seconds by then. */
+export const defeatFits = (defeat: unknown): boolean => isPlain(defeat) && isShellId(defeat.shell) && isVow(defeat.vow) && typeof defeat.credited === 'number' && defeat.credited >= 0 && (defeat.hero === undefined || defeat.hero === 'every' || (HERO_IDS as readonly unknown[]).includes(defeat.hero));
 
 /** Whether `mark` follows the highest open shell, or names a shell of the ladder (spec 06, Marking). */
 const markFits = (mark: unknown): boolean => mark === 'highest' || isShellId(mark);
@@ -294,7 +296,7 @@ function templateOf(s: GameState): GameState {
 }
 
 /** All a hive at rest keeps (`RestingHive`). */
-const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, abilities: true, wax: true, husks: true, hive: true };
+const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vow: true, nextVow: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, abilities: true, wax: true, husks: true, hive: true };
 
 /** Whether the second slot is null, or bought: empty, or with a hive at rest that would make a game state in the place of the one that plays, on another shell and with another Hero. */
 function secondFits(s: GameState): boolean {
@@ -343,8 +345,9 @@ export function isGameState(state: unknown): state is GameState {
     isSheet(s.sheet) &&
     isNumbers(s.numbers) &&
     queenFits(s.queen) &&
-    isVows(s.vows) &&
-    isVows(s.nextVows) &&
+    isVow(s.vow) &&
+    typeof s.nextVow === 'boolean' &&
+    returningFits(s.hive.returning, s.map.cells) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carried) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.carriedDeeds) &&
     (['owed', 'seen', 'never'] as unknown[]).includes(s.beganAgain) &&

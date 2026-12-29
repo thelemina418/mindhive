@@ -3,8 +3,8 @@
  * in its own place whatever else the cell carries: a deposit's filled corners, its
  * own mark in the middle, its level at its foot, its walls on its sides.
  * One of the map's two numbers is written here: the time left in a struck cell
- * that is falling, in its middle inside the rings, the cell's own mark
- * faint behind it. Nothing in the cell moves or changes size for the strike
+ * that is falling, or before a demon comes back to a held one under a vow
+ * (#623), in its middle inside the rings, the cell's own mark faint behind it. Nothing in the cell moves or changes size for the strike
  * (#552; `DESIGN.md`, the map).
  */
 import { Demon } from './demonArt';
@@ -29,7 +29,7 @@ export interface CellMarksProps {
 
 export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, paused = false }: CellMarksProps) {
   return (
-    <g class={c.falls === null ? 'marks' : 'marks counting'}>
+    <g class={c.falls === null && c.returns === null ? 'marks' : 'marks counting'}>
       {hatching && <HeartHatching {...hatching} paused={paused} />}
       {heart === 'hive' && <HiveHeart />}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} />}
@@ -41,10 +41,12 @@ export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, p
       {c.bite !== null && <Bite edge={c.bite} falls={!c.walls?.stands} />}
       {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} {...(y > 1 ? { span: DEPOSIT_LEVEL_WIDE } : {})} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
+      {c.returns !== null && <Demon kind={c.returns.demon} />}
       {c.reliquary !== null && <Reliquary pays={c.reliquary} />}
       {c.pollen !== null && <Flower reach={c.pollen.reach} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.falls !== null && <TimeLeft seconds={c.falls} />}
+      {c.returns !== null && <TimeLeft seconds={c.returns.left} held />}
       {c.acted.length > 0 && <Acted />}
       {picked && <Picked />}
     </g>

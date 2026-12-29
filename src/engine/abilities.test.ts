@@ -19,7 +19,7 @@ const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants:
 const take = (s: GameState, ability: AbilityId): GameState => acted(s, { type: 'takeAbility', ability, at: 0 });
 const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', planet: 'Saturn', habit: null, minutes: null, at: 0 }), seconds, 'focus');
 const cell = (s: GameState, key: string, change: object): GameState => ({ ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, ...change } } } });
-const beaten = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: shells.map((shell) => ({ shell, vows: {}, credited: 0 })) } });
+const beaten = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: shells.map((shell) => ({ shell, vow: 0, credited: 0 })) } });
 const s = hive();
 const worth = (g: GameState, key: string) => harvestOrderOf(g).find((c) => c.key === key)!.worth;
 const at = (g: GameState, key: string) => [...strikePlanOf(g).front, ...strikePlanOf(g).deep].find((c) => c.key === key)!;

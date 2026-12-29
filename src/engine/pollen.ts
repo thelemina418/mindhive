@@ -110,10 +110,10 @@ export const dancedOn = ({ waggle }: Pick<Acting, 'waggle'>, at: readonly Gather
 export const lumpOf = (pollen: PollenCells, taken: Iterable<string>, baskets = 1): number => baskets * [...taken].reduce((n, key) => n + (pollen.get(key) ?? 0), 0);
 
 /** The pollen cells of the shell `state` attempts, held by either side. */
-export const pollenHere = (state: Pick<GameState, 'ladder' | 'map'>): PollenCells => pollenOf(shellOf(state), state.map);
+export const pollenHere = (state: Pick<GameState, 'ladder' | 'vow' | 'map'>): PollenCells => pollenOf(shellOf(state), state.map);
 
 /** Where scouts may fly now. */
-export const flowersNow = (state: Pick<GameState, 'ladder' | 'map'>): readonly Flower[] => flowersOn(shellOf(state), state.map.cells, pollenHere(state));
+export const flowersNow = (state: Pick<GameState, 'ladder' | 'vow' | 'map'>): readonly Flower[] => flowersOn(shellOf(state), state.map.cells, pollenHere(state));
 
 /** `pollen` with `more` brought or won. */
 export const withMore = (pollen: Num, more: number): Num => (more > 0 ? add(pollen, D(more)) : pollen);

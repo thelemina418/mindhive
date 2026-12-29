@@ -13,9 +13,9 @@ import { TUNING, type Surges } from './tuning';
 import { cellGives, type Counted } from './cell-levels';
 import { crowdOn, worksAs } from './places';
 import { shellOf, type Shell } from './shells';
-import { vowUnrest } from './vows';
+import { vowHas, vowUnrest } from './vows';
 import { surgeOn, rousedBy, struckAt, type Sender } from './demon-rules';
-import type { ByCaste, CellWax, GameState, Limit, ShellHusks, Husk, Vows } from './state';
+import type { ByCaste, CellWax, GameState, Limit, ShellHusks, Husk } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -46,16 +46,16 @@ export const unrestZero = (shell: Shell, began: number | null = null): number =>
  * nearer its heart, along the ground, than it began (Regnum's cells, the
  * nearest `began` from its heart, are ground it began on), and more
  * while a standing Amdusias is near the hive's ground (`rousedBy`), starting `vowUnrest`
- * steps higher under Vigil (spec 06, Vows in levels); it falls only when the shell
+ * steps higher under a vow; it falls only when the shell
  * takes that ground back, since it is read from the ground held. A shell
  * that sends no surges has none.
  */
-export function unrestOf(shell: Shell, cells: Cells, vows: Vows, began: number | null = null): number {
+export function unrestOf(shell: Shell, cells: Cells, began: number | null = null): number {
   if (shell.surges === null) return 0;
   const heart = heartOf(shell);
   let nearest = Infinity;
   for (const [key, cell] of Object.entries(cells)) if (cell.side === 'hive' && key !== heart) nearest = Math.min(nearest, distance(shell, key, heart));
-  return Math.max(0, unrestZero(shell, began) - nearest + rousedBy(shell, cells)) + vowUnrest(vows);
+  return Math.max(0, unrestZero(shell, began) - nearest + rousedBy(shell, cells)) + vowUnrest(shell.vow);
 }
 
 /**
@@ -64,11 +64,11 @@ export function unrestOf(shell: Shell, cells: Cells, vows: Vows, began: number |
  * past them, and one that brings a rousing Amdusias in reach. Unrest already
  * over a limit in numbers is raised no further. None with no limit, none on a shell that sends no surges, and never its heart.
  */
-export function pastThorns(shell: Shell, cells: Cells, vows: Vows, began: number | null, limit: Limit, keys: readonly string[]): ReadonlySet<string> {
+export function pastThorns(shell: Shell, cells: Cells, began: number | null, limit: Limit, keys: readonly string[]): ReadonlySet<string> {
   if (shell.surges === null || limit === null) return new Set();
-  const now = unrestOf(shell, cells, vows, began);
+  const now = unrestOf(shell, cells, began);
   const most = limit === 'thorns' ? now : Math.max(now, limit);
-  return new Set(keys.filter((key) => unrestOf(shell, { ...cells, [key]: { ...cells[key]!, side: 'hive' } }, vows, began) > most));
+  return new Set(keys.filter((key) => unrestOf(shell, { ...cells, [key]: { ...cells[key]!, side: 'hive' } }, began) > most));
 }
 
 /** The shell's surges as they come now: none on a shell that sends none, and none once its heart has fallen. */
@@ -92,8 +92,8 @@ export const wallsIn = (wax: number, takes: number, holds: number): number => Ma
 /** Whether a cell with `wax` on it stands a husk that takes `takes`. */
 export const stands = (wax: number, takes: number): boolean => wax >= takes * (1 - SLACK);
 
-/** The wax a cell just taken starts with: `walls`, `wax.taken` unless a Footings gives more, never past the `holds` it holds, each what a husk `takes`. */
-export const takenWax = (takes: number, holds: number, walls: number = TUNING.wax.taken): number => Math.min(walls, holds) * takes;
+/** The wax a cell just taken on `shell` starts with: `walls`, `wax.taken` unless a Footings gives more and none of its own under a vow that leaves it bare, never past the `holds` it holds, each what a husk `takes`. */
+export const takenWax = (shell: Shell, takes: number, holds: number, walls: number = vowHas(shell.vow, 'bare') ? 0 : TUNING.wax.taken): number => Math.min(walls, holds) * takes;
 
 /** The hive's cells the shell's husks may strike, in no order: every held cell beside the shell's but the Heart and the cells beside it, so an attempt can always begin again from them. */
 export const struckable = (shell: Shell, cells: Cells): string[] => hiveFrontOf(shell, cells).filter((k) => struckAt(shell, k));

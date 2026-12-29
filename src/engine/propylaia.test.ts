@@ -40,8 +40,8 @@ describe('Propylaia on the ladder', () => {
     expect(propylaia.prices).toBeCloseTo(1 / 1.75);
     // Both as played: a plain cell of the shell's holds less than one of Lilith's at the same depth, at every depth it has.
     for (let depth = 1; depth <= depthOf(propylaia, '7,0'); depth++) expect(propylaiaHold(depth), String(depth)).toBeLessThan(lilith.holds.base * lilith.holds.growth ** depth);
-    expect(bounty(propylaia, [], {})).toBe(15);
-    expect(bounty(propylaia, [], {})).toBe(3 * TUNING.queen.price);
+    expect(bounty(propylaia, [])).toBe(15);
+    expect(bounty(propylaia, [])).toBe(3 * TUNING.queen.price);
   });
 });
 

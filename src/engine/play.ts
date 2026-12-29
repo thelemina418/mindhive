@@ -2,14 +2,11 @@
  * Where the hive plays itself out: every second of credited focus and of a breather passes through
  * `play`, and held away time only once the honesty report credits it; tending and a paused session
  * play nothing (engine.ts). The simulation (spec 09, Each second) advances in whole one-second
- * steps, all from the bees the second began with: honey, hatching and training; the cells built
- * up; wax laid, as far as the honey covers it; strike and magic, take and recover; pollen brought
- * and won (`pollen.ts`); the shell's surges and husks flown (`husks.ts`, on a shell that sends
- * them); and the Hero's abilities run down (`hero-rules.ts`). What a building gives its caste is
- * its lever's (`levers.ts`), and nothing about a building changes in here but whether the ground
- * under it is held. The step the shell's heart is taken records the defeat and pays its bounty
- * (`defeat`); the rest of the time plays on (`afterFall`), the shell's surges stopped. Taking a
- * reliquary pays (`takeReliquaries`), and taking a fallen shell's last cell completes it (`complete`). Pure.
+ * steps, all from the bees the second began with, in the order numbered below. What a building
+ * gives its caste is its lever's (`levers.ts`). The step the shell's heart is taken records the
+ * defeat and pays its bounty (`defeat`); the rest of the time plays on (`afterFall`), the shell's
+ * surges stopped. Taking a reliquary pays (`takeReliquaries`), and taking a fallen shell's last
+ * cell completes it (`complete`). Pure.
  */
 import { add, D, max, sub, ZERO } from './num';
 import { calledFrom, harvestOrder, harvestRate, hatchRate, magicPerMelissa, strikePerSoldier } from './hive';
@@ -33,9 +30,9 @@ import { broughtBy, dancedOn, flowersOn, gatheringOn, lumpOf, pollenOf, scoutsFo
 import { regnumReach } from './regnum';
 import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, pastThorns, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
-import { boundQueen } from './vows';
+import { countedBack, sentBack } from './returning';
 import { TRAINED, unlined, type GameState } from './state';
-import { CHANGES_KEPT, type ByCaste, type HandChange } from './hive-state';
+import { CHANGES_KEPT, STEP_MS, type ByCaste, type HandChange } from './hive-state';
 import { shellCells, writeBack, type ShellCell } from './shell-cells';
 import { takenBack } from './taken-back';
 import { answered } from './answered';
@@ -43,18 +40,10 @@ import { sendersOf, thinnedBy, wallsHeld, wokenOn, type Sender } from './demon-r
 import { footed, laidFaster, movedUp, stoodIn, type Stood } from './work-rules';
 import { actedOn, actingOf, cooled, heals, isActing, keptWith, lulled, tookGround } from './hero-rules';
 
-const STEP_MS = 1000;
-
-/** How far the hive is into its next step, 0 to just under 1: the play carried toward it. It follows the breather's rate and holds while nothing plays. */
-export const stepShare = (state: GameState): number => Math.max(0, Math.min(1, state.hive.carry / STEP_MS));
-
 /**
  * The hive played for `seconds` of simulated time: as many whole one-second
  * steps as it and the carried remainder make, the rest carried. Time is
  * counted in whole milliseconds, so many small advances equal one large one.
- * The step the shell's heart is taken records the defeat and pays the
- * bounty; the time after it plays on (`afterFall`), on the shell or by
- * the hive at rest.
  */
 export function play(state: GameState, seconds: number): GameState {
   if (!(seconds > 0) || !Number.isFinite(seconds)) return state;
@@ -87,7 +76,7 @@ function playMs(state: GameState, ms: number): GameState {
   const pace = huskPace(state);
   // Regnum's cells are ground the hive began on, so the shell's unrest counts from them.
   const began = regnumReach(shell, state.regnum);
-  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt } = state.hive;
+  let { brood, played, gained, lost, cellsTaken, cellsLost, fellAt, returning } = state.hive;
   let classes: Classes = { trained: state.hive.trained, training: state.hive.training, queue: orders.queue };
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
   const changes: HandChange[] = [...state.hive.changes];
@@ -105,8 +94,8 @@ function playMs(state: GameState, ms: number): GameState {
   const t = counting(state.hive.tally);
   // The demons the attempt has woken: once woken, awake for the rest of it (spec 02, Demons).
   let woken = wokenOn(shell, cells, state.woken);
-  // The Queen powers as the vows leave them, and each building as it works on the ground now.
-  const queen = boundQueen(state.queen, state.vows);
+  // Each building as it works on the ground now.
+  const { queen } = state;
   const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, queen, acting);
   let works = read();
   let { wax, husks } = state;
@@ -169,7 +158,7 @@ function playMs(state: GameState, ms: number): GameState {
   // What the castes do, read again when a bee is trained or a building changes how it works.
   const cast = (): void => {
     const at = classes.trained;
-    hatch = hatchRate(at.nurses * works.nursery.each, queen, state.vows, hatching) * acting.hatch;
+    hatch = hatchRate(at.nurses * works.nursery.each, queen, hatching) * acting.hatch;
     posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks);
     muster(called);
     chandlers = at.chandlers;
@@ -197,18 +186,27 @@ function playMs(state: GameState, ms: number): GameState {
     stood = stoodIn(groundworks, acting);
     front = frontOf(shell, cells);
     flowers = flowersOn(shell, cells, pollen);
-    worked = shellCells(shell, cells, [...front, ...pastFront(shell, cells, front, magicPerMelissa(read()) > 0, stood)], state.vows, expansion, (key) => heals(acting, key));
+    worked = shellCells(shell, cells, [...front, ...pastFront(shell, cells, front, magicPerMelissa(read()) > 0, stood)], expansion, (key) => heals(acting, key));
     first = priorityCells(shell, cells, orders.priority);
     onKey = new Map(worked.map((c) => [c.key, c]));
-    if (orders.limit !== null && surges !== null) barred = pastThorns(shell, cells, state.vows, began, orders.limit, worked.map((c) => c.key));
+    if (orders.limit !== null && surges !== null) barred = pastThorns(shell, cells, began, orders.limit, worked.map((c) => c.key));
     opened();
     relevel();
     if (surges === null) return;
-    unrest = unrestOf(shell, cells, state.vows, began);
+    unrest = unrestOf(shell, cells, began);
     takes = huskTakes(surges, unrest, acting.thick.takes);
     edge = struckable(shell, cells);
     thinned = thinnedBy(shell, cells);
     senders = sendersOf(shell, cells, woken);
+  };
+  // A cell the shell takes back, at `back` of its full hold: its wax gone and half its levels.
+  const loses = (key: string, back: number): void => {
+    writeBack(cells, worked);
+    ({ wax, levels, groundworks } = takenBack(shell, cells, key, back, { wax, levels, groundworks }));
+    lost = played;
+    cellsLost++;
+    changes.push({ step: played, won: false, cell: key });
+    survey();
   };
   let workers = -1;
   let rate = D(0);
@@ -287,8 +285,8 @@ function playMs(state: GameState, ms: number): GameState {
       }
       // Each starts with a wall as the shell's unrest now stands (spec 09, Push back), or a Footings' two.
       if (surges !== null) {
-        const now = huskTakes(surges, unrestOf(shell, cells, state.vows, began), acting.thick.takes);
-        for (const key of taken) wax = { ...wax, [key]: takenWax(now, wallsHeld(thinned, key), acting.footings?.walls) };
+        const now = huskTakes(surges, unrestOf(shell, cells, began), acting.thick.takes);
+        for (const key of taken) wax = { ...wax, [key]: takenWax(shell, now, wallsHeld(thinned, key), acting.footings?.walls) };
       }
       // The beeline is done when its last cell is taken (spec 04, The beeline).
       if (beeline !== null && taken.has(beeline.cells.at(-1)!)) beeline = null;
@@ -296,6 +294,7 @@ function playMs(state: GameState, ms: number): GameState {
       hero = tookGround(shell, cells, hero, taken);
       acting = actingOf(shell, hero, state.abilities);
       gained = played;
+      if (fellAt === null) returning = countedBack(shell, returning, taken);
       cellsTaken += taken.size;
       t.pollen = withMore(t.pollen, lumpOf(pollen, taken, acting.baskets));
       // A reliquary pays once an attempt: royal jelly on its first take ever, a cache of honey after.
@@ -347,13 +346,7 @@ function playMs(state: GameState, ms: number): GameState {
           continue;
         }
         t.lostTo = { ...t.lostTo, [key]: (t.lostTo[key] ?? 0) + 1 };
-        // Too little wax: the shell's again at part of its full hold, its wax gone and half its levels.
-        writeBack(cells, worked);
-        ({ wax, levels, groundworks } = takenBack(shell, cells, key, surges.back, { wax, levels, groundworks }));
-        lost = played;
-        cellsLost++;
-        changes.push({ step: played, won: false, cell: key });
-        survey();
+        loses(key, surges.back);
       }
       // What those that died on wax cost the shell, under a Riposte or Burning wax: a cell it wears open is taken in the next second.
       if (answered(shell, onKey, struck, acting, died)) {
@@ -362,7 +355,13 @@ function playMs(state: GameState, ms: number): GameState {
         plan = null;
       }
     }
-    // 6. The Hero's abilities act a second less; as one ends, all is read again without it.
+    // 6. Under a vow's last level, a fallen demon comes back to ground the hive hasn't closed round.
+    if (Object.keys(returning).length > 0) {
+      const sent = sentBack(shell, cells, returning);
+      ({ returning } = sent);
+      for (const key of sent.back) loses(key, 1);
+    }
+    // 7. The Hero's abilities act a second less; as one ends, all is read again without it.
     if (hero !== null && Object.values(hero.uses).some(isActing)) {
       const { hero: after, ended } = actedOn(hero);
       hero = after;
@@ -393,7 +392,7 @@ function playMs(state: GameState, ms: number): GameState {
     woken,
     wax,
     husks,
-    hive: { brood, ...castes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
+    hive: { brood, ...castes, carry, played, gained, lost, cellsTaken, cellsLost, fellAt, returning: fellAt === null ? returning : {}, changes: changes.length === state.hive.changes.length ? state.hive.changes : changes.slice(-CHANGES_KEPT), tally: { ...t }, reliquaries: taking },
   };
   if (whole) return playMs(changedOver(out, 'last'), rest!);
   return rest === null ? out : afterFall({ ...out, ...defeat(out) }, rest, playMs);

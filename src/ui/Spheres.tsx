@@ -26,7 +26,7 @@ function named(s: GameState, shell: NamedShellId): string {
 /** What earns each achievement, in words; those only an imported save holds say so. */
 export function deedOf(s: GameState, id: AchievementId): string {
   if (id === 'votum') return 'A shell banished under a vow';
-  if (id === 'triplex') return 'A shell banished under all three vows at once';
+  if (id === 'triplex') return 'A shell banished under a vow at III or higher';
   if (id === 'iterum') return 'A shell banished a second time';
   if (id === 'transitus') return `${capitalise(named(s, 'choronzon'))} banished`;
   if (id === 'corona') return `${capitalise(named(s, 'thaumiel'))} banished`;

@@ -10,9 +10,10 @@
  */
 import { rectangle, type Formation } from './formation';
 import { FORMATIONS } from './formations';
-import { depthOf, distance, heartOf } from './map';
+import { depthOf, distance, fullShellHold, heartOf } from './map';
 import { formationAt } from './numbered-formation';
 import { TUNING, type Played, type Surges } from './tuning';
+import { vowDemons, vowHas } from './vows';
 
 /** A named shell's id, in ladder order: Propylaia, the threshold, the Qliphoth to Gha'agsheblah, Choronzon in the Abyss, then the three supernal shells. */
 export type NamedShellId = 'propylaia' | 'lilith' | 'gamaliel' | 'samael' | 'aarab-zaraq' | 'thagirion' | 'golachab' | 'ghagsheblah' | 'choronzon' | 'satariel' | 'ghagiel' | 'thaumiel';
@@ -40,6 +41,8 @@ export interface Shell {
   readonly prices: number;
   /** The shell's surges (spec 09, Push back): `TUNING.surges`, or the shell's own where `TUNING.played` gives them; null for a shell that sends none (Propylaia). */
   readonly surges: Surges | null;
+  /** The level of the vow it is met under (`underVow`): 0 with none. */
+  readonly vow: number;
 }
 
 /**
@@ -121,6 +124,7 @@ const shellOn = (id: ShellId, place: number, name: string, creature: string | nu
     deposits: played?.deposits ?? { x8: TUNING.deposits.x8, x4: TUNING.deposits.x4 },
     prices: played?.prices ?? TUNING.ladder.prices ** place,
     surges: played?.surges === undefined ? TUNING.surges : played.surges,
+    vow: 0,
   };
   return played === undefined && place > 0 ? { ...shell, surges: derivedSurges(shell, LILITH_REACH()) } : shell;
 };
@@ -218,6 +222,36 @@ export function groundOf(shell: Shell, cells: Readonly<Record<string, unknown>>)
   return cells[known.probe] === undefined ? shell : known.shell;
 }
 
-/** The shell a state attempts now (`state.ladder.shell`), on the ground its map was laid out on (`groundOf`). */
-export const shellOf = (state: { readonly ladder: { readonly shell: ShellId }; readonly map: { readonly cells: Readonly<Record<string, unknown>> } }): Shell =>
-  groundOf(shellById(state.ladder.shell), state.map.cells);
+/** Each shell under each level of the vow, built once: what is read of a shell is kept by the shell itself. */
+const VOWED = new WeakMap<Shell, Map<number, Shell>>();
+
+/**
+ * `shell` as a vow at `vow` leaves it (#623): it holds as the shell that many
+ * places up the ladder does, from the same first ground to a heart as strong
+ * over its own depth, and its husks take as much; more of its demon sites
+ * are filled; and from the level that starts its unrest higher, one that sent
+ * no surges sends them. Itself with none.
+ */
+export function underVow(shell: Shell, vow: number): Shell {
+  if (!(vow > 0)) return shell;
+  let byLevel = VOWED.get(shell);
+  if (!byLevel) VOWED.set(shell, (byLevel = new Map()));
+  const known = byLevel.get(vow);
+  if (known) return known;
+  const as = shellAt(shell.place + vow);
+  // What grows from `from` to `to` in `steps` of a rate, as that rate.
+  const over = (from: number, to: number, steps: number): number => (to / from) ** (1 / steps);
+  const { heart } = shell.holds;
+  const holds = { ...shell.holds, base: as.holds.base, growth: over(as.holds.base * heart, fullShellHold(as, heartOf(as)).toNumber(), depthOf(shell, heartOf(shell))) };
+  const own = shell.surges ?? (vowHas(vow, 'unrest') ? as.surges : null);
+  const surges = own === null || as.surges === null ? null : { ...own, takes: as.surges.takes, harder: as.surges.harder ** (reach(as) / reach(shell)) };
+  const { demons, filled } = shell.formation;
+  const formation = { ...shell.formation, filled: (filled ?? demons?.length ?? 0) + vowDemons(vow) };
+  const vowed = { ...shell, holds, surges, formation, vow };
+  byLevel.set(vow, vowed);
+  return vowed;
+}
+
+/** The shell a state attempts now (`state.ladder.shell`) under its vow, on the ground its map was laid out on (`groundOf`). */
+export const shellOf = (state: { readonly vow: number; readonly ladder: { readonly shell: ShellId }; readonly map: { readonly cells: Readonly<Record<string, unknown>> } }): Shell =>
+  groundOf(underVow(shellById(state.ladder.shell), state.vow), state.map.cells);

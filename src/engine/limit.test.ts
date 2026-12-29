@@ -57,7 +57,7 @@ describe('stopping at the thorns (#563)', () => {
     expect(s.orders.limit).toBe('thorns');
     expect(apply(s, { type: 'setLimit', limit: 'thorns', at: 0 })).toBe(s);
     expect(permits(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), { type: 'setLimit', limit: null })).toEqual({ waits: 'focus' });
-    const won = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] } };
+    const won = { ...s, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] } };
     expect(swarm({ ...won, mark: 'lilith' }).orders.limit).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { buerOf } from './demons';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import { vowRecovery } from './vows';
-import type { GameState, Vows } from './state';
+import type { GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -38,9 +38,9 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
-/** A cell of `shell`'s recovery per second in `cells` under `vows`: `recovery.shell` of its full hold, × a Buer's beside it, × Adamant's factor, ÷ Apertum's (`expansion`). */
-export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: Vows, expansion: number): number =>
-  (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * buerOf(shell, cells, key) * vowRecovery(vows)) / expansion;
+/** A cell of `shell`'s recovery per second in `cells` under the shell's vow: `recovery.shell` of its full hold, × a Buer's beside it, × the vow's factor, ÷ Apertum's (`expansion`). */
+export const shellRecovery = (shell: Shell, cells: Cells, key: string, expansion: number): number =>
+  (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * buerOf(shell, cells, key) * vowRecovery(shell.vow)) / expansion;
 
 /** Notches cut into a struck cell's hold: 1 if it won't fall, 2 falling slowly, 3 falling; 0 if not struck. */
 export function notches(strike: number, recovery: number): 0 | 1 | 2 | 3 {

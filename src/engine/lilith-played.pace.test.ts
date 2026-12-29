@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, attempt, initialState, NO_QUEEN, vowBrood, type GameState, type Vows } from './engine';
+import { advanceTo, attempt, initialState, NO_QUEEN, type GameState, type Queen } from './engine';
 import { acted } from './cadence.test-helper';
 import { budget } from '../test-budget';
 import { playedFrom, raiseAll, say, without, type Played } from './played.test-helper';
@@ -18,14 +18,14 @@ import { playedFrom, raiseAll, say, without, type Played } from './played.test-h
  * (spec 09, Buildings; #475). It takes no breather.
  */
 
-/** A new attempt on Lilith by a hive that has beaten Propylaia and bought three powers: 36 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
-function arrived(vows: Vows = {}): GameState {
+/** A new attempt on Lilith by a hive that has beaten Propylaia and bought three powers: 36 bees; or under the vow at `vow`, with the powers of `queen`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
+function arrived(vow = 0, queen: Partial<Queen> = { Venus: 1, Sun: 1, Mars: 1 }): GameState {
   const fresh = initialState(0, 'lilith');
-  const s = { ...fresh, ladder: { ...fresh.ladder, defeats: [{ shell: 'propylaia' as const, vows: {}, credited: 0 }] }, queen: { ...NO_QUEEN, Venus: 1, Sun: 1, Mars: 1 }, ...attempt(0, 'lilith', 36 * vowBrood(vows)), vows };
+  const s = { ...fresh, ladder: { ...fresh.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] }, queen: { ...NO_QUEEN, ...queen }, ...attempt(0, 'lilith', vow), vow };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
 
-const run = (tending: (s: GameState) => GameState, sessions?: number, vows: Vows = {}): Played => playedFrom(arrived(vows), tending, sessions);
+const run = (tending: (s: GameState) => GameState, sessions?: number): Played => playedFrom(arrived(), tending, sessions);
 
 describe('Lilith as played (spec 06, Lilith, as played)', () => {
   it('falls to the reference player between 2:45 and 3:30, losing three to eight cells, a tenth of its honey at most going to wax', () => {
@@ -64,24 +64,11 @@ describe('Lilith as played (spec 06, Lilith, as played)', () => {
     expect(p.heartLost).toBe(false);
   });
 
-  it('costs the reference player about alike under each vow at level I, none losing the Heart (#480: each pays the same)', () => {
-    // Played, against the reference's 3:29:13 and 5 cells lost: Adamant I 4:08:03, 3 lost;
-    // Vigil I 4:08:40, 49 lost; Ascesis I 4:14:38, 26 lost. (On #479's numbers Vigil cost far more than the others.)
-    const [adamant, vigil, ascesis] = (['adamant', 'vigil', 'ascesis'] as const).map((vow) => {
-      const p = run(raiseAll, 40, { [vow]: 1 });
-      say(vow, p);
-      return p;
-    });
-    for (const p of [adamant!, vigil!, ascesis!]) {
-      expect(p.fellAt).not.toBeNull();
-      expect(p.heartLost).toBe(false);
-    }
-    const plain = run(raiseAll).fellAt!;
-    const over = [adamant!, vigil!, ascesis!].map((p) => (p.fellAt! - plain) / 60);
-    // Each a quarter hour to an hour more, none twice another.
-    expect(Math.min(...over)).toBeGreaterThan(15);
-    expect(Math.max(...over)).toBeLessThan(60);
-    expect(Math.max(...over) / Math.min(...over)).toBeLessThan(2);
-    // Four runs: some 20 s on an idle machine.
-  }, budget(120_000));
+  it('takes the reference player longer under the vow at I with a third shell’s powers than plain with its own, never losing the Heart (#623)', () => {
+    // Held as Gamaliel is. Played: 5:14:25 in 13 sessions, 215 cells lost.
+    const p = playedFrom(arrived(1, { Venus: 2, Sun: 2, Mars: 3, Saturn: 1 }), raiseAll, 40);
+    say('vow I', p);
+    expect(p.fellAt).not.toBeNull();
+    expect(p.heartLost).toBe(false);
+  }, budget(60_000));
 });

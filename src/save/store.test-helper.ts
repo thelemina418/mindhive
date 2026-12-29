@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SaveStorage } from './store';
-import { begin, begunWithRegnum, initialState, NO_VOWS, type GameState } from '../engine/engine';
+import { begin, begunWithRegnum, initialState, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 
 export const KEY = 'mindhive.hive';
@@ -76,8 +76,14 @@ export const UNREADABLE: Record<string, string> = {
   'a built save from a version the game as built never had': JSON.stringify({ version: 31, revision: 1, savedAt: 0, state: {} }),
 };
 
-/** `ladder` as version 52 of the save loads it from any older one (#555): who led each hive was not kept, so a shell banished past the gate counts for every Hero. */
-export const everyHero = <L extends { readonly defeats: readonly { readonly shell: string }[] }>(ladder: L): L => ({ ...ladder, defeats: ladder.defeats.map((d) => (d.shell === 'propylaia' ? d : { ...d, hero: 'every' })) });
+/** `d` as version 62 of the save loads it from any older one (#623): the levels of its vows added up, as its one vow's. */
+export const oneVow = <D extends object>(d: D): D => {
+  const { vows, ...rest } = d as D & { vows?: Readonly<Record<string, number>> };
+  return vows === undefined ? d : ({ ...rest, vow: Object.values(vows).reduce((n, x) => n + x, 0) } as unknown as D);
+};
+
+/** `ladder` as version 62 of the save loads it from any before 52: who led each hive was not kept (#555), so a shell banished past the gate counts for every Hero; and each defeat with one vow. */
+export const everyHero = <L extends { readonly defeats: readonly { readonly shell: string }[] }>(ladder: L): L => ({ ...ladder, defeats: ladder.defeats.map(oneVow).map((d) => (d.shell === 'propylaia' ? d : { ...d, hero: 'every' })) });
 
 /**
  * `state` as version 37 of the save loads it from any older one (spec 09,
@@ -87,7 +93,7 @@ export const everyHero = <L extends { readonly defeats: readonly { readonly shel
  */
 export function begunAgain(state: GameState): GameState {
   const { half: _, ...session } = state.session;
-  const begun = begunWithRegnum({ ...state, ...begin(state, state.ladder.shell, NO_VOWS), ladder: everyHero(state.ladder), vows: NO_VOWS });
+  const begun = begunWithRegnum({ ...state, ...begin(state, state.ladder.shell), ladder: everyHero(state.ladder), vow: 0 });
   return { ...begun, session: { ...session, from: null }, report: state.report && (({ from: _from, half: _half, ...rest }) => rest)(state.report), beganAgain: 'owed' };
 }
 

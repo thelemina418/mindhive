@@ -12,7 +12,7 @@ import { withLevers } from './lever-migration';
 import { withPropylaia } from './propylaia-migration';
 import { withPowers } from './queen-migration';
 import { withScout } from './scout-migration';
-import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
+import { isOldVows, withVigil } from './vigil-migration';
 import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
@@ -26,6 +26,7 @@ import { withLimit } from './limit-migration';
 import { withMovingDay } from './moving-day-migration';
 import { withOrders, withReportCounts } from './early-migrations';
 import { withAbilitiesTaken } from './abilities-migration';
+import { withOneVow } from './one-vow-migration';
 import { withWaxLaid } from './wax-migration';
 import { withSurges } from './shell-words-migration';
 import { withWorks } from './works-migration';
@@ -51,7 +52,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 61;
+export const SAVE_VERSION = 62;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -187,6 +188,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   59: (blob) => ({ ...blob, version: 60, state: withPollen(blob.state) }),
   // 61 keeps the abilities a hive has taken (#486).
   60: (blob) => ({ ...blob, version: 61, state: withAbilitiesTaken(blob.state) }),
+  // 62 makes the three vows one, in rising levels (#623).
+  61: (blob) => ({ ...blob, version: 62, state: withOneVow(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
@@ -272,8 +275,7 @@ function begunAgain(state: unknown): unknown {
   if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally', 'beeline'].includes(push)) return state;
   const held = { map: { seed }, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
   const inBivouac = isPlain(state.bivouac);
-  // In the bivouac the attempt is cleared as the swarm clears it: no vows, until leaving.
-  const begun = begin(held, shell, inBivouac ? {} : vowsOfOld(vows));
+  const begun = begin(held, shell);
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
   const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY, OLD_BEELINE_ENTRY]), flagged: known(state.grimoire.flagged, [...FLAGGED, OLD_BEELINE_ENTRY]) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
@@ -351,7 +353,7 @@ function withLadder(state: unknown): unknown {
   // Lilith's heart on the ground the map was laid out on: before #304 her rectangle's (`groundOf`).
   const heart = cells[heartOf(groundOf(LILITH, cells))];
   const fell = isPlain(heart) && heart.side === 'hive';
-  const jelly = fell ? bounty(LILITH, [], {}) : 0;
+  const jelly = fell ? bounty(LILITH, []) : 0;
   // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
   const fellAt = isPlain(state.hive) && typeof state.hive.fellAt === 'number' ? state.hive.fellAt : null;
   const start = (from: unknown): unknown =>

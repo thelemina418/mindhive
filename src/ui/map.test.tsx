@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { rowReads } from './mark-rows.test-helper';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { unrestReadout, depthOf, frontWalls, HEART, initialState, type Cell, type GameState } from '../engine/engine';
+import { unrestReadout, depthOf, frontWalls, HEART, initialState, TUNING, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { ringsOf } from './mapReading';
 import { acted } from '../engine/cadence.test-helper';
@@ -251,10 +251,13 @@ describe('the contest (DESIGN.md, the map)', () => {
     expect(traces(half, '3,-1')).toBeNull();
   });
 
-  it('passes over a cell the soldiers cannot beat under Adamant II, the ground recovering ×1.4² (spec 06, Vows)', () => {
-    // As above, each cell recovering × 1.4², 6.5/s: 1,1 and 2,-1 8.64 against 6.5; 0,2's 4.32
+  it('passes over a cell the soldiers cannot beat', () => {
+    // As above, each cell recovering × 1.96, 6.5/s: 1,1 and 2,-1 8.64 against 6.5; 0,2's 4.32
     // no longer beats it, and it is passed over: no trace, no time.
-    const root = draw({ ...withBrood(initialState(11), 400), vows: { adamant: 2 } });
+    const recovery = TUNING.recovery as { shell: number }, { shell } = recovery;
+    recovery.shell = shell * 1.96;
+    const root = draw(withBrood(initialState(11), 400));
+    recovery.shell = shell;
     // 1,1 has the 12 soldiers it left over as well: 1 325 at 11.88 less 6.5. 2,-1: at 8.64 less 6.5, past 10 minutes.
     expect(traces(root, '1,1')!.getAttribute('data-rings')).toBe('2');
     expect(traces(root, '2,-1')!.getAttribute('data-rings')).toBe('1');

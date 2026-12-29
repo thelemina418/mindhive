@@ -74,7 +74,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     'queen.growth': 3,
     'queen.gives': 2,
     'vows.recovery': 2,
-    'vows.brood': 0.5,
+    'vows.pays': 0.4,
   } as const;
 
   afterEach(() => vi.resetModules());
@@ -86,7 +86,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     apply(Object.entries(LADDER).map(([path, value]) => ({ path, value })));
     expect(TUNING.ladder.growth[6]).toBe(1.25);
     expect(TUNING.ladder.holds).toEqual(LADDER['ladder.holds']);
-    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.growth, TUNING.vows.brood]).toEqual([0.2, 0.2, 0.25, 3, 0.5]);
+    expect([TUNING.bounty.repeat, TUNING.reliquary.jelly, TUNING.completion.jelly, TUNING.queen.growth, TUNING.vows.pays]).toEqual([0.2, 0.2, 0.25, 3, 0.4]);
   });
 
   it('reach the shells and the ladder’s rules when patched before the engine loads, as `npm run pace` patches them', async () => {
@@ -101,7 +101,7 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
     expect(shellById('aarab-zaraq').holds.base).toBe(34_000);
     expect(shellById('golachab').holds.growth).toBe(1.25);
-    expect(bounty(shellById('lilith'), [], {})).toBe(20);
+    expect(bounty(shellById('lilith'), [])).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.planet === 'Venus')!.price).toBe(7);
   });
 });

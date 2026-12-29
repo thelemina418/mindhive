@@ -15,6 +15,7 @@ import {
   distance,
   flight,
   demonAt,
+  demonsOf,
   demonReadings,
   fallsIn,
   frontWalls,
@@ -27,6 +28,7 @@ import {
   flowersNow,
   gatheringNow,
   pollenHere,
+  returnsTo,
   shellOf,
   secondsAhead,
   stepShare,
@@ -88,6 +90,8 @@ export interface CellReading {
   readonly demon: DemonKind | null;
   /** Whether the demon here is a reaching one asleep (spec 02, The shells' demons): drawn faint. */
   readonly demonAsleep: boolean;
+  /** On a held cell whose demon comes back to it under a vow (#623): which, and in how many seconds; null elsewhere, and where the ground held round it keeps it gone. */
+  readonly returns: { readonly demon: DemonKind; readonly left: number } | null;
   /** On a standing Buer's cell, the shell's cells beside it, which it mends (spec 02, Demons); empty elsewhere. */
   readonly mends: readonly string[];
   /** How near its heart the shell's unrest has woken it (#545): 1 beside the heart, 0 at the last ring woken; null on ground not woken, the heart's and the hive's. */
@@ -229,6 +233,10 @@ export function readMap(state: GameState, still = false): MapReading {
     const steps = distance(shell, key, shellHeart);
     return steps < 1 || steps > stirred ? null : stirred === 1 ? 1 : 1 - (steps - 1) / (stirred - 1);
   };
+  const returning = (key: string): CellReading['returns'] => {
+    const r = returnsTo(shell, state, key);
+    return r === null || r.kept ? null : { demon: demonsOf(shell)[key]!, left: secondsAhead(state, r.left) };
+  };
   const out = new Map<string, CellReading>();
   for (const [key, cell] of Object.entries(cells)) {
     const held = cell.side === 'hive';
@@ -260,6 +268,7 @@ export function readMap(state: GameState, still = false): MapReading {
       bite: w?.next && facing !== undefined ? edgeTo(key, facing) : null,
       demon: demonAt(shell, cells, key),
       demonAsleep: asleep.has(key),
+      returns: returning(key),
       mends: demonAt(shell, cells, key) === 'buer' && !asleep.has(key) ? neighbours(shell, key).filter((n) => cells[n]?.side === 'shell' && !isOpen(state, n)) : NONE,
       woken: held ? null : wakes(key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
@@ -290,7 +299,7 @@ export function readMap(state: GameState, still = false): MapReading {
       const id = `${h.from ?? ''}${h.target}@${Math.round(state.hive.played + h.left / pace)}`;
       return { id, target: h.target, left: h.left, along: huskAlong(h.left, whole, share), ...(h.from === undefined ? {} : { from: h.from }) };
     }),
-    // The steps the shell's unrest can reach: a step for each cell nearer its heart, past Vigil's start (spec 06, Vows in levels).
+    // The steps the shell's unrest can reach: a step for each cell nearer its heart, past what a vow starts it at (#623).
     unrest: sends && cells[shellHeart]?.side === 'shell' ? { steps: unrest(state), of: unrestTop(state), due: secondsAhead(state, Math.max(0, state.husks.next) / huskPace(state)) } : null,
     thorns: thornsOf(state),
     posts: posted,
@@ -333,6 +342,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground, c.less, c.counts)}`);
   if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
+  if (c.returns !== null) out.push(`its demon, ${c.returns.demon}, comes back in ${fallSpan(c.returns.left)}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
   if (c.pollen !== null) out.push(`pollen${c.pollen.reach === 'far' ? '' : ', in the scouts’ reach'}`);

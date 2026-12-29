@@ -8,7 +8,6 @@
  * `achievementFactor`, so readouts equal play. Pure.
  */
 import { type Defeat } from './ladder-state';
-import { vowsTaken } from './vows';
 import { TUNING } from './tuning';
 import type { Deeds, GameState } from './state';
 
@@ -42,9 +41,9 @@ export const ACHIEVEMENT_NAME: Readonly<Record<AchievementId, string>> = {
 
 /** The achievements the defeats award: whether `defeats` hold each one's deed. */
 const BY_DEFEATS: Partial<Record<AchievementId, (defeats: readonly Defeat[]) => boolean>> = {
-  // Votum under at least one vow, Triplex under three at once, each at any level (spec 06, Vows in levels).
-  votum: (ds) => ds.some((d) => vowsTaken(d.vows).length > 0),
-  triplex: (ds) => ds.some((d) => vowsTaken(d.vows).length >= 3),
+  // Votum under the vow at any level, Triplex at its third or higher (#623).
+  votum: (ds) => ds.some((d) => d.vow > 0),
+  triplex: (ds) => ds.some((d) => d.vow >= 3),
   iterum: (ds) => ds.some((d, i) => ds.findIndex((e) => e.shell === d.shell) < i),
   transitus: (ds) => ds.some((d) => d.shell === 'choronzon'),
   corona: (ds) => ds.some((d) => d.shell === 'thaumiel'),

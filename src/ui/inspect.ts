@@ -10,7 +10,7 @@
  * to it, a line each. `inspectorLines` says all of it in words. The sum, the
  * bees and the walls are `inspectWork.ts`.
  */
-import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikeCounts, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, demonsOf, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, returnsTo, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikeCounts, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, fmtSteady, fmtThree, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
 import { figure } from './figures';
@@ -145,7 +145,7 @@ function under(state: GameState, key: string, title: string): string[] {
 
 /**
  * What is happening to the cell, or taking it would do, a line each: a Hero
- * ability on it, what the next surge does to it, a Buer beside it, what taking
+ * ability on it, what the next surge does to it, a Buer beside it, a demon on its way back under a vow, what taking
  * it does to the shell's unrest (`raises unrest to 5` · `2 husks every 71 s`), a
  * reliquary and what taking it pays, and the beeline through it.
  */
@@ -157,6 +157,8 @@ function says(state: GameState, key: string): Row[] {
   for (const t of slotReadouts(state)) if (coveredBy(state, t).includes(key)) say(`${ABILITY_NAMES[t.ability]} acts`, timer(secondsAhead(state, t.acts)));
   const w = key === HEART || side !== 'hive' ? undefined : frontWalls(state).find((f) => f.key === key);
   if (w?.next) say(w.stands ? 'the next surge strikes it' : 'falls to the next surge');
+  const back = returnsTo(shell, state, key);
+  if (back !== null) say(back.kept ? 'its demon stays gone while all beside it is held' : `its ${capitalise(demonsOf(shell)[key]!)} comes back unless all beside it is held`, timer(secondsAhead(state, back.left)));
   if (side === 'shell' && buerOf(shell, state.map.cells, key) > 1) say('a Buer beside it');
   const then = stirs(state, key);
   if (then !== null) say(`${then.unrest > unrest(state) ? 'raises' : 'lowers'} unrest to ${then.unrest}`, `${then.size === 1 ? 'a husk' : `${then.size} husks`} every ${Math.ceil(then.every)} s`);

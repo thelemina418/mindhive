@@ -14,7 +14,7 @@ import { BUILDING_KINDS, type BuildingKind, type Buildings, type GameState } fro
 export const hasWork = (shell: Shell, kind: BuildingKind): boolean => (kind === 'chandlery' ? shell.surges !== null : kind === 'shrine' ? hasMagic(shell) : kind === 'dance floor' ? hasPollen(shell) : true);
 
 /** The buildings the hive may raise on the shell it attempts, in the panel's order. */
-export const buildingsHere = (state: Pick<GameState, 'map' | 'ladder'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => hasWork(shellOf(state), k));
+export const buildingsHere = (state: Pick<GameState, 'map' | 'ladder' | 'vow'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => hasWork(shellOf(state), k));
 
 /** `buildings` with `kind`'s next level raised. */
 export const withLevel = (buildings: Buildings, kind: BuildingKind): Buildings => ({ ...buildings, [kind]: { level: buildings[kind].level + 1 } });

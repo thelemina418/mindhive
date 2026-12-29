@@ -172,7 +172,7 @@ describe('one tab holds the hive', () => {
 
   it('starts the game over with the focus kept: its time, habits and settings stay, the hive and all it won go', () => {
     const won = { ...hived(), credited: 99, planetTime: { Sun: 99 }, openingSeen: true, mute: true, jelly: D(40) };
-    const b = browser({ ...won, ladder: { ...won.ladder, shell: 'lilith', defeats: [{ shell: 'propylaia', vows: {}, credited: 50 }] } });
+    const b = browser({ ...won, ladder: { ...won.ladder, shell: 'lilith', defeats: [{ shell: 'propylaia', vow: 0, credited: 50 }] } });
     const A = b.open();
     expect(A.clearSave(true)).toBe(true);
     expect(A.state.value.habits.map((h) => h.name)).toEqual(['Writing']);
