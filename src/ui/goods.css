@@ -27,6 +27,17 @@
   stroke-width: 2.6;
 }
 
+/* A flower, in its own smaller box. */
+.goods.pollen-mark :is(path, circle) {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 0.5;
+}
+
+.goods.pollen-mark circle {
+  fill: var(--honey);
+}
+
 /* What a control can't be pressed for yet: an outline, in the control's own ink. */
 button:disabled .goods :is(path, polygon, ellipse) {
   fill: none;

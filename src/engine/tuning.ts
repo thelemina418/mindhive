@@ -56,15 +56,15 @@ export const TUNING = {
    * lever is a row of `planets`, and its rules are written once
    * (`levers.ts`, `training.ts`). `each` is honey for a worker, bees hatched
    * for a nurse, building work for a builder, strike for a soldier, wax
-   * for a chandler and magic for a melissa. The Shrine's cell counts in full
+   * for a chandler, magic for a melissa and, for a scout, pollen for each its cell holds. The Shrine's cell counts in full
    * (`cells.gives`), since melissae never stand on the front's cells.
    * A building's next level costs `price × priceGrowth^level` honey, the same
    * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
    * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
    * planet's free levels count × `own` in a focus session given to it, but
-   * never for room. `workers` is the share of the bees that stays workers;
+   * never for room. The scouts' work grows least with a level: an ability's price in
+   * pollen does not grow as honey's do. `workers` is the share of the bees that stays workers;
    * `queue` is the most bees the training queue holds.
-   * A planet whose lever is not built yet is null: ☿ is #485's.
    */
   levers: {
     price: 120,
@@ -83,8 +83,8 @@ export const TUNING = {
       Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, heart: 1.07 },
       Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, heart: 1.07 },
       Moon: { building: 'shrine', caste: 'melissae', each: 0.9, work: 1.08, heart: 1.16 },
-      Mercury: null,
-    } as Readonly<Record<Planet, Lever | null>>,
+      Mercury: { building: 'dance floor', caste: 'scouts', each: 0.0003, work: 1.05, heart: 1.01 },
+    } as Readonly<Record<Planet, Lever>>,
   },
   /** How much faster the hive plays during a breather than in a focus session. */
   breather: 2,
@@ -279,10 +279,18 @@ export const TUNING = {
   brood: { start: 12, hatch: 0.003 },
   /** The honey an attempt starts with at its first tending unless the shell has its own (`played`). */
   honey: { start: 160 },
-  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it and melissae at a cell of the shell's. */
-  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8 },
+  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it, melissae at a cell of the shell's and scouts at a pollen cell. */
+  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8, scouts: 3 },
   /** Magic (spec 09, The two arms): how many cells deep into the shell's ground melissae work, from the hive's, and `All` the melissae, so many for each cell of its front, or this share of the hive's bees where that is more: past both they would mostly crowd, and take the soldiers' and builders' share. */
   magic: { deep: 2, all: 2, share: 1 / 16 },
+  /**
+   * Pollen (spec 09, Pollen and abilities; #485): a pollen cell holds `store` ×
+   * `growth` a depth, × `off` two cells or more off the road to the shell's
+   * heart, and gives it up as it is taken; `share` of the shell's cells are
+   * one where its formation draws none; scouts fly `reach` cells from the
+   * hive's ground.
+   */
+  pollen: { store: 3, growth: 1.08, off: 2, share: 0.16, reach: 2 },
   /** The shell's classes of ground (spec 09, The two arms): the percentage of strike and of magic a cell of each turns away. */
   classes: {
     plain: { strike: 0, magic: 0 },

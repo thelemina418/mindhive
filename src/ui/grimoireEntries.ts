@@ -174,6 +174,22 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
       `All of them is ${word(TUNING.magic.all)} for each cell of the shell’s front.`,
     ],
   },
+  'Dance floor': {
+    title: 'Dance floor',
+    body: [
+      '☿’s building. It trains scouts, who bring pollen from the shell’s pollen cells to the Heart.',
+      `They fly to pollen cells within ${word(TUNING.pollen.reach)} cells of the hive’s ground, ${word(TUNING.places.scouts)} places to a cell, the richest first.`,
+      `All of them is ${word(TUNING.places.scouts)} for each pollen cell in reach.`,
+    ],
+  },
+  Pollen: {
+    title: 'Pollen',
+    body: [
+      'It lies on some of the shell’s cells, more on deeper ones and most off the straight road to its heart.',
+      'Scouts bring it a little at a time, and a cell never runs out while the shell holds it. Taking the cell wins a lump at once and ends that.',
+      'A swarm clears it.',
+    ],
+  },
   Comb: {
     title: 'Comb',
     body: [

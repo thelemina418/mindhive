@@ -5,7 +5,7 @@
  * Pure.
  */
 import { fallLine } from './shell-words';
-import { D, fmt, sub, type Num } from './num';
+import { D, fmt, fmtSmall, sub, type Num } from './num';
 import { depthOf, distance, heartOf } from './map';
 import { shellOf } from './shells';
 import { bees } from './training';
@@ -30,6 +30,7 @@ export type ReportLineKind =
   | 'lostToHusks'
   | 'deposits'
   | 'honey'
+  | 'pollen'
   | 'bounty'
   | 'renown'
   | 'achievement'
@@ -193,7 +194,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
 /**
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
- * and the workers trained into each caste, the cell levels raised, the
+ * and the workers trained into each caste, the pollen brought and won, the cell levels raised, the
  * Works built, the wax laid (with the honey it took
  * and its share of the `made`), and the shell's surges, with their husks and those
  * that died on the wax.
@@ -205,6 +206,8 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   const hatched = t.hatched - was.hatched;
   const trained = TRAINED.map((c) => [c, t.trained[c] - was.trained[c]] as const).filter(([, n]) => n > 0);
   if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => (n === 1 ? `1 ${c.slice(0, -1)}` : `${n} ${c}`)).join(', ')}` : null)));
+  const pollen = sub(t.pollen, was.pollen);
+  if (pollen.gt(0)) out.push(line('pollen', 'Pollen', `+${fmtSmall(pollen)}`));
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
   const works = t.works - was.works;

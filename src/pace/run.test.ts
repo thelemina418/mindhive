@@ -73,9 +73,10 @@ describe('the plain player builds (spec 09, The plain player)', () => {
 
   it('keeps default orders, and raises every building', () => {
     expect(report.state.orders).toEqual(DEFAULT_ORDERS);
-    for (const kind of BUILDING_KINDS.filter((k) => k !== 'shrine')) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
-    // The Shrine is met on Gamaliel.
+    for (const kind of BUILDING_KINDS.filter((k) => k !== 'shrine' && k !== 'dance floor')) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
+    // The Shrine is met on Gamaliel, and the Dance floor on Samael.
     expect(report.state.buildings.shrine.level).toBe(0);
+    expect(report.state.buildings['dance floor'].level).toBe(0);
   });
 
   it('plays sessions of the length asked', () => {

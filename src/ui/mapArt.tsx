@@ -61,6 +61,8 @@ const SIGNS: Readonly<Record<BuildingKind, { lines: string; dot?: number }>> = {
   chandlery: { lines: 'M-1.4 -3.9V1.7M-3.1 -2.5H0.6M-1.4 -0.1C-0.4 -1.6 2.3 -1.5 2.3 0.4C2.3 1.8 0.8 2 0.8 3.1C0.8 4 1.8 4.1 2.5 3.4' },
   // ☽, a crescent, its horns to the left.
   shrine: { lines: 'M-2.25 -3.6A3.85 3.85 0 1 1 -2.25 3.6A4.35 4.35 0 0 0 -2.25 -3.6Z' },
+  // ☿, a horned ring on a cross.
+  'dance floor': { lines: 'M1.75 -0.95A1.75 1.75 0 1 1 -1.75 -0.95A1.75 1.75 0 1 1 1.75 -0.95ZM-1.8 -4.1C-1.8 -2.25 1.8 -2.25 1.8 -4.1M0 0.8V4.1M-1.6 2.5H1.6' },
 };
 
 /** A building's mark alone, round the origin: before its row in the panel, in the bar of all the castes, and on the map as it is raised. The stylesheet it stands under inks it. */
@@ -232,6 +234,8 @@ function shape(caste: Caste, s: number): string | null {
   // A taper, standing.
   if (caste === 'chandler') return `${f2(-s * 0.6)},${f2(-s * 1.05)} 0,${f2(-s * 1.4)} ${f2(s * 0.6)},${f2(-s * 1.05)} ${f2(s * 0.6)},${f2(s * 1.3)} ${f2(-s * 0.6)},${f2(s * 1.3)}`;
   if (caste === 'nurse') return `${f2(-s)},${f2(-s)} ${f2(s)},${f2(-s)} ${f2(s)},${f2(s)} ${f2(-s)},${f2(s)}`;
+  // Two wings, the figure eight a scout dances.
+  if (caste === 'scout') return `${f2(-s * 1.4)},${f2(-s * 1.15)} 0,${f2(-s * 0.32)} ${f2(s * 1.4)},${f2(-s * 1.15)} ${f2(s * 1.4)},${f2(s * 1.15)} 0,${f2(s * 0.32)} ${f2(-s * 1.4)},${f2(s * 1.15)}`;
   // A crescent, thick at its back.
   if (caste === 'melissa') return CRESCENT.map(([x, y]) => `${f2(x * s)},${f2(y * s)}`).join(' ');
   return null;

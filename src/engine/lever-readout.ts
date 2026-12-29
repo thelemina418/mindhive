@@ -9,7 +9,7 @@
  * Pure.
  */
 import { buildingsHere, mayRaise, withLevel } from './buildings';
-import { buildersNow, hatchingNow, honeyRate, strikePlanOf, waxNow } from './hive';
+import { buildersNow, gatheringNow, hatchingNow, honeyRate, strikePlanOf, waxNow } from './hive';
 import { leverOf, levelPrice, planetOf, workingNow, type Workings } from './levers';
 import { levelOf } from './levels';
 import { toNumber, type Num } from './num';
@@ -17,6 +17,7 @@ import type { Planet } from './planets';
 import { magicIn, struckIn } from './strike';
 import { front } from './front';
 import { frontWork, struckable } from './husks';
+import { broughtBy, flowersNow, scoutsFor } from './pollen';
 import { shellOf } from './shells';
 import { bees, spareWorkers, wantedOf } from './training';
 import { DEFAULT_ORDERS, type BuildingKind, type ByCaste, type Caste, type GameState, type Orders, type TrainedCaste, type Want } from './state';
@@ -46,6 +47,8 @@ export const MAKES: Readonly<Record<BuildingKind, Makes>> = {
   armoury: { word: 'strike', unit: 's', measure: (s) => Object.values(struckIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
   // The melissae's magic on the shell's cells a second.
   shrine: { word: 'magic', unit: 's', measure: (s) => Object.values(magicIn(strikePlanOf(s))).reduce((n, x) => n + x, 0) },
+  // The pollen the scouts bring in an hour; a second's is thousandths.
+  'dance floor': { word: 'pollen', unit: 'h', measure: (s) => 3600 * broughtBy(gatheringNow(s)) },
 };
 
 /** One building's row. `room` and `nextRoom` are null for the Heart, whose workers' room is the ground's; `want` and `place` too, since it trains none. */
@@ -74,7 +77,7 @@ export interface LeverReadout {
   readonly price: Num;
   readonly affordable: boolean;
   readonly want: Want | null;
-  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers and the melissae, no more than the front has work for. Null for the Heart. */
+  /** How many of its caste are wanted now (`wantedOf`), and how many `all` of them would be: for the chandlers, the melissae and the scouts, no more than there is work for. Null for the Heart. */
   readonly wanted: number | null;
   readonly all: number | null;
 }
@@ -82,8 +85,8 @@ export interface LeverReadout {
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind) });
 
-/** How many chandlers and melissae the front has work for now. */
-export const workNow = (state: GameState): Partial<ByCaste> => frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total);
+/** How many chandlers and melissae the front has work for now, and scouts the pollen in reach. */
+export const workNow = (state: GameState): Partial<ByCaste> => ({ ...frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total), scouts: scoutsFor(flowersNow(state)) });
 
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {

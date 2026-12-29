@@ -22,6 +22,7 @@ import { HERO_ITEMS, HERO_NAMES } from './heroWords';
 import { BeeFigure, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
+import { Flower } from './pollenArt';
 import { HEART_GROUND, lookOf, shellDark, shellFill, wokenFill } from './sigils';
 import { ThornLine } from './Thorns';
 import { HuskSign, SurgeSign, UnrestSign } from './unrestArt';
@@ -147,6 +148,9 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       { name: 'Magic on a cell', reads: 'its rings lit as the strike’s are, the two arms together · it needs no soldier beside the cell', draw: struck(hue, 1) },
       { name: 'A cell worn open', reads: 'honey all the way round, its class gone · the hive takes it as soon as it touches it', draw: <Cell hue={hue}><Opened /></Cell> },
     ];
+  if (page === 'Dance floor') return [{ name: 'Scout', reads: 'two wings', draw: <Cell held hue={hue}>{bee('scout')}</Cell> }];
+  if (page === 'Pollen')
+    return (['far', 'near', 'worked'] as const).map((reach) => ({ name: { far: 'Pollen cell', near: 'In the scouts’ reach', worked: 'Scouts at work' }[reach], reads: { far: 'a flower, quiet', near: 'a pale flower', worked: 'a flower of honey' }[reach], draw: <Cell hue={hue}><Flower reach={reach} /></Cell> }));
   if (page === 'Chandlery') return [{ name: 'Chandler', reads: 'a taper', draw: <Cell held hue={hue}>{bee('chandler')}</Cell> }];
   const named = shellOfConcept(page);
   if (named) return [shellMark(named)];

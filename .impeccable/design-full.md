@@ -34,7 +34,7 @@ colors:
   planet-mars: "#c5363c"
   planet-sun: "#f2c230"
   planet-venus: "#2f9a5c"
-  planet-mercury: "#e2752b"
+  planet-mercury: "#d9671e"
   planet-moon: "#a7a9ca"
 typography:
   body:

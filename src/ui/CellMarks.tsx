@@ -12,6 +12,7 @@ import { Acted, BeelineEnd, Bite, Opened, Picked, Reliquary, Rings, TimeLeft, Tr
 import { Corners, DEPOSIT_LEVEL_WIDE, HiveHeart, LevelMark, ShellHeart } from './mapArt';
 import type { CellReading } from './mapReading';
 import { HeartHatching, type Hatching } from './NextBee';
+import { Flower } from './pollenArt';
 import type { Yield } from '../engine/engine';
 
 export interface CellMarksProps {
@@ -41,6 +42,7 @@ export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, p
       {c.level !== null && (c.level > 0 || c.next !== null) && <LevelMark level={c.level} next={c.next} {...(y > 1 ? { span: DEPOSIT_LEVEL_WIDE } : {})} />}
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.reliquary !== null && <Reliquary pays={c.reliquary} />}
+      {c.pollen !== null && <Flower reach={c.pollen.reach} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.falls !== null && <TimeLeft seconds={c.falls} />}
       {c.acted.length > 0 && <Acted />}

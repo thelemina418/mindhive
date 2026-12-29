@@ -16,6 +16,7 @@ import { isOldVows, vowsOfOld, withVigil } from './vigil-migration';
 import { withDemonRules } from './gamaliel-migration';
 import { withHeart, withQueue } from './heart-migration';
 import { withMagic } from './magic-migration';
+import { withPollen } from './pollen-migration';
 import { withPlanets } from './planet-migration';
 import { withHeroes, withRenown, withUpgrades } from './hero-migration';
 import { withHalt } from './halt-migration';
@@ -49,7 +50,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 59;
+export const SAVE_VERSION = 60;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -181,6 +182,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   57: (blob) => ({ ...blob, version: 58, state: withKeptSlots(blob.state) }),
   // 59 brings the way numbers are written (#613): an older save takes the letters, as a new game does (#616).
   58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'letters' } : blob.state }),
+  // 60 brings pollen, the Dance floor and its scouts (#485).
+  59: (blob) => ({ ...blob, version: 60, state: withPollen(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */

@@ -9,7 +9,7 @@
  * Data only: each shell carries its own (`shells.ts`). The rebalance (#308)
  * re-derives the holds against them.
  */
-import { drawn, regions, sites, type Formation } from './formation';
+import { drawn, flowers, regions, sites, type Formation } from './formation';
 import type { NamedShellId } from './shells';
 
 /**
@@ -98,7 +98,11 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '6,3': 'malphas', '9,-3': 'bael', '4,-1': 'buer', '10,-6': 'buer', '11,-4': 'malphas', '4,6': 'bael', '9,4': 'vepar', '3,5': 'buer', '3,-3': 'malphas', '1,3': 'bael', '4,1': 'vepar', '8,-1': 'malphas' }),
     filled: 6,
   },
-  /** The forked staff: a thick shaft crossed by a slanting bar, forking into two tines two cells wide, each ending in a barb; the shell's heart in the upper barb, the lower tine a dead end. */
+  /**
+   * The forked staff: a thick shaft crossed by a slanting bar, forking into two tines two cells wide, each ending in a barb; the shell's heart in the upper barb, the lower tine a dead end.
+   * The shell's regions (#485): Plain round the Heart; the shaft Veiled, so melissae open the way in, with a few Plain cells down its middle; the neck and the upper tine Stone for soldiers, Bulwark at the barb;
+   * the bar's upper arm Stone and its lower Veiled; and the lower tine Veiled and then Shrouded, which leads nowhere and holds the most of the shell's pollen.
+   */
   samael: {
     ...drawn([
       '. . . . . . . . . . . . . . o o o',
@@ -114,6 +118,36 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. . . . o . . . . . . . . o o',
       ' . . . o . . . . . . . . . o o . o',
       '. . . . . . . . . . . . . . o o o',
+    ]),
+    classes: regions([
+      '. . . . . . . . . . . . . . b b b',
+      ' . . . . . . . . s . . . . s b . @',
+      '. . . . . . . . s . . . . s s',
+      ' . . . . . . . s . . . . s s',
+      '. o o v v v v v . . . . s s',
+      ' o o o v v v v v s s s s s',
+      'H o o o v v o v v s s s',
+      ' o o o v v v o v s s s s v',
+      '. o o v v v v . . . . . v v',
+      ' . . . . v . . . . . . . v v',
+      '. . . . v . . . . . . . . v v',
+      ' . . . v . . . . . . . . . v u . u',
+      '. . . . . . . . . . . . . . u u u',
+    ]),
+    pollen: flowers([
+      '. . . . . . . . . . . . . . o o o',
+      ' . . . . . . . . p . . . . o o . @',
+      '. . . . . . . . o . . . . o o',
+      ' . . . . . . . o . . . . o p',
+      '. o p o o o o o . . . . o o',
+      ' o o o o o p o o o o o o o',
+      'H o o o o o o o o p o o',
+      ' o o o p o o o o o o o o o',
+      '. o o o o o p . . . . . p o',
+      ' . . . . o . . . . . . . o p',
+      '. . . . o . . . . . . . . p o',
+      ' . . . p . . . . . . . . . o p . p',
+      '. . . . . . . . . . . . . . p o p',
     ]),
     // The shell's demon sites, a draft for the author (#454): the first Aeon's 5, then the 12 after them.
     demons: sites({ '12,-1': 'amdusias', '12,5': 'vepar', '7,-1': 'buer', '14,-3': 'bael', '17,-6': 'malphas',

@@ -42,6 +42,7 @@ const CASTES = [
   ['soldiers', 'soldier', 'planet-mars', 'on-shell'],
   ['chandlers', 'chandler', 'planet-saturn', 'on-shell'],
   ['melissae', 'melissa', 'planet-moon', 'on-honey'],
+  ['scouts', 'scout', 'planet-mercury', 'on-honey'],
 ] as const;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {

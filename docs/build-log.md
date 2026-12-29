@@ -8327,3 +8327,13 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: `Numbers` and `writeNumbers` in `num.ts`, set by `App` from the player's setting before anything is drawn, so `fmt`'s callers are as they were; the setting (`Settings.tsx`); `long` on the ledger, and the bees' second slot (`strip.css`). The save is at version 59. #616 took the letters on to a decillion and made them a new game's.
 
 **Measured**: honey's slot had 30 px it never used at any width, and they went to the bees.
+
+## 485: pollen, scouts and the Dance floor
+
+**Built**: `pollen.ts` (where it lies, where scouts fly, what they bring and what a cell wins), the seventh lever and its caste, Acherontia's regions and pollen in `formations.ts`, the flower (`pollenArt.tsx`), and the scouts wherever a caste is drawn or counted. The save is at version 60.
+
+**Tried**: the scouts on the other castes' lever. With ground that grows and a building at level 27, pollen came in tens of thousands against prices of 10, 40 and 160.
+
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 516 → 511 minutes. No pin is re-recorded (#490).
+
+**Changed beside it**: Mercury's orange is a little darker (`#d9671e`), so a scout's bar stands 3:1 off the light sheet; and the Works beside the map keep over the session's line in a short window.

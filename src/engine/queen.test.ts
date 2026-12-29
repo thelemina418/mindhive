@@ -78,10 +78,13 @@ describe('the powers on offer (spec 09, What lasts)', () => {
     expect(queenReadout(back).map((r) => r.kind)).toContain('chandlery');
   });
 
-  it('never ☿’s, whose lever waits for #485', () => {
+  it('☿’s with Samael, where the Dance floor is met (#485)', () => {
+    const before = { ...climbedTo('gamaliel'), jelly: D(1000) };
+    expect(queenReadout(before).map((r) => r.planet)).not.toContain('Mercury');
+    expect(permits(before, { type: 'buyPower', power: 'Mercury' })).toEqual({ refused: true });
     const s = { ...fallAndSwarm(climbedTo('samael')), jelly: D(1000) };
-    expect(queenReadout(s).map((r) => r.planet)).not.toContain('Mercury');
-    expect(permits(s, { type: 'buyPower', power: 'Mercury' })).toEqual({ refused: true });
+    expect(queenReadout(s).map((r) => r.planet)).toContain('Mercury');
+    expect(permits(s, { type: 'buyPower', power: 'Mercury' })).toBe(true);
   });
 
   it('are three first levels for Propylaia’s bounty, of the five on offer', () => {
