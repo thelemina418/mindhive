@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { Reports } from './ReturnReport';
+import { crowdedTicks, tickReads } from './SessionTicks';
 import { TreePage } from './Tree';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell, withSecond } from '../engine/ground.test-helper';
@@ -101,6 +102,15 @@ describe('the session played back on the return report', () => {
 });
 
 describe('a whole hive played back', () => {
+  it('has one mark for all that went one way in a place on the line, saying how many and when the last did', () => {
+    const won = (at: number, cell: string) => ({ at, won: true, cell });
+    const ticks = crowdedTicks([won(1, 'a'), { at: 2, won: false, cell: 'a' }, won(3, 'b'), won(6400, 'c')], 6400);
+    expect(ticks.map((t) => [t.won, t.cell, t.n])).toEqual([[true, 'b', 2], [false, 'a', 1], [true, 'c', 1]]);
+    expect(ticks.map(tickReads)).toEqual(['Gained 2 · 0:03', 'Lost 1 · 0:02', 'Gained 1 · 1h 47m']);
+    // However many change hands, no more marks than the line has places for.
+    expect(crowdedTicks(Array.from({ length: 900 }, (_, i) => won(i, `${i}`)), 900)).toHaveLength(32);
+  });
+
   it('is a choice on the report of a session in which the shell fell', async () => {
     const root = await report(ended(lastCell()));
     const [session, whole] = root.querySelectorAll('.replay-choice button');
@@ -108,6 +118,7 @@ describe('a whole hive played back', () => {
     await press(whole!);
     expect(map(root).getAttribute('aria-label')).toBe('Play the hive again');
     expect(root.querySelectorAll('.report-run .fall')).toHaveLength(1);
+    expect(root.querySelectorAll('.report-run .tick[data-tick=won]').length).toBeGreaterThan(0);
   });
 
   it('is on the sheet that confirms a swarm', async () => {

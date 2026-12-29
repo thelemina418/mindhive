@@ -9,7 +9,7 @@ Two things decided with the author on 2026-12-26, from playing Lilith and Gamali
 
 **A Work is one improvement on one held cell**, chosen by the player and built by the builders. The Lodge's level says how many may stand. Since ADR 0036 nothing the player builds stands on the map, and the ground did not steer what was raised.
 
-This amends the rule that the player never sends builders to a single cell (spec 09, Cells): a Work does. It amends `philosophy.md`'s "No faces": a Hero may have a minimal portrait, and its item's emblem leads.
+This amends the rule that the player never sends builders to a single cell (spec 09, Cells): a Work does. It amends `philosophy.md`'s "No faces": a Hero may have a minimal portrait, and its relic's emblem leads.
 
 ## Consequences
 

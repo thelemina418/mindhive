@@ -18,7 +18,7 @@
  * rings the cells it acts on.
  */
 import { useRef, useState } from 'preact/hooks';
-import { cooldownOf, fallen, heroesWon, isAimed, itemsOwed, leadsOther, permits, picksHero, secondsAhead, showsHeroes, shellOf, slotReadouts, slotsOf, type Action, type GameState, type HeroAbilityId, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
+import { cooldownOf, fallen, heroesWon, isAimed, relicsOwed, leadsOther, permits, picksHero, secondsAhead, showsHeroes, shellOf, slotReadouts, slotsOf, type Action, type GameState, type HeroAbilityId, type HeroId, type Intent, type SlotReadout } from '../engine/engine';
 import { inSession } from './MarkRow';
 import { AbilityMark, Face } from './abilityArt';
 import { CellEmblem } from './CellEmblem';
@@ -50,7 +50,7 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
       <section class="group hero" aria-label="This hive">
         <Versus state={s}>
           <button type="button" class="hero-pick" aria-haspopup="dialog" disabled={inSession(s) || !picksHero(s)} onClick={() => onHero?.(heroesWon(s).find((id) => !leadsOther(s, id)) ?? heroesWon(s)[0] ?? 'warrior')}>
-            {heroesWon(s).length === 0 ? 'Pick an item' : 'Choose a Hero'}
+            Choose a Hero
           </button>
         </Versus>
       </section>
@@ -68,7 +68,7 @@ export function HeroGroup({ state: s, dispatch, now, cell, onHero }: HeroGroupPr
   return (
     <section class="group hero" aria-label="This hive">
       <Versus state={s}>
-        <button type="button" class="hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={itemsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)}>
+        <button type="button" class="hero-name" aria-haspopup="dialog" aria-label={HERO_NAMES[hero.id]} data-unseen={relicsOwed(s) > 0 || undefined} onClick={() => onHero?.(hero.id)}>
           <CellEmblem mark={{ side: 'hive', hero: hero.id }} />
         </button>
         <b>{HERO_NAMES[hero.id]}</b>

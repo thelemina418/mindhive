@@ -5,7 +5,7 @@
  */
 import { byLaterShell, DEMON_CLASS, regnumMilestone, roman, shellById, TUNING, VOW_LEVELS, VOW_RULES, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
 import { turnsLine } from './classWords';
-import { HERO_ITEMS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
+import { HERO_RELICS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
 import { OPENING } from './Opening';
 import { vowRule } from './vowWords';
 import { capitalise, word } from './words';
@@ -17,7 +17,7 @@ export interface Entry {
 }
 
 /** A Hero's entry: its story, word for word, and what it always gives. */
-const hero = (id: HeroId): Entry => ({ title: HERO_NAMES[id], body: [HERO_STORIES[id], `Won by ${HERO_ITEMS[id]}. ${PASSIVE_LINES[id]}.`] });
+const hero = (id: HeroId): Entry => ({ title: HERO_NAMES[id], body: [HERO_STORIES[id], `Won by ${HERO_RELICS[id]}. ${PASSIVE_LINES[id]}.`] });
 
 /** The plate "The map" (#307): the key to the map's marks, listed after the Opening and always there, like it. It is the UI's alone, so it carries no unseen dot. */
 export const MAP_PLATE = 'The map';
@@ -216,7 +216,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Hero: {
     title: 'Hero',
     body: [
-      `Who leads the hive, chosen as it begins and won by an item: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always, and starts with two abilities. Each shell its hives banish gives it renown, which buys more.`,
+      `Who leads the hive, chosen as it begins and won by a relic: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always, and starts with two abilities. Each shell its hives banish gives it renown, which buys more.`,
       `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} or ${TUNING.heroes.cooldown.other} minutes of focus. It costs nothing else.`,
     ],
   },

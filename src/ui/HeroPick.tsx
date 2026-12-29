@@ -9,7 +9,7 @@
  * page. `permits` answers for each.
  */
 import { useRef, useState } from 'preact/hooks';
-import { abilitiesOf, asGrown, cooldownOf, heroesWon, itemsOwed, leadsNext, leadsOther, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
+import { abilitiesOf, asGrown, cooldownOf, heroesWon, relicsOwed, leadsNext, leadsOther, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { EmblemMark, Portrait } from './heroArt';
 import { inSession } from './MarkRow';
@@ -26,7 +26,7 @@ const PLACES: readonly (readonly [HeroId, string])[] = [
 export interface HeroPickProps {
   state: GameState;
   send: (intent: Intent) => void;
-  /** Opens the Heroes' page. */
+  /** Opens the Heroes' page, or with a relic waiting and the Hero not won, the choice of one. */
   onHero?: ((hero: HeroId) => void) | undefined;
   /** Whether it is for the second hive, not begun yet (#605). */
   second?: boolean;
@@ -47,9 +47,9 @@ export function HeroPick({ state: s, send, onHero, second = false }: HeroPickPro
   const shown = looked ?? chosen?.id ?? won.find((id) => !leadsOther(s, id)) ?? won[0] ?? 'warrior';
   const slots = (id: HeroId) => asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id));
   const stands = !won.includes(shown)
-    ? itemsOwed(s) > 0
-      ? 'Not won yet: an item waits to be picked'
-      : 'Not won yet: a reliquary holds its item'
+    ? relicsOwed(s) > 0
+      ? 'Not won yet: a relic waits to be chosen'
+      : 'Not won yet: a reliquary holds its relic'
     : leadsOther(s, shown)
       ? 'Leads the other hive'
     : chosen === null
@@ -98,7 +98,7 @@ export function HeroPick({ state: s, send, onHero, second = false }: HeroPickPro
         <div class="hero-chose" aria-live="polite">
           <p class="hero-who">{HERO_NAMES[shown]}</p>
           <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
-            {itemsOwed(s) > 0 ? 'Pick an item' : 'Abilities'}
+            {relicsOwed(s) > 0 && !won.includes(shown) ? 'Choose a relic' : 'Abilities'}
           </button>
           <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
           {stands !== null && <p class="hero-stand">{stands}</p>}

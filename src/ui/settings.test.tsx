@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The Settings' sheet, opened under the map from the first screen on (spec 03, Settings and saves; #543), drawn through the App. */
+/** The Settings' sheet, opened from the top strip on every screen, from the first on (spec 03, Settings and saves; #543), drawn through the App. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
@@ -38,7 +38,7 @@ async function playing(start: GameState = first()) {
     root,
     state,
     sheet,
-    open: () => click([...root.querySelectorAll('.map-tools button')].find((b) => b.textContent?.trim() === 'Settings')),
+    open: () => click(root.querySelector('.top [aria-label="Settings"]')),
     close: () => click(sheet()?.querySelector('.settings-close')),
     chosen: (name: string) => ways(name).filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent),
     pick: (name: string, way: string) => click(ways(name).find((b) => b.textContent === way)),
@@ -126,13 +126,15 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     }
   });
 
-  it('link the feedback form in a tab of its own, telling it nothing, and show the version to write on it (#631, #632)', async () => {
+  it('link the feedback form in a tab of its own, with the version filled in and nothing else, and show it (#631, #632)', async () => {
     const app = await playing();
     await app.open();
     const link = app.sheet()!.querySelector<HTMLAnchorElement>('a')!;
     expect([link.target, link.rel]).toEqual(['_blank', 'noopener noreferrer']);
-    expect(new URL(link.href).search).toBe('');
-    expect(app.sheet()!.querySelector('.version')?.textContent).toMatch(/^\d+\.\d+\.\d+( · [0-9a-f]{7})?$/);
+    const version = app.sheet()!.querySelector('.version')!.textContent!;
+    // The form's own mark that it is filled in, and its Game Version.
+    expect([...new URL(link.href).searchParams]).toEqual([['usp', 'pp_url'], ['entry.1379307026', version]]);
+    expect(version).toMatch(/^\d+\.\d+\.\d+( · [0-9a-f]{7})?$/);
   });
 
   it('change nothing of the hive', async () => {

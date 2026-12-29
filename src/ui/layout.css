@@ -197,10 +197,10 @@
 
   .standing {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      'ledgers ledgers'
-      'goal views';
+      'ledgers ledgers settings'
+      'goal views views';
     grid-template-rows: 1fr 1.75rem;
     align-items: center;
     padding-top: 0.25rem;
@@ -309,14 +309,16 @@
     margin-bottom: 0.625rem;
   }
 
+  /* The gear stands at the end of the Goal's line. */
   .goal {
-    flex: 1 1 100%;
+    flex: 1 1 calc(100% - 4rem);
   }
 
   .views {
     align-self: auto;
     height: 2.5rem;
     margin: 0 -0.75rem;
+    order: 1;
   }
 }
 

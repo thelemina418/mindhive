@@ -18,7 +18,7 @@ import { COUNT_AT, EdgeCount, HuskFlight } from './FrontMarks';
 import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Rings, TimeLeft, Traces, Walls } from './frontArt';
 import { MAP_PLATE, type Page } from './grimoireEntries';
 import { EmblemMark, PortraitMark } from './heroArt';
-import { HERO_ITEMS, HERO_NAMES } from './heroWords';
+import { HERO_RELICS, HERO_NAMES } from './heroWords';
 import { BeeFigure, Corners, hex, HiveHeart, LevelMark, ShellHeart, Sign } from './mapArt';
 import { tierAt, type Caste, type Tier } from './marks';
 import { HeartHatching } from './NextBee';
@@ -269,7 +269,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
       const id = page.toLowerCase() as HeroId;
       const small = (mark: preact.JSX.Element) => <g transform="scale(0.24)">{mark}</g>;
       return [
-        { name: capitalise(HERO_ITEMS[id]), reads: 'its emblem', draw: small(<EmblemMark hero={id} />) },
+        { name: capitalise(HERO_RELICS[id]), reads: 'its emblem', draw: small(<EmblemMark hero={id} />) },
         { name: HERO_NAMES[id], reads: 'its portrait, on its colour', draw: small(<PortraitMark hero={id} id={`plate-portrait-${id}`} />) },
       ];
     }

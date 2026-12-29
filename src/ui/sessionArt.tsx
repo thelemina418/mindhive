@@ -17,3 +17,11 @@ export function LengthMark({ mark }: { mark: 'blank' | 'on' }) {
     </svg>
   );
 }
+
+/** The way to the Settings, on the top strip: a gear, its teeth cut square, so it is never read as the hexagon that is honey. */
+export const Gear = () => (
+  <svg class="gear" viewBox="-10 -10 20 20" aria-hidden="true">
+    <path d="M-1.5,-6.0 L-1.5,-8.5 L1.5,-8.5 L1.5,-6.0 L3.2,-5.3 L5.0,-7.0 L7.0,-5.0 L5.3,-3.2 L6.0,-1.5 L8.5,-1.5 L8.5,1.5 L6.0,1.5 L5.3,3.2 L7.0,5.0 L5.0,7.0 L3.2,5.3 L1.5,6.0 L1.5,8.5 L-1.5,8.5 L-1.5,6.0 L-3.2,5.3 L-5.0,7.0 L-7.0,5.0 L-5.3,3.2 L-6.0,1.5 L-8.5,1.5 L-8.5,-1.5 L-6.0,-1.5 L-5.3,-3.2 L-7.0,-5.0 L-5.0,-7.0 L-3.2,-5.3Z" />
+    <circle r="2.6" />
+  </svg>
+);

@@ -131,8 +131,12 @@ One improvement on one held cell, ordered by the player in tending and built by 
 _Avoid_: Building (that is the Heart's), site, tile improvement, structure, district
 
 **Hero**:
-Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, chosen as a hive begins and kept to its swarm. Brought by an item.
+Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, chosen as a hive begins and kept to its swarm. Brought by a relic.
 _Avoid_: Champion (a cut word), class (that is ground's), character, commander, general
+
+**Relic**:
+The thing that brings a Hero: the Broken Sting, the First Cell, the Cradle. One of the three is taken as the Gate falls; the others lie in reliquaries further up the ladder. Drawn by its emblem, which stands for its Hero.
+_Avoid_: Item, artefact, token, talisman, trophy
 
 **Hero ability**:
 What a Hero can set off in tending, which acts in the session after and then waits out its cooldown.

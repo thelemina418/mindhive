@@ -35,8 +35,8 @@ function Row<T extends string>({ name, ways, chosen, reads = (way) => way, onPic
 const SWITCH = ['on', 'off'] as const;
 
 /**
- * The Settings (spec 03, Settings and saves), one sheet opened by `Settings`
- * under the map, from the first screen on (#543): the sheet the game is drawn
+ * The Settings (spec 03, Settings and saves), one sheet opened by the
+ * gear on the top strip, on every screen from the first (#543): the sheet the game is drawn
  * on (ADR 0024), light, dark or the system's; how numbers from a million up
  * are written (#613); the chime at a session's or breather's end; Overrun (a
  * planned session runs on past its length); and the hive screen's single keys

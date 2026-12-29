@@ -8447,3 +8447,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: a description on the page, and a card with a picture (`public/share.png`): Acherontia mid-session, from a hive the plain player played, so no one's save. A link shows it from the first release that carries it.
 
 **Held**: the README, until early access (#635), as the public address still serves the game as built.
+
+## The choice of a Hero, and the way to the Settings (2026-12-29)
+
+From the author's second playthrough, as the Gate fell.
+
+**Found**: the panel asked to `Pick an item` where three Heroes stood to be chosen, and nothing said what an item was. A whole hive played back drew the legend of its cells gained and lost and no mark of either.
+
+**Built**: `Choose a Hero` opens by itself as the report is closed: three relics, and the Hero each brings, in its own words, with only what it begins with. An item is a relic now. The whole hive's line has a mark for all that went one way in each of 32 places, as tall as its share of the most. The Settings' gear stands on the top strip on every screen. The feedback link fills in the form's Game Version.

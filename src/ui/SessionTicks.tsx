@@ -15,7 +15,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { timer } from './format';
+import { span, timer } from './format';
 import { byKeyboard } from './pointing';
 
 /** The mark of a cell won (an upright bar) or lost (a wedge, point down), 8 by 10: the session's line and the line that names one draw the same. */
@@ -33,13 +33,32 @@ export interface Tick {
   readonly won: boolean;
   readonly cell?: string;
   readonly at: number;
+  /** How many went that way there, where one mark stands for several (`crowdedTicks`). */
+  readonly n?: number;
 }
 
 /** A tick's name: its step, its side and its cell, so it stays the same tick as more are added. */
 const idOf = (t: Tick, i: number): string => `${t.step}:${t.won ? 'won' : 'lost'}:${t.cell ?? i}`;
 
 /** What a tick reads: `Gained · 4:12`, from the session's start. */
-export const tickReads = (t: Tick): string => `${t.won ? 'Gained' : 'Lost'} · ${timer(Math.floor(t.at))}`;
+export const tickReads = (t: Tick): string => `${t.won ? 'Gained' : 'Lost'}${t.n === undefined ? '' : ` ${t.n}`} · ${t.at < 3600 ? timer(Math.floor(t.at)) : span(t.at)}`;
+
+/** How many places a whole hive's line has: as many marks as stand side by side on the narrowest card. */
+const CROWD = 32;
+
+/**
+ * A whole hive's changes as the line can hold them, which may be hundreds:
+ * one mark for all that went one way in each of its `CROWD` places, where and
+ * when the last of them did, saying how many (`n`).
+ */
+export function crowdedTicks(changes: readonly { readonly at: number; readonly won: boolean; readonly cell: string }[], seconds: number): readonly Tick[] {
+  const places = new Map<string, Tick & { readonly n: number }>();
+  for (const { at, won, cell } of changes) {
+    const place = `${Math.min(CROWD - 1, Math.floor((at / seconds) * CROWD))} ${won}`;
+    places.set(place, { step: at, won, cell, at, n: (places.get(place)?.n ?? 0) + 1 });
+  }
+  return [...places.values()];
+}
 
 /** Where along the line a tick stands, as a share of its length. */
 const shareOf = (t: Tick, over: number): number => Math.min(1, t.at / over);
@@ -100,10 +119,12 @@ export function SessionTicks({ ticks, over, tickCell, tickAt }: { ticks: readonl
   };
 
   const share = shown ? shareOf(shown.t, over) : 0;
+  // Where marks stand for several, each is as tall as its share of the most.
+  const most = Math.max(1, ...ticks.map((t) => t.n ?? 1));
   return (
     <span class="ticks" ref={group} role={pointable.length > 0 ? 'group' : undefined} aria-label={pointable.length > 0 ? 'Cells that changed hands' : undefined}>
       {named.map(({ t, id }) => {
-        const style = placedAt(shareOf(t, over));
+        const style = { ...placedAt(shareOf(t, over)), ...(t.n === undefined ? {} : { '--tall': (t.n / most).toFixed(3) }) };
         const side = t.won ? 'won' : 'lost';
         if (t.cell === undefined) {
           return (

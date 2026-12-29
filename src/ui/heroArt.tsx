@@ -1,6 +1,6 @@
 /**
  * The Heroes' emblems and portraits (spec 09, Heroes; ADR 0039; #538), the
- * author's choice of the options drawn. An emblem is the item that brings its
+ * author's choice of the options drawn. An emblem is the relic that brings its
  * Hero and leads everywhere: its lines are the ink of the words beside it, and
  * what lies on its honey is the dark that marks honey on the map, the same on
  * both sheets. A portrait stands beside it on the Hero's own page, on Plan and
