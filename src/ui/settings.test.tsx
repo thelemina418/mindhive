@@ -6,6 +6,7 @@ import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+import { COPY_AFTER, copiedAt } from './copies';
 
 const MIN = 60_000;
 
@@ -15,12 +16,13 @@ const first = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'see
 /** The App on the hive screen over a live state, every action applied to it. */
 async function playing(start: GameState = first()) {
   const state: Signal<GameState> = signal(start);
+  const clearSave = vi.fn((_: boolean) => {});
   const dispatch = (a: Action) => void (state.value = apply(state.value, a));
   const root = document.createElement('div');
   document.body.append(root);
   const settle = () => new Promise((done) => setTimeout(done, 0));
   render(
-    <App state={state} dispatch={dispatch} now={() => state.value.clock ?? 0} view={signal<View>('hive')} selected={signal(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+    <App state={state} dispatch={dispatch} now={() => state.value.clock ?? 0} view={signal<View>('hive')} selected={signal(null)} saves={{ exportText: () => '', importText: () => true, clearSave }} />,
     root,
   );
   const click = async (el: Element | null | undefined) => {
@@ -37,6 +39,8 @@ async function playing(start: GameState = first()) {
   const app = {
     root,
     state,
+    clearSave,
+    press: (name: string) => click([...sheet()!.querySelectorAll('button')].find((b) => b.textContent?.trim() === name)),
     sheet,
     open: () => click(root.querySelector('.top [aria-label="Settings"]')),
     close: () => click(sheet()?.querySelector('.settings-close')),
@@ -135,6 +139,32 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     // The form's own mark that it is filled in, and its Game Version.
     expect([...new URL(link.href).searchParams]).toEqual([['usp', 'pp_url'], ['entry.1379307026', version]]);
     expect(version).toMatch(/^\d+\.\d+\.\d+( · [0-9a-f]{7})?$/);
+  });
+
+  it('hold the save from the first screen, folded, and close as another game takes its place (#657)', async () => {
+    const app = await playing();
+    await app.open();
+    expect(app.sheet()!.querySelector<HTMLDetailsElement>('details.save')!.open).toBe(false);
+    await app.press('Import');
+    await vi.waitFor(() => expect(app.sheet()).toBeNull());
+    for (const [name, keepsFocus] of [['Start the game over', true], ['Clear save', false]] as const) {
+      await app.open();
+      await app.press(name);
+      expect(app.clearSave).not.toHaveBeenCalledWith(keepsFocus);
+      // The question's own button is the only one of that name while it is asked.
+      await app.press(name);
+      expect(app.clearSave).toHaveBeenLastCalledWith(keepsFocus);
+      expect(app.sheet()).toBeNull();
+    }
+  });
+
+  it('mark the gear once a copy of the save is worth taking, in tending alone (#629, #657)', async () => {
+    const dotted = (app: { root: Element }) => app.root.querySelector('.settings-open')!.hasAttribute('data-unseen');
+    copiedAt.value = null;
+    expect(dotted(await playing())).toBe(false);
+    const due = { ...first(), credited: COPY_AFTER };
+    expect(dotted(await playing(due))).toBe(true);
+    expect(dotted(await playing(acted(due, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 })))).toBe(false);
   });
 
   it('change nothing of the hive', async () => {

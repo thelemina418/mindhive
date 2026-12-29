@@ -207,7 +207,7 @@ describe('the Almanac’s disclosure', () => {
     expect(almanacButton(draw(signal(ended), () => {}).root)).toBeDefined();
   });
 
-  it('shows at once for an imported save with history, and the save controls with it', async () => {
+  it('shows at once for an imported save with history', async () => {
     const history = acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 }).history;
     const imported: GameState = { ...seen(), history };
     const view = signal<View>('hive');
@@ -219,10 +219,8 @@ describe('the Almanac’s disclosure', () => {
         root,
       );
     redraw();
-    expect(root.querySelector('details.save')).toBeNull();
     await click(almanacButton(root));
     redraw();
     expect(root.querySelector('[aria-label="Almanac"]')).not.toBeNull();
-    expect(root.querySelector('.almanac details.save')).not.toBeNull();
   });
 });

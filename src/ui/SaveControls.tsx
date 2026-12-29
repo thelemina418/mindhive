@@ -12,19 +12,25 @@ export const REFUSED: Record<Refusal, string> = {
   stale: 'Newer save in another tab',
 };
 
-export interface SaveControlsProps {
+/** What the save's controls do, as the tab gives it (`tab.ts`). */
+export interface Saves {
   /** The current game as save text. */
   exportText: () => string;
-  /** The focus the save holds, in seconds: what a copy has in it. */
-  credited: number;
-  /** The clock, for the file's name. */
-  now: () => number;
   /** The texts of saves the game could not read, set aside in this browser. */
   setAside?: () => readonly string[];
   /** Loads save text into the game: true, or why it was refused. */
   importText: (text: string) => true | Refusal;
   /** Starts a new game over the save: back to the Opening, or, with `keepFocus`, with the focus time, habits and settings as they are. */
   clearSave?: (keepFocus: boolean) => void;
+}
+
+export interface SaveControlsProps extends Saves {
+  /** The focus the save holds, in seconds: what a copy has in it. */
+  credited: number;
+  /** The clock, for the file's name. */
+  now: () => number;
+  /** Another game stands in the save's place, imported or begun again: the sheet over it closes. */
+  onDone?: () => void;
   /** Outside tending: Import and Clear save would throw the session away, so they wait, drawn disabled. Export never waits. */
   locked?: boolean;
 }
@@ -53,14 +59,14 @@ function dayOf(text: string): string | null {
 }
 
 /**
- * The save, folded away until opened: a copy of it as a file or as text, one
+ * The save, a row of the Settings (#657), folded away until opened: a copy of it as a file or as text, one
  * read back into the box and imported from there, and two ways of starting
  * over, of the game alone (the focus kept) or of the whole save, each behind
  * a confirmation that offers to export first. Its line says how much focus no
  * copy holds, with the quiet dot once that is worth one (#629). A save the
  * game could not read is offered back as text.
  */
-export function SaveControls({ exportText, credited, now, setAside, importText, clearSave, locked = false }: SaveControlsProps) {
+export function SaveControls({ exportText, credited, now, setAside, importText, clearSave, locked = false, onDone }: SaveControlsProps) {
   const [text, setText] = useState('');
   const [refused, setRefused] = useState<Refusal | null>(null);
   const [clearing, setClearing] = useState<keyof typeof ASKS | null>(null);
@@ -68,7 +74,9 @@ export function SaveControls({ exportText, credited, now, setAside, importText, 
   const picker = useRef<HTMLInputElement>(null);
   // What was just imported, the player has a copy of.
   useEffect(() => {
-    if (imported > 0) noteCopy(credited);
+    if (imported === 0) return;
+    noteCopy(credited);
+    onDone?.();
   }, [imported]);
   const fill = (next: string) => {
     setText(next);
@@ -158,11 +166,11 @@ export function SaveControls({ exportText, credited, now, setAside, importText, 
             <button
               type="button"
               class="confirm"
-             
               onClick={() => {
                 setClearing(null);
                 setText('');
                 clearSave(clearing === 'game');
+                onDone?.();
               }}
             >
               {ASKS[clearing].name}

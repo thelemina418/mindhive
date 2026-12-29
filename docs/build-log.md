@@ -8477,3 +8477,7 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 ## Acorns (#655, 2026-12-29)
 
 **Built**: on screen a sphere's power is an acorn, drawn, and Regnum has no name there. The guard in `src/words.test.ts` keeps both old words off it.
+
+## The save in the Settings (#657, 2026-12-29)
+
+**Built**: the save's copies and the ways of starting over are a folded row of the Settings, no longer under the Almanac, and the quiet dot for a copy worth taking is on the gear. They can be reached from the first screen. A save imported or a game begun again closes the sheet.

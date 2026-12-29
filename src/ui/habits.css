@@ -237,92 +237,11 @@
   margin: 0 0 0.5rem;
 }
 
-/* The Save disclosure: a label with a drawn chevron, under a faint rule; its field and buttons beneath. */
-.almanac .save {
-  position: relative;
-  padding: 0.5rem 0 0;
-}
-
-/* In one column the Save disclosure follows the planets, above a history that only grows. */
-.almanac .save {
-  order: 1;
-}
-
-.almanac .log {
-  order: 2;
-}
-
-.almanac .save summary {
-  min-height: 2.75rem;
-}
-
-/* The pointer underlines the label alone, not the readout after it. */
-.almanac .save summary:hover {
-  text-decoration: none;
-}
-
-.almanac .save summary:hover .name {
-  text-decoration: underline;
-  text-decoration-thickness: 1.4px;
-  text-underline-offset: 0.25em;
-}
-
-/* How much focus no copy of the save holds (#629): a readout after the label, the quiet dot before it once a copy is worth taking. */
-.almanac .save .since {
-  margin-left: 0.75rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.almanac .save summary[data-unseen] .since {
-  color: var(--ink);
-}
-
-.almanac .save summary[data-unseen] .since::before {
-  content: '\2022';
-  margin-right: 0.35em;
-  font-size: 1.25em;
-  line-height: 1;
-}
-
-.almanac .save .aside {
-  margin: 0.5rem 0;
-  color: var(--soft);
-}
-
-.almanac .save div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.almanac .save button + button {
-  margin-left: 0;
-}
-
-/* Clear save's question: under the Save buttons, below a faint rule. */
-.almanac .clear-save {
-  position: relative;
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
-}
-
-.almanac .clear-save p {
-  margin: 0 0 0.5rem;
-}
-
 @media (min-width: 64rem) {
-  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Save's row takes any height the history has over the rest, so Save sits under the planets whatever its length. */
+  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). */
   .almanac {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      'main log'
-      'save log';
+    grid-template-areas: 'main log';
     justify-content: center;
     column-gap: 4rem;
     padding: 1.5rem 2rem 2rem;
@@ -334,11 +253,6 @@
 
   .almanac .log {
     grid-area: log;
-  }
-
-  .almanac .save {
-    grid-area: save;
-    align-self: start;
   }
 }
 

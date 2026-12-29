@@ -5,24 +5,12 @@
 .almanac .chart-max,
 .almanac .chart-axis,
 .almanac h3,
-.almanac .history th,
-.almanac .save summary {
+.almanac .history th {
   font-size: var(--caption);
   font-weight: 500;
   letter-spacing: var(--caption-track);
   text-transform: uppercase;
   color: var(--soft);
-}
-
-/* A ruled line across a block's top, the bar's edge weight. */
-.almanac .save::before,
-.almanac .clear-save::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--rule);
 }
 
 /* A quiet control: no outline at rest, its words underlined so it still reads as one; the pencil ring shows on hover, as on any control. */

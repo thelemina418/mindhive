@@ -200,7 +200,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
 
     it('keeps Import and both ways of starting over to tending, Export open in every mode', async () => {
       const app = await disclosedFocus(await focusing('25 min'));
-      await click(buttonNamed(app.root, 'Almanac'));
+      await click(app.root.querySelector('.settings-open'));
       app.redraw();
       expect(buttonNamed(app.root, 'Export')?.disabled).toBe(false);
       for (const name of ['Import', 'Start the game over', 'Clear save']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);

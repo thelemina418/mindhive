@@ -2,7 +2,6 @@ import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { between, goal, hasUnseen, heroesWon, relicsOwed, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
-import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
 import { clickCell, Inspector } from './Inspector';
@@ -12,7 +11,7 @@ import { traceOver, tracesFrom, type Tracing } from './tracing';
 import { FIT, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
-import { SaveControls } from './SaveControls';
+import type { Saves } from './SaveControls';
 import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
 import { Gear } from './sessionArt';
@@ -57,7 +56,7 @@ export interface AppProps {
   view: Signal<View>;
   /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
-  saves: { exportText: () => string; setAside?: () => readonly string[]; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
+  saves: Saves;
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
   hekate?: HekateTable | undefined;
 }
@@ -259,8 +258,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               <button type="button" aria-pressed={onHive} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
-              {/* The quiet dot once a copy of the save is worth taking (#629), never in a session. */}
-              <button type="button" aria-pressed={screen === 'almanac'} data-unseen={(s.session.mode === 'tending' && copyDue(s.credited)) || undefined} onClick={() => (view.value = 'almanac')}>
+              <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
                 Almanac
               </button>
               {/* The quiet dot while any entry is unread. */}
@@ -269,8 +267,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               </button>
             </nav>
           )}
-          {/* On every screen and from the first, always at the strip's end (#543). */}
-          <button type="button" class="settings-open" aria-label="Settings" aria-haspopup="dialog" onClick={() => (settingsOpen.value = true)}>
+          {/* On every screen and from the first, always at the strip's end (#543), the quiet dot on it once a copy of the save is worth taking (#629), never in a session. */}
+          <button type="button" class="settings-open" aria-label="Settings" aria-haspopup="dialog" data-unseen={(s.session.mode === 'tending' && copyDue(s.credited)) || undefined} onClick={() => (settingsOpen.value = true)}>
             <Gear />
           </button>
         </div>
@@ -284,7 +282,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
-          <SaveControls {...saves} credited={s.credited} now={now} locked={waitsFor(s, 'setPlan') !== null} />
         </section>
       ) : (
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
@@ -361,7 +358,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       <RelicSheet state={s} open={relicOpen} dispatch={dispatch} now={now} />
-      <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} />
+      <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
   );
 }

@@ -35,5 +35,5 @@ export function noteCopy(credited: number): void {
 /** Focus the save holds that no copy does, in seconds. A copy with more in it was of a game since cleared. */
 export const sinceCopy = (credited: number): number => (copiedAt.value !== null && copiedAt.value <= credited ? credited - copiedAt.value : credited);
 
-/** Whether a copy is worth taking: the quiet dot on the Almanac's button and on Save. */
+/** Whether a copy is worth taking: the quiet dot on the gear and on Save. */
 export const copyDue = (credited: number): boolean => sinceCopy(credited) >= COPY_AFTER;
