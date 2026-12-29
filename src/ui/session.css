@@ -245,9 +245,9 @@ button.clock:hover .mark {
   color: var(--ink);
 }
 
-/* Less room: once the other hive has taken over, where it is now, clear of the screens' names; the block under the map tells the rest. */
-@media (min-width: 48rem) and (max-width: 79.99rem) {
-  .session-bar .fell[data-over] :is(.who, .dot) {
+/* Less room: what the hive does now alone, clear of the screens' names; the Goal beside it and the block under the map tell the rest. */
+@media (min-width: 48rem) and (max-width: 87.99rem) {
+  .session-bar .fell :is(.who, .dot) {
     display: none;
   }
 }
