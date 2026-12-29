@@ -80,8 +80,8 @@ export const oneMoreOnShell = (state: GameState, hold?: Num): GameState => {
   return { ...state, map: { ...state.map, cells: { ...state.map.cells, [key]: { ...cell, side: 'shell', hold: hold ?? cell.hold } } } };
 };
 
-/** `state` with the Armoury's Queen power at level 1, as a hive comes to Lilith from Propylaia's fall (#480): without it Lilith's ground recovers as fast as a first armoury strikes. */
-export const armed = (state: GameState): GameState => ({ ...state, queen: { ...state.queen, Mars: 1 } });
+/** `state` with the Armoury's Queen power at `level`, as a hive comes to Lilith from Propylaia's fall (#480): without it Lilith's ground recovers as fast as a first armoury strikes. */
+export const armed = (state: GameState, level = 2): GameState => ({ ...state, queen: { ...state.queen, Mars: level } });
 
 /** `lastCell`, with a cell more that nothing takes: the shell's heart falls in the first second played, and its completion doesn't come with it. */
 export const lastHeart = (shell: ShellId = 'lilith'): GameState => army(oneMoreOnShell(lastCell(shell), D(1e12)));

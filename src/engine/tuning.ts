@@ -133,31 +133,31 @@ export const TUNING = {
    * Shells whose numbers are set by play (ADR 0019; spec 02, Propylaia as
    * played): their `holds` (`base × growth^depth`, the shell's heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
-   * 1,190 × 1.055 a depth, under Lilith's at every depth, its heart ×1.5 and
+   * 1,400 × 1.055 a depth (#622), under Lilith's at every depth, its heart ×1.5 and
    * its Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
    * the four buildings together do (#477; #520). An attempt on it starts with 36 bees and the honey for all four
    * first levels, or for two of one. The shell rolls no deposit but its two fixed
-   * ones, and sends no surges. Lilith (#480) holds 3,500 × 1.2 a depth, its
+   * ones, and sends no surges. Lilith (#480, #622) holds 4,000 × 1.27 a depth, its
    * heart ×1.25: beyond an armoury with no Queen power, and steep enough that
    * no choice of powers bought first runs far ahead of another. The shell's deposits
    * are fixed on its formation (spec 06, Lilith, as played), an attempt on
    * it starts with as much as Propylaia's, four of the five first levels,
    * and its surges are its own: one each 90 s at every unrest, two husks more a
-   * step, so its surges ask more wax the more of it is held. Gamaliel (#483) holds
-   * 4,500 × 1.3 a depth, its heart ×1.5: a hive comes to it with a power on
+   * step, so its surges ask more wax the more of it is held. Gamaliel (#483, #622) holds
+   * 4,500 × 1.52 a depth, its heart ×1.5: a hive comes to it with a power on
    * every building, so it grows several times over each session, and only a
    * climb as steep keeps its last cells from falling in one. The shell rolls its
    * deposits. The shell's surges come each 120 s at every unrest, a husk more a step,
-   * and each takes five times what Lilith's do, against wax laid at three
+   * and each takes about six times what Lilith's do, against wax laid at three
    * times the rate; two Vepars add a husk each. An attempt on it starts with
    * the honey for three buildings and a second level of one of them. Samael
-   * holds 20,000 × 2 a depth: with a power on every building, only as steep a climb lasts hours (a first setting, until ☿ is built).
+   * holds 20,000 × 2.9 a depth (#622): with a power on every building and its abilities, only as steep a climb lasts five hours.
    */
   played: {
-    propylaia: { holds: { base: 1190, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
-    lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
-    gamaliel: { holds: { base: 4500, growth: 1.3, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 280, harder: 1.18, back: 0.5 } },
-    samael: { holds: { base: 20000, growth: 2, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 3000, harder: 1.3, back: 0.5 } },
+    propylaia: { holds: { base: 1400, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
+    lilith: { holds: { base: 4000, growth: 1.27, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 70, harder: 1.2, back: 0.5 } },
+    gamaliel: { holds: { base: 4500, growth: 1.52, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 450, harder: 1.2, back: 0.5 } },
+    samael: { holds: { base: 20000, growth: 2.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6000, harder: 1.35, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Surges (spec 09, Push back): what every shell's past Gamaliel derive from

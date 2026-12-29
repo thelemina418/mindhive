@@ -9,7 +9,7 @@ const { granary, gatehouse, onager, spire, obelisk } = TUNING.works;
 export const WORK_LINES: Readonly<Record<WorkKind, string>> = {
   granary: `${word(granary)} more workers have a place here, and those crowding do half`,
   gatehouse: `${gatehouse === 2 ? 'twice' : `${gatehouse} times`} as many soldiers have a place at its edges, and those crowding do half`,
-  onager: `soldiers here strike cells up to ${word(1 + onager)} away`,
+  onager: `soldiers here strike cells up to ${word(1 + onager)} away, over gaps too`,
   trench: 'wax is laid here twice as fast',
   spire: `melissae reach ${spire === 1 ? 'a cell' : `${word(spire)} cells`} deeper from it`,
   obelisk: `magic is ${obelisk.gives === 1.5 ? 'half again as' : `${obelisk.gives} times as`} strong on the shell’s cells within ${word(obelisk.near)} of it`,

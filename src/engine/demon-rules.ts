@@ -8,11 +8,11 @@
  * reaching demon but Vepar sleeps until the hive's front comes within
  * `demons.wakes`, and once woken stays awake for the rest of the attempt
  * (`woken`, kept by `play`), and picks the nearest
- * of its thing, by cells along the ground, ties by key, afresh whenever the
+ * of its thing, by cells, over gaps, ties by key, afresh whenever the
  * ground or the buildings change. Two of one kind never stack: what each
  * reads is a set. Every one is ended by taking its cell. Pure.
  */
-import { depthOf, distance, HEART, type Cell } from './map';
+import { depthOf, flight, HEART, type Cell } from './map';
 import { byKey, hiveFrontOf } from './front';
 import { demonAt, demonsOf, type DemonKind } from './demons';
 import { TUNING } from './tuning';
@@ -31,10 +31,10 @@ export const standing = (shell: Shell, cells: Cells, kind: DemonKind): string[] 
     .map(([k]) => k)
     .sort(byKey);
 
-/** How far `key` lies from the hive's nearest cell, along the ground: Infinity with none. */
+/** How far `key` lies from the hive's nearest cell, over gaps: Infinity with none. */
 export function nearestHive(shell: Shell, cells: Cells, key: string): number {
   let near = Infinity;
-  for (const [k, c] of Object.entries(cells)) if (c.side === 'hive') near = Math.min(near, distance(shell, k, key));
+  for (const [k, c] of Object.entries(cells)) if (c.side === 'hive') near = Math.min(near, flight(shell, k, key));
   return near;
 }
 
@@ -69,16 +69,16 @@ export function wokenOn(shell: Shell, cells: Cells, woken: Woken): Woken {
   return now.length === 0 ? woken : [...woken, ...now].sort(byKey);
 }
 
-/** The nearest of `keys` to `from`, along the ground, ties by key; undefined with none. */
+/** The nearest of `keys` to `from`, over gaps, ties by key; undefined with none. */
 export const nearestTo = (shell: Shell, from: string, keys: readonly string[]): string | undefined =>
-  [...keys].sort((a, b) => distance(shell, a, from) - distance(shell, b, from) || byKey(a, b))[0];
+  [...keys].sort((a, b) => flight(shell, a, from) - flight(shell, b, from) || byKey(a, b))[0];
 
-/** The hive's cells within `demons.near` of a standing demon of `kind`, along the ground: Focalor's and Vinea's. */
+/** The hive's cells within `demons.near` of a standing demon of `kind`, over gaps: Focalor's and Vinea's. */
 export function nearHive(shell: Shell, cells: Cells, kind: DemonKind): ReadonlySet<string> {
   const out = new Set<string>();
   const demons = standing(shell, cells, kind);
   if (demons.length === 0) return out;
-  for (const [k, c] of Object.entries(cells)) if (c.side === 'hive' && demons.some((d) => distance(shell, k, d) <= TUNING.demons.near)) out.add(k);
+  for (const [k, c] of Object.entries(cells)) if (c.side === 'hive' && demons.some((d) => flight(shell, k, d) <= TUNING.demons.near)) out.add(k);
   return out;
 }
 

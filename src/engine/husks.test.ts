@@ -4,17 +4,17 @@
  * to a cell with a wall and to one without.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, unrest, byWax, demonsOf, depthOf, distance, frontWalls, fullShellHold, HEART, heartOf, hiveFront, huskTakes, initialState, layOut, neighbours, surgeEvery, surgeSize, shellById, startToHeart, struckable, TUNING, waxPrice, type GameState } from './engine';
+import { advance, unrest, byWax, demonsOf, depthOf, distance, flight as husksFly, frontWalls, fullShellHold, HEART, heartOf, hiveFront, huskTakes, initialState, layOut, neighbours, surgeEvery, surgeSize, shellById, startToHeart, struckable, TUNING, waxPrice, type GameState } from './engine';
 import { onFront } from './laying.test-helper';
 
 const LILITH = shellById('lilith');
 const SURGES = LILITH.surges!;
 
 describe('Lilith as played (spec 02, Lilith as played)', () => {
-  it('holds 3,500 × 1.2 a cell of depth, the shell’s heart ×1.25, a Malphas ×1.5', () => {
-    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(3500 * 1.2 ** 2, 6);
-    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(3500 * 1.2 ** depthOf(LILITH, heartOf(LILITH)) * 1.25, 6);
-    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(3500 * 1.2 ** depthOf(LILITH, '8,0') * 1.5, 6);
+  it('holds 4,000 × 1.27 a cell of depth, the shell’s heart ×1.25, a Malphas ×1.5', () => {
+    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(4000 * 1.27 ** 2, 6);
+    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(4000 * 1.27 ** depthOf(LILITH, heartOf(LILITH)) * 1.25, 6);
+    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(4000 * 1.27 ** depthOf(LILITH, '8,0') * 1.5, 6);
   });
 
   it('stands the shell’s demons and fixes its deposits, as every played attempt met them', () => {
@@ -27,7 +27,7 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
   });
 
   it('sends surges, where Propylaia sends none (a value in its table)', () => {
-    expect(SURGES).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 });
+    expect(SURGES).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 70, harder: 1.2, back: 0.5 });
     expect(shellById('propylaia').surges).toBeNull();
   });
 
@@ -42,7 +42,7 @@ describe('what the shell’s unrest sets (spec 09, Push back)', () => {
   it('on Lilith a step brings two husks more, a husk that takes more wax, and dearer wax, its surges as often', () => {
     expect([0, 1, 2, 3, 4, 15].map((a) => surgeSize(SURGES, a))).toEqual([1, 3, 5, 7, 9, 31]);
     expect([0, 15].map((a) => surgeEvery(SURGES, a))).toEqual([90, 90]);
-    expect([0, 1, 5, 10, 15].map((a) => huskTakes(SURGES, a))).toEqual([52, 62, 129, 322, 801]);
+    expect([0, 1, 5, 10, 15].map((a) => huskTakes(SURGES, a))).toEqual([70, 84, 174, 433, 1078]);
     expect(waxPrice(0)).toBe(1.5);
     expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
   });
@@ -69,7 +69,7 @@ describe('what the shell’s unrest sets (spec 09, Push back)', () => {
 /** `state` after `seconds` of visible focus played. */
 const played = (state: GameState, seconds: number): GameState => advance(state, seconds, 'focus');
 /** The seconds a husk flies from the shell's heart to `key`. */
-const flight = (key: string): number => Math.round(SURGES.fly * distance(LILITH, heartOf(LILITH), key));
+const flight = (key: string): number => Math.round(SURGES.fly * husksFly(LILITH, heartOf(LILITH), key));
 /** `state` with the shell's next surge due in `next` seconds. */
 const due = (state: GameState, next: number): GameState => ({ ...state, husks: { ...state.husks, next } });
 /** `state` with `walls` whole walls on every cell a husk may strike. */

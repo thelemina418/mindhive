@@ -49,11 +49,11 @@ describe('Propylaia as played (spec 02, The tended hive; spec 06, As played)', (
   const propylaia = shellById('propylaia');
   const fresh = initialState(5);
 
-  it('holds 1,190 × 1.055 a depth, its heart ×1.5 of it and its Malphas door ×3 (#477, #520)', () => {
+  it('holds 1,400 × 1.055 a depth, its heart ×1.5 of it and its Malphas door ×3 (#477, #520, #622)', () => {
     const hold = (key: string) => fullShellHold(propylaia, key).toNumber();
-    expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0')]).toEqual(['2,0', '3,0', '5,1', '7,0'].map((key) => expect.closeTo(1190 * 1.055 ** depthOf(propylaia, key), 9)));
-    expect(hold('6,0')).toBeCloseTo(1190 * 1.055 ** depthOf(propylaia, '6,0') * 1.5, 9);
-    expect(hold('4,0')).toBeCloseTo(1190 * 1.055 ** 4 * 3, 9);
+    expect([hold('2,0'), hold('3,0'), hold('5,1'), hold('7,0')]).toEqual(['2,0', '3,0', '5,1', '7,0'].map((key) => expect.closeTo(1400 * 1.055 ** Math.min(depthOf(propylaia, key), depthOf(propylaia, '6,0')), 9)));
+    expect(hold('6,0')).toBeCloseTo(1400 * 1.055 ** depthOf(propylaia, '6,0') * 1.5, 9);
+    expect(hold('4,0')).toBeCloseTo(1400 * 1.055 ** 4 * 3, 9);
     expect(fresh.map.cells['4,0']!.hold.toNumber()).toBe(hold('4,0'));
     // Every other shell's Malphas holds the shared ×1.5.
     expect(malphasHolds(shellById('lilith'))).toBe(TUNING.demons.malphas);

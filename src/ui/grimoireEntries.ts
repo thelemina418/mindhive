@@ -169,7 +169,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Shrine: {
     title: 'Shrine',
     body: [
-      '☽’s building. It trains melissae, who work magic from the Heart on any cell of the shell’s up to two deep. Magic wears a cell’s hold as strike does.',
+      '☽’s building. It trains melissae, who work magic from the Heart on any cell of the shell’s up to two away, over gaps too. Magic wears a cell’s hold as strike does.',
       `They follow the aim, ${word(TUNING.places.melissae)} places to a cell, and the cells the hive touches come first. A deeper cell worn to nothing stays open: the hive takes it as soon as it touches it.`,
       `All of them is ${word(TUNING.magic.all)} for each cell of the shell’s front.`,
     ],
@@ -178,7 +178,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
     title: 'Dance floor',
     body: [
       '☿’s building. It trains scouts, who bring pollen from the shell’s pollen cells to the Heart.',
-      `They fly to pollen cells within ${word(TUNING.pollen.reach)} cells of the hive’s ground, ${word(TUNING.places.scouts)} places to a cell, the richest first.`,
+      `They fly to pollen cells within ${word(TUNING.pollen.reach)} cells of the hive’s ground, over gaps too, ${word(TUNING.places.scouts)} places to a cell, the richest first.`,
       `All of them is ${word(TUNING.places.scouts)} for each pollen cell in reach.`,
     ],
   },

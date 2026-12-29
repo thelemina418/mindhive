@@ -10,7 +10,7 @@
 import type { Acting } from './acting';
 import type { Cell, ShellMap } from './map';
 import { add, D, type Num } from './num';
-import { depthOf, heartOf, mapCells, neighbours } from './map';
+import { depthOf, flight, heartOf, mapCells } from './map';
 import { demonsOf } from './demons';
 import { offRoad, reliquariesOf } from './reliquaries';
 import { rolls, toSeed } from './rng';
@@ -69,17 +69,12 @@ export interface Flower {
   readonly holds: number;
 }
 
-/** The shell's pollen cells within `reach` cells of the hive's ground, the richest first, then by key: where scouts fly. */
+/** The shell's pollen cells within `reach` cells of the hive's ground, over gaps, the richest first, then by key: where scouts fly. */
 export function flowersOn(shell: Shell, cells: Readonly<Record<string, Cell>>, pollen: PollenCells): readonly Flower[] {
   if (pollen.size === 0) return [];
-  const near = new Set<string>();
-  let edge = Object.keys(cells).filter((k) => cells[k]!.side === 'hive');
-  for (let i = 0; i < TUNING.pollen.reach; i++) {
-    edge = [...new Set(edge.flatMap((k) => neighbours(shell, k)))].filter((k) => cells[k]?.side === 'shell' && !near.has(k));
-    for (const k of edge) near.add(k);
-  }
-  return [...near]
-    .flatMap((key) => (pollen.has(key) ? [{ key, holds: pollen.get(key)! }] : []))
+  const held = Object.keys(cells).filter((k) => cells[k]!.side === 'hive');
+  return [...pollen]
+    .flatMap(([key, holds]) => (cells[key]?.side === 'shell' && held.some((k) => flight(shell, k, key) <= TUNING.pollen.reach) ? [{ key, holds }] : []))
     .sort((a, b) => b.holds - a.holds || (a.key < b.key ? -1 : 1));
 }
 

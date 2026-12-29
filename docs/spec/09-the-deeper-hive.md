@@ -50,7 +50,7 @@ Marks used below:
 | Worker | a held cell | 4 a cell |
 | Builder | a held cell | 2 a cell |
 | Soldier | an edge of the front | 4 an edge |
-| Melissa | a cell of hers, up to two deep | 8 a cell |
+| Melissa | a cell of the shell's within two of the hive's ground, over gaps too | 8 a cell |
 | Chandler | a hive's cell of the front | 3 a cell |
 | Scout | a pollen cell in reach | 3 a cell |
 | Nurse | the Nursery | its room |
@@ -129,7 +129,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 - **Her heart is Guarded** from Gamaliel on. Propylaia and Lilith are all Plain, since the Shrine comes with Gamaliel. From then on each formation has regions that lean hard one way, drawn with it, so that the road to her heart asks for both arms.
 - **The name and the grain say who to send** *(#516)*. Stone is a wall, for soldiers to break; Veiled a mist, for melissae to lift; Bulwark mostly soldiers', Shrouded mostly melissae's. Until #516 each pair's names stood the other way round, on the same ratings.
 - **Soldiers** strike across the front's edges, at the level of the held cell each stands on.
-- **Melissae** work on any cell of hers up to two deep. A cell worn to nothing that the hive does not yet touch stays open, and is taken as soon as it does.
+- **Melissae** work on any cell of the shell's within two of the hive's ground, over gaps too *(#621)*. A cell worn to nothing that the hive does not yet touch stays open, and is taken as soon as it does.
 - **Where they go.** Both follow the aim. Each arm fills the places of the first cells in the aim's order that it beats, melissae counting the strike already there; what is left goes to the first cell the two can beat together.
 - **The aim** is `Wide`, `Toward deposits`, `Toward her heart` or the beeline (spec 04, **The beeline**), as now.
 - **A map click never spends or places anything.** It selects.
@@ -346,17 +346,17 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Lilith's *(set by #480, for the author to judge by play, #481)* | Value |
 |---|---|
 | Start | 36 bees, 540 honey |
-| Hold | 3,500, × 1.2 a depth; her heart × 1.25 |
+| Hold | 4,000, × 1.27 a depth; its heart × 1.25 *(#622)* |
 | Raids | every 90 s at every alarm; two husks more each step |
-| A husk takes | 52 wax, × 1.2 a step |
+| A husk takes | 70 wax, × 1.2 a step *(#622)* |
 | First bounty | 30 jelly |
 
 | Samael's in the app *(for the author to judge by play)* | Value |
 |---|---|
 | Start | 36 bees, 900 honey |
-| Hold | 20,000, × 2 a depth; its heart × 2.5 |
+| Hold | 20,000, × 2.9 a depth; its heart × 2.5 *(#622)* |
 | Surges | every 180 s, × 0.98 a step; one husk more each step |
-| A husk takes | 3,000 wax, × 1.3 a step |
+| A husk takes | 6,000 wax, × 1.35 a step *(#622)* |
 | First bounty | 120 jelly |
 
 | Every shell's *(set by #480)* | Value |
@@ -369,9 +369,9 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
 |---|---|
 | Start | 36 bees, 780 honey |
-| Hold | 4,500, × 1.3 a depth; her heart × 1.5 |
+| Hold | 4,500, × 1.52 a depth; its heart × 1.5 *(#622)* |
 | Raids | every 120 s at every alarm; one husk more each step |
-| A husk takes | 280 wax, × 1.18 a step |
+| A husk takes | 450 wax, × 1.2 a step *(#622)* |
 | First bounty | 60 jelly |
 
 Past Gamaliel a shell's raids are derived until they are set by play (`derivedRaids` in `shells.ts`), from the raids #479 gave Lilith (`TUNING.raids`: every 360 s, × 0.92 a step; one husk more each two steps; 40 wax, × 1.15 a step): at her own heart as large, and each husk taking as much, as those would at Lilith's, × 1.2 further apart for each place on the ladder. The prototype's Samael, first of the tables above, is not in the code: its hold fell in about an hour there.
@@ -1059,6 +1059,32 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
 The second of every pair together: 399. A spread of ten minutes either way is noise.
 
 **Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little.
+
+### Made exact: what flies crosses gaps (#621)
+
+From the author's reading of the later shells' maps: a range that follows the ground makes a winding shell's far side unreachable, and Onagers were built that did nothing.
+
+- **Over gaps, in a straight line** (`flight` in `map.ts`): melissae's magic and a Spire's reach, an Onager's throw, an Obelisk's two cells, scouts, husks (whom a surge strikes first, and how long one flies), and every reach of a demon: what wakes it, what it picks, and the cells near it.
+- **Along the ground still**: the front and what stands beside a cell, depth, the shell's unrest, the aim's order and the beeline, and where reliquaries lie. The hive walks.
+- **No ground of a shell's holds more than its heart's depth gives it** (`fullShellHold`). A dead end that ran past the heart held more than the heart did: on Philanthus as first drawn, 15 cells deeper.
+- **Magic is measured from the hive's ground**, where it was from the front's cells: the same but for gaps.
+
+### Made exact: the early shells' numbers (#622)
+
+Works, Heroes and abilities came after these shells were tuned, and made them quick: Braula fell sooner than Galleria. The plain player, from a new game, in 25-minute sessions; each shell's own time of focus:
+
+| Shell | Before | Now | Cells lost |
+|---|---|---|---|
+| The Gate | 0:59 | 1:11 | 0 |
+| Galleria | 2:28 | 3:09 | 5 |
+| Braula | 1:41 | 3:04 | 9 |
+| Acherontia | 2:27 | 4:47 | 9 |
+
+- With 50-minute sessions: 1:25, 3:20, 3:41 and 6:12. On another seed: 1:11, 3:09, 3:20 and 4:42.
+- **The longest flat** in any of them is 26 to 42 minutes.
+- **The Gate's cells hold 1,400**, where they held 1,190.
+- **These are measured on a climb from a new game**, each shell met with the powers the last one paid for. A Queen power is × 3 on its lever, so one level fewer of each about triples a shell's time, and numbers set against powers chosen by hand mislead.
+- **A hive under way** on one of them keeps the hold its cells had, and they recover to the new one.
 
 ## Order of building
 

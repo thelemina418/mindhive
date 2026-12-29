@@ -80,7 +80,7 @@ describe('the map through tending, focus and a breather (#370)', () => {
     app.redraw(acted(s, { type: 'takeBreather', at: 30 * MIN }));
     expect(panelMode(app.root)).toBe('breather');
     // A falling cell's time is in real seconds, half as many as the hive plays twice as fast (#528): the one mark that differs.
-    const untimed = (places: ReturnType<typeof mapPlaces>) => JSON.parse(JSON.stringify(places).replace(/>\d+</g, '><')) as unknown;
+    const untimed = (places: ReturnType<typeof mapPlaces>) => JSON.parse(JSON.stringify(places).replace(/>\d+[mh]?</g, '><')) as unknown;
     expect(untimed(mapPlaces(app.root))).toEqual(untimed(tending));
     app.redraw(s);
     expect(panelMode(app.root)).toBe('tending');

@@ -5,7 +5,7 @@
  * finds its demon on the shell's list rather than naming its cell.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, unrest, unrestOf, unrestReadout, demonReading, demonsOf, demonSites, depthOf, distance, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
+import { advance, unrest, unrestOf, unrestReadout, demonReading, demonsOf, demonSites, depthOf, distance, flight, frontWalls, harvestOrderOf, HEART, heartOf, hiveFront, initialState, neighbours, reportStart, shellById, thinnedBy, TUNING, wallsHeld, workingNow, type DemonKind, type GameState } from './engine';
 import { alsoHeld } from './ground.test-helper';
 import { countedOn } from './cell-levels';
 import { harvestOrder } from './hive';
@@ -27,10 +27,10 @@ function pathTo(id: ShellId, key: string): string[] {
   return out;
 }
 
-/** A fresh attempt on `id` with the way to `key` held as far as `away` cells from it. */
+/** A fresh attempt on `id` with the way to `key` held as far as the first cell within `away` of it, over gaps too. */
 const near = (id: ShellId, key: string, away: number): GameState => {
   const way = pathTo(id, key);
-  return alsoHeld(initialState(5, id), ...way.slice(0, way.length + 1 - away));
+  return alsoHeld(initialState(5, id), ...way.slice(0, way.findIndex((k) => flight(shellById(id), k, key) <= away) + 1));
 };
 
 /** `state` with every held cell's yield 1 but `key`'s, a ×4 deposit, spread by hand: deposits are rolled. */
