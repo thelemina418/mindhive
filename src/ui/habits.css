@@ -266,14 +266,14 @@
   gap: 0.5rem 0.75rem;
 }
 
-/* The sheet: its caption, then the three as one segmented choice. */
-.almanac .settings .sheet-setting {
+/* The sheet and the numbers: a caption, then the ways as one segmented choice. */
+.almanac .settings .choice-setting {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.almanac .settings .sheet-setting .name {
+.almanac .settings .choice-setting .name {
   font-size: var(--caption);
   font-weight: 500;
   letter-spacing: var(--caption-track);

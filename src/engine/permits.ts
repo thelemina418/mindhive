@@ -26,6 +26,7 @@ import { mayBuyPower } from './queen';
 import { maySetAsideVow, mayTakeVow } from './vow-taking';
 import { mayArchive, mayCreate, mayIntend, mayLabel, mayMove, mayOwn, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
+import { isNumbers } from './num';
 import { isSheet, type GameState } from './state';
 
 /**
@@ -88,6 +89,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setMute: { waits: ANY, legal: always },
   setKeys: { waits: ANY, legal: always },
   setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
+  setNumbers: { waits: ANY, legal: (_, a) => isNumbers(a.numbers) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },

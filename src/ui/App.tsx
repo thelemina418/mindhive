@@ -1,6 +1,7 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { between, goal, hasUnseen, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { writeNumbers } from '../engine/num';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -85,6 +86,8 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
   const s = state.value;
+  // How the player has amounts written, before anything on the screen writes one (#613).
+  writeNumbers(s.numbers);
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
   // The Grimoire's section opened and the entry linked to: UI state, never saved.
@@ -209,7 +212,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
                 <HoneyMark /> · <span class="rate">{ledger.rate}</span>
               </span>
             </p>
-            <p class="ledger" data-slot="bees">
+            <p class="ledger" data-slot="bees" data-long={ledger.long || undefined}>
               <span class="visually-hidden">Bees</span>
               <span class="sep"> · </span>
               <span class="value">

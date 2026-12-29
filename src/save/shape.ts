@@ -8,7 +8,7 @@
  * not check.
  */
 import { AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, isVowId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
-import { isNum } from '../engine/num';
+import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
 export const isPlain = (x: unknown): x is Plain => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -340,6 +340,7 @@ export function isGameState(state: unknown): state is GameState {
     husksFit(s.husks, s.map.cells) &&
     combsFit(s.combs, s.map.cells) &&
     isSheet(s.sheet) &&
+    isNumbers(s.numbers) &&
     queenFits(s.queen) &&
     isVows(s.vows) &&
     isVows(s.nextVows) &&

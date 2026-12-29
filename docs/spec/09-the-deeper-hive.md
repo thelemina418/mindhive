@@ -1004,6 +1004,14 @@ From the author's play of #605: the hives on the line over the map were small, a
 - **It is the ground of the Hero's portrait** wherever that stands, and of the Hero's cell at the panel's head. A cell of the hive's ground stays honey, on the map and on the card.
 - **A hive's own cell shows the portrait**, cut to its half, in place of the emblem. The two on the line over the map are larger.
 
+### Made exact: numbers in letters, and a still strip (#613, #614)
+
+From the author's play into Merops, 2026-12-28: past a million every amount was scientific, and the bee count moved the top strip as it ticked.
+
+- **A setting, Numbers**, beside the sheet: scientific from a million (`1.21e7`), the default, or letters for a million, a billion and a trillion (`12.12M`, `340.13T`), and scientific from a thousand trillion. Every amount follows it; no rule reads it. Starting over with the focus kept keeps it. The save is version 59.
+- **The bee count keeps both its decimals**, as honey's does, and its rate drops its tenths from a thousand a minute.
+- **Its slot has two widths**: four digits, and from 10 000 bees the longest run of either way of writing. So it moves what follows once in a hive.
+
 ## Order of building
 
 In the order a player meets it, each step playable in the app by the author before the next is tuned:

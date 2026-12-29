@@ -31,6 +31,13 @@
   }
 }
 
+/* From 10 000 bees the slot holds `123.45M · +123.45M/min` or `1.23e12 · +1.23e13/min` (#614), wherever the slots are fixed and the hatching rate shows. */
+@media (min-width: 62rem) {
+  .top .ledger[data-slot='bees'][data-long] {
+    min-width: calc(5.2 * var(--figure) + 7.5rem);
+  }
+}
+
 /* Narrower still, the ledger's one line has no room for the hatching rate beside the royal jelly (#504): the Bees group says when the next bee comes. */
 @media (min-width: 48rem) and (max-width: 61.99rem) {
   .top .ledger[data-slot='bees'] .value {

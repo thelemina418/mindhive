@@ -4,7 +4,7 @@
  * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it. Its parts
  * live by concept in `ladder-state.ts`, `hive-state.ts` and `session-state.ts`, re-exported here.
  */
-import { D, ZERO, type Num } from './num';
+import { D, ZERO, type Num, type Numbers } from './num';
 import type { Planet } from './planets';
 import { layOut, type ShellMap } from './map';
 import { shellById, type Shell, type ShellId } from './shells';
@@ -67,6 +67,8 @@ export interface GameState {
   readonly keys: boolean;
   /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
   readonly sheet: Sheet;
+  /** How amounts from a million up are written (#613): in letters or scientific (the default). Display alone. */
+  readonly numbers: Numbers;
   readonly openingSeen: boolean;
   /** The carried plate (spec 07, Disclosure): owed by a save that arrived with a planet at a level, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
@@ -221,6 +223,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   mute: false,
   keys: true,
   sheet: 'system',
+  numbers: 'scientific',
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',

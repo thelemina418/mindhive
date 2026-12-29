@@ -299,6 +299,22 @@ describe('Settings (spec 03, Settings and saves)', () => {
     expect(a.state.value.keys).toBe(true);
   });
 
+  it('holds the way numbers are written, scientific by default, and the strip follows the one picked (#613)', () => {
+    const rich = played();
+    const a = almanacOf({ ...rich, honey: rich.honey.mul(0).add(12.5e6), hive: { ...rich.hive, brood: 2_500_000 } });
+    const figures = () => [...a.root.querySelectorAll('.top .ledger .figure')].slice(0, 2).map((f) => f.textContent);
+    const [scientific] = figures();
+    expect(scientific).toBe('1.25e7');
+    const letters = button(a.root, '12.12M');
+    expect(letters?.getAttribute('aria-pressed')).toBe('false');
+    a.click(letters);
+    expect(a.state.value.numbers).toBe('letters');
+    expect(figures()).toEqual(['12.50M', '2.50M']);
+    expect(a.root.querySelector('.top [data-slot="bees"]')?.hasAttribute('data-long')).toBe(true);
+    a.click(button(a.root, '1.21e7'));
+    expect(figures()).toEqual(['1.25e7', '2.50e6']);
+  });
+
   it('holds the sheet beside them: the system’s by default, light or dark as picked, the one chosen pressed', () => {
     const a = almanacOf(played());
     const sheet = () => a.root.querySelector('.settings [role="group"]')!;

@@ -121,6 +121,7 @@ export function importBuilt(blob: Plain): GameState {
     mute: s.mute === true,
     // The game as built had one sheet: its import follows the system, as a new game does.
     sheet: 'system',
+    numbers: 'scientific',
     overrun: s.overrun !== false,
     deeds,
     carriedDeeds: carriedDeedsOn(deeds),

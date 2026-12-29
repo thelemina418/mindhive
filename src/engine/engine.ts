@@ -157,6 +157,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.keys === action.on ? state : { ...state, keys: action.on };
     case 'setSheet':
       return state.sheet === action.sheet ? state : { ...state, sheet: action.sheet };
+    case 'setNumbers':
+      return state.numbers === action.numbers ? state : { ...state, numbers: action.numbers };
     case 'seeOpening':
       return seeOpening(state);
     case 'seeCarried':

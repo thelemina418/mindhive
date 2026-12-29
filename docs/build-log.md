@@ -8321,3 +8321,9 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 ## 611: each hive keeps its slot
 
 **Built**: `second.slot`, the slot of the hive that plays, turned over at every swap; the line over the map and the sheet of the two read it (`SecondHive.tsx`). The save is at version 58. Which of two hives began first was never kept, so an older save has them in the Heroes' order.
+
+## 613, 614: numbers in letters, and a still strip
+
+**Built**: `Numbers` and `writeNumbers` in `num.ts`, set by `App` from the player's setting before anything is drawn, so `fmt`'s callers are as they were; the setting (`Settings.tsx`); `long` on the ledger, and the bees' second slot (`strip.css`). The save is at version 59.
+
+**Measured**: honey's slot had 30 px it never used at any width, and they went to the bees.
