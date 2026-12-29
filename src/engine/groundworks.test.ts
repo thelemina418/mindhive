@@ -50,7 +50,7 @@ describe('ordering a Work', () => {
 });
 
 /** `s` wanting no more builders than it has. */
-const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { nurses: 0, builders: s.hive.trained.builders, soldiers: 0, chandlers: 0, melissae: 0 } } });
+const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { nurses: 0, builders: s.hive.trained.builders, soldiers: 0, chandlers: 0, melissae: 0, scouts: 0 } } });
 
 describe('building a Work', () => {
   it('comes before every level the builders would raise, and asks twice what the next one does', () => {

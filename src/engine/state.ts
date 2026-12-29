@@ -33,6 +33,8 @@ export const isSheet = (value: unknown): value is Sheet => (SHEETS as readonly u
 export interface GameState {
   /** The one in-run currency (GLOSSARY.md, Honey). Nothing makes it until the shell (spec 02). */
   readonly honey: Num;
+  /** The pollen the hive has (spec 09, Pollen and abilities), which the swarm clears. */
+  readonly pollen: Num;
   readonly session: Session;
   /** All credited focus time, in seconds. */
   readonly credited: number;
@@ -143,10 +145,10 @@ export interface Deeds {
 export const startingHusks = (shell: Shell): ShellHusks => ({ next: shell.surges?.every ?? 0, flying: [], demons: {} });
 
 /** A new attempt's buildings: none raised yet. */
-export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 } };
+export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 }, 'dance floor': { level: 0 } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'wax' | 'husks' | 'hive';
+export type AttemptField = 'honey' | 'pollen' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'wax' | 'husks' | 'hive';
 
 /** A hive at rest (spec 09, The second hive): all that is its own, just as it was left, the shell it attempts and its plan for the hive after it among them. */
 export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vows' | 'nextVows' | 'mark'> {
@@ -184,6 +186,7 @@ export const attempt = (seed: number, id: ShellId, brood: number = attemptBees(i
   const map = layOut(seed, shell);
   return {
   honey: D(attemptHoney(id)),
+  pollen: ZERO,
   map,
   wax: {},
   husks: startingHusks(shell),

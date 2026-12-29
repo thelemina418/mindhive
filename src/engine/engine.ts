@@ -40,12 +40,13 @@ export { groundOf, isShellId, LAST_NAMED, ladderTo, PROPYLAIA_ID, PROPYLAIA_PLAC
 export { toSeed } from './rng';
 export { aimReadout } from './orders';
 export { aimInEffect, beelineGoesOn, beelineInEffect, beelineNext, beelineReadout, beelineStart, isChain, mayBeeline, nextOf, scattered, shortestBeeline, showsBeeline } from './beeline';
+export { broughtBy, flowersNow, hasPollen, pollenHere, scoutsFor, type Flower, type Gathering, type PollenCells } from './pollen';
 export { CLASSES, classOf, DEMON_CLASS, hasMagic, ratingsOf } from './classes';
 export type { CellClass } from './formation';
 export { buildingsHere, mayRaise } from './buildings';
 export { buildingOf, leverOf, levelPrice, planetOf, queenGives, trainerOf, workingNow, type Working, type Workings } from './levers';
 export { leverReadout, withNext, type LeverReadout, type Per } from './lever-readout';
-export { atLimit, bees, buildersNow, cellHoneyRate, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
+export { atLimit, bees, buildersNow, cellHoneyRate, gatheringNow, harvestOrderOf, hatchingNow, honeyRate, isOpen, layingNow, magics, nursedNow, posts, shellRecoveryOn, strikePerSoldier, strikePlanOf, strikes, waxNow, workersNow, type Bees, type Post } from './hive';
 export { castesOf, mayQueue, mayTrain, mayWant, spareWorkers, trainable, wantedOf, wholeBees } from './training';
 export { edgesOf, frontPlaces, groundPlaces, worksAs } from './places';
 export { nextBee, type NextBee } from './next-bee';

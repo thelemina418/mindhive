@@ -36,7 +36,7 @@ describe('a formation drawn as hex art (spec 02, Formations)', () => {
   it('draws back to the same formation', () => {
     expect(drawn(art(u))).toEqual(u);
     // The art draws the ground, the hearts and the fixed deposits; demon sites are listed beside it (Propylaia's, #341).
-    for (const { demons: _, filled: __, classes: ___, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
+    for (const { demons: _, filled: __, classes: ___, pollen: ____, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
   });
 
   it('refuses a slip in the drawing', () => {

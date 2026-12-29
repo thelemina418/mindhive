@@ -8,7 +8,7 @@ export const capitalise = (word: string): string => word[0]!.toUpperCase() + wor
 export const levelWords = ({ level, free, own }: { level: number; free: number; own: boolean }): string => (free === 0 ? String(level) : `${level} + ${own ? free * TUNING.levers.own : free}`);
 
 /** One bee of each trained caste. */
-export const ONE: Readonly<Record<TrainedCaste, string>> = { nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
+export const ONE: Readonly<Record<TrainedCaste, string>> = { nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa', scouts: 'scout' };
 
 /** A small count in a word: `eight`. */
 export const word = (n: number): string => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][n] ?? String(n);

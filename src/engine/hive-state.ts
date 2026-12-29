@@ -7,25 +7,25 @@ import type { Num } from './num';
 import type { Tally } from './tally';
 
 /** A caste (GLOSSARY.md, Caste): every bee hatches a worker, and buildings train the rest. */
-export type Caste = 'workers' | 'nurses' | 'builders' | 'soldiers' | 'chandlers' | 'melissae';
+export type Caste = 'workers' | 'nurses' | 'builders' | 'soldiers' | 'chandlers' | 'melissae' | 'scouts';
 
 /** A caste a building trains workers into. */
 export type TrainedCaste = Exclude<Caste, 'workers'>;
 
 /** The trained castes, in the order the panel and the report list them. */
-export const TRAINED: readonly TrainedCaste[] = ['nurses', 'builders', 'soldiers', 'chandlers', 'melissae'];
+export const TRAINED: readonly TrainedCaste[] = ['nurses', 'builders', 'soldiers', 'chandlers', 'melissae', 'scouts'];
 
 /** A number for each trained caste. */
 export type ByCaste = Readonly<Record<TrainedCaste, number>>;
 
 /** None of any trained caste. */
-export const NO_CASTES: ByCaste = { nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 };
+export const NO_CASTES: ByCaste = { nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0, scouts: 0 };
 
 /** A building's kind (spec 09, The shape): one a lever, one of each in a hive. */
-export type BuildingKind = 'heart' | 'nursery' | 'lodge' | 'armoury' | 'chandlery' | 'shrine';
+export type BuildingKind = 'heart' | 'nursery' | 'lodge' | 'armoury' | 'chandlery' | 'shrine' | 'dance floor';
 
 /** The kinds, in the order the panel and the report list them. */
-export const BUILDING_KINDS: readonly BuildingKind[] = ['heart', 'nursery', 'lodge', 'armoury', 'chandlery', 'shrine'];
+export const BUILDING_KINDS: readonly BuildingKind[] = ['heart', 'nursery', 'lodge', 'armoury', 'chandlery', 'shrine', 'dance floor'];
 
 /** A building: the levels raised for honey (0 before the first; the planet's free levels are not counted here). It is the Heart's, and stands on no cell of the map (ADR 0036). */
 export interface Building {
@@ -93,7 +93,7 @@ export interface OrderReadout {
 }
 
 /** A new game's orders: all of every caste, nothing in the training queue, the aim `wide`, no beeline, no limit on unrest, and the builders on the Heart first. */
-export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all' }, queue: [], aim: 'wide', beeline: null, limit: null, priority: 'heart' };
+export const DEFAULT_ORDERS: Orders = { wants: { nurses: 'all', builders: 'all', soldiers: 'all', chandlers: 'all', melissae: 'all', scouts: 'all' }, queue: [], aim: 'wide', beeline: null, limit: null, priority: 'heart' };
 
 /** `orders` with no beeline: an aim of `beeline` goes back to the aim it was drawn over (spec 04, The beeline), any other aim stays. */
 export const unlined = (orders: Orders): Orders => ({ ...orders, beeline: null, aim: orders.aim === 'beeline' ? (orders.beeline?.was ?? 'wide') : orders.aim });

@@ -294,7 +294,7 @@ function templateOf(s: GameState): GameState {
 }
 
 /** All a hive at rest keeps (`RestingHive`). */
-const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, wax: true, husks: true, hive: true };
+const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vows: true, nextVows: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, wax: true, husks: true, hive: true };
 
 /** Whether the second slot is null, or bought: empty, or with a hive at rest that would make a game state in the place of the one that plays, on another shell and with another Hero. */
 function secondFits(s: GameState): boolean {

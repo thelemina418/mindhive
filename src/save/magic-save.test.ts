@@ -47,7 +47,7 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
   it('has no Shrine yet, all the melissae it has work for wanted, and may raise one', () => {
     const s = load()!;
     for (const [kind, { level }] of Object.entries({ ...(before.buildings as GameState['buildings']), shrine: { level: 0 } })) expect(s.buildings[kind as 'shrine'], kind).toEqual({ level });
-    expect(s.orders).toEqual({ ...before.orders, limit: null, queue: [], wants: { ...before.orders.wants, melissae: 'all' } });
+    expect(s.orders).toEqual({ ...before.orders, limit: null, queue: [], wants: { ...before.orders.wants, melissae: 'all', scouts: 'all' } });
     expect(bees(s)).toMatchObject({ melissae: 0, total: 108 });
     expect(leverReadout(s).map((r) => r.kind)).toContain('shrine');
   });
@@ -99,10 +99,10 @@ describe('version 40 of the save: magic, and Gamaliel’s own numbers (spec 09, 
     const s = load() as unknown as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'map', 'wax', 'husks', 'orders', 'buildings', 'hive', 'session', 'report'].includes(field)) expect(s[field], field).toEqual(kept[field]);
     // Version 41 marks the shell version 39 scouted.
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'numbers', 'groundworks', 'hero', 'heroes', 'second'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'numbers', 'pollen', 'groundworks', 'hero', 'heroes', 'second'].sort());
     for (const field of ['brood', 'carry', 'played', 'cellsTaken', 'cellsLost', 'changes', 'fellAt']) expect(s.hive[field], field).toEqual(before.hive[field]);
     expect({ ...s.session, from: null }).toEqual({ ...kept.session, from: null });
-    expect(s.session.from.tally.trained).toEqual({ ...before.session.from.tally.trained, melissae: 0 });
+    expect(s.session.from.tally.trained).toEqual({ ...before.session.from.tally.trained, melissae: 0, scouts: 0 });
   });
 
   it('plays on where it stood, every bee at a post, and its report reads', () => {

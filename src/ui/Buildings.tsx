@@ -26,12 +26,13 @@
  * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
  * they are.
  */
-import { DEFAULT_ORDERS, groundPlaces, leverReadout, permits, priorityReadout, PRIORITIES, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { DEFAULT_ORDERS, groundPlaces, hasPollen, leverReadout, permits, priorityReadout, PRIORITIES, shellOf, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
 import { KindMark } from './buildArt';
 import { HoneyMark } from './goodsArt';
+import { PollenMark } from './pollenArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
 import { Chevron, Upgrade } from './Upgrade';
@@ -49,7 +50,7 @@ export interface BuildingsProps {
   now: () => number;
 }
 
-const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa' };
+const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa', scouts: 'scout' };
 
 export function Buildings({ state: s, honey = s.honey, dispatch, now }: BuildingsProps) {
   const send = sender(s, dispatch, now);
@@ -57,7 +58,16 @@ export function Buildings({ state: s, honey = s.honey, dispatch, now }: Building
   const open = useSignal<BuildingKind | null>(null);
   return (
     <section class="group buildings" aria-label="Buildings">
-      <h2 class="section-head">Buildings</h2>
+      <h2 class="section-head">
+        Buildings
+        {hasPollen(shellOf(s)) && (
+          <span class="pollen-have goods-amount">
+            {figure(toNumber(s.pollen))}
+            <PollenMark />
+            <span class="visually-hidden"> pollen</span>
+          </span>
+        )}
+      </h2>
       <ul class="levers">
         {leverReadout(s).map((r) => (
           <Lever key={r.kind} s={s} honey={honey} r={r} send={send} open={open.value === r.kind} toggle={() => (open.value = open.value === r.kind ? null : r.kind)} />
@@ -68,9 +78,10 @@ export function Buildings({ state: s, honey = s.honey, dispatch, now }: Building
 }
 
 /** What a building's caste makes now, as its row reads it: `strike 5.4/s`; or why it makes nothing. */
-export function nowLine({ makes, unit, now, next, staff, kind, idle }: LeverReadout): string {
+export function nowLine({ makes, unit, now, next, staff, kind, idle, all }: LeverReadout): string {
   if (idle !== null) return idle === 'full' ? 'every wall stands' : 'no cell to wall yet';
   if (kind === 'armoury' && staff > 0 && next === 0) return 'the front holds';
+  if (kind === 'dance floor' && all === 0) return 'no pollen in reach';
   return `${makes} ${figure(now)}/${unit}`;
 }
 
@@ -97,8 +108,12 @@ export function nextLine(r: LeverReadout): string {
 /** The honey a second the caste's work takes now, the chandlers' alone: `takes 2.4 honey/s`; null while it takes none. */
 export const takesLine = ({ takes }: LeverReadout): string | null => (takes > 0 ? `takes ${figure(takes)} honey/s` : null);
 
-/** How many chandlers or melissae `All` is, where the front has work for fewer than there is room for; null where all is the room. */
-export const allLine = ({ all, room }: LeverReadout): string | null => (all === null || room === null || all >= room ? null : `All is ${fmt(D(all))} now, as the front has work for. Set a number to have more`);
+/** What there is work for a caste at, where that may be less than its room: the front, or for the scouts the pollen in their reach. */
+const worksAt = (kind: BuildingKind): string => (kind === 'dance floor' ? 'the pollen in reach' : 'the front');
+
+/** How many chandlers, melissae or scouts `All` is, where there is work for fewer than there is room for; null where all is the room. */
+export const allLine = ({ all, room, kind }: LeverReadout): string | null =>
+  all === null || room === null || all >= room ? null : all === 0 && kind === 'dance floor' ? 'All is none now: no pollen is in reach. Set a number to have more' : `All is ${fmt(D(all))} now, as ${worksAt(kind)} has work for. Set a number to have more`;
 
 /** A building's entry: what it has at the left, how many of its caste, and its next level on the button; and under them its caste's settings, once opened. */
 function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; r: LeverReadout; send: (intent: Intent) => void; open: boolean; toggle: () => void }) {
@@ -281,7 +296,7 @@ function Wanted({ s, r, caste, send }: { s: GameState; r: LeverReadout; caste: T
       mark={null}
       name="Wanted"
       tag={
-        <Tag s={s} label={r.all! < room ? `All the ${caste} the front has work for` : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
+        <Tag s={s} label={r.all! < room ? `All the ${caste} ${worksAt(r.kind)} has work for` : `All the ${caste} there is room for`} on={want === 'all'} reads disabled={permits(s, all) !== true || (want === 'all' && room === 0)} onClick={() => send(all)}>
           {words}
         </Tag>
       }

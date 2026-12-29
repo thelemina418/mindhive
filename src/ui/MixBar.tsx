@@ -20,6 +20,7 @@ export const MIX: readonly { caste: Caste; kind: BuildingKind }[] = [
   { caste: 'builders', kind: 'lodge' },
   { caste: 'chandlers', kind: 'chandlery' },
   { caste: 'melissae', kind: 'shrine' },
+  { caste: 'scouts', kind: 'dance floor' },
 ];
 
 export function MixBar({ state }: { state: GameState }) {

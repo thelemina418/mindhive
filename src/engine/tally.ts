@@ -8,7 +8,7 @@ import { ZERO, type Num } from './num';
 import { NO_CASTES, type ByCaste } from './hive-state';
 
 /**
- * The counts: the honey the workers `made`; the whole bees `hatched`, and the
+ * The counts: the honey the workers `made`, and the `pollen` scouts brought and cells taken gave; the whole bees `hatched`, and the
  * workers `trained` into each caste; the cell `levels` the builders
  * finished, and the Works they built; the wax laid and the honey it cost; the shell's surges sent; the husks
  * that struck and those of them that died on the wax; the cells the shell's husks took back, each with how many times (`lostTo`);
@@ -18,6 +18,7 @@ import { NO_CASTES, type ByCaste } from './hive-state';
  */
 export interface Tally {
   readonly made: Num;
+  readonly pollen: Num;
   readonly hatched: number;
   readonly trained: ByCaste;
   readonly levels: number;
@@ -37,6 +38,7 @@ export interface Tally {
 /** Nothing counted: a new attempt's tally. */
 export const NO_TALLY: Tally = {
   made: ZERO,
+  pollen: ZERO,
   hatched: 0,
   trained: NO_CASTES,
   levels: 0,

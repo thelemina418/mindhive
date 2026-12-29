@@ -67,7 +67,7 @@
 }
 
 /* What stands in the middle of a cell counting down keeps its place and size, faint behind the number; its corners are not in the way. */
-:is(.map, .map-key) .counting :is(.demon, .shell-heart, .beeline-end, .reliquary path) {
+:is(.map, .map-key) .counting :is(.demon, .shell-heart, .beeline-end, .flower, .reliquary path) {
   opacity: 0.3;
 }
 
@@ -104,4 +104,24 @@
 :is(.map, .map-key) .shell:not([data-reached]) .reliquary.jelly polygon {
   fill: color-mix(in srgb, var(--shell), white 48%);
   stroke: var(--on-honey);
+}
+
+/* A pollen cell: a flower in the mark colour of its ground, quiet past the scouts' reach, and in the hive's honey while they bring from it (`Flower`; #485). */
+:is(.map, .map-key) .flower :is(path, circle) {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .flower circle {
+  fill: var(--on-honey);
+}
+
+:is(.map, .map-key) .flower[data-pollen='far'] path {
+  fill: color-mix(in srgb, var(--shell), white 48%);
+}
+
+:is(.map, .map-key) .flower[data-pollen='worked'] path {
+  fill: var(--honey);
 }

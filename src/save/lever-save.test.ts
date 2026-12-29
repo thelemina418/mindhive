@@ -63,7 +63,7 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(loaded.combs).toEqual({});
     expect(loaded.buildings).toEqual(initialState().buildings);
     // Every bee a worker; Fecund and Viaticum, which began it on more, are gone (version 41).
-    expect(bees(loaded)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0 });
+    expect(bees(loaded)).toEqual({ total: 12, workers: 12, nurses: 0, builders: 0, soldiers: 0, chandlers: 0, melissae: 0, scouts: 0 });
     expect(loaded.honey).toEqual(D(160));
     expect(loaded.hive).toMatchObject({ played: 0, cellsTaken: 0 });
   });

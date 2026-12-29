@@ -138,7 +138,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 
 - **Pollen** is the hive's second resource, and lies only on her ground. **Pollen cells** are part of her layout, seen from the first tending: about one cell in seven, richer with depth, richest in ground off the road to her heart. *Played.*
 - **Scouts** bring pollen from her pollen cells within two of the hive's ground, without end while the cell is hers. Taking one wins a lump and ends its flow. *Played.*
-- Pollen is cleared by the swarm.
+- Pollen is cleared by the swarm. What the build settled is under **Made exact: pollen** (#485).
 - **Abilities.** At levels 5, 10 and 15, then every tenth level after (25, 35 and so on), a building offers two abilities and the player takes one, for this hive. The level counts as raised, without free levels. It is never swapped. An offer waits until it is taken; nothing is lost by raising the building further. *Agreed by the author, not played in this form: he played level 5 alone, with a swap.*
 - **The pair at a level is always the same**, so a player can plan for it. *Agreed.*
 - **Prices** *proposed*: a choice costs its generation's price, whatever else the hive has taken: 10 pollen at level 5, 40 at level 10, 160 at level 15, × 4 a generation. (Doubling with each ability taken priced the seventh at 320 and the eighth at 640.) On the played Samael these cover seven firsts, seven seconds and about five thirds.
@@ -329,9 +329,9 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | A building's level: price | 120 honey, × 3.5 a level |
 | A building's level: room | 5, × 1.36 a level |
 | A building's level: training | one bee in 20 s, ÷ 1.2 a level |
-| A building's level: each bee's work | × 1.08 (the Heart's × 1.155) |
+| A building's level: each bee's work | × 1.08 (the Heart's × 1.155, the Dance floor's × 1.05) |
 | Crowding | a quarter |
-| Cell's level | × 1.16 there; the Heart's, × 1.07 to every caste's work (× 1.16 to the melissae's) |
+| Cell's level | × 1.16 there; the Heart's, × 1.07 to every caste's work (× 1.16 to the melissae's, × 1.01 to the scouts') |
 | Pollen a scout brings | 0.0003/s × what the cell holds (3, × 1.08 a depth) |
 | Yields | ×8 on 5% of cells, ×4 on 13% |
 
@@ -1011,6 +1011,17 @@ From the author's play into Merops, 2026-12-28: past a million every amount was 
 - **A setting, Numbers**, beside the sheet: letters from a million to a decillion (`12.12M`, `340.13T`, then Qa, Qi, Sx, Sp, Oc, No and Dc) and scientific past it, which every game starts with, or scientific from a million (`1.21e7`) *(#616; #613 stopped at a trillion)*. Every amount follows it; no rule reads it. Starting over with the focus kept keeps it. The save is version 59.
 - **The bee count keeps both its decimals**, as honey's does, and its rate drops its tenths from a thousand a minute. From a million both rates are three figures (`+29.2Qi/s`).
 - **Its slot has two widths**: four digits, and from 10 000 bees the longest run of either way of writing. So it moves what follows once in a hive.
+
+### Made exact: pollen (#485)
+
+- **Where**: from Acherontia on. A shell's drawing may name its pollen cells, as Acherontia's does; on any other about one cell in seven holds it, by the map's seed. Never beside the Heart, nor where a demon, a deposit, a reliquary or the shell's heart is, so a cell says one thing. It is worked out from the map and never saved, so an attempt under way has it too.
+- **How much**: 3, × 1.08 a depth, × 2 on ground two cells or more off the road to the shell's heart. A cell taken wins what it holds.
+- **Scouts** fill the richest cells in reach first, three to a cell, and past that crowd them all. `All` is as many as those cells have places for. None is posted on the shell's ground: they stand at the Heart, and the cell shows them at work.
+- **Acherontia's regions**, as in the prototype: a Veiled shaft with a few Plain cells, a Stone neck and upper tine, a lower tine Veiled and then Shrouded and rich in pollen. The plain player takes it in 511 minutes of focus where it took 516.
+- **A level gives scouts less than other bees**, × 1.05, and the Heart's cell × 1.01. An ability's price is fixed and honey is not: at × 1.08 and × 1.07 the plain player ended Acherontia with 45 000 pollen, where every ability of three generations asks 1 470. It ends with about 4 000 now, has its first 10 within an hour, and 100 in about two.
+- **☿'s Queen power** is on offer once the Dance floor is met, as every lever's is.
+- **On the map**: a flower of five petals, quiet out of the scouts' reach, pale within it, honey while scouts bring from it. A scout is two wings. The hive's pollen stands over the buildings, at the right of their name, from Acherontia on.
+- **The return report** says what was brought and won: `Pollen · +13.5`.
 
 ## Order of building
 

@@ -50,6 +50,9 @@ function fieldFrom(shell: Shell, from: ReadonlySet<string>): Map<string, number>
   return field;
 }
 
+/** How far each cell of `shell` lies off the straight road to its heart, along the ground. */
+export const offRoad = (shell: Shell): ReadonlyMap<string, number> => fieldFrom(shell, roadOf(shell));
+
 /** Each shell's reliquaries as laid out, by seed: worked out once a seed. */
 const LAID = new WeakMap<Shell, Map<number, readonly string[]>>();
 

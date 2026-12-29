@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { advanceTo, bees, BUILDING_KINDS, posts, returnReport, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
+import { D } from '../engine/num';
 import { decode } from './codec';
 import { withPlanets } from './planet-migration';
 import { SAVE_VERSION } from './migrations';
@@ -40,7 +41,7 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
 
   it('keeps each building’s level, and takes it off its cell', () => {
     const s = load()!;
-    for (const kind of BUILDING_KINDS) expect(s.buildings[kind], kind).toEqual({ level: before.buildings[kind].level });
+    for (const kind of BUILDING_KINDS) expect(s.buildings[kind], kind).toEqual({ level: before.buildings[kind]?.level ?? 0 });
   });
 
   it('keeps the level of a building she held the cell of, which works again', () => {
@@ -49,7 +50,7 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
   });
 
   it('sends the builders under the buildings to the Heart, and leaves any other priority', () => {
-    expect(load()!.orders).toEqual({ ...before.orders, limit: null, priority: 'heart', queue: [] });
+    expect(load()!.orders).toEqual({ ...before.orders, limit: null, priority: 'heart', queue: [], wants: { ...before.orders.wants, scouts: 'all' } });
     expect(load(changed((x) => (x.orders.priority = 'front')))!.orders.priority).toBe('front');
   });
 
@@ -59,8 +60,9 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
     // The Works built are version 46's count (`works-save.test.ts`), and its raids are surges from 48 (`shell-words-save.test.ts`).
-    const none = ({ tally: { raids, ...tally }, ...kept }: any) => ({ ...kept, tally: { ...tally, surges: raids, works: 0 } });
-    expect(s.hive).toEqual(none(hive));
+    // Pollen and its scouts are version 60's (`pollen-save.test.ts`).
+    const none = ({ tally: { raids, trained, ...tally }, ...kept }: any) => ({ ...kept, tally: { ...tally, trained: { ...trained, scouts: 0 }, pollen: D(0), surges: raids, works: 0 } });
+    expect(s.hive).toEqual({ ...none(hive), trained: { ...hive.trained, scouts: 0 }, training: { ...hive.training, scouts: 0 } });
     expect(s.session).toEqual({ ...kept.session, from: none(from) });
   });
 
@@ -93,6 +95,6 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
 describe('version 44 of the save: the training queue is a list of the next bees (#521)', () => {
   it('empties a queue that ranked the castes, and keeps what is wanted of each', () => {
     const s = load(changed((x) => (x.orders.queue = ['melissae', 'soldiers'])))!;
-    expect(s.orders).toEqual({ ...before.orders, limit: null, priority: 'heart', queue: [] });
+    expect(s.orders).toEqual({ ...before.orders, limit: null, priority: 'heart', queue: [], wants: { ...before.orders.wants, scouts: 'all' } });
   });
 });

@@ -19,12 +19,13 @@ import { hasMagic } from './classes';
 import { worksOf } from './groundworks';
 import { showsHeroes } from './heroes';
 import { heroesWon } from './hero-trees';
+import { hasPollen } from './pollen';
 import { SHELLS, shellAt, shellOf, LAST_NAMED, type Shell } from './shells';
 import { BUILDING_KINDS } from './hive-state';
 import type { GameState } from './state';
 
 /** The concepts the Grimoire holds, in its order; the Opening is its first entry. */
-export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Comb', 'Work', 'Hero', 'Warrior', 'Architect', 'Matriarch', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Second hive', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
+export const CONCEPTS = ['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Stall', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Shrine', 'Dance floor', 'Pollen', 'Comb', 'Work', 'Hero', 'Warrior', 'Architect', 'Matriarch', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Class', 'Demon', 'Vepar', 'Amdusias', 'Valefor', 'Focalor', 'Halphas', 'Raum', 'Vinea', 'Propylaia', 'Lilith', 'Gamaliel', 'Samael', "A'arab Zaraq", 'Thagirion', 'Golachab', "Gha'agsheblah", 'Choronzon', 'Satariel', 'Ghagiel', 'Thaumiel', 'Numbered shells', 'Ladder', 'Royal jelly', 'Bounty', 'Reliquary', 'Completion', 'Swarm', 'Second hive', 'Mark', 'Queen power', 'Vow', 'Virtue', 'Achievement', 'Focus session', 'Breather', 'Habit', 'Planet level'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -68,6 +69,9 @@ const metDemons = (s: GameState, kind?: DemonKind): boolean => SHELLS.some((shel
 
 /** Whether `state` has met magic: a shell with it attempted, or opened, which never closes. */
 const metMagic = (s: GameState): boolean => hasMagic(shellOf(s)) || opens(s.ladder.defeats, 'gamaliel');
+
+/** Whether `state` has met pollen, as magic is met. */
+const metPollen = (s: GameState): boolean => hasPollen(shellOf(s)) || opens(s.ladder.defeats, 'samael');
 
 /** The shells after Propylaia, each with its own entry. */
 export type LaterShell = 'Lilith' | 'Gamaliel' | 'Samael' | "A'arab Zaraq" | 'Thagirion' | 'Golachab' | "Gha'agsheblah" | 'Choronzon' | 'Satariel' | 'Ghagiel' | 'Thaumiel';
@@ -173,6 +177,9 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   // Magic and the shell's classes of ground: from the first tending on a shell with them, or once one is opened, which never closes.
   Shrine: metMagic,
   Class: metMagic,
+  // Pollen, and the building its scouts are trained in, likewise.
+  'Dance floor': metPollen,
+  Pollen: metPollen,
 };
 
 /** Whether `concept` has appeared in `state`. */

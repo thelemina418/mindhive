@@ -29,8 +29,8 @@ describe('formatReport', () => {
       'Achievements held, each first held at · none',
       'Ground held at each credited hour from 0 · 4 · 9 · 11 · 12',
       'Ground changed hands each credited hour (counted, not judged) · 22 · 4 · 1',
-      'Building levels raised · heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0',
-      'Never raised · heart · nursery · lodge · armoury · chandlery · shrine',
+      'Building levels raised · heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 · dance floor 0',
+      'Never raised · heart · nursery · lodge · armoury · chandlery · shrine · dance floor',
       'Raised each tending · nothing · nothing · nothing · nothing',
       'Honey per second never fell to 0.',
       'No flat stretch over 3h.',
@@ -90,8 +90,8 @@ describe('formatReport', () => {
   });
 
   it('counts the building levels raised in every tending of every attempt', () => {
-    const lines = formatReport(report({ buys: [['armoury', 'nursery'], [], ['armoury'], ['heart', 'lodge', 'chandlery', 'shrine']] }), 0);
-    expect(lines).toContain('Building levels raised · heart 1 · nursery 1 · lodge 1 · armoury 2 · chandlery 1 · shrine 1');
+    const lines = formatReport(report({ buys: [['armoury', 'nursery'], [], ['armoury'], ['heart', 'lodge', 'chandlery', 'shrine', 'dance floor']] }), 0);
+    expect(lines).toContain('Building levels raised · heart 1 · nursery 1 · lodge 1 · armoury 2 · chandlery 1 · shrine 1 · dance floor 1');
     expect(lines.some((l) => l.startsWith('Never raised'))).toBe(false);
   });
 
@@ -176,8 +176,8 @@ describe('formatGrid', () => {
     ).toEqual([
       "| Seed | The Gate falls (set by play, pinned at 1:26:11) | Galleria falls (set by play, pinned at 4:16:15) | Braula falls (7:01 to 9:31) | Acherontia falls (11:42 to 15:51) | Merops falls (18:04 to 24:28) | Aethina falls (26:34 to 35:58) | Philanthus falls (38:03 to 51:30) | Mellivora falls (53:21 to 72:12) | Nosema falls (95:51 to 129:42) | Varroa falls (121:21 to 164:12) | Ursus falls (153:39 to 207:54) | Vespa falls (191:54 to 259:39) | Shell 11 falls (its own 1.15× to 1.55× Vespa’s) | Shell 11’s own time ÷ Vespa’s (1.15× to 1.55×) | The burst, supernal own times (under the 1.35× trend from Mellivora’s) | Achievements held (credited) | First ground, into each attempt (under 10 minutes) | First deposit taken, into each attempt (within the first session) | Honey at the first tending, of the cheapest level, each attempt (covers it) | Longest flat stretch, each attempt (at most 3h) | Tendings that could afford a level, each attempt (reported; the guardrail’s at least 3 in 4) | Flicker, each attempt (none) | Farming, jelly a credited hour retaken → next, each rung (the next better) | Queen powers bought | Building levels raised | Honey/s ever 0 | Changes of hands, busiest hour after the first (counted) | Nurses at the last fall | Imported start, falls (reported) |",
       '|' + ' --- |'.repeat(30),
-      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 4 | — | — |',
-      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 | no | 7 | — | — |',
+      '| 0 | 1:00:00 | 4:15:00 | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 0:48:00 | 3500 of 3000 | 0.8h | 4 of 4 | none | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 · dance floor 0 | no | 4 | — | — |',
+      '| 4 | 1:00:00 | never ✗ | never | never | never | never | never | never | never | never | never | never | never | — | — | none | 0:03:54 | 1:12:00 ✗ | 1500 of 3000 ✗ | 0.8h | 2 of 4 | 1 ✗ | — | Heart 0 · Nursery 0 · Lodge 0 · Armoury 0 · Chandlery 0 | heart 0 · nursery 0 · lodge 0 · armoury 0 · chandlery 0 · shrine 0 · dance floor 0 | no | 7 | — | — |',
     ]);
   });
 });

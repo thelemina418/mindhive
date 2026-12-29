@@ -310,6 +310,22 @@
 }
 
 /* A phone, or a short window: the rail lies along the map's top. */
+/* A short window: all six keep over the session's line. */
+@media (min-width: 48rem) and (max-height: 47.99rem) {
+  .works-rail {
+    gap: 0.1875rem;
+  }
+
+  .works-rail .work-pick {
+    height: 1.75rem;
+  }
+
+  .works-rail .work-mark {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .works-rail {
     width: auto;

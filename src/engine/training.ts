@@ -19,6 +19,7 @@ export interface Bees {
   readonly soldiers: number;
   readonly chandlers: number;
   readonly melissae: number;
+  readonly scouts: number;
 }
 
 /** Float error a whole bee forgives: a brood a hair short of a whole bee, by sums of hatches, counts it. */
@@ -39,8 +40,8 @@ export const bees = (state: Pick<GameState, 'hive'>): Bees => castesOf(state.hiv
 
 /**
  * How many of `caste` are wanted now: the number set, or all, and never past
- * its building's room. All the chandlers, or all the melissae, are no more
- * than the front has work for (`work`, from `frontWork`): past them a
+ * its building's room. All the chandlers, the melissae or the scouts are no more
+ * than there is work for (`work`, from `frontWork` and `scoutsFor`): past them a
  * chandler mostly waits at a wall that stands and a melissa crowds, a bee
  * kept from the soldiers and builders for little or nothing. A number set,
  * or a bee in the training queue, is asked for by name, and only the room

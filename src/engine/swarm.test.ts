@@ -123,7 +123,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.ladder.shell).toBe('gamaliel');
     // Back to what every attempt on Gamaliel starts with (#482).
     expect(b.honey).toEqual(D(780));
-    expect(Object.values(b.buildings).map((x) => x.level)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(Object.values(b.buildings).map((x) => x.level)).toEqual([1, 1, 1, 1, 1, 1, 0]);
     const lilith = swarmAt({ ...s, mark: 'lilith' });
     expect(lilith.buildings).toMatchObject({ armoury: { level: 1 }, chandlery: { level: 1 }, shrine: { level: 0 } });
     // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
@@ -146,7 +146,7 @@ describe('swarm by hand (spec 06, Swarm)', () => {
     expect(b.deeds).toEqual(s.deeds);
     // What is wanted and what is left of the training queue are kept (spec 09, The training queue), here two chandlers no building trains; the beeline is cleared, and the aim goes back to the one it was drawn over.
     expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
-    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['chandlers', 'chandlers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all' }, aim: 'heart', beeline: null });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['chandlers', 'chandlers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all', scouts: 'all' }, aim: 'heart', beeline: null });
   });
 });
 

@@ -28,7 +28,7 @@ describe('the buildings in the save', () => {
   });
 
   it('round-trips each building at its level exactly', () => {
-    const buildings = { heart: { level: 3 }, nursery: { level: 0 }, lodge: { level: 1 }, armoury: { level: 12 }, chandlery: { level: 2 }, shrine: { level: 0 } };
+    const buildings = { heart: { level: 3 }, nursery: { level: 0 }, lodge: { level: 1 }, armoury: { level: 12 }, chandlery: { level: 2 }, shrine: { level: 0 }, 'dance floor': { level: 4 } };
     const state: GameState = { ...played, buildings };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(JSON.parse(text).version).toBe(SAVE_VERSION);
@@ -54,8 +54,8 @@ describe('training in the save (spec 09, Bees)', () => {
   it('round-trips the bees trained, the next of each, what is wanted and the training queue exactly', () => {
     const state: GameState = {
       ...played,
-      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0, chandlers: 4, melissae: 2 }, queue: ['builders', 'chandlers', 'nurses', 'nurses'] },
-      hive: { ...played.hive, trained: { nurses: 2, builders: 1, soldiers: 0, chandlers: 3, melissae: 0 }, training: { nurses: 0.35, builders: 1, soldiers: 0, chandlers: 0.5, melissae: 0 } },
+      orders: { ...played.orders, wants: { nurses: 3, builders: 'all', soldiers: 0, chandlers: 4, melissae: 2, scouts: 0 }, queue: ['builders', 'chandlers', 'nurses', 'nurses'] },
+      hive: { ...played.hive, trained: { nurses: 2, builders: 1, soldiers: 0, chandlers: 3, melissae: 0, scouts: 0 }, training: { nurses: 0.35, builders: 1, soldiers: 0, chandlers: 0.5, melissae: 0, scouts: 0 } },
     };
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });

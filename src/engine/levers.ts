@@ -18,19 +18,19 @@ import { TUNING, type Lever } from './tuning';
 import { boundQueen } from './vows';
 
 /** The planet whose lever each building is. */
-const PLANET_OF: Readonly<Record<BuildingKind, Planet>> = Object.fromEntries(PLANETS.flatMap((p) => (TUNING.levers.planets[p] ? [[TUNING.levers.planets[p].building, p]] : []))) as Record<BuildingKind, Planet>;
+const PLANET_OF: Readonly<Record<BuildingKind, Planet>> = Object.fromEntries(PLANETS.map((p) => [TUNING.levers.planets[p].building, p])) as Record<BuildingKind, Planet>;
 
 /** The planet whose lever `kind` is. */
 export const planetOf = (kind: BuildingKind): Planet => PLANET_OF[kind];
 
 /** `kind`'s row of the table of levers. */
-export const leverOf = (kind: BuildingKind): Lever => TUNING.levers.planets[PLANET_OF[kind]]!;
+export const leverOf = (kind: BuildingKind): Lever => TUNING.levers.planets[PLANET_OF[kind]];
 
 /** The building that trains `caste`. */
 export const trainerOf = (caste: TrainedCaste): BuildingKind => BUILDING_KINDS.find((k) => leverOf(k).caste === caste)!;
 
-/** The planet's building, or null while its lever is not built. */
-export const buildingOf = (planet: Planet): BuildingKind | null => TUNING.levers.planets[planet]?.building ?? null;
+/** The planet's building. */
+export const buildingOf = (planet: Planet): BuildingKind => TUNING.levers.planets[planet].building;
 
 /** What the levels of `planet`'s Queen power held multiply its lever by (spec 09, What lasts): `queen.gives` a level, for good. */
 export const queenGives = (queen: Queen, planet: Planet): number => TUNING.queen.gives ** queen[planet];

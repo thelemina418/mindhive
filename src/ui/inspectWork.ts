@@ -4,7 +4,7 @@
  * whether a cell of the shell's falls (`sumOn`: strike and magic less what it
  * recovers), and a held cell's walls (`wallsOn`). Pure.
  */
-import { buildersNow, fallsIn, frontWalls, fullShellHold, HEART, isOpen, layingNow, posts, secondsAhead, shellOf, shellRecoveryOn, stoodOf, strikePlanOf, TUNING, unrestReadout, workerPlaces, type Between, type GameState } from '../engine/engine';
+import { buildersNow, fallsIn, frontWalls, fullShellHold, gatheringNow, HEART, isOpen, layingNow, posts, secondsAhead, shellOf, shellRecoveryOn, stoodOf, strikePlanOf, TUNING, unrestReadout, workerPlaces, type Between, type GameState } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import type { Mark } from './CasteMark';
 import { fallSpan } from './format';
@@ -68,23 +68,25 @@ const armsOn = (state: GameState, key: string) => {
   return front.find((c) => c.key === key) ?? deep.find((c) => c.key === key);
 };
 
-/** The bees at `key`: on a held cell its workers, its builders and its chandlers, and at the Heart its nurses and the melissae resting; on one of the shell's the two arms, where they reach. */
+/** The bees at `key`: on a held cell its workers, its builders and its chandlers, and at the Heart its nurses the melissae and the scouts; on one of the shell's the two arms, where they reach, and the scouts that fly to it. */
 export function crews(state: GameState, key: string): Crew[] {
   if (state.map.cells[key]?.side === 'hive') {
     const post = posts(state)[key];
     const built = buildersNow(state).find((b) => b.key === key)?.builders ?? 0;
-    const more: readonly (readonly [Mark, string, number])[] = [['builder', 'Builders', built], ['chandler', 'Chandlers', post?.chandlers ?? 0], ['nurse', 'Nurses', post?.nurses ?? 0], ['melissa', 'Melissae', post?.melissae ?? 0]];
+    const more: readonly (readonly [Mark, string, number])[] = [['builder', 'Builders', built], ['chandler', 'Chandlers', post?.chandlers ?? 0], ['nurse', 'Nurses', post?.nurses ?? 0], ['melissa', 'Melissae', post?.melissae ?? 0], ['scout', 'Scouts', post?.scouts ?? 0]];
     return [
       { caste: 'worker', name: 'Workers', n: post?.workers ?? 0, places: workerPlaces(stoodOf(state), key) },
       ...more.filter(([, , n]) => n > 0).map(([caste, name, n]): Crew => ({ caste, name, n, places: null })),
     ];
   }
   const at = armsOn(state, key);
-  if (at === undefined || at.barred || isOpen(state, key)) return [];
+  const gathering = gatheringNow(state).find((g) => g.key === key);
+  const scouts: Crew[] = gathering === undefined ? [] : [{ caste: 'scout', name: 'Scouts', n: Math.floor(gathering.scouts), places: TUNING.places.scouts }];
+  if (at === undefined || at.barred || isOpen(state, key)) return scouts;
   const { edges, melissae } = at;
   const soldiers: Crew = { caste: 'soldier', name: 'Soldiers', n: edges.reduce((n, e) => n + e.soldiers, 0), places: edges.reduce((n, e) => n + e.places, 0) };
   const magic: Crew = { caste: 'melissa', name: 'Melissae', n: melissae, places: TUNING.places.melissae };
-  return [...(edges.length > 0 ? [soldiers] : []), ...(state.hive.trained.melissae > 0 ? [magic] : [])];
+  return [...(edges.length > 0 ? [soldiers] : []), ...(state.hive.trained.melissae > 0 ? [magic] : []), ...scouts];
 }
 
 /** The places after the point that numbers up to `most` are summed to: none from a hundred, else one, and two below 1. */

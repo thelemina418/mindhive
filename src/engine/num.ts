@@ -158,3 +158,6 @@ export function perSecond(n: number): string {
   const tenths = Math.floor(n * 10 + 1e-6);
   return `${fmt(D(Math.floor(tenths / 10)))}${tenths % 10 === 0 ? '' : `.${tenths % 10}`}/s`;
 }
+
+/** A small amount, as pollen is: three figures under a thousand (`0.53`, `12.4`), and from there as `fmt` writes it. */
+export const fmtSmall = (d: Num): string => (d.gte(1000) ? fmt(d) : String(Number(d.toNumber().toPrecision(3))));

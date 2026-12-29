@@ -10,7 +10,7 @@
  * the shell's heart is taken (the hive settles, #400), are still; a pause
  * holds every motion where it is. Pure.
  */
-import { HEART, buildersNow, harvestOrderOf, hatchingNow, magics, posts, waxNow, workingNow, type GameState } from '../engine/engine';
+import { HEART, buildersNow, gatheringNow, harvestOrderOf, hatchingNow, magics, posts, waxNow, workingNow, type GameState } from '../engine/engine';
 
 /** What the hive is doing while it plays: the cells where work lands and honey is made, and whether bees hatch. Null while it does not play. */
 export interface Work {
@@ -20,6 +20,8 @@ export interface Work {
   readonly hatching: boolean;
   /** Whether wax is laid: the honey covers some. */
   readonly laying: boolean;
+  /** Whether the scouts bring pollen. */
+  readonly gathering: boolean;
   /** Whether the melissae work magic on a cell of the shell's. */
   readonly magic: boolean;
 }
@@ -32,7 +34,7 @@ export function workOf(state: GameState): Work | null {
   const each = workingNow(state).heart.each;
   const made = new Set<string>();
   for (const { key, worth } of harvestOrderOf(state)) if ((at[key]?.workers ?? 0) * worth * each > 0) made.add(key);
-  return { paused, built: new Set(buildersNow(state).map((b) => b.key)), made, hatching: hatchingNow(state) > 0, laying: waxNow(state).laid > 0, magic: Object.keys(magics(state)).length > 0 };
+  return { paused, built: new Set(buildersNow(state).map((b) => b.key)), made, hatching: hatchingNow(state) > 0, laying: waxNow(state).laid > 0, gathering: gatheringNow(state).length > 0, magic: Object.keys(magics(state)).length > 0 };
 }
 
 /** The motions a mark can be given, by what its bees do. */
@@ -49,6 +51,7 @@ export function motionOf(work: Work | null, m: { readonly caste: string; readonl
   if (m.caste === 'nurse') return work.hatching ? 'swell' : null;
   // One with no Shrine at work waits at the Heart, still.
   if (m.caste === 'melissa') return work.magic ? 'swell' : null;
+  if (m.caste === 'scout') return work.gathering ? 'bob' : null;
   return null;
 }
 

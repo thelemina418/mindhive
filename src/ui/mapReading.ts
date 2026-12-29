@@ -23,6 +23,9 @@ import {
   levelIn,
   neighbours,
   beelineInEffect,
+  flowersNow,
+  gatheringNow,
+  pollenHere,
   shellOf,
   secondsAhead,
   stepShare,
@@ -54,6 +57,9 @@ import { ABILITY_NAMES } from './heroWords';
 import { cellLine } from './inspect';
 import { counts, type Caste } from './marks';
 import { workName } from './workWords';
+
+/** How a pollen cell stands to the scouts: past their reach, in it, or worked by them now. */
+export type PollenReach = 'far' | 'near' | 'worked';
 
 /** One cell as the map draws it. What a side never carries is null, false or 0. */
 export interface CellReading {
@@ -88,6 +94,8 @@ export interface CellReading {
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
+  /** The pollen on a cell of the shell's (spec 09, Pollen), and the scouts bringing it; null elsewhere. */
+  readonly pollen: { readonly reach: PollenReach; readonly scouts: number } | null;
   /** The beeline's pennant: its last cell (spec 04, The beeline). */
   readonly pennant: boolean;
   /** Whether the pennant here is quiet: the aim is not the beeline, so it steers nothing (ADR 0025). */
@@ -206,6 +214,9 @@ export function readMap(state: GameState, still = false): MapReading {
     const at = reliquaryAt(state, key);
     return at === null || at.now ? null : at.ever ? 'honey' : 'jelly';
   };
+  const [pollen, near] = [pollenHere(state), new Set(flowersNow(state).map((f) => f.key))];
+  const gathering = new Map(gatheringNow(state).map((g) => [g.key, g.scouts]));
+  const pollenAt = (key: string): CellReading['pollen'] => (pollen.has(key) ? { reach: gathering.has(key) ? 'worked' : near.has(key) ? 'near' : 'far', scouts: gathering.get(key) ?? 0 } : null);
   const acting = slotReadouts(state).map((t) => ({ ability: t.ability, on: new Set(coveredBy(state, t)) }));
   const { breached } = actingNow(state);
   const stirred = shell.surges !== null && cells[shellHeart]?.side === 'shell' ? unrest(state) : 0;
@@ -248,6 +259,7 @@ export function readMap(state: GameState, still = false): MapReading {
       woken: held ? null : wakes(key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
+      pollen: held ? null : pollenAt(key),
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,
@@ -317,6 +329,8 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.comb !== null) out.push(`comb, level ${c.comb}`);
   if (c.reliquary !== null) out.push(c.reliquary === 'jelly' ? 'reliquary, royal jelly' : 'reliquary, honey');
+  if (c.pollen !== null) out.push(`pollen${c.pollen.reach === 'far' ? '' : ', in the scouts’ reach'}`);
+  if (c.pollen !== null && c.pollen.scouts > 0) out.push(`scouts bringing it ${atPlaces(Math.floor(c.pollen.scouts), TUNING.places.scouts)}`);
   if (c.reached && (c.reliquary !== null || (state.map.cells[key]?.yield ?? 1) > 1)) out.push('in reach');
   if (c.stirs !== null && map.unrest) out.push(`${c.stirs > map.unrest.steps ? 'raises' : 'lowers'} unrest to ${c.stirs}`);
   if (c.onBeeline !== null) out.push(`beeline, cell ${c.onBeeline}${c.pennant ? ', its end' : ''}${c.pennantQuiet ? ', not aimed at' : ''}`);
@@ -331,7 +345,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
   // Its soldiers, and how many of them stand in a line at an edge they strike across.
   const lines = map.edges.filter((e) => e.from === key && e.soldiers > 0 && (map.cells.get(e.to)?.strike ?? 0) > 0);
   const striking = lines.reduce((n, e) => n + e.soldiers, 0);
-  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'chandler', 'melissa'] as const) {
+  for (const caste of ['worker', 'builder', 'soldier', 'nurse', 'chandler', 'melissa', 'scout'] as const) {
     if (!post || post[caste] === 0) continue;
     if (caste !== 'soldier' || striking === 0) out.push(plural(post[caste], caste));
     else out.push(striking >= post.soldier ? `${plural(post.soldier, 'soldier')} striking across ${plural(lines.length, 'edge')}` : `${plural(post.soldier, 'soldier')}, ${striking} striking across ${plural(lines.length, 'edge')}`);

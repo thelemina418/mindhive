@@ -373,8 +373,8 @@
       "planet-mercury": {
         "role": "tertiary",
         "displayName": "Mercury's hue",
-        "canonical": "#e2752b",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#d9671e",
+        "note": "The scouts' fill and mark in the panel and on the strip (#485), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-moon": {
         "role": "tertiary",

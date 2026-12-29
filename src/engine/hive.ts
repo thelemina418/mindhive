@@ -20,6 +20,7 @@ import { achievementFactor, type DeedsOf } from './achievements';
 import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
+import { flowersNow, gatheringOn, type Gathering } from './pollen';
 import { regnumReach } from './regnum';
 import { boundQueen, vowBrood } from './vows';
 import type { Combs, GameState, Queen, Vows } from './state';
@@ -27,7 +28,7 @@ import { crowdDoes, laidFaster, NO_WORKS, stoodOf, workerPlaces, type Stood } fr
 
 export type { Bees } from './training';
 
-/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses and the melissae. */
+/** Bees posted on one cell, those crowding it among them: workers harvesting there, builders raising it, chandlers laying wax on it or idle (at the Heart), soldiers striking from it or waiting (at the Heart), and (at the Heart only) the nurses, the melissae and the scouts. */
 export interface Post {
   readonly workers: number;
   readonly chandlers: number;
@@ -35,6 +36,7 @@ export interface Post {
   readonly soldiers: number;
   readonly nurses: number;
   readonly melissae: number;
+  readonly scouts: number;
 }
 
 export { bees };
@@ -200,15 +202,15 @@ function shared(n: number, weights: readonly number[]): number[] {
  * Each cell's posted bees, whole: chandlers on the cells they lay wax on
  * (`layingNow`), those with none to lay at the Heart; workers in their
  * places and crowding the richest cells (`workersOn`); builders on the cells they raise, those crowding
- * among them (`builderPosts`); nurses and melissae at
+ * among them (`builderPosts`); nurses, melissae and scouts at
  * the Heart; soldiers on the held cells they strike across each edge from,
  * and soldiers with nothing to strike at the Heart. Cells with no one posted
  * are left out.
  */
 export function posts(state: GameState): Readonly<Record<string, Post>> {
   const out: Record<string, Post> = {};
-  const post = (key: string): Post => out[key] ?? { workers: 0, chandlers: 0, builders: 0, soldiers: 0, nurses: 0, melissae: 0 };
-  const { builders, nurses, melissae } = bees(state);
+  const post = (key: string): Post => out[key] ?? { workers: 0, chandlers: 0, builders: 0, soldiers: 0, nurses: 0, melissae: 0, scouts: 0 };
+  const { builders, nurses, melissae, scouts } = bees(state);
   // A worker called to arms is posted among those it works with.
   const called = calledNow(state);
   const soldiers = bees(state).soldiers + called.soldiers;
@@ -227,6 +229,8 @@ export function posts(state: GameState): Readonly<Record<string, Post>> {
   if (nurses > 0) out[HEART] = { ...post(HEART), nurses };
   // Melissae work from the Heart and never stand on the front.
   if (melissae > 0) out[HEART] = { ...post(HEART), melissae };
+  // Scouts fly from the Heart to the shell's pollen cells and back.
+  if (scouts > 0) out[HEART] = { ...post(HEART), scouts };
   const plan = strikePlanOf(state);
   let striking = 0;
   for (const c of [...plan.front, ...plan.deep]) {
@@ -292,3 +296,9 @@ export function cellHoneyRate(state: GameState, key: string): Num {
   const at = workersNow(state).find((c) => c.key === key);
   return at ? mul(madeAt(at), workingNow(state).heart.each) : D(0);
 }
+
+/** Where the hive's scouts bring pollen from now (`gatheringOn`): none while the Dance floor is unraised. */
+export const gatheringNow = (state: GameState): readonly Gathering[] => {
+  const floor = workingNow(state)['dance floor'];
+  return floor.level < 1 ? [] : gatheringOn(flowersNow(state), state.hive.trained.scouts, floor.each);
+};

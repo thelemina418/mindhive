@@ -10,9 +10,10 @@
  * to it, a line each. `inspectorLines` says all of it in words. The sum, the
  * bees and the walls are `inspectWork.ts`.
  */
-import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
 import { D, fmt, fmtRate, fmtSteady, fmtThree, perSecond, type Num } from '../engine/num';
 import { classLine } from './classWords';
+import { figure } from './figures';
 import { timer } from './format';
 import { ABILITY_NAMES } from './heroWords';
 import { countdown, crewLine, crews, mendsIn, sumLine, sumOn, wallsLine, wallsOn, type Crew, type Sum, type Walls } from './inspectWork';
@@ -161,6 +162,8 @@ function says(state: GameState, key: string): Row[] {
   if (then !== null) say(`${then.unrest > unrest(state) ? 'raises' : 'lowers'} unrest to ${then.unrest}`, `${then.size === 1 ? 'a husk' : `${then.size} husks`} every ${Math.ceil(then.every)} s`);
   const relic = reliquaryLine(state, key);
   if (relic !== null) say('reliquary', relic.replace(/^Reliquary · /, ''));
+  const pollen = side === 'shell' ? pollenHere(state).get(key) : undefined;
+  if (pollen !== undefined) say('pollen', pollenLine(state, key, pollen));
   if (scattered(state)) say('beeline scattered');
   // A cell of the beeline reads it (spec 04, The beeline): `beeline` · `6 cells · 2 taken · ends at depth 9`.
   if (beelineInEffect(state)?.cells.includes(key)) {
@@ -228,6 +231,13 @@ function second(state: GameState, key: string): Row | null {
   }
   const a = key === heartOf(shellOf(state)) ? unrestReadout(state) : null;
   return a === null ? null : { label: 'Unrest', value: `${a.unrest} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };
+}
+
+/** What a pollen cell gives: what its scouts bring an hour, or that it is past their reach; and what taking it wins: `12.4 an hour · 6.1 when taken`. */
+function pollenLine(state: GameState, key: string, holds: number): string {
+  const at = gatheringNow(state).find((g) => g.key === key);
+  const flow = at !== undefined ? [`${figure(3600 * at.brings)} an hour`] : flowersNow(state).some((f) => f.key === key) ? [] : ['past the scouts’ reach'];
+  return [...flow, `${figure(holds)} when taken`].join(' · ');
 }
 
 /** The side a card's plate is drawn for: the Heart, the hive's other cells, or the shell's. */

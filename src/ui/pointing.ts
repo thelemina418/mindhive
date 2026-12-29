@@ -19,6 +19,7 @@
  *   deposit:<cell>    that deposit
  *   chandlers    the cells they lay wax on
  *   melissae     the cells their magic wears
+ *   scouts       the pollen cells in their reach
  *   unrest        the cells its next surge would strike
  *   building:<kind>  where that building stands
  *   ability:<id>     the cells that Hero ability acts on
@@ -28,11 +29,11 @@
  * `rowsOn` are pure.
  */
 import { useSignal, type Signal } from '@preact/signals';
-import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, strikePlanOf, strikes, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
+import { BUILDING_KINDS, buildersNow, PRIORITIES, coveredBy, flowersNow, frontWalls, HEART, HERO_ABILITIES, heldDeposit, layingNow, leverOf, magics, strikePlanOf, strikes, type BuildingKind, type GameState, slotReadouts, stoodOf, workerPlaces, type Aim, type HeroAbilityId, type Priority, type Yield } from '../engine/engine';
 import { counts } from './marks';
 
 /** A row of the tending panel that acts on cells. */
-export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'aim' | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}` | `ability:${HeroAbilityId}`;
+export type Row = 'soldiers' | 'workers' | 'room' | 'nurses' | 'builders' | 'chandlers' | 'melissae' | 'scouts' | 'aim' | 'priority' | `priority:${Priority}` | 'unrest' | `building:${BuildingKind}` | `deposits:${Yield}` | `deposit:${string}` | `ability:${HeroAbilityId}`;
 
 /** What is pointed at: a cell of the map, a row of the panel, or nothing. */
 export type Pointed = { readonly cell: string } | { readonly row: Row } | null;
@@ -120,6 +121,8 @@ export function cellsOf(state: GameState, row: Row): string[] {
         return layingNow(state).map((l) => l.key);
       case 'melissae':
         return Object.keys(magics(state));
+      case 'scouts':
+        return flowersNow(state).map((f) => f.key);
       case 'unrest':
         return frontWalls(state).filter((w) => w.next).map((w) => w.key);
       default:
