@@ -117,16 +117,15 @@
   }
 }
 
-/* The figure is narrower than its column in a short window: the column gives the rest of the page what it doesn't use. */
+/* Wide and short: a little more width, so the Queen's powers stand on two lines with no word broken. */
 @media (min-width: 78rem) and (min-height: 37.5rem) and (max-height: 53.99rem) {
-  .crossroads-grid {
-    grid-template-columns: 14rem minmax(0, 1fr);
-    column-gap: 2rem;
-    max-width: 60rem;
+  .crossroads-grid,
+  .crossroads-page > .hives {
+    max-width: 64rem;
   }
 }
 
-/* Narrower too: a power is one line, and the way in under the powers takes the least it can. */
+/* Narrower: a power is one line, and the way in under the powers takes the least it can. */
 @media (min-width: 48rem) and (max-width: 77.99rem) and (min-height: 37.5rem) and (max-height: 48.5rem) {
   .crossroads-grid > .tree-group {
     padding-bottom: 0.375rem;

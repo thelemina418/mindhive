@@ -184,8 +184,10 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.root.querySelector('.crossroads-page')!.nextElementSibling!.classList.contains('swarm-foot')).toBe(true); // Outside what scrolls.
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(false);
     expect(next(app.root)).toEqual(['Acherontia', 'none', '120 royal jelly', 'none']);
-    // This hive is on the panel's head, against its shell.
-    expect(text(app.root.querySelector('.panel .versus b.against'))).toBe('Braula');
+    // This hive's shell is over it, and on the small Tree, where the next is ringed (#650).
+    expect(text(app.root.querySelector('.road-name'))).toBe('Braula');
+    expect(app.root.querySelector('.small-tree [data-small-at]')!.getAttribute('data-small-at')).toBe('gamaliel');
+    expect(app.root.querySelector('.small-tree .next')!.getAttribute('data-small-next')).toBe('samael');
     app.begin();
     expect(buttonNamed(app.root, 'Swarm')?.disabled).toBe(true);
   });

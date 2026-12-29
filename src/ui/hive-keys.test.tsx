@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { beelineReadout, buildingsHere, demonReadings, depthOf, HEART, heartOf, shellOf, strikePlanOf, type GameState } from '../engine/engine';
+import { untimedSession } from '../engine/climb.test-helper';
 import { D } from '../engine/num';
 import { nextStop, readKey, stopsOf, type Pressed } from './hiveKeys';
 import { toward } from './panelKeys';
@@ -214,6 +215,67 @@ describe('the panel and the Tree by keyboard (#556)', () => {
     await new Promise((r) => setTimeout(r, 40));
     expect(app.root.querySelector('.crossroads-page')).toBeNull();
     expect(at()).not.toBeNull();
+  });
+});
+
+describe('the keys that go somewhere (#650)', () => {
+  /** A shell passed and a session in the history: the crossroads, the Almanac and the Grimoire all there. */
+  const after = (): GameState => {
+    const s = rich();
+    return { ...s, history: untimedSession(s, 0, 10 * 60_000).history, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } };
+  };
+  const fell = () => playing(after());
+  const go = async (app: Playing, ...keys: readonly (readonly [string, KeyboardEventInit?])[]) => {
+    const seen: string[] = [];
+    for (const [key, more] of keys) {
+      await press(app, key, more);
+      await new Promise((r) => setTimeout(r, 40));
+      seen.push(app.view.value);
+    }
+    return seen;
+  };
+  const back: KeyboardEventInit = { shiftKey: true };
+
+  it('e goes round the screens, from any of them, and Shift the other way', async () => {
+    const app = fell();
+    expect(await go(app, ['e'], ['e'], ['e'], ['E', back], ['E', back])).toEqual(['almanac', 'grimoire', 'hive', 'grimoire', 'almanac']);
+    expect(document.activeElement?.textContent).toBe('Almanac');
+    expect(await go(app, ['m'])).toEqual(['hive']);
+    expect(at()).not.toBeNull();
+  });
+
+  it('q goes round the crossroads and the hive, and c to the crossroads from any screen', async () => {
+    const app = fell();
+    expect(await go(app, ['q'], ['q'], ['e'], ['c'], ['c'], ['e'], ['q'])).toEqual(['crossroads', 'hive', 'almanac', 'crossroads', 'hive', 'almanac', 'crossroads']);
+    expect(document.activeElement).toBe(app.root.querySelector('.crossroads-page button'));
+  });
+
+  it('a comma opens the Settings, and ? the keys, on any screen', async () => {
+    const app = fell();
+    await go(app, ['e'], [',']);
+    expect(document.querySelector('.settings')).not.toBeNull();
+    // Behind an open sheet no key goes anywhere.
+    expect(await go(app, ['e'])).toEqual(['almanac']);
+    await press(app, 'Escape');
+    await press(app, '?');
+    expect(sheet()!.textContent).toMatch(/Round the crossroads and the hives/);
+  });
+
+  it('none goes to what is not disclosed, and none of them draws or raises', async () => {
+    const app = playing(rich());
+    await press(app, 'd');
+    for (const k of ['q', 'e', 'c']) expect(await press(app, k), k).toBe(false);
+    expect([app.view.value, beeline(app)]).toEqual(['hive', []]);
+    await press(app, '?');
+    expect(sheet()!.textContent).not.toMatch(/crossroads and the hives|Grimoire/);
+  });
+
+  it('at the crossroads a digit raises nothing and p goes nowhere: the panel is not there', async () => {
+    const app = fell();
+    await go(app, ['c']);
+    const was = levels(app);
+    expect([await press(app, '1'), await press(app, 'p')]).toEqual([false, false]);
+    expect(levels(app)).toEqual(was);
   });
 });
 

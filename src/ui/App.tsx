@@ -38,6 +38,7 @@ import { copyDue } from './copies';
 import { HeroSheet } from './HeroSheet';
 import { RelicSheet, useRelics } from './RelicSheet';
 import { HiveKeys, toMap } from './HiveKeys';
+import { ScreenKeys } from './ScreenKeys';
 import { focusWorks, WorksRail } from './WorksRail';
 import { WorkCard } from './WorkCard';
 import { TakeDown } from './TakeDown';
@@ -80,7 +81,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * screen (#324). The Almanac holds the save controls, and
  * the Grimoire comes with it. From the first defeat the crossroads, where the next attempt is
  * planned in any tending (spec 06, Between shells; ADR 0027), is the hive screen's other view:
- * it takes the map's place, with the panel kept beside it (#504). In focus and a breather the hive is on screen, the map where it
+ * it takes the whole of the frame, the map's place and the panel's (#650). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
  * #386), the screen's one clock is the session's control's, and the
  * session's line along the map's foot fills. The mix of castes is a small bar
@@ -336,9 +337,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
             <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} tree={tree} open={keysOpen} />
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} onRelic={() => { heroOpen.value = null; relicOpen.value = true; }} />
-          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />
+          {/* Not at the crossroads, where the page may be about the other hive (#650). */}
+          {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />}
           {downAt.value !== null && (
             <TakeDown
               state={s}
@@ -353,6 +355,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           {inHand !== null && <HeldWork held={inHand} refused={pointing.mouse.value !== null && 'cell' in pointing.mouse.value && takes?.has(pointing.mouse.value.cell) !== true} onPutBack={() => (held.value = null)} />}
         </div>
       )}
+      <ScreenKeys state={s} dispatch={dispatch} now={now} view={view} screen={screen} tree={tree} almanac={almanac} second={second} onSecond={onSecond} open={keysOpen} settings={settingsOpen} />
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
       <Reports state={s} dispatch={dispatch} now={now} />
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}

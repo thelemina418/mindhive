@@ -8463,3 +8463,9 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: `Plan` is the Crossroads, with a signpost of its own at the left of the hives, honey once the hive may leave a shell banished. The `Map | Plan` switch is gone: a hive's cell opens its map, from the first shell banished. A slot with no hive in it opens the crossroads on the hive to begin. The page shows the one shell the hive is on and the next, and with a second slot which hive it is for. The Tree is a sheet it opens, each shell beside its sphere's power, the achievements at its foot; the sheet of sphere powers and the sheet of two hives are gone.
 
 **Looked at** at nine sizes from 320 to 1440 with one hive, an empty slot and two hives. With two at 1100 × 720 the page still scrolls 11 px.
+
+## The crossroads by themselves, and keys that go round (#650, 2026-12-29)
+
+**Built**: the tending panel is gone from the crossroads, so nothing is raised there by hand or by a digit, and the page has the window's width. The button to the Tree has the Tree drawn small on it, the shell the hive is on in its hue and the next ringed. `q` goes round the crossroads and the hives, `e` round the screens, `,` to the Settings, and with `c`, `m` and `?` they act on every screen.
+
+**Looked at** at 390, 1100, 1280, 1440 and 1920 wide with one hive, an empty slot and two hives; nothing scrolls from 1100 × 720.

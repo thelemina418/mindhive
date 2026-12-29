@@ -138,6 +138,38 @@ describe('the two at the crossroads (#648)', () => {
   });
 });
 
+describe('round the places by q (#650)', () => {
+  const press = async (app: Playing, key = 'q', shiftKey = false) => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }));
+    await settle();
+    app.pass(16);
+    return [app.view.value, state(app).ladder.shell].join(' ');
+  };
+
+  it('goes the way the row is drawn, swapping as it comes to the hive at rest', async () => {
+    const app = playing(withSecond(tended(), 'lilith'));
+    expect([await press(app), await press(app), await press(app), await press(app)]).toEqual(['hive lilith', 'crossroads lilith', 'hive gamaliel', 'hive lilith']);
+    expect(await press(app, 'Q', true)).toBe('hive gamaliel');
+    // In a session the two may not swap, so the one at rest is passed over.
+    focus(app);
+    app.pass(16);
+    expect([await press(app), await press(app)]).toEqual(['crossroads gamaliel', 'hive gamaliel']);
+  });
+
+  it('stops at an empty slot, which is the crossroads for the hive to begin, and goes on from there', async () => {
+    const app = playing(tended());
+    await openQueen(app);
+    await click(app, 'Second hive, 45 royal jelly');
+    await click(app, 'Close');
+    expect(planned(app)).toEqual(['Braula *', 'Second hive']);
+    await press(app);
+    await press(app);
+    expect(planned(app)).toEqual(['Braula', 'Second hive *']);
+    expect(await press(app)).toBe('crossroads gamaliel');
+    expect(planned(app)).toEqual(['Braula *', 'Second hive']);
+  });
+});
+
 describe('swapping', () => {
   it('is one press on the map’s line, or the key s, in tending and not in a session', async () => {
         const app = playing(withSecond(tended(), 'lilith'));
