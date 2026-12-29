@@ -1,8 +1,9 @@
 import type { Signal } from '@preact/signals';
-import { SHEETS, type Action, type GameState } from '../engine/engine';
+import { SHEETS, waitsFor, type Action, type GameState } from '../engine/engine';
 import { NUMBERS, type Numbers } from '../engine/num';
 import { FEEDBACK_FORM, version } from './about';
 import { Modal } from './Modal';
+import { SaveControls, type Saves } from './SaveControls';
 
 export interface SettingsProps {
   state: GameState;
@@ -10,6 +11,8 @@ export interface SettingsProps {
   open: Signal<boolean>;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** What the save's controls do. */
+  saves: Saves;
 }
 
 /** Each way of writing numbers, shown as one million and more reads in it. */
@@ -40,10 +43,11 @@ const SWITCH = ['on', 'off'] as const;
  * on (ADR 0024), light, dark or the system's; how numbers from a million up
  * are written (#613); the chime at a session's or breather's end; Overrun (a
  * planned session runs on past its length); and the hive screen's single keys
- * (`HiveKeys.tsx`; #524). None touches the hive. Under them, the feedback
+ * (`HiveKeys.tsx`; #524). None touches the hive. Then the save, folded
+ * (#657), its copies and the ways of starting over, and under it the feedback
  * form (#631) and the version to write on it (#632): the game sends nothing.
  */
-export function Settings({ state, open, dispatch, now }: SettingsProps) {
+export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
   if (!open.value) return null;
   const close = () => (open.value = false);
   const onOff = (on: boolean) => (on ? 'on' : 'off');
@@ -55,6 +59,7 @@ export function Settings({ state, open, dispatch, now }: SettingsProps) {
       <Row name="Chime" ways={SWITCH} chosen={onOff(!state.mute)} onPick={(way) => dispatch({ type: 'setMute', on: way === 'off', at: now() })} />
       <Row name="Overrun" ways={SWITCH} chosen={onOff(state.overrun)} onPick={(way) => dispatch({ type: 'setOverrun', on: way === 'on', at: now() })} />
       <Row name="Single keys" ways={SWITCH} chosen={onOff(state.keys)} onPick={(way) => dispatch({ type: 'setKeys', on: way === 'on', at: now() })} />
+      <SaveControls {...saves} credited={state.credited} now={now} locked={waitsFor(state, 'setPlan') !== null} onDone={close} />
       <div class="setting">
         <span>Feedback</span>
         <a href={FEEDBACK_FORM} target="_blank" rel="noopener noreferrer">

@@ -130,26 +130,6 @@ textarea {
   color: var(--soft);
 }
 
-.save {
-  padding: 0 1rem 2rem;
-}
-
-.save textarea {
-  display: block;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0.5rem 0;
-  font-family: monospace;
-}
-
-.save button + button {
-  margin-left: 0.5rem;
-}
-
-.save .note {
-  margin-left: 0.5rem;
-}
-
 /* A frozen tab (ADR 0009): the overlay covers the whole page and takes no layout space. */
 .elsewhere {
   position: fixed;

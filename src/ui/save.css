@@ -1,0 +1,73 @@
+/* The save in the Settings (`SaveControls.tsx`; #629, #657): a setting's row that opens on a copy as a file or as text, and on the ways of starting over. Imported after settings.css. */
+.save[open] {
+  padding-bottom: 0.75rem;
+}
+
+.save summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  min-height: 2.75rem;
+}
+
+/* The pointer underlines the name alone, not the readout after it. */
+.save summary:hover {
+  text-decoration: none;
+}
+
+.save summary:hover .name {
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 0.25em;
+}
+
+/* How much focus no copy of the save holds: a readout at the row's end, where the other rows have their ways; the quiet dot before it once a copy is worth taking. */
+.save .since {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.save summary[data-unseen] .since {
+  color: var(--ink);
+}
+
+.save summary[data-unseen] .since::before {
+  content: '\2022';
+  margin-right: 0.35em;
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.save div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.save textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.5rem 0;
+  font-family: monospace;
+}
+
+.save .aside {
+  margin: 0.5rem 0;
+  color: var(--soft);
+}
+
+/* Its question: under the Save buttons, below a faint rule. */
+.save .clear-save {
+  display: block;
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--rule);
+}
+
+.save .clear-save p {
+  margin: 0 0 0.625rem;
+}
