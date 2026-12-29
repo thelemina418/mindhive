@@ -55,7 +55,23 @@ export function fromParts(x: unknown): Num | null {
 }
 
 const THIN = ' ';
-const SCI_FROM = 1e6;
+/** Where an amount stops being written digit by digit. */
+const LONG_FROM = 1e6;
+
+/** The ways to write an amount from a million up (spec 09; #613): `scientific` (`1.21e7`), or `letters` for as long as one has a common name (`12.12M`, `340.13T`), then scientific. */
+export const NUMBERS = ['letters', 'scientific'] as const;
+export type Numbers = (typeof NUMBERS)[number];
+export const isNumbers = (value: unknown): value is Numbers => (NUMBERS as readonly unknown[]).includes(value);
+
+/** A million, a billion and a trillion, by their exponents. */
+const LETTERS = ['M', 'B', 'T'] as const;
+const LETTERS_END = 1e15;
+
+/** How amounts are written now: display alone, set by the screen from the player's setting before it draws. No rule reads it. */
+let written: Numbers = 'scientific';
+export const writeNumbers = (numbers: Numbers): void => {
+  written = numbers;
+};
 
 function plain(n: number): string {
   return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, THIN);
@@ -66,45 +82,49 @@ const FLOAT_MAX = new Decimal(Number.MAX_VALUE);
 
 /**
  * Mantissa truncated (never rounded up) to two decimals, trailing zeros
- * trimmed. The small slack absorbs float error from pow/log, so that a value
- * computed as 1.1999999999 still reads 1.2.
+ * trimmed unless `steady`. The small slack absorbs float error from pow/log,
+ * so that a value computed as 1.1999999999 still reads 1.2.
  */
-function mantissa(m: number): string {
-  const cents = Math.floor(m * 100 + 1e-6);
-  return String(cents / 100);
+function mantissa(m: number, steady: boolean): string {
+  const cents = Math.floor(m * 100 + 1e-6) / 100;
+  return steady ? cents.toFixed(2) : String(cents);
 }
 
-/** Formats a value below FLOAT_MAX. */
-function body(d: Num): string {
-  if (d.lt(SCI_FROM)) return plain(d.toNumber());
-  return `${mantissa(d.mantissa)}e${d.exponent}`;
+/** Formats a value below FLOAT_MAX, in letters where they are asked for and reach. */
+function body(d: Num, steady: boolean, numbers: Numbers): string {
+  if (d.lt(LONG_FROM)) return plain(d.toNumber());
+  if (numbers === 'letters' && d.lt(LETTERS_END)) {
+    const at = Math.floor(d.exponent / 3);
+    return `${mantissa(d.mantissa * 10 ** (d.exponent - 3 * at), steady)}${LETTERS[at - 2]}`;
+  }
+  return `${mantissa(d.mantissa, steady)}e${d.exponent}`;
 }
 
 /**
  * Display formatter for every economy value.
  * - below 1e6: plain digits grouped by thin spaces (`12 480`)
- * - up to e308: `1.23e45`
+ * - up to e308: `1.23e45`, or in letters to 1e15 where the player has them (`12.12M`)
  * - beyond: one `e` per exponent taken, then the exponent (`e1.2e308`, `ee1e12`)
  */
-export function fmt(d: Num): string {
-  if (d.lt(0)) return '-' + fmt(d.neg());
+export const fmt = (d: Num): string => write(d, false);
+
+function write(d: Num, steady: boolean): string {
+  if (d.lt(0)) return '-' + write(d.neg(), steady);
   let prefix = '';
   let v = d;
   while (v.gte(FLOAT_MAX)) {
     v = v.log10();
     prefix += 'e';
   }
-  return prefix + body(v);
+  return prefix + body(v, steady, prefix === '' ? written : 'scientific');
 }
 
 /**
- * A total that ticks in one place, as the top strip's honey does: `fmt`, but a
- * mantissa keeps both its decimals (`6.20e7`), so no tick makes it shorter
- * and moves what stands after it.
+ * A total that ticks in one place, as the top strip's honey and bees do:
+ * `fmt`, but a mantissa keeps both its decimals (`6.20e7`, `62.00M`), so no
+ * tick makes it shorter and moves what stands after it.
  */
-export function fmtSteady(d: Num): string {
-  return fmt(d).replace(/^(e*)(\d)(?:\.(\d+))?(?=e)/, (_, e: string, whole: string, part = '') => `${e}${whole}.${part.padEnd(2, '0')}`);
-}
+export const fmtSteady = (d: Num): string => write(d, true);
 
 /** A total against the gate it fills, `410 / 615` (spec 14, gates show progress). */
 export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(paid)} / ${fmt(D(threshold))}`;
@@ -115,7 +135,7 @@ export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(pai
  * From 1e6 it is `fmt`. Negative rates do not occur.
  */
 export function fmtRate(d: Num): string {
-  if (d.gte(SCI_FROM)) return fmt(d);
+  if (d.gte(LONG_FROM)) return fmt(d);
   const tenths = Math.floor(d.toNumber() * 10 + 1e-6);
   return `${plain(Math.floor(tenths / 10))}.${tenths % 10}`;
 }

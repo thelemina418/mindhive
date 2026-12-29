@@ -49,7 +49,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 58;
+export const SAVE_VERSION = 59;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -179,6 +179,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   56: (blob) => ({ ...blob, version: 57, state: withSecondSlot(blob.state) }),
   // 58 has each of two hives keep its slot (#611).
   57: (blob) => ({ ...blob, version: 58, state: withKeptSlots(blob.state) }),
+  // 59 brings the way numbers are written (#613): every older save keeps scientific.
+  58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'scientific' } : blob.state }),
 };
 
 /** The order's choices before version 23, when it was the push. */

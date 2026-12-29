@@ -32,5 +32,6 @@ export const keepingFocus = (from: GameState, game: GameState): GameState => ({
   mute: from.mute,
   keys: from.keys,
   sheet: from.sheet,
+  numbers: from.numbers,
   openingSeen: from.openingSeen,
 });

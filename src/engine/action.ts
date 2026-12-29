@@ -2,6 +2,7 @@
  * Every action the player (or the host) can apply. Each carries `at`, the
  * wall-clock ms it happened: the host passes time up to it first.
  */
+import type { Numbers } from './num';
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
 import type { Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, VowId, Want, WorkKind } from './state';
@@ -41,6 +42,8 @@ export type Action =
   | { readonly type: 'setKeys'; readonly on: boolean; readonly at: number }
   /** The sheet the game is drawn on: light, dark, or the system's setting (ADR 0024). */
   | { readonly type: 'setSheet'; readonly sheet: Sheet; readonly at: number }
+  /** How amounts from a million up are written (#613). */
+  | { readonly type: 'setNumbers'; readonly numbers: Numbers; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
