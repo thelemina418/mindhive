@@ -1,0 +1,139 @@
+// @vitest-environment happy-dom
+/** The Settings' sheet, opened under the map from the first screen on (spec 03, Settings and saves; #543), drawn through the App. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'preact';
+import { signal, type Signal } from '@preact/signals';
+import { App, type View } from './App';
+import { acted } from '../engine/cadence.test-helper';
+import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
+
+const MIN = 60_000;
+
+/** A new game on its first screen: the Opening seen, nothing begun, the Almanac not there yet. */
+const first = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+
+/** The App on the hive screen over a live state, every action applied to it. */
+async function playing(start: GameState = first()) {
+  const state: Signal<GameState> = signal(start);
+  const dispatch = (a: Action) => void (state.value = apply(state.value, a));
+  const root = document.createElement('div');
+  document.body.append(root);
+  const settle = () => new Promise((done) => setTimeout(done, 0));
+  render(
+    <App state={state} dispatch={dispatch} now={() => state.value.clock ?? 0} view={signal<View>('hive')} selected={signal(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />,
+    root,
+  );
+  const click = async (el: Element | null | undefined) => {
+    if (!el) throw new Error('no such control');
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle();
+  };
+  const sheet = () => document.querySelector('[role="dialog"][aria-label="Settings"]');
+  /** A setting's ways, each with whether it is the one chosen. */
+  const ways = (name: string) => {
+    const group = [...sheet()!.querySelectorAll('[role="group"]')].find((g) => document.getElementById(g.getAttribute('aria-labelledby')!)?.textContent === name)!;
+    return [...group.querySelectorAll('button')];
+  };
+  const app = {
+    root,
+    state,
+    sheet,
+    open: () => click([...root.querySelectorAll('.map-tools button')].find((b) => b.textContent?.trim() === 'Settings')),
+    close: () => click(sheet()?.querySelector('.settings-close')),
+    chosen: (name: string) => ways(name).filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent),
+    pick: (name: string, way: string) => click(ways(name).find((b) => b.textContent === way)),
+    ways: (name: string) => ways(name).map((b) => b.textContent),
+  };
+  await settle();
+  return app;
+}
+
+afterEach(() => {
+  document.body.innerHTML = '';
+  delete document.documentElement.dataset.sheet;
+});
+
+describe('the Settings (spec 03, Settings and saves; #543)', () => {
+  it('open from the first screen, before any session, and close again', async () => {
+    const app = await playing();
+    expect(app.root.querySelector('nav.views')).toBeNull();
+    expect(app.sheet()).toBeNull();
+    await app.open();
+    expect([...app.sheet()!.querySelectorAll('.setting > span:first-child')].map((e) => e.textContent)).toEqual(['Sheet', 'Numbers', 'Chime', 'Overrun', 'Single keys']);
+    await app.close();
+    expect(app.sheet()).toBeNull();
+  });
+
+  it('begin a new game on the light sheet, and draw the page on the one picked', async () => {
+    const page = document.documentElement;
+    const app = await playing();
+    await app.open();
+    expect(app.ways('Sheet')).toEqual(['light', 'dark', 'system']);
+    expect(app.chosen('Sheet')).toEqual(['light']);
+    expect(page.dataset.sheet).toBe('light');
+    await app.pick('Sheet', 'dark');
+    expect(app.chosen('Sheet')).toEqual(['dark']);
+    await vi.waitFor(() => expect(page.dataset.sheet).toBe('dark'));
+    // The system's setting decides once no sheet is marked.
+    await app.pick('Sheet', 'system');
+    expect(app.state.value.sheet).toBe('system');
+    await vi.waitFor(() => expect(page.dataset.sheet).toBeUndefined());
+  });
+
+  it('draw a loaded game on the sheet its save holds', async () => {
+    await playing({ ...first(), sheet: 'dark' });
+    await vi.waitFor(() => expect(document.documentElement.dataset.sheet).toBe('dark'));
+  });
+
+  it.each([
+    ['Chime', (s: GameState) => !s.mute],
+    ['Overrun', (s: GameState) => s.overrun],
+    ['Single keys', (s: GameState) => s.keys],
+  ])('turn %s, on in a new game, off and on', async (name, read) => {
+    const app = await playing();
+    await app.open();
+    expect(app.chosen(name)).toEqual(['on']);
+    await app.pick(name, 'off');
+    expect([app.chosen(name), read(app.state.value)]).toEqual([['off'], false]);
+    // Picking the way it stands at changes nothing.
+    await app.pick(name, 'off');
+    expect(read(app.state.value)).toBe(false);
+    await app.pick(name, 'on');
+    expect(read(app.state.value)).toBe(true);
+  });
+
+  it('hold the way numbers are written, in letters by default, and the strip follows the one picked (#613)', async () => {
+    const poor = first();
+    const app = await playing({ ...poor, honey: poor.honey.mul(0).add(12.5e6), hive: { ...poor.hive, brood: 2_500_000 } });
+    const figures = () => [...app.root.querySelectorAll('.top .ledger .figure')].slice(0, 2).map((f) => f.textContent);
+    await app.open();
+    expect(app.chosen('Numbers')).toEqual(['12.12M']);
+    expect(figures()).toEqual(['12.50M', '2.50M']);
+    expect(app.root.querySelector('.top [data-slot="bees"]')?.hasAttribute('data-long')).toBe(true);
+    await app.pick('Numbers', '1.21e7');
+    expect(app.state.value.numbers).toBe('scientific');
+    expect(figures()).toEqual(['1.25e7', '2.50e6']);
+  });
+
+  it('end a planned session at its length with Overrun off, and run it on with Overrun on', async () => {
+    for (const [way, mode] of [['off', 'tending'], ['on', 'focus']] as const) {
+      const app = await playing();
+      await app.open();
+      await app.pick('Overrun', way);
+      const begun = acted(app.state.value, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 });
+      expect(advanceTo(begun, 26 * MIN).session.mode).toBe(mode);
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('change nothing of the hive', async () => {
+    const app = await playing();
+    const hive = () => ({ map: app.state.value.map, life: app.state.value.hive, honey: app.state.value.honey, clock: app.state.value.clock, session: app.state.value.session });
+    const before = hive();
+    await app.open();
+    await app.pick('Sheet', 'dark');
+    await app.pick('Numbers', '1.21e7');
+    for (const name of ['Chime', 'Overrun', 'Single keys']) await app.pick(name, 'off');
+    expect(hive()).toEqual(before);
+  });
+});

@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { advanceTo, NO_TALLY, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { begunAgain, fakeStorage, KEY } from './store.test-helper';
+import { begunAgainUnsheeted, fakeStorage, KEY } from './store.test-helper';
 
 /** A first session on Lilith played out and dismissed, then a second begun and played 10 minutes: a tally counted, and a start kept with it. */
 function midSession(): GameState {
@@ -27,7 +27,7 @@ describe('version 20 of the save: the tally (#348)', () => {
     expect(state.hive.tally).not.toEqual(NO_TALLY);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v19(state) })).load()!;
     expect(loaded.hive.tally).toEqual(NO_TALLY);
-    expect(loaded).toEqual(begunAgain(state));
+    expect(loaded).toEqual(begunAgainUnsheeted(state));
   });
 
   it('writes at the version now, and round-trips a tally exactly', () => {

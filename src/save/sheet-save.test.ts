@@ -5,7 +5,7 @@ import { SAVE_VERSION } from './migrations';
 import { type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { saved } from '../engine/saved.test-helper';
-import { begunAgain, fakeStorage, KEY } from './store.test-helper';
+import { begunAgainUnsheeted, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 21 saved it: with no sheet. */
 const v21 = (state: GameState): string => {
@@ -18,7 +18,7 @@ describe('version 22 of the save: the sheet (ADR 0024)', () => {
     const state = saved(50);
     const loaded = createSaveStore(fakeStorage({ [KEY]: v21(state) })).load()!;
     expect(loaded.sheet).toBe('system');
-    expect(loaded).toEqual(begunAgain(state));
+    expect(loaded).toEqual(begunAgainUnsheeted(state));
   });
 
   it('keeps the sheet chosen across a save and a load', () => {

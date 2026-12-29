@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-/** The Almanac against spec 03 and the Settings beside its save controls (#241), drawn through the App. */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+/** The Almanac against spec 03, drawn through the App. */
+import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
@@ -57,7 +57,6 @@ const button = (root: Element, text: string) => [...root.querySelectorAll('butto
 
 afterEach(() => {
   document.body.innerHTML = '';
-  delete document.documentElement.dataset.sheet;
 });
 
 /** `played` with Writing ☽ (h1), 40 minutes of it today and an intention of 60. */
@@ -245,14 +244,11 @@ describe('an imported save of the game as built (ADR 0017)', () => {
   });
 });
 
-describe('nothing in the Almanac or Settings changes the hive', () => {
+describe('nothing in the Almanac changes the hive', () => {
   it('leaves the map, the hive’s life, honey and the clock as they were through every control', () => {
     const a = almanacOf(writing());
     const hive = () => ({ map: a.state.value.map, life: a.state.value.hive, honey: a.state.value.honey, clock: a.state.value.clock, session: a.state.value.session });
     const before = hive();
-    a.click(button(a.root, 'Overrun'));
-    a.click(button(a.root, 'Chime'));
-    a.click(button(a.root.querySelector('.settings [role="group"]')!, 'dark'));
     const name = a.root.querySelector<HTMLInputElement>('input[aria-label="New habit under Moon"]')!;
     name.value = 'Reading';
     name.dispatchEvent(new Event('input', { bubbles: true }));
@@ -268,94 +264,5 @@ describe('nothing in the Almanac or Settings changes the hive', () => {
     ]);
     expect(a.state.value.intentions).toMatchObject({ Venus: 30 });
     expect(hive()).toEqual(before);
-  });
-});
-
-describe('Settings (spec 03, Settings and saves)', () => {
-  it('sits beside the save controls, holding Overrun (on by default) and the chime', () => {
-    const { root } = almanacOf(played());
-    const settings = root.querySelector('.almanac section[aria-label="Settings"]')!;
-    expect(settings).not.toBeNull();
-    expect(settings.previousElementSibling?.matches('details.save')).toBe(true);
-    expect(button(settings, 'Overrun')?.textContent).toBe('Overrun · on');
-    expect(button(settings, 'Chime')?.textContent).toBe('Chime · on');
-  });
-
-  it('turns the chime off and on', () => {
-    const a = almanacOf(played());
-    a.click(button(a.root, 'Chime'));
-    expect(a.state.value.mute).toBe(true);
-    expect(button(a.root, 'Chime')?.textContent).toBe('Chime · off');
-    a.click(button(a.root, 'Chime'));
-    expect(a.state.value.mute).toBe(false);
-  });
-
-  it('turns the hive screen’s single keys off and on (#524)', () => {
-    const a = almanacOf(played());
-    expect(button(a.root, 'Single keys')?.textContent).toBe('Single keys · on');
-    a.click(button(a.root, 'Single keys'));
-    expect(a.state.value.keys).toBe(false);
-    a.click(button(a.root, 'Single keys'));
-    expect(a.state.value.keys).toBe(true);
-  });
-
-  it('holds the way numbers are written, in letters by default, and the strip follows the one picked (#613)', () => {
-    const rich = played();
-    const a = almanacOf({ ...rich, honey: rich.honey.mul(0).add(12.5e6), hive: { ...rich.hive, brood: 2_500_000 } });
-    const figures = () => [...a.root.querySelectorAll('.top .ledger .figure')].slice(0, 2).map((f) => f.textContent);
-    expect(button(a.root, '12.12M')?.getAttribute('aria-pressed')).toBe('true');
-    expect(figures()).toEqual(['12.50M', '2.50M']);
-    expect(a.root.querySelector('.top [data-slot="bees"]')?.hasAttribute('data-long')).toBe(true);
-    a.click(button(a.root, '1.21e7'));
-    expect(a.state.value.numbers).toBe('scientific');
-    expect(figures()).toEqual(['1.25e7', '2.50e6']);
-  });
-
-  it('holds the sheet beside them: the system’s by default, light or dark as picked, the one chosen pressed', () => {
-    const a = almanacOf(played());
-    const sheet = () => a.root.querySelector('.settings [role="group"]')!;
-    expect(a.root.querySelector(`#${sheet().getAttribute('aria-labelledby')}`)?.textContent?.trim()).toBe('Sheet');
-    const pressed = () => [...sheet().querySelectorAll('button')].map((b) => [b.textContent?.trim(), b.getAttribute('aria-pressed')]);
-    expect(pressed()).toEqual([['system', 'true'], ['light', 'false'], ['dark', 'false']]);
-    a.click(button(sheet(), 'dark'));
-    expect(a.state.value.sheet).toBe('dark');
-    expect(pressed()).toEqual([['system', 'false'], ['light', 'false'], ['dark', 'true']]);
-    a.click(button(sheet(), 'light'));
-    expect(a.state.value.sheet).toBe('light');
-    a.click(button(sheet(), 'system'));
-    expect(a.state.value.sheet).toBe('system');
-  });
-
-  it('draws the page on the sheet picked, and leaves the system’s setting to decide when none is', async () => {
-    const root = document.documentElement;
-    const a = almanacOf(played());
-    const sheet = () => a.root.querySelector('.settings [role="group"]')!;
-    expect(root.dataset.sheet).toBeUndefined();
-    a.click(button(sheet(), 'dark'));
-    await vi.waitFor(() => expect(root.dataset.sheet).toBe('dark'));
-    a.click(button(sheet(), 'light'));
-    await vi.waitFor(() => expect(root.dataset.sheet).toBe('light'));
-    a.click(button(sheet(), 'system'));
-    await vi.waitFor(() => expect(root.dataset.sheet).toBeUndefined());
-  });
-
-  it('draws a loaded game on the sheet its save holds, from the first screen', async () => {
-    almanacOf({ ...played(), sheet: 'dark' });
-    await vi.waitFor(() => expect(document.documentElement.dataset.sheet).toBe('dark'));
-  });
-
-  it('ends a planned session at its length with Overrun off, and runs it on with Overrun on', () => {
-    const a = almanacOf(played());
-    a.click(button(a.root, 'Overrun'));
-    expect(button(a.root, 'Overrun')?.textContent).toBe('Overrun · off');
-    a.state.value = acted(a.state.value, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: a.state.value.clock! });
-    a.pass(26 * MIN);
-    expect(a.state.value.session.mode).toBe('tending');
-    a.state.value = acted(a.state.value, { type: 'dismiss', at: a.state.value.clock! });
-    a.click(button(a.root, 'Overrun'));
-    expect(a.state.value.overrun).toBe(true);
-    a.state.value = acted(a.state.value, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: a.state.value.clock! });
-    a.pass(26 * MIN);
-    expect(a.state.value.session.mode).toBe('focus');
   });
 });

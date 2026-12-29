@@ -18,7 +18,7 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
 - Credited minutes go to the planet the session is given to, and to ☉ whatever it is.
 - The hive plays at ×1: one simulated second per credited second.
-- **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
+- **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. A gap of over 5 minutes in which the page was not running at all (a dead battery, a crash, a machine asleep) is hidden time too, though the page was last in view *(#509)*. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
 The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live. Viewing is never locked by the mode of play: once disclosed, the Hive, Almanac and Grimoire views open in focus, a paused focus and a breather as in tending, and a tending action inside a view is drawn disabled there.
 
@@ -119,6 +119,7 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 - *(#305, approved by the author on 2026-12-09: the first screen names Propylaia, not Lilith, and its Goal reads `Take Propylaia's heart`; spec 06, Propylaia, the threshold.)*
 - **The first screen** in this chunk holds six things: the map (the Heart, its first ground, its bees), Lilith's ground and her heart, the front, the honey count, the Goal, and `Begin focus`. Chunk 04 adds the orders, the seventh.
 - The Almanac and the Grimoire appear after the first session ends.
+- **The Settings** are there from the first screen *(#543)*: `Settings`, before `Keys` and `Fit` on the map's line, opens one sheet with the sheet the game is drawn on (light in a new game, dark, or the system's), how large numbers are written, the chime, Overrun and the single keys. The Almanac keeps the save controls.
 
 ## Almanac
 

@@ -10,7 +10,7 @@ import { fakeStorage } from '../save/store.test-helper';
 
 const MIN = 60_000;
 
-/** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
+/** The App drawn through a host on a fake clock: `pass` moves the clock on, a minute at a time as a page in view runs it, and renders a frame. */
 function play(initial: GameState = initialState()) {
   let t = 0;
   // The Opening seen: these tests begin on the first screen.
@@ -36,8 +36,8 @@ function play(initial: GameState = initialState()) {
     host,
     root,
     pass(ms: number) {
-      t += ms;
-      host.frame(t);
+      const end = t + ms;
+      for (; t < end; host.frame(t)) t = Math.min(end, t + MIN);
       draw();
     },
     redraw: draw,
@@ -118,10 +118,10 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it("enables nothing but the clock (pause), End, the map's Keys and Fit and, once disclosed, the screens", async () => {
+  it("enables nothing but the clock (pause), End, the map's Settings, Keys and Fit and, once disclosed, the screens", async () => {
     const app = await focusing('25 min');
-    // Keys and Fit are the view's, never a tending control: zoom and pan are never locked by the mode (#298).
-    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Keys', 'Fit']);
+    // Settings, Keys and Fit are the view's, never a tending control: zoom and pan are never locked by the mode (#298).
+    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Settings', 'Keys', 'Fit']);
     // The session's control holds the clock, the plan and End alone (#368): Begin focus and its plan's mark give their place to them.
     expect([...app.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     expect(app.root.querySelector('.plan')?.textContent).toBe('☽ Writing · 25 min');
@@ -129,7 +129,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     // A breather banked: it waits for tending, and is not drawn in the session.
     expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls gone (#386): viewing is never locked by the mode of play (#296, #301, #322).
-    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Keys', 'Fit']);
+    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Settings', 'Keys', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {

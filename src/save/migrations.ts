@@ -108,7 +108,7 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   19: (blob) => ({ ...blob, version: 20, state: withTally(blob.state) }),
   // 21 renames the orders' `capped` to `onlyUsable`, the tick box No more soldiers than the front can use (GLOSSARY.md, Room avoids "cap"): its value kept, under what is there.
   20: (blob) => ({ ...blob, version: 21, state: withOnlyUsable(blob.state) }),
-  // 22 brings the sheet (ADR 0024; #366): every older save follows the system's setting, as a new game does. A literal, as version 22 wrote it.
+  // 22 brings the sheet (ADR 0024; #366): every older save follows the system's setting, as a new game did then. A literal, as version 22 wrote it.
   21: (blob) => ({ ...blob, version: 22, state: isPlain(blob.state) ? { ...blob.state, sheet: 'system' } : blob.state }),
   // 23 names the push the aim and takes the rally marker in as its fourth choice (ADR 0025; #383).
   22: (blob) => ({ ...blob, version: 23, state: withAim(blob.state) }),

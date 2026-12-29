@@ -2,7 +2,7 @@
  * The sheet the page is drawn on (ADR 0024; #366). style.css gives every
  * colour its value on the light sheet and on the dark one, and follows the
  * system's setting (`prefers-color-scheme`) by itself; a sheet the player
- * picks in the Almanac's settings is set here on the root, over the system's.
+ * picks in the Settings is set here on the root, over the system's.
  */
 import type { Sheet } from '../engine/engine';
 

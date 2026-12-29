@@ -1,5 +1,5 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { advanceTo, apply, type Action, type GameState } from '../engine/engine';
+import { advanceTo, apply, TUNING, type Action, type GameState } from '../engine/engine';
 
 /**
  * The browser side of the engine. It owns the clock: it is told the wall-clock
@@ -23,14 +23,26 @@ export interface Host {
 }
 
 /**
+ * `state` brought up to wall-clock `now`. A gap longer than
+ * `TUNING.stopped` in a page last seen in view is one it was not running for,
+ * so it passes as hidden time does (#509): past the plan it is held, and the
+ * honesty report asks. The page then stands in view again.
+ */
+function caughtUp(state: GameState, now: number): GameState {
+  if (!state.visible || state.clock === null || now - state.clock <= TUNING.stopped * 1000) return advanceTo(state, now);
+  return apply(advanceTo({ ...state, visible: false }, now), { type: 'show', at: now });
+}
+
+/**
  * Starts the host at wall-clock `now`. A loaded state is first brought up to
  * `now`, so the gap since its last clock event (a tab closed mid-focus) passes
- * by the trust rules, classified by the presence it was saved with.
+ * by the trust rules, classified by the presence it was saved with, or as
+ * hidden where it is longer than a page in view ever leaves.
  */
 export function createHost(initial: GameState, now: number): Host {
-  const state = signal(advanceTo(initial, now));
+  const state = signal(caughtUp(initial, now));
   const catchUp = (to: number): void => {
-    state.value = advanceTo(state.value, to);
+    state.value = caughtUp(state.value, to);
   };
 
   return {
@@ -45,7 +57,7 @@ export function createHost(initial: GameState, now: number): Host {
       state.value = { ...next, clock: current.clock, credited: Math.max(current.credited, next.credited) };
     },
     restart(initial, now) {
-      state.value = advanceTo(initial, now);
+      state.value = caughtUp(initial, now);
     },
   };
 }

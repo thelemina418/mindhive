@@ -5,7 +5,7 @@ import { importBuilt } from './built-import';
 import { advance, advanceTo, initialState, NO_QUEEN, type GameState } from '../engine/engine';
 import { army, lastCell as lastCellOf, lastHeart, oneMoreOnShell } from '../engine/ground.test-helper';
 import { acted, habited } from '../engine/cadence.test-helper';
-import { begunAgain, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { begunAgainUnsheeted, BUILT_V30, fakeStorage, KEY } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 
 const MIN = 60_000;
@@ -54,7 +54,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.queen).toEqual(NO_QUEEN);
     expect(loaded.vow).toBe(0);
     // Version 19 begins the attempt again (#350).
-    expect(loaded).toEqual(begunAgain(ended));
+    expect(loaded).toEqual(begunAgainUnsheeted(ended));
   });
 
   it('records on each session in a version 8 history its habit’s planet, ☉ for none: no habit had been re-attuned', () => {
@@ -133,7 +133,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vow: 0, credited: 600, hero: 'every' }], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(30);
     // Version 37 begins the attempt again on Lilith, her defeat and bounty kept (#475).
-    expect(loaded).toEqual(begunAgain(fell));
+    expect(loaded).toEqual(begunAgainUnsheeted(fell));
   });
 
   it('round-trips a session’s start with its royal jelly', () => {

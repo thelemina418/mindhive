@@ -119,7 +119,7 @@ export function importBuilt(blob: Plain): GameState {
     history: historyOf(s.history, habits),
     plan: planOf(s.plan, habits),
     mute: s.mute === true,
-    // The game as built had one sheet: its import follows the system, as a new game does.
+    // The game as built had one sheet: its import follows the system.
     sheet: 'system',
     overrun: s.overrun !== false,
     deeds,

@@ -1,0 +1,38 @@
+# The pace tests (`npm run test:pace`), on every PR to master and by hand
+# (`gh workflow run pace.yml --ref <branch>`). The master ruleset requires
+# this job, by its name, `pace`.
+#
+# It is a workflow of its own so that a push to a branch makes no `pace` check
+# at all (#295): GitHub counts a skipped required check as passed, so while it
+# was a job of ci.yml, skipped on a push, a PR could merge without pace having
+# run on it (#429 did).
+#
+# It runs on GitHub's runners alone, free while the repo is public, and takes
+# minutes. It never reads PACE_RUNNER: a paid runner needs the owner's
+# sign-off (CLAUDE.md, Billed CI).
+name: pace
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run test:pace

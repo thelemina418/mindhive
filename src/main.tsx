@@ -47,6 +47,7 @@ import './ui/planet-levels.css';
 import './ui/report.css';
 import './ui/replay.css';
 import './ui/keys.css';
+import './ui/settings.css';
 import './ui/works.css';
 import './ui/heroes.css';
 import './ui/hero-page.css';

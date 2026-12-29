@@ -3,7 +3,7 @@
  * sheet, dark ink, honey and paint for the hive, each shell its own cold hue
  * (set on the map from sigils.ts). Every colour token is here, each with its
  * value on the light sheet and on the dark one. The sheet follows the system's
- * setting unless the player picks one in the Almanac's settings, which sets
+ * setting unless the player picks one in the Settings, which sets
  * `data-sheet` on the root (sheet.ts). `sheet.test.ts` holds every pair of
  * text and ground to WCAG AA on both sheets.
  */

@@ -1,4 +1,4 @@
-/* The Almanac's planets, their habits, Save and Settings. Tokens are on :root in style.css; the shared caption, bar and rule classes are in almanac.css, imported before this. */
+/* The Almanac's planets, their habits and Save. Tokens are on :root in style.css; the shared caption, bar and rule classes are in almanac.css, imported before this. */
 
 /*
  * The planets (spec 10, part 1): each a row of the panel's grammar
@@ -243,46 +243,13 @@
   padding: 0.5rem 0 0;
 }
 
-/* In one column the Save disclosure follows the planets, then Settings, above a history that only grows. */
+/* In one column the Save disclosure follows the planets, above a history that only grows. */
 .almanac .save {
   order: 1;
 }
 
-/* Settings: its label, then its toggles on one wrapping line, under a ruled line like Save's. */
-.almanac .settings {
-  order: 2;
-  position: relative;
-  padding: 0.5rem 0 0;
-}
-
-.almanac .settings h3 {
-  margin: 0 0 0.5rem;
-}
-
-.almanac .settings div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-/* The sheet and the numbers: a caption, then the ways as one segmented choice. */
-.almanac .settings .choice-setting {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.almanac .settings .choice-setting .name {
-  font-size: var(--caption);
-  font-weight: 500;
-  letter-spacing: var(--caption-track);
-  text-transform: uppercase;
-  color: var(--soft);
-}
-
 .almanac .log {
-  order: 3;
+  order: 2;
 }
 
 .almanac .save summary {
@@ -312,14 +279,13 @@
 }
 
 @media (min-width: 64rem) {
-  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Settings' row takes any height the history has over the rest, so Save and Settings sit under the planets whatever its length. */
+  /* The pair is centred in the screen, so a wide screen leaves even margins, not an empty right side (#326). Save's row takes any height the history has over the rest, so Save sits under the planets whatever its length. */
   .almanac {
     grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       'main log'
-      'save log'
-      'settings log';
+      'save log';
     justify-content: center;
     column-gap: 4rem;
     padding: 1.5rem 2rem 2rem;
@@ -335,11 +301,6 @@
 
   .almanac .save {
     grid-area: save;
-    align-self: start;
-  }
-
-  .almanac .settings {
-    grid-area: settings;
     align-self: start;
   }
 }
