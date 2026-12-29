@@ -88,7 +88,6 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     // Holds × the shell's place's entries in ladder.holds and ladder.growth (#308), Choronzon's × abyss.holds besides.
     const entry = (place: number) => TUNING.holds.shell * TUNING.ladder.holds[place + 1]! * TUNING.ladder.growth[place + 1]!;
     expect(TUNING.abyss.holds).toBe(1.3);
-    expect(base('ghagsheblah') / entry(6)).toBeCloseTo(1, 9);
     expect(base('choronzon') / entry(7)).toBeCloseTo(1.3, 9);
     expect(base('satariel') / entry(8)).toBeCloseTo(1, 9);
     expect(base('thaumiel') / entry(10)).toBeCloseTo(1, 9);

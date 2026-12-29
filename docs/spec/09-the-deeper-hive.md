@@ -734,7 +734,7 @@ From the author's short sessions on Samael, 2026-12-26.
 - **An upgrade may be given to the hive under way**, as an empty slot may be filled, but not to an ability while it acts. It stays to the swarm.
 - **A swarm lands with buildings standing**, as **What lasts** has it.
 - **Samael fell in 15 minutes** to the plain player, on numbers derived before this hive. It has numbers of its own now: 3:51 in 25-minute sessions, 3:25 in 15, 5:14 in 50, losing 4 to 21 cells. Its target is 5.5 hours, with ☿ still to come (#485).
-- **The shells past Samael hold a stand-in** until #490: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
+- **The shells past Samael hold a stand-in** *(those to Gha'agsheblah have numbers of their own since #489)*: each 1,000 times the last. With buildings standing on arrival the old holds fell in seconds, and one session ran up a hundred shells. The plain player takes A'arab Zaraq in about 4:40, Thagirion in 7 hours and Golachab in 9. The rule that Choronzon holds hardest of the named waits for #490.
 - **The game may be started over with the focus kept** (`keepingFocus`): time, planet levels, habits, history, plan, own lines and settings stay, and the hive and all it won goes.
 - **The save is version 51.** A second ability bought before is had for nothing now, so its 5 jelly come back; a fork bought is both upgrades.
 
@@ -1044,7 +1044,7 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
 - **A cell's class line** reads what it turns with Rams, and with melissae on it under Unveiling.
 - **Sphere powers** lists the seven buildings, each with the shell that lets it have both, once pollen is met.
 
-**What it does to the pace.** The plain player on Acherontia (the powers of a first arrival, 25-minute sessions): 511 → 331 minutes of focus. With one ability alone it takes:
+**What it does to the pace.** The plain player on Acherontia in 25-minute sessions, arriving with the powers its own climb has bought (most at level 3): 211 → 155 minutes of focus. The figures first given here, and the table, are of a hive with a level or two fewer of each *(found by #489)*: 511 → 331. They compare the abilities with one another, and say nothing of how long the shell lasts. With one ability alone that hive takes:
 
 | | One | Or |
 |---|---|---|
@@ -1059,6 +1059,38 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
 The second of every pair together: 399. A spread of ten minutes either way is noise.
 
 **Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little.
+
+### Made exact: the shells from Merops to Mellivora (#489)
+
+- **Their formations stand**, as approved in #304, and their demons where #454 drafted them. New are the classes of their ground, their pollen cells and their numbers. *The regions wait for the author's approval.*
+- **Each shell's road asks for both arms, in an order of its own.** Acherontia's is melissae, then soldiers.
+
+| Shell | The road to its heart | Off the road |
+|---|---|---|
+| **Merops** | the bar Stone, Veiled, then Bulwark | each chevron asks for the arm the bar beside it leaves idle: Veiled, Stone, Shrouded |
+| **Aethina** | the ring's south-west Veiled, its south Stone, its east Bulwark, the hollow Shrouded, and the ground beside the heart Guarded | the ring's broken north Stone, the bar's east end Veiled |
+| **Philanthus** | the zigzag's four legs Stone, Veiled, Bulwark, Shrouded | the bracket above Veiled, then Shrouded; the one below Stone, then Bulwark |
+| **Mellivora** | the bar in three lanes, Stone above, Veiled below, Plain and then Guarded between, so either arm leads; the rim Bulwark, the cup's floor Shrouded and then Stone; the far tooth Guarded, one cell wide | the near tooth Bulwark, the cup's far wall Shrouded |
+
+- **Guarded ground is new** to a region here: until now it was the hearts' alone. It asks for both arms at once.
+- **A few Plain cells stand in Philanthus's last trough.** With every cell of it Shrouded a whole depth stood or fell as one, and the plain player took no ground for three hours.
+- **Pollen** is drawn on about one cell in seven, the most of it off the road, and little where the hive comes only as the shell falls.
+- **Numbers**, first settings: base hold and growth a depth 100,000 × 4.7, 1,000,000 × 5.65, 10,000,000 × 6.3 and 100,000,000 × 5.6, each heart × 2.5. Each begins with 36 bees and 900 honey, as Acherontia does; it was 12 and 160.
+- **Their raids are their own.** Derived from Galleria's, a husk took 40 wax where Acherontia's took 3,000, and no cell was ever lost past it. The plain player loses 4 to 10 cells a shell now.
+- **Nosema and the shells past it are Plain**, with pollen by the seed and the stand-in's numbers, and can be played. Nosema falls in about 8 hours, sooner than Mellivora, until it has a design.
+
+**Pace** (the plain player climbing from a new game, 25-minute sessions, abilities taken, its focus on each shell alone):
+
+| Shell | Before | Now | `progression-map.md` |
+|---|---|---|---|
+| Merops | 2.9 h | 7.5 h | 7.5 h |
+| Aethina | 3.3 h | 10 h | 10 h |
+| Philanthus | 5.4 h | 15 h | 13.5 h |
+| Mellivora | 6.7 h | 16.3 h | 18 h |
+
+The longest it goes without taking ground is under two and a half hours, on Philanthus and Mellivora. In 50-minute sessions Merops and Aethina take about a quarter longer. Another roll of deposits moves a shell by up to a tenth.
+
+**To judge by playing**: whether a shell this long is wanted after Acherontia, which falls in under three hours; and whether Mellivora's one-cell tooth is a finish or a wall.
 
 ## Order of building
 

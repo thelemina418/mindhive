@@ -8344,6 +8344,16 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 
 **How it comes out**, if it does: the abilities lay their changes over the Hero's in one set (`Acting`, now `acting.ts`), which `play` and every readout already took. Emptying `CHANGES` stops all of them; without them the fields after `unhealed` in `Acting`, the files above and the `abilities` field of a hive go.
 
-**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. Shells before Acherontia do not move. No pin is re-recorded (#490).
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. *(Those powers were a level or two short of what its climb has bought by then: with them, 211 → 155, #489.)* Shells before Acherontia do not move. No pin is re-recorded (#490).
 
 **Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).
+
+## 489: the ground, pollen and numbers of the shells from Merops to Mellivora
+
+**Built**: regions and pollen for the four in `formations.ts`, with Guarded ground drawn as `g`; their numbers, start and raids in `TUNING.played`; Choronzon's formation and the supernal shells' moved to `formations-abyss.ts` for the file limit. The review sheet (`scripts/formations-sheet.ts`) draws a classed formation in the map's own grain, with its pollen and its first demons.
+
+**Tried**: Philanthus's last trough all Shrouded, which left the plain player at a standstill for three hours; and higher base holds with a gentler climb, which lengthened the standstills and not the shell.
+
+**Found**: tuning from a save with its Queen powers set by hand misjudges a shell, since a power's level is × 3 on its lever and a level fewer of each about triples the time. The four are tuned from the arrivals of one climb from a new game.
+
+**Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.5 hours of its own, Aethina 10, Philanthus 15, Mellivora 16.3, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).

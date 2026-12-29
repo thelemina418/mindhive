@@ -93,14 +93,14 @@ describe('the ladder’s TUNING keys (spec 06, Pace runner: `--override` works f
     vi.resetModules();
     const { applyOverrides: apply } = await import('./overrides');
     apply([
-      { path: 'ladder.growth.6', value: 1.25 },
-      { path: 'ladder.holds.4', value: 2 },
+      { path: 'ladder.growth.9', value: 1.25 },
+      { path: 'ladder.holds.10', value: 2 },
       { path: 'bounty.base', value: 20 },
       { path: 'queen.price', value: 7 },
     ]);
     const { bounty, initialState, queenReadout, shellById } = await import('../engine/engine');
-    expect(shellById('aarab-zaraq').holds.base).toBe(34_000);
-    expect(shellById('golachab').holds.growth).toBe(1.25);
+    expect(shellById('ghagiel').holds.base).toBe(34_000);
+    expect(shellById('satariel').holds.growth).toBe(1.25);
     expect(bounty(shellById('lilith'), [], {})).toBe(20);
     expect(queenReadout(initialState()).find((p) => p.planet === 'Venus')!.price).toBe(7);
   });

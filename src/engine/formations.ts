@@ -10,6 +10,7 @@
  * re-derives the holds against them.
  */
 import { drawn, flowers, regions, sites, type Formation } from './formation';
+import { PAST_THE_ABYSS } from './formations-abyss';
 import type { NamedShellId } from './shells';
 
 /**
@@ -154,7 +155,11 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '11,-5': 'malphas', '1,5': 'buer', '4,1': 'bael', '9,1': 'amdusias', '11,2': 'vepar', '6,-2': 'malphas', '2,2': 'buer', '3,3': 'buer', '13,6': 'bael', '9,-1': 'malphas', '9,-3': 'bael', '5,2': 'amdusias' }),
     filled: 5,
   },
-  /** The chevrons falling down a slanting bar: a bar rising from the Heart to the shell's heart, three chevrons hanging below it, each joined to it by one cell. */
+  /**
+   * The chevrons falling down a slanting bar: a bar rising from the Heart to the shell's heart, three chevrons hanging below it, each joined to it by one cell.
+   * The shell's regions (#489): Plain round the Heart, then the bar Stone, Veiled and Bulwark in turn, so soldiers, melissae and soldiers again lead the way;
+   * and each chevron asks for the arm the bar beside it leaves idle: the first Veiled, the second Stone, the last Shrouded. Most of the shell's pollen is in the chevrons.
+   */
   'aarab-zaraq': {
     ...drawn([
       '. . . . . . . . . . . . . . o o o @',
@@ -169,12 +174,42 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       ' . . o o o o',
       '. . . o o o',
     ]),
+    classes: regions([
+      '. . . . . . . . . . . . . . b b b @',
+      ' . . . . . . . . . . . v b b b b b',
+      '. . . . . . . . . v v v v b b b',
+      ' . . . . . . s v v v v v . . . u',
+      '. . . . s s s s v v v . . u . u u',
+      ' o o o s s s s . . . s . u u u u',
+      'H o o o s s . . s . s s . u u u',
+      ' o o . . . v . s s s s',
+      '. . . v . v v . s s s',
+      ' . . v v v v',
+      '. . . v v v',
+    ]),
+    pollen: flowers([
+      '. . . . . . . . . . . . . . o p o @',
+      ' . . . . . . . . . . . o o o o o o',
+      '. . . . . . . . . o o o o o o p',
+      ' . . . . . . o p o o o o . . . o',
+      '. . . . o o o o o o o . . o . p o',
+      ' o o o o o o p . . . o . o o o o',
+      'H o o o o o . . o . p o . o o p',
+      ' o o . . . p . o o o p',
+      '. . . o . o o . o o p',
+      ' . . p o o o',
+      '. . . o p o',
+    ]),
     // The shell's demon sites, a draft for the author (#454): the first Aeon's 5, then the 12 after them.
     demons: sites({ '9,1': 'valefor', '8,-2': 'malphas', '2,3': 'vepar', '14,-4': 'amdusias', '17,-5': 'bael',
       '15,-1': 'valefor', '5,-1': 'buer', '10,-3': 'bael', '11,0': 'amdusias', '3,4': 'malphas', '12,-4': 'buer', '7,2': 'vepar', '3,0': 'bael', '13,0': 'malphas', '5,2': 'amdusias', '17,-3': 'valefor', '11,-2': 'buer' }),
     filled: 5,
   },
-  /** The ring broken open with a bar through it: the bar from the Heart enters the ring, which is broken to the north-east, so the hive goes round it by the south; inside, the bar crosses the ring's hollow two cells wide, cut off from the ring's west side, the shell's heart at its middle and the two spikes across it. */
+  /**
+   * The ring broken open with a bar through it: the bar from the Heart enters the ring, which is broken to the north-east, so the hive goes round it by the south; inside, the bar crosses the ring's hollow two cells wide, cut off from the ring's west side, the shell's heart at its middle and the two spikes across it.
+   * The shell's regions (#489): the ring's south-west Veiled, its south Stone and its east Bulwark, then the hollow Shrouded, with the ground beside the shell's heart Guarded, which asks for both arms at once.
+   * The ring's broken north is Stone, for soldiers while melissae open the south, and the bar's east end Veiled; both lead nowhere and hold the most of its pollen.
+   */
   thagirion: {
     ...drawn([
       '. . . . . o o o o',
@@ -191,12 +226,46 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       ' . . . . o o o o o o o o',
       '. . . . . o o o o o o o',
     ]),
+    classes: regions([
+      '. . . . . s s s s',
+      ' . . . . s s s s s',
+      '. . . . s s',
+      ' . . . s s',
+      '. . . o s . u . . . u . . v',
+      ' o . o o . u . . . . u . v v . . v',
+      'H o o o . u u g @ g u u v v v v v v',
+      ' o . o o . u u g g u u . v v . . v',
+      '. . . o v . u . . . u . b b',
+      ' . . . v v . . . . . . b b',
+      '. . . . v v . . . . . s b',
+      ' . . . . v v v v s s s s',
+      '. . . . . v v v s s s s',
+    ]),
+    pollen: flowers([
+      '. . . . . o o o p',
+      ' . . . . o o p o o',
+      '. . . . o o',
+      ' . . . p o',
+      '. . . o o . p . . . o . . o',
+      ' o . o o . o . . . . o . o o . . p',
+      'H o o o . p o o @ o o o o o o p o o',
+      ' o . o o . o o o o o o . p o . . o',
+      '. . . o o . p . . . o . o o',
+      ' . . . o o . . . . . . p o',
+      '. . . . p o . . . . . o o',
+      ' . . . . o o p o o o o o',
+      '. . . . . o o o o p o o',
+    ]),
     // The shell's demon sites, a draft for the author (#454): the first Aeon's 6, then the 12 after them.
     demons: sites({ '7,5': 'focalor', '3,3': 'malphas', '4,6': 'valefor', '10,4': 'bael', '12,0': 'amdusias', '10,0': 'buer',
       '16,0': 'focalor', '9,-6': 'vepar', '6,-4': 'malphas', '5,1': 'buer', '6,-1': 'bael', '14,-1': 'malphas', '11,-2': 'valefor', '2,5': 'bael', '8,6': 'buer', '12,2': 'vepar', '2,1': 'amdusias', '10,-5': 'buer' }),
     filled: 6,
   },
-  /** The zigzag between two brackets: a zigzag two cells wide from the Heart to the shell's heart, a bracket above joined to it at its first peak and a bracket below joined at its last trough, each two cells deep. */
+  /**
+   * The zigzag between two brackets: a zigzag two cells wide from the Heart to the shell's heart, a bracket above joined to it at its first peak and a bracket below joined at its last trough, each two cells deep.
+   * The shell's regions (#489): each leg of the zigzag asks for the other arm, Stone, Veiled, Bulwark and Shrouded, with a few Plain cells in the last trough, where a whole depth of one class stood for hours.
+   * The bracket above is Veiled and then Shrouded, a long way round for melissae while soldiers cut the zigzag; the one below Stone and then Bulwark.
+   */
   golachab: {
     ...drawn([
       ' . . o o o o o o o o o o o o o',
@@ -215,12 +284,50 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       '. . o o o o o o o o o o o o o o',
       ' . . o o o o o o o o o o o o o',
     ]),
+    classes: regions([
+      ' . . v v v v v v v u u u u u u',
+      '. . v v v v v v v v u u u u u u',
+      ' . o . . . . . . . . . . . . . u',
+      '. . o o . . . . . . b b',
+      ' . o o o . . . . . v b b',
+      '. o o o o . . . . v v b b',
+      ' o o . o s . . . v v . b b',
+      'H o . . s s . . v v . . b b . . @',
+      ' o . . . s s . v v . . . b b . u u',
+      '. . . . . s v v v . . . . b u o u',
+      ' . . . . . s v v . . . . . o u o',
+      '. . . . . . v v . . . . . . u o',
+      ' . b . . . . . . . . . . . . . s',
+      '. . b b b b b b b s s s s s s s',
+      ' . . b b b b b b b s s s s s s',
+    ]),
+    pollen: flowers([
+      ' . . o o p o o o p o o p o o o',
+      '. . p o o o p o o o o p o o p o',
+      ' . o . . . . . . . . . . . . . o',
+      '. . o o . . . . . . o o',
+      ' . o o o . . . . . o p o',
+      '. o o p o . . . . o o o o',
+      ' o o . o o . . . o o . o o',
+      'H o . . o o . . o o . . o o . . @',
+      ' o . . . p o . o o . . . o o . o o',
+      '. . . . . o o o o . . . . o o p o',
+      ' . . . . . o p o . . . . . o o o',
+      '. . . . . . o o . . . . . . p o',
+      ' . o . . . . . . . . . . . . . o',
+      '. . o o o o o o o p o o o o p o',
+      ' . . o o o o o o o o o o p o o',
+    ]),
     // The shell's demon sites, a draft for the author (#454): the first Aeon's 8, then the 12 after them.
     demons: sites({ '12,-4': 'halphas', '5,-3': 'malphas', '6,2': 'focalor', '9,-1': 'bael', '13,1': 'amdusias', '5,4': 'valefor', '13,3': 'buer', '10,6': 'vepar',
       '8,-6': 'halphas', '12,0': 'malphas', '16,-7': 'buer', '4,-1': 'bael', '8,1': 'amdusias', '15,2': 'halphas', '12,-6': 'valefor', '4,6': 'buer', '11,-2': 'focalor', '18,-6': 'bael', '5,0': 'buer', '7,7': 'vinea' }),
     filled: 8,
   },
-  /** The cup under a bar, two teeth rising in it: a broad bar from the Heart, the cup hanging from its east end by one rim, two teeth rising from the cup's floor, the shell's heart at the tip of the far one. */
+  /**
+   * The cup under a bar, two teeth rising in it: a broad bar from the Heart, the cup hanging from its east end by one rim, two teeth rising from the cup's floor, the shell's heart at the tip of the far one.
+   * The shell's regions (#489): the bar in three lanes, Stone above, Veiled below and the middle Plain and then Guarded, so either arm leads along its own; the rim Bulwark, the cup's floor Shrouded and then Stone,
+   * and the far tooth Guarded, one cell wide, where the two arms must beat the last cells together. The near tooth is Bulwark and the cup's far wall Shrouded; both lead nowhere.
+   */
   ghagsheblah: {
     ...drawn([
       ' o o o o o o o o o o o o o o o o',
@@ -234,79 +341,34 @@ export const FORMATIONS: Readonly<Record<NamedShellId, Formation>> = {
       ' . . o o o o o o o o o o o o o',
       '. . o o o o o o o o o o o o o',
     ]),
+    classes: regions([
+      ' o o s s s s s s s s s s s s s s',
+      'H o o o o o o o o g g g g g g g g',
+      ' o o v v v v v v v v v v v v v v',
+      '. . . . . . . . . . . . . b b',
+      ' . . u u . . @ . . b . . . b b',
+      '. . u u . . g . . . b . . b b',
+      ' . . u u . . g . . b . . . b b',
+      '. . u u . . g . . . b . . b b',
+      ' . . b b s s s s u u u u b b b',
+      '. . b b b s s s s u u u u b b',
+    ]),
+    pollen: flowers([
+      ' o o p o o p o o o o o o o o p o',
+      'H o o o o o o o o o p o o o o o p',
+      ' o o o o o p o o o p o o o o p o',
+      '. . . . . . . . . . . . . o o',
+      ' . . o p . . @ . . p . . . o o',
+      '. . o o . . o . . . o . . o o',
+      ' . . o o . . o . . o . . . o o',
+      '. . o o . . o . . . o . . p o',
+      ' . . o o o p o o o o o p o o o',
+      '. . o o o o o p o o o o o o p',
+    ]),
     // The shell's demon sites, a draft for the author (#454): the first Aeon's 7, then the 12 after them.
     demons: sites({ '15,0': 'raum', '6,0': 'malphas', '10,1': 'focalor', '12,5': 'halphas', '6,7': 'valefor', '12,3': 'bael', '8,4': 'buer',
       '3,6': 'raum', '0,4': 'vepar', '9,-1': 'amdusias', '3,1': 'buer', '13,-1': 'bael', '9,8': 'raum', '11,7': 'amdusias', '1,8': 'vinea', '7,8': 'halphas', '-1,7': 'buer', '12,1': 'vepar', '4,-1': 'bael' }),
     filled: 7,
   },
-  /** The spiral that breaks into dashes as it unwinds (#308): a spiral two cells wide, two turns round the shell's heart from the Heart on its west edge, each turn walled from the next so the hive goes all the way round before it turns inward; the outer edge of the outer turn broken into dashes; a short dead end below the Heart. */
-  choronzon: drawn([
-    'o o o . o o o . o o o . o o o',
-    ' o o o o o o o o o o o o o o o',
-    'o o . . . . . . . . . . . o o',
-    ' o o . o o o o o o o o o . o .',
-    'o o . o o o o o o o o o . o o',
-    ' o o . o o . . . . . o o . o o',
-    'H o . o o . o o @ . o o . o .',
-    ' o . . o o . o o . . o o . o o',
-    'o . . o o . o o o o o o . o o',
-    ' . . . o o . o o o o o o . o .',
-    '. . . o o . . . . . . . . o o',
-    ' . . . o o o o o o o o o o o o',
-    '. . . o o . o o o . o o o o o',
-  ]),
-  /** The veil (#308): an arch over three bars and a ground line two cells deep, the Heart at the line's west end; the arch's east foot stands on the line, its west foot hangs short, so the hive walks the line east and comes back along the arch; the bars hang from its underside, the shell's heart at the foot of the middle one, longer and two cells wide. */
-  satariel: drawn([
-    ' . . . . . . o o o o o o o o o . . .',
-    '. . . o o o o o o o o o o o o o o o',
-    ' . . o o o o o o o o o o o o o o o o',
-    '. . o o . . o o . . o o . o o . o o',
-    ' . . o o . . o o . . o o . o o . o o',
-    '. . o o . . o o . . o o . o o . o o',
-    ' . . o o . . o o . . o o . o o . o o',
-    '. . o o . . o o . . o o . o o . o o',
-    ' . . o o . . . . . . o o . . . . o o',
-    '. . o o . . . . . . @ o . . . . o o',
-    ' . . . . . . . . . . . . . . . . o o',
-    '. . . . . . . . . . . . . . . . o o',
-    ' o . . . . . . . . . . . . . . . o o',
-    'H o o o o o o o o o o o o o o o o o',
-    ' o o o o o o o o o o o o o o o o o o',
-  ]),
-  /** The two horns over a point and a bar (#308): two horns from the west, each bent back on itself, meeting at a base; the Heart at the tip of the upper one, the lower a dead end; a run two cells wide east to the point, a ring of ground round one cell, then a run two cells wide up to the top of the bar, two cells wide, the shell's heart at its foot (48 deep). */
-  ghagiel: drawn([
-    ' o o o o o o o o o o o . . . o o o o o',
-    'H o o o o o o o o o o . . . o o . o o',
-    ' o . . . . . . . . o o . . . o o . o o',
-    '. . . o o o o o o o o . . . o o . o o',
-    ' . . . o o o o o o o o . . . o o . o o',
-    '. . . o o . . . . . . . o o o . . o o',
-    ' . . . o o o o o o o o o o . o . . o o',
-    '. . . o o o o o o o o o o o o . . o o',
-    ' . . . o o . . . . . . . . . . . . o o',
-    '. . . o o o o o o o o . . . . . . o o',
-    ' . . . o o o o o o o o . . . . . . o o',
-    '. . . . . . . . . o o . . . . . . o o',
-    ' o o o o o o o o o o o . . . . . . o o',
-    'o o o o o o o o o o o . . . . . . o o',
-    ' . . . . . . . . . . . . . . . . . o @',
-  ]),
-  /** The two rings yoked, one spike falling from the yoke, crossed once: the Heart on the upper ring, broken where the yoke would meet it; one cell joins the rings at the west, and the lower ring is cut beside it, so the hive goes round it to the yoke; the spike falls from the yoke two cells wide, crossed once, and turns back west under the rings to the shell's heart at its end (#308). */
-  thaumiel: drawn([
-    '. o o o o o o o o o o o o . . . . . .',
-    ' . o o o o o o o o o . o o . . . . . .',
-    '. o o . . . . . . . . H o . . . . . .',
-    ' . o o o o o o o o . . o . . . . . . .',
-    '. o o o o o o o o . . . . . o o o o .',
-    ' . o . . . . . . . . . o o o o o o o .',
-    '. o o . . o o o o o o o o . . . o o .',
-    ' . o o . . o o o o o o o o . . . o o .',
-    '. o o . . . . . . . . o o . o o o o o',
-    ' . o o o o o o o o o o o o . . . o o .',
-    '. o o o o o o o o o o o o . . . o o .',
-    ' . . . . . . . . . . . . . . . . o o .',
-    '. . . . . . . . . . . . . . . . o o .',
-    ' . . . . @ o o o o o o o o o o o o o .',
-    '. . . . o o o o o o o o o o o o o o .',
-  ]),
+  ...PAST_THE_ABYSS,
 };

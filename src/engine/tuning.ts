@@ -152,12 +152,18 @@ export const TUNING = {
    * times the rate; two Vepars add a husk each. An attempt on it starts with
    * the honey for three buildings and a second level of one of them. Samael
    * holds 20,000 × 2 a depth: with a power on every building, only as steep a climb lasts hours (a first setting, until ☿ is built).
+   * The four after it (#489) are first settings, to take the plain player what progression-map.md asks from the powers it arrives with: the steeper the
+   * climb the longer the shell, and a husk takes about what the chandlery there can meet.
    */
   played: {
     propylaia: { holds: { base: 1190, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
     lilith: { holds: { base: 3500, growth: 1.2, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 52, harder: 1.2, back: 0.5 } },
     gamaliel: { holds: { base: 4500, growth: 1.3, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 280, harder: 1.18, back: 0.5 } },
     samael: { holds: { base: 20000, growth: 2, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 3000, harder: 1.3, back: 0.5 } },
+    'aarab-zaraq': { holds: { base: 1e5, growth: 4.7, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 3e5, harder: 1.3, back: 0.5 } },
+    thagirion: { holds: { base: 1e6, growth: 5.65, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e7, harder: 1.3, back: 0.5 } },
+    golachab: { holds: { base: 1e7, growth: 6.3, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e8, harder: 1.3, back: 0.5 } },
+    ghagsheblah: { holds: { base: 1e8, growth: 5.6, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e9, harder: 1.3, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
    * Surges (spec 09, Push back): what every shell's past Gamaliel derive from
@@ -202,7 +208,7 @@ export const TUNING = {
    * × `numbered.step` more a place, and each grows by `numbered.growth` a
    * depth, gentler, since its heart lies deeper. Each
    * shell's hold beside the Heart is harder than the last's
-   * (`shells.test.ts`). Past Samael these stand in until #490: each place ×
+   * (`shells.test.ts`). Past Gha'agsheblah these stand in until #490: each place ×
    * 1,000, about what a bounty's powers multiply a hive by, or it would run up the ladder in one session.
    * What the shell's reliquaries pay in honey past Lilith is Lilith's × `prices^place`
    * (Lilith 0). Past Lilith its surges
