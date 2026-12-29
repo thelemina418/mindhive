@@ -1,71 +1,46 @@
 /**
- * The vows (spec 06, Vows): hardships the next attempt is bound to for a
- * larger bounty, taken and set aside in the bivouac once two shells have
- * fallen, and bound from leaving it until the swarm. Each is seen on the map:
- * Adamant's ground recovers faster (fewer notches), Unwalled's cells just taken start with no walls,
- * Ascesis starts and hatches a smaller brood. What each does is read here, so
- * `play`, leaving the bivouac and the readouts share one rule. Pure.
+ * What the vow is (spec 09, Made exact: one vow, in rising levels; #623): a
+ * hardship taken on a shell already banished, at the level after the highest
+ * the shell has fallen under, from I to VI. Each level keeps the rules of
+ * those below it, adds one of its own, and has the shell hold as the one that
+ * many places up the ladder does (`underVow` in `shells.ts`). Each pays once
+ * a shell, by itself (`vowBounty` in `ladder.ts`). None takes anything the
+ * player has. Taking it is `vow-taking.ts`'s. Pure.
  */
+import type { ShellId } from './shells';
 import { TUNING } from './tuning';
-import { inBivouac, VOWS, type GameState, type VowId } from './state';
+import type { Defeat, GameState } from './state';
 
-/** Whether `vow` is one of the vows. */
-export const isVowId = (vow: unknown): vow is VowId => (VOWS as readonly unknown[]).includes(vow);
+/** The vow's rules, the first level's first: more demons, unrest that starts higher, ground that recovers faster, more demons again with every sleeper awake, ground taken bare of wax, and demons that come back. */
+export const VOW_RULES = ['demons', 'unrest', 'recovery', 'awake', 'bare', 'returns'] as const;
+export type VowRule = (typeof VOW_RULES)[number];
 
-/** Whether the bivouac shows the vows: at least two shells defeated, counted once each. */
-export const showsVows = (state: GameState): boolean => new Set(state.ladder.defeats.map((d) => d.shell)).size >= 2;
+/** The highest level: a rule each. */
+export const VOW_LEVELS: number = VOW_RULES.length;
 
-/** The vows the attempt now is bound to, or in the bivouac those taken for the next. */
-export const vowsNow = (state: GameState): readonly VowId[] => state.bivouac?.vows ?? state.vows;
+/** Whether a vow at `level` has `rule`. */
+export const vowHas = (level: number, rule: VowRule): boolean => level > VOW_RULES.indexOf(rule);
 
-/** Whether `vow` may be taken now: in the bivouac, the vows shown, and not taken yet. */
-export const mayTakeVow = (state: GameState, vow: VowId): boolean => inBivouac(state) && showsVows(state) && !state.bivouac.vows.includes(vow);
+/** The demons a vow at `level` stands past the shell's own: `vows.demons` for each of the two rules that bring more. */
+export const vowDemons = (level: number): number => TUNING.vows.demons * (['demons', 'awake'] as const).filter((r) => vowHas(level, r)).length;
 
-/** Whether `vow` may be set aside now: in the bivouac, and taken. Once the bivouac is left it is bound until the swarm. */
-export const maySetAsideVow = (state: GameState, vow: VowId): boolean => inBivouac(state) && state.bivouac.vows.includes(vow);
+/** The steps a vow at `level` starts the shell's unrest higher by. */
+export const vowUnrest = (level: number): number => (vowHas(level, 'unrest') ? TUNING.vows.unrest : 0);
 
-/** `state` with `vow` taken for the next attempt, in the panel's order. */
-export function takeVow(state: GameState, vow: VowId): GameState {
-  if (!mayTakeVow(state, vow)) return state;
-  const vows = VOWS.filter((v) => v === vow || state.bivouac!.vows.includes(v));
-  return { ...state, bivouac: { ...state.bivouac!, vows } };
+/** What a vow at `level` multiplies the shell's recovery by. */
+export const vowRecovery = (level: number): number => (vowHas(level, 'recovery') ? TUNING.vows.recovery : 1);
+
+/** Whether Plan shows the vow: any shell banished, since it is taken on one. */
+export const showsVows = (state: Pick<GameState, 'ladder'>): boolean => state.ladder.defeats.length > 0;
+
+/** The highest level of the vow `shell` has fallen under among `defeats`: 0 with none, null where it has never fallen. */
+export function vowKept(defeats: readonly Defeat[], shell: ShellId): number | null {
+  const fell = defeats.filter((d) => d.shell === shell);
+  return fell.length === 0 ? null : Math.max(...fell.map((d) => d.vow));
 }
 
-/** `state` with `vow` set aside. */
-export function setAsideVow(state: GameState, vow: VowId): GameState {
-  if (!maySetAsideVow(state, vow)) return state;
-  return { ...state, bivouac: { ...state.bivouac!, vows: state.bivouac!.vows.filter((v) => v !== vow) } };
+/** The level the vow would be at on `shell` now: one past the highest it has fallen under; 0 where it has never fallen, and once every level has been kept. */
+export function vowNext(defeats: readonly Defeat[], shell: ShellId): number {
+  const kept = vowKept(defeats, shell);
+  return kept === null || kept >= VOW_LEVELS ? 0 : kept + 1;
 }
-
-/** What `vows` multiply the bounty by: `vows.bounty` each. */
-export const vowBounty = (vows: readonly VowId[]): number => TUNING.vows.bounty ** vows.length;
-
-/** What `vows` multiply the shell's recovery by: Adamant's `vows.recovery`, else 1. */
-export const vowRecovery = (vows: readonly VowId[]): number => (vows.includes('adamant') ? TUNING.vows.recovery : 1);
-
-/** Whether a cell the hive has just taken starts with no walls: under Unwalled (spec 06, Vows; ADR 0023). */
-export const unwalled = (vows: readonly VowId[]): boolean => vows.includes('unwalled');
-
-/** What `vows` multiply the brood by, at the start and in the hatching: Ascesis's `vows.brood`, else 1. */
-export const vowBrood = (vows: readonly VowId[]): number => (vows.includes('ascesis') ? TUNING.vows.brood : 1);
-
-/** One vow as the bivouac's panel reads it: its name, what it does, whether it is taken, and what it multiplies the bounty by. */
-export interface VowReadout {
-  readonly vow: VowId;
-  readonly name: string;
-  readonly effect: string;
-  readonly taken: boolean;
-  readonly bountyFactor: number;
-}
-
-const NAMES: Readonly<Record<VowId, string>> = { adamant: 'Adamant', unwalled: 'Unwalled', ascesis: 'Ascesis' };
-
-const EFFECTS: Readonly<Record<VowId, () => string>> = {
-  adamant: () => `shell recovery ×${TUNING.vows.recovery}`,
-  unwalled: () => 'no walls on a cell just taken',
-  ascesis: () => `brood ×${TUNING.vows.brood}`,
-};
-
-/** Every vow, in `VOWS`' order, as the bivouac shows it (spec 06, Pure readouts). */
-export const vowReadout = (state: GameState): readonly VowReadout[] =>
-  VOWS.map((vow) => ({ vow, name: NAMES[vow], effect: EFFECTS[vow](), taken: vowsNow(state).includes(vow), bountyFactor: TUNING.vows.bounty }));

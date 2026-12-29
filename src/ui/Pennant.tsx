@@ -1,9 +1,9 @@
 /**
- * The pennant (ADR 0025, Push becomes Aim): the rally marker's sign, a small
- * drawn flag on a staff, before the word on every control that sets the
- * marker. It is drawn in the ink of the words beside it and says nothing by
+ * The pennant (ADR 0025, Push becomes Aim): the beeline's sign, a small
+ * drawn flag on a staff, before the word on every control that draws or
+ * aims along the beeline (spec 04, The beeline). It is drawn in the ink of the words beside it and says nothing by
  * itself: the control's word names it. `PENNANT` is the same figure's line,
- * for the map's rally marker, which places it in its cell itself
+ * for the pennant on the beeline's last cell on the map, which places it in its cell itself
  * (`frontArt.tsx`).
  */
 

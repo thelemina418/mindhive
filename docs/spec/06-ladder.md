@@ -1,5 +1,15 @@
 # 06: The ladder (framework)
 
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: the Tree is there from the start, and a shell is banished, with new words for its alarm and raids (built by #532). Habits are no longer re-attuned; #531 took that out of here.
+
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: Propylaia's place, formation, look and first screen; the Tree; the swarm, completion and reliquaries (Between shells); Redeemed spheres; Regnum.
+> - **Replaced by spec 09** (built by #480): the four Queen powers, by one a lever; what a vow pays, and that it is taken only on a shell already beaten, for one attempt; the vows' part in a reliquary and a completion; every virtue but Regnum. The act called scouting is called marking, here too.
+> - **Replaced by one vow** (#623; spec 09, **Made exact: one vow, in rising levels**): the three vows and Legion, their levels and how those open. What is said of them here is history.
+> - **Taken out by #474**: the kit, Temenos, every virtue but Regnum, and the paths' virtues as built, with their sections here. A vow, a bounty and jelly still work as **Between shells** and **Vows** say.
+> - **Parked** (`docs/design/parked.md`): Aeons, Arcana and instincts, The paths' virtues, Demons in the Aeons. Nothing of them is in the code. Where they name a virtue, a blessing, a talisman, an option, the kit or Temenos, they name what was cut after they were designed.
+
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`). Revised by #304, approved by the author on 2026-12-09: each shell's ground is a formation, not a grid of columns and rows (spec 02, **Formations**). The notes marked #304 below say what it changed; spec 02's **Formations** wins over anything else here.*
 
 *Revised by #305, approved by the author on 2026-12-09: **Propylaia, the threshold** below puts a shell before Lilith, and wins over anything else here that names Lilith as the first shell.*
@@ -10,9 +20,9 @@
 
 *Revised on 2026-12-18, after six played rounds of Lilith's tending prototype (ADRs 0019 and 0023): **Lilith, as played** below sets her time, her elites and her deposits by play. Not built.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, brings a kit to each attempt, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #399, #421 and #423 (ADRs 0027 and 0028): **Between shells** below retires the bivouac and tribute, spends royal jelly in any tending, swarms by itself to a scouted shell when a heart falls, pays for a shell's completion and for reliquaries, and gives the plain player its new rules. It wins over anything else in this file, and over any other spec's mention of the bivouac or tribute, where the two differ. Built by #443 (save v27); what the build settled is under **Made exact by #443** at the end of that section.*
 
-*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Not built.*
+*Revised on 2026-12-19, the author's decisions in the triage grilling of #419, #420, #422 and #425 (ADRs 0029 and 0030): **Vows in levels, Queen powers and virtues** below replaces Unwalled with Vigil, gives vows levels, splits the spheres' virtues from the Queen powers, and makes Regnum Malkuth's virtue. It wins over anything else in this file, **Redeemed spheres** included, where the two differ. Its **Queen powers** part is built by #443, the steps and prices kept as they stood for the re-derivation (#435) to set, and its **Vows** part by #444, to level III; its **Virtues** part (Regnum) by #448.*
 
 What happens when a shell falls, and how the hive moves on. Royal jelly, tribute, the swarm, the bivouac, Queen powers and vows, and the ladder up to Gha'agsheblah.
 
@@ -21,11 +31,11 @@ What happens when a shell falls, and how the hive moves on. Royal jelly, tribute
 - **Defeat.** Taking a shell's heart defeats it. The simulation of the attempt stops. Its **bounty** of royal jelly is paid at once: in full the first time that shell falls, reduced for every later defeat of it.
 - **Tribute.** Until the player swarms, a defeated shell pays tribute in royal jelly at a small rate, during sessions and breathers only (the hive is frozen in tending).
 - **Swarm.** A tending action, taken at any time, offered at the foot of the tending panel under its sections (#322; was in the session bar). Swarming from a defeated shell or from one still standing (abandoning it, with no bounty) leads to the bivouac. The swarm clears and keeps what `progression-map.md` says.
-- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any open shell: Propylaia, any shell already defeated, or the next one up; #305), takes or sets aside vows, spends royal jelly on Queen powers, and re-attunes habits (ADR 0011). The shells are chosen from the ladder drawn as the Tree of Life (#327; **The Tree** below). Leaving it begins the next attempt in tending.
+- **The bivouac.** The pause between attempts, and the only place where the player chooses the next shell (any open shell: Propylaia, any shell already defeated, or the next one up; #305), takes or sets aside vows, and spends royal jelly on Queen powers. The shells are chosen from the ladder drawn as the Tree of Life (#327; **The Tree** below). Leaving it begins the next attempt in tending.
 - **Queen powers.** Permanent hive-wide strength, bought with royal jelly in the bivouac and nowhere else.
 - **Vows.** A hardship the next attempt is bound to, for a larger bounty. Vows stack, and their bounties multiply.
 - **The ladder.** The ten qliphoth (`progression-map.md`) in order, each opened by the first defeat of the one before. *(#305: Propylaia, the threshold, before them, open from the start; her first defeat opens Lilith.)* Each shell's ground is larger and holds harder than the last. *(#304: each shell's formation is her own, and she holds harder than the last; she grows harder by formation and hold, not area, within the glance.)* Choronzon and the shells beyond Thaumiel are chunk 08's.
-- The orders carry from one attempt to the next as written; sites and buildings do not (spec 04, Placement and sites).
+- The orders carry from one attempt to the next as written; buildings do not (spec 09, Bees).
 
 ## Guardrails
 
@@ -43,11 +53,11 @@ Settled by #260, the spec revision that made this framework exact. Where #260 an
 - **Shells**, *proposed*. One table, `SHELLS` (`src/engine/shells.ts`), in ladder order from Lilith to Gha'agsheblah. Each entry holds the shell's name, the sphere it is averse to, its columns and rows, its holds (base and growth per depth, and its heart's factor), its push back (base and growth per depth), its deposit odds, and its price factor. The state names the shell attempted (`ladder.shell`), and the map is laid out from the seed and that entry (`layOut(seed, shell)`). The Heart sits at column 0 of the middle row and the shell's heart at the last column of the middle row, as on Lilith; the Heart is the axial origin on every shell, so a cell's depth reads the same everywhere. Lilith keeps her 15 × 9 and chunk 05's tables, so her layout from a seed is unchanged. *(#304: each entry's columns and rows gave way to her formation (`Shell.formation`, from `FORMATIONS`), the Heart at the axial origin with its three cells east, her heart where the formation puts it, and depth counted along the ground. `ladder.columns` and `ladder.rows` now size only the rectangle an attempt saved before #304 plays on to its swarm (`groundOf`); #308 retires them with the tables.)* Shells 2–7 start at 17, 19, 21, 23, 25 and 27 columns by 9, 11, 11, 13, 13 and 15 rows (`ladder.columns`, `ladder.rows`), and hold Lilith's `holds.shell` × `ladder.holds^place` (Lilith's place 0; starting at ×1.25 a place), with the same growth per depth, push back and deposit odds as hers. #269's re-derivation made them 16, 17, 19, 21, 23 and 25 columns, rows as above, holding ×1.1 a place; `TUNING.ladder` holds the current values. Choronzon and the shells beyond Thaumiel are chunk 08's; the table ends at Gha'agsheblah. *(#308: one entry a place in `ladder.holds` and `ladder.growth`, Propylaia first, Thaumiel last, each set for her formation's depth: a shell holds `holds.shell × ladder.holds[i] × ladder.growth[i]^depth`, Choronzon × `abyss.holds` besides, each harder than the last at depth 1 (the Ladder rule). Shell 11 holds Thaumiel's entry × `ladder.numbered.holds`, each numbered shell after × `ladder.numbered.step` a place, growing by `ladder.numbered.growth` a depth. `holds.growth` and the old columns and rows are gone; `RECTANGLES_BEFORE_304` keeps the rectangles fixed.)*
 - **The current shell's heart** replaces Lilith's wherever it is read: the fall, the front's heart aim, the strike's "always worth striking", the return report's distance line (`Samael · 9 cells to her heart`) and its fall line (`Samael falls · 34 min in`), the Goal (`Take Samael's heart`) and the map's heart mark. Neighbours and drawing read the shell's grid.
 - **The map** draws each shell at its own grid *(#304: her formation's cells, no gap drawn, fitted to the formation's bounds)*. It fills the room the layout gives it and opens fitted to the shell's whole ground, the shell's heart in view. The wheel or a pinch zooms (0.8× to 3× fit) and a drag pans, in every mode of play; a drag never counts as a click on a cell, and `Fit` glides back to the fitted view. Pan and zoom are view state: never saved, never a tending action (#298). `npm run measure -- --record --shell ghagsheblah` checks the glance on the largest shell; development builds take `?shell=` for it.
-- **Prices across shells**, *proposed*. Strength and building prices are Lilith's × `ladder.prices^place`, rounded to whole honey. The starting value is 1 (flat), and the re-derivation moves it if a later shell's honey outruns its prices. It did: #269 set ×1.75 a place, which keeps the could-afford guardrail on every shell. This settles spec 05's "Prices are flat for Lilith". *(#321: stingers' first level is the one exception, `strength.stingers.first` honey on every shell, so a level is in reach at the end of every attempt's first session; spec 05, Settled. Retired by #343: every kind's first level is Propylaia's 50 or Lilith's 88, and past her Lilith's × `ladder.prices^place`; spec 05, The tended hive.)*
-- **Bounty**, *proposed*. A shell's first bounty is `bounty.base × bounty.growth^place`. Each later defeat of it pays the first × `bounty.repeat^k`, where k is the defeats of it before. The attempt's vows multiply it. Rounded to whole jelly. Starting values: base 10, growth 1.8, repeat 0.25.
+- **Prices across shells.** A building's level costs the same on every shell (spec 09, Starting numbers). `ladder.prices` is only what a reliquary's cache of honey is multiplied by, 1.35 a place.
+- **Bounty**, *proposed*. A shell's first bounty is `bounty.base × bounty.growth^place`. Each later defeat of it pays the first × `bounty.repeat^k`, where k is the defeats of it before. Each vow level first fulfilled on it pays a share of the first besides (spec 09, **What lasts**; #608). Rounded to whole jelly. Base 30, growth 2, repeat 0.25 (#480; 10 and 1.8 before).
 - **Tribute**, *proposed*. A defeated shell pays `tribute.share` of the bounty its last defeat paid, per played hour, accruing per second, until the swarm. It accrues only during sessions and breathers, on the same played time as the hive, so a breather pays at the breather's rate. Starting value: 0.02 an hour.
-- **The first Queen powers**, *proposed*. Four (`TUNING.queen`), each with levels costing `price × growth^level` jelly, each effect `factor^level` unless noted, named in the glossary: **Fecund** (a new attempt's brood × factor, 1.5), **Viaticum** (a new attempt starts with `amount × level` honey, 500), **Quickening** (the hatching × factor, 1.25, for good, multiplied with brood strength), and **Temenos** (one level only: the first building placed on held ground in each attempt stands at once with its honey paid, costing its allowance points; the attempt's `temenos` mark, spec 04, Placement and sites, #303; was the build plan's first kind standing on the Heart's ring). Starting prices 5, 8, 12 and 20 jelly, growth ×2. They are bought in the bivouac (`buyPower`), applied by leaving it, and read in the panel as `Fecund · 2 · starting brood ×1.5 · 900 → 1350` (`queenReadout`), and in the Heart's Inspector during an attempt as `Queen powers · Fecund 2 · Temenos`.
-- **The first vows**, *proposed*. Three, each a hardship seen on the map, named in the glossary: **Adamant** (the shell recovers × `vows.recovery`, starting ×1.5: fewer notches), **Unwalled** (no fort can be placed or raised; #303, was forts in the build plan never deploying) and **Ascesis** (the brood starts and hatches at × `vows.brood`, starting ×0.75: fewer bees). Each multiplies the bounty by `vows.bounty` (starting ×1.5), and vows stack multiplicatively. They are taken and set aside in the bivouac once two shells have fallen (`takeVow`, `setAsideVow`, `showsVows`), bound by leaving it until the swarm, and read in the panel as `Adamant · bounty ×1.5 · shell recovery ×1.5` (`vowReadout`). A vow fulfilled is a shell defeated under it.
+- **Queen powers** are spec 09's (**What lasts**; built by #480): one a lever. The three this file first had are out of the game.
+- **The first vows.** Three, each a hardship seen on the map, named in the glossary: **Adamant** (the shell recovers × `vows.recovery`), **Vigil** (her alarm starts `vows.alarm` steps higher; **Vigil** below) and **Ascesis** (the brood starts and hatches at × `vows.brood`). When they are taken and what they pay is spec 09's (**What lasts**; #480).
 - **Goal lines**, *proposed*, in priority order: in the bivouac, `Take <chosen shell>'s heart`; in an attempt, as now (`Deploy a comb on a deposit` while no comb stands on a deposit), then `Take <shell>'s heart`; once the shell has fallen, `Swarm`. `Lilith has fallen` goes. *(#305: `Place a comb on a deposit` holds only once the buildings section is disclosed, so a new game's first Goal is `Take Propylaia's heart`; **Propylaia, the threshold** below. #325, decided by the author on 2026-12-10: it holds only until the first shell ever falls, `ladder.defeats` empty; on every attempt after, the Goal goes straight to `Take <shell>'s heart`.)*
 
 ## Propylaia, the threshold
@@ -62,13 +72,12 @@ Propylaia (`GLOSSARY.md`) is the threshold shell: first on the ladder, open from
 
 *Decided by the author on 2026-12-16, from six played rounds of the Naamah tending prototype (ADR 0019; `prototypes/naamah-tending/README.md` on that prototype's branch). It wins over anything else in this section where the two differ, and is not built (spec 02, The tended hive, Push back).*
 
-- **Her numbers are set by play**, not derived: spec 02's table, **Propylaia as played**. Her cells hold 1,000 at every depth and her heart 2,000; she presses nothing. #308's entry for her (7,281 × 1.2^depth) is replaced when this is built. She is easy by her size, and hard only where the hive arrives cold.
+- **Her numbers are set by play**, not derived: spec 02's table, **Propylaia as played**. Her cells hold 1,400 (1,190 until #622, 990 until #520), × 1.055 a depth, her heart ×1.5 and the Malphas at her door ×3, and an attempt on her begins with 36 bees and 540 honey (#477); she presses nothing. #308's entry for her (7,281 × 1.2^depth) is replaced when this is built. She is easy by her size, and hard only where the hive arrives cold.
 - **Her time**: about **1:20**, within 1:10 to 1:45, where it was about 1 hour within 0:40 to 1:40. The author took her at 81:29, 89:38 and 76:36 played in rounds 4 to 6, in sessions of 25 minutes. In round 6 three tendings carried the attempt, each a pivot point. The glossary's "within the first session or two" becomes "within the first few sessions".
 - **Her deposits are fixed, two of them**: `3,-2` in her court, as decision 3 has it, and `4,2` in her chamber. Nothing else is rolled on her. Both were played at ×2, where decision 3 and the glossary's yields give ×4. *Open*: ×4 on these rules, or ×2 as a yield of the glossary's.
-- **Her elites**: stout at `4,0`, the chamber's first cell behind her door; close at `5,1` and mending at `6,-1`, both beside her heart. The stout door was the attempt's turning point in round 5, where the author found little to answer it with; with harrying it fell in under eleven minutes in round 6 with no tending spent on it, which the author accepted for the first shell. The close cell fell late and the mending cell was never taken in round 6.
-- **Her prices**: strength from 50 honey a kind, ×1.5 a level; an allowance point 700 honey, ×2.2 (specs 04 and 05, The tended hive). Buildings cost no honey. The hive begins with 160 honey and one point, so her first tending has a level to buy and a building to place.
+- **Her elites**: stout at `4,0`, the chamber's first cell behind her door; close at `5,1` and mending at `6,-1`, both beside her heart. The stout door was the attempt's turning point in round 5, where the author found little to answer it with. *(Harrying, which felled it in under eleven minutes in round 6, was taken out by #474: until her numbers are set again for spec 09, it holds until the hive has raised its Armoury.)* The close cell fell late and the mending cell was never taken in round 6.
+- **Her prices**: every shell's (spec 09). The hive begins with 160 honey, so her first tending has one building to raise.
 - **Her bounty, her place, her look and her formation's shape stand.**
-- **Temenos**, which pays a first building's honey, has nothing to pay once a building costs none. What it gives instead is open, with the rest of the swarm's layer.
 - **Elites as a lever for vows** seemed "promising" to the author and are not designed. *(#424: taken up as the vow Legion; **Demons in the Aeons**, below.)*
 
 ### Her place
@@ -95,9 +104,8 @@ Her hue is a cold rose, `#d4808c`, ΔE00 21 off Lilith's violet (`side-hues.test
 A framework: the shapes are fixed here, the numbers *open* for #308, starting from these.
 
 - **Holds and push back**: her own entry, first in the holds table (#308): `holds.shell × ladder.holds[0] × ladder.growth[0]^depth`, with Lilith's heart factor, push back and deposit odds. As re-derived by #308: her cells 7,281 × 1.2^depth, her heart (7 deep) ≈ 26,100 (Lilith's ≈ 241,000, 17 deep at × 1.2253). She is easy by her shallow heart and her entry, the softest on the ladder.
-- **Prices**: Lilith's × `ladder.prices^−1` (today ×0.57: a comb 86 honey, a fort 229), so the Buildings and Strength sections disclose within her first session.
-- **Bounty**: `bounty.base × bounty.growth^−1`, today 10 ÷ 1.8 → **6 jelly**, × `bounty.repeat^k` on later defeats (1, then 0). Guardrail, for #308 to keep: her first bounty buys at least the first level of the cheapest Queen power (Fecund, 5 jelly), so the first bivouac shows a real choice. Tribute is `tribute.share` of it, as on every shell.
-- **Time**, *open*: she falls at about **1 credited hour**, within 0:40 to 1:40 (two 50-minute sessions), on the plain player's seeds. First ground, first deposit and first deployment keep every attempt's targets (`progression-map.md`, Within an attempt).
+- **Bounty**: `bounty.base × bounty.growth^−1`, 30 ÷ 2 → **15 jelly** (#480; 6 before), × `bounty.repeat^k` on later defeats (4, then 1). It buys the first level of three Queen powers of the five then on offer, so the first tending after her is a real choice.
+- **Time**, *open*: she falls at about **1 credited hour**, within 0:40 to 1:40 (two 50-minute sessions), on the plain player's seeds. First ground and first deposit keep every attempt's targets (`progression-map.md`, Within an attempt).
 
 ### The first Goal and the first screen
 
@@ -137,13 +145,13 @@ As built by #305: `NamedShellId` and `SHELLS` take `propylaia` first, so a looku
 *Decided by the author on 2026-12-18, from six played rounds of Lilith's tending prototype (ADR 0019; `prototypes/lilith-tending/README.md` on the branch `prototype/lilith-tending`). It wins over anything else in this file where the two differ. Built by #344 (spec 02, Made exact: push back).*
 
 - **Her numbers are set by play**, not derived: spec 02's table, **Lilith as played**, on the rules of spec 02's **Push back** (ADR 0023). Her entry in the holds table is replaced when this is built.
-- **Her time**: about **3:10**, within 2:45 to 3:30, in sessions of 25 minutes, where it was about 3 hours. The author took her at 158:25, 165:25, 168:49 and 209:24 played, each under a different push back; the last, round 6, is the rule that stands. In it the author forgot the champions for 133 minutes; the same log with the hive training them falls at about 185. In sessions of 50 minutes the scripted player took about 25 minutes longer.
+- **Her time**: about **3:10**, within 2:45 to 3:30, in sessions of 25 minutes, where it was about 3 hours. The author took her at 158:25, 165:25, 168:49 and 209:24 played, each under a different push back; the last, round 6, is the rule that stands. In sessions of 50 minutes the scripted player took about 25 minutes longer.
 - **Her formation** is her own, as drawn (spec 02, Formations): 58 cells, the hive's first ground 16 cells from her heart along the ground.
 - **Her elites**: mending at `6,0`, stout at `8,0`, close at `10,0` and mending at `11,-1`. The author said nothing of them on Lilith. As built, an elite acts again when her husks take its cell back (#344).
 - **Her deposits** were fixed for the prototype so that every attempt met the same ground: ×4 at `3,-3`, `1,2`, `4,3`, `10,-2` and `12,-1`, ×8 at `6,-1` and `9,1`. Built fixed, as Propylaia's are (#344).
 - **The hive came to her with one Queen power**, chosen from Fecund, Viaticum and Quickening; the author took Fecund in every attempt. What Propylaia's first defeat opens is still open (**Redeemed spheres**).
-- **Her alarm reaches 15** beside her heart, a husk every 2:32 taking 250 wax. (The prototype's notes said 16; the hive's first ground is 16 cells from her heart and the nearest it holds before her heart falls is 1, #344.)
-- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for. Against the engine (#344) the same players took 5:05:20 with 34 lost, and 2:56:40 with 1. Built by #349 and scripted there (**Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)** below): it costs the reference player far more than Adamant or Ascesis do, and the rule is left for the author.
+- **Her alarm reaches 15** beside her heart: since #479, a raid of 8 husks every 1:43, each taking 325 wax. (The prototype's notes said 16; the hive's first ground is 16 cells from her heart and the nearest it holds before her heart falls is 1, #344.)
+- **The Unwalled vow**: under it a cell the hive has just taken starts with no walls, where it forbade a fort. *(Author's decision, 2026-12-18, after the prototypes; not played.)* It is to be scripted before it is built: "no chandlery" was set aside because a scripted player without one took 304 minutes against 184 and lost 34 cells, more than a bounty ×1.5 pays for. Against the engine (#344) the same players took 5:05:20 with 34 lost, and 2:56:40 with 1. Built by #349 and scripted there (**Made exact: the threshold's powers, Votum and Unwalled (#349)** below): it costs the reference player far more than Adamant or Ascesis do, and the rule is left for the author.
 - **Her bounty, her place, her look and her sigil stand.**
 
 ## Propylaia and Hekate
@@ -153,7 +161,7 @@ As built by #305: `NamedShellId` and `SHELLS` take `propylaia` first, so a looku
 - **The threshold shell is Propylaia.** Everything **Propylaia, the threshold** says of her place, formation, hold, bounty and saves stands under the new name. Built by #339: the code's names (`PROPYLAIA`, her row in `SHELLS`, her sigil) and the copy (`Take Propylaia's heart`, `Propylaia · 4 cells to her heart`, `Propylaia falls · 47 min in`, the Tree's readout) are hers. A save that names her by her old id, `naamah`, opens as before: version 14 of the save renames it (`src/save/migrations.ts`).
 - **Hekate is the guide** (`GLOSSARY.md`): she keeps the threshold and speaks to the player, there and when something is first met. She is not in `SHELLS`, holds no ground, and has no heart to take.
 - **This replaces the first line of "Teach by being small".** Propylaia still teaches by her layout and by falling soon, and there is still no tour. But a line may be written for her alone, and it is Hekate's. The Grimoire still teaches the words, and still unprompted.
-- **A line of Hekate's**: one or two sentences, shown once, when the thing it names is first on the screen; never over the map, never stopping play, never needed again. *Made exact by #346*: each line's text is read from one table, `HEKATE_LINES` (`src/engine/disclosure.ts`), by topic: `threshold` (a new game's first screen), then each thing disclosed (`buildings`, `strength`, `nurses`, `champions`, `buildUp`, `wax`). A line is shown in the Inspector's strip while it is blank, at its size, so it pushes nothing; a cell pointed at or selected takes the strip and the line waits under it. It shows from when its thing is first met on the open page (on a new game, its whole first screen) until the next focus session begins, and is heard then. Heard lines are kept by the page, not the save: a page opened on a save shows none for what was already there. The table ships empty.
+- **A line of Hekate's**: one or two sentences, shown once, when the thing it names is first on the screen; never over the map, never stopping play, never needed again. *Made exact by #346*: each line's text is read from one table, `HEKATE_LINES` (`src/engine/disclosure.ts`), by topic: `threshold` (a new game's first screen), then each thing disclosed (`buildings`, `strength`, `nurses`, `buildUp`, `wax`). A line is shown in the Inspector's strip while no cell is inspected, at its size, so it pushes nothing; a cell pointed at or selected takes the strip and the line waits under it. It shows from when its thing is first met on the open page (on a new game, its whole first screen) until the next focus session begins, and is heard then. Heard lines are kept by the page, not the save: a page opened on a save shows none for what was already there. The table ships empty.
 
 Open, for the ticket that builds it: her lines (where and when they appear are built, #346); Propylaia's hue and sigil (**Her look** was drawn to be sinister, for Naamah); what the Goal reads on Propylaia, whose name is Hekate's own epithet; whether the Opening becomes Hekate's; the stages of her own, off the Tree (`docs/design/parked.md`).
 
@@ -167,29 +175,27 @@ Open, for the ticket that builds it: her lines (where and when they appear are b
 - **The Tree shows it**: a sphere's cell is where its power is read before the shell falls, and where it is seen to be redeemed after. How it is drawn is open.
 - **Nothing else is added**: no new currency, and no layer between the swarm and the planets.
 
-**The threshold's powers.** *(Author's decision, 2026-12-18, after the prototypes; not played.)*
+**The threshold's powers.** *(Author's decision, 2026-12-18, after the prototypes. Replaced by spec 09's powers, #480: Propylaia's first bounty buys three first levels of the five then on offer.)*
 
 - **Propylaia redeems no sphere. Hekate gives the hive three Queen powers when Propylaia first falls**: Fecund, Viaticum and Quickening. They belong to the threshold and to no sphere, and are on offer in every bivouac from the first.
 - **Each one's first level costs the same, and Propylaia's first bounty buys exactly one.** Starting values: 5 jelly each, against her bounty of 6. It is the choice every attempt of Lilith's prototype began with, and it keeps **Her hold and bounty**'s guardrail that the first bivouac shows a real choice. Their later levels keep their own prices.
-- **Malkuth's power is not designed.** Until it is, Lilith's first defeat redeems Malkuth and opens nothing new. Temenos, which has nothing to pay, is the candidate to rework for it.
+- **Malkuth has no power.** Lilith's first defeat redeems it and grants Regnum (**Virtues**, below).
 
 Open, for the ticket that builds it:
 
 - ~~**What Propylaia's first defeat opens.**~~ Settled, below.
-- **Which power each sphere opens.** Four are named for eleven named shells, and Temenos has nothing to pay (**As played**).
 - **Choronzon and the numbered shells**, averse to no sphere.
-- **A power in a planet's sphere** (Yesod ☽, Hod ☿, Netzach ♀, Tiphareth ☉, Geburah ♂, Chesed ♃, Binah ♄): whether it acts only in, or more in, a session of that planet's habit, as a blessing does (spec 07, A blessing in its own session).
 - **A save holding a level of a power whose sphere is not redeemed**: likely the levels stay and act, and no more are bought until the sphere is redeemed.
 - **The prices**, set for four powers offered at once.
 
-### Made exact: the threshold's powers, ♂, ♄, Votum and Unwalled (#349)
+### Made exact: the threshold's powers, Votum and Unwalled (#349)
+
+*Unwalled was retired for Vigil by #444 (**Vows in levels, Queen powers and virtues**, below); what follows about it is history.*
 
 What #349 built, exactly (`TUNING`, `src/engine/tuning.ts`):
 
-- **The threshold's powers** (`OFFERED` in `src/engine/queen.ts`): Fecund, Viaticum and Quickening, in that order, on offer in every bivouac. Each first level costs `queen.first`, **5** jelly; each later level its own `price × growth^level` as before: Fecund 10, 20…, Viaticum 16, 32…, Quickening 24, 48…. Propylaia's first bounty (6) buys exactly one, and the 1 left buys nothing.
-- **Temenos is off offer**: not in the readout, and `buyPower` refuses it at any jelly. `QueenPower`, `NO_QUEEN` and the save keep it, so a save that holds it loads and keeps its level through leaving and the swarm; leaving still sets the attempt's `temenos` mark from it, which nothing reads. It does nothing.
-- **♂'s level 1** grants room for one champion (`{ type: 'champions', champions: 1 }`, first in `TUNING.options`), added to the armouries' room wherever room is read (`room`, `play`, `championsAtWork`). Readouts name it `room for a champion`: `♂ Mars · level 1 · room for a champion` on the carried plate and in the return report, `Room for a champion · from level 1` in the planet's Inspector, `Next · level 1 · room for a champion` before.
-- **♄'s blessing and Votum** multiply the wax a worker lays (`waxPerWorker`, with wax processing): their rate is `wax`, where it was `holding`, so the readouts read `Blessing · wax ×1.04` and `Votum · wax ×1.05`. They change nothing else.
+- **The threshold's powers**: out of the game since #480; a power a lever stands in their place (spec 09, **What lasts**).
+- **Votum** multiplies the wax a worker lays (`waxPerWorker`, with wax processing): its rate is `wax`, where it was `holding`, so the readout reads `Votum · wax ×1.05`. It changes nothing else.
 - **Unwalled**: on a shell that sends husks, a cell the hive has just taken starts with no wax and no scaffolds, a chandlery's wall included (`unwalled` in `src/engine/vows.ts`, read by `play`); the hive scaffolds and lays on it after as on any cell.
 
 **Unwalled, scripted** (`src/engine/lilith-played.pace.test.ts`, seed 0, the reference player, 25-minute sessions):
@@ -206,10 +212,11 @@ Unwalled costs about 6:30 more than no vow, where Adamant costs about 0:50 and A
 **Chosen where the text was open:**
 
 - "Their later levels keep their own prices" read as each power's `price × growth^level` from level 1, so only the first level moved.
-- Temenos's `TUNING.queen.temenos` row stays, read by nothing, for the pace runner's overrides; the attempt's `temenos` mark stays in the save, inert (#350 may drop it).
 - Under Unwalled the chandlery's extra wall goes too: "starts with no walls".
 
 ## The Tree (#327)
+
+*(Redrawn by #557, spec 09: the cells share their edges on a flat-topped lattice, with no paths between them, and Propylaia and the numbered shells are off the figure.)*
 
 Decided by the author on 2026-12-10. The ladder already maps one to one onto the Tree of Life, so the bivouac draws it as the Tree: it shows the climb ahead.
 
@@ -224,9 +231,9 @@ As built by #327: `ladderReadout` reads the Tree's cells, every named shell in l
 
 ## Pace targets
 
-The ladder in `progression-map.md`, with the plain player (spec 04, **Made exact: the plain player (#352)**) swarming as soon as a shell falls and spending jelly on the cheapest Queen power. Propylaia and Lilith are set by play (ADR 0019): the runner pins the plain player's falls on them and holds them to the hard checks, and the cumulative targets past Lilith run from her pin (#352). No flat stretch over 3 hours inside any attempt, and no flicker. No formation past Lilith has an elite placed; the ladder past her is derived with none, and placing them is the author's (#352).
+The ladder in `progression-map.md`, with the plain player (spec 09, **The plain player**) swarming as soon as a shell falls and spending jelly on the cheapest Queen power. Propylaia and Lilith are set by play (ADR 0019): the runner pins the plain player's falls on them and holds them to the hard checks, and the cumulative targets past Lilith run from her pin (#352). No flat stretch over 3 hours inside any attempt, and no flicker. No formation past Lilith has an elite placed; the ladder past her is derived with none, and placing them is the author's (#352). *(#454 drafts the demon sites from Gamaliel to Gha'agsheblah for the author's approval: spec 02, **Made exact by #454**.)*
 
-This chunk is pace-moving. It owns re-deriving the tables for shells 2–7. #352 re-derived them, with the rest of the ladder past Lilith, for the tended hive. As #352 derived them, Gamaliel to Golachab fall within their bands; Gha'agsheblah to Shell 11 fall early, each as late as a flat stretch under 3 hours allows, since within one attempt the hive's strike saturates, and Lilith, as played, flickers twice on 11,2. These are pinned as misses, by name, in `run.pace.test.ts`, to be met by #399 (progression between shells).
+#490 derived the tables again for the deeper hive (spec 09). Every shell through Gha'agsheblah falls in its band with no flat stretch over 3 hours. Choronzon to Shell 11 hold stand-in numbers and fall early. What misses is pinned by name in `run.pace.test.ts`.
 
 ## Between shells (#399, #421, #423)
 
@@ -234,18 +241,15 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 
 ### Fixed, as revised
 
-- **The bivouac is retired.** No screen stands between attempts. What it held moves into tending: Queen powers are bought there, and the **Tree** is a panel of tending (it keeps its look and readout, **The Tree** above), where the player scouts the next shell, takes its vows, sets its kit and re-attunes habits.
-- **Queen powers in any tending** (supersedes ADR 0010). A power that acts on the hive's rates (Quickening) acts at once. A power read at an attempt's start (Fecund, Viaticum, Temenos) acts from the next attempt, and its readout says so: `Fecund · 2 · starting brood ×1.5 · from the next attempt`.
-- **Scouting.** The player scouts the next shell on the Tree: any open shell, the current one included (a fresh start on it), or none. Unless the player has scouted another or none, the scouted shell is the highest open shell, so a shell's first defeat scouts the shell it opens. The scout is kept from one attempt to the next only when it was set by hand; otherwise it follows the highest open shell.
-- **The swarm.** When a heart falls with a shell scouted, the hive swarms by itself at that moment, mid-session or mid-breather, and plays the rest of it on the scouted shell. By hand, Swarm stays at the foot of the tending panel, flies straight to the scouted shell (with none scouted it asks for one), and is confirmed once when the current shell still stands. What it clears and keeps is unchanged.
-- **Vows** are taken and set aside on the Tree with the scouted shell, once two shells have fallen, and bound at the swarm until the next. Changing them mid-attempt changes only the next attempt's.
-- **Re-attuning** is done on the Tree in any tending and takes effect at the swarm (ADR 0028).
-- **The kit.** The buildings the next attempt brings, set on the Tree as an ordered list of kinds, paid from the next attempt's starting allowance points (the base and the planets' points; never the points bought, which the swarm clears). On arrival each stands at once, at level 1, on a free held cell beside the Heart, nearest first in the kit's order; any the free held cells can't take are marked as sites on the nearest free cells of the next ring. A kit building moves only by placement, as any other. The kit carries from one attempt to the next until changed; a kit that costs more points than the next attempt starts with is cut from its end.
-- **Temenos**, one level: the kit's buildings arrive at level 2. A save that holds it keeps it.
-- **Completion.** With no shell scouted when a heart falls, the hive stays and plays on: her husks stop, since her heart is gone, and the hive goes on taking her cells. Taking every cell of a fallen shell is her **completion**. A shell's first completion pays royal jelly; a later one pays nothing. After a completion the Goal reads `Swarm`.
+- **The bivouac is retired.** No screen stands between attempts. What it held moves into tending: Queen powers are bought there, and the **Tree** is a panel of tending (it keeps its look and readout, **The Tree** above), where the player marks the next shell and takes its vows.
+- **Queen powers in any tending** (supersedes ADR 0010). Each acts at once (#480).
+- **Marking.** The player marks the next shell on the Tree: any open shell, the current one included (a fresh start on it), and one is always marked *(#577; it could be none)*. Unless the player has marked another, the marked shell is the highest open shell, so a shell's first defeat marks the shell it opens. The mark is kept from one attempt to the next only when it was set by hand; otherwise it follows the highest open shell.
+- **The swarm.** By hand, from the foot of the Tree, in any tending once a shell has fallen: it flies straight to the marked shell. It never swarms by itself *(the author, 2026-12-28; #602, spec 09, The second hive. It could with auto-swarm on, until then)*. By hand it is confirmed on a sheet that lists what the hive earned and what leaving leaves unearned (`attemptEarned`; #579): everything on it was paid as it was earned, so the swarm itself pays nothing. What it clears and keeps is unchanged.
+- **Vows** are taken and set aside on the Tree while the shell marked is one already beaten, and bound at the swarm until the next (#480). Changing them mid-attempt changes only the next attempt's.
+- **Completion.** When a heart falls, the hive stays and plays on: her husks stop, since her heart is gone, and the hive goes on taking her cells. Taking every cell of a fallen shell is her **completion**. A shell's first completion pays royal jelly; a later one pays nothing. Once the heart has fallen the Goal reads `Swarm to Samael`.
 - **Tribute is retired.** A defeated shell pays its bounty, its first completion and its reliquaries, and nothing over time.
 - **Reliquaries.** A few cells of each shell from Lilith on, laid out by her seed off the straight road to her heart, drawn with their own mark and seen from the first tending, as elites are. Taking one pays royal jelly the first time any attempt takes it, and a large cache of honey on every attempt after. A reliquary is never an elite's cell, a deposit or her heart. Propylaia has none.
-- **The return report** tells both halves of a session in which the hive swarmed: `Gamaliel falls · 20 min in`, then the new shell's lines, under `Samael · arrived 30 min ago`. A banked breather stays banked across the swarm.
+- **The return report** tells both halves of a session in which the other hive took over (#602): `Braula banished · 20 min in`, then the other's lines, under `Acherontia · took over 30 min ago`. A banked breather stays banked across the swarm.
 
 ### Proposed numbers
 
@@ -260,26 +264,39 @@ Decided by the author on 2026-12-19, in the triage grilling of #399, #421 and #4
 ### Guardrails, as revised
 
 - **Farming has a ceiling**, as before: a repeat defeat's bounty is reduced, a reliquary pays jelly only once ever, and only a first completion pays. A reliquary's honey is spent within its own attempt.
-- **A swarm by itself never surprises the player**: the scouted shell is on the Tree and in the tending panel's Swarm line (`Swarms to Samael when Gamaliel falls`), and unscouting is one tap.
+- **The other hive taking over never surprises the player**: the header says it beforehand on every view, with where to (`Banish Braula · then swap to Acherontia`), and the sheet of the two hives says when (#602); once it has, the block under the map says so until it is closed (#606).
 - **Progress is bought or won**, as before: a shell still opens on a defeat.
 
 ### The plain player
 
-The plain player (spec 04, **Made exact: the plain player (#352)**) keeps its rules, with these changes. It never sets the scout, so it always swarms by itself to the highest open shell and never completes a shell. It takes no vow. It buys the cheapest Queen power whenever the jelly covers one, in any tending, before its honey purchases. Its kit is the kinds it would place first (armoury, nursery, lodge, then a chandlery on a shell that sends husks), as far as the starting points go. It takes reliquaries only where its aim brings it, and never turns aside for one; the re-derivation counts what it gets.
+The plain player (spec 04, **Made exact: the plain player (#352)**) keeps its rules, with these changes. It never sets the mark, keeps one hive, and swarms in the first tending after a fall (#602), so it always swarms to the highest open shell, and completes one only by the way. It takes no vow. It buys the cheapest Queen power whenever the jelly covers one, in any tending, before its honey purchases. It takes reliquaries only where its aim brings it, and never turns aside for one; the re-derivation counts what it gets.
 
 ### Pace
 
-This section and spec 04's **Late buildings** are pace-moving, together. The re-derivation that follows them aims to bring Gha'agsheblah to Shell 11 into their bands (the misses #352 pinned for #399), with no flat stretch over 3h and no flicker. A Queen power bought or a reliquary's jelly is not a ground event; a reliquary taken is a cell taken.
+This section is pace-moving. The re-derivation that follows them aims to bring Gha'agsheblah to Shell 11 into their bands (the misses #352 pinned for #399), with no flat stretch over 3h and no flicker. A Queen power bought or a reliquary's jelly is not a ground event; a reliquary taken is a cell taken.
 
 ### Existing saves
 
-A save in the bivouac swarms at once, on load, to the shell it had chosen, with its vows and its purchases, and an empty kit. A save in an attempt keeps it, with the scout following the highest open shell and an empty kit. Tribute already paid is kept.
+A save in the bivouac swarms at once, on load, to the shell it had chosen, with its vows and its purchases. A save in an attempt keeps it, with the mark following the highest open shell. Tribute already paid is kept.
 
 ### Not settled
 
-- **Which cells a reliquary favours** beyond "off the straight road": the far side of a pass, an island, the ground beyond an elite. Settled with spec 02's layout when built.
-- **Its mark** on the map and the Tree (`DESIGN.md`).
-- **Hekate's lines** for the first scout, the first swarm by itself, and the first reliquary.
+- ~~**Which cells a reliquary favours** beyond "off the straight road": the far side of a pass, an island, the ground beyond an elite. Settled with spec 02's layout when built.~~ Settled by #443: **Made exact by #443**, below.
+- ~~**Its mark** on the map and the Tree (`DESIGN.md`).~~ Settled by #443 on the map (`DESIGN.md`); the Tree draws none.
+- **Hekate's lines** for the first mark, the first swarm by itself, and the first reliquary. Not built: Hekate is not built.
+
+### Made exact by #443
+
+What the build settled where this section left it open, or read it one way of several.
+
+- **Marking.** `mark` is `highest` or a shell. While her heart stands, `highest` reads as the highest open shell as her fall will leave it (the shell above her, at the least): that is the shell the Tree marks and the Swarm line names, and marking it sets `highest` again. Any other open shell marked by hand, the current one included, is kept from attempt to attempt. A swarm by hand from a shell that stands, with `highest`, goes to the highest open shell then, which may be a fresh start on her. Its one asking names where it flies (`swarmAsks`: `Swarm to a fresh Gamaliel · Gamaliel stands · no bounty`, `Swarm to Samael · …`; the review of #459), so the screen says it before it goes.
+- **The Swarm line** (`swarmLine`), which said at the foot of the Tree what the next swarm waits for, is gone (#591). The sheet that confirms a swarm by hand says what the shell's completion would still pay.
+- **The Tree** is the hive screen's other view, `Map` or `Tree`, from the first defeat, with the tending panel kept beside it (#504; it was a screen of its own): the shells (`Mark`, or `Marked`), who leads and what each ability does (`HeroPick.tsx`), the Queen, whose sheet the powers are bought on (`Queen.tsx`, #584), the vows (`Vows.tsx`), what the ladder gives for good, whose sheet lists all of it (`Spheres.tsx`, #586), and across its foot, always in view, the next hive, the second hive's slot and `Swarm` (`Swarm.tsx`, #579, #602). This hive is on the tending panel's head.
+- **Vows** are taken for the next attempt (`nextVows`) and bound at the swarm, which leaves none taken (#480: a level pays once a shell). The Tree says `This hive: Adamant I` over them while the attempt is bound to one. They are taken, and a shell marked, in a session too (#586).
+- **Reliquaries.** Laid out per attempt from the map's seed in a roll of their own (the deposits' roll is untouched): her ×1 cells past the ring beside the Heart, off every shortest way to her heart, two cells off it where she has room for them all, else one; never an elite's cell or her heart; at least three cells apart; nearest the Heart first. Identity is the place in that list, so a reliquary taken once is taken on every later layout of hers. Each pays once an attempt: `reliquary.jelly` × her first bounty (at least 1) on its first take ever; after that her level-3 raising honey × her prices. The map draws a casket in the middle and the cell's six corners, as a deposit's are, on a reliquary cell with no building or site on it (#516), filled while its first take pays royal jelly, in outline once it pays honey, and none once this attempt has taken it; the Inspector reads `Reliquary · 1 royal jelly`, `Reliquary · 2.4K honey` or `Reliquary · taken`.
+- **Completion** comes the step her last cell is taken, her heart among them. `completion.jelly` × her first bounty. The sheet that confirms a swarm says what it pays until then.
+- **The return report** keeps the half of the hive that played first (`session.half`): the other takes over at most once a session (#602).
+- **The plain player** buys before its other purchases in every tending, and never marks but for the farming check, which marks the shell just beaten by hand and swarms to it from the first tending after the fall's.
 
 ## Vows in levels, Queen powers and virtues (#419, #420)
 
@@ -287,78 +304,52 @@ Decided by the author on 2026-12-19, in the triage grilling of #419, #420, #422 
 
 ### Vows
 
-- **Unwalled is retired; Vigil replaces it.** Under Vigil her alarm starts higher (*proposed*: 3 steps a level), so her husks come sooner and take more wax, and scaffolds cost more, from the first cell. A save that holds Unwalled taken reads it as Vigil I; a shell defeated under Unwalled counts as fulfilled under Vigil I.
+*Built by #444: **Made exact by #444**, below. Levels past III (**Aeons**) are not.*
+
+- **Unwalled is retired; Vigil replaces it.** Under Vigil her alarm starts higher (*proposed*: 3 steps a level), so her raids come sooner and larger, her husks take more wax, and wax costs more, from the first cell. A save that holds Unwalled taken reads it as Vigil I; a shell defeated under Unwalled counts as fulfilled under Vigil I.
 - **Every vow has levels, I to III**, each one more step of its hardship: Adamant's recovery (*proposed* ×1.5 a level, compounding), Ascesis's brood (×0.75 a level), Vigil's starting alarm. **A vow's level II opens once its level I has been fulfilled on any shell**, and III once II has.
 - **The bounty**, a reliquary's jelly and a completion's are multiplied by `vows.bounty` (*proposed* ×1.5) for each level taken, across every vow taken: Adamant II with Vigil I is ×1.5³.
 - **Achievements**: Votum is a shell defeated under at least one vow at any level; Triplex under all three at once, at any levels.
 - **The Tree** shows each vow with its level and what the next level opens on: `Adamant · II · bounty ×2.25 · III opens when fulfilled at II`.
 - **The plain player** takes no vow, as before.
 
+#### Made exact by #444
+
+What the build settled where this part left it open, or read it one way of several.
+
+- **Vows at their levels.** The state keeps each vow by its level (`vows` and `nextVows`, `{ adamant: 2, vigil: 1 }`, a vow not taken absent), and so does each defeat and completion. `TUNING.vows`: `bounty` 1.5, `recovery` 1.5, `brood` 0.75, `alarm` 3, `levels` 3. Adamant's recovery and Ascesis's brood compound (`recovery^level`, `brood^level`); Vigil adds `alarm × level` steps to her alarm, which raises her raids' pace, size and bite and the wax's price, everywhere the alarm is read (#479). The map's alarm ticks reach as far further.
+- **Fulfilled** is a defeat under the vow at that level or higher, on any shell, so a defeat under Vigil III fulfils I and II too. Completions do not fulfil. A level's opening is derived from the defeats, never stored.
+- **Taking a level**: `takeVow {vow, level}` takes any open level, or moves one taken to another; `setAsideVow` sets it aside. On the Tree each vow's row has a level to choose at its right (`not taken`, then each level open), and reads `Adamant · II · bounty ×2.25 · shell recovery ×2.25 · III opens when fulfilled at II`. Before one is taken the row reads `not taken` with level I's bounty and hardship. At its top it reads `fulfilled at III` once that is, and nothing more until then. `bound now` follows while the attempt is bound to that level, `bound now at I` at another.
+- **Vigil's line** reads `alarm starts at 3` (at 6, at 9).
+- **Votum** is a defeat under any vow at any level; **Triplex** under three vows at once, at any levels (all three until Legion is built).
+- **Vigil I, scripted** (`src/engine/lilith-played.pace.test.ts`, seed 0, the reference player, 25-minute sessions), where #349 scripted Unwalled at 9:25:33 with 192 cells lost:
+
+  | Under | Lilith falls | Sessions | Cells lost |
+  |---|---|---|---|
+  | no vow | 3:07:47 | 8 | 3 |
+  | Adamant I | 3:31:19 | 9 | 2 |
+  | Ascesis I | 3:28:29 | 9 | 3 |
+  | **Vigil I** | **3:51:25** | 10 | **13** |
+
+  Vigil I costs the reference player about 0:44 more than no vow, where Adamant I costs about 0:24 and Ascesis I about 0:21, and its scaffolds take 20% of the honey made (12% with no vow). Levels II and III are not scripted. *(Under #479's raids: 3:43:58 against 2:36:36, 28 cells lost against 1.)*
+- **Save v28** (`src/save/vigil-migration.ts`): each list of vows (bound, for the next attempt, each defeat's and completion's) becomes the vows at level I, Unwalled as Vigil I. `unwalled` joins the cut words.
+
 ### Queen powers
 
-- **Queen powers are the swarm's scaling**, bought with royal jelly in any tending (ADR 0027), and belong to no sphere: Fecund, Viaticum and Quickening (Hekate's, at Propylaia's first fall), and Temenos (the kit at level 2). More may come, belonging to no sphere.
+- **Queen powers are the swarm's scaling**, bought with royal jelly in any tending (ADR 0027), and belong to no sphere: one a lever (spec 09, **What lasts**; #480).
 - **Fewer, larger levels.** Each level is a step the hive feels in the first minute of the attempt it acts on, and each costs more than the last. *Proposed*: the re-derivation sets the step and the price together so that a shell's first bounty buys about one level, as Propylaia's buys one today.
 
 ### Virtues
 
-- **A redeemed sphere grants its virtue**, for good and for nothing (ADR 0030): a rule of its own in the sphere's domain, never another small multiplier, derived from the shells defeated. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
-- **Shown on its sphere on the Tree**: the redeemed sphere's readout names its virtue and what it does now (`Malkuth · Regnum · 2 starting cells · the next at 50h`).
-- **Regnum, Malkuth's virtue**, granted by Lilith's first defeat: every attempt starts holding one more cell for each milestone of all credited focus time (any habit or none, as ☉ counts it). *Proposed* milestones: 10, 25, 50, 100 and 200 hours, then each double the last. The cells are her shallowest ground nearest the Heart, never a deposit, an elite, a reliquary or her heart, ties by key; each starts with walls for one husk, as a cell just taken. They raise no alarm, since the hive begins there. The kit stands on free held cells beside the Heart, these among them.
-- ~~**The other spheres' virtues are not designed.**~~ Designed by #428: **The spheres' virtues**, below, which also amends "a rule of its own, never another small multiplier" above.
-- **The plain player** holds every virtue its defeats grant; Regnum's cells are counted at its own credited focus time.
+*Regnum is Malkuth's. Each planet's sphere lets that planet's building have both abilities of its first pair (spec 09, **Made exact: the first abilities**; #486). The other spheres' (six built by #448, two never built) and the paths' (fourteen built by #449) were taken out by #474; ADR 0031 and `docs/build-log.md` have what they were.*
 
-## The spheres' virtues (#428)
-
-Decided by the author on 2026-12-19, in the triage grilling of #428 ([ADR 0031](../adr/0031-a-virtue-is-a-mastery-in-ranks.md), amending ADR 0030). Regnum is the pattern: in the author's words a virtue "opens a new mastery tied to whatever that area is", "closer to a tech tree or string of upgrades that build permanent momentum", each "unlocking when defeating that sphere but requiring time investment in the various planet areas to deepen". A first set of one-rule virtues, each lifting a ceiling, was rejected as a set. Not built, and not played. Values marked *proposed* are moved by the re-derivation.
-
-### What a virtue is
-
-- **A virtue is a mastery in ranks.** The shell's first defeat grants rank 1. This replaces **Virtues** above where it says "a rule of its own".
-- **Each rank is one more of something counted** (a cell, a soldier, a comb level, a blessing), never a percentage. That keeps a virtue apart from its planet's blessing, which is a rate for each level, and its talismans, which are placed.
-- **A planet's sphere deepens at its planet's levels.** *Proposed*: one more rank at planet levels 3, 6, 9 and every third after. Talisman points arrive at 2, 5, 8 (spec 07), so the two never come together. Planet levels have no top, so neither have the ranks, but for Somnium's.
-- **Planet time from before the defeat counts.** A virtue is derived from the shells defeated and planet time, so it opens at the rank the hours already support.
-- **Rank 1 shows in play within its first session.**
-- **Nothing takes a virtue away**: no swarm, and no new Aeon.
-- **The Tree's readout** names the virtue, what it does now and what deepens it: `Geburah · Fortitudo · 6 soldiers an edge · the next at ♂ 6`.
-
-### The virtues
-
-N is the virtue's rank.
-
-| Sphere | Shell | Virtue | At rank N | Deepens with |
-| --- | --- | --- | --- | --- |
-| Malkuth | Lilith | **Regnum** | N starting cells (**Virtues**, above; unchanged) | all credited focus time, on its own milestones |
-| Yesod ☽ | Gamaliel | **Somnium** | in a breather, N blessings the player has picked act stronger | ☽'s level; 7 ranks |
-| Hod ☿ | Samael | **Silentium** | her alarm stands lower all attempt, *proposed* 3 steps a rank | ☿'s level |
-| Netzach ♀ | A'arab Zaraq | **Ubertas** | every deposit's comb starts each attempt at level N | ♀'s level |
-| Tiphareth ☉ | Thagirion | **Claritas** | warmth loses nothing across the first N cells out from the Heart | time on ☉'s own habit |
-| Geburah ♂ | Golachab | **Fortitudo** | 4 + N soldiers may strike across an edge | ♂'s level |
-| Chesed ♃ | Gha'agsheblah | **Largitas** | every cell the hive takes hatches N bees on the spot | ♃'s level |
-| Binah ♄ | Satariel | **Constantia** | a cell just taken starts with walls for 1 + N husks | ♄'s level |
-| Chokmah | Ghagiel | **Sapientia** | N talisman points for any planet's talismans | the lowest of the seven planet levels |
-| Kether | Thaumiel | none | | |
-
-- **Somnium.** Without it a breather strengthens no blessing, which settles ADR 0022's open question. With it, the N blessings picked act for the whole breather at `1 + blessings[planet] × somnium × level`, *proposed* `somnium` 3 where a session's `own` is 1.5 (a level-10 planet at a step of 0.02 reads ×1.60), and those planets' talismans by the same factor. The player picks the blessings in the planet row, in any tending, at no cost, and the pick holds until changed. This is a choice where spec 07 says blessings are not one: the author decided it, since the choice "is part of why it's strong", and at fewer than seven ranks its best answer is not "all of them". It tops out at rank 7.
-- **Silentium.** The steps come off her alarm as counted from cells taken and Vigil, never below none. ☿'s blessing still sets how many cells a step needs.
-- **Ubertas.** Every deposit's comb is at level N where it was at 0 (spec 04, **Combs and propolis**): on the attempt's first frame, after a swarm, and on a deposit not yet held. Levels above N ask the workers their level asks, as now.
-- **Claritas.** ☉'s level counts all credited focus, so Claritas does not read it: its ranks come from the hours on the habit attuned to ☉, read on `planetLevels`, the table the other six planets use. Its readout names the hours: `Tiphareth · Claritas · 2 cells · the next at 12h on ☉'s habit`. It is the Heart's alone, not a second source's (spec 07, ☉'s 2-point talisman).
-- **Fortitudo.** It acts on the cap that stalls the strike late (spec 04, **Made exact: the plain player**, #352). Champions add theirs on top, as now.
-- **Largitas.** The bees hatch on the cell taken, *proposed* by the caste mix, and need no room in the brood.
-- **Constantia.** As far as the cell has room for walls. Regnum's cells start as a cell just taken does, so with these walls too.
-- **Sapientia.** Rank 1 at Ghagiel's defeat, then one more each time the lowest of the seven planet levels reaches 3, 6, 9 and so on: the one virtue that asks for every habit. Its points are spent and placed as a planet's own are.
-- **Kether grants no virtue.** Thaumiel's defeat ends the Aeon (**Aeons**, below), and the virtues are kept through every Aeon.
-
-### The paths
-
-**A path's virtue opens when both of its spheres are redeemed, and joins those two spheres' virtues or domains.** Designed by #432: **The paths' virtues**, below.
-
-### The plain player
-
-It holds every virtue its defeats grant, at the rank its own hours give. Only Somnium asks a choice: it picks the planet of the habit it runs next, then the planets with the highest levels, ties in the planets' order. With seven habits worked in turn each planet has about a seventh of its hours, so ♂'s level 3 comes at about 21h of play and its level 6 at about 84h.
-
-### Pace
-
-Every virtue enters the re-derivation, which sets the levels the ranks come at and Silentium's and Somnium's numbers. Ubertas, Fortitudo and Largitas each act on something that compounds within an attempt, so they are derived together with combs (#406) and the late buildings (#423).
+- **A virtue is granted for good and for nothing** (ADR 0030), derived from the shells defeated, never stored and never lost. **Redeemed spheres** above stands except where it says a redeemed sphere opens a Queen power.
+- **Shown on the Tree under `Sphere powers`** *(#586)*, with a sheet that lists each and what it needs. In copy a virtue is a sphere power.
+- **Regnum, Malkuth's virtue**, granted by Lilith's first defeat: every attempt starts holding one more cell for each milestone of all credited focus time (any habit or none, as ☉ counts it). *Proposed* milestones: 10, 25, 50, 100 and 200 hours, then each double the last. The cells are her shallowest ground nearest the Heart, never a deposit, an elite, a reliquary or her heart, ties by key; each starts with one wall, as a cell just taken. They raise no alarm, since the hive begins there.
+- **Regnum's rank** (`src/engine/regnum.ts`; `TUNING.regnum`): 0 until Lilith's first defeat, then the milestones of all credited hours reached (☉'s time), at least 1, so the 10h milestone adds no cell over the defeat's: 2 at 25h, 3 at 50h, then 100h, 200h, 400h. Read from the defeats and planet time every time.
+- **Regnum's cells** are laid by the swarm's arrival: nearest the Heart by depth along the ground, then by key, held with the hive's hold; on a shell that sends raids each starts with one wall at her alarm as the attempt begins. The attempt keeps them (`regnum`, an attempt field), stored rather than read from the rank, since the rank can rise mid-attempt: her alarm counts from the nearest of them to her heart where that is nearer than the hive's first ground, so they raise none, and the ones beyond still do.
+- **On the Tree's sheet** Regnum is a row of cells (`regnumReadout`), one a step, each with the hours it asks, those held filled with ink, and always one past the rank *(#586; it was a line of Lilith's readout)*. The Grimoire's **Virtue** entry, from Lilith's first defeat, describes Regnum.
+- **The plain player** holds it at its own credited focus time.
 
 ## Aeons (#434)
 
@@ -386,7 +377,7 @@ Decided by the author on 2026-12-20, in the triage grilling of #434 ([ADR 0032](
 - **Only Thaumiel's fall pays it, once an Aeon.** The amount rises with the Aeon, and each vow level fulfilled on a shell of that Aeon adds to it. An Aeon left unfinished pays none, since no new one can begin before Thaumiel falls.
 - **Spent in any tending**, as jelly is (ADR 0027), on a short list of four to six large powers with levels, each something jelly can't buy. A list, not a second tree: the Tree is the game's tech tree, with the virtues on it and the paths to come. Illustrations only: keeping some Queen power levels through an Aeon, beginning an Aeon with its first shells fallen, a larger kit.
 - *(Revised by #436, **Arcana and instincts**, below: the first Aeon grants one instinct, Industria, and none is promised after.)* **Conveniences come free, one for each Aeon completed**, in a fixed order, never bought: automation and ease of play. Power and convenience never compete for ambrosia. The author's illustration: the hive buying strength by itself during a focus session.
-- **An automation acts in a session only on what the hive already does by itself** there, as it trains champions and raises scaffolds when the honey covers it. None places a building, moves a talisman or changes an order: those stay tending's.
+- **An automation acts in a session only on what the hive already does by itself** there, as chandlers lay wax while the honey covers it. None places a building, moves a talisman or changes an order: those stay tending's.
 - ~~**The powers, their prices and the conveniences' order are not designed.**~~ Designed by #436: **Arcana and instincts**, below.
 
 ### The Tree
@@ -435,8 +426,8 @@ Rejected in the grilling: a jelly multiplier (Memoria does its job more directly
 
 - **An instinct is an order the hive follows by itself** (GLOSSARY, Instinct), set up in tending and switched on or off there, as the order to train champions is. It is granted, never bought.
 - **The first Aeon completed grants Industria. No instinct is promised after.** This revises **Aeons** above, where it says one for each Aeon completed: there are not enough good ones to space out. A later Aeon may grant one when a good one is found.
-- **Industria, strength.** The player switches strength kinds on in tending. In a session or a breather the hive buys the cheapest next level among them, last in line for honey: only with honey that no scaffold, champion or build-up is waiting on. No reserve and no priority list. This amends spec 05, where strength changes only in tending and `play` reads it once at its start.
-- **Industria, combs.** The hive raises a comb level on the held deposit with the highest yield, then the warmest, ties by key, when its workers are at least a set multiple of what that level asks. The player sets the multiple in tending, *proposed* 4 by default, the plain player's own rule (spec 04, **Combs and propolis**). This amends that section's "raised in tending".
+- **Industria, strength.** The player switches strength kinds on in tending. In a session or a breather the hive buys the cheapest next level among them, last in line for honey: only with honey that no wax is waiting on. No reserve and no priority list. This amends spec 05, where strength changes only in tending and `play` reads it once at its start.
+- **Industria, combs.** The hive raises a comb level on the held deposit with the highest yield, then the highest cell level, ties by key, when its workers are at least a set multiple of what that level asks. The player sets the multiple in tending, *proposed* 4 by default, the plain player's own rule (spec 04, **Combs and propolis**). This amends that section's "raised in tending".
 - **Each half has its own switch.** Both off, the hive plays as it does without the instinct.
 - **Seen in play**: a level bought or a comb raised by Industria is reported as the player's own would be, in the return report's lines.
 
@@ -452,7 +443,7 @@ The arcana and Industria enter the derivation of the factor an Aeon hardens by (
 
 ## The paths' virtues (#432)
 
-Decided by the author on 2026-12-20, in the triage grilling of #432, on **The spheres' virtues** and **Aeons** above (ADRs 0031 and 0032). Not built, and not played.
+Decided by the author on 2026-12-20, in the triage grilling of #432, on the spheres' virtues (ADR 0031) and **Aeons** above (ADR 0032). Not played. *Parked (spec 09): Tav to Kaph were built by #449 and taken out by #474. The Tree draws the twenty-two paths as plain lines. The table joins the spheres' virtues of ADR 0031, which spec 09 cut, so adopting any of it means designing its joins again.*
 
 ### What a path's virtue is
 
@@ -518,10 +509,6 @@ Decided by the author on 2026-12-20, in the triage grilling of #432, on **The sp
 - **The weight on breathers.** Resh, Tzaddi and Samekh act only in a breather, and Tav on an attempt's first session: Yesod touches four paths. Accepted; Tzaddi is the one to redo if play shows breathers carrying too much.
 - **Mem** is the loosest join. The alternative held back: for each step Silentium takes off her alarm, one more soldier an edge on cells beside her heart.
 
-### Pace
-
-Every path enters the re-derivation with the virtues (#435). The fourteen open by Gha'agsheblah's fall are within its reach today; the rest wait for the supernal shells' tables.
-
 ## Demons in the Aeons (#424)
 
 Decided by the author on 2026-12-20, in the triage grilling of #424: demons "seem like an interesting level for increasing difficulty in later aeons or with new vows by adding more variety and/or density". It amends **Aeons** above, where it says formations are unchanged.
@@ -529,7 +516,6 @@ Decided by the author on 2026-12-20, in the triage grilling of #424: demons "see
 - **Each Aeon fills more of every formation's demon sites** (spec 02, **Demons**), and a later Aeon may bring a kind not met before. A formation's ground is still unchanged, and no shell gains a rule: a demon is layout.
 - **The factor an Aeon hardens by stays**, beside the denser demons; #451 derives the two together.
 - **A fourth vow, Legion**: each level stands more demons on the shell attempted, from the same list past what the Aeon has filled. Designed in **Legion**, below.
-- **Mem** (**The paths' virtues**) reads a demon's fall, of any kind. With demons placed past Lilith it is no longer inert.
 
 ## Legion
 
@@ -541,5 +527,4 @@ Decided by the author on 2026-12-20, in a grilling that followed #424's. Not bui
 - **A level is offered on a shell only while her sites last.** Where a list can't fill a level, the Tree offers the highest she can take and says why (`Legion · II · her ground holds no more`). Demons are never made stronger in a missing site's place.
 - **How long a list is**: long enough for the third Aeon at Legion IV. With the first Aeon filling about one cell in fifteen (Lilith's 4 on 58), each later Aeon two more (*proposed*) and Legion two a level, that is the first fill and twelve. A shell too small to hold so many gets a shorter list.
 - **Triplex** is a shell defeated under any three vows at once, where it read all three. No achievement is added for all four.
-- **Legion and Mem.** Mem takes a step off her alarm for each demon that falls, and every hive holds Mem for good once Golachab and Samael have first fallen, so in any later Aeon Legion is also a way to calm her: more demons to fell, each one quieting her. The author: it "makes sense and gives an upside to a vow". Allowed.
 - **The plain player** takes no vow, so Legion moves no table. It is built after #435.

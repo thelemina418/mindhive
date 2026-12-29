@@ -7,9 +7,10 @@
  */
 import type { Planet } from './planets';
 import { TUNING } from './tuning';
-import { activeHabit, habitById } from './habit-lookups';
-import { play } from './play';
+import { habitsUnder } from './habit-lookups';
+import { cooledBy } from './second-hive';
 import { levelThreshold, planetLevel } from './levels';
+import { play } from './play';
 import { NONE_AWAY, session, type Away, type GameState, type SessionReport } from './state';
 
 /** The focus session's running time so far, in seconds: its trusted and held hidden time. Zero outside focus. */
@@ -67,21 +68,21 @@ export function endsAfter(state: GameState): number {
 }
 
 /**
- * What Begin focus starts at once: the plan's habit (null for none) and
- * minutes (null for untimed), or null while the length is unset. A plan whose
- * habit no longer exists, or is archived, counts as unset.
+ * What Begin focus starts at once: the plan's planet, label (null for none)
+ * and minutes (null for untimed), or null while the planet or the length is
+ * unset, or its label is not an active habit under the planet.
  */
-export function plannedBegin(state: GameState): { habit: string | null; minutes: number | null } | null {
-  const { habit, length } = state.plan;
-  if (length === null || (habit !== null && !activeHabit(state, habit))) return null;
-  return { habit, minutes: length === 'untimed' ? null : length };
+export function plannedBegin(state: GameState): { planet: Planet; habit: string | null; minutes: number | null } | null {
+  const { planet, habit, length } = state.plan;
+  if (planet === null || length === null || (habit !== null && !habitsUnder(state, planet).some((h) => h.id === habit))) return null;
+  return { planet, habit, minutes: length === 'untimed' ? null : length };
 }
 
-/** The breather banked for `credited` seconds: a share of them, clamped, or null under the minimum (TUNING.banking). */
+/** The breather banked for `credited` seconds: a share of them up to the most, or null under the minimum (TUNING.banking). */
 export function bankedFor(credited: number): number | null {
   const b = TUNING.banking;
   if (credited < b.minCredited) return null;
-  return Math.round(Math.min(b.maxSeconds, Math.max(b.minSeconds, credited * b.share)));
+  return Math.round(Math.min(b.maxSeconds, credited * b.share));
 }
 
 /**
@@ -111,13 +112,10 @@ export function pauseFocus(state: GameState, paused: boolean): GameState {
   return { ...state, session: { ...s, paused } };
 }
 
-/** The planet a session's time levels beside ☉: its habit's, or none (a session with no habit, or a ☉ habit's). */
-export function levelledPlanet(state: Pick<GameState, 'habits'>, habit: string | null): Planet | null {
-  const planet = habitById(state, habit)?.planet ?? null;
-  return planet === 'Sun' ? null : planet;
-}
+/** The planet the running session's time levels beside ☉: the one it is given to, or none for ☉ itself. */
+export const levelledPlanet = ({ session: { planet } }: Pick<GameState, 'session'>): Planet | null => (planet === 'Sun' ? null : planet);
 
-/** `seconds` of away time on a session whose habit levels `planet` beside ☉ (none for null). */
+/** `seconds` of away time on a session that levels `planet` beside ☉ (none for null). */
 export const away = (seconds: number, planet: Planet | null): Away => ({ seconds, planets: planet ? { [planet]: seconds } : {} });
 
 /** Two stretches of away time as one, each planet's seconds kept apart. */
@@ -130,8 +128,8 @@ export function join(a: Away, b: Away): Away {
 /**
  * Credits `seconds` of focus time to `credited` and to ☉, which levels from
  * all credited focus (ADR 0011), and to each other planet its share in
- * `planets`: the seconds spent on its habit. A ☉ share is already in
- * `seconds`, so it is not counted twice.
+ * `planets`: the seconds given to it. A ☉ share is already in
+ * `seconds`, so it is not counted twice. `creditAndPlay` runs the Hero's cooldowns down by it.
  */
 export function credit(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const planetTime = { ...state.planetTime };
@@ -143,16 +141,16 @@ export function credit(state: GameState, seconds: number, planets: Away['planets
 /**
  * Plays `seconds` of focus and credits them as `credit` does, split where a
  * planet reaches its next level: each part plays at the planet levels it
- * starts at, so a level (its options and blessing) acts from the next played
- * second, and many short calls play as one long one (spec 07, Settled). Each
- * planet's share accrues evenly over the seconds.
+ * starts at, so a free level acts from the next played second, and many
+ * short calls play as one long one. Each planet's share accrues evenly over
+ * the seconds.
  */
 export function creditAndPlay(state: GameState, seconds: number, planets: Away['planets']): GameState {
   const crossing = firstCrossing(state, seconds, planets);
-  if (crossing === null || crossing >= seconds) return credit(play(state, seconds), seconds, planets);
+  if (crossing === null || crossing >= seconds) return credit(cooledBy(state, play(state, seconds), seconds), seconds, planets);
   const part = (share: number): Away['planets'] => Object.fromEntries(Object.entries(planets).map(([p, s]) => [p, s * share]));
   const share = crossing / seconds;
-  const reached = credit(play(state, crossing), crossing, part(share));
+  const reached = credit(cooledBy(state, play(state, crossing), crossing), crossing, part(share));
   return creditAndPlay(reached, seconds - crossing, part(1 - share));
 }
 
@@ -221,18 +219,17 @@ export function endFocus(ending: GameState, at: number): GameState {
   const owed = s.provisional.seconds > 0 ? s.provisional : null;
   // Begin is refused while honesty is owed, so none is owed from before.
   const honesty = owed && state.honesty ? join(state.honesty, owed) : (owed ?? state.honesty);
-  const habit = habitById(state, s.habit);
   const ended: GameState = { ...state, session: session('tending', at), honesty };
   const report: SessionReport = {
     kind: 'session',
     at,
     ...(s.since === null ? {} : { start: s.since }),
-    habit: habit?.id ?? null,
-    // A session with no habit is reported on ☉.
-    planet: habit?.planet ?? 'Sun',
+    habit: s.habit,
+    planet: s.planet ?? 'Sun',
     credited: s.trusted,
     breather: null,
     ...(s.from ? { from: s.from } : {}),
+    ...(s.half ? { half: s.half } : {}),
   };
   return honesty ? { ...ended, report } : settle(ended, report);
 }
@@ -246,7 +243,8 @@ export function answerHonesty(state: GameState, working: boolean): GameState {
   const owed = state.honesty;
   if (!owed) return state;
   const answered: GameState = { ...(working ? applyHeld(state, owed) : state), honesty: null };
-  const r = state.report;
+  // Playing the time may have told of the other hive's taking over.
+  const r = answered.report;
   if (!r || r.kind !== 'session') return answered;
   return settle(answered, working ? { ...r, credited: r.credited + owed.seconds } : r);
 }

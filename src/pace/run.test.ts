@@ -1,55 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { acted, focusing, hiddenAt } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, mayOrderLevel, DEFAULT_ORDERS, depthOf, fallen, isSession, shellOf, type GameState } from '../engine/engine';
-import { lastCell } from '../engine/ground.test-helper';
-import { saved } from '../engine/saved.test-helper';
+import { advanceTo, BUILDING_KINDS, initialState, DEFAULT_ORDERS, depthOf, isSession, shellOf, type GameState } from '../engine/engine';
+import { broodOf, lastCell } from '../engine/ground.test-helper';
+import { bought, saved } from '../engine/saved.test-helper';
 import { D } from '../engine/num';
 import { findGaps, stretches, type Point } from './gaps';
-import { backToTending, nextHabit } from './cycle';
+import { backToTending, nextPlanet, ROTATION } from './cycle';
 import { groundEvents } from './ground-events';
 import { couldAfford, FALLS, MILESTONES, runPace } from './run';
 
 const MIN = 60 * 1000;
 
 /**
- * A new game on Propylaia with two allowance points bought: a hive that takes
- * ground within the run (#341: on Lilith a new game's 12 bees stall), and
- * whose list's third kind, a lodge, finds a point free. Its runs stop at
- * her fall, before the swarm lays out Lilith afresh.
+ * A new game on Propylaia with 20 bees, set by hand: a hive that takes
+ * ground and deposits within the run, and is still at it after an hour.
+ * Its runs stop at the shell's fall, before the swarm lays out Lilith afresh.
  */
 const grown = (): GameState => {
-  // The two points' honey, 700 and 700 × 2.2, given by hand over the 160 a new game starts with (no play earns it without taking ground first), then bought.
   const s = initialState(0);
-  const bought = acted({ ...s, honey: s.honey.add(700 + 1540) }, { type: 'buyPoint', at: 0 }, { type: 'buyPoint', at: 0 });
-  if (!bought.honey.eq(s.honey)) throw new Error('two points no longer cost 700 and 1,540');
-  return bought;
+  return { ...s, hive: { ...s.hive, ...broodOf(20) } };
 };
-
-/** `grown()` with two combs marked on the shell's ground beside the hive's (the plain player marks none there): sites the run raises. */
-const marked = (): GameState => ({ ...grown(), sites: { '1,1': 'comb', '2,-1': 'comb' } });
 
 describe('the plain player plays the cadence (spec 03, Pace runner)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
 
-  it('makes seven habits, one a planet, ☉ first and the rest in Tree order, and works them in turn', () => {
-    expect(report.state.habits.map((h) => h.planet)).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
-    expect(report.state.history.filter(isSession).map((e) => e.habit)).toEqual(['h1', 'h2', 'h3']);
+  it('gives its sessions to the seven planets in turn, ☉ first and the rest in Tree order, with no habits', () => {
+    expect(ROTATION).toEqual(['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon']);
+    expect(report.state.history.filter(isSession).map((e) => e.planet)).toEqual(['Sun', 'Saturn', 'Jupiter']);
+    expect(report.state.habits).toEqual([]);
   });
 
-  it('rotates evenly: after the seventh habit, back to the first', () => {
-    // Seven sessions played: the eighth is on h1 again, and each habit has had one.
-    const seven = Array.from({ length: 7 }, (_, i) => ({ kind: 'session' as const, at: i, habit: `h${i + 1}`, planet: report.state.habits[i]!.planet, credited: 3000 }));
+  it('comes back to ☉ after the seventh', () => {
+    const seven = ROTATION.map((planet, i) => ({ kind: 'session' as const, at: i, habit: null, planet, credited: 3000 }));
     const s = { ...report.state, history: seven };
-    expect(nextHabit(s)).toBe('h1');
-    expect(nextHabit({ ...s, history: seven.slice(0, 4) })).toBe('h5');
+    expect(nextPlanet(s)).toBe('Sun');
+    expect(nextPlanet({ ...s, history: seven.slice(0, 4) })).toBe('Venus');
   });
 
   it('reports the ground held at each whole credited hour, from the Heart’s four cells at 0', () => {
-    // Her holds as played (#344), a new game's bees take ground on Lilith from the first hour.
-    expect(report.ground).toEqual([4, 14, 44]);
-    // A hive that takes ground reports it growing, and never shrinking: no held cell is lost.
+    expect(report.ground).toHaveLength(3);
+    expect(report.ground[0]).toBe(4);
+    // A hive that takes ground reports it growing, and never shrinking: no held cell is lost on Propylaia.
     const { ground, state } = runPace(2.5, grown(), 'propylaia');
-    expect(fallen(state)).toBe(true);
+    expect(state.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(ground).toHaveLength(Math.ceil(state.credited / 3600));
     expect(ground[0]).toBe(4);
     expect(ground[1]).toBeGreaterThan(4);
@@ -74,51 +67,50 @@ describe('the plain player’s way back to tending', () => {
   });
 });
 
-describe('the plain player builds (spec 04, Pace runner)', () => {
-  const report = runPace(2.5, initialState(0, 'lilith'));
+describe('the plain player builds (spec 09, The plain player)', () => {
+  // With no Queen power, Lilith's front gives the lodge no free cell for some three hours.
+  const report = runPace(3.4, initialState(0, 'lilith'));
 
-  it('keeps default orders but for the build-up order, and builds from its own list: an armoury first', () => {
-    expect({ ...report.state.orders, buildUp: [] }).toEqual(DEFAULT_ORDERS);
-    const kinds = Object.values({ ...report.state.buildings, ...report.state.sites });
-    expect(kinds[0]).toBe('armoury');
+  it('keeps default orders, and raises every building', () => {
+    expect(report.state.orders).toEqual(DEFAULT_ORDERS);
+    for (const kind of BUILDING_KINDS.filter((k) => k !== 'shrine' && k !== 'dance floor')) expect(report.state.buildings[kind].level, kind).toBeGreaterThan(0);
+    // The Shrine is met on Gamaliel, and the Dance floor on Samael.
+    expect(report.state.buildings.shrine.level).toBe(0);
+    expect(report.state.buildings['dance floor'].level).toBe(0);
   });
 
-  it('times its first deployment and its first deposit taken against the first session', () => {
-    expect(MILESTONES.map((m) => [m.id, m.label, m.target]).slice(2, 4)).toEqual([
-      ['first-deployment', 'First deployment', 'within the first session'],
-      ['first-deposit', 'First deposit taken', 'within the first session'],
-    ]);
-    // Its first comb site costs 150 honey, paid within minutes.
-    expect(report.reached.find((m) => m.id === 'first-deployment')!.hours * 60).toBeLessThan(50);
+  it('plays sessions of the length asked', () => {
+    const short = runPace(1, initialState(0), undefined, 25);
+    expect(short.state.history.filter(isSession).map((e) => e.credited)).toEqual([1500, 1500, 1500]);
   });
 
-  it('orders every level its buildings lack, after tending', () => {
-    for (const cell of Object.keys(report.state.buildings)) expect(mayOrderLevel(report.state, cell), cell).toBe(false);
+  it('times its first deposit taken against the first session', () => {
+    expect(MILESTONES.map((m) => [m.id, m.label, m.target]).slice(0, 3).at(-1)).toEqual(['first-deposit', 'First deposit taken', 'within the first session']);
   });
 });
 
 describe('the pace runner times each shell’s fall (spec 05 and spec 06, Pace runner)', () => {
   it('pins Propylaia’s and Lilith’s, set by play, and names each later one against progression-map.md’s cumulative time ±15% from Lilith’s pin (#352)', () => {
     expect(FALLS.map((m) => [m.id, m.label, m.target])).toEqual([
-      ['propylaia-falls', 'Propylaia falls', 'set by play, pinned at 1:26:11'],
-      ['lilith-falls', 'Lilith falls', 'set by play, pinned at 4:16:15'],
-      ['gamaliel-falls', 'Gamaliel falls', '7:01 to 9:31'],
-      ['samael-falls', 'Samael falls', '11:42 to 15:51'],
-      ['aarab-zaraq-falls', "A'arab Zaraq falls", '18:04 to 24:28'],
-      ['thagirion-falls', 'Thagirion falls', '26:34 to 35:58'],
-      ['golachab-falls', 'Golachab falls', '38:03 to 51:30'],
-      ['ghagsheblah-falls', "Gha'agsheblah falls", '53:21 to 72:12'],
-      ['choronzon-falls', 'Choronzon falls', '95:51 to 129:42'],
-      ['satariel-falls', 'Satariel falls', '121:21 to 164:12'],
-      ['ghagiel-falls', 'Ghagiel falls', '153:39 to 207:54'],
-      ['thaumiel-falls', 'Thaumiel falls', '191:54 to 259:39'],
-      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Thaumiel’s'],
+      ['propylaia-falls', 'The Gate falls', 'set by play, pinned at 1:24:30'],
+      ['lilith-falls', 'Galleria falls', 'set by play, pinned at 5:00:00'],
+      ['gamaliel-falls', 'Braula falls', '7:39 to 10:21'],
+      ['samael-falls', 'Acherontia falls', '12:19 to 16:41'],
+      ['aarab-zaraq-falls', "Merops falls", '18:42 to 25:18'],
+      ['thagirion-falls', 'Aethina falls', '27:12 to 36:48'],
+      ['golachab-falls', 'Philanthus falls', '38:40 to 52:20'],
+      ['ghagsheblah-falls', "Mellivora falls", '53:58 to 73:02'],
+      ['choronzon-falls', 'Nosema falls', '96:28 to 130:32'],
+      ['satariel-falls', 'Varroa falls', '121:58 to 165:02'],
+      ['ghagiel-falls', 'Ursus falls', '154:16 to 208:44'],
+      ['thaumiel-falls', 'Vespa falls', '192:31 to 260:29'],
+      ['shell-11-falls', 'Shell 11 falls', 'its own 1.15× to 1.55× Vespa’s'],
     ]);
   });
 
   it('ends the run at Shell 11’s fall (spec 08, Pace runner)', () => {
     const report = runPace(10, lastCell('shell-11'));
-    expect(fallen(report.state)).toBe(true);
+    expect(report.state.ladder.defeats.map((d) => d.shell)).toContain('shell-11');
     const fall = report.reached.find((m) => m.id === 'shell-11-falls')!;
     expect(fall.hours * 3600).toBeLessThan(5);
     expect(report.credited).toBe(fall.hours);
@@ -149,40 +141,47 @@ describe('the achievements (spec 08, Pace runner)', () => {
 });
 
 describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
-  // Lilith falls in the first second; the plain player plays out that session and its breather, swarms, and plays a session on Gamaliel.
+  // Lilith falls in the first second; the hive swarms to Gamaliel, the highest open, in the first tending after, and plays on there.
   const report = runPace(1, lastCell());
   const [lilith, gamaliel] = report.attempts;
 
-  it('plays out the session Lilith fell in, then swarms in the next tending and attempts the next shell up, with no vows', () => {
-    expect(report.reached.find((m) => m.id === 'lilith-falls')!.hours * 3600).toBeLessThan(5);
+  it('swarms in the first tending after Lilith falls and attempts the next shell up, with no vows and nothing marked by hand', () => {
+    const fell = report.reached.find((m) => m.id === 'lilith-falls')!.hours;
+    expect(fell * 3600).toBeLessThan(5);
     expect(report.attempts.map((a) => a.shell)).toEqual(['lilith', 'gamaliel']);
-    expect(lilith!.to).toBeCloseTo(50 / 60);
+    expect(lilith!.to).toBeGreaterThan(fell);
     expect(gamaliel!.from).toBe(lilith!.to);
-    expect(report.sessions).toBe(2);
     expect(report.state.ladder.shell).toBe('gamaliel');
-    expect(report.state.vows).toEqual([]);
+    expect(report.state.mark).toBe('highest');
+    expect(report.state.vow).toBe(0);
     expect(report.state.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
+    // The heart was its last cell.
+    expect(report.state.ladder.completions.map((c) => c.shell)).toEqual(['lilith']);
   });
 
-  it('reports the royal jelly of each attempt: Lilith’s bounty, and the tribute she paid over the rest of the session and its breather', () => {
-    expect(lilith!.bounty).toBe(10);
-    // 2% of 10 an hour, over about 50 minutes of session and a 10-minute breather played at twice the rate.
-    expect(lilith!.tribute).toBeGreaterThan(0.2);
-    expect(lilith!.tribute).toBeLessThan(0.25);
+  it('reads Lilith’s fall in its own attempt and of its own shell', () => {
+    expect(report.reached.find((m) => m.id === 'lilith-falls')!.attempt).toBe(0);
+    expect(report.fell.map((f) => f.shell)).toEqual(['lilith']);
+  });
+
+  it('reports the royal jelly of each attempt: Lilith’s bounty, and nothing over time after it', () => {
+    expect(lilith!.bounty).toBe(30);
+    expect(lilith!.reliquaries).toBe(0);
     expect(gamaliel!.bounty).toBe(0);
   });
 
-  it('spends the jelly on the cheapest Queen power it can afford before leaving the bivouac', () => {
-    // 10.2 jelly: Fecund and Viaticum at 5 each (in the panel's order), then nothing (Quickening 5 more than the 0.2 left).
-    expect(gamaliel!.powers).toEqual(['fecund', 'viaticum']);
-    expect(report.state.queen).toEqual({ fecund: 1, viaticum: 1, quickening: 0, temenos: 0 });
+  it('spends the jelly on the cheapest Queen power it can afford in the first tending after, on Gamaliel', () => {
+    // Lilith's 45 jelly, its bounty and completion: a first level of each of the six powers on offer, at 5 each (in its own order), then a second at 8. None of Gamaliel's reliquaries is reached in the hour.
+    expect(gamaliel!.reliquaries).toBe(0);
+    expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus']);
+    expect(report.state.queen).toEqual({ Venus: 2, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {
-    // Gamaliel's own first deployment, after Lilith's.
-    const deployed = report.reached.filter((m) => m.id === 'first-deployment');
-    expect(deployed.map((m) => m.attempt)).toEqual([0, 1]);
-    expect(deployed[1]!.hours).toBeGreaterThan(gamaliel!.from);
+    // Gamaliel's own first stall: its attempt starts with no soldiers.
+    const stalls = report.reached.filter((m) => m.id === 'first-stall');
+    expect(stalls.at(-1)!.attempt).toBe(1);
+    expect(stalls.at(-1)!.hours).toBeGreaterThan(gamaliel!.from);
   });
 
   it('makes no farming check after Lilith: it starts at Gamaliel', () => {
@@ -191,16 +190,9 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
 });
 
 describe('the pace runner counts ground events toward flat stretches (spec 05, Pace runner)', () => {
+  // Nothing marked: the hive stays on Propylaia at its fall, so the run ends on the ground it counted.
   const report = runPace(2.5, grown(), 'propylaia');
   const named = (label: string) => report.events.filter((e) => e.label === label);
-
-  it('counts every deployment, not only the first', () => {
-    const report = runPace(2.5, marked(), 'propylaia');
-    const named = (label: string) => report.events.filter((e) => e.label === label);
-    const deployed = Object.values(report.state.hive.deployed).reduce((n, d) => n + d, 0);
-    expect(deployed).toBeGreaterThan(1);
-    expect(named('Deployment')).toHaveLength(deployed);
-  });
 
   it('counts every deposit taken, not only the first', () => {
     const first = report.reached.find((m) => m.id === 'first-deposit')!;
@@ -229,10 +221,9 @@ describe('the pace runner counts ground events toward flat stretches (spec 05, P
     expect(report.gaps).toEqual(findGaps(timeline, report.credited));
   });
 
-  it('doesn’t count a strength level bought', () => {
-    // 80 minutes saved: enough for stingers' first level (88).
+  it('doesn’t count a building level raised', () => {
     const tending = saved(80);
-    expect(groundEvents(tending, acted(tending, { type: 'buyLevel', kind: 'stingers', at: tending.clock! }), 1)).toEqual([]);
+    expect(groundEvents(tending, bought(tending, ['armoury'], tending.clock!), 1)).toEqual([]);
   });
 });
 
@@ -240,10 +231,10 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   const report = runPace(2.5, initialState(0, 'lilith'));
 
   it('counts the purchases the honey covers, bought cheapest first', () => {
-    // Cheapest first, on Lilith: each of five kinds' first level 88 (wax processing among them, #344), then each's second 132, its third 198. Their running sums: 88 to 440, then 572 to 1 100, then 1 298.
+    // Cheapest first: the first level of each of the five buildings, 120 each, then each's second, 420. Their running sums: 120 to 600, then 1 020 to 2 700.
     const fresh = advanceTo(initialState(0, 'lilith'), 0);
-    expect(couldAfford(fresh)).toBe(1); // 160 honey
-    const sums = [88, 176, 264, 352, 440, 572, 704, 836, 968, 1100, 1298];
+    expect(couldAfford(fresh)).toBe(4); // 540 honey
+    const sums = [120, 240, 360, 480, 600, 1020, 1440, 1860, 2280, 2700];
     sums.forEach((honey, i) => {
       expect(couldAfford({ ...fresh, honey: D(honey) })).toBe(i + 1);
       expect(couldAfford({ ...fresh, honey: D(honey - 1) })).toBe(i);
@@ -259,17 +250,14 @@ describe('the pace runner counts the levels a tending could afford (spec 05, Pac
   });
 });
 
-describe('the plain player buys strength in each tending (spec 04 and spec 05, The plain player)', () => {
+describe('the plain player raises buildings in each tending (spec 09, The plain player)', () => {
   const report = runPace(2.5, initialState(0, 'lilith'));
 
-  it('records what each tending bought, the first before any session among them, and every level held was bought so (#352: the rest on the cheapest level)', () => {
+  it('records what each tending raised, the first before any session among them, and every level held was raised so', () => {
     expect(report.buys).toHaveLength(report.sessions + 1);
-    const { levels, points } = report.state.strength;
-    const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-    expect([levels.foragers, levels.craft, levels.stingers, levels.brood]).toEqual([count('foragers'), count('craft'), count('stingers'), count('brood')]);
-    // Its tending buys the points the honey covers before it buys strength (`tend`): none is left for the buying to pick.
-    expect(count('point')).toBe(0);
-    expect(points).toBeGreaterThan(0);
-    expect(report.buys.flat().length).toBeGreaterThan(0);
+    const count = (kind: string) => report.buys.flat().filter((b) => b === kind).length;
+    for (const kind of BUILDING_KINDS) expect(report.state.buildings[kind].level, kind).toBe(count(kind));
+    // 540 honey covers four first levels at the first tending.
+    expect(report.buys[0]).toEqual(['armoury', 'chandlery', 'heart', 'nursery']);
   });
 });

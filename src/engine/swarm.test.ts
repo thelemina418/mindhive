@@ -1,46 +1,80 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, apply, fallen, goal, grimoireEntries, heartOf, initialState, layOut, mapCells, permits, shellById, showsSwarm, type GameState } from './engine';
+import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell } from './ground.test-helper';
-import { placed, saved, savedMore } from './saved.test-helper';
+import { bought, saved, savedMore } from './saved.test-helper';
 import { D } from './num';
 
 const MIN = 60_000;
 
-/** Lilith fallen in a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes. */
-const fallenLilith = (): GameState => {
-  const s = acted(advanceTo(lastCell(), 0), { type: 'beginFocus', habit: null, minutes: null, at: 0 });
-  return acted(advanceTo(s, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
+/** `s` played through a 15-minute untimed session (banking a breather), the report dismissed at 15 minutes. */
+const fellFrom = (s: GameState): GameState => {
+  const begun = acted(advanceTo(s, 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+  return acted(advanceTo(begun, 15 * MIN), { type: 'endFocus', at: 15 * MIN }, { type: 'dismiss', at: 15 * MIN });
 };
+/** Lilith's heart taken with its last cell: the hive stays on it, fallen. */
+const fallenLilith = (): GameState => fellFrom(lastCell());
+/** The same, swarmed on by hand to Gamaliel, the highest open. */
+const swarmedOn = (): GameState => swarmAt(fallenLilith());
 
 /**
  * Gamaliel standing, mid-attempt, after a defeat of Lilith: 80 minutes of
- * Lilith's play (her map serves; only the shell named changes nothing here
- * but what the swarm reads), honey saved, a level of stingers and two points
- * bought, a comb standing, an armoury standing with a level ordered and a
- * champion trained, a lodge site marked, the orders changed and a rally marker set, its held cells built
- * up. The defeat is spread over the state: no play reaches a second shell cheaply; so is 2,0, held
- * by hand, since the hive takes no ground in that time now (#340).
+ * Lilith's play (its map serves; only the shell named changes nothing here
+ * but what the swarm reads), honey saved, a nursery, an armoury and a lodge
+ * raised, the orders changed and a beeline drawn to 9,0 over the aim heart,
+ * its held cells built up. The defeat is spread over the state: no play reaches a second shell cheaply; so are 2,0 and
+ * 2,-1, held by hand after it with wax past what the shell's surges take in the ten minutes more.
  */
 function standing(): GameState {
-  const s = alsoHeld(saved(80), '2,0');
-  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vows: [], credited: 0 }] };
+  const s = { ...alsoHeld(saved(80), '2,0', '2,-1'), wax: { '2,0': 1e6, '2,-1': 1e6 } };
+  const ladder = { shell: 'lilith' as const, defeats: [{ shell: 'lilith' as const, vow: 0, credited: 0 }], completions: [], reliquaries: {} };
   const at = s.clock!;
   const tended = acted(
-    placed(acted({ ...s, ladder }, { type: 'buyPoint', at }, { type: 'buyPoint', at }), [['comb', '1,0'], ['armoury', '0,1'], ['lodge', '9,0']], at),
-    { type: 'train', at },
-    { type: 'buyLevel', kind: 'stingers', at },
-    { type: 'setCastes', soldiers: 50, at },
+    bought({ ...s, ladder }, ['nursery', 'armoury', 'lodge'], at),
+    { type: 'setQueue', queue: ['chandlers', 'soldiers', 'chandlers'], at },
+    { type: 'setWant', caste: 'soldiers', want: 3, at },
     { type: 'setAim', aim: 'heart', at },
-    { type: 'setRally', rally: '9,0', at },
   );
-  const more = savedMore(tended, 10);
-  return acted(more, { type: 'orderLevel', cell: '0,1', at: more.clock! });
+  const lined = acted(tended, { type: 'setBeeline', beeline: shortestBeeline(tended, '9,0'), at });
+  return savedMore(lined, 10);
 }
 
 const swarmAt = (s: GameState): GameState => acted(s, { type: 'swarm', at: s.clock ?? 0 });
 
-describe('swarm (spec 06, Swarm)', () => {
+describe('the swarm (spec 06, Between shells)', () => {
+  it('flies to the highest open shell once a heart has fallen, its layout drawn from a seed derived from the last', () => {
+    const before = lastCell();
+    const s = swarmedOn();
+    expect(s.ladder.shell).toBe('gamaliel');
+    expect(s.ladder.defeats.map((d) => d.shell)).toEqual(['lilith']);
+    expect(s.map.seed).not.toBe(before.map.seed);
+    expect(Object.keys(s.map.cells)).toEqual(Object.keys(layOut(s.map.seed, shellById('gamaliel')).cells));
+    // Purely: the same fall swarms to the same seed.
+    expect(swarmedOn().map.seed).toBe(s.map.seed);
+    expect(fallen(s)).toBe(false);
+    expect(goal(s)).toBe("Banish Braula");
+  });
+
+  it('keeps a banked breather banked', () => {
+    const s = swarmedOn();
+    expect(s.banked).not.toBeNull();
+  });
+
+  it('is never by itself: the hive stays on the shell, its husks stopped (#602)', () => {
+    const s = fallenLilith();
+    expect(s.ladder.shell).toBe('lilith');
+    expect(fallen(s)).toBe(true);
+    expect(s.hive.tally.husksCame).toBe(0);
+  });
+
+  it('brings Swarm, Mark and Ladder into the Grimoire', () => {
+    const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
+    expect(names(lastCell())).not.toContain('Swarm');
+    expect(names(swarmedOn())).toEqual(expect.arrayContaining(['Swarm', 'Mark', 'Ladder']));
+  });
+});
+
+describe('swarm by hand (spec 06, Swarm)', () => {
   it('is refused before any defeat', () => {
     const s = advanceTo(initialState(5), 0);
     expect(showsSwarm(s)).toBe(false);
@@ -48,59 +82,59 @@ describe('swarm (spec 06, Swarm)', () => {
     expect(apply(s, { type: 'swarm', at: 0 })).toBe(s);
   });
 
-  it('is offered once a shell has fallen, and refused in focus and in a breather', () => {
-    const fell = fallenLilith();
-    expect(showsSwarm(fell)).toBe(true);
-    expect(permits(fell, { type: 'swarm' })).toBe(true);
-    const focus = acted(fell, { type: 'beginFocus', habit: null, minutes: null, at: 15 * MIN });
+  it('is refused in focus and in a breather', () => {
+    const marking = fallenLilith();
+    expect(showsSwarm(marking)).toBe(true);
+    expect(permits(marking, { type: 'swarm' })).toBe(true);
+    const focus = acted(marking, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 15 * MIN });
     expect(permits(focus, { type: 'swarm' })).toEqual({ waits: 'focus' });
     expect(apply(focus, { type: 'swarm', at: 15 * MIN })).toBe(focus);
-    const breather = acted(fell, { type: 'takeBreather', at: 15 * MIN });
+    const breather = acted(marking, { type: 'takeBreather', at: 15 * MIN });
     expect(permits(breather, { type: 'swarm' })).toEqual({ waits: 'breather' });
-    expect(apply(breather, { type: 'swarm', at: 15 * MIN })).toBe(breather);
   });
 
-  it('is refused in the bivouac', () => {
-    const bivouac = swarmAt(fallenLilith());
-    expect(bivouac.bivouac).not.toBeNull();
-    expect(showsSwarm(bivouac)).toBe(false);
-    expect(permits(bivouac, { type: 'swarm' })).toEqual({ refused: true });
+  it('names where a swarm by hand flies from a shell that stands: the highest open shell then, a fresh start on it while it is it (spec 06, Made exact by #443)', () => {
+    const s = standing();
+    expect(swarmsNowTo(s)).toBe('Braula');
+    expect(swarmsNowTo(acted(s, { type: 'mark', shell: 'lilith', at: s.clock! }))).toBe('a fresh Galleria');
+    // On Gamaliel, the highest open shell: its fall would swarm on to Samael, a swarm by hand now starts it afresh, and says so.
+    const on = swarmedOn();
+    expect(swarmsTo(on)).toBe('samael');
+    expect(swarmsNowTo(on)).toBe('a fresh Braula');
+    expect(swarmAt(on).ladder.shell).toBe('gamaliel');
   });
 
-  it('from a defeated shell opens the bivouac on the next shell up, its layout drawn from a seed derived from the last', () => {
+  it('flies to the shell marked, Lilith again included', () => {
     const fell = fallenLilith();
-    const b = swarmAt(fell);
-    expect(b.bivouac).toEqual({ shell: 'gamaliel', vows: [] });
-    expect(b.ladder.shell).toBe('gamaliel');
-    expect(b.map.seed).not.toBe(fell.map.seed);
-    expect(b.map).toEqual(layOut(b.map.seed, shellById('gamaliel')));
-    // Purely: the same state swarms to the same seed.
-    expect(swarmAt(fell).map.seed).toBe(b.map.seed);
+    const again = swarmAt(acted(fell, { type: 'mark', shell: 'lilith', at: 15 * MIN }));
+    expect(again.ladder.shell).toBe('lilith');
+    expect(fallen(again)).toBe(false);
+    expect(again.map.seed).not.toBe(fell.map.seed);
   });
 
-  it('clears strength, buildings, sites, ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
+  it('leaves a first level of each building with work there, and clears the ground held, the cells’ levels and the hive’s life, and starts the honey afresh', () => {
     const s = standing();
     expect(s.honey.gt(0)).toBe(true);
-    expect(Object.keys(s.buildings)).not.toHaveLength(0);
+    expect(s.buildings).not.toEqual(initialState().buildings);
+    expect(s.hive.trained.soldiers).toBeGreaterThan(0);
     expect(held(s).length).toBeGreaterThan(4);
     expect(s.levels).not.toEqual({});
     const b = swarmAt(s);
-    // Back to the 160 every attempt starts with (#340), what leaving the bivouac begins from.
-    expect(b.honey).toEqual(D(160));
-    expect(b.strength).toEqual(initialState().strength);
-    expect(b.buildings).toEqual({});
-    expect(held(b)).toHaveLength(4);
-    expect(s.sites).not.toEqual({});
-    expect(b.sites).toEqual({});
-    expect(b.temenos).toBe('none');
+    expect(b.ladder.shell).toBe('gamaliel');
+    // Back to what every attempt on Gamaliel starts with (#482).
+    expect(b.honey).toEqual(D(780));
+    expect(Object.values(b.buildings).map((x) => x.level)).toEqual([1, 1, 1, 1, 1, 1, 0]);
+    const lilith = swarmAt({ ...s, mark: 'lilith' });
+    expect(lilith.buildings).toMatchObject({ armoury: { level: 1 }, chandlery: { level: 1 }, shrine: { level: 0 } });
+    // The four cells every attempt begins on, and Regnum's one since Lilith has fallen (spec 06, Virtues).
+    expect(b.regnum).toHaveLength(1);
+    expect(held(b)).toHaveLength(4 + 1);
     expect(b.levels).toEqual({});
-    expect(s.hive.champions).toBeGreaterThan(0);
-    expect(b.hive).toEqual(initialState().hive);
-    expect(b.buildingLevels).toEqual({});
+    expect(b.hive).toEqual(initialState(0, 'gamaliel').hive);
   });
 
-  it('keeps jelly, defeats, planet time, habits, history, intentions, the Grimoire, deeds and the orders; a standing shell pays nothing', () => {
-    const s = acted(standing(), { type: 'setIntention', habit: 'h1', minutes: 30, at: 0 });
+  it('keeps jelly, defeats, planet time, habits, history, intentions, deeds, and every order but the beeline; a standing shell pays nothing', () => {
+    const s = acted(standing(), { type: 'setIntention', planet: 'Moon', minutes: 30, at: 0 });
     const b = swarmAt(s);
     expect(b.jelly).toEqual(s.jelly);
     expect(b.ladder.defeats).toEqual(s.ladder.defeats);
@@ -109,49 +143,43 @@ describe('swarm (spec 06, Swarm)', () => {
     expect(b.habits).toEqual(s.habits);
     expect(b.history).toEqual(s.history);
     expect(b.intentions).toEqual(s.intentions);
-    expect(b.grimoire.seen).toEqual(s.grimoire.seen);
     expect(b.deeds).toEqual(s.deeds);
-    // The build-up order names buildings the swarm clears: it is emptied.
-    expect(s.orders.buildUp).not.toEqual([]);
-    expect(b.orders).toEqual({ ...s.orders, buildUp: [] });
-  });
-
-  it('keeps a banked breather banked, and stops tribute', () => {
-    const fell = fallenLilith();
-    expect(fell.banked).not.toBeNull();
-    const b = swarmAt(fell);
-    expect(b.banked).toBe(fell.banked);
-    expect(fallen(b)).toBe(false);
-    expect(goal(b)).toBe("Take Gamaliel's heart");
-  });
-
-  it('brings Swarm, Bivouac and Ladder into the Grimoire', () => {
-    const fell = fallenLilith();
-    const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(fell)).not.toContain('Swarm');
-    const b = swarmAt(fell);
-    expect(names(b)).toEqual(expect.arrayContaining(['Swarm', 'Bivouac', 'Ladder']));
+    // What is wanted and what is left of the training queue are kept (spec 09, The training queue), here two chandlers no building trains; the beeline is cleared, and the aim goes back to the one it was drawn over.
+    expect(s.orders).toMatchObject({ aim: 'beeline', beeline: { was: 'heart' } });
+    expect(b.orders).toEqual({ ...DEFAULT_ORDERS, queue: ['chandlers', 'chandlers'], wants: { nurses: 'all', builders: 'all', soldiers: 3, chandlers: 'all', melissae: 'all', scouts: 'all' }, aim: 'heart', beeline: null });
   });
 });
 
-describe('the bivouac (spec 06, The bivouac)', () => {
-  it('lets time pass with nothing changed, `advance` in focus included', () => {
-    const b = swarmAt(fallenLilith());
-    expect(advance(b, 3600, 'focus')).toBe(b);
-    expect(advance(b, 3600, 'breather')).toBe(b);
-    expect(advanceTo(b, b.clock! + 3_600_000)).toEqual({ ...b, clock: b.clock! + 3_600_000 });
+describe('marking (spec 06, Between shells)', () => {
+  it('follows the highest open shell as its fall leaves it, unless set by hand; a fresh start on the shell attempted is set by hand', () => {
+    const on = swarmedOn();
+    expect(on.mark).toBe('highest');
+    expect(swarmsTo(on)).toBe('samael');
+    const fresh = acted(on, { type: 'mark', shell: 'gamaliel', at: 15 * MIN });
+    expect(fresh.mark).toBe('gamaliel');
+    expect(swarmsTo(fresh)).toBe('gamaliel');
+    // Samael opens with Gamaliel's fall: marking it is following the highest again.
+    expect(acted(fresh, { type: 'mark', shell: 'samael', at: 15 * MIN }).mark).toBe('highest');
+    expect(permits(on, { type: 'mark', shell: 'aarab-zaraq' })).toEqual({ refused: true });
+    expect(permits(on, { type: 'mark', shell: 'samael' })).toEqual({ refused: true });
   });
 
-  it('refuses focus and breathers, and the banked breather stays banked', () => {
-    const b = swarmAt(fallenLilith());
-    expect(permits(b, { type: 'beginFocus', habit: null, minutes: null })).toEqual({ refused: true });
-    expect(permits(b, { type: 'takeBreather' })).toEqual({ refused: true });
-    expect(b.banked).not.toBeNull();
+  it('kept by hand, flies there, and is kept', () => {
+    // Marked by hand, spread: the crafted Lilith follows no defeat of Propylaia, so play can't mark it afresh.
+    const s = swarmAt(fellFrom({ ...lastCell(), mark: 'lilith' }));
+    expect(s.ladder.shell).toBe('lilith');
+    expect(fallen(s)).toBe(false);
+    expect(s.mark).toBe('lilith');
   });
+});
 
-  it('shows the chosen shell’s layout: all its cells, its heart standing', () => {
-    const b = swarmAt(fallenLilith());
-    expect(Object.keys(b.map.cells)).toHaveLength(mapCells(shellById('gamaliel')).length);
-    expect(b.map.cells[heartOf(shellById('gamaliel'))]?.side).toBe('shell');
+describe('the next hive’s bounty (#589)', () => {
+  it('is what its shell would pay, under the vow taken for it', () => {
+    expect(nextBounty({ ...lastCell(), mark: 'lilith' })).toBe(30);
+    const { ladder } = lastCell();
+    const beaten = { ...lastCell(), mark: 'lilith' as const, ladder: { ...ladder, defeats: [{ shell: 'lilith' as const, vow: 0, credited: 0 }] } };
+    expect(nextBounty(beaten)).toBe(8);
+    // Its vow at I pays half the first bounty of the shell a place up, over it.
+    expect(nextBounty({ ...beaten, nextVow: true })).toBe(8 + 30);
   });
 });

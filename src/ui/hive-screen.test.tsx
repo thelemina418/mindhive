@@ -26,7 +26,7 @@ function draw(state: GameState, cell: string | null = null) {
 const seen = (shell: 'propylaia' | 'lilith' = 'propylaia'): GameState => acted(advanceTo(initialState(5, shell), 0), { type: 'seeOpening', at: 0 });
 /** `seen()` after a focus session of 50 minutes, ended and its report closed: the Almanac disclosed and a breather banked. */
 const after = (): GameState =>
-  acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
+  acted(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const named = (el: Element) => el.getAttribute('aria-label') ?? text(el);
@@ -40,12 +40,12 @@ describe('the top strip (#368)', () => {
     const root = draw(after());
     expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'session-bar']);
     expect([...root.querySelectorAll('.top .ledger')].map((l) => l.getAttribute('data-slot'))).toEqual(['honey', 'bees']);
-    // The bee count, and under it the caste mix as a small drawn bar with no words of its own (#386).
+    // The bee count, and under it the mix of castes as a small drawn bar with no words of its own (#386).
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+ · \+[\d.]+\/min$/);
-    expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^soldiers \d+, workers \d+/);
+    expect(root.querySelector('.top [data-slot="bees"] .mix-strip')?.getAttribute('aria-label')).toMatch(/^workers \d+/);
     expect(text(root.querySelector('.top [data-slot="honey"]'))).toMatch(/^Honey · [\d\s]+ · \+[\d.]+\/s$/);
-    // The front's word, the Inspector and the planet row left it.
-    expect(root.querySelector('.top [data-slot="front"], .top .inspector, .top .planet-row')).toBeNull();
+    // The front's word and the Inspector left it.
+    expect(root.querySelector('.top [data-slot="front"], .top .inspector')).toBeNull();
     expect([...root.querySelectorAll('.top .views button')].map((b) => text(b))).toEqual(['Hive', 'Almanac', 'Grimoire']);
   });
 
@@ -57,10 +57,10 @@ describe('the top strip (#368)', () => {
 
   it('keeps the session’s control one block: Begin focus with the banked breather beside it in tending, the clock and End in a session', () => {
     const tending = draw(after());
-    // The plan the session left (no habit, untimed) is written on Begin focus, with the mark that changes it.
+    // The plan the session left (☉, untimed) is written on Begin focus, with the mark that changes it.
     expect([...tending.querySelectorAll('.session-bar button')].map(named)).toEqual(['Take breather · 10 min', 'Begin focus', 'Change plan']);
-    expect(text(tending.querySelector('.session-bar .begin .plan'))).toBe('No habit · untimed');
-    const focus = draw(acted(after(), { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    expect(text(tending.querySelector('.session-bar .begin .plan'))).toBe('☉ Sun · untimed');
+    const focus = draw(acted(after(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 50 * MIN }));
     expect([...focus.querySelectorAll('.session-bar button')].map(named)).toEqual(['Pause', 'End']);
     for (const root of [tending, focus]) expect(root.querySelector('.top > .session-bar > .bar-row')).not.toBeNull();
     // The banked breather is a cup and its minutes, in a place the row keeps while none is banked (ADR 0025, The breather; #386).
@@ -71,11 +71,14 @@ describe('the top strip (#368)', () => {
 });
 
 describe('the Inspector with the map (#368)', () => {
-  it('is one block in the map’s foot, blank or a cell’s card, with the side’s symbol on a plate at its left', () => {
-    const blank = draw(seen());
-    expect(blank.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-empty')).toBe('true');
+  it('is one block in the map’s foot, a cell’s card or with none inspected the Heart’s (#573), with the side’s emblem in a cell at its left (#571)', () => {
+    const rest = draw(seen());
+    expect(rest.querySelector('.frame > main.hive + .map-foot > .inspector')?.getAttribute('data-rest')).toBe('true');
+    expect(text(rest.querySelector('.inspector-head'))).toBe('Heart');
+    // No cell of the map is marked for it, and it offers no beeline to the Heart.
+    expect(rest.querySelector('svg.map .pointed, svg.map [aria-pressed="true"], .inspector button')).toBeNull();
     // It is outside the map's own box, so no cell is ever under it.
-    expect(blank.querySelector('main.hive .inspector, svg.map .inspector')).toBeNull();
+    expect(rest.querySelector('main.hive .inspector, svg.map .inspector')).toBeNull();
     const heart = draw(seen(), HEART);
     const block = heart.querySelector('.frame > main.hive + .map-foot > .inspector')!;
     expect(block.getAttribute('data-side')).toBe('heart');
@@ -83,29 +86,24 @@ describe('the Inspector with the map (#368)', () => {
     expect(text(block.querySelector('.inspector-under'))).toBe('the hive’s · depth 0');
     const held = draw(seen(), '1,0').querySelector('.inspector')!;
     expect(held.getAttribute('data-side')).toBe('hive');
-    // The plate and the symbol behind the card are drawing only: the line under the heading says the side.
+    // The emblem is drawing only: the line under the heading says the side.
     for (const card of [block, held]) {
-      expect(card.querySelector('.plate[aria-hidden="true"] svg circle')).not.toBeNull();
-      expect(card.querySelector('.ghost[aria-hidden="true"] svg circle')).not.toBeNull();
+      expect(card.querySelector('.cell-emblem[aria-hidden="true"] circle')).not.toBeNull();
     }
-    // Her cell: her sigil's strokes on the plate, and her hue handed to the card.
-    const hers = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
-    expect(hers.getAttribute('data-side')).toBe('shell');
-    expect(hers.querySelectorAll('.plate svg path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
-    expect(hers.style.getPropertyValue('--her')).toBe(lookOf(shellById('propylaia')).hue);
+    // A Hero that leads the hive stands on its cells, and not on the Heart.
+    const led: GameState = { ...seen(), hero: { id: 'warrior', slots: [], uses: {} } };
+    expect(draw(led, '1,0').querySelector('.inspector .cell-emblem .hero-emblem')).not.toBeNull();
+    expect(draw(led, HEART).querySelector('.inspector .cell-emblem .hero-emblem')).toBeNull();
+    // The shell's cell: its sigil's strokes in it, and its hue handed to the card.
+    const card = draw(seen(), '3,0').querySelector<HTMLElement>('.inspector')!;
+    expect(card.getAttribute('data-side')).toBe('shell');
+    expect(card.querySelectorAll('.cell-emblem .line path')).toHaveLength(lookOf(shellById('propylaia')).sigil.length);
+    expect(card.style.getPropertyValue('--shell')).toBe(lookOf(shellById('propylaia')).hue);
   });
 
   it('writes what may be done on the cell beside its heading, in tending', () => {
     const root = draw(seen(), '1,0');
-    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Rally']);
-  });
-
-  it('seats the planet row beside it once a planet grants an option', () => {
-    expect(draw(seen()).querySelector('.planet-row')).toBeNull();
-    // ♀ credited an hour and a half by hand: her level 2 grants the nectary. No play reaches it in a test's time.
-    const s = seen();
-    const root = draw({ ...s, planetTime: { ...s.planetTime, Venus: 5400 } });
-    expect(root.querySelector('.map-foot > .inspector + .planet-row')).not.toBeNull();
+    expect([...root.querySelectorAll('.inspector .inspector-top .inspector-actions button')].map((b) => text(b))).toEqual(['Beeline']);
   });
 });
 
@@ -113,12 +111,13 @@ describe('the tending panel by keyboard (#368)', () => {
   /** The group each control a keyboard reaches in the panel is in, in the order it reaches them. */
   const walk = (root: Element) => [...root.querySelectorAll<HTMLElement>('.column .panel :is(button, input, select)')].filter((c) => !(c as HTMLButtonElement).disabled).map((c) => c.closest('.group')?.getAttribute('aria-label') ?? 'foot');
 
-  it('walks Bees, then Front, then Build, then Strength, every control in its place in the document', () => {
-    const root = draw(seen('lilith'));
+  it('walks its groups in order, every control in its place in the document', () => {
+    const s = seen('lilith');
+    const root = draw({ ...s, buildings: { ...s.buildings, lodge: { level: 3 } } });
     const groups = walk(root);
-    expect([...new Set(groups)]).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect([...new Set(groups)]).toEqual(['Bees', 'Buildings']);
     // In one run each: the walk never leaves a group and comes back to it.
-    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(groups.filter((g, i) => g !== groups[i - 1])).toEqual(['Bees', 'Buildings']);
     // No control is taken out of the order, or put ahead of it.
     expect(root.querySelector('.column .panel [tabindex]')).toBeNull();
   });
@@ -126,18 +125,5 @@ describe('the tending panel by keyboard (#368)', () => {
   it('names every control a keyboard reaches', () => {
     const root = draw(seen('lilith'));
     for (const c of root.querySelectorAll('.column .panel :is(button, input)')) expect(c.getAttribute('aria-label') ?? text(c.closest('label') ?? c), c.outerHTML).toBeTruthy();
-  });
-});
-
-describe('the Build group’s build-up order (#368)', () => {
-  it('keeps a building at its top level its row, read as at its top, and its cell’s reading in the Inspector (#407)', () => {
-    // Two nurseries set by hand, one built to its top: play takes a session's building to reach it.
-    const s = seen();
-    const built: GameState = { ...s, buildings: { '1,0': 'nursery', '0,1': 'nursery' }, buildingLevels: { '1,0': { level: 3, work: 0 } }, strength: { ...s.strength, points: 1 } };
-    const root = draw(built, '1,0');
-    expect([...root.querySelectorAll('.building-levels .building-level')].map((p) => p.getAttribute('aria-label'))).toEqual(['nursery · level 3 of 3 · top', 'nursery · level 1 of 3 · work 0/300 · 600 honey']);
-    expect(root.querySelector('[aria-label="Order a level for the nursery at 1,0"]')).toBeNull();
-    expect(text(root.querySelector('.inspector .inspector-head'))).toBe('Nurserylevel 3 of 3');
-    expect(text(root.querySelector('.inspector .inspector-more'))).toBe('Givesroom for 9 nurses');
   });
 });

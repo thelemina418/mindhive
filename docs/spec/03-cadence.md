@@ -1,23 +1,22 @@
 # 03: Cadence
 
+> **Spec 10** ([Pillars, the shells' words and the climb](10-pillars-and-the-climb.md), 2026-12-26) wins where the two differ: a session is given to a planet, a habit is a label under one, and the Almanac is by planet (built by #531, which took the habits' and the Almanac's old rules out of here); the Opening is Hekate's (not built).
+
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: all of it but these.
+> - **Changed by spec 09**: the session planner shows the planet; the return report's lines follow what the hive now does (raids, wax, pollen, cells risen), and no line names a scaffold. #475 took out the lines for building levels, honey waited for and deployments, and `Bees` names what was trained. #477 took out the scaffolds' line: what wax cost is on the wax's own. #479 put raids in the place of husks and of walls emptied. Pollen's line comes with #485.
+
 Put the simulation under the cadence. The hive plays itself out only in focus sessions and breathers, and is frozen in tending. The return report becomes the screen the player comes back for. Habits, the Almanac, the Grimoire and the Opening come back from the game as built, reworded for the rewrite. At the end of this chunk the game is a full day of play against Lilith, with nothing yet to decide in tending but the next session's plan.
 
 Recover the built screens from the tag as starting points (`SessionBar`, `BeginFocusDialog`, `Almanac`, `Grimoire`, `SessionSummary`, `BreatherNote`, `Opening`, `SaveControls`, `Settings`), and keep their rules unless this spec changes them.
 
-## Habits
-
-- A habit is a name and one planet, and nothing else: that planet's one practice (ADRs 0011, 0013). ☉ holds a habit too.
-- A habit is offered only the planets that hold none. A name another habit has is refused.
-- Re-attuning a habit waits for the bivouac, which comes in chunk 06; until then a habit's planet doesn't change. Archiving can happen at any time. A planet with no habit takes one at any time, and a planet freed by archiving takes one only at the bivouac.
-- A focus session may run on no habit.
-- Habits are created in the Begin focus sheet and in the Almanac's `New habit` row.
-
 ## Focus session
 
-- The plan is a habit (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the habits as chips, the lengths as five large choices, one line for the breather the session banks and the planet it feeds, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
+- The plan is a planet, a habit under it (or none) and a length: 25, 50 or 90 minutes, custom 10–180, or untimed. It is kept between sessions. When it is complete, `Begin focus` starts at once. Without one, `Begin focus` opens the Begin focus sheet, and so does the plan's change control: a centred sheet over the screen, a dialog, with the seven planets, what the chosen one means and strengthens (spec 10, part 1), its habits as chips, the lengths as five large choices, one line for the breather it banks, `Close` and `Begin` (ADR 0025, #387). A change on it is the plan's at once.
 - An untimed session counts up and ends by itself at 180 minutes. Overrun (on by default) lets a planned session run on past its length, counting up, to 180 minutes.
 - Pause is allowed, and paused time is neither credited nor played. In a session the clock is the pause control.
-- Credited minutes go to the habit's planet's time, and to ☉'s time whatever the habit. Planet levels aren't shown until chunk 07.
+- Credited minutes go to the planet the session is given to, and to ☉ whatever it is.
 - The hive plays at ×1: one simulated second per credited second.
 - **Hidden time** follows the built game's trust accounting (spec 10): in a planned session, hidden time past the planned length is held; in an untimed one, any hidden stretch over 30 minutes. Held time is played only once the honesty report credits it, and dropped otherwise. Nothing already credited is taken back.
 
@@ -33,9 +32,11 @@ A session with at least 10 credited minutes banks one breather. At most one is b
 
 ## The return report
 
-*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Levels · +5` counts the levels builders added to held cells. `Built up · nursery 2 · armoury 2` names each building's level finished. `Waited for honey · 8 min` is the time the first building in the build-up order had no honey for its work. `Harried · 12 min` is the time soldiers the front had no room for harried a cell. `Bees` names the castes the new bees joined. The exact wording is the build's.*
+*Revised on 2026-12-16 from the Naamah tending prototype (ADR 0019; spec 02, The tended hive), and built by #348 (**Made exact** below): the report gains what the tended hive does by itself, each line left out at zero as every line is. `Cells · +5` counts the levels builders added to held cells. The exact wording is the build's.*
 
 The screen the player comes back for. It shows what the hive did, as readouts, with no sentences. It follows every session, every breather, and any reopening of the game after one of them ended unseen. It names the change, not the totals: a line that would read `+0` is left out.
+
+Under its header stands the session's own line, whole, with every cell won and lost where it happened, played back in a second as the report opens (#512).
 
 ```
 50 min of focus · Writing
@@ -70,31 +71,24 @@ Every line is a readout, `name · value · detail`, and is left out when it has 
 | Deposits | `Deposits · +1 · ×4` | as before |
 | Honey | `Honey · +12 480 · made` | the honey the workers made: **not** the net, since what the hive spent by itself has its own lines |
 | Royal jelly, Achievement | `Royal jelly · +18 · bounty` | as before |
-| Bees | `Bees · +12 · 24 · 2 builders · 10 workers and soldiers` | bees hatched, the total now, and the castes they joined (the hive never loses a bee) |
-| Levels | `Levels · +5 · cells built up` | levels builders added to held cells |
-| Built up | `Built up · +3 · nursery +1 · armoury +2 · 1 400 honey` | building levels finished, by kind, and the honey their stints took |
-| Waited for honey | `Waited for honey · 8 min · building up` | the time the build-up order's first building had builders but not the honey for their stint |
-| Deployed, Buildings lost | `Deployed · 2 · nursery · armoury` | as before; a kind counted twice in its plural (`2 nurseries`) |
-| Wax laid | `Wax laid · 2 086` | whole wax laid |
-| Scaffolds | `Scaffolds · 21 raised · 779 honey · 15% of the honey made` | scaffolds raised, their honey, and its share of the honey made (left out when none was made) |
-| Her husks | `Her husks · 15 came · 14 died on the wax` | husks that struck a cell of the front, and those whose cell had the wax |
-| Walls emptied | `Walls emptied · 16 · by her husks` | walls a husk left empty, those of a cell it took included |
-| Champions | `Champions · +2 · 2 by the hive · 700 honey` | champions trained, those the hive trained by itself, and their honey |
-| Harried | `Harried · 12 min · soldiers the front had no room for` | the time soldiers past the front's room harried a cell |
+| Bees | `Bees · +12 · 24 · trained 2 builders, 3 soldiers` | bees hatched, the total now, and the workers trained into each caste (#475) |
+| Cells | `Cells · +5 · levels raised` | levels builders added to held cells (#477 renamed it) |
+| Wax laid | `Wax laid · 2 086 · 779 honey · 15% of the honey made` | whole wax laid, the honey it took, and its share of the honey made (left out when none was made). |
+| Her raids | `Her raids · 10 · 17 husks struck, 17 died on the wax` | the raids sent, the husks of them that struck a cell of the front, and those whose cell had the wax (#479) |
 | Distance | `Lilith · 7 cells to her heart · was 9` | as before |
 | Stalled | `Stalled · 22 min · at depth 7` | as before |
-| Planet levels | `☉ Sun · level 3 · allowance +1` | as before |
+| Planet levels | `☉ Sun · level 3` | as before |
 | Breather banked | `Breather banked · 10 min` | last |
 
 - Minutes are whole, rounded, in the report's own time: credited time for focus, real time for a breather. A line under half a minute is left out.
-- The cells lost to her husks are drawn heavier, as the wax section draws a cell that falls to the next husk.
+- The cells lost to her husks are drawn heavier, in ink: ground lost is said plainly, not as a warning (#479).
 - A report kept by a version 19 save, from before the tally, counts from the load (`MIGRATIONS[19]`); older saves keep no report's start (#350).
 
 ## Breather
 
-- Length is credited minutes ÷ 5, at least 5 and at most 15.
+- Length is credited minutes ÷ 5, at most 15 (#528: it had a floor of 5, so a session ended at 12 minutes banked nearly half its length).
 - Tending shows the banked breather beside `Begin focus` while one is banked: a cup and its minutes, a button named `Take breather · 10 min` (ADR 0025, #386).
-- Taking it puts the session bar in breather: the status word `Breather`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2.
+- Taking it puts the session bar in breather: `Breather · hive ×2`, its clock counting down the time left (`9:41`), and `Return early` as the bar's one action. It is a mode of the bar, not a screen: the map, ledger and Inspector stay live, as in focus, and the planet row stays where it is. Stepping away is the player's choice. The hive plays at ×2. Every time ahead (her raid, the next cell to fall, a falling cell's, the next bee) is in real seconds, so it runs with the breather's clock (`secondsAhead`, `rates.ts`; #528); rates a second stay the hive's own.
 - It ends by itself. On return, or the next time the game opens, the return report shows it: `Breather · 10 min`, then the same readouts.
 - A breather left early pays only the time already elapsed.
 
@@ -130,10 +124,8 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 
 A planning view with no effect on the hive:
 
-- **Per habit**: total credited time, the last 7 and 30 days as a small bar strip, and its planet.
-- **New habit**: a name, and a planet free to take one.
-- **Intentions**: an optional daily minutes target per habit, shown as `Writing · 40 / 60 min today`.
-- **History**: sessions and breathers, each with its date, habit and credited minutes.
+- **Planets and their habits, intentions, and what history names**: spec 10, part 1.
+- **History**: sessions and breathers, each with its date and credited minutes.
 
 Imported history (chunk 01) shows exactly as the rewrite's own.
 
@@ -141,12 +133,12 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 - Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
 - Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
-- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell, Warmth, Elite and Harry have entries for the marks they carry: the first three from the first screen, Harry from the first second soldiers harry.
+- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell and Demon (Elite until #454; each of the seven shells' demons has its own page and mark) have entries for the marks they carry, from the first screen.
 - Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
 
 ## Pace runner
 
-The plain player now plays the real cadence: a 50-minute session on its habits in rotation, the report answered as working, the breather taken in full, then tending (nothing to do yet). It reports the hour the front first stalls and the ground held at each hour, and checks that tending time never changes the hive.
+The plain player now plays the real cadence: a 50-minute session given to each planet in turn, the report answered as working, the breather taken in full, then tending (nothing to do yet). It reports the hour the front first stalls and the ground held at each hour, and checks that tending time never changes the hive.
 
 ## Acceptance
 
@@ -157,4 +149,4 @@ The plain player now plays the real cadence: a 50-minute session on its habits i
 - With no session yet begun, the screen holds exactly the six things above.
 - Nothing on the focus screen is enabled except the clock (pause), `End` and, once disclosed, the views.
 - The return report leaves out every line that would read `+0`, and puts `Lilith falls` first when she fell.
-- An imported save shows its habits, intentions and history in the Almanac with the same totals the built game showed.
+- An imported save shows its habits and history in the Almanac with the same totals the built game showed, each habit's intention on its planet.

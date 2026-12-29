@@ -1,0 +1,211 @@
+/* The session planner's planets (spec 10, part 1): the seven to choose from, what each means, and the chosen one's lines. Imported after begin.css, the sheet they stand on; the hues are on :root in style.css. */
+
+/* ---------- The seven: equal segments, each its symbol over its name on a band of its hue. The band stays when the segment is filled, so the hue is never what says it is chosen. ---------- */
+
+.begin-focus .planet-choice {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-bottom: 0.875rem;
+}
+
+.begin-focus .planet-choice button {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  position: relative;
+  height: 4.25rem;
+  padding: 0 0 0.75rem;
+}
+
+.begin-focus .planet-choice:has(.planet-level) button {
+  height: 5.25rem;
+}
+
+/* The band: its hue whole, thinned where the way to the next level is still to go. */
+.planet-choice .band {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.375rem;
+  background: color-mix(in srgb, var(--planet) 30%, var(--ground));
+}
+
+.planet-choice .band i {
+  display: block;
+  height: 100%;
+  background: var(--planet);
+}
+
+.planet-choice .planet-level {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.planet-choice .planet {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.planet-choice .planet-word {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ---------- What each means, while none is chosen. ---------- */
+
+.planet-meanings {
+  list-style: none;
+  margin: 0 0 1.375rem;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.625rem;
+}
+
+.planet-meanings li {
+  display: grid;
+  grid-template-columns: 1.5rem 4.25rem minmax(0, 1fr);
+}
+
+.planet-meanings b {
+  font-weight: 600;
+}
+
+/* ---------- The chosen planet (PlannedPlanet.tsx): the same lines for every planet. ---------- */
+
+.planned-planet {
+  margin-bottom: 1.375rem;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.planned-planet p {
+  margin: 0;
+}
+
+.planned-planet .who {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.planned-planet .planet-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.planned-planet .planet {
+  margin-right: 0.4375rem;
+  font-weight: 400;
+}
+
+.planned-planet .building {
+  margin-left: auto;
+}
+
+.planned-planet .myth {
+  margin-bottom: 0.25rem;
+}
+
+.planned-planet .name {
+  color: var(--soft);
+}
+
+.planned-planet :is(.suits, .strengthens, .way) {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+}
+
+.planned-planet .way .hours {
+  display: flex;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+/* The way to the next free level: the hours credited in ink, and past them this session's in the pencil's hatching. */
+.planned-planet .meter {
+  position: relative;
+  flex: 1 1 1rem;
+  align-self: center;
+  height: 0.5rem;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.planned-planet .meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.planned-planet .meter .done {
+  background: var(--ink);
+}
+
+.planned-planet .meter .ahead {
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 4px);
+}
+
+/* The own line: its words, and its control at their right; or the field, in the line's height. */
+.planned-planet .own {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.planned-planet .own .quiet {
+  flex: none;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: inherit;
+  border: 0;
+  color: var(--soft);
+}
+
+.planned-planet .own .quiet:hover {
+  color: var(--ink);
+}
+
+.planned-planet .writing input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.375rem;
+  min-height: 0;
+  padding: 0 0.25rem;
+  font-size: inherit;
+}
+
+/* A phone: the symbols alone, as wide as a thumb; the chosen one's name stands under them. */
+@media (max-width: 30rem) {
+  .begin-focus .planet-choice {
+    gap: 0.25rem;
+  }
+
+  .begin-focus .planet-choice button {
+    height: 3.25rem;
+  }
+
+  .planet-choice .planet-word {
+    display: none;
+  }
+
+  .planet-meanings {
+    line-height: 1.25rem;
+  }
+
+  .planet-meanings li + li {
+    margin-top: 0.25rem;
+  }
+
+  /* A line that wraps on a narrow sheet keeps two lines for every planet, so none moves Begin. */
+  .planned-planet :is(.myth, .suits, .strengthens) {
+    min-height: 2.75rem;
+  }
+}

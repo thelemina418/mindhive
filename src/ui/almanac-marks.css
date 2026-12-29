@@ -139,10 +139,9 @@
   transform: translateX(-50%);
 }
 
-/* The history: day and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
+/* The history: day, planet and habit at the left, time and yield in right-aligned tabular columns, under one head rule. */
 .almanac .history {
   width: 100%;
-  max-width: 36rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -207,7 +206,7 @@
   color: var(--soft);
 }
 
-/* A session's time drawn before its minutes: a bar in its planet's hue (honey for no habit) against the longest session, in a place 3rem wide. */
+/* A session's time drawn before its minutes: a bar in its planet's hue against the longest session, in a place 3rem wide. */
 .almanac .history .time-bar {
   display: inline-block;
   height: 0.5rem;
@@ -216,6 +215,27 @@
   outline: 1px solid color-mix(in srgb, var(--planet, var(--honey)) 55%, var(--on-honey));
   outline-offset: -1px;
   vertical-align: 0.05em;
+}
+
+/* A session's label: a quiet control after its planet's name; `Add habit` in soft ink, a place not yet filled. Its field takes its place, in the row's height. */
+.almanac .history td .quiet {
+  margin-left: 0.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  text-align: left;
+}
+
+.almanac .history td .add-label {
+  color: var(--soft);
+  font-weight: 400;
+  text-decoration-style: dotted;
+}
+
+.almanac .history td select {
+  max-width: 12rem;
+  min-height: 1.5rem;
+  margin-left: 0.5rem;
+  padding-block: 0;
 }
 
 /* The habit's name may be long: it alone wraps. */

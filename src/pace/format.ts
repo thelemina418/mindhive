@@ -1,11 +1,10 @@
 import { earlyMissed, earlyWords } from './early';
 import { nextBetter, jellyRate, type Rung, type Earned } from './farming';
 import { FLICKER_MINUTES } from './flicker';
-import { importedLines, PLANET_HEADS, planetCells, planetLines } from './format-planets';
-import type { Imported } from './planets';
+import { importedCell, importedLines, type Imported } from './imported';
 import { MAX_GAP_HOURS } from './gaps';
 import { CLIMBED, FALLS, MILESTONES, type Attempt, type PaceReport } from './run';
-import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, strengthReadout, type QueenPower } from '../engine/engine';
+import { ACHIEVEMENT_NAME, LAST_NAMED, queenReadout, shellById, BUILDING_KINDS, buildingOf, type BuildingKind, type Planet } from '../engine/engine';
 import { bare, before, burst, busiestHourAfterFirst, clock, fallMissed, fallOf, FIRST_GROUND_MINUTES, FIRST_SESSION_MINUTES, into, isPinned, missed, ownTime, prose, ratioOf, ratioWords, someLevels, TREND, TREND_FROM } from './targets';
 
 /** Credited hours to one decimal place. */
@@ -17,22 +16,16 @@ const ends = (bad: boolean): string => (bad ? ' ✗' : '.');
 const judgedEnds = (a: Attempt, bad: boolean): string => (isPinned(a.shell) ? (bad ? ' (reported: set by play)' : '.') : ends(bad));
 const judgedMiss = (a: Attempt, bad: boolean): string => (isPinned(a.shell) ? '' : miss(bad));
 
-/** The strength levels the plain player bought in all its tendings, by kind, then the allowance points. */
-const bought = (report: PaceReport): { kinds: { name: string; level: number }[]; points: number } => {
-  const count = (what: string) => report.buys.flat().filter((b) => b === what).length;
-  return { kinds: strengthReadout(report.state).kinds.map(({ kind, name }) => ({ name, level: count(kind) })), points: count('point') };
-};
+/** The building levels the plain player raised in all its tendings, by kind. */
+const raised = (report: PaceReport): { kind: BuildingKind; level: number }[] => BUILDING_KINDS.map((kind) => ({ kind, level: report.buys.flat().filter((b) => b === kind).length }));
 
-/** `Stingers 2 · allowance points 1`. */
-const boughtWords = (report: PaceReport): string => {
-  const { kinds, points } = bought(report);
-  return [...kinds.map((k) => `${k.name} ${k.level}`), `allowance points ${points}`].join(' · ');
-};
+/** `heart 4 · nursery 3 · lodge 3 · armoury 4`. */
+const raisedWords = (report: PaceReport): string => raised(report).map((k) => `${k.kind} ${k.level}`).join(' · ');
 
 /** The Queen powers held at the run's end, each with its name: every level held was bought by the plain player. */
-const powers = (report: PaceReport): { name: string; level: number }[] => queenReadout(report.state).map(({ name, level }) => ({ name, level }));
+const powers = (report: PaceReport): { name: string; level: number }[] => queenReadout(report.state).map(({ planet, level }) => ({ name: powerName(planet), level }));
 
-/** `Fecund 3 · Viaticum 2 · Quickening 1 · Temenos 0`. */
+/** `Heart 3 · Nursery 2 · Lodge 1`. */
 const powerWords = (report: PaceReport): string => powers(report).map((p) => `${p.name} ${p.level}`).join(' · ');
 
 /** An attempt's flicker: `none`, or how many cells. */
@@ -41,9 +34,11 @@ const flickerWords = (a: Attempt): string => (a.flicker.length === 0 ? 'none' : 
 /** `3 over 2.5h`: a yield's jelly and time, or that it didn't fall. */
 const earnedWords = (y: Earned | null): string => (y === null ? 'didn’t fall' : `${y.jelly.toFixed(2)} over ${h(y.hours)}`);
 
-/** A Queen power's name, as the bivouac's panel reads it. */
-const NAMES: { readonly [P in QueenPower]: string } = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
-const powerName = (power: QueenPower): string => NAMES[power];
+/** A Queen power's name, its building's, as the Tree's panel reads it. */
+function powerName(planet: Planet): string {
+  const kind = buildingOf(planet) ?? planet;
+  return kind.charAt(0).toUpperCase() + kind.slice(1);
+}
 
 /** One rung of the farming check: `Gamaliel retaken 1.20 a credited hour (3.00 over 2.5h) · Samael taken 2.00 (32.00 over 16.0h)`. */
 const rungWords = (r: Rung): string =>
@@ -52,7 +47,7 @@ const rungWords = (r: Rung): string =>
 /** The attempt's lines: its shell and bounds, each milestone into it, its per-attempt targets, its royal jelly and the powers it began with. */
 function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
   const lines = [`Attempt ${i + 1} · ${shellById(a.shell).name} · ${clock(a.from)} to ${clock(a.to)} credited`];
-  if (a.powers.length > 0) lines.push(`  Queen powers bought before it · ${a.powers.map((p) => powerName(p)).join(', ')}`);
+  if (a.powers.length > 0) lines.push(`  Queen powers bought in it · ${a.powers.map((p) => powerName(p)).join(', ')}`);
   for (const m of report.reached) {
     if (m.attempt === i && MILESTONES.some((t) => t.id === m.id)) lines.push(`  ${clock(m.hours - a.from)} into it  ${m.label}  (target ${isPinned(a.shell) ? 'reported: set by play' : m.target})`);
   }
@@ -63,7 +58,7 @@ function attemptLines(report: PaceReport, a: Attempt, i: number): string[] {
   lines.push(`  ${some} of ${of} tendings could afford a level (reported; the guardrail’s at least 3 in 4)${bare(a) ? ', short of it' : '.'}`);
   lines.push(`  Flicker, cells lost back within ${FLICKER_MINUTES} credited minutes · ${flickerWords(a)} (target none)${ends(a.flicker.length > 0)}`);
   for (const f of a.flicker) lines.push(`    ${f.cell} taken ${clock(f.taken)}, lost ${clock(f.lost)}`);
-  lines.push(`  Royal jelly · bounty ${a.bounty} · tribute ${a.tribute.toFixed(2)}`);
+  lines.push(`  Royal jelly · bounty ${a.bounty} · reliquaries ${a.reliquaries}`);
   return lines;
 }
 
@@ -89,7 +84,7 @@ function fallLines(report: PaceReport): string[] {
   return lines;
 }
 
-/** The burst (spec 08): each supernal shell's own time against the trend from Gha'agsheblah's, once she has fallen. */
+/** The burst (spec 08): each supernal shell's own time against the trend from Gha'agsheblah's, once it has fallen. */
 function burstLines(report: PaceReport): string[] {
   const all = burst(report);
   if (all.length === 0) return [];
@@ -107,8 +102,8 @@ const heldWords = (report: PaceReport, time: (hours: number) => string): string 
 
 /**
  * The report as printed: the run, each shell's fall beside its target, each
- * attempt, then the run's checks, the planets' lines, the imported start (if
- * run) and what the run missed.
+ * attempt, then the run's checks, the nurses at each fall, the imported start
+ * (if run) and what the run missed.
  */
 export function formatReport(report: PaceReport, seed: number, imported?: Imported): string[] {
   const lines = [`Pace · plain player · seed ${seed} · ${h(report.credited)} credited · ${report.sessions} sessions · ${report.breathers} breathers`, ''];
@@ -125,15 +120,15 @@ export function formatReport(report: PaceReport, seed: number, imported?: Import
   for (const r of report.farming) lines.push(`  ${rungWords(r)}${ends(!nextBetter(r))}`);
   lines.push(`Ground held at each credited hour from 0 · ${report.ground.join(' · ')}`);
   lines.push(`Ground changed hands each credited hour (counted, not judged) · ${report.changes.join(' · ')}`);
-  lines.push(`Levels bought by kind · ${boughtWords(report)}`);
-  const unbought = bought(report).kinds.filter((k) => k.level === 0);
-  if (unbought.length > 0) lines.push(`Never bought · ${unbought.map((k) => k.name).join(' · ')}`);
-  lines.push(`Bought each tending · ${report.buys.map((b) => (b.length === 0 ? 'nothing' : b.join(', '))).join(' · ')}`);
+  lines.push(`Building levels raised · ${raisedWords(report)}`);
+  const unraised = raised(report).filter((k) => k.level === 0);
+  if (unraised.length > 0) lines.push(`Never raised · ${unraised.map((k) => k.kind).join(' · ')}`);
+  lines.push(`Raised each tending · ${report.buys.map((b) => (b.length === 0 ? 'nothing' : b.join(', '))).join(' · ')}`);
   lines.push(report.honeyZero ? 'Honey per second fell to 0 ✗' : 'Honey per second never fell to 0.');
   if (report.gaps.length === 0) lines.push(`No flat stretch over ${MAX_GAP_HOURS}h.`);
   for (const g of report.gaps) lines.push(`Flat stretch · ${h(g.to.hours - g.from.hours)} · ${g.from.label} (${h(g.from.hours)}) → ${g.to.label} (${h(g.to.hours)})`);
   lines.push(report.tendingChanged ? 'Tending changed the game: the hive must be frozen in tending.' : 'Tending never changed the game.');
-  lines.push(...planetLines(report));
+  lines.push(`Nurses at each fall · ${report.fell.length === 0 ? 'no fall' : report.fell.map((f) => `${shellById(f.shell).name} ${f.nurses}`).join(' · ')}`);
   if (imported) lines.push(...importedLines(imported));
   lines.push('');
   const missing = missed(report);
@@ -174,7 +169,6 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     `The burst, supernal own times (under the ${TREND}× trend from ${prose(TREND_FROM)}’s)`,
     'Achievements held (credited)',
     `First ground, into each attempt (under ${FIRST_GROUND_MINUTES} minutes)`,
-    'First deployment, into each attempt (within the first session)',
     'First deposit taken, into each attempt (within the first session)',
     'Honey at the first tending, of the cheapest level, each attempt (covers it)',
     `Longest flat stretch, each attempt (at most ${MAX_GAP_HOURS}h)`,
@@ -182,10 +176,11 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
     'Flicker, each attempt (none)',
     'Farming, jelly a credited hour retaken → next, each rung (the next better)',
     'Queen powers bought',
-    'Levels bought',
+    'Building levels raised',
     'Honey/s ever 0',
     'Changes of hands, busiest hour after the first (counted)',
-    ...PLANET_HEADS,
+    'Nurses at the last fall',
+    'Imported start, falls (reported)',
   ];
   const out = [`| ${heads.join(' | ')} |`, `|${' --- |'.repeat(heads.length)}`];
   for (const { seed, report, imported } of rows) {
@@ -206,7 +201,6 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       burstCell(report),
       heldWords(report, h),
       firstIn('first-ground', FIRST_GROUND_MINUTES),
-      firstIn('first-deployment', FIRST_SESSION_MINUTES),
       firstIn('first-deposit', FIRST_SESSION_MINUTES),
       each((a) => (isPinned(a.shell) ? earlyWords(a.early).replace(' ✗', '') : earlyWords(a.early))),
       each((a) => `${h(a.longest)}${miss(a.longest > MAX_GAP_HOURS)}`),
@@ -217,10 +211,11 @@ export function formatGrid(rows: readonly GridRow[]): string[] {
       each((a) => `${flickerWords(a)}${miss(a.flicker.length > 0)}`),
       report.farming.length === 0 ? '—' : report.farming.map((r) => `${jellyRate(r.retake).toFixed(2)} → ${jellyRate(r.taken).toFixed(2)}${miss(!nextBetter(r))}`).join(' · '),
       powerWords(report),
-      boughtWords(report),
+      raisedWords(report),
       report.honeyZero ? 'yes ✗' : 'no',
       String(busiestHourAfterFirst(report)),
-      ...planetCells(report, imported),
+      String(report.fell.at(-1)?.nurses ?? '—'),
+      importedCell(imported),
     ];
     out.push(`| ${cells.join(' | ')} |`);
   }

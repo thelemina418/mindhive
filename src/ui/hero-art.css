@@ -1,0 +1,187 @@
+/* ---------- The emblems and portraits (heroArt.tsx): the ink is the words' beside them; what lies on honey keeps its tone on both sheets. ---------- */
+
+/* Each Hero's own colour, all three warm, as the hive's side is (#609): the ground its portrait stands on. */
+[data-hero] {
+  --hero: var(--honey);
+}
+
+[data-hero='warrior'] {
+  --hero: var(--hero-warrior);
+}
+
+[data-hero='matriarch'] {
+  --hero: var(--hero-matriarch);
+}
+
+.emblem,
+.portrait {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+:is(.hero-emblem, .hero-portrait) :is(path, circle, ellipse) {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+:is(.hero-emblem, .hero-portrait) .honey-in {
+  fill: var(--honey);
+  stroke: currentColor;
+  stroke-width: 4;
+}
+
+.hero-emblem .ink {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.hero-emblem .wall {
+  stroke: currentColor;
+  stroke-width: 8;
+}
+
+.hero-emblem .bar {
+  stroke: currentColor;
+  stroke-width: 5.5;
+}
+
+.hero-emblem .fine {
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+:is(.hero-emblem, .hero-portrait) .dark {
+  fill: var(--on-honey);
+}
+
+.hero-portrait .cell {
+  fill: var(--hero);
+}
+
+.hero-portrait .rim {
+  stroke: currentColor;
+  stroke-width: 3.5;
+}
+
+.hero-portrait .pale {
+  fill: var(--on-shell);
+}
+
+.hero-portrait .pale-in {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 3.4;
+}
+
+.hero-portrait .pale-line {
+  stroke: var(--on-shell);
+  stroke-width: 3.2;
+}
+
+.hero-portrait .dark-line {
+  stroke: var(--on-honey);
+  stroke-width: 4.4;
+}
+
+.hero-portrait .dark-fine {
+  stroke: var(--on-honey);
+  stroke-width: 2.6;
+}
+
+.hero-portrait .cut {
+  stroke: var(--hero);
+  stroke-width: 3.6;
+}
+
+.queen-portrait .cell {
+  fill: var(--paint);
+}
+
+/* The abilities' icons (abilityArt.tsx): the ink of the words beside them, and nothing else. */
+.ability-mark path,
+.ability-mark circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ability-mark .solid {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.ability-mark .heavy {
+  stroke-width: 9;
+  stroke-linejoin: miter;
+}
+
+.lock rect {
+  fill: currentColor;
+}
+
+.lock path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+/* ---------- A cell with its side's emblem (CellEmblem.tsx): honey for the hive, paint for its Heart, the shell's hue (`--shell`) for the shell. ---------- */
+
+.cell-emblem {
+  aspect-ratio: 91 / 105;
+  color: var(--on-honey);
+}
+
+.cell-emblem .cell {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.cell-emblem .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cell-emblem .dot {
+  fill: currentColor;
+}
+
+/* A Hero's honey would be lost on the cell's: here it is the pale of the sheet's words on a shell. */
+.cell-emblem .hero-emblem .honey-in {
+  fill: var(--on-shell);
+}
+
+/* At the panel's head, where the cell stands for the Hero and not for ground, it is the Hero's colour. */
+.versus .cell-emblem[data-hero] .cell {
+  fill: var(--hero);
+}
+
+.versus .cell-emblem[data-hero='warrior'] {
+  color: var(--on-shell);
+}
+
+.versus .cell-emblem:is([data-hero='warrior'], [data-hero='matriarch']) .honey-in {
+  fill: var(--honey);
+}
+
+.cell-emblem[data-side='heart'] .cell {
+  fill: var(--paint);
+}
+
+.cell-emblem[data-side='shell'] {
+  color: var(--on-shell);
+}
+
+.cell-emblem[data-side='shell'] .cell {
+  fill: var(--shell);
+}

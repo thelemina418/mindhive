@@ -87,7 +87,6 @@
   right: 0;
   top: 50%;
   border-top: 1px solid var(--ink);
-  transform: translateY(-50%);
 }
 
 /* The progress bar the line is: over the whole rule. */
@@ -96,15 +95,14 @@
   inset: 0;
 }
 
-/* The run so far: the line inked thick from its left end. */
+/* The run so far: the line inked thick from its left end, two pixels over the ruled line and two under. Placed, never moved by a transform: a box is drawn on whole pixels, and one a transform moves by half a pixel is not. */
 .session-line .run {
   position: absolute;
   left: 0;
-  top: 50%;
+  top: calc(50% - 2px);
   width: calc(var(--run, 0) * 100%);
-  height: 0.3125rem;
+  height: 5px;
   background: var(--ink);
-  transform: translateY(-50%);
 }
 
 /* In overrun the line is full, and its far tick is inked thick with it. */
@@ -115,7 +113,7 @@
 /*
  * A cell that changed hands while the session ran (ADR 0025, Won and lost):
  * a tick where the run then stood. Won, an upright bar in honey standing on
- * the line; lost, a wedge in her hue hanging under it. Side is read from
+ * the line; lost, a wedge in the shell's hue hanging under it. Side is read from
  * place and shape, and from colour last. A tick that keeps its cell is a
  * button (#400) whose hit area is the line's whole row and wider than its
  * mark, centred on the line; it draws no outline of its own.
@@ -123,6 +121,12 @@
 .ticks {
   position: absolute;
   inset: 0;
+}
+
+/* Every mark stands at its share of the line, on a whole pixel. */
+.session-line :is(.tick, .fall, .tick-caption) {
+  left: calc(var(--at) * 100%);
+  left: round(calc(var(--at) * 100%), 1px);
 }
 
 .session-line .tick {
@@ -190,7 +194,7 @@
   transform: translateX(calc(-100% + 0.5rem));
 }
 
-/* The fall (#400): the heart's own mark, a ring round a dot, centred on the line where the run stood when her heart was taken; over the ticks, as the moment the run turned on. */
+/* The fall (#400): the heart's own mark, a ring round a dot, centred on the line where the run stood when the shell's heart was taken; over the ticks, as the moment the run turned on. */
 .session-line .fall {
   position: absolute;
   top: 50%;
@@ -219,6 +223,10 @@
   fill: var(--ink);
 }
 
+.change-mark :is(rect, path) {
+  vector-effect: non-scaling-stroke;
+}
+
 .change-mark {
   display: block;
   flex: none;
@@ -233,7 +241,7 @@
 }
 
 .change-mark[data-change='lost'] {
-  fill: var(--her, var(--ink));
+  fill: var(--shell, var(--ink));
 }
 
 /* The cell a tick on the session's line points to (#400): a true circle in ink with four short marks out from it, cased in the sheet's ground. Drawn on the map, and on the Grimoire's map plate. */
@@ -253,10 +261,8 @@
 }
 
 /*
- * The line that names a deposit, an elite or a heart taken or lost, for
- * about four seconds, and holds `<Shell>’s heart is taken` once she has fallen (#400): in the map's own line, at `Fit`'s left, which the band
- * under the map never reaches here. On a wide window, where the band is
- * drawn up over that line, it stands beside the Inspector (below). It is
+ * The line that names a deposit, a demon or a heart taken or lost, for
+ * about four seconds, and holds `Lilith is banished` once it has fallen (#400): at the left of the map's own line, over the Inspector. It is
  * laid over room that is always there, so it moves nothing; empty, it draws
  * nothing.
  */
@@ -292,6 +298,12 @@
   animation: named 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+.named button {
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.8125rem;
+  pointer-events: auto;
+}
+
 .named .change-mark {
   width: 0.625rem;
   height: 0.78125rem;
@@ -306,16 +318,6 @@
   from {
     opacity: 0;
     transform: translateY(0.25rem);
-  }
-}
-
-@media (min-width: 68rem) and (min-height: 37.5rem) {
-  /* Beside the Inspector, under `Fit` and over the planet row. */
-  .map-foot .named {
-    top: 2.5rem;
-    left: calc(min(32rem, 100% - 5rem) + 2.25rem);
-    right: 1rem;
-    font-size: 1.0625rem;
   }
 }
 

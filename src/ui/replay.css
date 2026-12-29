@@ -1,0 +1,99 @@
+/* A session, or a whole hive, played back on a small map over the session's line (`Replay.tsx`, `ReportRun.tsx`; #594). Imported after report.css and swarm-sheet.css. */
+
+/* The map: a control with no box, the whole of it pressed to play again. One height whatever shell it holds, so nothing under it moves when the hive swarms. */
+.report .replay {
+  position: relative;
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  height: clamp(7rem, 25dvh, 11.5rem);
+  padding: 0.25rem 1.5rem 0.875rem;
+  border-color: transparent;
+}
+
+.replay > svg:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.replay path {
+  fill: var(--shell);
+  stroke: var(--ground);
+  stroke-width: 1.5;
+}
+
+.replay path[data-held] {
+  fill: var(--honey);
+}
+
+/* The cell of the change pointed at. */
+.replay path[data-ringed] {
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+
+.replay .play-sign {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  visibility: hidden;
+}
+
+.play-sign path {
+  fill: var(--soft);
+  stroke: none;
+}
+
+.replay[data-ended] .play-sign {
+  visibility: visible;
+}
+
+.report .report-run:has(.replay) {
+  grid-template-rows: auto 2.25rem auto;
+}
+
+.report-run:has(.replay) :is(.rule, .tick) {
+  height: 2.25rem;
+}
+
+.report-run:has(.replay) .rule {
+  grid-row: 2;
+}
+
+.report .report-run:has(.replay) :is(.changes, .length) {
+  grid-row: 3;
+}
+
+.report .report-run .length {
+  text-transform: none;
+}
+
+.report .replay-choice {
+  display: flex;
+  margin-bottom: 0.875rem;
+}
+
+.replay-choice button {
+  height: 1.875rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+/* On the swarm's sheet the pair over it makes room. */
+.swarm-sheet:has(.replay) .swarm-pair {
+  --pair: 4.5rem;
+}
+
+.report.swarm-sheet .replay {
+  height: clamp(6rem, 17dvh, 9rem);
+  padding-bottom: 0.25rem;
+}
+
+.report.swarm-sheet .report-run {
+  margin: 0.5rem 0 0;
+}

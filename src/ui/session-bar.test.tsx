@@ -77,6 +77,8 @@ describe('Begin focus (spec 03, Focus session)', () => {
   it('starts the plan at once when it is complete, and keeps it between sessions', async () => {
     const app = play(writing());
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, '50 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     expect(app.host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h1', minutes: 50 });
@@ -84,7 +86,7 @@ describe('Begin focus (spec 03, Focus session)', () => {
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     expect(app.host.state.value.session.mode).toBe('tending');
-    expect(app.root.querySelector('.session-bar .plan')?.textContent).toBe('Writing ☽ · 50 min');
+    expect(app.root.querySelector('.session-bar .plan')?.textContent).toBe('☽ Writing · 50 min');
     await click(buttonNamed(app.root, 'Tend'));
     await click(buttonNamed(app.root, 'Begin focus'));
     expect(sheet(app.root)).toBeNull();
@@ -97,6 +99,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
   async function focusing(minutes: '25 min' | '50 min' | 'untimed', state = writing()) {
     const app = play(state);
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, minutes));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     app.redraw();
@@ -114,18 +118,18 @@ describe('the focus screen (spec 03, Focus session)', () => {
     return app;
   }
 
-  it("enables nothing but the clock (pause), End, the map's Fit and, once disclosed, the screens", async () => {
+  it("enables nothing but the clock (pause), End, the map's Keys and Fit and, once disclosed, the screens", async () => {
     const app = await focusing('25 min');
-    // Fit is the view's, never a tending control: zoom and pan are never locked by the mode (#298).
-    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Fit']);
+    // Keys and Fit are the view's, never a tending control: zoom and pan are never locked by the mode (#298).
+    expect(enabled(app.root)).toEqual(['Pause', 'End', 'Keys', 'Fit']);
     // The session's control holds the clock, the plan and End alone (#368): Begin focus and its plan's mark give their place to them.
     expect([...app.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
-    expect(app.root.querySelector('.plan')?.textContent).toBe('Writing ☽ · 25 min');
+    expect(app.root.querySelector('.plan')?.textContent).toBe('☽ Writing · 25 min');
     const again = await disclosedFocus(app);
     // A breather banked: it waits for tending, and is not drawn in the session.
     expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls gone (#386): viewing is never locked by the mode of play (#296, #301, #322).
-    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Fit']);
+    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Pause', 'End', 'Keys', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {
@@ -194,12 +198,12 @@ describe('the focus screen (spec 03, Focus session)', () => {
       expect(buttonNamed(app.root, 'Pause')?.disabled).toBe(false);
     });
 
-    it('keeps Import and Clear save to tending, Export open in every mode', async () => {
+    it('keeps Import and both ways of starting over to tending, Export open in every mode', async () => {
       const app = await disclosedFocus(await focusing('25 min'));
       await click(buttonNamed(app.root, 'Almanac'));
       app.redraw();
       expect(buttonNamed(app.root, 'Export')?.disabled).toBe(false);
-      for (const name of ['Import', 'Clear save']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
+      for (const name of ['Import', 'Start the game over', 'Clear save']) expect(buttonNamed(app.root, name)?.disabled).toBe(true);
     });
 
     it('opens the Almanac and the Grimoire during a paused focus', async () => {
@@ -216,7 +220,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
       await click(buttonNamed(app.root, 'End'));
       app.redraw();
       await click(buttonNamed(app.root, 'Tend'));
-      await click(buttonNamed(app.root, 'Take breather · 5 min'));
+      await click(buttonNamed(app.root, 'Take breather · 2 min'));
       app.redraw();
       expect(app.host.state.value.session.mode).toBe('breather');
       await throughTheViews(app);
@@ -233,6 +237,8 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   async function writingFor25(shell?: ShellId) {
     const app = play(writing(shell));
     await click(buttonNamed(app.root, 'Begin focus'));
+    await click(buttonNamed(sheet(app.root)!, 'Moon'));
+    await click(buttonNamed(sheet(app.root)!, 'Writing'));
     await click(buttonNamed(sheet(app.root)!, '25 min'));
     await click(buttonNamed(sheet(app.root)!, 'Begin'));
     return app;
@@ -247,7 +253,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
-    expect(lines(app.root)[0]).toBe('1 min of focus · Writing');
+    expect(lines(app.root)[0]).toBe('1 min of focus · ☽ Moon · Writing');
     expect(buttonNamed(app.root, 'Begin focus')!.disabled).toBe(true);
     await click(buttonNamed(app.root, 'Tend'));
     app.redraw();
@@ -269,7 +275,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     await click(buttonNamed(app.root, 'Working'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
-    expect(lines(app.root)[0]).toBe('40 min of focus · Writing');
+    expect(lines(app.root)[0]).toBe('40 min of focus · ☽ Moon · Writing');
     expect(lines(app.root)).toContain('Breather banked · 8 min');
     await click(buttonNamed(app.root, 'Tend'));
     app.redraw();
@@ -278,7 +284,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
   });
 
   it('shows a report that ended unseen after a reload', async () => {
-    // On Lilith: Propylaia falls 91 minutes in (#308), and her fall would lead the report.
+    // On Lilith: Propylaia falls 91 minutes in (#308), and its fall would lead the report.
     const app = await writingFor25('lilith');
     // Overrun on: the session ends by itself at 180 minutes.
     app.pass(181 * MIN);
@@ -287,7 +293,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     if (reloaded.ok !== true) throw new Error('unreadable');
     document.body.innerHTML = '';
     const again = play(reloaded.state);
-    expect(lines(again.root)[0]).toBe('180 min of focus · Writing');
+    expect(lines(again.root)[0]).toBe('180 min of focus · ☽ Moon · Writing');
     expect(buttonNamed(again.root, 'Tend')).not.toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { plannedEndReached, secondsToAnnouncedEnd, type Action, type GameState } from '../engine/engine';
+import { keepingFocus, plannedEndReached, secondsToAnnouncedEnd, type Action, type GameState } from '../engine/engine';
 import { createSaveStore, type Refusal, type SaveStorage } from '../save/store';
 import { startAutosave } from '../save/autosave';
 import { createHost } from './host';
@@ -77,8 +77,8 @@ export interface Tab {
   exportText(): string;
   /** Imports save text, the rewrite's or the game as built's: true, or why it was refused (a frozen tab refuses as `stale`). */
   importText(text: string): true | Refusal;
-  /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. */
-  clearSave(): boolean;
+  /** Starts a new game, the Opening unseen, and saves it over the old: false while frozen. With `keepFocus` the new game keeps what real time earned (`keepingFocus`). */
+  clearSave(keepFocus?: boolean): boolean;
 }
 
 /** Whether `x` is a claim: what either carrier hears is checked before it is believed. */
@@ -193,10 +193,10 @@ export function createTab({ storage, claims, page, now, fresh, id = Math.random(
       schedule(now());
       return true;
     },
-    clearSave() {
+    clearSave(keepFocus = false) {
       if (!held.value) return false;
       // As a freshly opened tab with no save starts: a new game from `fresh`, through the host's restart path.
-      host.restart(fresh(), now());
+      host.restart(keepFocus ? keepingFocus(host.state.value, fresh()) : fresh(), now());
       save();
       schedule(now());
       return held.value;

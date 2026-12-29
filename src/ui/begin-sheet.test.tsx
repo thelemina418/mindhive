@@ -6,7 +6,11 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { advanceTo, apply, initialState, type GameState } from '../engine/engine';
+import { advanceTo, apply, initialState, levelThreshold, type GameState } from '../engine/engine';
+import { acted } from '../engine/cadence.test-helper';
+import { raised } from '../engine/ground.test-helper';
+import { PLANETS } from '../engine/planets';
+import { PLANET_LINES } from './planetLines';
 
 /** The App drawn through a host, the Opening seen: these tests begin on the first screen. */
 function play(initial: GameState = initialState()) {
@@ -17,9 +21,15 @@ function play(initial: GameState = initialState()) {
   return { host, root };
 }
 
-/** A game with a Writing · ☽ habit (h1) and a Reading · ☿ one (h2). */
+/** A game with Writing (h1) and Dreams (h2) under ☽ and Reading (h3) under ☿, ☽ and Writing chosen, and no length yet. */
 const habits = () =>
-  ['Writing:Moon', 'Reading:Mercury'].reduce((s, h) => apply(s, { type: 'createHabit', name: h.split(':')[0]!, planet: h.split(':')[1] as 'Moon', at: 0 }), advanceTo(initialState(0), 0));
+  acted(
+    advanceTo(initialState(0), 0),
+    { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 },
+    { type: 'createHabit', name: 'Dreams', planet: 'Moon', at: 0 },
+    { type: 'createHabit', name: 'Reading', planet: 'Mercury', at: 0 },
+    { type: 'setPlan', planet: 'Moon', habit: 'h1', at: 0 },
+  );
 
 const named = (b: Element) => b.getAttribute('aria-label') ?? b.textContent?.trim();
 const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => named(b) === name) ?? null;
@@ -41,7 +51,7 @@ const key = async (name: string, shiftKey = false) => {
   await Promise.resolve();
 };
 const sheet = (root: Element) => root.querySelector<HTMLElement>('[role="dialog"][aria-label="Begin focus"]');
-/** The buttons of the group captioned `caption` (Habit, Length), by name, and those of them on. */
+/** The buttons of the group captioned `caption` (Planet, Habit, Length), by name, and those of them on. */
 const group = (root: Element, caption: string) => {
   const label = [...sheet(root)!.querySelectorAll('.label')].find((l) => l.textContent?.trim() === caption)!;
   const buttons = [...sheet(root)!.querySelectorAll(`[aria-labelledby="${label.id}"] > button`)];
@@ -73,7 +83,7 @@ describe('the sheet that begins a session is a real dialog (ADR 0025, Beginning 
 
   it('keeps Tab inside it, from its last control to its first and back', async () => {
     const { root } = await opened(habits());
-    const first = buttonNamed(sheet(root)!, 'No habit')!;
+    const first = buttonNamed(sheet(root)!, 'Saturn')!;
     await key('Tab');
     expect(document.activeElement).toBe(first);
     await key('Tab', true);
@@ -98,29 +108,89 @@ describe('the sheet that begins a session is a real dialog (ADR 0025, Beginning 
   });
 });
 
-describe('habits as chips (#387)', () => {
-  it('draws each habit with its planet’s symbol, No habit first and New habit last, the chosen one filled', async () => {
+describe('the seven planets (spec 10, part 1)', () => {
+  it('opens on none chosen in a new game, saying what each means, and begins only once one is', async () => {
+    const { root, host } = await opened();
+    expect(group(root, 'Planet')).toEqual({ all: [...PLANETS], on: [] });
+    expect([...sheet(root)!.querySelectorAll('.planet-choice .planet')].map((p) => p.textContent)).toEqual(['♄', '♃', '♂', '☉', '♀', '☿', '☽']);
+    expect([...sheet(root)!.querySelectorAll('.planet-meanings li')].map((li) => li.lastElementChild?.textContent)).toEqual(PLANETS.map((p) => PLANET_LINES[p].suits));
+    expect(will(root)).toBe('Choose a planet');
+    expect(buttonNamed(sheet(root)!, 'Begin')!.disabled).toBe(true);
+    expect(document.activeElement).toBe(buttonNamed(sheet(root)!, 'Saturn'));
+    await click(buttonNamed(sheet(root)!, 'Mars'));
+    expect(group(root, 'Planet').on).toEqual(['Mars']);
+    expect(sheet(root)!.querySelector('.planet-meanings')).toBeNull();
+    await click(buttonNamed(sheet(root)!, 'Begin'));
+    expect(host.state.value.session).toMatchObject({ mode: 'focus', planet: 'Mars', habit: null });
+  });
+
+  it('has the planet last focused under chosen already, and choosing another takes the habit its last session had', async () => {
+    const at = 15 * 60_000;
+    const read = acted(advanceTo(acted(habits(), { type: 'beginFocus', planet: 'Mercury', habit: 'h3', minutes: null, at: 0 }), at), { type: 'endFocus', at }, { type: 'dismiss', at });
+    const { root, host } = await opened(read);
+    expect([group(root, 'Planet').on, group(root, 'Habit').on]).toEqual([['Mercury'], ['Reading']]);
+    // ☽ has had no session yet, so none of its habits is chosen for it.
+    await click(buttonNamed(sheet(root)!, 'Moon'));
+    expect([group(root, 'Planet').on, group(root, 'Habit').on]).toEqual([['Moon'], ['No habit']]);
+    await click(buttonNamed(sheet(root)!, 'Mercury'));
+    expect(host.state.value.plan).toMatchObject({ planet: 'Mercury', habit: 'h3' });
+  });
+});
+
+describe('the own line, edited where it is read (spec 10, part 1)', () => {
+  const field = (root: Element) => sheet(root)!.querySelector<HTMLInputElement>('input[name="own"]');
+  const means = (root: Element) => planet(root)[2];
+
+  it('takes the place of what the planet suits, kept on Enter without beginning, and clearing it brings that back', async () => {
     const { root, host } = await opened(habits());
-    expect(group(root, 'Habit')).toEqual({ all: ['No habit', 'Writing · Moon', 'Reading · Mercury', 'New habit'], on: ['Writing · Moon'] });
-    expect([...sheet(root)!.querySelectorAll('.chip .planet')].map((p) => p.textContent)).toEqual(['☽', '☿']);
-    await click(buttonNamed(sheet(root)!, 'Reading · Mercury'));
-    expect(group(root, 'Habit').on).toEqual(['Reading · Mercury']);
+    expect(means(root)).toContain(`Suits · ${PLANET_LINES.Moon.suits}`);
+    await click(buttonNamed(sheet(root)!, 'Write what Moon means to you'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(field(root)));
+    await input(field(root), '  dreams, and the journal ');
+    await key('Enter');
+    expect(host.state.value.ownLines).toEqual({ Moon: 'dreams, and the journal' });
+    expect(host.state.value.session.mode).toBe('tending');
+    expect(means(root)).toContain('Means · dreams, and the journal');
+    await click(buttonNamed(sheet(root)!, 'Edit what Moon means to you'));
+    expect(field(root)!.value).toBe('dreams, and the journal');
+    await input(field(root), '');
+    await key('Enter');
+    expect(host.state.value.ownLines).toEqual({});
+    expect(means(root)).toContain(`Suits · ${PLANET_LINES.Moon.suits}`);
+  });
+
+  it('is let be on Esc, the sheet staying open', async () => {
+    const { root, host } = await opened(habits());
+    await click(buttonNamed(sheet(root)!, 'Write what Moon means to you'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(field(root)));
+    await input(field(root), 'half a thought');
+    await key('Escape');
+    expect([sheet(root) !== null, field(root), host.state.value.ownLines]).toEqual([true, null, {}]);
+  });
+});
+
+describe('habits as chips (#387)', () => {
+  it('draws the chosen planet’s habits, No habit first and New habit last, the chosen one filled', async () => {
+    const { root, host } = await opened(habits());
+    expect(group(root, 'Habit')).toEqual({ all: ['No habit', 'Writing', 'Dreams', 'New habit'], on: ['Writing'] });
+    await click(buttonNamed(sheet(root)!, 'Dreams'));
+    expect(group(root, 'Habit').on).toEqual(['Dreams']);
     // The change is the plan's at once, and the control's label follows.
     expect(host.state.value.plan.habit).toBe('h2');
+    await click(buttonNamed(sheet(root)!, 'Mars'));
+    expect(group(root, 'Habit')).toEqual({ all: ['No habit', 'New habit'], on: ['No habit'] });
   });
 
-  it('opens a new habit’s name and the planets free to take one in the chip’s place, the caret in the name', async () => {
+  it('opens a new habit’s name in the chip’s place, the caret in it', async () => {
     const { root } = await opened(habits());
     await click(buttonNamed(sheet(root)!, 'New habit'));
-    const fields = sheet(root)!.querySelector('.chips > [role="group"][aria-label="New habit"]')!;
     expect(buttonNamed(sheet(root)!, 'New habit')).toBeNull();
-    expect(fields.nextElementSibling).toBeNull();
-    const planets = [...fields.querySelectorAll('[aria-label="Planet"] button')].map(named);
-    expect(planets).toEqual(['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus']);
-    await vi.waitFor(() => expect(document.activeElement).toBe(fields.querySelector('input[name="name"]')));
+    const name = sheet(root)!.querySelector('.chips > input[name="name"]')!;
+    expect(name.nextElementSibling).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(name));
   });
 
-  it('refuses a name another habit has, saying why in the line’s place, and makes a new one on Begin', async () => {
+  it('refuses a name another habit has, saying why in the line’s place, and makes a new one on Begin under the planet chosen', async () => {
     const { root, host } = await opened(habits());
     await click(buttonNamed(sheet(root)!, 'New habit'));
     await input(sheet(root)!.querySelector('input[name="name"]'), ' writing ');
@@ -128,10 +198,11 @@ describe('habits as chips (#387)', () => {
     expect(buttonNamed(sheet(root)!, 'Begin')!.disabled).toBe(true);
     await input(sheet(root)!.querySelector('input[name="name"]'), 'Drawing');
     await click(buttonNamed(sheet(root)!, 'Sun'));
-    expect(will(root)).toBe('Banks · 5 min breather · Feeds · ☉ Sun');
+    expect(will(root)).toBe('Banks · 5 min breather');
+    expect(planet(root)[0]).toContain('Sun');
     await click(buttonNamed(sheet(root)!, 'Begin'));
     expect(host.state.value.habits.at(-1)).toMatchObject({ name: 'Drawing', planet: 'Sun' });
-    expect(host.state.value.session).toMatchObject({ mode: 'focus', habit: 'h3' });
+    expect(host.state.value.session).toMatchObject({ mode: 'focus', planet: 'Sun', habit: 'h4' });
   });
 
   it('wraps the chips, and never scrolls them sideways', () => {
@@ -170,43 +241,77 @@ describe('lengths as large choices (#387)', () => {
     await click(buttonNamed(sheet(root)!, 'No habit'));
     await click(buttonNamed(sheet(root)!, 'untimed'));
     await click(buttonNamed(sheet(root)!, 'Begin'));
-    expect(host.state.value.session).toMatchObject({ mode: 'focus', habit: null, minutes: null });
+    expect(host.state.value.session).toMatchObject({ mode: 'focus', planet: 'Moon', habit: null, minutes: null });
   });
 });
 
-describe('the one line for what the session will do (#387)', () => {
-  it('says the breather it banks and the planet it feeds, as the choices change', async () => {
+/** The planet block's lines, each as it reads. */
+const planet = (root: Element) => [...sheet(root)!.querySelectorAll('.planned-planet p')].map((p) => p.textContent);
+
+describe('the planet the session is given to (spec 09, The panel; #477)', () => {
+  it('shows the planet chosen: its building, one line of its myth, what it suits, what the session strengthens, and the way to its next free level', async () => {
     const { root } = await opened(habits());
-    expect(will(root)).toBe('Banks · 5 min breather · Feeds · ☽ Moon');
+    // ☽'s building is met on a later shell.
+    expect(planet(root)).toEqual([
+      '☽Moon · no free level yet',
+      PLANET_LINES.Moon.myth,
+      `Suits · ${PLANET_LINES.Moon.suits}Write your own`,
+      'Strengthens · nothing yet: its building comes on a later shell',
+      expect.stringMatching(/^Free level 1 · 0 \/ [\d.]+ h/),
+    ]);
+    await click(buttonNamed(sheet(root)!, 'Sun'));
+    expect(planet(root)[0]).toBe('☉Sun · Heart 0');
+    expect(planet(root)[3]).toBe('Strengthens · honey, once it gives a free level');
+  });
+
+  it('says what the building works at in a session given to its planet, and whether the session reaches the next free level', async () => {
+    const base = acted(advanceTo(initialState(), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Garden', planet: 'Venus', at: 0 }, { type: 'setPlan', planet: 'Venus', habit: 'h1', length: 25, at: 0 });
+    const next = levelThreshold(4, 'Venus') * 3600;
+    const { root } = await opened({ ...raised(base, { nursery: 2 }), planetTime: { Venus: next - 20 * 60 } });
+    expect(planet(root)[0]).toBe('♀Venus · Nursery 2 + 3');
+    expect(planet(root)[3]).toBe('Strengthens · hatching: the Nursery works at 2 + 4.5');
+    expect(planet(root)[4]).toMatch(/^Free level 4 · .+ h · in this session$/);
+    // Every planet has its line, and the same number of lines, so no choice moves what is under it.
+    for (const p of PLANETS) expect([PLANET_LINES[p].myth, PLANET_LINES[p].suits].every((l) => l.length > 0 && l.length < 72), p).toBe(true);
+  });
+});
+
+describe('the one line for what the session banks (#387)', () => {
+  it('says the breather it banks, as the choices change, and the planet block follows the planet', async () => {
+    const { root } = await opened(habits());
+    expect(will(root)).toBe('Banks · 5 min breather');
     await click(buttonNamed(sheet(root)!, '50 min'));
-    expect(will(root)).toBe('Banks · 10 min breather · Feeds · ☽ Moon');
+    expect(will(root)).toBe('Banks · 10 min breather');
     await click(buttonNamed(sheet(root)!, '90 min'));
-    await click(buttonNamed(sheet(root)!, 'Reading · Mercury'));
-    expect(will(root)).toBe('Banks · 15 min breather · Feeds · ☿ Mercury');
-    // An untimed session banks once it has run long enough; one on no habit feeds ☉.
+    await click(buttonNamed(sheet(root)!, 'Mercury'));
+    expect(will(root)).toBe('Banks · 15 min breather');
+    expect(planet(root)[0]).toContain('Mercury');
+    // An untimed session banks once it has run long enough; one given to ☉ the same.
     await click(buttonNamed(sheet(root)!, 'untimed'));
-    await click(buttonNamed(sheet(root)!, 'No habit'));
-    expect(will(root)).toBe('Banks · a breather after 10 min · Feeds · ☉ Sun');
+    await click(buttonNamed(sheet(root)!, 'Sun'));
+    expect(will(root)).toBe('Banks · a breather after 10 min');
+    expect(planet(root)[0]).toContain('Sun');
   });
 });
 
 describe('beginning (#387)', () => {
-  it('begins a first session from a fresh save in three presses', async () => {
+  it('begins a first session from a fresh save in four presses', async () => {
     const { root, host } = play();
     await click(buttonNamed(root, 'Begin focus'));
+    await click(buttonNamed(sheet(root)!, 'Mercury'));
     await click(buttonNamed(sheet(root)!, '50 min'));
     await click(buttonNamed(sheet(root)!, 'Begin'));
-    expect(host.state.value.session).toMatchObject({ mode: 'focus', habit: null, minutes: 50 });
+    expect(host.state.value.session).toMatchObject({ mode: 'focus', planet: 'Mercury', habit: null, minutes: 50 });
     expect(sheet(root)).toBeNull();
   });
 
-  it('changes the habit in two presses, the plan label following', async () => {
-    const { root, host } = play(apply(habits(), { type: 'setPlan', habit: 'h1', length: 50, at: 0 }));
-    expect(root.querySelector('.session-bar .plan')?.textContent).toBe('Writing ☽ · 50 min');
+  it('changes the planet in two presses, the plan label following', async () => {
+    const { root, host } = play(apply(habits(), { type: 'setPlan', planet: 'Moon', habit: 'h1', length: 50, at: 0 }));
+    expect(root.querySelector('.session-bar .plan')?.textContent).toBe('☽ Writing · 50 min');
     await click(buttonNamed(root, 'Change plan'));
-    await click(buttonNamed(sheet(root)!, 'Reading · Mercury'));
-    expect(host.state.value.plan).toEqual({ habit: 'h2', length: 50 });
-    expect(root.querySelector('.session-bar .plan')?.textContent).toBe('Reading ☿ · 50 min');
+    await click(buttonNamed(sheet(root)!, 'Mercury'));
+    expect(host.state.value.plan).toEqual({ planet: 'Mercury', habit: null, length: 50 });
+    expect(root.querySelector('.session-bar .plan')?.textContent).toBe('☿ Mercury · 50 min');
   });
 
   it('begins on Enter from a complete plan: on Begin as the sheet opens, and in a field', async () => {

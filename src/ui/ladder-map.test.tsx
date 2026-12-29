@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { axialOf, heartOf, initialState, shellById, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
+import { WOUND } from './heartArt';
 import { centre, R } from './geometry';
 
 /** Draws the App for `state`, its Opening seen, into a fresh container. */
@@ -32,12 +33,14 @@ const click = async (el: Element) => {
 };
 /** The map's view box, as x, y, width and height in map units. */
 const viewBoxOf = (root: HTMLElement) => root.querySelector('svg.map')!.getAttribute('viewBox')!.split(' ').map(Number);
-/** `shell`'s formation's bounds as the map fits them: its cells' centres, padded 1.2 cell radii (`ShellMap.tsx`). */
+/** `shell`'s formation's bounds as the map fits them: its cells' centres, padded 1.2 cell radii, and the winding round its heart (`ShellMap.tsx`). */
 const fitted = (shell: ShellId) => {
   const at = shellById(shell).formation.cells.map((key) => centre(axialOf(key)));
-  const [xs, ys] = [at.map((p) => p.x), at.map((p) => p.y)];
+  const heart = centre(axialOf(heartOf(shellById(shell))));
   const pad = R * 1.2;
-  return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
+  const span = (axis: 'x' | 'y') => [Math.min(heart[axis] - WOUND, ...at.map((p) => p[axis] - pad)), Math.max(heart[axis] + WOUND, ...at.map((p) => p[axis] + pad))] as const;
+  const [[left, right], [top, bottom]] = [span('x'), span('y')];
+  return [left, top, right - left, bottom - top];
 };
 
 afterEach(() => {
@@ -45,7 +48,7 @@ afterEach(() => {
 });
 
 describe('a later shell on screen (spec 06, The map)', () => {
-  it('draws Gha’agsheblah’s whole formation, 101 cells and nothing on its gaps, her heart marked at the far tooth’s tip', () => {
+  it('draws Gha’agsheblah’s whole formation, 101 cells and nothing on its gaps, the shell’s heart marked at the far tooth’s tip', () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     expect(root.querySelectorAll('[data-cell]')).toHaveLength(101);
     expect(root.querySelectorAll('[data-cell].held')).toHaveLength(4);
@@ -60,14 +63,14 @@ describe('a later shell on screen (spec 06, The map)', () => {
   it('fits each formation’s bounds into the same plate, drawn at the plate’s width', () => {
     const lilith = viewBoxOf(draw(initialState(11, 'lilith')));
     const ghagsheblah = viewBoxOf(draw(initialState(11, 'ghagsheblah')));
-    fitted('lilith').forEach((n, i) => expect(lilith[i], `Lilith ${i}`).toBeCloseTo(n, 1));
-    fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Gha'agsheblah ${i}`).toBeCloseTo(n, 1));
-    // Her larger formation is a larger view box, scaled into the plate, which never scrolls to show it.
+    fitted('lilith').forEach((n, i) => expect(lilith[i], `Galleria ${i}`).toBeCloseTo(n, 1));
+    fitted('ghagsheblah').forEach((n, i) => expect(ghagsheblah[i], `Mellivora ${i}`).toBeCloseTo(n, 1));
+    // The shell's larger formation is a larger view box, scaled into the plate, which never scrolls to show it.
     expect(ghagsheblah[2]! * ghagsheblah[3]!).toBeGreaterThan(lilith[2]! * lilith[3]!);
     for (const svg of document.querySelectorAll('svg.map')) expect(svg.getAttribute('width')).toBeNull();
   });
 
-  it('gives the phone’s map box each formation’s own aspect (#319), the same however far the hive has taken her', () => {
+  it('gives the phone’s map box each formation’s own aspect (#319), the same however far the hive has taken the shell', () => {
     const aspect = (root: HTMLElement) => root.querySelector<SVGElement>('svg.map')!.style.getPropertyValue('--aspect');
     for (const shell of ['lilith', 'ghagsheblah'] as const) {
       const [, , w, h] = fitted(shell);
@@ -83,9 +86,9 @@ describe('a later shell on screen (spec 06, The map)', () => {
     const root = draw(initialState(11, 'ghagsheblah'));
     await click(cellAt(root, '5,3'));
     const card = () => [root.querySelector('[aria-label="Inspector"] .inspector-head')!.textContent, root.querySelector('[aria-label="Inspector"] .inspector-under')!.textContent];
-    // Her heart by her name; a cell of hers with her name under its heading.
-    expect(card()).toEqual(["Gha'agsheblah’s heart", 'depth 29']);
+    // The shell's heart by its name; a cell of the shell's with its name under its heading.
+    expect(card()).toEqual(["Mellivora’s heart", 'depth 29']);
     await click(cellAt(root, '5,0'));
-    expect(card()).toEqual(['Cell', "Gha'agsheblah’s · depth 5"]);
+    expect(card()).toEqual(['Cell', "Mellivora’s · depth 5"]);
   });
 });

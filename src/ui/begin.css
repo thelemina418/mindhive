@@ -4,7 +4,7 @@
  * A modal over the whole screen, as the reports are (report.css): the scrim
  * dims everything behind it and the sheet stands centred on it, in the
  * dialog's ink outline (controls.css). It hangs from one height, so opening
- * a new habit's fields grows it downward and nothing above them moves.
+ * a new habit's field grows it downward and nothing above them moves.
  */
 .begin-modal {
   position: fixed;
@@ -49,7 +49,7 @@
   margin-bottom: 0.5rem;
 }
 
-/* ---------- Habits: chips, each with its planet's symbol. They wrap, and never scroll sideways. ---------- */
+/* ---------- Habits: chips, the chosen planet's own. They wrap, and never scroll sideways. ---------- */
 
 .begin-focus .chips {
   display: flex;
@@ -71,18 +71,12 @@
   white-space: nowrap;
 }
 
-/* A long name is clipped; its planet never is. */
+/* A long name is clipped. */
 .begin-focus .chip .name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.375;
-}
-
-.begin-focus .chip .planet {
-  flex: none;
-  font-size: 1.125rem;
-  font-weight: 400;
 }
 
 /* New habit: the plus is drawn, not said, and its outline is the pencil's dashes, a place not yet filled. */
@@ -100,30 +94,13 @@
     linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
 }
 
-/* The chip opened in its place: the name, then the planets free to take a habit, one segment each. Beside the chips where there is room, else on the next line. */
-.begin-focus .new-habit {
-  flex: 1 1 19rem;
+/* The chip opened in its place: the new habit's name. Beside the chips where there is room, else on the next line. */
+.begin-focus input.new-habit {
+  flex: 1 1 11rem;
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.begin-focus .new-habit input {
-  flex: 1 1 7rem;
-  min-width: 0;
+  max-width: 19rem;
   height: 2.375rem;
   font-size: 0.9375rem;
-}
-
-.begin-focus .new-habit .choice button {
-  box-sizing: border-box;
-  width: 2.125rem;
-  height: 2.375rem;
-  padding: 0;
-  font-size: 1.125rem;
-  font-weight: 400;
-  line-height: 1;
 }
 
 /* ---------- Lengths: five large choices, one row, each its figure over its word. ---------- */
@@ -194,7 +171,7 @@
   height: 1.5rem;
 }
 
-/* ---------- The one line: what the session will do, or why Begin waits, in one place of one height. ---------- */
+/* ---------- The one line: what the session banks, or why Begin waits, in one place of one height. ---------- */
 
 .begin-focus .will {
   display: flex;
@@ -265,6 +242,11 @@
 
 /* A phone: the presets on one line and custom and untimed on the next; Begin the sheet's width, Close over it. */
 @media (max-width: 30rem) {
+  /* Hung near the screen's top, so Begin stands in the first view. */
+  .begin-modal {
+    padding-top: 1rem;
+  }
+
   .begin-focus {
     padding: 1rem 1rem 1.125rem;
   }
@@ -286,9 +268,5 @@
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 0.5rem;
-  }
-
-  .begin-focus .will {
-    min-height: 3rem;
   }
 }

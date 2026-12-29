@@ -1,12 +1,14 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { goal, hasUnseen, inBivouac, permits, waitsFor, showsBeganAgain, showsCarried, showsOpening, type Action, type BuildingKind, type GameState, type HekateTable } from '../engine/engine';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { between, goal, hasUnseen, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, within, type Action, type GameState, type HeroId, type HekateTable, type Intent, type WorkKind } from '../engine/engine';
+import { writeNumbers } from '../engine/num';
 import type { Refusal } from '../save/store';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
-import { cancelPick, clickCell, disarmOnEscape, Inspector, type Picks } from './Inspector';
+import { clickCell, Inspector } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
+import { traceOver, tracesFrom, type Tracing } from './tracing';
 import { FIT, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
@@ -21,15 +23,26 @@ import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
 import { Grimoire, type Page } from './Grimoire';
 import { Column } from './Column';
+import { BeeMark, HoneyMark } from './goodsArt';
+import { Jelly } from './Jelly';
+import { TreePage } from './Tree';
+import { Watch } from './Watch';
+import { Moved } from './Moved';
 import { disclose, pageDisclosure } from './disclosure';
 import { Hekate } from './Hekate';
 import { MixStrip } from './MixBar';
-import { PlanetRow } from './PlanetRow';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
+import { HeroSheet } from './HeroSheet';
+import { HiveKeys, toMap } from './HiveKeys';
+import { focusWorks, WorksRail } from './WorksRail';
+import { WorkCard } from './WorkCard';
+import { TakeDown } from './TakeDown';
+import { cellsFor, type Held } from './heldWork';
+import { HeldWork } from './HeldWork';
 
-/** The screen shown: the hive, or the Almanac or the Grimoire once disclosed. */
-export type View = 'hive' | 'almanac' | 'grimoire';
+/** The screen shown: the hive, or the Tree, the Almanac or the Grimoire once disclosed. */
+export type View = 'hive' | 'tree' | 'almanac' | 'grimoire';
 
 export interface AppProps {
   state: ReadonlySignal<GameState>;
@@ -38,9 +51,9 @@ export interface AppProps {
   /** The wall clock (ms) the bees on the map move by; `now` when not given. Differs from `now` only under `?speed`. */
   wall?: () => number;
   view: Signal<View>;
-  /** The cell clicked into the Inspector, a planet clicked in the planet row, or null. */
+  /** The cell clicked into the Inspector, or null. */
   selected: Signal<string | null>;
-  saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: () => void };
+  saves: { exportText: () => string; importText: (text: string) => true | Refusal; clearSave: (keepFocus: boolean) => void };
   /** Hekate's lines by topic: `HEKATE_LINES` unless a test names its own. */
   hekate?: HekateTable | undefined;
 }
@@ -50,29 +63,31 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
 
 /**
  * The screen, after the Opening has been seen once, and the carried plate
- * when a save arrived already holding an option (spec 07). The top strip
+ * when a save arrived already holding a planet's level (spec 07). The top strip
  * (ADR 0024; #368) holds only the honey with its rate, the bee count, the
  * Goal, the screens once the Almanac is disclosed (spec 03), and, over the
  * panel's column, the session's control (`SessionBar`). Under it the hive
  * screen's frame: the map at the left, and under the map, in a band the map
  * never reaches, the Inspector's one fixed block (Hekate's lines in it while
- * it is blank, #346) and the planet row once a planet grants an option (spec
- * 07); at the right the tending panel in its four groups (`Column`). The
- * caste breakdown is the panel's Bees group, the front's word heads its Front
- * group, and Royal jelly stands with Swarm at its foot. The honesty and
+ * it is blank, #346); at the right the tending panel in its three groups (`Column`). The
+ * caste breakdown is the panel's Bees group, the front's word and the shell's unrest
+ * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
+ * beside the bees (#504). The honesty and
  * return reports, while owed, are a modal over the whole screen on every
  * screen (#324). The Almanac holds the save controls and the Settings, and
- * the Grimoire comes with it. Between attempts the bivouac keeps the frame:
- * the chosen shell's map drawn faint, and the bivouac's panel in the column
- * (spec 06). In focus and a breather the hive is on screen, the map where it
+ * the Grimoire comes with it. From the first defeat the Tree, where the next attempt is
+ * planned in any tending (spec 06, Between shells; ADR 0027), is the hive screen's other view:
+ * it takes the map's place, with the panel kept beside it (#504). In focus and a breather the hive is on screen, the map where it
  * was: the panel is the tending panel with its controls gone (ADR 0025;
  * #386), the screen's one clock is the session's control's, and the
- * session's line along the map's foot fills. The caste mix is a small bar
+ * session's line along the map's foot fills. The mix of castes is a small bar
  * under the bee count at all times (`MixStrip`). A breather is a mode of the session's control,
  * not a screen.
  */
 export function App({ state, dispatch, now, wall = now, view, selected, saves, hekate }: AppProps) {
   const s = state.value;
+  // How the player has amounts written, before anything on the screen writes one (#613).
+  writeNumbers(s.numbers);
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
   // The Grimoire's section opened and the entry linked to: UI state, never saved.
@@ -80,21 +95,34 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const entry = useSignal<Page | null>(null);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
-  // The building or site a `Move` has armed to move, while the next click on the map waits, and the kind the buildings section has armed to place: UI state, never saved.
-  const moving = useSignal<string | null>(null);
-  const armed = useSignal<BuildingKind | null>(null);
-  const picks: Picks = { armed, moving };
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
   const viewport = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
   const tickCell = useSignal<string | null>(null);
+  // The sheet of keys, while it is open (#524): UI state, never saved.
+  const keysOpen = useSignal(false);
+  // The Hero's sheet, while it is open.
+  const heroOpen = useSignal<HeroId | null>(null);
+  const onHero = (hero: HeroId) => (heroOpen.value = hero);
+  // The Work in hand, picked up from the rail and set down on a cell (#579), the one the rail points at, and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the rail takes focus. UI state, never saved.
+  const held = useSignal<Held | null>(null);
+  const forCell = useSignal<string | null>(null);
+  const workRead = useSignal<WorkKind | null>(null);
+  // The cell whose Work is asked about before it is taken down (#583).
+  const downAt = useSignal<string | null>(null);
+  const onWork = (cell: string) => {
+    selected.value = forCell.value = cell;
+    requestAnimationFrame(() => focusWorks());
+  };
+  // A drag drawing the beeline, while it is drawn: UI state, never saved.
+  const tracing = useSignal<Tracing | null>(null);
   // What is pointed at, on the map or in the panel, by the mouse or by keyboard focus (#369): a cell is previewed in the Inspector over the one selected (#302). UI state, never saved.
   const pointing = usePointing();
   // A new map (a swarm, a save imported) has none of the old one's cells: whatever named one is let go before anything reads it, or the Inspector would be handed a cell that isn't there.
   const ground = useRef(s.map.seed);
   if (ground.current !== s.map.seed) {
     ground.current = s.map.seed;
-    selected.value = tickCell.value = moving.value = null;
+    selected.value = tickCell.value = held.value = downAt.value = null;
     pointing.mouse.value = pointing.keys.value = null;
   }
   // What the page has disclosed while it is open, and Hekate's lines met and heard (#346): a section or control appears once and stays in its place. UI state, never saved.
@@ -102,76 +130,125 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   // The last cell worth naming that changed hands (ADR 0025): UI state, never saved. The line's ticks are read from the save.
   const happened = useRef<Happenings | null>(null);
   const happenings = (happened.current = happen(happened.current, s, wall()));
-  const pickArmed = moving.value !== null;
-  useEffect(() => (pickArmed ? cancelPick(document, moving) : undefined), [pickArmed, moving]);
-  const anyArmed = pickArmed || armed.value !== null;
-  useEffect(() => (anyArmed ? disarmOnEscape(document, { armed, moving }) : undefined), [anyArmed, armed, moving]);
-  // Placement waits for tending: a kind armed is disarmed as focus or a breather begins.
-  const placing = waitsFor(s, 'place') === null;
-  useEffect(() => {
-    if (!placing) armed.value = null;
-  }, [placing, armed]);
   const send = sender(s, dispatch, now);
   // Viewing is never locked by the mode of play: once disclosed, each view opens in tending, focus and a breather alike. Only the hive's decisions wait, each control drawn disabled in its own view.
   const almanac = showsAlmanac(s);
-  const screen = almanac ? view.value : 'hive';
-  const ledger = ledgerLines(s);
-  // The bivouac is between attempts: no honey, no bees and no front, only what is kept.
-  const bivouac = inBivouac(s);
+  // The Tree from the first defeat, where the next attempt is planned (spec 06, Between shells).
+  const tree = showsSwarm(s);
+  const screen = !almanac || (view.value === 'tree' && !tree) ? 'hive' : view.value;
+  const onHive = screen === 'hive' || screen === 'tree';
+  // Whether Plan is for the hive that is to fill the second slot (#605), until the page is left; its shell is marked as it turns to it, so what Plan reads is what is set. UI state, never saved.
+  const second = useSignal(false);
+  const forSecond = second.value && screen === 'tree' && s.second !== null && s.second.hive === null;
+  useLayoutEffect(() => {
+    if (!forSecond) second.value = false;
+  }, [forSecond, second.value]);
+  const onSecond = () => {
+    send({ type: 'mark', shell: secondTo(s) });
+    second.value = true;
+    view.value = 'tree';
+  };
+  // The takeover last closed, by the run it was in: until then the block under the map says the hive has moved (#606). UI state, never saved.
+  const movedSeen = useSignal<string | null>(null);
+  const { half } = s.session;
+  const moved = half === undefined ? null : `${half.shell} ${half.from.played}`;
+  // It is in hand only where it can be set down: on the map, in tending.
+  const mayHold = screen === 'hive' && waitsFor(s, 'orderWork') === null;
+  const inHand = mayHold ? held.value : null;
+  const takes = useMemo(() => (inHand === null ? null : cellsFor(s, inHand.kind)), [inHand, s.map, s.groundworks, s.buildings, s.hero]);
+  useLayoutEffect(() => {
+    if (!mayHold) held.value = null;
+  }, [mayHold]);
+  useLayoutEffect(() => {
+    workRead.value = null;
+  }, [screen]);
+  /** Picked up: by keyboard or touch focus goes to the map, to set it down on. */
+  const hold = (to: Held | null) => {
+    held.value = to;
+    if (to?.at === null) requestAnimationFrame(toMap);
+  };
+  /** Asks whether to take down the Work on `cell`; false where there is none to take down now. */
+  const askDown = (cell: string): boolean => {
+    const may = inHand === null && permits(s, { type: 'takeWorkDown', cell }) === true;
+    if (may) downAt.value = cell;
+    return may;
+  };
+  /** A cell of the map pressed: the Work in hand is set down on it where it takes one, and its card opened; else the cell is selected. */
+  const press = (cell: string) => {
+    movedSeen.value = moved;
+    if (inHand === null) return clickCell(cell, selected);
+    if (takes?.has(cell) !== true) return;
+    send({ type: 'orderWork', cell, kind: inHand.kind });
+    held.value = null;
+    selected.value = cell;
+  };
+  // The totals run on between the hive's steps while it plays (#528): one step is played ahead, once a step.
+  const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
+  const run = between(s, ahead);
+  const ledger = ledgerLines(s, run?.honey);
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
+  const next = takesOverNext(s);
   const lines = disclose(page.current, s, hekate);
-  // The cell the Inspector reads; with none, its blank block is where Hekate's lines are shown (#346).
+  // The cell the Inspector reads; with none, its block is where Hekate's lines are shown (#346), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
+  // The cell the Works' card and rail answer for, while it is the one selected.
+  const asked = selected.value !== null && forCell.value === selected.value ? selected.value : null;
+  // The card reads a Work instead: the one in hand, else the one the rail points at.
+  const workShown = inHand?.kind ?? workRead.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
-    <div class="screen" data-frame={screen === 'hive' || undefined}>
+    <div class="screen" data-frame={onHive || undefined}>
       <header class="top">
         <div class="standing">
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
           <div class="ledgers">
-            {/* In the bivouac the slots stay, empty. */}
-            <p class="ledger" data-slot="honey" aria-hidden={bivouac || undefined}>
-              {!bivouac && (
-                <>
-                  <span class="name">Honey</span>
-                  <span class="sep"> · </span>
-                  <span class="value">
-                    <span class="figure">{ledger.honey}</span> · <span class="rate">{ledger.rate}</span>
-                  </span>
-                </>
-              )}
+            <p class="ledger" data-slot="honey">
+              <span class="visually-hidden">Honey</span>
+              <span class="sep"> · </span>
+              <span class="value">
+                <span class="figure">{ledger.honey}</span>
+                <HoneyMark /> · <span class="rate">{ledger.rate}</span>
+              </span>
             </p>
-            <p class="ledger" data-slot="bees" aria-hidden={bivouac || undefined}>
-              {!bivouac && (
-                <>
-                  <span class="name">Bees</span>
-                  <span class="sep"> · </span>
-                  <span class="value">
-                    <span class="figure">{ledger.bees}</span>
-                    {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
-                    {ledger.hatching !== null && (
-                      <>
-                        {' · '}
-                        <span class="rate">{ledger.hatching}</span>
-                      </>
-                    )}
-                    {/* The caste mix, under the count. */}
-                    <MixStrip state={s} />
-                  </span>
-                </>
-              )}
+            <p class="ledger" data-slot="bees" data-long={ledger.long || undefined}>
+              <span class="visually-hidden">Bees</span>
+              <span class="sep"> · </span>
+              <span class="value">
+                <span class="figure">{ledger.bees}</span>
+                <BeeMark />
+                {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
+                {ledger.hatching !== null && (
+                  <>
+                    {' · '}
+                    <span class="rate">{ledger.hatching}</span>
+                  </>
+                )}
+                {/* The mix of castes, under the count. */}
+                <MixStrip state={s} />
+              </span>
             </p>
+            <Jelly state={s} />
           </div>
           <p class="goal">
             <span class="name">Goal</span>
             <span class="sep"> · </span>
-            <span class="value">{goal(s)}</span>
+            <span class="value">
+              {goal(s)}
+              {/* On every view: the other hive will take over, and which it is (#602). */}
+              {next !== null && (
+                <>
+                  {'\u00a0· '}
+                  <span class="then">then swap to {within(shellById(next))}</span>
+                </>
+              )}
+            </span>
           </p>
           {almanac && (
             <nav class="views" aria-label="Screens">
-              <button type="button" aria-pressed={screen === 'hive'} onClick={() => (view.value = 'hive')}>
+              {/* The Tree is a view of this one, beside the map (`Watch.tsx`; #504). */}
+              <button type="button" aria-pressed={onHive} onClick={() => (view.value = 'hive')}>
                 Hive
               </button>
               <button type="button" aria-pressed={screen === 'almanac'} onClick={() => (view.value = 'almanac')}>
@@ -198,40 +275,71 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
-        // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right; the bivouac keeps the same frame.
-        <div class="frame" data-bivouac={bivouac || undefined}>
+        // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
+        <div class="frame" data-view={screen}>
           <main class="hive">
-            {/* In tending a drag carries a building or site to any cell that would take it (spec 04, Placement and sites); a drag elsewhere pans. */}
-            {bivouac ? (
-              <ShellMap state={s} selected={selected} wall={wall} viewport={viewport} pointing={pointing} faint />
+            <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} second={second} onSecond={onSecond} />
+            {screen === 'tree' ? (
+              <TreePage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} second={forSecond} onSecond={onSecond} />
             ) : (
-              <ShellMap
-                state={s}
-                selected={selected}
-                wall={wall}
-                viewport={viewport}
-                pointing={pointing}
-                tickCell={tickCell}
-                armed={armed.value}
-                onCell={(key) => clickCell(s, key, picks, selected, dispatch, now)}
-                carries={(key) => Object.keys(s.map.cells).some((to) => permits(s, { type: 'moveBuilding', from: key, to }) === true)}
-                onCarry={(from, to) => {
-                  send({ type: 'moveBuilding', from, to });
-                  selected.value = to;
-                }}
-              />
+              <>
+            {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
+            <ShellMap
+              state={s}
+              selected={selected}
+              wall={wall}
+              viewport={viewport}
+              pointing={pointing}
+              tickCell={tickCell}
+              onKeys={() => (keysOpen.value = true)}
+              onCell={press}
+              onMenu={askDown}
+              rail={<WorksRail state={s} dispatch={dispatch} now={now} read={workRead} forCell={asked} held={inHand} onHold={hold} onOrdered={() => (forCell.value = workRead.value = null)} />}
+              placing={inHand === null || takes === null ? null : { kind: inHand.kind, cells: takes }}
+              tracing={tracing.value}
+              trace={{
+                starts: (key) => inHand === null && tracesFrom(s, key),
+                start: (key) => (tracing.value = { from: key, cells: [] }),
+                over: (key) => tracing.value && (tracing.value = traceOver(s, tracing.value, key)),
+                end: (letGo) => {
+                  const drawn: Intent = { type: 'setBeeline', beeline: tracing.value?.cells ?? [] };
+                  tracing.value = null;
+                  if (letGo && permits(s, drawn) === true) send(drawn);
+                },
+              }}
+            />
+            {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. */}
+            <SessionLine state={s} tickCell={tickCell} />
+              </>
             )}
-            {/* The session's line, along the map's foot in every mode (#370); CSS sets it over the map's own line. The bivouac keeps its room, empty, so the map's box is one size there too. */}
-            {bivouac ? <div class="session-line" aria-hidden="true" /> : <SessionLine state={s} tickCell={tickCell} />}
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
+          {screen === 'hive' && (
           <div class="map-foot">
-            {inspected === null && lines.length > 0 && !bivouac ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} dispatch={dispatch} now={now} moving={moving} />}
-            <PlanetRow state={s} selected={selected} />
-            {/* A deposit, an elite or a heart taken or lost names itself here for a few seconds, beside the Inspector. */}
-            {!bivouac && <Named state={s} named={happenings.named} />}
+            {workShown !== null ? (
+              <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
+            ) : moved !== null && movedSeen.value !== moved ? (
+              <Moved state={s} onClose={() => (movedSeen.value = moved)} />
+            ) : inspected === null && lines.length > 0 ? <Hekate lines={lines} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+            {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
+            <Named state={s} named={happenings.named} onTree={() => (view.value = 'tree')} />
           </div>
-          <Column state={s} dispatch={dispatch} now={now} armed={armed} disclosed={page.current.disclosed} pointing={pointing} selected={selected} />
+          )}
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} tree={tree} open={keysOpen} />
+          <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
+          <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />
+          {downAt.value !== null && (
+            <TakeDown
+              state={s}
+              cell={downAt.value}
+              onKeep={() => (downAt.value = null)}
+              onTake={() => {
+                send({ type: 'takeWorkDown', cell: downAt.value! });
+                downAt.value = null;
+              }}
+            />
+          )}
+          {inHand !== null && <HeldWork held={inHand} refused={pointing.mouse.value !== null && 'cell' in pointing.mouse.value && takes?.has(pointing.mouse.value.cell) !== true} onPutBack={() => (held.value = null)} />}
         </div>
       )}
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}

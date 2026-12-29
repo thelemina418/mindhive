@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt, fmtRate } from './num';
+import { afterEach, describe, expect, it } from 'vitest';
+import { D, add, sub, mul, div, pow, lt, lte, gt, gte, eq, max, min, fmt, fmtRate, fmtSteady, fmtThree, writeNumbers } from './num';
 
 const THIN = ' ';
 
@@ -124,5 +124,23 @@ describe('fmtRate: a rate per second, one decimal place', () => {
 
   it('hands over to fmt from 1e6', () => {
     expect(fmtRate(D(1.23e45))).toBe('1.23e45');
+  });
+});
+
+describe('fmtSteady', () => {
+  it('is fmt with both decimals of a mantissa, so a tick never shortens it', () => {
+    for (const [n, reads] of [[999_999, `999${THIN}999`], [1e6, '1.00e6'], [6.2e7, '6.20e7'], [6.19e7, '6.19e7'], ['1e400', 'e400'], [0, '0']] as const) expect(fmtSteady(D(n)), String(n)).toBe(reads);
+  });
+});
+
+describe('amounts in letters, as the player may have them (#613)', () => {
+  afterEach(() => writeNumbers('scientific'));
+
+  it('writes a million to a decillion with their letters, scientific past them, and plain digits as ever', () => {
+    writeNumbers('letters');
+    const amounts = [[999_999, `999${THIN}999`], [1e6, '1M'], [12_129_999, '12.12M'], [999_999_999, '999.99M'], [1e9, '1B'], [340.13e12, '340.13T'], [9.9999e14, '999.99T'], [1e15, '1Qa'], [12.5e18, '12.5Qi'], [1e21, '1Sx'], [1e24, '1Sp'], [1e27, '1Oc'], [1e30, '1No'], [340.13e33, '340.13Dc'], [1e36, '1e36'], [-2.5e6, '-2.5M'], ['1e1000', `e1${THIN}000`], [D(10).pow(1.2e7), 'e1.2e7']] as const;
+    for (const [n, reads] of amounts) expect(fmt(D(n)), String(n)).toBe(reads);
+    expect([fmtSteady(D(12e6)), fmtSteady(D(1e36)), fmtRate(D(1.5e9))]).toEqual(['12.00M', '1.00e36', '1.5B']);
+    expect([999_999, 1.239e6, 12e6, 123.9e6, 1.2e36].map((n) => fmtThree(D(n)))).toEqual([`999${THIN}999`, '1.23M', '12.0M', '123M', '1.20e36']);
   });
 });

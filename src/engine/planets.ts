@@ -1,6 +1,6 @@
 /**
- * The seven planets (GLOSSARY.md, Habit; Planet level): each holds at most
- * one habit, and levels from credited focus on it. Pure.
+ * The seven planets (GLOSSARY.md, Focus Pillar; Planet level): every focus
+ * session is given to one, and each levels from credited focus under it. Pure.
  */
 
 /** The seven classical planets. Symbols live in PLANET_SYMBOL. */

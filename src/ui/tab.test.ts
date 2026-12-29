@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserClaims, CLAIM_KEY, storageClaims, type Claim } from './tab';
 import type { Action } from '../engine/engine';
+import { D, toNumber } from '../engine/num';
 import { createSaveStore } from '../save/store';
 import { fakeStorage, KEY } from '../save/store.test-helper';
 import { browser, hived } from './tab.test-helper';
@@ -12,7 +13,7 @@ describe('one tab holds the hive', () => {
   it('begin in A, open B, end in B, reload: tending, with no Away prompt', () => {
     const b = browser();
     const A = b.open();
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     b.pass(5_000);
     A.frame(b.now());
 
@@ -35,7 +36,7 @@ describe('one tab holds the hive', () => {
   it('a hidden A never overwrites B', () => {
     const b = browser();
     const A = b.open();
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     b.pass(5_000);
     const B = b.open();
     B.dispatch({ type: 'endFocus', at: b.now() });
@@ -54,7 +55,7 @@ describe('one tab holds the hive', () => {
   it('a frozen tab never writes, ignores the player, and its clock stands still', () => {
     const b = browser();
     const A = b.open();
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     b.open();
     const frozen = A.state.value;
     const written = b.storage.data.get(KEY);
@@ -72,7 +73,7 @@ describe('one tab holds the hive', () => {
   it('Use here re-reads the save, then holds the hive', () => {
     const b = browser();
     const A = b.open();
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     b.pass(5_000);
     const B = b.open();
     b.pass(5_000);
@@ -86,14 +87,14 @@ describe('one tab holds the hive', () => {
     expect(A.state.value.session.mode).toBe('tending');
     expect(A.state.value.credited).toBe(B.state.value.credited);
     A.dispatch({ type: 'dismiss', at: b.now() });
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     expect(b.stored().session.mode).toBe('focus');
   });
 
   describe('saves at once', () => {
     /** Play before the action under test: each step dispatched at the time its offset (ms) has passed. */
     type Step = [number, (at: number) => Action];
-    const begin: Step = [0, (at) => ({ type: 'beginFocus', habit: 'h1', minutes: 25, at })];
+    const begin: Step = [0, (at) => ({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at })];
     const end: Step = [5_000, (at) => ({ type: 'endFocus', at })];
     const whole: Step = [25 * 60_000, (at) => ({ type: 'endFocus', at })];
     // Hidden past the plan, so the time is away time.
@@ -102,7 +103,7 @@ describe('one tab holds the hive', () => {
     const breather: Step = [1_000, (at) => ({ type: 'takeBreather', at })];
 
     const cases: Record<string, [Step[], (at: number) => Action]> = {
-      'on Begin': [[], (at) => ({ type: 'beginFocus', habit: 'h1', minutes: 25, at })],
+      'on Begin': [[], (at) => ({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at })],
       'on End': [[begin], (at) => ({ type: 'endFocus', at })],
       'on pause': [[begin], (at) => ({ type: 'pause', at })],
       'on resume': [[begin, [1_000, (at) => ({ type: 'pause', at })]], (at) => ({ type: 'resume', at })],
@@ -169,6 +170,16 @@ describe('one tab holds the hive', () => {
     expect(b.stored()).toMatchObject({ habits: [], credited: 0, openingSeen: false });
   });
 
+  it('starts the game over with the focus kept: its time, habits and settings stay, the hive and all it won go', () => {
+    const won = { ...hived(), credited: 99, planetTime: { Sun: 99 }, openingSeen: true, mute: true, jelly: D(40) };
+    const b = browser({ ...won, ladder: { ...won.ladder, shell: 'lilith', defeats: [{ shell: 'propylaia', vow: 0, credited: 50 }] } });
+    const A = b.open();
+    expect(A.clearSave(true)).toBe(true);
+    expect(A.state.value.habits.map((h) => h.name)).toEqual(['Writing']);
+    expect(b.stored()).toMatchObject({ credited: 99, planetTime: { Sun: 99 }, openingSeen: true, mute: true, ladder: { shell: 'propylaia', defeats: [] } });
+    expect(toNumber(A.state.value.jelly)).toBe(0);
+  });
+
   it('refuses to clear the save while frozen', () => {
     const b = browser();
     const A = b.open();
@@ -192,7 +203,7 @@ describe('one tab holds the hive', () => {
     const b = browser();
     const A = b.open();
     const before = b.revision();
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
     b.pass(10_000);
     A.frame(b.now());
     b.pass(10_000);
@@ -209,7 +220,7 @@ describe('one tab holds the hive', () => {
     other.save({ ...hived(), credited: 7 });
     const written = b.storage.data.get(KEY);
 
-    A.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+    A.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
 
     expect(A.held.value).toBe(false);
     expect(b.storage.data.get(KEY)).toBe(written);

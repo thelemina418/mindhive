@@ -1,36 +1,42 @@
 /**
- * The sheet that begins a session (ADR 0025, Beginning a session; #387): a
- * centred sheet over the whole screen, a modal dialog (`Modal`). `Begin
- * focus` with no complete plan opens it, and so does the plan's change
- * control (`SessionBar.tsx`). On it, from the top:
+ * The session planner, titled `Begin focus` (ADR 0025, Beginning a session;
+ * ADR 0037; spec 10, part 1): a centred sheet over the whole screen, a modal
+ * dialog (`Modal`). `Begin focus` with no complete plan opens it, and so does
+ * the plan's change control (`SessionBar.tsx`). On it, from the top:
  *
- *   Habit    chips, each with its planet's symbol, the chosen one filled;
- *            `No habit` first, and `New habit` last, which opens the name
- *            and the planets free to take one in its own place. They wrap.
+ *   Planet   the seven, one chosen (`PlanetChoice.tsx`), and under them what
+ *            the chosen one means, then what the session strengthens and the
+ *            way to its next free level (`PlannedPlanet.tsx`); before one is
+ *            chosen, what each of the seven means.
+ *   Habit    chips, the planet's own, once one is chosen: `No habit` first,
+ *            and `New habit` last, which opens its name in its own place.
  *   Length   five large choices: 25, 50, 90, custom, with its number
  *            written in place, and untimed.
- *   One line what the session will do: the breather it banks, and the
- *            planet it feeds; or, in the same place, why Begin waits.
+ *   One line the breather the session banks; or, in the same place, why
+ *            Begin waits.
  *   Close, quiet, and Begin, large, in honey.
  *
- * Every change is written to the plan at once, so a habit is changed in two
+ * Choosing a planet chooses the habit its last session was labelled with.
+ * Every change is written to the plan at once, so a planet is changed in two
  * presses and the control's plan label follows. Enter in a field begins,
  * and focus opens on Begin when the plan is complete, so Enter begins from
  * there too. Esc, Close or a press on the scrim closes it and keeps the
  * draft; focus goes back to the control that opened it.
  */
-import type { Signal } from '@preact/signals';
+import { useSignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { activeHabits, attunablePlanets, habitById, inBivouac, isNewHabit, permits, planDraft, PLANET_SYMBOL, plannedBreather, settlePlan, TUNING, type Action, type GameState, type NewHabit, type PlanDraft } from '../engine/engine';
+import { habitsUnder, isNewHabit, lastLabel, permits, planDraft, plannedBreather, settlePlan, TUNING, type Action, type GameState, type PlanDraft } from '../engine/engine';
 import { wholeMinutes } from './format';
 import { Modal } from './Modal';
+import { PlanetChoice, PlanetMeanings } from './PlanetChoice';
+import { PlannedPlanet } from './PlannedPlanet';
 import { Cup, LengthMark } from './sessionArt';
 
 const LENGTHS = TUNING.focusLengths;
 
 /**
  * What the player has chosen so far in the Begin focus sheet: UI state, never
- * saved. A Plan draft's habit, with the length as its fields hold it; `planOf`
+ * saved. A Plan draft's planet and habit, with the length as its fields hold it; `planOf`
  * reads it as the Plan draft the engine settles.
  */
 export interface BeginDraft extends Omit<PlanDraft, 'length'> {
@@ -52,6 +58,7 @@ export const reopenDraft = (state: GameState, kept: BeginDraft | null): BeginDra
 
 /** The Plan draft the sheet holds: its length from the fields, NaN for custom text that does not read. */
 const planOf = (d: BeginDraft): PlanDraft => ({
+  planet: d.planet,
   habit: d.habit,
   length: d.untimed ? 'untimed' : d.custom === null ? d.minutes : d.custom.trim() ? Number(d.custom) : NaN,
 });
@@ -62,9 +69,9 @@ const planOf = (d: BeginDraft): PlanDraft => ({
  * began; a draft the engine would refuse (`settlePlan`) sends nothing.
  */
 export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): boolean {
-  const { habit, minutes, refusal } = settlePlan(state, planOf(d));
-  if (refusal) return false;
-  dispatch({ type: 'beginFocus', habit, minutes, at });
+  const { planet, habit, minutes, refusal } = settlePlan(state, planOf(d));
+  if (refusal || planet === null) return false;
+  dispatch({ type: 'beginFocus', planet, habit, minutes, at });
   return true;
 }
 
@@ -76,17 +83,15 @@ export function beginFromDraft(state: GameState, d: BeginDraft, dispatch: (actio
 function writePlan(state: GameState, d: BeginDraft, dispatch: (action: Action) => void, at: number): void {
   const plan = planOf(d);
   const reads = !settlePlan(state, plan).refusals.includes('length');
-  dispatch({ type: 'setPlan', habit: plan.habit, length: reads ? plan.length : undefined, at });
+  dispatch({ type: 'setPlan', planet: plan.planet ?? undefined, habit: plan.habit, length: reads ? plan.length : undefined, at });
 }
-
-/** A new habit's starting choice: no name yet, on the first planet free to take one. */
-const newHabit = (state: GameState) => ({ name: '', planet: attunablePlanets(state)[0]! });
 
 /** The draft the sheet opens with: the engine's (`planDraft`), its length in the fields. */
 export function openDraft(state: GameState): BeginDraft {
-  const { habit, length } = planDraft(state);
+  const { planet, habit, length } = planDraft(state);
   const preset = typeof length === 'number' && LENGTHS.presets.includes(length);
   return {
+    planet,
     habit,
     minutes: preset ? length : LENGTHS.presets[0]!,
     custom: typeof length === 'number' && !preset ? String(length) : null,
@@ -104,8 +109,8 @@ export interface BeginFocusDialogProps {
 /** The value of the form control an input event came from. */
 const valueOf = (e: Event): string => (e.currentTarget as HTMLInputElement).value;
 
-/** Whether a session may begin now on some plan: tending, out of the bivouac, with no report owed or shown. The sheet is open only then. */
-export const mayOpen = (state: GameState): boolean => !inBivouac(state) && permits(state, { type: 'beginFocus', habit: null, minutes: null }) === true;
+/** Whether a session may begin now on some plan: tending, with no report owed or shown. The sheet is open only then. */
+export const mayOpen = (state: GameState): boolean => permits(state, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null }) === true;
 
 /** Moves focus to the field `selector` names in the sheet when `on` turns true: a choice that opens a field puts the caret in it, before the next paint, so no key typed after the press is lost. */
 function useFieldFocus(on: boolean, selector: string) {
@@ -136,21 +141,22 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
   const begin = () => {
     if (beginFromDraft(state, d, dispatch, now())) draft.value = null;
   };
+  // The own line being written: Esc or a press on the scrim lets it be before it closes the sheet.
+  const writing = useSignal<string | null>(null);
   // The plan is already saved; closing keeps the draft too, for the sheet's next opening.
   const close = () => (draft.value = { ...d, closed: true });
   useFieldFocus(creating !== null, 'input[name="name"]');
   useFieldFocus(custom, 'input[name="minutes"]');
   // Focus opens on Begin when the plan is complete, else on what it lacks.
-  const opensOn = settled.refusal === null ? '.go' : creating ? 'input[name="name"]' : custom ? 'input[name="minutes"]' : '.chips [aria-pressed="true"]';
-  const free = attunablePlanets(state);
-
+  const opensOn = settled.refusal === null ? '.go' : d.planet === null ? '.planet-choice button' : creating ? 'input[name="name"]' : custom ? 'input[name="minutes"]' : '.chips [aria-pressed="true"]';
+  const { planet } = d;
   return (
     <Modal
       class="begin-modal"
       card="begin-focus"
       label="Begin focus"
       kind="begin"
-      onDismiss={close}
+      onDismiss={() => (writing.value === null ? close() : (writing.value = null))}
       opensOn={opensOn}
       // Enter in a field begins, as Begin would.
       onKeyDown={(e) => {
@@ -160,41 +166,49 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
       }}
     >
       <h2 class="title">Begin focus</h2>
-      <span class="label" id="begin-habit">
-        Habit
-      </span>
-      <div class="chips" role="group" aria-labelledby="begin-habit">
-        <button type="button" class="chip" aria-pressed={d.habit === null} onClick={() => set({ habit: null })}>
-          No habit
-        </button>
-        {activeHabits(state).map((h) => (
-          <button key={h.id} type="button" class="chip" aria-label={`${h.name} · ${h.planet}`} aria-pressed={h.id === d.habit} onClick={() => set({ habit: h.id })}>
-            <span class="planet" aria-hidden="true">
-              {PLANET_SYMBOL[h.planet]}
-            </span>
-            <span class="name">{h.name}</span>
-          </button>
-        ))}
-        {creating ? (
-          // The chip, opened in its place: the name, and the planets free to take a habit.
-          <span class="new-habit" role="group" aria-label="New habit">
-            <input name="name" type="text" placeholder="Name" aria-label="Name" maxLength={40} value={creating.name} onInput={(e) => set({ habit: { ...creating, name: valueOf(e) } })} />
-            <span class="choice" role="group" aria-label="Planet">
-              {free.map((p) => (
-                <button key={p} type="button" aria-label={p} aria-pressed={p === creating.planet} onClick={() => set({ habit: { ...creating, planet: p } })}>
-                  {PLANET_SYMBOL[p]}
-                </button>
-              ))}
-            </span>
+      <PlanetChoice
+        state={state}
+        chosen={planet}
+        onChoose={(p) => {
+          writing.value = null;
+          // A habit being named stays, to be made under the planet now chosen.
+          set({ planet: p, habit: creating ?? lastLabel(state, p) });
+        }}
+      />
+      {planet === null ? (
+        <PlanetMeanings state={state} />
+      ) : (
+        <>
+          <PlannedPlanet
+            state={state}
+            planet={planet}
+            minutes={settled.refusals.includes('length') ? null : settled.minutes}
+            writing={writing}
+            onOwn={(line) => dispatch({ type: 'setOwnLine', planet, line, at: now() })}
+          />
+          <span class="label" id="begin-habit">
+            Habit
           </span>
-        ) : (
-          free.length > 0 && (
-            <button type="button" class="chip new" onClick={() => set({ habit: newHabit(state) })}>
-              New habit
+          <div class="chips" role="group" aria-labelledby="begin-habit">
+            <button type="button" class="chip" aria-pressed={d.habit === null} onClick={() => set({ habit: null })}>
+              No habit
             </button>
-          )
-        )}
-      </div>
+            {habitsUnder(state, planet).map((h) => (
+              <button key={h.id} type="button" class="chip" aria-pressed={h.id === d.habit} onClick={() => set({ habit: h.id })}>
+                <span class="name">{h.name}</span>
+              </button>
+            ))}
+            {creating ? (
+              // The chip, opened in its place: the name of a habit under the planet chosen.
+              <input class="new-habit" name="name" type="text" placeholder="Name" aria-label="New habit name" maxLength={40} value={creating.name} onInput={(e) => set({ habit: { name: valueOf(e) } })} />
+            ) : (
+              <button type="button" class="chip new" onClick={() => set({ habit: { name: '' } })}>
+                New habit
+              </button>
+            )}
+          </div>
+        </>
+      )}
       <span class="label" id="begin-length">
         Length
       </span>
@@ -225,7 +239,7 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
           <span class="unit">untimed</span>
         </button>
       </div>
-      <Will state={state} d={d} creating={creating} />
+      <Will state={state} d={d} />
       <div class="begin-actions">
         <button type="button" class="quiet" onClick={close}>
           Close
@@ -239,14 +253,13 @@ function Sheet({ state, d, draft, dispatch, now }: BeginFocusDialogProps & { d: 
 }
 
 /**
- * The one line for what the session will do: the breather it banks (by the
- * banking rule, `plannedBreather`) and the planet it feeds, its habit's, or
- * ☉ with no habit. While Begin waits on a name another habit has, or on a
- * length that is none, the line says so in the same place.
+ * The one line for what the session banks (by the banking rule,
+ * `plannedBreather`). While Begin waits on a planet, on a name another habit
+ * has, or on a length that is none, the line says so in the same place.
  */
-function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creating: NewHabit | null }) {
+function Will({ state, d }: { state: GameState; d: BeginDraft }) {
   const settled = settlePlan(state, planOf(d));
-  const why = settled.refusal === 'nameTaken' ? 'A habit already has that name' : settled.refusals.includes('length') ? `A length is ${LENGTHS.min} to ${LENGTHS.max} minutes` : null;
+  const why = settled.refusal === 'planet' ? 'Choose a planet' : settled.refusal === 'nameTaken' ? 'A habit already has that name' : settled.refusals.includes('length') ? `A length is ${LENGTHS.min} to ${LENGTHS.max} minutes` : null;
   if (why !== null) {
     return (
       <p class="will" aria-live="polite">
@@ -256,7 +269,6 @@ function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creatin
   }
   const breather = plannedBreather(settled.minutes);
   const banks = breather === null ? 'no breather' : 'banks' in breather ? `${wholeMinutes(breather.banks)} min breather` : `a breather after ${wholeMinutes(breather.after)} min`;
-  const planet = creating?.planet ?? (typeof d.habit === 'string' ? habitById(state, d.habit)?.planet : undefined) ?? 'Sun';
   return (
     <p class="will" aria-live="polite">
       <span class="readout">
@@ -264,12 +276,6 @@ function Will({ state, d, creating }: { state: GameState; d: BeginDraft; creatin
         <span class="name">Banks</span>
         <span class="sep"> · </span>
         <b>{banks}</b>
-      </span>
-      <span class="sep"> · </span>
-      <span class="readout">
-        <span class="name">Feeds</span>
-        <span class="sep"> · </span>
-        <b>{`${PLANET_SYMBOL[planet]} ${planet}`}</b>
       </span>
     </p>
   );

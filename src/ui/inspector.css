@@ -1,20 +1,23 @@
 /*
- * The Inspector's card (#323, #368; ADR 0025, #382): the one boxed region on
- * the sheet, always on the hive screen at one fixed size whatever it holds
- * (The No-Shift Rule; `--inspector`, frame.css). At its left a plate in the
- * side's colour with the side's symbol, honey for the hive's cell, paint for
- * the Heart, her hue for hers, the sheet itself for a planet; the same symbol
- * large and faint behind the card. The line under the heading names the side
- * in words. With nothing selected it is blank at the same size. Imported
- * after frame.css.
+ * The Inspector's card (#323, #368; ADR 0025, #382; #569): the one boxed
+ * region on the sheet, always on the hive screen, as wide as the map's foot
+ * and at one height whatever it holds (The No-Shift Rule). At its left a
+ * cell in the side's colour with the side's emblem (#571), honey for the
+ * hive's, paint for the Heart, the shell's hue for the shell's. Its four
+ * groups stand in columns, as many as the foot has room for (the container `foot`), ruled apart. With nothing
+ * selected it reads the Heart (#573). Imported after frame.css.
  */
+.map-foot {
+  container: foot / inline-size;
+}
+
 .inspector {
-  --plate: 3.75rem;
+  --emblem: 4.5rem;
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
-  height: var(--inspector);
-  padding: 0.375rem 0.75rem 0.375rem calc(var(--plate) + 0.75rem);
+  height: 23rem;
+  padding: 0.5rem 0.875rem 0.5rem calc(var(--emblem) + 1.75rem);
   border: 1.5px solid var(--ink);
   border-radius: 3px;
   background: var(--ground);
@@ -23,81 +26,11 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.inspector .plate {
+.inspector .cell-emblem {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--plate);
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  border-right: 1.5px solid var(--ink);
-  border-radius: 1.5px 0 0 1.5px;
-  background: var(--honey);
-  color: var(--on-honey);
-}
-
-.inspector .plate svg {
-  width: 3rem;
-  height: 3rem;
-}
-
-.inspector[data-side='heart'] .plate {
-  background: var(--paint);
-}
-
-.inspector[data-side='shell'] .plate {
-  background: var(--her);
-  color: var(--on-her);
-}
-
-/* A planet is no side: its symbol in ink on the sheet, as the planet row draws it. */
-.inspector[data-side='planet'] .plate {
-  background: none;
-  color: var(--ink);
-  font-size: 2.125rem;
-  line-height: 1;
-}
-
-/* The symbol again, behind the card: in the side's colour, faint, cut by the card's edge. It takes no press. */
-.inspector .ghost {
-  position: absolute;
-  inset: 0 0 0 var(--plate);
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--honey);
-  opacity: 0.2;
-}
-
-.inspector[data-side='heart'] .ghost {
-  color: var(--paint);
-  opacity: 0.14;
-}
-
-.inspector[data-side='shell'] .ghost {
-  color: var(--her);
-  opacity: 0.14;
-}
-
-.inspector[data-side='planet'] .ghost {
-  color: var(--ink);
-  opacity: 0.07;
-  font-size: 11rem;
-  line-height: 1;
-  text-align: right;
-}
-
-.inspector .ghost svg {
-  position: absolute;
-  top: -1rem;
-  right: -0.75rem;
-  width: 11rem;
-  height: 11rem;
-}
-
-/* Blank: its outline thinned, so an empty block does not call the eye. */
-.inspector[data-empty] {
-  border-color: var(--rule);
+  top: 0.625rem;
+  left: 0.875rem;
+  width: var(--emblem);
 }
 
 .inspector-read {
@@ -105,9 +38,7 @@
   min-width: 0;
 }
 
-.inspector p,
-.inspector dl,
-.inspector dd {
+:where(.inspector) :where(p, dl, dd) {
   margin: 0;
 }
 
@@ -115,28 +46,34 @@
   white-space: nowrap;
 }
 
-/* The heading, and what may be done there at its right. One height with the actions or without. */
+/* ---------- Its groups: one under another, until the foot is wide enough. ---------- */
+
+.inspector-read {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem 1.5rem;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.inspector-read > * {
+  min-width: 0;
+}
+
+/* ---------- Who: the heading, and what may be done there at its right, or under it where the two don't fit beside each other (#597); one height with the actions or without. ---------- */
+
 .inspector-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  height: 1.5rem;
+  gap: 0.125rem 0.5rem;
+  min-height: 1.625rem;
 }
 
-.inspector-head,
-.inspector-under,
-.inspector-facts,
-.inspector-more {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* What is particular about the cell, the one large line of the card; its note beside it, lighter. */
 .inspector-head {
   min-width: 0;
-  font-size: 1.1875rem;
+  font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.5rem;
 }
@@ -145,102 +82,77 @@
   margin-left: 0.5rem;
   font-size: 0.875rem;
   font-weight: 400;
+  white-space: nowrap;
   color: var(--soft);
+}
+
+.inspector-under,
+.inspector-ground {
+  line-height: 1.125rem;
 }
 
 .inspector-under {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.02em;
   color: var(--soft);
 }
 
-/* It begins a line: its first word takes a capital (`The hive’s`), which the words themselves do not carry. */
-.inspector-under::first-letter {
+/* Each begins a line: its first word takes a capital (`The hive’s`), which the words themselves do not carry. */
+:is(.inspector-under, .inspector-rule, .inspector-says dt, .inspector-facts dt)::first-letter {
   text-transform: uppercase;
 }
 
-/* The lead: its label, a caption, with what stands beside it; its numbers at the right; its bar under them. */
-.inspector-lead {
-  margin-top: 0.4375rem;
+.inspector-ground {
+  margin-top: 0.1875rem;
 }
 
-.inspector-lead .lab {
+.inspector-powers {
+  margin-top: 0.375rem;
+}
+
+/* What a demon does (#471): the main thing about its cell, in ink on its own line. */
+.inspector-rule {
+  margin-top: 0.1875rem;
+  font-weight: 600;
+}
+
+/* ---------- Main: a label, what stands beside it and its numbers over a bar; then the sum, or the walls and the honey. ---------- */
+
+.inspector .lab {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.625rem;
-  line-height: 1rem;
-  white-space: nowrap;
+  column-gap: 0.625rem;
+  line-height: 1.125rem;
 }
 
-.inspector-lead .label {
+.inspector .label,
+.inspector-bees thead th {
   font-size: var(--caption);
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--soft);
 }
 
-.inspector-lead .beside {
-  font-size: 0.75rem;
+.inspector .beside {
   color: var(--soft);
 }
 
-.inspector-lead .value {
+.inspector .value {
   margin-left: auto;
   font-weight: 600;
 }
 
-.inspector-lead .meter {
+.inspector .meter {
   position: relative;
   height: 0.4375rem;
   margin-top: 0.1875rem;
   background: color-mix(in srgb, var(--ink) 13%, transparent);
 }
 
-.inspector-lead .meter i {
+.inspector .meter i {
   position: absolute;
   inset: 0 auto 0 0;
   background: var(--ink);
-}
-
-/* The facts, on one line: a label in soft ink, its value heavier beside it. */
-.inspector-facts,
-.inspector-more {
-  display: flex;
-  gap: 0.875rem;
-  margin-top: 0.4375rem;
-}
-
-.inspector-more {
-  margin-top: 0;
-}
-
-/* With no lead (a held cell at its top level), the facts stand off the heading as the lead would. */
-.inspector-under + .inspector-facts {
-  margin-top: 0.5rem;
-}
-
-.inspector .fact {
-  flex: none;
-  display: flex;
-  gap: 0.3125rem;
-}
-
-.inspector-more .fact {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-.inspector .fact dt {
-  flex: none;
-  color: var(--soft);
-}
-
-.inspector .fact dd {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
 }
 
 /* What may be done on the cell, in tending. */
@@ -250,8 +162,7 @@
   gap: 0.375rem;
 }
 
-.inspector-actions button,
-.inspector-place button {
+.inspector-actions button {
   height: 1.5rem;
   padding: 0 0.5rem;
   font-size: 0.8125rem;
@@ -259,8 +170,7 @@
 }
 
 /* On the sheet's ground, so the symbol behind the card never runs through a control's words. */
-.inspector-actions button,
-.inspector-place button {
+.inspector-actions button {
   background: var(--ground);
 }
 
@@ -272,19 +182,6 @@
 
 .inspector .pennant {
   flex: none;
-}
-
-/* The cell first, then the kind (#369): the card's foot, each kind the cell would take. */
-.inspector-place {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin-top: 0.25rem;
-}
-
-.inspector-place .label {
-  margin-right: 0.125rem;
-  color: var(--soft);
 }
 
 /* Hekate's lines, in the Inspector's block while it is blank. */
@@ -302,47 +199,120 @@
   margin-top: 0.25rem;
 }
 
-/* A wide window, from 1088 px (frame.css): the card at the band's left, at its one width. */
-@media (min-width: 68rem) and (min-height: 37.5rem) {
-  .inspector {
-    width: min(32rem, 100% - 5rem);
-  }
-}
+/* ---------- Two columns: who and what happens to it, beside what decides it and the bees. The last row is never less than it holds, so a full card scrolls and no group runs over another (#575). ---------- */
 
-/* A phone, or a short window: under the map at one height selected or not; a card longer than it scrolls. Its actions wrap under the heading. */
-@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+@container foot (min-width: 34rem) {
   .inspector {
-    --plate: 2.75rem;
-    height: 11.5rem;
-  }
-
-  .inspector .plate svg {
-    width: 2rem;
-    height: 2rem;
+    height: 14rem;
   }
 
   .inspector-read {
-    overflow-y: auto;
+    grid-template: 'who main' auto 'who bees' auto 'says bees' minmax(min-content, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr);
   }
 
-  .inspector-top {
-    height: auto;
-    min-height: 1.5rem;
-    flex-wrap: wrap;
+  .inspector-who {
+    grid-area: who;
   }
 
-  .inspector-head,
-  .inspector-under {
-    white-space: normal;
+  .inspector-main {
+    grid-area: main;
   }
 
-  .inspector-facts {
-    flex-wrap: wrap;
-    row-gap: 0;
+  .inspector-bees-group {
+    grid-area: bees;
   }
 
-  .inspector-actions button,
-  .inspector-place button {
+  .inspector-says {
+    grid-area: says;
+  }
+}
+
+/* ---------- Three, ruled apart: what happens to it stands under the bees. ---------- */
+
+@container foot (min-width: 53rem) {
+  .inspector {
+    --emblem: 5.375rem;
+    height: 9.5rem;
+  }
+
+  .inspector .cell-emblem {
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .inspector-read {
+    column-gap: 2.25rem;
+    grid-template: 'who main bees' auto 'who main says' 1fr / minmax(0, 1fr) minmax(0, 1fr) 14rem;
+  }
+
+  .inspector-main {
+    position: relative;
+  }
+
+  /* What stands beside the lead's label has a line of its own here, so its number growing never wraps the line. */
+  .inspector-lead .beside {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  /* The rules between the columns, down the card's whole height. */
+  .inspector-main::before,
+  .inspector-main::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .inspector-main::before {
+    left: -1.125rem;
+  }
+
+  .inspector-main::after {
+    right: -1.125rem;
+  }
+}
+
+/* ---------- Four, on a large screen. ---------- */
+
+@container foot (min-width: 76rem) {
+  .inspector {
+    --emblem: 7rem;
+  }
+
+  .inspector-lead .beside {
+    order: 0;
+    flex-basis: auto;
+  }
+
+  .inspector-read {
+    grid-template: 'who main bees says' 1fr / minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr);
+  }
+
+  .inspector-says {
+    padding-left: 1.125rem;
+    margin-left: -1.125rem;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+/* A phone, or a short window: under the map, the page scrolling. */
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .inspector {
+    --emblem: 3.25rem;
+  }
+
+  .inspector-actions button {
     height: 2rem;
+  }
+}
+
+/* The panel beside a narrow map: on a low window the card leaves the map its room, and scrolls. */
+@media (min-width: 48rem) and (min-height: 37.5rem) {
+  @container foot (max-width: 33.99rem) {
+    .inspector {
+      max-height: max(11rem, 100vh - 40rem);
+    }
   }
 }

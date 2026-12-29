@@ -1,0 +1,87 @@
+/* The training queue (`TrainingQueue.tsx`; #521): one line under the bar of all the castes, its height kept empty or full, in tending or in a session. */
+.training-queue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 1.75rem;
+}
+
+.training-queue .runs {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.training-queue :is(.none, .past, .plus) {
+  font-size: 0.75rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.training-queue .past {
+  margin-left: 0.25rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* A block of the queue is a piece of the bar above it: its caste's fill, its planet's symbol, its number. */
+.panel .training-queue .run {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--caste);
+  color: var(--on-caste);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* No room for it yet: passed over, and waiting. */
+.panel .training-queue .run[data-waits] {
+  border-style: dashed;
+  border-color: var(--faint);
+  background: none;
+  color: var(--soft);
+}
+
+.training-queue .adds {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.training-queue .plus {
+  margin-right: 0.125rem;
+}
+
+.panel .training-queue .add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 0;
+  padding: 0;
+}
+
+.training-queue .sign-mark {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.training-queue .sign-mark path {
+  stroke-width: 1.2;
+}

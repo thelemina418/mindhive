@@ -5,9 +5,10 @@ import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { SAVE_VERSION } from './migrations';
 import { importBuilt } from './built-import';
-import { HEART, initialState, permits, apply, showsBeganAgain, beganAgainLines, type GameState } from '../engine/engine';
+import { initialState, permits, apply, showsBeganAgain, beganAgainLines, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { BUILT_V30, fakeStorage, KEY } from './store.test-helper';
+import { withPlanets } from './planet-migration';
 
 /**
  * Version 14 saves written by the game before the tended hive (master at
@@ -26,38 +27,46 @@ const BIVOUAC = fixture('v14-bivouac');
 const saved = (text: string): Record<string, unknown> => decode(JSON.parse(text).state) as Record<string, unknown>;
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
-/** What nothing that begins again may touch (spec 04, The tended hive, Not settled by the prototype). */
-const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'heldSinceBivouac', 'jelly', 'queen', 'ladder', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun', 'vows', 'bivouac'] as const;
+/** What nothing that begins again may touch (spec 04, Disclosure); the jelly and the Queen's powers are version 41's to pay back (`queen-save.test.ts`). */
+const PERMANENT = ['planetTime', 'credited', 'habits', 'habitCount', 'history', 'intentions', 'plan', 'deeds', 'carried', 'carriedDeeds', 'openingSeen', 'mute', 'overrun'] as const;
+
+/** What a save keeps, as version 47 gives its sessions to planets (`planet-save.test.ts`). */
+const kept = (before: unknown) => withPlanets(before) as Record<string, unknown>;
+
+/** The ladder as it loads now: no completion or reliquary recorded before version 27, each defeat with one vow, at the count of those it fell under, and, from version 52, counted for every Hero. */
+const laddered = (ladder: unknown) => {
+  const { defeats, ...rest } = ladder as { defeats: { shell: string; vows: string[] }[] };
+  return { ...rest, defeats: defeats.map(({ vows, ...d }) => ({ ...d, vow: vows.length, ...(d.shell === 'propylaia' ? {} : { hero: 'every' }) })), completions: [], reliquaries: {} };
+};
 
 describe('version 19 of the save: the tended hive (#350)', () => {
   it('opens a save made mid-attempt on the same shell at its first tending, every permanent field kept', () => {
     const before = saved(MID);
     const loaded = load(MID);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before)[field]);
+    expect(loaded.ladder).toEqual(laddered(before.ladder));
     expect(loaded.ladder.shell).toBe('lilith');
-    expect(loaded.vows).toEqual(['adamant']);
+    // Version 37 begins it bound to no vow.
+    expect(loaded.vow).toBe(0);
     expect(loaded.session.mode).toBe('tending');
-    // Nothing standing, marked, levelled or bought: the attempt has played no second.
-    expect(loaded.buildings).toEqual({});
-    expect(loaded.sites).toEqual({});
-    expect(loaded.buildingLevels).toEqual({});
+    // Nothing raised or built up: the attempt has played no second.
+    expect(loaded.buildings).toEqual(initialState().buildings);
     expect(loaded.levels).toEqual({});
-    expect(loaded.strength).toEqual({ levels: { foragers: 0, craft: 0, stingers: 0, brood: 0, waxProcessing: 0 }, points: 0 });
     expect(loaded.hive.played).toBe(0);
     expect(loaded.hive.cellsTaken).toBe(0);
-    expect(loaded.hive.deployed).toEqual({ nursery: 0, lodge: 0, armoury: 0, comb: 0, chandlery: 0, nectary: 0 });
+    expect(loaded.combs).toEqual({});
   });
 
-  it('begins it again as leaving the bivouac would: the Queen’s brood and honey, the attempt’s vows, a new caste mix with the push kept, as the aim', () => {
+  it('begins it again as the swarm would: the shell’s bees and honey, a new attempt’s orders with the push kept, as the aim', () => {
     const loaded = load(MID);
-    // Fecund 1: 12 starting bees ×1.5 is 18, Adamant leaves the brood alone; 160 honey and no starting honey bought.
-    expect(loaded.hive.brood).toBe(18);
-    expect(loaded.honey).toEqual(D(160));
+    // Lilith's 36 starting bees and her 540 honey; Fecund, which began it on more, is gone and paid back (version 41).
+    expect(loaded.hive.brood).toBe(36);
+    // 9 in hand and 5 for Fecund's first level, made up to Propylaia's 15.
+    expect(loaded.jelly).toEqual(D(15));
+    expect(loaded.honey).toEqual(D(540));
     expect(loaded.orders).toEqual({ ...initialState().orders, aim: 'heart' });
-    expect(loaded.temenos).toBe('none');
-    // Lilith sends husks: the Heart's ring walled full, her first husk due.
-    expect(loaded.walls['1,0']).toEqual({ wax: 300, scaffolds: 3 });
-    expect(loaded.walls[HEART]).toBeUndefined();
+    // Lilith sends surges, and none strikes the first ground: no wax on it, none on their way.
+    expect(loaded.wax).toEqual({});
     expect(loaded.husks.flying).toEqual([]);
   });
 
@@ -73,7 +82,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const loaded = load(MID);
     expect(loaded.beganAgain).toBe('owed');
     expect(showsBeganAgain(loaded)).toBe(true);
-    expect(beganAgainLines(loaded)).toEqual(['Lilith · the attempt begins again under the hive’s new rules', 'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows']);
+    expect(beganAgainLines(loaded)).toEqual(['Galleria · the attempt begins again under the hive’s new rules', 'Nothing lasting was lost · planet time, habits, royal jelly, Queen powers, achievements, shells defeated, vows']);
   });
 
   it('shows the plate once: dismissed, it is seen, and a reload keeps it seen', () => {
@@ -88,13 +97,16 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(reloaded).toEqual({ ok: true, state: seen });
   });
 
-  it('migrates a save in the bivouac with no plate, the choice and everything kept', () => {
+  it('migrates a save in the bivouac, swarming on load to the shell it had chosen (version 27), everything lasting kept', () => {
     const before = saved(BIVOUAC);
     const loaded = load(BIVOUAC);
-    for (const field of PERMANENT) expect(loaded[field], field).toEqual(before[field]);
-    expect(loaded.bivouac).toEqual({ shell: 'gamaliel', vows: [] });
-    expect(loaded.beganAgain).toBe('never');
-    expect(showsBeganAgain(loaded)).toBe(false);
+    for (const field of PERMANENT) expect(loaded[field], field).toEqual(kept(before)[field]);
+    expect(loaded.ladder).toEqual(laddered({ ...(before.ladder as object), shell: 'gamaliel' }));
+    expect(loaded.nextVow).toBe((before.vows as string[]).length > 0);
+    expect(loaded.map.seed).toBe((before.map as { seed: number }).seed);
+    expect(loaded.mark).toBe('highest');
+    // Version 37 begins every attempt again, and says so.
+    expect(loaded.beganAgain).toBe('owed');
     expect(loaded.grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);
   });
 
@@ -103,7 +115,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     const imported = importBuilt(JSON.parse(BUILT_V30));
     expect(imported.beganAgain).toBe('never');
     expect(imported.ladder.shell).toBe('propylaia');
-    expect(imported.hive.builders).toBe(initialState().hive.builders);
+    expect(imported.hive.trained).toEqual(initialState().hive.trained);
   });
 
   it('writes at the version now, and refuses a plate of the wrong value', () => {
@@ -118,7 +130,7 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     for (const version of [15, 16, 17, 18]) {
       const loaded = load(JSON.stringify({ ...state, version }));
       expect(loaded.beganAgain).toBe('owed');
-      expect(loaded.buildings).toEqual({});
+      expect(loaded.buildings).toEqual(initialState().buildings);
     }
   });
 });

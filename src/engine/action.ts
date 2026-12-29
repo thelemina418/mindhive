@@ -2,28 +2,32 @@
  * Every action the player (or the host) can apply. Each carries `at`, the
  * wall-clock ms it happened: the host passes time up to it first.
  */
+import type { Numbers } from './num';
 import type { Planet } from './planets';
 import type { NewHabit } from './plan';
-import type { BuildingKind, Kept, Length, Aim, QueenPower, Sheet, StrengthKind, VowId, Want } from './state';
-import type { Levels } from './buying';
+import type { AbilityId, Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 
 export type Action =
-  /** Begins a focus session on a habit (null for none, or a new one, made first) for `minutes` (null for untimed). */
-  | { readonly type: 'beginFocus'; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly at: number }
-  /** Changes the plan as the Begin focus sheet changes it. */
-  | { readonly type: 'setPlan'; readonly habit?: string | null | NewHabit | undefined; readonly length?: Length | undefined; readonly at: number }
+  /** Begins a focus session given to a planet, labelled with a habit under it (null for none, or a new one, made first) for `minutes` (null for untimed). */
+  | { readonly type: 'beginFocus'; readonly planet: Planet; readonly habit: string | null | NewHabit; readonly minutes: number | null; readonly at: number }
+  /** Changes the plan as the session planner changes it. */
+  | { readonly type: 'setPlan'; readonly planet?: Planet | undefined; readonly habit?: string | null | NewHabit | undefined; readonly length?: Length | undefined; readonly at: number }
   | { readonly type: 'endFocus'; readonly at: number }
   | { readonly type: 'pause'; readonly at: number }
   | { readonly type: 'resume'; readonly at: number }
   | { readonly type: 'createHabit'; readonly name: string; readonly planet: Planet; readonly at: number }
   | { readonly type: 'renameHabit'; readonly habit: string; readonly name: string; readonly at: number }
-  | { readonly type: 'setIntention'; readonly habit: string; readonly minutes: number | null; readonly at: number }
+  | { readonly type: 'setIntention'; readonly planet: Planet; readonly minutes: number | null; readonly at: number }
   | { readonly type: 'archiveHabit'; readonly habit: string; readonly at: number }
   | { readonly type: 'restoreHabit'; readonly habit: string; readonly at: number }
-  /** Moves a habit to another planet: in the bivouac only (ADR 0011). */
-  | { readonly type: 'reattuneHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  /** Moves a habit to another planet, at once; no past session moves with it (ADR 0037). */
+  | { readonly type: 'moveHabit'; readonly habit: string; readonly planet: Planet; readonly at: number }
+  /** Sets a planet's own line, or clears it with an empty one. */
+  | { readonly type: 'setOwnLine'; readonly planet: Planet; readonly line: string; readonly at: number }
+  /** Labels the history's entry at `entry` with a habit under its planet, or clears its label with null. */
+  | { readonly type: 'setLabel'; readonly entry: number; readonly habit: string | null; readonly at: number }
   /** The tab hidden or shown: hidden focus time may be held. */
   | { readonly type: 'hide'; readonly at: number }
   | { readonly type: 'show'; readonly at: number }
@@ -34,8 +38,12 @@ export type Action =
   | { readonly type: 'endBreather'; readonly at: number }
   | { readonly type: 'setOverrun'; readonly on: boolean; readonly at: number }
   | { readonly type: 'setMute'; readonly on: boolean; readonly at: number }
+  /** The hive screen's single keys (#524), on or off. */
+  | { readonly type: 'setKeys'; readonly on: boolean; readonly at: number }
   /** The sheet the game is drawn on: light, dark, or the system's setting (ADR 0024). */
   | { readonly type: 'setSheet'; readonly sheet: Sheet; readonly at: number }
+  /** How amounts from a million up are written (#613). */
+  | { readonly type: 'setNumbers'; readonly numbers: Numbers; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
@@ -44,47 +52,50 @@ export type Action =
   | { readonly type: 'seeBeganAgain'; readonly at: number }
   /** A Grimoire entry read: its unseen dot clears. */
   | { readonly type: 'readEntry'; readonly concept: Concept; readonly at: number }
-  /** The caste mix: the soldiers' share of the workers and soldiers, in whole percent, kept every second. */
-  | { readonly type: 'setCastes'; readonly soldiers: number; readonly at: number }
-  /** The caste mix's tick box: no more soldiers than the front can use. */
-  | { readonly type: 'setOnlyUsable'; readonly onlyUsable: boolean; readonly at: number }
-  /** The caste mix: what the nurses or the builders want of the new bees, a number or all their room. */
-  | { readonly type: 'setWant'; readonly caste: Kept; readonly want: Want; readonly at: number }
-  /** The caste mix: which of the nurses and the builders is offered a new bee first. */
-  | { readonly type: 'setFirst'; readonly caste: Kept; readonly at: number }
-  /** Bees moved by hand to the nurses or the builders from the workers and soldiers, or (negative) back. */
-  | { readonly type: 'moveBees'; readonly caste: Kept; readonly bees: number; readonly at: number }
+  /** What is wanted of a trained caste (spec 09, Bees): a number, or all its building has room for. Any past it are workers again at once. */
+  | { readonly type: 'setWant'; readonly caste: TrainedCaste; readonly want: Want; readonly at: number }
+  /** The training queue (spec 09, Bees): the next bees to train, one entry a bee, first first. */
+  | { readonly type: 'setQueue'; readonly queue: readonly TrainedCaste[]; readonly at: number }
+  /** The builders' priority (spec 09, Cells): which of the hive's cells they raise first. */
+  | { readonly type: 'setPriority'; readonly priority: Priority; readonly at: number }
+  /** A Work ordered on the held cell `cell` (spec 09, Works), in place of any there. */
+  | { readonly type: 'orderWork'; readonly cell: string; readonly kind: WorkKind; readonly at: number }
+  /** The Work on `cell` taken down, standing or under way. */
+  | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
+  /** The Hero that leads the hive, with the Hero abilities in its slots, each in its form (spec 09, Heroes). */
+  | { readonly type: 'lead'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
+  /** A Hero's item picked, which wins it (spec 09, Heroes; #538). */
+  | { readonly type: 'pickItem'; readonly hero: HeroId; readonly at: number }
+  /** One thing grown on a Hero's tree with royal jelly, in any tending. */
+  | { readonly type: 'growHero'; readonly hero: HeroId; readonly grows: Growth; readonly at: number }
+  /** The Hero that leads the next hive, and its slots. */
+  | { readonly type: 'planHero'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
+  /** A Hero ability set off, on `cell` where it is aimed at one: it acts from the next second the hive plays. */
+  | { readonly type: 'setOff'; readonly ability: HeroAbilityId; readonly cell: string | null; readonly at: number }
+  | { readonly type: 'setLimit'; readonly limit: Limit; readonly at: number }
   | { readonly type: 'setAim'; readonly aim: Aim; readonly at: number }
-  /** The rally marker: a cell's key, or null to clear it. */
-  | { readonly type: 'setRally'; readonly rally: string | null; readonly at: number }
-  /** A building of `kind` placed on `cell`, its points free: standing at once on held ground, else a site (spec 04, The tended hive). */
-  | { readonly type: 'place'; readonly kind: BuildingKind; readonly cell: string; readonly at: number }
-  /** A standing building or a site moved from its cell to another, at no cost (spec 04, Placement and sites). */
-  | { readonly type: 'moveBuilding'; readonly from: string; readonly to: string; readonly at: number }
-  /** The building or site on `cell` taken down: its points freed, its levels lost. */
-  | { readonly type: 'takeDown'; readonly cell: string; readonly at: number }
-  /** One entry for the building on `cell` added to the end of the build-up order: one level more (spec 04, The tended hive, Orders). */
-  | { readonly type: 'orderLevel'; readonly cell: string; readonly at: number }
-  /** The last entry for the building on `cell` taken out of the build-up order, at no cost. */
-  | { readonly type: 'unorderLevel'; readonly cell: string; readonly at: number }
-  /** The champions' training tick box: whether the hive trains champions by itself in a session. */
-  | { readonly type: 'setTraining'; readonly on: boolean; readonly at: number }
-  /** Walls to keep (spec 04, The tended hive, Orders): on each of the hive's cells of the front, every wall a cell can hold (`'all'`, the tick box) or a number. */
-  | { readonly type: 'setKeep'; readonly keep: Want; readonly at: number }
-  /** One champion trained by hand from a soldier, its honey paid. */
-  | { readonly type: 'train'; readonly at: number }
-  /** Levels of one strength kind bought with honey (spec 05, Made exact #343): `levels` of them (one when left out), or `'all'` the honey covers, each level's price paid. */
-  | { readonly type: 'buyLevel'; readonly kind: StrengthKind; readonly levels?: Levels; readonly at: number }
-  /** One allowance point bought with honey: its price paid, the allowance raised by one (spec 05). */
-  | { readonly type: 'buyPoint'; readonly at: number }
-  /** The swarm (spec 06): the attempt left, fallen or standing, for the bivouac. */
+  /** The beeline (spec 04, The beeline): a chain of the shell's cells, each beside the one before, the first beside the hive's ground, or null to clear it. */
+  | { readonly type: 'setBeeline'; readonly beeline: readonly string[] | null; readonly at: number }
+  /** A building raised a level for honey, at once (spec 09, Buildings). */
+  | { readonly type: 'raise'; readonly building: BuildingKind; readonly at: number }
+  /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs). */
+  | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
+  /** One of a building's pair taken for pollen, for this hive (spec 09, Pollen and abilities; #486). */
+  | { readonly type: 'takeAbility'; readonly ability: AbilityId; readonly at: number }
+  /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the marked shell. */
   | { readonly type: 'swarm'; readonly at: number }
-  /** In the bivouac: the next attempt's shell, any defeated or the next one up. */
-  | { readonly type: 'chooseShell'; readonly shell: ShellId; readonly at: number }
-  /** In the bivouac: one level of a Queen power bought with royal jelly (spec 06, Queen powers). */
-  | { readonly type: 'buyPower'; readonly power: QueenPower; readonly at: number }
-  /** In the bivouac, once vows are shown: a vow taken for the next attempt, or set aside (spec 06, Vows). */
-  | { readonly type: 'takeVow'; readonly vow: VowId; readonly at: number }
-  | { readonly type: 'setAsideVow'; readonly vow: VowId; readonly at: number }
-  /** The bivouac left: the attempt on the chosen shell begins, in tending. */
-  | { readonly type: 'leaveBivouac'; readonly at: number };
+  /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Marking). */
+  | { readonly type: 'mark'; readonly shell: ShellId; readonly at: number }
+  /** The slot for a second hive bought with royal jelly, once (spec 09, The second hive; #602). */
+  | { readonly type: 'buySlot'; readonly at: number }
+  /** A second hive begun as the next one is planned, the first at rest as it stands. */
+  | { readonly type: 'beginSecond'; readonly at: number }
+  /** The two hives changed about: the one at rest plays. */
+  | { readonly type: 'swap'; readonly at: number }
+  /** When the hive at rest takes over in a session: at the heart's fall, or the last cell. */
+  | { readonly type: 'setSwapsAt'; readonly swapsAt: SwapsAt; readonly at: number }
+  /** One level of a planet's Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
+  | { readonly type: 'buyPower'; readonly power: Planet; readonly at: number }
+  /** On the Tree, once the vow is shown: taken for the next attempt, or set aside (#623). */
+  | { readonly type: 'takeVow'; readonly at: number }
+  | { readonly type: 'setAsideVow'; readonly at: number };

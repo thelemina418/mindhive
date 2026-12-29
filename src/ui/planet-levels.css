@@ -1,0 +1,135 @@
+/* The planets' levels on the hive screen (PlanetLevels.tsx; #571): on the line over the Inspector, and in the header while a session runs. Imported after session.css and beeline.css; the hues are on :root in style.css, given to `data-planet` in almanac.css. */
+
+.map-tools {
+  container: tools / inline-size;
+}
+
+.planet-levels {
+  flex: none;
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+
+.planet-levels:not(:has(+ .beeline-readout)) {
+  margin-right: auto;
+}
+
+/* One width each, so a level reached moves nothing. */
+.planet-levels li {
+  box-sizing: border-box;
+  width: 2.375rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  column-gap: 0.25rem;
+  color: var(--soft);
+}
+
+.planet-levels b {
+  font-weight: 500;
+}
+
+.planet-levels [data-given] {
+  color: var(--ink);
+}
+
+.planet-levels [data-given] b {
+  font-weight: 700;
+}
+
+.planet-levels .band {
+  position: relative;
+  height: 0.25rem;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.planet-levels .band {
+  grid-column: 1 / -1;
+  width: 2.375rem;
+  margin-top: 0.125rem;
+}
+
+:is(.planet-levels .band, .level-way) i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--planet);
+}
+
+/* ---------- In the header: a hairline under the plan, as wide as it, in the gap before the line under it, so it takes no room. ---------- */
+
+.session-bar .plan-line {
+  position: relative;
+  min-width: 0;
+}
+
+.level-way {
+  position: absolute;
+  inset: calc(100% + 1px) 0 auto;
+  height: 2px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* What stood before the session, over the whole of it: paler, so what is added since stands out at its end. */
+.level-way i.before {
+  background: color-mix(in srgb, var(--planet) 45%, var(--ground));
+}
+
+/* ---------- The line over the Inspector, by its own width. ---------- */
+
+.map-tools .beeline-readout {
+  flex: 0 1 auto;
+}
+
+/* What names itself on the line stands after the levels, or where the line has no room for both, over them, as it does over the beeline. */
+@container foot (min-width: 52rem) {
+  .frame:has(.planet-levels) .named {
+    left: 20.75rem;
+  }
+}
+
+/* The beeline's readout is given the shell's name's room, then the levels'. */
+@container tools (max-width: 63.99rem) {
+  .planet-levels ~ .beeline-readout ~ .played .where {
+    display: none;
+  }
+}
+
+@container tools (max-width: 51.99rem) {
+  .frame:has(.named:not(:empty)) .planet-levels {
+    visibility: hidden;
+  }
+
+  .planet-levels ~ .played .where {
+    display: none;
+  }
+}
+
+/* Beside the panel on a tablet, and on a phone: the seven closer, in the time played's room. */
+@container tools (max-width: 33.99rem) {
+  .planet-levels {
+    gap: 0.1875rem;
+    font-size: 0.8125rem;
+  }
+
+  .planet-levels li,
+  .planet-levels .band {
+    width: 1.75rem;
+  }
+
+  .planet-levels li {
+    column-gap: 0.125rem;
+  }
+
+  .planet-levels ~ :is(.played, .beeline-readout) {
+    display: none;
+  }
+
+  .map-tools .planet-levels {
+    margin-right: auto;
+  }
+}

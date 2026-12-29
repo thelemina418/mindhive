@@ -1,7 +1,7 @@
 import type { Signal } from '@preact/signals';
-import { breatherLength, elapsedSeconds, fallen, habitById, inBivouac, pastPlanSeconds, permits, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellOf, type Action, type GameState } from '../engine/engine';
-import { sender } from './send';
+import { isBanished, breatherLength, breatherRate, elapsedSeconds, fallen, habitById, pastPlanSeconds, permits, playsOn, PLANET_SYMBOL, plannedBegin, remainingSeconds, shellById, shellOf, within, type Action, type GameState } from '../engine/engine';
 import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialog';
+import { LevelWay } from './PlanetLevels';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
 
@@ -16,46 +16,50 @@ export function focusClock(state: GameState): string {
   return past > 0 ? `+${timer(Math.floor(past))}` : timer(remainingSeconds(state));
 }
 
-/** The plan in its two parts: the habit's name, which a long one clips, and what always shows after it, its planet and the length. Null while the plan is unset. */
-function planParts(state: GameState): { habit: string; rest: string } | null {
+/** The plan in its three parts: its planet's symbol, its habit's name or the planet's with none, which a long one clips, and the length. Null while the plan is unset. */
+function planParts(state: GameState): { sign: string; what: string; rest: string } | null {
   const planned = plannedBegin(state);
   if (!planned) return null;
-  const h = habitById(state, planned.habit);
   const length = planned.minutes === null ? 'untimed' : `${planned.minutes} min`;
-  return { habit: h ? h.name : 'No habit', rest: `${h ? ` ${PLANET_SYMBOL[h.planet]}` : ''} · ${length}` };
+  return { sign: `${PLANET_SYMBOL[planned.planet]} `, what: habitById(state, planned.habit)?.name ?? planned.planet, rest: ` · ${length}` };
 }
 
-/** The plan as the session's control shows it, `Writing ☽ · 50 min`, or null while it is unset. */
+/** The plan as the session's control shows it, `☿ Writing · 50 min`, or with no habit `☿ Mercury · 50 min`; null while it is unset. */
 export function planLabel(state: GameState): string | null {
   const parts = planParts(state);
-  return parts && parts.habit + parts.rest;
+  return parts && parts.sign + parts.what + parts.rest;
 }
 
-/** The plan's words: a habit's name too long for its place is clipped, its planet and the length never. */
+/** The plan's words: a habit's name too long for its place is clipped, its planet's symbol and the length never. */
 function Plan({ state }: { state: GameState }) {
   const parts = planParts(state);
   if (!parts) return null;
   return (
     <>
-      <span class="habit">{parts.habit}</span>
+      <span class="rest">{parts.sign}</span>
+      <span class="what">{parts.what}</span>
       <span class="rest">{parts.rest}</span>
     </>
   );
 }
 
 /**
- * While a session runs after the shell's heart is taken, one short line
- * under the plan says so (#400): nothing more plays until the swarm, which
- * waits for tending. On a phone its second part takes a line of its own.
- * Null while she stands.
+ * While a session runs after a shell's heart is taken, one short line
+ * under the plan says so (#400): while cells of the shell's are left the
+ * hive plays on toward its completion (spec 06, Between shells), `plays on
+ * to its every cell`, and then, `swarm when you’re done`; and once the other
+ * hive has taken over, that it has (#602).
+ * On a phone its second part takes a line of its own. Null before any of it.
  */
 function Fell({ state }: { state: GameState }) {
-  if (!fallen(state)) return null;
+  const { half } = state.session;
+  const fell = fallen(state);
+  if (!fell && half === undefined) return null;
   return (
-    <p class="fell">
-      <span class="who">{`${shellOf(state).name} has fallen`}</span>
+    <p class="fell" data-over={(!fell && half !== undefined) || undefined}>
+      <span class="who">{isBanished(fell || half === undefined ? shellOf(state) : shellById(half.shell))}</span>
       <span class="dot"> · </span>
-      <span class="then">swarm when you’re done</span>
+      <span class="then">{!fell ? `now at ${within(shellOf(state))}` : playsOn(state) ? 'plays on to its every cell' : 'swarm when you’re done'}</span>
     </p>
   );
 }
@@ -93,7 +97,8 @@ export interface SessionBarProps {
  * own while none is banked: Begin focus takes what the place leaves and
  * clips its plan, so neither is ever pushed out of the block. In a session
  * the block holds the screen's one clock, which pauses and resumes, the
- * habit with its planet and the plan under it, once, and `End` (what the
+ * habit with its planet and the plan under it, once, its planet's level
+ * filling under it as a hairline (`LevelWay`), and `End` (what the
  * session has gained and lost is on the session's line, under the map), and
  * once the shell has fallen a line under the plan saying so (`Fell`); while a breather runs it
  * is in breather (`BreatherBar`), and the map stays live beneath it. The
@@ -101,7 +106,6 @@ export interface SessionBarProps {
  * whole screen (`Reports`); Begin focus waits for them.
  */
 export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) {
-  if (inBivouac(s)) return <BivouacBar state={s} dispatch={dispatch} now={now} />;
   if (s.session.mode === 'breather') return <BreatherBar state={s} dispatch={dispatch} now={now} />;
   const focus = s.session.mode === 'focus';
   const plan = planLabel(s);
@@ -115,9 +119,12 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
               <ClockMark paused={s.session.paused} />
               <span role="timer">{focusClock(s)}</span>
             </button>
-            <p class="plan">
-              <Plan state={s} />
-            </p>
+            <div class="plan-line">
+              <p class="plan">
+                <Plan state={s} />
+              </p>
+              <LevelWay state={s} />
+            </div>
             <Fell state={s} />
           </div>
           <div class="bar-main">
@@ -185,7 +192,7 @@ interface ControlProps {
 
 /**
  * The session's control while a breather runs (spec 03, Breather): the mode
- * named, `Breather`, its clock counting down the time left, and its one action,
+ * named with the rate the hive plays at, `Breather · hive ×2`, its clock counting down the time left, and its one action,
  * `Return early`. It is a mode of the control, not a screen: the map,
  * ledger and Inspector stay live beneath it, and stepping away is the player's choice.
  */
@@ -198,35 +205,12 @@ function BreatherBar({ state: s, dispatch, now }: ControlProps) {
           <p class="clock">
             <span role="timer">{timer(b ? Math.max(0, b.length - b.elapsed) : 0)}</span>
           </p>
-          <p class="plan mode">Breather</p>
+          <p class="plan mode">{`Breather · hive ×${breatherRate()}`}</p>
           <Fell state={s} />
         </div>
         <div class="bar-main">
           <button type="button" class="return-early" onClick={() => dispatch({ type: 'endBreather', at: now() })}>
             Return early
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
- * The session's control in the bivouac (spec 06, UI): the mode named, `Bivouac`,
- * and its one action, `Take flight`, which leaves it for the attempt on the
- * chosen shell, in tending. No focus session or breather begins here.
- */
-function BivouacBar({ state: s, dispatch, now }: ControlProps) {
-  const send = sender(s, dispatch, now);
-  return (
-    <section class="session-bar" aria-label="Session" data-mode="bivouac">
-      <div class="bar-row">
-        <div class="bar-side">
-          <p class="plan mode">Bivouac</p>
-        </div>
-        <div class="bar-main">
-          <button type="button" class="take-flight" disabled={permits(s, { type: 'leaveBivouac' }) !== true} onClick={() => send({ type: 'leaveBivouac' })}>
-            Take flight
           </button>
         </div>
       </div>

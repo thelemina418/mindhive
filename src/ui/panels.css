@@ -1,6 +1,6 @@
 /*
  * The tending panel's groups (ADR 0024; DESIGN.md, the hive screen;
- * #368): Bees, Front, Build, Strength, each under a ruled line and a caption,
+ * #368): Bees, Buildings, Front, each under a ruled line and a caption,
  * never in a box. Every row is one line at one height (`--row`), its name at
  * the left in ink, its numbers at the right, its control last, so the panel
  * reads down two edges. The row's height follows the window's, so an
@@ -8,12 +8,17 @@
  * taller one. Tokens are on :root in style.css.
  */
 .panel {
-  /* A full panel on Lilith, five buildings in the build-up order, is some 30 rows under the strip and the captions: the row is what the window's height leaves each. */
-  --row: clamp(1.3125rem, (100dvh - 11rem) / 30, 1.875rem);
+  /* The row is what the window's height leaves each of a full panel's under the strip and the captions, with air to spare. */
+  --row: clamp(1.3125rem, (100dvh - 24rem) / 17, 1.875rem);
   --control: calc(var(--row) - 0.125rem);
   /* The air over a group's caption and under its last row: tight at 800 px of height, opening with the window as the rows do. */
-  --air: clamp(0.375rem, (100dvh - 47rem) / 20, 0.75rem);
+  --air: clamp(0.25rem, (100dvh - 42rem) / 20, 0.75rem);
   font-size: 0.875rem;
+}
+
+/* With a Hero in the panel its group takes its room from the rows (#537), so a full panel still needs no scrolling. */
+.panel:where(:has(> .hero)) {
+  --row: clamp(1.3125rem, (100dvh - 27.5rem) / 17, 1.875rem);
 }
 
 /* A group: a rule, then its caption. The first has no rule: the strip's is over it. */
@@ -75,42 +80,21 @@
   fill: var(--honey);
 }
 
-/* The front's word, beside the Front group's caption: ink, where the caption is soft. */
-.front-word {
-  /* Its longest word's width, so the word changing moves nothing (The No-Shift Rule). */
-  min-width: 7.5rem;
-  text-align: right;
-  color: var(--ink);
-}
-
-.strength-kinds,
-.building-kinds {
+.levers {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* A caste's map mark with an ink outline, as the map draws a bee, filled in its caste's own hue (#412), as its bar is: soldiers and champions paint, workers honey, nurses salmon, builders umber. */
+/* A caste's map mark with an ink outline, as the map draws a bee, filled in its planet's hue (`--caste`, mark-rows.css), as its bar is. */
 .caste-mark {
   flex: none;
   width: 0.875rem;
   height: 0.875rem;
-  fill: var(--paint);
+  fill: var(--caste);
   stroke: var(--ink);
   stroke-width: 1.2;
   stroke-linejoin: round;
-}
-
-.caste-mark[data-caste='worker'] {
-  fill: var(--honey);
-}
-
-.caste-mark[data-caste='nurse'] {
-  fill: var(--nurse);
-}
-
-.caste-mark[data-caste='builder'] {
-  fill: var(--builder);
 }
 
 /* The controls keep to the right of the row, at one small size. */
@@ -140,7 +124,7 @@
   visibility: hidden;
 }
 
-.panel :is(.steps, .choice, .swarm-row) :is(button, .stand-in) {
+.panel :is(.steps, .choice) :is(button, .stand-in) {
   box-sizing: border-box;
   height: var(--control);
   min-width: var(--control);
@@ -148,44 +132,6 @@
   font-size: 0.8125rem;
   line-height: 1;
   white-space: nowrap;
-}
-
-/* Swarm at the foot of the panel, the royal jelly at its left; its ask from a standing shell takes its line in place: the words, then Swarm and Stay. */
-.swarm-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin: 0;
-  padding: calc(var(--air) - 0.125rem) 0;
-  border-top: 1px solid var(--rule);
-}
-
-.swarm-row .ledger {
-  margin-right: auto;
-}
-
-.swarm-row .ledger {
-  display: block;
-  color: var(--soft);
-}
-
-.swarm-row .ledger .name {
-  font-size: inherit;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.swarm-row .ledger .value {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.swarm-row .readout {
-  margin-right: auto;
-  font-size: 0.8125rem;
 }
 
 /* A phone: the rows at a finger's height. */

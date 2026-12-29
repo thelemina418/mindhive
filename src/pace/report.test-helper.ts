@@ -1,5 +1,5 @@
 /** Test helper: pace reports set by hand, for the targets and the printed report. */
-import { initialState, NO_KINDS, shellById, type ShellId } from '../engine/engine';
+import { initialState, shellById, type ShellId } from '../engine/engine';
 import type { Attempt, PaceReport, ReachedMilestone } from './run';
 import { fallTarget } from './targets';
 
@@ -13,9 +13,8 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
   early: { honey: 3500, price: 3000 },
   flicker: [],
   bounty: 0,
-  tribute: 0,
+  reliquaries: 0,
   longest: 0.75,
-  deployed: NO_KINDS,
   ...over,
 });
 
@@ -23,7 +22,6 @@ export const attempt = (over: Partial<Attempt> = {}): Attempt => ({
 export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => {
   const words: Record<string, readonly [string, string]> = {
     'first-ground': ['First ground taken', 'under 10 minutes'],
-    'first-deployment': ['First deployment', 'within the first session'],
     'first-stall': ['The front first stalls', 'reported'],
     'first-deposit': ['First deposit taken', 'within the first session'],
   };
@@ -32,13 +30,13 @@ export const at = (id: string, hours: number, attempt = 0): ReachedMilestone => 
   return { id, label, target, hours, attempt };
 };
 
-/** A 3-hour run of one attempt on Gamaliel, every target met; Propylaia's fall, before it, is reached (she is set by play, #352). */
+/** A 3-hour run of one attempt on Gamaliel, every target met; Propylaia's fall, before it, is reached (it is set by play, #352). */
 export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   hours: 3,
   credited: 3,
   sessions: 4,
   breathers: 4,
-  reached: [at('propylaia-falls', 1), at('first-ground', 234 / 3600), at('first-deployment', 310 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
+  reached: [at('propylaia-falls', 1), at('first-ground', 234 / 3600), at('first-stall', 0.75), at('first-deposit', 0.8)],
   events: [],
   gaps: [],
   buys: [[], [], [], []],
@@ -48,7 +46,6 @@ export const report = (over: Partial<PaceReport> = {}): PaceReport => ({
   ground: [4, 9, 11, 12],
   attempts: [attempt()],
   farming: [],
-  options: [],
   fell: [],
   achievements: [],
   state: initialState(0, 'lilith'),

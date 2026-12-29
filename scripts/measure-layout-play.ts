@@ -1,7 +1,7 @@
 /**
  * What `npm run measure -- --layout` plays (#299, #301): from a fresh hive in
  * tending, through a focus session (paused once) long enough to bank a
- * breather and disclose the Buildings section, its return report, the
+ * breather, its return report, the
  * tending panel scrolled to its foot, the breather, its return report, and back to
  * tending, inspecting the Heart and clearing it in each mode, and pointing
  * the mouse at cells while the Heart is pinned (#302). It samples the
@@ -14,8 +14,8 @@ import { HEART } from '../src/engine/map';
 import { REGIONS, type Sample } from './measure-layout';
 import { sampleLayout } from './measure-page';
 
-/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 11 it ended within a few honey of 1,000 either way, #367 and #368). */
-const FOCUS_MINUTES = 13;
+/** Minutes of play the focus session runs: past the 10 credited minutes that bank a breather, and long enough for the honey to gain a digit with a margin (at 13 it ends about 100 short of 1,000 on three cells of workers, the fourth the armoury's, #475). */
+const FOCUS_MINUTES = 22;
 
 /** Plays the run on `page`, the first screen showing, the clock at ×`speed`, and returns every frame sampled. */
 export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
@@ -26,15 +26,15 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
   const heart = page.locator(`svg.map [data-cell="${HEART}"]`);
   /**
-   * Points the mouse at a cell of the hive's front, one of hers the soldiers
-   * strike and one deep in her ground, each previewed in the Inspector, then
+   * Points the mouse at a cell of the hive's front, one of the shell's the soldiers
+   * strike and one deep in its ground, each previewed in the Inspector, then
    * moves it off the map, watching each (#302).
    */
   const point = async (mode: string) => {
     const cells = [
-      ['the hive’s front', 'svg.map .cell.held:has(.number.warmth)'],
+      ['the hive’s front', 'svg.map .cell.held[data-front]'],
       ['a struck cell', 'svg.map [data-struck]'],
-      ['her ground', 'svg.map .cell.shell:not(:has(.traces))'],
+      ['the shell’s ground', 'svg.map .cell.shell:not(:has(.traces))'],
     ] as const;
     for (const [name, selector] of cells) {
       const cell = page.locator(selector).last();
@@ -59,7 +59,7 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
     await watch(`${mode}, the Heart inspected`);
     await point(mode);
     await heart.dispatchEvent('click');
-    await page.locator('.inspector[data-empty]').waitFor({ state: 'attached' });
+    await page.locator('.inspector[data-rest]').waitFor({ state: 'attached' });
     await watch(`${mode}, cleared`);
   };
   /** Watches the return report the step before opened, then closes it. */
@@ -76,6 +76,7 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
 
   await button('Begin focus').click();
   const sheet = page.getByRole('dialog', { name: 'Begin focus' });
+  await sheet.getByRole('button', { name: 'Sun' }).click();
   await sheet.getByRole('button', { name: 'untimed' }).click();
   await sheet.getByRole('button', { name: 'Begin', exact: true }).click();
   await button('End').waitFor();
@@ -88,9 +89,9 @@ export async function playLayout(page: Page, speed: number): Promise<Sample[]> {
   await button('End').click();
   await tend('focus');
   await watch('tending after focus');
-  // The tending panel (#322, #368): its groups stand, Bees and Front and at least one of Build and Strength. The panel is scrolled to its foot and back, and moves for neither.
+  // The tending panel (#322, #368): its groups stand, Bees, Honey and Buildings. The panel is scrolled to its foot and back, and moves for neither.
   const sections = await page.locator('.column .panel > section').count();
-  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: neither Build nor Strength appeared`);
+  if (sections < 3) throw new Error(`the tending panel shows ${sections} groups after the session: Bees, Honey and Buildings should all stand`);
   const panel = page.locator('.column .panel');
   await panel.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await watch('the panel scrolled');

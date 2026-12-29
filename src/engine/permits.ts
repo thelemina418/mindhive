@@ -11,21 +11,24 @@ import { showsOpening } from './opening';
 import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
-import { mayAim } from './orders';
-import { mayOnlyUsable, mayCastes, mayFirst, mayMoveBees, mayWant } from './caste-mix';
-import { mayRally } from './rally';
-import { mayMove, mayPlace, mayTakeDown } from './placement';
-import { mayBuyLevel, mayBuyPoint } from './buying';
-import { mayOrderLevel, mayUnorderLevel } from './build-up';
-import { mayTrain, mayTraining } from './champions';
-import { mayKeep } from './walls';
-import { showsSwarm } from './swarm';
-import { mayChoose } from './bivouac';
+import { mayAim, mayLimit } from './orders';
+import { mayPrioritise } from './builders';
+import { mayOrderWork, workOn } from './groundworks';
+import { mayLead, maySetOff } from './heroes';
+import { mayGrow, mayPick, mayPlan } from './hero-trees';
+import { mayQueue, mayWant } from './training';
+import { mayBeeline } from './beeline';
+import { mayRaise } from './buildings';
+import { mayRaiseComb } from './combs';
+import { mayTakeAbility } from './abilities';
+import { mayMark, restsOn, showsSwarm } from './swarm';
+import { mayBeginSecond, mayBuySlot } from './second-hive';
 import { mayBuyPower } from './queen';
-import { maySetAsideVow, mayTakeVow } from './vows';
-import { mayArchive, mayCreate, mayIntend, mayReattune, mayRename, mayRestore } from './habits';
+import { maySetAsideVow, mayTakeVow } from './vow-taking';
+import { mayArchive, mayCreate, mayIntend, mayLabel, mayMove, mayOwn, mayRename, mayRestore } from './habits';
 import type { Action } from './action';
-import { inBivouac, isSheet, type GameState } from './state';
+import { isNumbers } from './num';
+import { isSheet, type GameState } from './state';
 
 /**
  * What an action waits for (GLOSSARY.md, Tending): the end of focus or a
@@ -63,58 +66,64 @@ const always = (): boolean => true;
 /** Every action's rule. A `Record` over every action type, so a new action does not compile until it is given a place here. */
 const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   // The reports must be answered and closed first: focus never settles them silently.
-  beginFocus: { waits: SETTLED, legal: (s, a) => !inBivouac(s) && mayBegin(s, a.habit, a.minutes) },
+  beginFocus: { waits: SETTLED, legal: (s, a) => mayBegin(s, a.planet, a.habit, a.minutes) },
   setPlan: { waits: TENDING, legal: (s, a) => changedPlan(s, a) !== null },
   endFocus: { waits: ANY, legal: (s) => s.session.mode === 'focus' },
   pause: { waits: ANY, legal: (s) => s.session.mode === 'focus' && !s.session.paused },
   resume: { waits: ANY, legal: (s) => s.session.mode === 'focus' && s.session.paused },
   answerHonesty: { waits: ANY, legal: (s) => s.honesty !== null },
   dismiss: { waits: ['honesty'], legal: (s) => s.report !== null },
-  // Refused in the bivouac, where the banked breather stays banked.
-  takeBreather: { waits: SETTLED, legal: (s) => !inBivouac(s) && breatherLength(s) !== null },
+  takeBreather: { waits: SETTLED, legal: (s) => breatherLength(s) !== null },
   skipBreather: { waits: SETTLED, legal: (s) => s.banked !== null },
   endBreather: { waits: ANY, legal: (s) => s.session.mode === 'breather' && s.breather !== null },
-  createHabit: { waits: ANY, legal: (s, a) => mayCreate(s, a.name, a.planet) },
+  createHabit: { waits: ANY, legal: (s, a) => mayCreate(s, a.name) },
   renameHabit: { waits: ANY, legal: (s, a) => mayRename(s, a.habit, a.name) },
-  setIntention: { waits: ANY, legal: (s, a) => mayIntend(s, a.habit, a.minutes) },
+  setIntention: { waits: ANY, legal: (_, a) => mayIntend(a.minutes) },
   archiveHabit: { waits: ANY, legal: (s, a) => mayArchive(s, a.habit) },
   restoreHabit: { waits: ANY, legal: (s, a) => mayRestore(s, a.habit) },
-  // The bivouac only, which is tending.
-  reattuneHabit: { waits: TENDING, legal: (s, a) => mayReattune(s, a.habit, a.planet) },
+  moveHabit: { waits: ANY, legal: (s, a) => mayMove(s, a.habit, a.planet) },
+  setOwnLine: { waits: ANY, legal: (_, a) => mayOwn(a.line) },
+  setLabel: { waits: ANY, legal: (s, a) => mayLabel(s, a.entry, a.habit) },
   hide: { waits: ANY, legal: always },
   show: { waits: ANY, legal: always },
   setOverrun: { waits: ANY, legal: always },
   setMute: { waits: ANY, legal: always },
+  setKeys: { waits: ANY, legal: always },
   setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
+  setNumbers: { waits: ANY, legal: (_, a) => isNumbers(a.numbers) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },
-  setCastes: { waits: TENDING, legal: (s, a) => mayCastes(s, a.soldiers) },
-  setOnlyUsable: { waits: TENDING, legal: (s, a) => mayOnlyUsable(s, a.onlyUsable) },
   setWant: { waits: TENDING, legal: (s, a) => mayWant(s, a.caste, a.want) },
-  setFirst: { waits: TENDING, legal: (s, a) => mayFirst(s, a.caste) },
-  moveBees: { waits: TENDING, legal: (s, a) => mayMoveBees(s, a.caste, a.bees) },
+  setQueue: { waits: TENDING, legal: (s, a) => mayQueue(s, a.queue) },
+  setPriority: { waits: TENDING, legal: (s, a) => mayPrioritise(s, a.priority) },
+  orderWork: { waits: TENDING, legal: (s, a) => mayOrderWork(s, a.cell, a.kind) },
+  takeWorkDown: { waits: TENDING, legal: (s, a) => workOn(s, a.cell) !== null },
+  lead: { waits: TENDING, legal: (s, a) => mayLead(s, a.hero, a.slots) },
+  pickItem: { waits: TENDING, legal: (s, a) => mayPick(s, a.hero) },
+  growHero: { waits: TENDING, legal: (s, a) => mayGrow(s, a.hero, a.grows) },
+  planHero: { waits: ANY, legal: (s, a) => mayPlan(s, a.hero, a.slots) },
+  setOff: { waits: TENDING, legal: (s, a) => maySetOff(s, a.ability, a.cell) },
+  setLimit: { waits: TENDING, legal: (s, a) => mayLimit(s, a.limit) },
   setAim: { waits: TENDING, legal: (s, a) => mayAim(s, a.aim) },
-  setRally: { waits: TENDING, legal: (s, a) => mayRally(s, a.rally) },
-  place: { waits: TENDING, legal: (s, a) => mayPlace(s, a.kind, a.cell) },
-  moveBuilding: { waits: TENDING, legal: (s, a) => mayMove(s, a.from, a.to) },
-  takeDown: { waits: TENDING, legal: (s, a) => mayTakeDown(s, a.cell) },
-  orderLevel: { waits: TENDING, legal: (s, a) => mayOrderLevel(s, a.cell) },
-  unorderLevel: { waits: TENDING, legal: (s, a) => mayUnorderLevel(s, a.cell) },
-  setTraining: { waits: TENDING, legal: (s, a) => mayTraining(s, a.on) },
-  setKeep: { waits: TENDING, legal: (s, a) => mayKeep(s, a.keep) },
-  // By hand in tending only: in a session the tick box trains.
-  train: { waits: TENDING, legal: (s) => mayTrain(s) },
-  buyLevel: { waits: TENDING, legal: (s, a) => mayBuyLevel(s, a.kind, a.levels) },
-  buyPoint: { waits: TENDING, legal: (s) => mayBuyPoint(s) },
+  setBeeline: { waits: TENDING, legal: (s, a) => mayBeeline(s, a.beeline) },
+  // In tending only: no building rises during a session.
+  raise: { waits: TENDING, legal: (s, a) => mayRaise(s, a.building) },
+  raiseComb: { waits: TENDING, legal: (s, a) => mayRaiseComb(s, a.cell) },
+  takeAbility: { waits: TENDING, legal: (s, a) => mayTakeAbility(s, a.ability) },
   // As Begin focus: tending, with the reports answered and closed.
   swarm: { waits: SETTLED, legal: (s) => showsSwarm(s) },
-  chooseShell: { waits: TENDING, legal: (s, a) => mayChoose(s, a.shell) },
+  // Planning the next hive waits for nothing, its Hero too: only the swarm does (#586, #589).
+  mark: { waits: ANY, legal: (s, a) => mayMark(s, a.shell) },
+  buySlot: { waits: TENDING, legal: mayBuySlot },
+  // As the swarm: the return report reads the hive that played.
+  beginSecond: { waits: SETTLED, legal: mayBeginSecond },
+  swap: { waits: SETTLED, legal: (s) => restsOn(s) !== null },
+  setSwapsAt: { waits: ANY, legal: (s, a) => s.second !== null && s.second.swapsAt !== a.swapsAt },
   buyPower: { waits: TENDING, legal: (s, a) => mayBuyPower(s, a.power) },
-  takeVow: { waits: TENDING, legal: (s, a) => mayTakeVow(s, a.vow) },
-  setAsideVow: { waits: TENDING, legal: (s, a) => maySetAsideVow(s, a.vow) },
-  leaveBivouac: { waits: TENDING, legal: (s) => inBivouac(s) },
+  takeVow: { waits: ANY, legal: (s) => mayTakeVow(s) },
+  setAsideVow: { waits: ANY, legal: (s) => maySetAsideVow(s) },
 };
 
 /** Whether `wait` holds in `state`. */

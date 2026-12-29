@@ -28,16 +28,14 @@ function draw(state: GameState) {
 
 const seen = (s: GameState) => acted(s, { type: 'seeOpening', at: 0 });
 const tending = () => seen(initialState(5, 'lilith'));
-/** `s` with a point bought by hand: room in the allowance for two buildings. */
-const pointed = (s: GameState): GameState => ({ ...s, strength: { ...s.strength, points: 1 } });
-const focus = () => acted(tending(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 });
+const focus = () => acted(tending(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 50, at: 0 });
 const paused = () => acted(focus(), { type: 'pause', at: 60_000 });
 
 const map = (root: Element) => root.querySelector<SVGSVGElement>('svg.map')!;
 const view = (root: Element): number[] => map(root).getAttribute('viewBox')!.split(' ').map(Number);
 const fitButton = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>('.map-tools button')].find((b) => b.textContent?.trim() === 'Fit')!;
 /** The Inspector filled with a cell; it is always on screen, empty while nothing is selected (#299). */
-const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]:not([data-empty])');
+const inspector = (root: Element) => root.querySelector('[aria-label="Inspector"]:not([data-rest])');
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
 const pointer = (target: Element, type: string, x: number, y: number) =>
@@ -59,7 +57,7 @@ afterEach(() => {
 });
 
 describe('the map opens fitted (#298)', () => {
-  it("frames the shell's whole ground, her heart in view", () => {
+  it("frames the shell's whole ground, its heart in view", () => {
     const s = tending();
     const { root } = draw(s);
     const [x, y, w, h] = view(root) as [number, number, number, number];
@@ -84,7 +82,8 @@ describe('a click or a drag on the map (#298)', () => {
     const { root, dispatched } = draw(tending());
     await wheel(root, -100);
     const before = view(root);
-    press(root.querySelector('[data-cell="1,0"] .hit')!, 40);
+    // The Heart: no cell of the shell's beside it, so a drag from it draws no beeline.
+    press(root.querySelector('[data-cell="0,0"] .hit')!, 40);
     await settle();
     expect(inspector(root)).toBeNull();
     expect(view(root)[0]).toBeLessThan(before[0]!);
@@ -92,35 +91,44 @@ describe('a click or a drag on the map (#298)', () => {
   });
 });
 
-describe('a drag that carries a building or site (spec 04, Placement and sites)', () => {
-  /** A press on `from`, dragged and let go over `to`: the browser's hit test is stubbed, as happy-dom lays nothing out. */
-  function carry(from: Element, to: Element) {
-    const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(to);
-    press(from, 40);
-    hit.mockRestore();
+describe('a drag that draws the beeline (spec 04, The beeline)', () => {
+  /** A press on `from`, dragged over each of `over` in turn and let go: the browser's hit test is stubbed, as happy-dom lays nothing out. */
+  function trace(root: Element, from: string, over: string[]) {
+    const start = root.querySelector(`[data-cell="${from}"] .hit`)!;
+    pointer(start, 'pointerdown', 100, 100);
+    over.forEach((key, i) => {
+      const hit = vi.spyOn(document, 'elementFromPoint').mockReturnValue(root.querySelector(`[data-cell="${key}"] .hit`));
+      pointer(start, 'pointermove', 110 + 10 * i, 100);
+      hit.mockRestore();
+    });
+    pointer(start, 'pointerup', 110 + 10 * over.length, 100);
+    start.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
   }
-  const sited = () => acted(pointed(tending()), { type: 'place', kind: 'lodge', cell: '9,0', at: 0 }, { type: 'place', kind: 'comb', cell: '1,0', at: 0 });
 
-  it('moves a site, or a building, in tending to the cell it is let go on, and pans nothing', async () => {
-    const { root, dispatched } = draw(sited());
+  it('from the hive’s ground beside the shell’s across its cells, in tending, draws that exact one and pans nothing', async () => {
+    const { root, dispatched } = draw(tending());
+    await wheel(root, -100);
     const before = view(root);
-    carry(root.querySelector('[data-cell="9,0"] .hit')!, root.querySelector('[data-cell="8,0"] .hit')!);
+    trace(root, '1,0', ['2,0', '2,1']);
     await settle();
-    expect(dispatched).toEqual([{ type: 'moveBuilding', from: '9,0', to: '8,0', at: 0 }]);
+    expect(dispatched).toEqual([{ type: 'setBeeline', beeline: ['2,0', '2,1'], at: 0 }]);
     expect(view(root)).toEqual(before);
+    expect(inspector(root)).toBeNull();
   });
 
-  it('pans as any drag does from a cell with nothing on it, and in focus', async () => {
-    for (const state of [tending(), acted(sited(), { type: 'beginFocus', habit: null, minutes: 50, at: 0 })]) {
-      const { root, dispatched } = draw(state);
-      await wheel(root, -100);
-      const before = view(root);
-      carry(root.querySelector('[data-cell="9,0"] .hit')!, root.querySelector('[data-cell="8,0"] .hit')!);
-      await settle();
-      expect(dispatched).toEqual([]);
-      expect(view(root)[0]).toBeLessThan(before[0]!);
-      document.body.innerHTML = '';
-    }
+  it('draws none when it crosses none of the shell’s cells, and pans in focus instead', async () => {
+    const { root, dispatched } = draw(tending());
+    trace(root, '1,0', ['0,1']);
+    await settle();
+    expect(dispatched).toEqual([]);
+    document.body.innerHTML = '';
+    const inFocus = draw(focus());
+    await wheel(inFocus.root, -100);
+    const before = view(inFocus.root);
+    trace(inFocus.root, '1,0', ['2,0']);
+    await settle();
+    expect(inFocus.dispatched).toEqual([]);
+    expect(view(inFocus.root)[0]).toBeLessThan(before[0]!);
   });
 });
 

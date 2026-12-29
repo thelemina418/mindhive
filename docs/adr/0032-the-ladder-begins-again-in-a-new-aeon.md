@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, parked until the seventh shell is right (docs/design/parked.md)
 ---
 # The ladder begins again in a new Aeon, and ambrosia outlasts it
 

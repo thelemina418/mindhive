@@ -10,12 +10,12 @@ describe('the chunk 02 targets', () => {
   it('name each target missed, each per-attempt one with its shell', () => {
     const late = report().reached.map((m) => (m.id === 'first-ground' ? at('first-ground', 10 / 60) : m));
     expect(missed(report({ reached: late, honeyZero: true, tendingChanged: true }))).toEqual([
-      'Gamaliel: first ground at 0:10:00 into it, not under 10 minutes',
+      'Braula: first ground at 0:10:00 into it, not under 10 minutes',
       'honey per second fell to 0',
       'tending changed the game',
     ]);
-    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Gamaliel: no ground taken', 'Gamaliel: no deployment', 'Gamaliel: no deposit taken']);
-    expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['Propylaia never fell']);
+    expect(missed(report({ reached: [at('propylaia-falls', 1)] }))).toEqual(['Braula: no ground taken', 'Braula: no deposit taken']);
+    expect(missed(report({ reached: report().reached.slice(1) }))).toEqual(['The Gate never fell']);
   });
 });
 
@@ -29,26 +29,26 @@ describe('changes of hands (spec 06, Settled: the cap retired)', () => {
 
 describe('flicker (spec 06, Settled)', () => {
   it('is judged per attempt: none is the target, and each cell lost back is named with its shell', () => {
-    expect(missed(report({ attempts: [attempt({ flicker: [{ cell: '3,0', taken: 1, lost: 1.1 }] })] }))).toEqual(['Gamaliel: 1 cell taken and lost back within 10 credited minutes']);
+    expect(missed(report({ attempts: [attempt({ flicker: [{ cell: '3,0', taken: 1, lost: 1.1 }] })] }))).toEqual(['Braula: 1 cell taken and lost back within 10 credited minutes']);
     const two = [
       { cell: '3,0', taken: 1, lost: 1.1 },
       { cell: '3,-1', taken: 2, lost: 2.05 },
     ];
-    expect(missed(report({ attempts: [attempt(), attempt({ shell: 'samael', from: 3, to: 3, flicker: two })] }))).toEqual(['Samael: 2 cells taken and lost back within 10 credited minutes']);
+    expect(missed(report({ attempts: [attempt(), attempt({ shell: 'samael', from: 3, to: 3, flicker: two })] }))).toEqual(['Acherontia: 2 cells taken and lost back within 10 credited minutes']);
   });
 });
 
 describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
-  it('name a first deployment or first deposit outside the attempt’s first session', () => {
-    const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deployment', 50 / 60), at('first-deposit', 1.5)];
-    expect(missed(report({ reached: late }))).toEqual(['Gamaliel: first deployment at 0:50:00 into it, not within the first session', 'Gamaliel: first deposit taken at 1:30:00 into it, not within the first session']);
+  it('name a first deposit outside the attempt’s first session', () => {
+    const late = [at('propylaia-falls', 1), at('first-ground', 0.05), at('first-deposit', 1.5)];
+    expect(missed(report({ reached: late }))).toEqual(['Braula: first deposit taken at 1:30:00 into it, not within the first session']);
   });
 
   it('time a later attempt’s milestones from its own start', () => {
     const samael = attempt({ shell: 'samael', from: 4, to: 5 });
-    const reached = [...report().reached, at('first-ground', 4 + 5 / 60, 1), at('first-deployment', 4 + 55 / 60, 1), at('first-deposit', 4 + 49 / 60, 1)];
+    const reached = [...report().reached, at('first-ground', 4 + 5 / 60, 1), at('first-deposit', 4 + 55 / 60, 1)];
     expect(missed(report({ credited: 5, reached, attempts: [attempt({ to: 4 }), samael] }))).toEqual([
-      'Samael: first deployment at 0:55:00 into it, not within the first session',
+      'Acherontia: first deposit taken at 0:55:00 into it, not within the first session',
     ]);
   });
 
@@ -61,15 +61,15 @@ describe('the chunk 04 targets, per attempt (spec 06, Pace runner)', () => {
 describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   const fell = (...falls: ReturnType<typeof at>[]) => report({ reached: [...report().reached, ...falls], credited: Math.max(...falls.map((f) => f.hours)) });
 
-  it('pin Propylaia and Lilith, set by play, judging only that each falls within twice her pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
-    expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5171) / 3600 });
-    expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 15375) / 3600 });
-    expect(fallTarget('lilith')).toBe('set by play, pinned at 4:16:15');
-    expect(fallBand('gamaliel').from).toBeCloseTo(8.2708 * 0.85);
-    expect(fallBand('gamaliel').to).toBeCloseTo(8.2708 * 1.15);
-    expect(fallTarget('gamaliel')).toBe('7:01 to 9:31');
-    expect(fallBand('ghagsheblah').from).toBeCloseTo(62.7708 * 0.85);
-    expect(fallBand('ghagsheblah').to).toBeCloseTo(62.7708 * 1.15);
+  it('pin Propylaia and Lilith, set by play, judging only that each falls within twice its pin, and give each later shell its cumulative time ±15% from Lilith’s pin (#352)', () => {
+    expect(fallBand('propylaia')).toEqual({ from: 0, to: (2 * 5070) / 3600 });
+    expect(fallBand('lilith')).toEqual({ from: 0, to: (2 * 18000) / 3600 });
+    expect(fallTarget('lilith')).toBe('set by play, pinned at 5:00:00');
+    expect(fallBand('gamaliel').from).toBeCloseTo(9 * 0.85);
+    expect(fallBand('gamaliel').to).toBeCloseTo(9 * 1.15);
+    expect(fallTarget('gamaliel')).toBe('7:39 to 10:21');
+    expect(fallBand('ghagsheblah').from).toBeCloseTo(63.5 * 0.85);
+    expect(fallBand('ghagsheblah').to).toBeCloseTo(63.5 * 1.15);
   });
 
   it('meet a fall within its band, and any fall of a shell set by play', () => {
@@ -78,11 +78,11 @@ describe('the falls (spec 05 and spec 06, Pace runner)', () => {
   });
 
   it('name a fall outside its band', () => {
-    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 9.6, 1)))).toEqual(['Gamaliel fell at 9:36:00, not within 7:01 to 9:31']);
+    expect(missed(fell(at('lilith-falls', 4), at('gamaliel-falls', 10.6, 1)))).toEqual(['Braula fell at 10:36:00, not within 7:39 to 10:21']);
   });
 
   it('name a shell that never fell in a run past its band, and wait on a shorter one', () => {
-    expect(missed(report({ credited: 10, changes: [0, 0, 0] }))).toEqual(['Lilith never fell', 'Gamaliel never fell']);
+    expect(missed(report({ credited: 11, changes: [0, 0, 0] }))).toEqual(['Galleria never fell', 'Braula never fell']);
     expect(missed(report({ credited: 8.5 }))).toEqual([]);
   });
 });
@@ -93,8 +93,8 @@ describe('a shell set by play (ADR 0019; #352), per attempt', () => {
     const late = report().reached.map((m) => (m.id === 'first-ground' ? at('first-ground', 0.5) : m));
     expect(missed(report({ reached: late, attempts: [played] }))).toEqual([]);
     expect(missed(report({ attempts: [attempt({ shell: 'lilith', longest: 3.4, flicker: [{ cell: '11,2', taken: 1, lost: 1.1 }] })] }))).toEqual([
-      'Lilith: a flat stretch of 3.4h, over 3h',
-      'Lilith: 1 cell taken and lost back within 10 credited minutes',
+      'Galleria: a flat stretch of 3.4h, over 3h',
+      'Galleria: 1 cell taken and lost back within 10 credited minutes',
     ]);
   });
 });
@@ -115,14 +115,14 @@ describe('the early level (spec 05, Pace targets; #352), per attempt', () => {
   });
 
   it('names an attempt whose honey falls short', () => {
-    expect(missed(report({ attempts: [attempt({ early: { honey: 1500, price: 3000 } })] }))).toEqual(['Gamaliel: 1500 honey at its first tending, short of the cheapest level’s 3000']);
+    expect(missed(report({ attempts: [attempt({ early: { honey: 1500, price: 3000 } })] }))).toEqual(['Braula: 1500 honey at its first tending, short of the cheapest level’s 3000']);
   });
 });
 
 describe('the pacing law, per attempt (progression-map.md)', () => {
   it('names an attempt whose longest flat stretch is over 3 hours', () => {
     expect(missed(report({ attempts: [attempt({ longest: 3 })] }))).toEqual([]);
-    expect(missed(report({ attempts: [attempt({ longest: 3.4 })] }))).toEqual(['Gamaliel: a flat stretch of 3.4h, over 3h']);
+    expect(missed(report({ attempts: [attempt({ longest: 3.4 })] }))).toEqual(['Braula: a flat stretch of 3.4h, over 3h']);
   });
 });
 
@@ -133,9 +133,9 @@ describe('the farming check (spec 06, Guardrails: farming has a ceiling)', () =>
 
   it('names a rung where retaking pays more, or the next never fell', () => {
     expect(missed(report({ farming: [{ retaken: 'gamaliel', retake: { jelly: 5, hours: 2 }, next: 'samael', taken: { jelly: 32, hours: 16 } }] }))).toEqual([
-      'retaking Gamaliel yields 2.50 jelly an hour, Samael 2.00',
+      'retaking Braula yields 2.50 jelly an hour, Acherontia 2.00',
     ]);
-    expect(missed(report({ farming: [{ retaken: 'gamaliel', retake: null, next: 'samael', taken: null }] }))).toEqual(['Samael didn’t fall within the run, so it can’t beat retaking Gamaliel']);
+    expect(missed(report({ farming: [{ retaken: 'gamaliel', retake: null, next: 'samael', taken: null }] }))).toEqual(['Acherontia didn’t fall within the run, so it can’t beat retaking Braula']);
   });
 });
 
@@ -149,25 +149,25 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
   const named = (lines: string[], ...names: string[]) => lines.filter((l) => names.some((n) => l.includes(n)));
 
   it('give Choronzon and the supernal shells their cumulative times ±15%', () => {
-    expect(fallTarget('choronzon')).toBe('95:51 to 129:42');
-    expect(fallTarget('thaumiel')).toBe('191:54 to 259:39');
+    expect(fallTarget('choronzon')).toBe('96:28 to 130:32');
+    expect(fallTarget('thaumiel')).toBe('192:31 to 260:29');
     expect(missed(ladder()).filter((l) => l.includes('fell') || l.includes('Shell 11') || l.includes('trend'))).toEqual([]);
-    expect(named(missed(ladder({ choronzon: 76.4 })), 'Choronzon')).toEqual(['Choronzon fell at 76:24:00, not within 95:51 to 129:42']);
+    expect(named(missed(ladder({ choronzon: 76.4 })), 'Nosema')).toEqual(['Nosema fell at 76:24:00, not within 96:28 to 130:32']);
   });
 
   it('judge Shell 11 by its own time against Thaumiel’s: 1.35× ±15%', () => {
-    expect(fallTarget('shell-11')).toBe('its own 1.15× to 1.55× Thaumiel’s');
+    expect(fallTarget('shell-11')).toBe('its own 1.15× to 1.55× Vespa’s');
     expect(fallMissed(ladder(), 'shell-11')).toBe(false);
     // Thaumiel's own 45h: 75h is 1.67×, 50h is 1.11×.
-    expect(named(missed(ladder({ 'shell-11': 300.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.67× Thaumiel’s, not 1.15× to 1.55×']);
-    expect(named(missed(ladder({ 'shell-11': 275.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.11× Thaumiel’s, not 1.15× to 1.55×']);
+    expect(named(missed(ladder({ 'shell-11': 300.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.67× Vespa’s, not 1.15× to 1.55×']);
+    expect(named(missed(ladder({ 'shell-11': 275.5 })), 'Shell 11')).toEqual(['Shell 11’s own time was 1.11× Vespa’s, not 1.15× to 1.55×']);
   });
 
   it('wait on Shell 11 until its ratio’s band has closed, then name it never fallen', () => {
     expect(fallMissed(ladder({ 'shell-11': null }, 291), 'shell-11')).toBe(false);
     expect(named(missed(ladder({ 'shell-11': null }, 296)), 'Shell 11')).toEqual(['Shell 11 never fell']);
-    // Thaumiel never fell: her own miss is named, Shell 11 not judged.
-    expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Shell 11', 'Thaumiel')).toEqual(['Thaumiel never fell', 'Thaumiel’s own time over the 1.35× trend from Gha’agsheblah’s (59:47:14): it never fell']);
+    // Thaumiel never fell: its own miss is named, Shell 11 not judged.
+    expect(named(missed(ladder({ thaumiel: null, 'shell-11': null }, 330)), 'Shell 11', 'Vespa')).toEqual(['Vespa never fell', 'Vespa’s own time over the 1.35× trend from Mellivora’s (59:47:14): it never fell']);
   });
 
   it('judge the burst: each supernal shell’s own time under the 1.35× trend from Gha’agsheblah’s', () => {
@@ -179,7 +179,7 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
     ]);
     const slow = ladder({ thaumiel: 246, 'shell-11': 246 + 1.35 * 65.5 });
     expect(burst(slow).map((b) => b.missed)).toEqual([false, false, true]);
-    expect(named(missed(slow), 'trend')).toEqual(['Thaumiel’s own time 65:30:00, not under the 1.35× trend from Gha’agsheblah’s (59:47:14)']);
+    expect(named(missed(slow), 'trend')).toEqual(['Vespa’s own time 65:30:00, not under the 1.35× trend from Mellivora’s (59:47:14)']);
   });
 
   it('wait on a supernal shell not yet fallen until its trend has passed, and judge none before Gha’agsheblah falls', () => {
@@ -188,7 +188,7 @@ describe('past Gha’agsheblah (spec 08, Pace runner)', () => {
       [undefined, false],
       [undefined, false],
     ]);
-    expect(named(missed(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 191)), 'trend')).toEqual(['Ghagiel’s own time over the 1.35× trend from Gha’agsheblah’s (44:17:12): it never fell']);
+    expect(named(missed(ladder({ ghagiel: null, thaumiel: null, 'shell-11': null }, 191)), 'trend')).toEqual(['Ursus’s own time over the 1.35× trend from Mellivora’s (44:17:12): it never fell']);
     expect(burst(ladder({ ghagsheblah: null, choronzon: null, satariel: null, ghagiel: null, thaumiel: null, 'shell-11': null }, 70))).toEqual([]);
   });
 });

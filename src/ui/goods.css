@@ -1,0 +1,63 @@
+/* Honey, royal jelly and bees, drawn (`goodsArt.tsx`; #587, #589, #593). Their colours are the same on both sheets, as a mark on honey's are. Imported after buildings.css and layout.css. */
+
+.goods {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  overflow: visible;
+}
+
+.goods :is(path, polygon, ellipse) {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.goods .pale {
+  fill: var(--on-shell);
+}
+
+.goods .honey {
+  fill: var(--honey);
+}
+
+.goods .stripe {
+  stroke-width: 2.6;
+}
+
+/* A flower, in its own smaller box. */
+.goods.pollen-mark :is(path, circle) {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 0.5;
+}
+
+.goods.pollen-mark circle {
+  fill: var(--honey);
+}
+
+/* What a control can't be pressed for yet: an outline, in the control's own ink. */
+button:disabled .goods :is(path, polygon, ellipse) {
+  fill: none;
+  stroke: currentColor;
+}
+
+.goods-amount {
+  white-space: nowrap;
+}
+
+/* In a line of words it hangs a little under the figures' foot, as tall over them. */
+.goods-amount .goods {
+  margin-left: 0.25rem;
+  vertical-align: -0.1875rem;
+}
+
+/* The strip's ledger: each stands after its figure, in its caption's place, as tall as the figure's own digits. */
+.top .ledger .figure + .goods {
+  width: calc(var(--figure) * 0.72);
+  height: calc(var(--figure) * 0.72);
+  margin-right: 0.25rem;
+  vertical-align: -0.0625rem;
+}

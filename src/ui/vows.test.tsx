@@ -28,11 +28,9 @@ function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, n
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
-const group = (root: Element, name: string) => root.querySelector(`.bivouac-group[aria-label="${name}"]`);
-const rows = (el: Element | null) => [...(el?.querySelectorAll('.bivouac-row') ?? [])].map((r) => ({ readout: text(r.querySelector('.readout')), button: text(r.querySelector('button')) }));
-
-/** `start` falling in the first second of a 10-minute session on h1, ended, the report dismissed, and the hive swarmed: the bivouac, drawn in a fake browser. */
-async function bivouacFrom(start: GameState) {
+const group = (root: Element, name: string) => root.querySelector(`.tree-group[aria-label="${name}"]`);
+/** `start` falling in the first second of a 10-minute session on h1, ended, the report closed, the hive swarmed to the shell marked and the Tree opened: drawn in a fake browser. */
+async function treeFrom(start: GameState) {
   const b = browser(acted(advanceTo(start, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }));
   const tab = b.open();
   const drawn = draw(tab.state, tab.dispatch, b.now);
@@ -43,18 +41,28 @@ async function bivouacFrom(start: GameState) {
     await Promise.resolve();
     drawn.redraw();
   };
-  tab.dispatch({ type: 'beginFocus', habit: 'h1', minutes: 25, at: b.now() });
+  tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: b.now() });
   b.pass(10 * MIN);
   tab.frame(b.now());
   drawn.redraw();
   await click('End');
-  await click('Keep tending');
-  await click('Swarm');
-  return { ...drawn, click, tab };
+  await click('Tend');
+  tab.dispatch({ type: 'swarm', at: b.now() });
+  drawn.redraw();
+  await click('Plan');
+  const tap = async (name: string) => {
+    drawn.root.querySelector(`.tree-cell[aria-label="${name}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await Promise.resolve();
+    drawn.redraw();
+  };
+  return { ...drawn, click, tap, tab };
 }
 
-/** Gamaliel on her last cell after a defeat of Lilith (the ladder a first climb leaves), fallen and swarmed from: two shells defeated. */
-const afterGamaliel = () => bivouacFrom({ ...lastCell('gamaliel'), ladder: { shell: 'gamaliel', defeats: [{ shell: 'lilith', vows: [], credited: 0 }] } });
+/** Lilith on its last cell after a defeat of it under the vow at `vow`, fallen again with itself marked, and the hive swarmed to a fresh one of it: a shell already beaten. */
+const onLilithAgain = (vow = 0) => {
+  const s = lastCell();
+  return treeFrom({ ...s, mark: 'lilith', ladder: { ...s.ladder, defeats: [{ shell: 'lilith', vow, credited: 0 }] } });
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -65,49 +73,87 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the vows in the bivouac (spec 06, UI)', () => {
-  it('are not drawn in the first bivouac', async () => {
-    const app = await bivouacFrom(lastCell());
-    expect(group(app.root, 'Shells')).not.toBeNull();
-    expect(group(app.root, 'Vows')).toBeNull();
+/** The vow's line: its words, its button and whether it may be pressed. */
+const vow = (root: Element) => {
+  const el = group(root, 'Vow')!;
+  const button = el.querySelector<HTMLButtonElement>('.vow-take')!;
+  return { says: [...el.querySelectorAll('.vow p')].map((p) => [...p.children].map((c) => text(c)).join(' ')).join(' · '), button: text(button), may: !button.disabled };
+};
+/** The six levels, each its words, and whether it is kept, the next, or later. */
+const levels = (root: Element) => [...group(root, 'Vow')!.querySelectorAll('.vow-levels li')].map((li) => `${li.getAttribute('data-is')}: ${text(li)}`);
+
+describe('the vow under Plan (spec 09, Made exact: one vow; #623)', () => {
+  it('is read from the first fall, with nothing to press while the shell marked is not banished', async () => {
+    const app = await treeFrom(lastCell());
+    expect(vow(app.root)).toEqual({ says: 'No vow here Acherontia is not banished yet. A vow is for a shell that is.', button: 'Take', may: false });
+    await app.tap('Galleria');
+    await app.click('Mark Galleria');
+    expect(vow(app.root)).toEqual({ says: 'Vow I Galleria holds as Braula · +30 royal jelly once', button: 'Take', may: true });
   });
 
-  it('list each vow as name · bounty factor · effect, between the shells and the Queen powers', async () => {
-    const app = await afterGamaliel();
-    expect([...app.root.querySelectorAll('.bivouac-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Shells', 'Vows', 'Queen powers']);
-    expect(rows(group(app.root, 'Vows'))).toEqual([
-      { readout: 'Adamant · bounty ×1.5 · shell recovery ×1.5', button: 'Take' },
-      { readout: 'Unwalled · bounty ×1.5 · no walls on a cell just taken', button: 'Take' },
-      { readout: 'Ascesis · bounty ×1.5 · brood ×0.75', button: 'Take' },
+  it('says what each level adds and pays, after the Hero', async () => {
+    const app = await onLilithAgain(1);
+    expect([...app.root.querySelectorAll('.tree-group')].map((g) => g.getAttribute('aria-label'))).toEqual(['Hero', 'Shells', 'Sphere powers', 'Vow', 'Queen']);
+    expect(levels(app.root)).toEqual([
+      'kept: I2 more demonskept',
+      'next: IIUnrest starts 4 higher+60 royal jelly',
+      'later: IIIIts ground recovers ×1.5+120 royal jelly',
+      'later: IV2 more, none asleep+240 royal jelly',
+      'later: VGround taken has no wax+480 royal jelly',
+      'later: VIFallen demons come back+960 royal jelly',
     ]);
   });
 
-  it('taking a vow raises the shell row’s bounty, and setting it aside lowers it again', async () => {
-    const app = await afterGamaliel();
-    // Samael, the next up, is chosen, so the readout under the Tree reads her.
-    const samael = () => [...(group(app.root, 'Shells')?.querySelectorAll('.tree-readout p') ?? [])].map((p) => text(p)).join(' · ');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 32');
-    await app.click('Take Adamant');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49');
-    await app.click('Take Unwalled');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 73');
-    expect(rows(group(app.root, 'Vows'))[0]?.button).toBe('Set aside');
-    await app.click('Set aside Adamant');
-    expect(samael()).toBe('Samael · averse to Hod · not yet defeated · bounty 49');
+  it('says of the Gate, which sends no surges, that the second level sends them', async () => {
+    const s = lastCell('propylaia');
+    const app = await treeFrom({ ...s, mark: 'propylaia', ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } });
+    expect(levels(app.root)[1]).toBe('later: IISends surges, unrest +4+30 royal jelly');
   });
 
-  it('shows Ascesis in Fecund’s row: the brood the attempt will start with', async () => {
-    const app = await afterGamaliel();
-    await app.click('Take Ascesis');
-    // 12 bees × Ascesis's 0.75 = 9; with Fecund's next level × 1.5 = 13.5, shown whole: 13.
-    expect(rows(group(app.root, 'Queen powers'))[0]?.readout).toBe('Fecund · 0 · starting brood ×1.5 · 9 → 13');
+  it('says so once every level is kept, with none to take', async () => {
+    const app = await onLilithAgain(6);
+    expect(vow(app.root)).toEqual({ says: 'Vow VI kept Every level is kept on Galleria', button: 'Take', may: false });
   });
 
-  it('binds the vows taken to the attempt, the panel gone', async () => {
-    const app = await afterGamaliel();
-    await app.click('Take Ascesis');
-    await app.click('Take flight');
-    expect(group(app.root, 'Vows')).toBeNull();
-    expect(app.tab.state.value.vows).toEqual(['ascesis']);
+  it('raises the marked shell’s bounty by what it pays while it is taken', async () => {
+    const app = await treeFrom(lastCell());
+    await app.tap('Galleria');
+    await app.click('Mark Galleria');
+    const lilith = () => text(group(app.root, 'Shells')!.querySelector('.tree-defeats'));
+    // Beaten once: 30 × 0.25 is 8, rounded.
+    expect(lilith()).toBe('banished 1 · bounty 8 royal jelly');
+    await app.click('Take');
+    expect(lilith()).toBe('banished 1 · bounty 38 royal jelly');
+    await app.click('Set aside');
+    expect(lilith()).toBe('banished 1 · bounty 8 royal jelly');
+  });
+
+  it('is taken in a session too, while the swarm waits (#586)', async () => {
+    const app = await onLilithAgain();
+    app.tab.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: app.tab.state.value.clock! });
+    app.redraw();
+    await app.click('Take');
+    expect(app.tab.state.value.nextVow).toBe(true);
+    expect(app.tab.state.value.session.mode).toBe('focus');
+    expect(text(app.root.querySelector('.next-hive .vow-bound'))).toBe('I');
+    // What the shell would pay under it, at the foot (#589).
+    expect(text(app.root.querySelector('.next-hive .pays'))).toBe('32 royal jelly bounty');
+    expect((app.root.querySelector('.swarm-foot .swarm') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('binds the next attempt at the swarm, and stays taken after it', async () => {
+    const app = await onLilithAgain();
+    await app.click('Take');
+    expect(app.tab.state.value.vow).toBe(0);
+    // Swarmed by hand to a fresh Lilith, confirmed on its sheet.
+    await app.click('Swarm');
+    await app.click('Swarm to a fresh Galleria');
+    expect(app.tab.state.value.vow).toBe(1);
+    await app.click('Plan');
+    expect(text(group(app.root, 'Vow')!.querySelector('.tree-head span'))).toBe('This hive: I');
+    expect(vow(app.root).button).toBe('Set aside');
+    // The shell attempted reads what its fall pays now, under the vow bound: a retake's 2, and 30 for the vow.
+    await app.tap('Galleria');
+    expect(text(group(app.root, 'Shells')!.querySelector('.tree-readout'))).toMatch(/here now ?banished 2 · bounty 32 royal jelly/);
   });
 });

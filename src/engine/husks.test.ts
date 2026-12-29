@@ -1,22 +1,24 @@
 /**
- * Her push back (spec 02, The tended hive, Push back; Lilith as played;
- * #344): her husks against the hive's wax, the alarm that quickens them,
- * the walls the workers lay and the scaffolds the hive raises for honey.
+ * The shell's surges (spec 09, Push back, Surges; Lilith as played, spec 02; #479):
+ * how many husks come and when, the cells they strike, and what a husk does
+ * to a cell with a wall and to one without.
  */
 import { describe, expect, it } from 'vitest';
-import { advance, depthOf, distance, fullShellHold, HEART, heartOf, hiveFront, huskEvery, huskTakes, initialState, layingNow, layOut, scaffoldPrice, shellById, startToHer, TUNING, type GameState } from './engine';
+import { advance, unrest, byWax, demonsOf, depthOf, distance, flight as husksFly, frontWalls, fullShellHold, HEART, heartOf, hiveFront, huskTakes, initialState, layOut, neighbours, surgeEvery, surgeSize, shellById, startToHeart, struckable, TUNING, waxPrice, type GameState } from './engine';
+import { onFront } from './laying.test-helper';
 
 const LILITH = shellById('lilith');
+const SURGES = LILITH.surges!;
 
 describe('Lilith as played (spec 02, Lilith as played)', () => {
-  it('holds 1,000 × 1.055 a cell of depth, her heart ×1.5, a stout cell ×1.5', () => {
-    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(1000 * 1.055 ** 2, 6);
-    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, heartOf(LILITH)) * 1.5, 6);
-    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(1000 * 1.055 ** depthOf(LILITH, '8,0') * 1.5, 6);
+  it('holds 4,000 × 1.27 a cell of depth, the shell’s heart ×1.25, a Malphas ×1.5', () => {
+    expect(fullShellHold(LILITH, '2,0').toNumber()).toBeCloseTo(4000 * 1.27 ** 2, 6);
+    expect(fullShellHold(LILITH, heartOf(LILITH)).toNumber()).toBeCloseTo(4000 * 1.27 ** depthOf(LILITH, heartOf(LILITH)) * 1.25, 6);
+    expect(fullShellHold(LILITH, '8,0').toNumber()).toBeCloseTo(4000 * 1.27 ** depthOf(LILITH, '8,0') * 1.5, 6);
   });
 
-  it('places her elites and fixes her deposits, as every played attempt met them', () => {
-    expect(LILITH.formation.elites).toEqual({ '6,0': 'mending', '8,0': 'stout', '10,0': 'close', '11,-1': 'mending' });
+  it('stands the shell’s demons and fixes its deposits, as every played attempt met them', () => {
+    expect(demonsOf(LILITH)).toEqual({ '6,0': 'buer', '8,0': 'malphas', '10,0': 'bael', '11,-1': 'buer' });
     for (const seed of [1, 5, 99]) {
       const cells = layOut(seed, LILITH).cells;
       const deposits = Object.fromEntries(Object.entries(cells).filter(([, c]) => c.yield > 1).map(([k, c]) => [k, c.yield]));
@@ -24,102 +26,138 @@ describe('Lilith as played (spec 02, Lilith as played)', () => {
     }
   });
 
-  it('sends husks, where Propylaia sends none (a value in her table)', () => {
-    expect(LILITH.husks).toEqual({ every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5, scaffold: 8, dearer: 0.5 });
-    expect(shellById('propylaia').husks).toBeNull();
-    expect(initialState(5, 'lilith').map.cells['1,0']!.side).toBe('hive');
+  it('sends surges, where Propylaia sends none (a value in its table)', () => {
+    expect(SURGES).toEqual({ every: 90, quicken: 1, more: 0.5, fly: 2, takes: 50, harder: 1.25, back: 0.5 });
+    expect(shellById('propylaia').surges).toBeNull();
+  });
+
+  it('starts an attempt with 36 bees and the honey for four first levels, as Propylaia', () => {
+    const s = initialState(5, 'lilith');
+    expect(s.hive.brood).toBe(36);
+    expect(s.honey.toNumber()).toBe(540);
   });
 });
 
-describe('her husks past Lilith (#352)', () => {
-  it('are derived from Lilith’s: at her heart they come slower by `ladder.husks.every` a place and her scaffolds are as much dearer as Lilith’s at hers, a husk takes and a scaffold costs more a place', () => {
-    const lilith = LILITH.husks!;
-    const reach = startToHer(LILITH);
-    for (const id of ['gamaliel', 'choronzon', 'thaumiel', 'shell-12'] as const) {
+describe('what the shell’s unrest sets (spec 09, Push back)', () => {
+  it('on Lilith a step brings two husks more, a husk that takes more wax, and dearer wax, its surges as often', () => {
+    expect([0, 1, 2, 3, 4, 15].map((a) => surgeSize(SURGES, a))).toEqual([1, 3, 5, 7, 9, 31]);
+    expect([0, 15].map((a) => surgeEvery(SURGES, a))).toEqual([90, 90]);
+    expect([0, 1, 5, 10, 15].map((a) => huskTakes(SURGES, a))).toEqual([50, 63, 153, 466, 1421]);
+    expect(waxPrice(0)).toBe(1.5);
+    expect(waxPrice(10)).toBeCloseTo(1.5 * 1.12 ** 10, 9);
+  });
+
+  it('past Gha’agsheblah, whose surges are its own as those before it are, is derived from `TUNING.surges` on Lilith’s ground: at its heart its surges are as large, and a husk takes as much more, as at Lilith’s, and they come `ladder.surges.every` slower a place (#352)', () => {
+    const reach = startToHeart(LILITH);
+    const SURGES = TUNING.surges;
+    // A step brings those surges sooner, and every second one husk more.
+    expect([0, 1, 2, 3, 4, 15].map((a) => surgeSize(SURGES, a))).toEqual([1, 1, 2, 2, 3, 8]);
+    expect(surgeEvery(SURGES, 15)).toBeCloseTo(360 * 0.92 ** 15, 9);
+    for (const id of ['choronzon', 'thaumiel', 'shell-12'] as const) {
       const shell = shellById(id);
-      const husks = shell.husks!;
-      const hers = startToHer(shell);
-      expect(huskEvery(husks, hers) / TUNING.ladder.husks.every ** shell.place, id).toBeCloseTo(huskEvery(lilith, reach), 6);
-      expect(huskTakes(husks, hers) / husks.takes, id).toBeCloseTo(lilith.harder ** reach, 2);
-      expect(scaffoldPrice(husks, 1, hers) / husks.scaffold, id).toBeCloseTo(scaffoldPrice(lilith, 1, reach) / lilith.scaffold, 0);
-      expect(husks.takes, id).toBeCloseTo(lilith.takes * TUNING.ladder.husks.takes ** shell.place, 6);
-      expect(husks.scaffold, id).toBeCloseTo(lilith.scaffold * TUNING.ladder.husks.scaffold ** shell.place, 6);
-      expect(husks.every, id).toBeCloseTo(lilith.every * TUNING.ladder.husks.every ** shell.place, 6);
-      expect([husks.fly, husks.back], id).toEqual([lilith.fly, lilith.back]);
+      const surges = shell.surges!;
+      const own = startToHeart(shell);
+      expect(surgeEvery(surges, own) / TUNING.ladder.surges.every ** shell.place, id).toBeCloseTo(surgeEvery(SURGES, reach), 6);
+      expect(surgeSize(surges, own), id).toBe(surgeSize(SURGES, reach));
+      expect(huskTakes(surges, own) / surges.takes, id).toBeCloseTo(SURGES.harder ** reach, 1);
+      expect(surges.takes, id).toBeCloseTo(SURGES.takes * TUNING.ladder.surges.takes ** shell.place, 6);
+      expect([surges.fly, surges.back], id).toEqual([SURGES.fly, SURGES.back]);
     }
   });
 });
 
 /** `state` after `seconds` of visible focus played. */
 const played = (state: GameState, seconds: number): GameState => advance(state, seconds, 'focus');
+/** The seconds a husk flies from the shell's heart to `key`. */
+const flight = (key: string): number => Math.round(SURGES.fly * husksFly(LILITH, heartOf(LILITH), key));
+/** `state` with the shell's next surge due in `next` seconds. */
+const due = (state: GameState, next: number): GameState => ({ ...state, husks: { ...state.husks, next } });
+/** `state` with `walls` whole walls on every cell a husk may strike. */
+const walled = (state: GameState, walls: number): GameState => ({ ...state, wax: Object.fromEntries(struckable(LILITH, state.map.cells).map((k) => [k, walls * huskTakes(SURGES, unrest(state))])) });
 
-/** The hive's cells of the front a husk may strike in `state` (never the Heart), nearest her heart first, then by key: with equal wax, the order her husks take them. */
-const nearestHer = (state: GameState): string[] => {
-  const heart = heartOf(LILITH);
-  return hiveFront(state)
-    .filter((k) => k !== HEART)
-    .sort((a, b) => distance(LILITH, a, heart) - distance(LILITH, b, heart) || (a < b ? -1 : 1));
-};
-
-describe('her husks (spec 02, Push back, Husks)', () => {
-  it('a new attempt’s first ground stands in three full walls with their scaffolds; the Heart has none', () => {
+describe('the shell’s surges (spec 09, Push back, Surges)', () => {
+  it('never strike the Heart or a cell beside it: a new attempt’s ground is struck by none, however long it stands', () => {
     const s = initialState(5, 'lilith');
-    const beside = Object.keys(s.map.cells).filter((k) => k !== HEART && s.map.cells[k]!.side === 'hive');
-    expect(beside.length).toBeGreaterThan(0);
-    for (const k of beside) expect(s.walls[k]).toEqual({ wax: 300, scaffolds: 3 });
-    expect(s.walls[HEART]).toBeUndefined();
-    expect(s.husks).toEqual({ next: 240, flying: [] });
+    expect(struckable(LILITH, s.map.cells)).toEqual([]);
+    expect(s.wax).toEqual({});
+    const later = played(s, 3600);
+    expect(later.hive.cellsLost).toBe(0);
+    expect(later.hive.tally.surges).toBe(0);
+    // Set by hand: the hive's front is the cells beside the Heart again.
+    expect(hiveFront(s).every((k) => k === HEART || neighbours(LILITH, HEART).includes(k))).toBe(true);
   });
 
-  it('sends the first after 240 s toward the cell nearest her heart (all hold as much wax), which it strikes 2 s a cell of the way later, emptying its outermost wall', () => {
-    const s = initialState(5, 'lilith');
-    const target = nearestHer(s)[0]!;
-    const flight = 2 * distance(LILITH, heartOf(LILITH), target);
-    const sent = played(s, 240);
-    expect(sent.husks.flying).toEqual([{ target, left: flight - 1 }]);
-    const before = played(s, 240 + flight - 2);
-    expect(before.walls[target]).toEqual({ wax: 300, scaffolds: 3 });
-    const struck = played(s, 240 + flight - 1);
-    expect(struck.husks.flying).toEqual([]);
-    expect(struck.walls[target]).toEqual({ wax: 200, scaffolds: 2 });
-    expect(struck.map.cells[target]!.side).toBe('hive');
-    // The next comes 240 s after the first, at alarm 0.
-    expect(struck.husks.next).toBeCloseTo(240 - (flight - 1), 9);
+  it('sends as many husks as the shell’s unrest makes, each at a different cell, the least wax first and then the nearest its heart', () => {
+    const s = due(walled(onFront(), 3), 1);
+    const a = unrest(s);
+    expect(a).toBeGreaterThanOrEqual(2);
+    const front = struckable(LILITH, s.map.cells);
+    const [bare] = [...front].sort((p, q) => distance(LILITH, q, heartOf(LILITH)) - distance(LILITH, p, heartOf(LILITH)));
+    const least = { ...s, wax: { ...s.wax, [bare!]: 0 } };
+    const order = byWax(LILITH, least.map.cells, least.wax);
+    expect(order[0]).toBe(bare);
+    const sent = played(least, 1);
+    expect(sent.husks.flying.map((h) => h.target)).toEqual(order.slice(0, surgeSize(SURGES, a)));
+    expect(new Set(sent.husks.flying.map((h) => h.target)).size).toBe(surgeSize(SURGES, a));
+    // The map reads the same cells before it leaves.
+    expect(frontWalls(least).filter((w) => w.next).map((w) => w.key)).toEqual(order.slice(0, surgeSize(SURGES, a)));
+    expect(sent.husks.next).toBeCloseTo(surgeEvery(SURGES, a), 9);
+    expect(sent.hive.tally.surges).toBe(1);
   });
 
-  it('takes a cell with less wax than it takes: hers again at half its full hold, its walls gone, its level kept, a cell lost', () => {
-    const s0 = initialState(5, 'lilith');
-    const target = nearestHer(s0)[0]!;
-    // Its walls emptied by hand, and none kept, so none is raised again: the husk finds it bare.
-    const s = { ...s0, walls: { ...s0.walls, [target]: { wax: 0, scaffolds: 0 } }, levels: { [target]: { level: 2, work: 40 } }, orders: { ...s0.orders, keep: 0 } };
-    const flight = 2 * distance(LILITH, heartOf(LILITH), target);
-    const lost = played(s, 240 + flight - 1);
-    expect(lost.map.cells[target]!.side).toBe('shell');
-    expect(lost.map.cells[target]!.hold.toNumber()).toBeCloseTo(fullShellHold(LILITH, target).toNumber() * 0.5, 6);
-    expect(lost.walls[target]).toBeUndefined();
-    expect(lost.levels[target]!.level).toBe(2);
+  it('a husk that finds a wall takes it and dies: the cell keeps the rest of its wax', () => {
+    const s = due(walled(onFront(), 2), 1);
+    const takes = huskTakes(SURGES, unrest(s));
+    const [target] = byWax(LILITH, s.map.cells, s.wax);
+    const later = played(s, flight(target!));
+    expect(later.map.cells[target!]!.side).toBe('hive');
+    expect(later.wax[target!]).toBeCloseTo(takes, 6);
+    expect(later.hive.tally.husksDied).toBeGreaterThanOrEqual(1);
+    expect(later.hive.cellsLost).toBe(0);
+  });
+
+  it('a husk that finds none takes the cell: the shell’s at half its full hold, its wax gone, and half its levels lost', () => {
+    const s0 = due(onFront(), 1);
+    const [target] = byWax(LILITH, s0.map.cells, s0.wax);
+    const s = { ...s0, wax: { [target!]: huskTakes(SURGES, unrest(s0)) - 1 }, levels: { [target!]: { level: 7, work: 40 } } };
+    const order = byWax(LILITH, s.map.cells, s.wax);
+    // Struck last of the surge's, so enough of the front is bare for it to be among them only when the surge is that large.
+    const only = { ...s, wax: { ...Object.fromEntries(order.map((k) => [k, 1e6])), [target!]: s.wax[target!]! } };
+    const lost = played(only, flight(target!));
+    expect(lost.map.cells[target!]!.side).toBe('shell');
+    expect(lost.map.cells[target!]!.hold.toNumber()).toBeCloseTo(fullShellHold(LILITH, target!).toNumber() * 0.5, 6);
+    expect(lost.wax[target!]).toBeUndefined();
+    expect(lost.levels[target!]).toEqual({ level: 3, work: 0 });
     expect(lost.hive.cellsLost).toBe(1);
     expect(lost.hive.lost).toBe(lost.hive.played);
+    expect(lost.hive.tally.lostTo).toEqual({ [target!]: 1 });
   });
 
-  it('never strikes the Heart: with no other cell of the front, a husk dies', () => {
-    const s0 = initialState(5, 'lilith');
-    // Every cell beside the Heart hers again, set by hand: the Heart alone is the hive's.
-    const cells = Object.fromEntries(Object.entries(s0.map.cells).map(([k, c]) => [k, k === HEART ? c : { ...c, side: 'shell' as const }]));
-    const s = { ...s0, map: { ...s0.map, cells }, walls: {} };
-    const later = played(s, 600);
-    expect(later.map.cells[HEART]!.side).toBe('hive');
+  it('a husk whose cell is the shell’s again when it arrives strikes nothing', () => {
+    const s = due(onFront(), 1);
+    const sent = played(s, 1);
+    const { target, left } = sent.husks.flying[0]!;
+    const gone = { ...sent, map: { ...sent.map, cells: { ...sent.map.cells, [target]: { ...sent.map.cells[target]!, side: 'shell' as const } } }, husks: { ...sent.husks, flying: [sent.husks.flying[0]!] } };
+    const later = played(gone, left);
     expect(later.husks.flying).toEqual([]);
+    expect(later.hive.tally.husksCame).toBe(0);
     expect(later.hive.cellsLost).toBe(0);
   });
 
-  it('on Propylaia, none: no walls, no husk in ten hours, and every worker makes honey', () => {
-    const s = initialState(5);
-    expect(s.walls).toEqual({});
-    const later = played(s, 10 * 3600);
+  it('stop once the shell’s heart has fallen', () => {
+    const s = due(onFront(), 1);
+    const heart = heartOf(LILITH);
+    const fallen = { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' as const } } } };
+    expect(played(fallen, 600).husks.flying).toEqual([]);
+    expect(frontWalls(fallen)).toEqual([]);
+  });
+
+  it('on Propylaia, none: no surge in ten hours, and no wax', () => {
+    // Nothing marked, so the hive stays on the shell after its fall.
+    const later = played(initialState(5), 10 * 3600);
     expect(later.husks.flying).toEqual([]);
-    expect(later.walls).toEqual({});
+    expect(later.wax).toEqual({});
     expect(later.hive.cellsLost).toBe(0);
-    expect(layingNow(later)).toEqual([]);
+    expect(later.hive.tally.surges).toBe(0);
   });
 });

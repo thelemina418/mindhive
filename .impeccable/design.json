@@ -35,20 +35,7 @@
           "oklch(95% 0.137 37)"
         ],
         "dark": "#e0603a",
-        "note": "The bees and the Heart; the soldiers' and the champions' mark and the soldiers' fill in the panel."
-      },
-      "nurse": {
-        "role": "primary",
-        "displayName": "The nurses' salmon",
-        "canonical": "#f2a7a0",
-        "note": "The nurses' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). A light fill, as honey is, with the dark mark on it. The same on both sheets."
-      },
-      "builder": {
-        "role": "primary",
-        "displayName": "The builders' umber",
-        "canonical": "#8c6c3c",
-        "dark": "#957546",
-        "note": "The builders' fill and mark in the panel, the caste mix and the strip, off the map alone (#412). Stands 3:1 off both sheets."
+        "note": "The bees and the Heart."
       },
       "ground": {
         "role": "neutral",
@@ -101,6 +88,18 @@
         "dark": "#a69e8c",
         "note": "Captions, effects, what is unavailable."
       },
+      "hero-warrior": {
+        "role": "tertiary",
+        "displayName": "The Warrior's red",
+        "canonical": "#c23c34",
+        "note": "The ground of the Warrior's portrait, and of the Hero's cell at the panel's head (#609). Never on the map. The same on both sheets."
+      },
+      "hero-matriarch": {
+        "role": "tertiary",
+        "displayName": "The Matriarch's cream",
+        "canonical": "#f6e4b4",
+        "note": "The ground of the Matriarch's portrait, and of the Hero's cell at the panel's head (#609). Never on the map. The same on both sheets."
+      },
       "on-honey": {
         "role": "neutral",
         "displayName": "On honey",
@@ -117,7 +116,7 @@
         ],
         "note": "A mark drawn on the hive's honey."
       },
-      "on-her": {
+      "on-shell": {
         "role": "neutral",
         "displayName": "On her ground",
         "canonical": "#f4efe2",
@@ -344,20 +343,20 @@
       "planet-saturn": {
         "role": "tertiary",
         "displayName": "Saturn's hue",
-        "canonical": "#5b59a6",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#6d5fb1",
+        "note": "The chandlers' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-jupiter": {
         "role": "tertiary",
         "displayName": "Jupiter's hue",
-        "canonical": "#2f6fd0",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#3f87e6",
+        "note": "The builders' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-mars": {
         "role": "tertiary",
         "displayName": "Mars's hue",
-        "canonical": "#c2343a",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#c5363c",
+        "note": "The soldiers' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-sun": {
         "role": "tertiary",
@@ -369,25 +368,25 @@
         "role": "tertiary",
         "displayName": "Venus's hue",
         "canonical": "#2f9a5c",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "note": "The nurses' fill and mark in the panel and on the strip (#497), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-mercury": {
         "role": "tertiary",
         "displayName": "Mercury's hue",
-        "canonical": "#e2752b",
-        "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
+        "canonical": "#d9671e",
+        "note": "The scouts' fill and mark in the panel and on the strip (#485), and in the Almanac the planet's focus time. Never on the map. The same on both sheets."
       },
       "planet-moon": {
         "role": "tertiary",
         "displayName": "Moon's hue",
-        "canonical": "#a3a6cc",
+        "canonical": "#a7a9ca",
         "note": "The Almanac's alone: a planet's focus time, its bars, its blocks. Never on the map. The same on both sheets."
       }
     },
     "typographyMeta": {
       "figure": {
         "displayName": "Ledger figure",
-        "purpose": "Honey and bees on the top strip, the Almanac's totals, the bivouac's royal jelly, a report's header."
+        "purpose": "Honey and bees on the top strip, the Almanac's totals, the Tree's royal jelly, a report's header."
       },
       "clock": {
         "displayName": "Clock",
@@ -432,7 +431,7 @@
       {
         "name": "lean",
         "value": "6s a wave, eased both ways, continuous; each soldier 0.45s after the one beside it",
-        "purpose": "Simulation: while the hive plays, a soldier in a line, or a harrier, leans across its edge and back, one after another down the line, so it ripples. Champions keep still."
+        "purpose": "Simulation: while the hive plays, a soldier in a line leans across its edge and back, one after another down the line, so it ripples."
       },
       {
         "name": "bob",
@@ -447,7 +446,7 @@
       {
         "name": "pause",
         "value": "holds every wave where it is",
-        "purpose": "A paused session freezes the bees' waves; tending and the bivouac are still."
+        "purpose": "A paused session freezes the bees' waves; tending and the Tree are still."
       },
       {
         "name": "hatched",
@@ -563,7 +562,7 @@
       "kind": "card",
       "refersTo": "inspector",
       "description": "The one box on the sheet: a card with a plate in the side's colour holding the side's symbol, a heading that leads with what the cell is, one lead over a bar, then at most four facts on a line.",
-      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Rally</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
+      "html": "<section class=\"ds-insp\"><h3>Deposit ×8 · Lilith’s · depth 4 <button>Beeline</button></h3><dl><dt>Hold</dt><dd>320 of 400</dd><dt>Struck by</dt><dd>30 soldiers</dd><dt>Falls in</dt><dd>1:12</dd></dl></section>",
       "css": ".ds-insp { --g:#f4efe2;--i:#22201c;--s:#5e584c;--h:#e8a316;--p:#d9542b; font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Jost', 'Century Gothic', sans-serif; font-variant-numeric: tabular-nums lining-nums; color: var(--i); background: var(--g); } .ds-insp { width: 32rem; max-width: 100%; height: 8rem; box-sizing: border-box; padding: 0.375rem 0.875rem 0.375rem 1.375rem; border: 1.5px solid var(--i); border-radius: 3px; box-shadow: inset 0.5rem 0 0 #a74696; font-size: 0.875rem; line-height: 1.25rem; } .ds-insp h3 { display: flex; justify-content: space-between; margin: 0; font-size: 0.9375rem; font-weight: 500; } .ds-insp button { font: inherit; font-size: 0.8125rem; padding: 0 0.5rem; background: transparent; color: var(--i); border: 1.5px solid var(--i); border-radius: 3px; } .ds-insp dl { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 0 0.75rem; margin: 0.25rem 0 0; } .ds-insp dt { color: var(--s); } .ds-insp dd { margin: 0; font-weight: 600; }"
     },
     {
@@ -593,11 +592,11 @@
   ],
   "narrative": {
     "northStar": "The Dance Floor",
-    "overview": "The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. It is a diagram of a hive at work, and it is read as one. The sheet is pale paper with dark ink; the player may turn it to a dark sheet, and every mark is drawn to read on both.\n\nColour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.\n\nThe map is read at a glance during a focus session, so it writes almost nothing: four numbers, and every other reading a mark with its own shape. Every motion on it is something happening: the soldiers striking an edge lean across it in a slow wave, a builder bobs where work lands, a worker swells and settles as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.\n\nCopy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.",
+    "overview": "The game is drawn the way bee researchers drew a hive: a plain matte sheet, dark ink rules, every bee a dot of paint, every reading a ruled line or a ring, a dotted path for whatever travels, a loose pencil ring for whatever is pointed at. It is a diagram of a hive at work, and it is read as one. The sheet is pale paper with dark ink; the player may turn it to a dark sheet, and every mark is drawn to read on both.\n\nColour names a side and nothing else. Honey and paint are the hive's. Each shell has her own cold hue and her own sigil, an original drawing for the game. Nothing else on screen takes a hue, except that honey fills the one control that is on for the session. One sans serif sets every word. Planets are known by symbol.\n\nThe map is read at a glance during a focus session, so it writes almost nothing: three numbers, and every other reading a mark with its own shape. Every motion on it is something happening: the soldiers striking an edge lean across it in a slow wave, a builder bobs where work lands, a worker swells and settles as honey is made, a cell won turns honey from the edge it was struck across. Nothing moves for decoration. Playful stops short of characters: no faces, no mascots, no scenery.\n\nCopy is dry readout, `name · number · effect`. The mystical voice lives in names and symbols (☉ ☽ ☿ ♀, Lilith) and never in sentences. Nothing is explained on hover: pointing previews in the fixed Inspector, and the Grimoire explains each mark once, on the page of the thing it marks.",
     "keyCharacteristics": [
       "One sheet, light by default, dark by choice; the same drawing on both.",
       "Hue means side: honey and paint for the hive, one cold hue for the shell on the map.",
-      "Every reading on the map is a mark with its own shape; four numbers are written and no others.",
+      "Every reading on the map is a mark with its own shape; three numbers are written and no others.",
       "Rules divide and captions name; the panel is rows of marks and bars; the one boxed region is the Inspector's card.",
       "A control's state differs by more than colour: outline, fill, ring.",
       "Nothing shifts, nothing moves without a cause, and nothing floats over the map."
@@ -605,7 +604,7 @@
     "rules": [
       {
         "name": "The Side Rule",
-        "body": "On the map and the hive screen, hue means side and nothing else; the Almanac alone adds the planets' hues. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
+        "body": "On the map and the hive screen, hue means side; the planets' hues are drawn only off the map, on the castes and in the Almanac. Warm is the hive's: honey and paint. A cold hue is the shell's, hers alone. Hue is never used for state, emphasis or warning. Off the map a hue is still a side's: honey on the session's control, under the open screen, in honey's mark, on a cell won on the session's line and on the Almanac's 30 days, the time the hive is fed; paint and honey as the castes' marks and fills; the side's colour on the Inspector's plate; her hue on a cell lost. The Almanac draws each planet's focus time flat in that planet's own hue (`planet-<id>`), its symbol beside it; never on the map. Hue is never the only signal: every hued thing also differs in shape or mark (a caste's fill is also plain, hatched or dotted; a cell won is a bar over the line and one lost a wedge under it), and the Inspector names the side in words (`Lilith’s · depth 5`).",
         "section": "colors"
       },
       {
@@ -625,7 +624,7 @@
       },
       {
         "name": "The No-Shift Rule",
-        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width (empty in the bivouac); the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
+        "body": "Nothing on the hive screen changes size or position when a number, a mode or a selection changes, or a group is disclosed: fixed slots, never rows that come and go. The strip is one height in every mode; each ledger slot keeps its width; the session's control is one box whatever it holds; the Inspector is always there at one size, blank with nothing selected; the panel keeps every row in its place through tending, focus and a breather, a control that is gone leaving its room; a group disclosed takes its place at its turn in the order and never above one already shown; a report owed is a modal over the whole screen and pushes nothing. `npm run measure -- --layout` guards it.",
         "section": "layout"
       },
       {
@@ -634,13 +633,13 @@
         "section": "layout"
       },
       {
-        "name": "The Four Numbers Rule",
-        "body": "Nothing is written over a cell but a number, and four numbers are drawn and no others: warmth, on the hive's cells of the front; the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against how many may, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than may; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.",
+        "name": "The Three Numbers Rule",
+        "body": "Nothing is written over a cell but a number, and three numbers are drawn and no others: the time left, in a struck cell, only while it is falling, as `M:SS` under 100 minutes and in whole hours from there (`12h`; the Inspector gives it to the second); soldiers striking against the edge's places, on a disc of the sheet just inside her cell behind an edge, only where soldiers strike across it and fewer than it has places for; the time to her next husk, at the foot of her heart, when she sends husks. `src/ui/map-numbers.test.tsx` guards it.",
         "section": "components"
       },
       {
         "name": "The Channel Rule",
-        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a site, an elite, a heart, the rally marker's pennant), its number below the middle, pips at its foot, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines, and the champions stand in the line of the edge from their post into the cell the aim leads to. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is pips and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
+        "body": "One reading, one mark, one place. Every cell keeps the same places: drops at its head, its own mark in the middle (a building, a demon, a heart, the beeline's pennant), its number below the middle, its level at its foot, clear of its walls, walls on its sides. Soldiers stand at the edge they strike across, on the hive's side of it and facing in, a line an edge: a cell striking two cells has two lines. Soldiers with nothing to strike, workers, builders and nurses keep the middle, in the room the lines leave, or stand beside a mark that is there. An edge's count stands just inside her cell: behind the middle of an edge at her cell's side, and in her cell's corner across a slanted edge, its rim on the seam, so it is clear of her drops and of the widest time written in her cell. A cell's level is counted like change, a dot for one, a pill for five, a hexagon for ten, a ringed one for fifty, and a building's level is bars, so neither is taken for the walls on a cell's sides. A mark keeps one size and one place through tending, focus and a breather.",
         "section": "components"
       },
       {
@@ -650,7 +649,7 @@
       },
       {
         "name": "The Tier Rule",
-        "body": "Bees are counted like change: a mark for each hundred, ten and one of a caste at a post, three to a row like dice pips where the cell has room; a champion each singly. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`src/ui/stacks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow, which is how a soldier that harries is drawn. A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.",
+        "body": "Bees are counted like change: a mark for each one, five, ten, fifty, a hundred and on up in fives and tens without end, of a caste at a post, at most five sizes to a count, so a billion bees draw as few marks as a thousand (#476), three to a row like dice pips where the cell has room. In the middle of a cell the castes' blocks stand side by side in one order, or in two bands when that fits larger, and beside a mark in the middle one block under another. A line at an edge is one rank, or two when one would be drawn too small. A stack or a line too large for its room is drawn smaller, every mark of it by the same amount, so no mark covers another; one that would fall under half size leaves out its small change, each caste's ones and then its tens (`src/ui/stacks.ts`). The Inspector and the panel give the exact counts. Over the Heart a bee is honey, since paint on paint would read hollow. A mark keeps its identity (`src/ui/marks.ts`): it travels to a new post along held ground at about a cell a second and never jumps.",
         "section": "components"
       },
       {
@@ -660,12 +659,12 @@
       },
       {
         "name": "The Motion Rule",
-        "body": "Every motion is something happening, and none pulls the eye; nothing moves for decoration. *Simulation*: bee marks travel between posts at about a cell a second. At its post, while the hive plays (a focus session or a breather), a mark whose bees are at work moves in one continuous, slow wave, eased both ways (ADR 0026; `src/ui/work.ts`): a soldier in a line, or a harrier, leans across its edge and back (6 s a wave), champions standing still over the line; a builder bobs on the cell where work lands (3.2 s); a worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s). Each soldier in a line leans in a beat (0.45 s) after the one beside it, so the line ripples; the rest start by their place along one diagonal of the map, so the workers roll across the hive. Nothing restarts on a step. Champions, idle soldiers and builders, travelling marks, tending, the bivouac and a shell fallen (#400) are still, and a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, following the clock and not the step, and as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s), held by a pause (`src/ui/NextBee.tsx`). *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, glow or flash. Under reduced motion each is still, or an instant swap.",
+        "body": "Every motion is something happening, and none pulls the eye; nothing moves for decoration. *Simulation*: bee marks travel between posts at about a cell a second. At its post, while the hive plays (a focus session or a breather), a mark whose bees are at work moves in one continuous, slow wave, eased both ways (ADR 0026; `src/ui/work.ts`): a soldier in a line leans across its edge and back (6 s a wave); a builder bobs on the cell where work lands (3.2 s); a worker on a cell making honey, and a nurse while bees hatch, swells and settles (6 s). Each soldier in a line leans in a beat (0.45 s) after the one beside it, so the line ripples; the rest start by their place along one diagonal of the map, so the workers roll across the hive. Nothing restarts on a step. Idle soldiers and builders, travelling marks, tending, the Tree and a shell fallen (#400) are still, and a pause holds each wave where it is. The next bee grows at the Heart as a faint fill rising inside its ring, following the clock and not the step, and as one hatches a bee rises out of the ring and fades (2.8 s, once; none where bees hatch quicker than one in 4 s), held by a pause (`src/ui/NextBee.tsx`). *Change*: one short mark for a change on the map, under 600 ms and never looping: a cell won turns honey from the edge it was struck across (520 ms) and one ring in honey goes out (560 ms); a cell lost drains to her hue from the edge nearest her heart (520 ms); a building rises (480 ms) or is lost (540 ms); her heart falls, a ring widening (560 ms) as her sigil sinks (540 ms). *Response*: a struck cell's line grows or shrinks along the hexagon (400 ms); a pencil ring is drawn on (180 ms on the map, 160 ms round a control or a row); `Fit` glides (200 ms). Things arrive easing out; only what sinks or is lost eases in. No shimmer, glow or flash. Under reduced motion each is still, or an instant swap.",
         "section": "components"
       },
       {
         "name": "The Row Rule",
-        "body": "One grammar for the four groups. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 40% · 46 · strike 2.8/s · the front can use 46`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
+        "body": "One grammar for every group. A row is five places on one line: its mark (1.125rem), its name with a small tag after it (5.5rem), a bar, its count (4.5rem) and its steps (4.75rem), in columns every row shares, so the names, the bars and the counts each read down the panel and an absent control leaves its place empty. A row says in its accessible name what its marks show, as a readout (`Soldiers · 7 · room 14 · wanted All`). A row with no bar keeps the mark's and the name's places and lays the rest out its own way.",
         "section": "components"
       },
       {

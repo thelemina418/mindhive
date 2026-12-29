@@ -3,7 +3,7 @@
  * at the breather's rate, `breatherRate`) and its end, by itself or early. Breather time is
  * trusted and credits no focus time. Pure.
  */
-import { breatherRate } from './blessings';
+import { breatherRate } from './rates';
 import { play } from './play';
 import { reportStart } from './report';
 import { session, type BreatherEntry, type GameState } from './state';
@@ -18,7 +18,7 @@ export const breatherLength = (state: GameState): number | null => state.banked;
 export function takeBreather(state: GameState, at: number): GameState {
   const length = breatherLength(state);
   if (length === null) return state;
-  return { ...state, session: session('breather', at, null, null, reportStart(state)), breather: { length, elapsed: 0 }, banked: null, report: null };
+  return { ...state, session: session('breather', at, { from: reportStart(state) }), breather: { length, elapsed: 0 }, banked: null, report: null };
 }
 
 /** Skips the banked breather: it is forfeited, and tending goes on. */
@@ -37,13 +37,13 @@ export function endBreather(state: GameState, at: number): GameState {
   const b = state.breather;
   if (state.session.mode !== 'breather' || !b) return state;
   const result: BreatherEntry = { kind: 'breather', at, seconds: b.elapsed };
-  const from = state.session.from;
-  return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from } : result, history: [...state.history, result] };
+  const { from, half } = state.session;
+  return { ...state, session: session('tending', at), breather: null, report: from ? { ...result, from, ...(half ? { half } : {}) } : result, history: [...state.history, result] };
 }
 
-/** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, with ☽'s blessing). */
+/** Runs the breather for `seconds`: the hive plays at the breather's rate (`breatherRate`, fixed; Corona and Examen slow the shell's husks, `huskPace`). */
 export function breathe(state: GameState, seconds: number): GameState {
   const b = state.breather;
   if (!b) return state;
-  return { ...play(state, seconds * breatherRate(state)), breather: { ...b, elapsed: b.elapsed + seconds } };
+  return { ...play(state, seconds * breatherRate()), breather: { ...b, elapsed: b.elapsed + seconds } };
 }

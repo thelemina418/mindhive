@@ -1,51 +1,37 @@
 /**
- * Propylaia against a player that tends (review of #338; spec 06, As played):
- * a scripted player keeps the caste mix a new game starts with, its builders
- * building up and its soldiers at 40% kept to what the front can use; each
- * tending it buys every allowance point the honey covers and places the next
- * kind of its list (an armoury, a nursery, a lodge and a comb, in turn) where
- * the plain player would (`siteFor`), then spends the rest of the honey on
- * the cheapest strength level, again and again. It plays sessions of 25
- * minutes until her heart falls. The author's target is about 1:20 played,
- * within 1:10 to 1:45; this test reports the time and does not tune to it.
+ * Propylaia against a player that tends (review of #338; spec 06, As played;
+ * spec 09, Buildings): a scripted player keeps the orders a new game starts
+ * with, all the bees of each caste its buildings have room for and nothing in
+ * the training queue; each tending it raises the cheapest building's level
+ * the honey covers, again and again. It plays sessions of 25 minutes until
+ * the shell's heart falls. The author's target is about 1:20 played, within 1:10 to
+ * 1:45; this test reports the time and does not tune to it (#477 does).
  */
 import { describe, expect, it } from 'vitest';
-import { advanceTo, allowance, fallen, initialState, permits, points, pointsUsed, type BuildingKind, type GameState } from './engine';
+import { advanceTo, fallen, initialState, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { act, affordable, backToTending } from '../pace/cycle';
-import { siteFor } from '../pace/sites';
 
 const SESSION_MS = 25 * 60_000;
 const MAX_SESSIONS = 12;
-const LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge', 'comb'];
 
-/** The tending at `at`: every point the honey covers bought, the list's next kinds placed on the points free, the rest on strength. */
-function tendAll(state: GameState, at: number): GameState {
+/** One tending: the cheapest level the honey covers raised, until it covers none. */
+function tendAll(state: GameState): GameState {
   for (;;) {
-    while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
-    const placed = Object.keys(state.buildings).length + Object.keys(state.sites).length;
-    const kind = LIST[placed % LIST.length]!;
-    const free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
-    if (points(kind) > free) break;
-    const cell = siteFor(state, kind);
-    if (cell === null) break;
-    state = act(state, { type: 'place', kind, cell, at });
-  }
-  for (;;) {
-    const level = affordable(state).find((p) => p.what !== 'point');
+    const [level] = affordable(state);
     if (level === undefined) return state;
     state = act(state, level.action);
   }
 }
 
-/** A new game on Propylaia (seed 5), its Opening seen and a habit made, tended and played in 25-minute sessions until she falls or `MAX_SESSIONS` are played. */
+/** A new game on Propylaia (seed 5), its Opening seen and a habit made, tended and played in 25-minute sessions until it falls or `MAX_SESSIONS` are played. */
 function run(): { fellAt: number | null; sessions: number; state: GameState } {
   let state = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
   let at = 0;
   let sessions = 0;
   for (; sessions < MAX_SESSIONS && !fallen(state); sessions++) {
-    state = tendAll(state, at);
-    state = act(state, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
+    state = tendAll(state);
+    state = act(state, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at });
     state = advanceTo(state, at + SESSION_MS);
     at = state.clock!;
     state = backToTending(act(state, { type: 'endFocus', at }), at);
@@ -56,11 +42,11 @@ function run(): { fellAt: number | null; sessions: number; state: GameState } {
 const clock = (s: number) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 describe('Propylaia taken by a player that tends (spec 06, As played; review of #338)', () => {
-  it('falls, and reports its time against the target of about 1:20 (1:10 to 1:45)', () => {
+  it('falls within the target of about 1:20 (1:10 to 1:45), and reports its time', () => {
     const { fellAt, sessions, state } = run();
     // Written to stderr so a local run shows the figure the review asks for.
-    process.stderr.write(`tended Propylaia: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.strength)} · ${JSON.stringify(state.buildings)}\n`);
-    // Played (seed 5): 1:35:21 in its 4th session, against the untended player's 4:20:42 (`propylaia-played.test.ts`): within the band, past its 1:20.
+    process.stderr.write(`tended The Gate: falls ${fellAt === null ? 'never' : clock(fellAt)} · ${sessions} sessions · ${JSON.stringify(state.buildings)}\n`);
+    // Played (seed 5): 1:15:42 in its 4th session (#477, the shell's numbers and an attempt's start). It was 1:39:03 on #476's, and 2:28:34 before cells rose without end (#476), 2:07:09 before the levers (#475), and 1:35:21 before #474.
     expect(fallen(state)).toBe(true);
     expect(fellAt).toBeGreaterThanOrEqual((70 / 60) * 3600);
     expect(fellAt).toBeLessThanOrEqual(1.75 * 3600);

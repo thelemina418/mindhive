@@ -10,7 +10,7 @@
  * Each cell that changes hands while the session runs drops a tick on it
  * where the run then stood (ADR 0025, Won and lost; `sessionTicks`, read from
  * the save, so a reload keeps them): a cell
- * won an upright bar in honey above the line, a cell lost a wedge in her hue
+ * won an upright bar in honey above the line, a cell lost a wedge in the shell's hue
  * hanging below it, so side is read from place and shape as well as colour.
  * A tick that keeps its cell points to it (`SessionTicks`, #400): pointed
  * at, focused or tapped, its cell is ringed on the map (`tickCell`).
@@ -18,17 +18,18 @@
  * each beside the mark its ticks are drawn with, so the count is the ticks'
  * legend too; in tending the row is kept, empty (#400). The line itself is
  * the progress bar (`.meter`), and its spoken value counts them. `Named` is the line under the map
- * that names a deposit, an elite or a heart taken or lost, for about four
+ * that names a deposit, a demon or a heart taken or lost, for about four
  * seconds, with the same mark; it is announced politely. Once the shell's
  * heart is taken it holds `<Shell>’s heart is taken` until the swarm, and
  * the session's line marks the moment of the fall with the heart's own mark,
  * a ring round a dot, on the line where the run then stood (`sessionFall`; #400).
  */
-import { fallen, pastPlanSeconds, plannedBegin, sessionCells, sessionFall, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
+import { isBanished, fallen, pastPlanSeconds, plannedBegin, sessionCells, sessionFall, sessionRun, sessionTicks, shellOf, type GameState } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { inSession } from './MarkRow';
 import { ruledSeconds, type Named as NamedChange } from './happenings';
 import { lookOf } from './sigils';
-import { ChangeMark, SessionTicks } from './SessionTicks';
+import { ChangeMark, placedAt, SessionTicks } from './SessionTicks';
 import type { Signal } from '@preact/signals';
 
 export { ChangeMark };
@@ -41,16 +42,22 @@ const count = (n: number, word: string): string => `${n} ${n === 1 ? 'cell' : 'c
  * a screen reader hears what it comes to hold; empty, it draws nothing and
  * takes no room.
  */
-export function Named({ state, named }: { state: GameState; named: NamedChange | null }) {
+export function Named({ state, named, onTree }: { state: GameState; named: NamedChange | null; onTree?: () => void }) {
   const shell = shellOf(state);
-  // Once her heart is taken the line holds the fall, not a change: nothing more plays until the swarm (#400).
+  // Once the shell's heart is taken the line holds the fall, not a change: nothing more plays until the swarm (#400).
   const fell = fallen(state);
   return (
-    <p class="named" role="status" aria-live="polite" data-named={fell ? 'fallen' : named ? (named.won ? 'won' : 'lost') : undefined} style={{ '--her': lookOf(shell).hue }}>
+    <p class="named" role="status" aria-live="polite" data-named={fell ? 'fallen' : named ? (named.won ? 'won' : 'lost') : undefined} style={{ '--shell': lookOf(shell).hue }}>
       {fell ? (
         <span key={`fell ${shell.id}`} class="named-line">
           <FallMark />
-          {`${shell.name}’s heart is taken`}
+          {isBanished(shell)}
+          {/* The swarm is on the Tree, and by hand (#577). */}
+          {!inSession(state) && (
+            <button type="button" onClick={onTree}>
+              To the plan
+            </button>
+          )}
         </span>
       ) : (
         named && (
@@ -76,7 +83,7 @@ export function FallMark() {
 
 /** The minutes between two ticks, for a length of `minutes`: the first of these steps that leaves at most 24 gaps. */
 const STEPS = [1, 5, 10, 15, 30, 60];
-const gaps = (minutes: number): number => minutes / (STEPS.find((step) => minutes / step <= 24) ?? 60);
+export const gaps = (minutes: number): number => minutes / (STEPS.find((step) => minutes / step <= 24) ?? 60);
 
 /** The length the line is ruled for, in minutes: the session's, the breather's, or in tending the plan's; null for untimed or none. */
 function ruledFor(s: GameState): number | null {
@@ -100,7 +107,7 @@ export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell
   const over = ruledSeconds(s);
   const fell = sessionFall(s);
   return (
-    <div class="session-line" data-mode={mode} data-overrun={overrun || undefined} style={{ '--her': lookOf(shellOf(s)).hue }}>
+    <div class="session-line" data-mode={mode} data-overrun={overrun || undefined} style={{ '--shell': lookOf(shellOf(s)).hue }}>
       <span class="name" aria-hidden="true">
         {name}
       </span>
@@ -118,7 +125,7 @@ export function SessionLine({ state: s, tickCell }: { state: GameState; tickCell
         </span>
         <SessionTicks ticks={ticks} over={over} tickCell={tickCell} />
         {fell !== null && (
-          <span class="fall" style={{ left: `${(Math.min(1, fell / over) * 100).toFixed(2)}%` }}>
+          <span class="fall" style={placedAt(fell / over)}>
             <FallMark />
           </span>
         )}

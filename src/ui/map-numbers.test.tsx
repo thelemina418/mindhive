@@ -1,20 +1,18 @@
 // @vitest-environment happy-dom
 /**
  * The map's words (ADR 0024; `DESIGN.md`, the map; #367):
- * nothing is written over a cell except a number, and four numbers are
- * drawn and no others: warmth on the hive's cells of the front, the time
- * left in a struck cell that is falling, soldiers striking against how many
- * may on an edge that is not full, and the time to her next husk in her
- * heart. Every other reading is a mark, and each cell's accessible name
+ * nothing is written over a cell except a number, and two numbers are
+ * drawn and no others: the time left in a struck cell that is falling,
+ * and soldiers striking against the places of an edge that is not full. Every other reading is a mark, and each cell's accessible name
  * still says them all.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
-import { advance, initialState, type GameState } from '../engine/engine';
+import { advance, unrestReadout, initialState, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { broodOf, LILITH_HEART } from '../engine/ground.test-helper';
+import { armed, alsoHeld, army, broodOf, crafted, LILITH_HEART, trained } from '../engine/ground.test-helper';
 
 function draw(state: GameState) {
   const root = document.createElement('div');
@@ -33,11 +31,9 @@ function draw(state: GameState) {
   return root;
 }
 
-/** The four numbers, each by its class and the form it is written in. */
+/** The two numbers, each by its class and the form it is written in. */
 const NUMBERS: readonly (readonly [string, RegExp])[] = [
-  ['warmth', /^[01]\.\d\d$/],
-  ['falls', /^(\d{1,2}:\d\d|\d+h)$/],
-  ['due', /^\d+:\d\d$/],
+  ['falls', /^(\d{1,3}|\d\dm|\d+h)$/],
   ['edge', /^\d+\/\d+$/],
 ];
 
@@ -50,21 +46,19 @@ function texts(root: Element): string[] {
   });
 }
 
-const withBrood = (state: GameState, bees: number): GameState => ({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
+/** `state` with that many bees, two in five of them soldiers, as many as the front can use. */
+const withBrood = (state: GameState, bees: number): GameState => army({ ...state, hive: { ...state.hive, ...broodOf(bees) } });
 
-/** Lilith mid-attempt, by hand: a chandlery at level 3, walls full, filling and short, champions, a site ahead, the rally marker, and a husk in flight. */
+/** Lilith mid-attempt, by hand, the Armoury's Queen power held: 1,1, 0,2 and 2,-2 held past the Heart's ring, walls whole, being laid and short of one, a beeline, and a husk in flight. */
 function lilithMidAttempt(): GameState {
-  const s = initialState(5, 'lilith');
+  const s = trained(withBrood(armed(alsoHeld(initialState(5, 'lilith'), '1,1', '0,2', '2,-2')), 40), { nurses: 0, builders: 2, soldiers: 9, chandlers: 1 });
+  const { takes } = unrestReadout(s)!;
   return {
     ...s,
-    hive: { ...s.hive, brood: 15, builders: 2, nurses: 0, champions: 1 },
-    levels: { '1,0': { level: 2, work: 0 }, '0,1': { level: 3, work: 0 } },
-    buildings: { '1,-1': 'chandlery' },
-    buildingLevels: { '1,-1': { level: 3, work: 0 } },
-    sites: { '2,0': 'armoury' },
-    walls: { '1,0': { wax: 600, scaffolds: 6 }, '0,1': { wax: 255, scaffolds: 3 }, '1,-1': { wax: 60, scaffolds: 1 } },
-    husks: { next: 42, flying: [{ target: '1,-1', left: 9 }] },
-    orders: { ...s.orders, rally: '2,-1' },
+    levels: { '1,1': { level: 2, work: 0 }, '0,2': { level: 3, work: 0 } },
+    wax: { '1,1': 3 * takes, '0,2': 1.55 * takes, '2,-2': 0.6 * takes },
+    husks: { next: 42, flying: [{ target: '2,-2', left: 9 }], demons: {} },
+    orders: { ...s.orders, aim: 'beeline', beeline: { cells: ['2,-1'], was: 'wide' } },
   };
 }
 
@@ -72,37 +66,35 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('nothing but the four numbers is text on the map (#367)', () => {
-  it('on Propylaia from the first tending: warmth, and the time left where a cell is falling', () => {
-    const drawn = texts(draw(initialState(3)));
+describe('nothing but the two numbers is text on the map (#367)', () => {
+  it('on Propylaia from the first tending: the time left where a cell is falling', () => {
+    const drawn = texts(draw(withBrood(initialState(3), 12)));
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    // Three cells of the hive's on the front, one cell falling; Propylaia sends no husks, so her heart carries no time.
-    expect(drawn.sort()).toEqual(['falls', 'warmth', 'warmth', 'warmth']);
+    // One cell falling; Propylaia sends no husks, so its heart carries no time.
+    expect(drawn.sort()).toEqual(['falls']);
   });
 
-  it('on Propylaia with an edge not full, and with soldiers harrying', () => {
-    expect(texts(draw(withBrood(initialState(3), 15))).sort()).toEqual(['edge', 'falls', 'warmth', 'warmth', 'warmth']);
-    const pressed = texts(draw(acted(withBrood(initialState(3), 400), { type: 'setOnlyUsable', onlyUsable: false, at: 0 })));
+  it('on Propylaia with an edge not full, and with every edge full', () => {
+    expect(texts(draw(withBrood(initialState(3), 15))).sort()).toEqual(['edge', 'falls']);
+    const pressed = texts(draw(withBrood(initialState(3), 400)));
     expect(pressed.filter((t) => t.startsWith('other'))).toEqual([]);
-    expect(new Set(pressed)).toEqual(new Set(['falls', 'warmth']));
+    expect(new Set(pressed)).toEqual(new Set(['falls']));
   });
 
-  it('on Lilith mid-attempt, with walls, a husk in flight, a chandlery, a site, champions and the rally marker', () => {
+  it('on Lilith mid-attempt, with walls, a husk in flight, and a beeline', () => {
     const root = draw(lilithMidAttempt());
     const drawn = texts(root);
     expect(drawn.filter((t) => t.startsWith('other'))).toEqual([]);
-    expect(new Set(drawn)).toEqual(new Set(['warmth', 'falls', 'due', 'edge']));
-    expect(drawn.filter((t) => t === 'due')).toHaveLength(1);
-    expect(root.querySelector('svg.map .number.due')!.textContent).toBe('0:42');
-    // Her next husk's time is told from her heart's time to fall: her hue, and a husk's dart before it (#418).
-    expect(root.querySelector('svg.map .due .due-dart')).not.toBeNull();
+    expect(new Set(drawn)).toEqual(new Set(['falls', 'edge']));
+    // The shell's unrest and its next surge are the line's over the map, not its heart's (#518).
+    expect(root.querySelector('svg.map .due, svg.map .unrest')).toBeNull();
     // Every mark of the state is there, wordless.
-    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-building="chandlery"]', '[data-site="armoury"]', '[data-rally]', '.bee.champion', '[data-alarm]', '.pip', '.drop']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
+    for (const mark of ['.walls', '.bite', '[data-husk] .dart', '[data-beeline-end]', '[data-beeline]', '.pip', '.corner']) expect(root.querySelector(`svg.map ${mark}`), mark).not.toBeNull();
     expect(root.querySelectorAll('svg.map title, svg.map [title]')).toHaveLength(0);
   });
 
   it('through twenty minutes of play on Lilith, whatever the hive does', () => {
-    let s = acted(initialState(7, 'lilith'), { type: 'seeOpening', at: 0 });
+    let s = acted(withBrood(initialState(7, 'lilith'), 30), { type: 'seeOpening', at: 0 });
     for (let i = 0; i < 6; i++) {
       s = advance(s, 200, 'focus');
       expect(texts(draw(s)).filter((t) => t.startsWith('other')), `after ${(i + 1) * 200} s`).toEqual([]);
@@ -114,23 +106,36 @@ describe('nothing but the four numbers is text on the map (#367)', () => {
 describe('the map’s accessible text says what its marks say (#367)', () => {
   const named = (root: Element, key: string) => root.querySelector(`svg.map [data-cell="${key}"]`)!.getAttribute('aria-label');
 
-  it('names a held cell’s level, warmth, walls, husk, building and bees', () => {
+  it('writes the time before a fallen demon comes back over its mark, and nothing where the ground round it is all held (#623)', () => {
+    const under = (...held: string[]) => {
+      const s = crafted(Object.fromEntries(held.map((k) => [k, { side: 'hive' as const }])));
+      return draw({ ...s, vow: 6, hive: { ...s.hive, returning: { '6,0': 299 } } }).querySelector('svg.map [data-cell="6,0"]')!;
+    };
+    const cell = under('6,0');
+    expect(cell.querySelector('text.falls')!.textContent).toBe('299');
+    expect(cell.querySelector('.demon')).not.toBeNull();
+    expect(cell.getAttribute('aria-label')).toContain('its demon, buer, comes back in 299 s');
+    expect(under('6,0', '7,0', '5,0', '6,1', '6,-1', '7,-1', '5,1').querySelector('text.falls')).toBeNull();
+  });
+
+  it('names a held cell’s level, walls, husk and bees', () => {
     const root = draw(lilithMidAttempt());
-    expect(named(root, '1,0')).toMatch(/^Cell · the hive’s · depth 1 · level 2 · warmth 0\.93 · 6 of 6 walls/);
-    expect(named(root, '0,1')).toContain('2 of 6 walls, a scaffold filling');
-    expect(named(root, '1,-1')).toContain('0 of 6 walls, a scaffold filling · falls to the next husk · a husk flying at it · chandlery, level 3');
+    expect(named(root, '1,1')).toMatch(/^Cell · the hive’s · depth 2 · level 2 · 3 of 3 walls/);
+    expect(named(root, '0,2')).toContain('1 of 3 walls, the next 55% laid');
+    expect(named(root, '2,-2')).toContain('0 of 3 walls, the next 60% laid · falls to the next surge · a husk flying at it');
     expect(named(root, '0,0')).toMatch(/^Heart · depth 0/);
   });
 
-  it('names her cell’s elite, site, rally marker, strike and time left, and her heart’s alarm and next husk', () => {
+  it('names the shell’s cell’s demon, beeline, strike and time left, and its heart’s unrest and next surge', () => {
     const root = draw(lilithMidAttempt());
-    expect(named(root, '2,0')).toContain('site, armoury');
-    expect(named(root, '2,-1')).toContain('the rally marker');
-    expect(named(root, LILITH_HEART)).toBe('Lilith’s heart · depth 17 · alarm 0 of 15 · next husk in 0:42');
+    expect(named(root, '2,-1')).toContain('beeline, cell 1, its end');
+    expect(named(root, LILITH_HEART)).toBe('Galleria’s heart · depth 17 · unrest 1 of 15 · next surge in 0:42');
+    // Under the vow at II the shell's unrest starts 4 higher, and reaches 4 further.
+    expect(named(draw({ ...lilithMidAttempt(), vow: 2 }), LILITH_HEART)).toMatch(/^Galleria’s heart · depth 17 · hold 0% · unrest 5 of 19 · /);
     const struck = [...root.querySelectorAll('svg.map [data-cell][data-struck]')];
     expect(struck.length).toBeGreaterThan(0);
-    for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+:\d\d · soldiers striking \d of \d/);
+    for (const cell of struck) expect(cell.getAttribute('aria-label')).toMatch(/struck, falls in \d+ s · soldiers striking \d of \d/);
     const p = draw(initialState(3));
-    expect(named(p, '4,0')).toBe('Cell · Propylaia’s · depth 4 · elite, stout');
+    expect(named(p, '4,0')).toBe('Cell · the Gate’s · depth 4 · demon, malphas');
   });
 });

@@ -1,0 +1,216 @@
+/* On the Tree, what each ability of the Hero shown does (`HeroPick.tsx`), the Queen's place, and the sheet it opens (`Queen.tsx`; #584). Imported after tree-plan.css. */
+
+/* The abilities side by side (#589), each its icon in its cell, its name with how long it takes to come back, and what it does. */
+.hero-abilities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  column-gap: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero-abilities > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.hero-abilities .hex-cell {
+  --hex: 2.5rem;
+  pointer-events: none;
+}
+
+.hero-abilities li > span:not(.hex-cell) {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+
+.hero-abilities b {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.hero-abilities .back {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.hero-abilities .does {
+  grid-column: 1 / -1;
+  text-wrap: pretty;
+}
+
+/* ---------- The Queen's place: the portrait, the powers as they stand, and the way in. ---------- */
+
+.queen-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.625rem;
+}
+
+.queen-row .portrait {
+  width: 5rem;
+  height: 5.7692rem;
+}
+
+.queen-row ul {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.queen-row li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  color: var(--soft);
+}
+
+.queen-row li .sign-mark {
+  grid-row: span 2;
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--ink);
+}
+
+.queen-row li b {
+  grid-area: 1 / 2;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.queen-row li span {
+  grid-area: 2 / 2;
+}
+
+.queen-row li[data-held] b {
+  color: var(--ink);
+}
+
+/* The way in to a sheet: never honey, for nothing is bought by pressing it (#586). */
+.way-in {
+  flex: none;
+  min-width: 9.5rem;
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.way-in b {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+/* ---------- The Queen's sheet. ---------- */
+
+.queen-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.queen-head .portrait {
+  width: 7rem;
+  height: 8.0769rem;
+}
+
+.queen-sheet .queen-head h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.queen-sheet .queen-head p {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-wrap: pretty;
+}
+
+.queen-sheet .queen-jelly {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.queen-sheet .queen-jelly .goods {
+  width: 2rem;
+  height: 2rem;
+}
+
+.queen-sheet .queen-jelly b {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 2rem;
+}
+
+.queen-sheet > ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queen-sheet .tree-row button:not(:disabled) {
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
+/* The prices end at one edge, so their marks stand in one column (#591). */
+.queen-sheet .tree-row button {
+  text-align: right;
+}
+
+/* Less room: the way in goes under the powers, over the whole width. */
+@container (max-width: 51.99rem) {
+  .queen-row {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+  }
+
+  .queen-row .way-in {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.3125rem 1rem;
+  }
+}
+
+@container (max-width: 34.99rem) {
+  .queen-row ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* A phone: what the hive makes with a power goes under both, over the row's width. */
+@media (max-width: 30rem) {
+  .queen-sheet .power .effect {
+    grid-area: 3 / 1 / 4 / 3;
+    text-align: left;
+  }
+}

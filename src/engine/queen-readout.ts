@@ -1,71 +1,67 @@
 /**
- * The Queen powers as the bivouac's panel reads them (spec 06, Pure
- * readouts): each power's level, what its next level does to the attempt the
- * bivouac will begin, and its price. Read through the rules leaving the
- * bivouac and `play` use (`queen.ts`, `hatchRate`), so `after` is what the
- * attempt then starts with. Pure.
+ * The Queen powers as the Tree reads them (spec 09, What lasts): each named
+ * for its building (`Nursery · hatching ×3`), with what the next level makes
+ * of the lever, what that is on the hive now, and its price. Read through the
+ * rules `play` steps, so `after` is what the next second makes. Pure.
  */
+import { hatchingNow } from './hive';
+import { MAKES, type Per } from './lever-readout';
+import { planetOf, queenGives } from './levers';
 import { gte } from './num';
-import { hatchRate } from './hive';
-import { rateFactor } from './blessings';
-import { fullyHeld, OFFERED, type OfferedPower, POWER_NAMES, powerPrice, startingBrood, startingHoney } from './queen';
-import { TUNING } from './tuning';
-import { vowBrood, vowsNow } from './vows';
-import { NO_STRENGTH, type GameState, type Queen, type QueenPower } from './state';
+import type { Planet } from './planets';
+import { offered, powerPrice, withPower } from './queen';
+import type { BuildingKind, GameState } from './state';
 
-/**
- * One power as the panel reads it (`Fecund · 2 · starting brood ×1.5 · 900 →
- * 1350`): the level held, its effect, the measure it moves now and with the
- * next level (per `unit`), and the next level's price in jelly (null once
- * every level is held) and whether the jelly covers it.
- */
+/** One power as the Tree reads it. */
 export interface PowerReadout {
-  readonly power: QueenPower;
-  readonly name: string;
+  readonly planet: Planet;
+  readonly kind: BuildingKind;
+  /** What its lever does: `hatching`, `strike`. */
+  readonly word: string;
   readonly level: number;
-  readonly effect: string;
-  readonly unit: '' | '/h';
+  /** What the levels held multiply the lever by, and what one more would. */
+  readonly gives: number;
+  readonly next: number;
+  /** What the hive's lever makes now and with the next level, a `unit`; both 0 where no bee of it is at work. */
+  readonly unit: Per;
   readonly before: number;
   readonly after: number;
-  readonly price: number | null;
+  /** Whether its building has been raised in this hive: with none, the power waits for it. */
+  readonly raised: boolean;
+  readonly price: number;
   readonly affordable: boolean;
 }
 
-/** What a power does, as the readout reads it: its effect, and the measure it moves on the attempt `state` will begin, with `queen`. */
-interface Effect {
-  readonly effect: (state: GameState) => string;
-  readonly unit: '' | '/h';
-  readonly measure: (state: GameState, queen: Queen) => number;
-}
+/** What `kind`'s lever makes in all: as its building's row reads it, but the whole of the hatching, the hive's own and the nurses'. */
+const makes = (state: GameState, kind: BuildingKind): number => (kind === 'nursery' ? 3600 * hatchingNow(state) : MAKES[kind].measure(state));
 
-const EFFECTS: Readonly<Record<OfferedPower, Effect>> = {
-  // The bees on the first frame, Ascesis's smaller brood included.
-  fecund: { effect: () => `starting brood ×${TUNING.queen.fecund.factor}`, unit: '', measure: (s, queen) => startingBrood(queen) * vowBrood(vowsNow(s)) },
-  // The honey on the first frame: the attempt's own and Viaticum's.
-  viaticum: { effect: () => `+${TUNING.queen.viaticum.amount} honey to start`, unit: '', measure: (_s, queen) => TUNING.honey.start + startingHoney(queen) },
-  // The hatching an hour on the first frame, before any strength or nurse, ♃'s blessing included: a second's is thousandths of a bee.
-  quickening: { effect: () => `hatching ×${TUNING.queen.quickening.factor}`, unit: '/h', measure: (s, queen) => 3600 * hatchRate(0, NO_STRENGTH, queen, vowsNow(s), rateFactor(s, 'Jupiter')) },
-};
-
-/** `queen` with one more level of `power`, or as it is once every level is held. */
-const raised = (queen: Queen, power: QueenPower): Queen => (fullyHeld(queen, power) ? queen : { ...queen, [power]: queen[power] + 1 });
-
-/** Every number the bivouac's Queen powers show, for the powers on offer in `OFFERED`'s order (spec 06, Pure readouts): Temenos is not among them. */
-export function queenReadout(state: GameState): readonly PowerReadout[] {
-  const { queen } = state;
-  return OFFERED.map((power): PowerReadout => {
-    const { effect, unit, measure } = EFFECTS[power];
-    const price = fullyHeld(queen, power) ? null : powerPrice(queen, power);
+/** Every power on offer (`offered`), in the panel's order of buildings. */
+export const queenReadout = (state: GameState): readonly PowerReadout[] =>
+  offered(state).map((kind): PowerReadout => {
+    const planet = planetOf(kind);
+    const queen = withPower(state.queen, planet);
+    const price = powerPrice(state.queen, planet);
     return {
-      power,
-      name: POWER_NAMES[power],
-      level: queen[power],
-      effect: effect(state),
-      unit,
-      before: measure(state, queen),
-      after: measure(state, raised(queen, power)),
+      planet,
+      kind,
+      word: MAKES[kind].word,
+      level: state.queen[planet],
+      gives: queenGives(state.queen, planet),
+      next: queenGives(queen, planet),
+      unit: MAKES[kind].unit,
+      before: makes(state, kind),
+      after: makes({ ...state, queen }, kind),
+      // The hive hatches with no Nursery, and works with no Heart raised.
+      raised: kind === 'heart' || kind === 'nursery' || state.buildings[kind].level > 0,
       price,
-      affordable: price !== null && gte(state.jelly, price),
+      affordable: gte(state.jelly, price),
     };
   });
+
+/** The powers held, as the Inspector's line on the Heart reads them: `honey ×3 · hatching ×9`; null with none. */
+export function powersHeld(state: GameState): string | null {
+  const held = offered(state).filter((k) => state.queen[planetOf(k)] > 0);
+  const { queen } = state;
+  const times = (x: number): number => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x));
+  return held.length === 0 ? null : held.map((k) => `${MAKES[k].word} ×${times(queenGives(queen, planetOf(k)))}`).join(' · ');
 }

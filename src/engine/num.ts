@@ -55,7 +55,23 @@ export function fromParts(x: unknown): Num | null {
 }
 
 const THIN = ' ';
-const SCI_FROM = 1e6;
+/** Where an amount stops being written digit by digit. */
+const LONG_FROM = 1e6;
+
+/** The ways to write an amount from a million up (spec 09; #613): `scientific` (`1.21e7`), or `letters` up to a decillion (`12.12M`, `340.13Dc`), then scientific. */
+export const NUMBERS = ['letters', 'scientific'] as const;
+export type Numbers = (typeof NUMBERS)[number];
+export const isNumbers = (value: unknown): value is Numbers => (NUMBERS as readonly unknown[]).includes(value);
+
+/** A million, a billion, a trillion, and so on by thousands to a decillion (#616). */
+const LETTERS = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'] as const;
+const LETTERS_END = 1e36;
+
+/** How amounts are written now: display alone, set by the screen from the player's setting before it draws. No rule reads it. */
+let written: Numbers = 'scientific';
+export const writeNumbers = (numbers: Numbers): void => {
+  written = numbers;
+};
 
 function plain(n: number): string {
   return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, THIN);
@@ -64,38 +80,58 @@ function plain(n: number): string {
 /** The largest float. Below it a value is shown directly; past it, by its exponent. */
 const FLOAT_MAX = new Decimal(Number.MAX_VALUE);
 
+/** How a mantissa's decimals are kept: two at most with trailing zeros `trimmed`, both always (`steady`), or as many as make three figures (`three`). */
+type Decimals = 'trimmed' | 'steady' | 'three';
+
 /**
- * Mantissa truncated (never rounded up) to two decimals, trailing zeros
- * trimmed. The small slack absorbs float error from pow/log, so that a value
- * computed as 1.1999999999 still reads 1.2.
+ * Mantissa truncated (never rounded up) to its decimals. The small slack
+ * absorbs float error from pow/log, so that a value computed as 1.1999999999
+ * still reads 1.2.
  */
-function mantissa(m: number): string {
-  const cents = Math.floor(m * 100 + 1e-6);
-  return String(cents / 100);
+function mantissa(m: number, decimals: Decimals): string {
+  const places = decimals === 'three' ? (m >= 100 ? 0 : m >= 10 ? 1 : 2) : 2;
+  const cut = Math.floor(m * 10 ** places + 1e-6) / 10 ** places;
+  return decimals === 'trimmed' ? String(cut) : cut.toFixed(places);
 }
 
-/** Formats a value below FLOAT_MAX. */
-function body(d: Num): string {
-  if (d.lt(SCI_FROM)) return plain(d.toNumber());
-  return `${mantissa(d.mantissa)}e${d.exponent}`;
+/** Formats a value below FLOAT_MAX, in letters where they are asked for and reach. */
+function body(d: Num, decimals: Decimals, numbers: Numbers): string {
+  if (d.lt(LONG_FROM)) return plain(d.toNumber());
+  if (numbers === 'letters' && d.lt(LETTERS_END)) {
+    const at = Math.floor(d.exponent / 3);
+    return `${mantissa(d.mantissa * 10 ** (d.exponent - 3 * at), decimals)}${LETTERS[at - 2]}`;
+  }
+  return `${mantissa(d.mantissa, decimals)}e${d.exponent}`;
 }
 
 /**
  * Display formatter for every economy value.
  * - below 1e6: plain digits grouped by thin spaces (`12 480`)
- * - up to e308: `1.23e45`
+ * - up to e308: `1.23e45`, or in letters to 1e36 where the player has them (`12.12M`)
  * - beyond: one `e` per exponent taken, then the exponent (`e1.2e308`, `ee1e12`)
  */
-export function fmt(d: Num): string {
-  if (d.lt(0)) return '-' + fmt(d.neg());
+export const fmt = (d: Num): string => write(d, 'trimmed');
+
+function write(d: Num, decimals: Decimals): string {
+  if (d.lt(0)) return '-' + write(d.neg(), decimals);
   let prefix = '';
   let v = d;
   while (v.gte(FLOAT_MAX)) {
     v = v.log10();
     prefix += 'e';
   }
-  return prefix + body(v);
+  return prefix + body(v, decimals, prefix === '' ? written : 'scientific');
 }
+
+/**
+ * A total that ticks in one place, as the top strip's honey and bees do:
+ * `fmt`, but a mantissa keeps both its decimals (`6.20e7`, `62.00M`), so no
+ * tick makes it shorter and moves what stands after it.
+ */
+export const fmtSteady = (d: Num): string => write(d, 'steady');
+
+/** A rate beside such a total: from a million up to three figures, no more and no fewer (`1.23M`, `12.0M`, `123M`, `1.23e45`). */
+export const fmtThree = (d: Num): string => write(d, 'three');
 
 /** A total against the gate it fills, `410 / 615` (spec 14, gates show progress). */
 export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(paid)} / ${fmt(D(threshold))}`;
@@ -106,7 +142,7 @@ export const fmtProgress = (paid: Num, threshold: NumLike): string => `${fmt(pai
  * From 1e6 it is `fmt`. Negative rates do not occur.
  */
 export function fmtRate(d: Num): string {
-  if (d.gte(SCI_FROM)) return fmt(d);
+  if (d.gte(LONG_FROM)) return fmt(d);
   const tenths = Math.floor(d.toNumber() * 10 + 1e-6);
   return `${plain(Math.floor(tenths / 10))}.${tenths % 10}`;
 }
@@ -122,3 +158,6 @@ export function perSecond(n: number): string {
   const tenths = Math.floor(n * 10 + 1e-6);
   return `${fmt(D(Math.floor(tenths / 10)))}${tenths % 10 === 0 ? '' : `.${tenths % 10}`}/s`;
 }
+
+/** A small amount, as pollen is: three figures under a thousand (`0.53`, `12.4`), and from there as `fmt` writes it. */
+export const fmtSmall = (d: Num): string => (d.gte(1000) ? fmt(d) : String(Number(d.toNumber().toPrecision(3))));

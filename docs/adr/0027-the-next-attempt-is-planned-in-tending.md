@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by spec 09 (no kit; the act of scouting is called marking) and by #577 (the hive swarms by itself only with auto-swarm on, which is off until turned on), and by #586 and #589 (a shell is marked, a vow taken, the next hive's Hero chosen and auto-swarm set at any time, a session's too: none touches the hive that is playing, and only the swarm by hand waits for tending), and by [ADR 0040](0040-a-second-hive-waits-in-a-slot.md) (no hive swarms by itself)
 ---
 # The next attempt is planned in tending
 

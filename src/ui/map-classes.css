@@ -1,0 +1,132 @@
+/*
+ * What the two arms draw on the shell's ground (spec 09, The two arms; DESIGN.md,
+ * the map): the shell's classes of ground, how fast a cell falls, a cell worn open;
+ * and what stands on it, its demons and its reliquaries. No planet's hue
+ * is here: on the map hue means side. Imported after map.css.
+ */
+
+/* A cell of the shell's worn open: honey all the way round, where its hold was. */
+:is(.map, .map-key) .opened {
+  fill: none;
+  stroke: var(--honey);
+  stroke-width: 0.78;
+  stroke-linejoin: round;
+}
+
+/* The shell's classes of ground: a grain in the mark colour, thinned, so it lies under every mark (`ClassGrain`; #516). Brick for soldiers to break, mist for melissae to lift, scales where the shell turns both. */
+:is(.map, .map-key) .grain path {
+  fill: none;
+  stroke: var(--on-shell);
+  stroke-opacity: 0.6;
+  stroke-width: 0.36;
+  stroke-linecap: round;
+}
+
+:is(.map, .map-key) .grain .scale {
+  stroke-width: 0.44;
+  stroke-opacity: 0.66;
+}
+
+:is(.map, .map-key) .grain .ridge {
+  stroke-width: 0.5;
+  stroke-opacity: 0.8;
+}
+
+:is(.map, .map-key) .grain .veil {
+  stroke-width: 0.92;
+}
+
+:is(.map, .map-key) .grain .eye {
+  stroke-width: 1.3;
+  stroke-opacity: 0.8;
+}
+
+/* The rings of a struck cell (`Rings`; #558), closing on the time left: thin and pale until lit, and lit in the hive's honey. */
+:is(.map, .map-key) .rings .ring-mark {
+  fill: none;
+  stroke: var(--on-shell);
+  stroke-width: 0.3;
+  stroke-opacity: 0.28;
+  stroke-linejoin: miter;
+}
+
+:is(.map, .map-key) .rings .ring-mark.lit {
+  stroke: var(--honey);
+  stroke-width: 0.6;
+  stroke-opacity: 1;
+}
+
+/* The time left, in the middle of its cell and the largest thing written on the map: cased in the shell's darkest, so no grain or sigil runs into it, its figures one width so it never sways as it counts. */
+:is(.map, .map-key) .number.falls {
+  font-size: 4.6px;
+  font-variant-numeric: tabular-nums lining-nums;
+  paint-order: stroke;
+  stroke: var(--shell-dark);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+
+/* On the hive's own ground, a fallen demon's return: ink, cased in the honey under it. */
+:is(.map, .map-key) .number.falls.held {
+  stroke: var(--honey);
+}
+
+/* What stands in the middle of a cell counting down keeps its place and size, faint behind the number; its corners are not in the way. */
+:is(.map, .map-key) .counting :is(.demon, .shell-heart, .beeline-end, .flower, .reliquary path) {
+  opacity: 0.3;
+}
+
+/* The shell's demons: a sigil a kind (`Demon` in demonArt.tsx), its points sharp; a reaching one asleep is faint. */
+:is(.map, .map-key) .demon path {
+  stroke: var(--on-shell);
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+:is(.map, .map-key) .demon.asleep {
+  opacity: 0.45;
+}
+
+/* A reliquary: a casket and six corners in the mark colour of its ground, filled while it pays royal jelly, in outline once it pays honey. */
+:is(.map, .map-key) .reliquary :is(path, polygon) {
+  fill: none;
+  stroke: var(--on-shell);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .reliquary.jelly :is(path, polygon) {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 0.35;
+}
+
+/* Out of the hive's reach its corners are quiet, as a deposit's are, and its casket is not (#547). */
+:is(.map, .map-key) .shell:not([data-reached]) .reliquary polygon {
+  stroke: color-mix(in srgb, var(--shell), white 48%);
+}
+
+:is(.map, .map-key) .shell:not([data-reached]) .reliquary.jelly polygon {
+  fill: color-mix(in srgb, var(--shell), white 48%);
+  stroke: var(--on-honey);
+}
+
+/* A pollen cell: a flower in the mark colour of its ground, quiet past the scouts' reach, and in the hive's honey while they bring from it (`Flower`; #485). */
+:is(.map, .map-key) .flower :is(path, circle) {
+  fill: var(--on-shell);
+  stroke: var(--on-honey);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .flower circle {
+  fill: var(--on-honey);
+}
+
+:is(.map, .map-key) .flower[data-pollen='far'] path {
+  fill: color-mix(in srgb, var(--shell), white 48%);
+}
+
+:is(.map, .map-key) .flower[data-pollen='worked'] path {
+  fill: var(--honey);
+}

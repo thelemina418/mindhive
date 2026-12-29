@@ -70,7 +70,7 @@ button[aria-pressed='true'] {
 }
 
 /* The session's control: the one thing filled with honey. */
-/* Begin focus in tending, End in focus, Return early in a breather, Take flight in the bivouac, the breather a return report offers, and Begin in the Begin focus sheet (the control's own stays filled under the sheet's scrim, so nothing behind it changes; #387). */
+/* Begin focus in tending, End in focus, Return early in a breather, the breather a return report offers, and Begin in the Begin focus sheet (the control's own stays filled under the sheet's scrim, so nothing behind it changes; #387). */
 .session-bar .begin > button:first-child,
 .session-bar .bar-main > button,
 .report-actions .primary,

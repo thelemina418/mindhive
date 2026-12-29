@@ -1,6 +1,6 @@
 /**
  * The map (spec 02, The map and Formations; spec 06, Shells): a shell's
- * ground, her formation's cells, pointy-top cells in offset rows stored by
+ * ground, its formation's cells, pointy-top cells in offset rows stored by
  * axial coordinates, keyed `"q,r"`, with the Heart at the origin on every
  * shell. A place off the formation is a gap: not on the map, never beside
  * anything, never crossed. Depth and every distance a rule reads are counted
@@ -22,6 +22,8 @@ export interface Cell {
   readonly side: Side;
   readonly hold: Num;
   readonly yield: Yield;
+  /** Whether the demon on it sleeps under a Lullaby (spec 09, Heroes), which `lulled` keeps with its use. */
+  readonly asleep?: true;
 }
 
 /** The map as the state keeps it: the seed its deposits were rolled from, and every cell by key. */
@@ -37,7 +39,7 @@ export interface Place {
   readonly r: number;
 }
 
-/** A shell's ground, worked out once from her formation: every place, row by row, left to right, the keys on it, her heart, each place's neighbours on it and its depth. */
+/** A shell's ground, worked out once from its formation: every place, row by row, left to right, the keys on it, its heart, each place's neighbours on it and its depth. */
 interface Grid {
   readonly places: readonly Place[];
   readonly onMap: ReadonlySet<string>;
@@ -48,6 +50,8 @@ interface Grid {
   readonly depth: ReadonlyMap<string, number>;
   /** Each cell's distance along the ground to a cell, by that cell: worked out when first read. */
   readonly toward: Map<string, ReadonlyMap<string, number>>;
+  /** Each cell's distance over gaps from a cell asked about (`flight`), kept as it is read. */
+  readonly flights: Map<string, Map<string, number>>;
 }
 
 /** Each shell's grid, laid out once. */
@@ -69,7 +73,7 @@ function fieldFrom(beside: ReadonlyMap<string, readonly string[]>, from: string)
   return field;
 }
 
-/** `shell`'s grid: her formation's cells. */
+/** `shell`'s grid: its formation's cells. */
 function gridOf(shell: Shell): Grid {
   const known = GRIDS.get(shell);
   if (known) return known;
@@ -77,7 +81,7 @@ function gridOf(shell: Shell): Grid {
   const places = cells.map((key) => ({ key, ...axialOf(key) })).sort((a, b) => a.r - b.r || a.q - b.q);
   const onMap = new Set(cells);
   const beside = new Map(places.map((p) => [p.key, besideOn(onMap, p.key)]));
-  const grid = { places, onMap, heart: shellHeart, beside, depth: fieldFrom(beside, HEART), toward: new Map() };
+  const grid = { places, onMap, heart: shellHeart, beside, depth: fieldFrom(beside, HEART), toward: new Map(), flights: new Map() };
   GRIDS.set(shell, grid);
   return grid;
 }
@@ -113,19 +117,32 @@ export function distance(shell: Shell, a: string, b: string): number {
   return field.get(a) ?? hexDistance(a, b);
 }
 
+/** The distance in cells between two cells of `shell` as what flies goes, straight and over gaps (#621): magic, scouts, what an Onager throws, husks, and how far a demon or a Work reaches. */
+export function flight(shell: Shell, a: string, b: string): number {
+  const { flights } = gridOf(shell);
+  let from = flights.get(b);
+  if (!from) flights.set(b, (from = new Map()));
+  let far = from.get(a);
+  if (far === undefined) from.set(a, (far = hexDistance(a, b)));
+  return far;
+}
+
 /** Each shell's full holds as read, by cell: a shell's holds never change, and reading them was a quarter of a long pace run (#291). */
 const FULL_HOLDS = new WeakMap<Shell, Map<string, Num>>();
 
-/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground), the shell's heart ×`heart`, and a stout elite × `elites.stout`. */
+/** What a Malphas on `shell` multiplies its cell's hold by: its own where play has set it (`holds.malphas`), else `demons.malphas`. */
+export const malphasHolds = (shell: Shell): number => shell.holds.malphas ?? TUNING.demons.malphas;
+
+/** A shell cell's full hold on `shell`: `base × growth^depth` (depth along the ground, and none past its heart's: #621), the shell's heart ×`heart`, and a Malphas × `malphasHolds`. */
 export function fullShellHold(shell: Shell, key: string): Num {
   let known = FULL_HOLDS.get(shell);
   if (!known) FULL_HOLDS.set(shell, (known = new Map()));
   const cached = known.get(key);
   if (cached) return cached;
   const { base, growth, heart } = shell.holds;
-  const hold = mul(base, pow(growth, depthOf(shell, key)));
+  const hold = mul(base, pow(growth, Math.min(depthOf(shell, key), depthOf(shell, heartOf(shell)))));
   const hearted = key === heartOf(shell) ? mul(hold, heart) : hold;
-  const full = shell.formation.elites?.[key] === 'stout' ? mul(hearted, TUNING.elites.stout) : hearted;
+  const full = (shell.formation.demons ?? []).slice(0, shell.formation.filled).some((d) => d.cell === key && d.kind === 'malphas') ? mul(hearted, malphasHolds(shell)) : hearted;
   known.set(key, full);
   return full;
 }
@@ -140,10 +157,10 @@ function deposit(shell: Shell, roll: number): Yield {
 }
 
 /**
- * Lays out `shell` afresh from `seed` on her formation: the hive holds the
+ * Lays out `shell` afresh from `seed` on its formation: the hive holds the
  * Heart and every cell beside it at the hive's hold, every other cell is the
  * shell's at full hold. Every cell but the two hearts and the cells beside
- * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit her
+ * the Heart rolls its deposit once, in `mapCells(shell)` order; a deposit the shell's
  * formation fixes (`Formation.deposits`) stands in for its roll. A gap has no
  * cell.
  */

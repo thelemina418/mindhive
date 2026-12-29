@@ -45,8 +45,8 @@ describe('the layout check (#299)', () => {
       ['front slot', 'focus', null],
       ['Bees group', 'focus', null],
     ]);
-    const moved = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'Front group': box(0, 400, 100, 26) })]);
-    expect(moved.shifts.map((s) => s.region)).toEqual(['Front group']);
+    const moved = checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { 'Buildings group': box(0, 400, 100, 26) })]);
+    expect(moved.shifts.map((s) => s.region)).toEqual(['Buildings group']);
     expect(checkLayout([sample('tending', 0, '9 · +1.0/s'), sample('focus', 100, '10 · +1.0/s', { panel: null })]).shifts.map((s) => s.region)).toEqual(['panel']);
   });
 

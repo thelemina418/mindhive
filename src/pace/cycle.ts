@@ -3,10 +3,11 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { allowance, apply, isSession, kindsHeld, mayOrderLevel, permits, points, pointsUsed, shellOf, strengthReadout, type Action, type BuildingKind, type GameState, type StrengthKind } from '../engine/engine';
-import { siteFor } from './sites';
+import { apply, bestComb, depositReadout, isSession, leverReadout, offerOf, permits, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
+import { toNumber } from '../engine/num';
+import { drawBeeline } from './beeline';
 
-/** One focus session of the plain player: 50 minutes, fully visible (all trusted). */
+/** One focus session of the plain player: 50 minutes unless the run asks another length (`npm run pace -- --minutes N`), fully visible (all trusted). */
 export const FOCUS_MINUTES = 50;
 /**
  * How often the runner, and each copy the plain player plays forward, reads
@@ -36,88 +37,56 @@ export function backToTending(state: GameState, at: number): GameState {
 }
 
 /**
- * The plain player's tending (spec 04, The tended hive, The plain player):
- * it keeps the caste mix an attempt starts with, buys an allowance point
- * whenever the honey covers one, and puts every building into the build-up
- * order (`orderEvery`). Its sites are marked as each session begins
- * (`markSites`), after its buying of strength.
+ * The deposit whose comb the plain player raises next (spec 09, The plain
+ * player): of the combs its panel's deposit rows offer (`depositReadout`),
+ * the one that gains the most honey now; null while none gains any.
  */
-export function tend(state: GameState, at: number): GameState {
-  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
-  return orderEvery(state, at);
+export function combFor(state: GameState): string | null {
+  const best = bestComb(depositReadout(state).map((row) => row.best));
+  return best !== null && best.may && best.gain > 0 ? best.key : null;
 }
 
-/** `state` with every level each standing building still lacks put into the build-up order, in the order they stand. */
-export function orderEvery(state: GameState, at: number): GameState {
-  for (const cell of Object.keys(state.buildings)) {
-    while (mayOrderLevel(state, cell)) state = act(state, { type: 'orderLevel', cell, at });
-  }
+/**
+ * The plain player's tending before it buys (spec 09, The plain player): it
+ * draws its beeline to a waking demon. Its training queue stays empty: a
+ * hive soon has more bees than its buildings have room for, and nurses first
+ * took no shell sooner (#521).
+ */
+export function tend(state: GameState, at: number): GameState {
+  return drawBeeline(state, at);
+}
+
+/** The combs the plain player raises, once its honey is spent (`buyLevels`): one after another, while one gains honey now (`combFor`). */
+export function raiseCombs(state: GameState, at: number): GameState {
+  for (let cell = combFor(state); cell !== null; cell = combFor(state)) state = act(state, { type: 'raiseComb', cell, at });
   return state;
 }
 
-/** The plain player's own list of kinds (spec 04, The tended hive, The plain player): an armoury, a nursery, a lodge, in turn. */
-export const BUILD_LIST: readonly BuildingKind[] = ['armoury', 'nursery', 'lodge'];
-
-/** The list on a shell that sends husks: a chandlery fourth (spec 04, The plain player: "On Lilith it also places a chandlery, fourth"). */
-export const WALLED_LIST: readonly BuildingKind[] = [...BUILD_LIST, 'chandlery'];
-
-/** The plain player's list on the shell `state` attempts: a chandlery fourth where she sends husks, and the nectary last once ♀ grants it (#352). */
-export const buildList = (state: GameState): readonly BuildingKind[] => {
-  const list = shellOf(state).husks === null ? BUILD_LIST : WALLED_LIST;
-  return kindsHeld(state).includes('nectary') ? [...list, 'nectary'] : list;
-};
-
-/**
- * The plain player's sites (spec 04, The tended hive, The plain player),
- * marked in tending as a session begins: the list's next kinds in turn (the
- * buildings standing and sites marked so far say where in it the player is),
- * each at the cell its rule chooses on held ground (`siteFor`), as far as
- * the allowance's free points go. A kind its rule finds no cell for (a
- * nectary with no held deposit beside free ground) is passed over for the
- * next in the list that has one, and a point is kept back for the nectary
- * until it stands (#352). Each stands at once on held ground,
- * and goes into the build-up order (`orderEvery`).
- */
-export function markSites(state: GameState, at: number): GameState {
-  const marked = (s: GameState): number => Object.keys(s.buildings).length + Object.keys(s.sites).length;
-  let free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
+/** The abilities the plain player takes (spec 09, The plain player): every one the pollen covers, a pair's first before its second, the buildings in the order it raises them in. */
+export function takeAbilities(state: GameState, at: number): GameState {
   for (;;) {
-    const list = buildList(state);
-    const turn = marked(state);
-    // A point kept back for the nectary until it stands: at an attempt's start no deposit is held to set it beside (#352).
-    const owed = list.includes('nectary') && !Object.values({ ...state.buildings, ...state.sites }).includes('nectary') ? points('nectary') : 0;
-    const room = (kind: BuildingKind): number => (kind === 'nectary' ? free : free - owed);
-    const next = list.map((_k, i) => list[(turn + i) % list.length]!).find((kind) => points(kind) <= room(kind) && siteFor(state, kind) !== null);
-    if (next === undefined) return orderEvery(state, at);
-    state = act(state, { type: 'place', kind: next, cell: siteFor(state, next)!, at });
-    free -= points(next);
+    const next = purchases(state)
+      .flatMap(({ what }) => offerOf(state, what)?.pair ?? [])
+      .find(({ ability }) => permits(state, { type: 'takeAbility', ability }) === true);
+    if (next === undefined) return state;
+    state = act(state, { type: 'takeAbility', ability: next.ability, at });
   }
 }
 
-/** What a purchase buys: a kind's next level, or the next allowance point. */
-export type Bought = StrengthKind | 'point';
-
-/** A purchase on sale: what it buys, its price in honey, whether the honey covers it, and the action that buys it. */
+/** A building's level on sale: whose it is, its price in honey, whether the honey covers it, and the action that raises it. */
 export interface Purchase {
-  readonly what: Bought;
+  readonly what: BuildingKind;
   readonly price: number;
   readonly affordable: boolean;
   readonly action: Action;
 }
 
-/**
- * What tending may buy now, from `strengthReadout` (spec 05, Engine): each
- * kind's next level, then the next allowance point. Every purchase the
- * readout offers belongs here, so the could-afford count and the plain
- * player's buying see them all.
- */
+/** Each building's next level (`leverReadout`), the armoury first, then the shrine and the chandlery: with every price alike, an attempt takes ground from its first session, and where the shell sends surges it keeps it on a first ground with room for three buildings. */
 export function purchases(state: GameState): Purchase[] {
   const at = state.clock!;
-  const { kinds, point } = strengthReadout(state);
-  return [
-    ...kinds.map(({ kind, price, affordable }): Purchase => ({ what: kind, price, affordable, action: { type: 'buyLevel', kind, at } })),
-    { what: 'point', price: point.price, affordable: point.affordable, action: { type: 'buyPoint', at } },
-  ];
+  const rows = leverReadout(state).map(({ kind, price, affordable }): Purchase => ({ what: kind, price: toNumber(price), affordable, action: { type: 'raise', building: kind, at } }));
+  const first = (what: BuildingKind): number => (what === 'armoury' ? 0 : what === 'shrine' ? 1 : what === 'chandlery' ? 2 : 3);
+  return rows.sort((a, b) => first(a.what) - first(b.what));
 }
 
 /** The purchases the honey covers now, cheapest first; a tie keeps `purchases`' order (the sort is stable). */
@@ -138,22 +107,25 @@ export interface Cycled {
   readonly stopped: boolean;
 }
 
-/** The habit the plain player's next session is on: its active habits in turn, in the order made, by the sessions played so far (null with none). */
-export function nextHabit(state: GameState): string | null {
-  const habits = state.habits.filter((h) => !h.archived);
-  return habits.length ? habits[state.history.filter(isSession).length % habits.length]!.id : null;
-}
+/**
+ * The planets the plain player gives its sessions to, in turn: ☉ first and
+ * the rest in Tree order (spec 07, Settled; ADR 0005; spec 10, part 1). ☉
+ * levels from all of it, every other planet from about a seventh.
+ */
+export const ROTATION: readonly Planet[] = ['Sun', 'Saturn', 'Jupiter', 'Mars', 'Venus', 'Mercury', 'Moon'];
+
+/** The planet the plain player's next session is given to: the seven in turn, by the sessions played so far. */
+export const nextPlanet = (state: GameState): Planet => ROTATION[state.history.filter(isSession).length % ROTATION.length]!;
 
 /**
- * From tending at `at`: the plain player's sites marked (`markSites`), then
- * a 50-minute session on the next habit in rotation,
+ * From tending at `at`: a session of `minutes` given to the next planet in turn,
  * ended at its plan, the way back to tending (`backToTending`), then the
  * banked breather in full and the way back again. Each stretch is played by
  * `walk`; when one stops short, so does the cycle.
  */
-export function sessionAndBreather(state: GameState, at: number, walk: Walk): Cycled {
-  state = act(markSites(state, at), { type: 'beginFocus', habit: nextHabit(state), minutes: FOCUS_MINUTES, at });
-  at += FOCUS_MINUTES * 60 * 1000;
+export function sessionAndBreather(state: GameState, at: number, walk: Walk, minutes = FOCUS_MINUTES): Cycled {
+  state = act(state, { type: 'beginFocus', planet: nextPlanet(state), habit: null, minutes, at });
+  at += minutes * 60 * 1000;
   state = walk(state, at);
   if (state.clock! < at) return { state, at: state.clock!, session: false, breather: false, stopped: true };
   // Overrun is on by default: the plain player ends its session at the plan.

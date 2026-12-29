@@ -1,0 +1,125 @@
+/*
+ * The shell's heart, the ground its unrest has woken, and what Buer mends
+ * (`heartArt.tsx`, `BuerWheel.tsx`; DESIGN.md, the map; #545). The heart is a
+ * negative, black on both sheets with its sigil lit; the winding turns into
+ * it on the bare sheet, in the shell's hue, under every cell. Its turning is worked out with the map's
+ * frames, not here, so a change of speed never jumps. Imported after
+ * map-classes.css.
+ */
+.map .winding {
+  fill: var(--shell);
+  stroke: none;
+  pointer-events: none;
+}
+
+.map .winding.on-ground {
+  fill: color-mix(in oklab, var(--shell), white 30%);
+  opacity: 0.8;
+}
+
+/* On the dark sheet woken ground is near the sheet's own dark: it is edged in the shell's hue, and the heart with it. */
+.map .ground[data-woken] polygon {
+  stroke: light-dark(transparent, var(--shell));
+  stroke-width: 0.3;
+  stroke-linejoin: miter;
+}
+
+.map .void {
+  stroke: light-dark(var(--ground), var(--shell));
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .shell-heart:not(.fallen) path {
+  stroke: color-mix(in srgb, var(--shell), white 62%);
+}
+
+/* A step of unrest turns a ring of ground to its negative in one short change. */
+@media (prefers-reduced-motion: no-preference) {
+  .map .ground.mass polygon {
+    transition: fill 520ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+
+/* What Buer mends: a pale disc on it, one leg of the wheel into each cell. */
+.map .buer-wheel {
+  fill: none;
+  stroke: var(--on-shell);
+  pointer-events: none;
+}
+
+.map .buer-wheel .discs {
+  fill: var(--on-shell);
+  stroke: none;
+  opacity: 0.2;
+}
+
+.map .buer-wheel .rim {
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.6;
+}
+
+.map .buer-wheel .leg {
+  stroke-width: 1.05;
+  stroke-linejoin: miter;
+}
+
+/* The thorns (#550, #553): the shell's own edge, barbed. In its hue on honey and lit on its own ground, in the sheet's seam. */
+:is(.map, .map-key) .thorns {
+  pointer-events: none;
+}
+
+:is(.map, .map-key) .thorns path {
+  stroke: none;
+  fill: var(--shell);
+}
+
+:is(.map, .map-key) .thorns .over-shell {
+  fill: color-mix(in srgb, var(--shell), white 62%);
+}
+
+:is(.map, .map-key) .thorns .case path {
+  fill: var(--ground);
+}
+
+/* As the line is crossed the old thorns snap off it and are gone, and the new ones grow out of theirs. */
+.map .thorns.snapped {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map .thorns.snapped {
+    display: inline;
+    animation: thorns-gone 260ms linear both;
+  }
+
+  .map .thorns.snapped .spikes {
+    animation: thorns-snap 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .map .thorns.grown {
+    animation: thorns-gone 160ms linear 180ms reverse both;
+  }
+
+  .map .thorns.grown .spikes {
+    animation: thorns-grow 340ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+  }
+}
+
+@keyframes thorns-gone {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes thorns-snap {
+  to {
+    transform: translateY(-3px) rotate(14deg);
+  }
+}
+
+@keyframes thorns-grow {
+  from {
+    transform: scaleY(0);
+  }
+}

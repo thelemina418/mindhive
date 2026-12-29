@@ -10,17 +10,17 @@ web
 
 The first player is the author, playing Mindhive alongside their own working days. The intended public audience is the overlap of two groups: players of idle/incremental games, and people who want help sustaining real-world focus (deep work, study). The player they are designing for wants both at once: a game whose progress is earned by focused time away from it.
 
-The player's job changes with the phase of play. During a focus session they are working in real life and only glance at the hive. During tending they rewrite orders, buy strength and move buildings. During a breather they step away from the screen. On return they read what happened.
+The player's job changes with the phase of play. During a focus session they are working in real life and only glance at the hive. During tending they rewrite orders and raise buildings. During a breather they step away from the screen. On return they read what happened.
 
 ## Product Purpose
 
-Mindhive is a browser incremental game driven by real-world focus sessions: an inverse tower defence that runs as an auto-battler while the player works. A hive, standing for the mind, expands from its Heart into a shell, a rival hive named for a qliphah. Bees hatch at the Heart and act by themselves on standing orders, taking ground, fighting and harvesting, while the shell pushes back at the front. Taking the shell's heart defeats it; swarming leads to the bivouac and the next shell on the ladder.
+Mindhive is a browser incremental game driven by real-world focus sessions: an inverse tower defence that runs as an auto-battler while the player works. A hive, standing for the mind, expands from its Heart into a shell, a rival hive named for an enemy of bees. Bees hatch at the Heart and act by themselves on standing orders, taking ground, fighting and harvesting, while the shell pushes back at the front. Taking the shell's heart defeats it; swarming leads to the bivouac and the next shell on the ladder.
 
 Success means the game makes focused work feel rewarding. The player starts a focus session because they want to see what the hive does with it, and comes back to read the return report and tend. The game's cadence (focus, tending, breather) is the product.
 
 ## Positioning
 
-Progress is earned by real-world focus and never wiped (ADR-0002): planet levels, habits and lifetime focus time survive everything. The hive plays only while the player works or takes a breather, and is frozen in tending, so the game rewards working rather than staring at it. A weak build stalls, it never loses, so a session is never wasted. Real hours buy options, honey buys strength, royal jelly buys permanence. The Tree of Life and the qliphoth give the game its names; knowing them is never needed to play.
+Progress is earned by real-world focus and never wiped (ADR-0002): planet levels, habits and lifetime focus time survive everything. The hive plays only while the player works or takes a breather, and is frozen in tending, so the game rewards working rather than staring at it. A weak build stalls, it never loses, so a session is never wasted. Real hours raise the planets, honey buys strength, royal jelly buys permanence. The Tree of Life and the qliphoth give the game its names; knowing them is never needed to play.
 
 ## Operating Context
 
@@ -63,4 +63,4 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 - **Colour is never the only signal.** A control's state differs by outline, fill or ring (dashed, solid, filled, ringed), and every hued thing also differs in shape or mark.
 - **Colour-blind safe.** The hive's warm honey and the shell's cold hue stay distinguishable under common colour-vision deficiencies.
 - **Reduced motion.** Bee movement and other animation respect `prefers-reduced-motion`, and the focus screen still conveys progress without movement.
-- **Keyboard play.** Setting orders, buying strength, moving buildings, opening the Inspector, and every tending action work without a mouse; drag is never the only way.
+- **Keyboard play.** Setting orders, raising buildings, opening the Inspector, and every tending action work without a mouse, and the hive screen has keys of its own (`?` lists them); drag is never the only way.

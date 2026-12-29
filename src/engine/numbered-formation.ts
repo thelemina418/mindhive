@@ -22,7 +22,7 @@
  * 4. **The gaps.** `gaps.count` gaps of one to `gaps.size` cells are cut
  *    in the chambers, each kept only if all the ground stays joined (none
  *    since #308: in a run two cells wide a gap leaves one a cell wide).
- * 5. **Her heart** is the deepest cell along the ground (ties: the
+ * 5. **The shell's heart** is the deepest cell along the ground (ties: the
  *    easternmost, then by key).
  * Any cell no path reaches is dropped, so a numbered shell has no island.
  */
@@ -33,8 +33,8 @@ import { TUNING } from './tuning';
 
 /**
  * The numbered shell at `place`'s own seed, fixed (spec 02, Formations:
- * decided 2026-12-09): the same ground on every attempt and in the
- * bivouac, as a named shell's. Deposits still roll from the attempt's seed.
+ * decided 2026-12-09): the same ground on every attempt, as a named
+ * shell's. Deposits still roll from the attempt's seed.
  */
 export const placeSeed = (place: number): number => Math.imul(place, 0x9e3779b1) >>> 0;
 
@@ -110,7 +110,7 @@ export function numberedFormation(seed: number, place: number): Formation {
   // Nothing apart: drop any ground no path reaches.
   const depths = depthsOn({ cells: [...ground], hiveHeart: HEART, shellHeart: HEART });
   const cells = [...depths.keys()].sort(byRow);
-  // 5. Her heart: the deepest, then the easternmost, then by key.
+  // 5. The shell's heart: the deepest, then the easternmost, then by key.
   const east = (k: string): number => 2 * axialOf(k).q + axialOf(k).r;
   const shellHeart = [...cells].sort((a, b) => depths.get(b)! - depths.get(a)! || east(b) - east(a) || byRow(a, b))[0]!;
   const formation = { cells, hiveHeart: HEART, shellHeart };

@@ -12,21 +12,45 @@ import './ui/fonts.css';
 import './ui/style.css';
 import './ui/controls.css';
 import './ui/layout.css';
+import './ui/strip.css';
 import './ui/frame.css';
 import './ui/inspector.css';
+import './ui/inspector-groups.css';
 import './ui/map.css';
+import './ui/beeline.css';
+import './ui/map-classes.css';
+import './ui/map-heart.css';
 import './ui/map-bees.css';
 import './ui/map-motion.css';
 import './ui/panels.css';
 import './ui/mark-rows.css';
+import './ui/training-queue.css';
 import './ui/mark-ticks.css';
 import './ui/session-view.css';
 import './ui/buildings.css';
-import './ui/bivouac.css';
+import './ui/honey.css';
+import './ui/goods.css';
+import './ui/abilities.css';
+import './ui/tree.css';
+import './ui/tree-plan.css';
+import './ui/swarm-sheet.css';
+import './ui/tree-queen.css';
+import './ui/tree-next.css';
+import './ui/tree-foot.css';
+import './ui/second-hive.css';
+import './ui/tree-fit.css';
 import './ui/session.css';
 import './ui/begin.css';
+import './ui/planner.css';
 import './ui/session-strip.css';
+import './ui/planet-levels.css';
 import './ui/report.css';
+import './ui/replay.css';
+import './ui/keys.css';
+import './ui/works.css';
+import './ui/heroes.css';
+import './ui/hero-page.css';
+import './ui/hero-art.css';
 import './ui/almanac.css';
 import './ui/almanac-marks.css';
 import './ui/habits.css';
@@ -40,7 +64,7 @@ const wall = () => Date.now();
 const now = import.meta.env.DEV ? speeded(wall, location.search) : wall;
 // In development builds `?shell=ghagsheblah` begins a new game on that shell (`npm run measure -- --shell`).
 const shell = import.meta.env.DEV ? shellParam(location.search) : 'propylaia';
-// And `?standing=armoury` or `?standing=nectary` begins it with one standing, `?standing=nurse` with nurses hatched (`npm run measure -- --armoury`, `--nectary`, `--nurse`).
+// And `?standing=armoury` begins it with one standing (`npm run measure`), `?standing=nurse` with a nursery and two nurses too (`-- --nurse`).
 const begun = (fresh: GameState): GameState => (import.meta.env.DEV ? standing(location.search, fresh) : fresh);
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). With
 // no save of its own, the store imports the game as built's (ADR 0017). A
@@ -72,8 +96,8 @@ render(
       saves={{
         exportText: host.exportText,
         importText: host.importText,
-        clearSave: () => {
-          if (host.clearSave()) view.value = 'hive';
+        clearSave: (keepFocus) => {
+          if (host.clearSave(keepFocus)) view.value = 'hive';
         },
       }}
     />

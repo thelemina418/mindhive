@@ -13,20 +13,27 @@ export interface SaveControlsProps {
   exportText: () => string;
   /** Loads save text into the game: true, or why it was refused. */
   importText: (text: string) => true | Refusal;
-  /** Starts a new game over the save, back to the Opening. */
-  clearSave?: () => void;
+  /** Starts a new game over the save: back to the Opening, or, with `keepFocus`, with the focus time, habits and settings as they are. */
+  clearSave?: (keepFocus: boolean) => void;
   /** Outside tending: Import and Clear save would throw the session away, so they wait, drawn disabled. Export never waits. */
   locked?: boolean;
 }
 
+/** What each way of starting over asks before it does. */
+const ASKS = {
+  game: { name: 'Start the game over', asks: 'Start again from the first shell? Focus time, planet levels, habits, history and settings stay. Shells, royal jelly, Queen powers, Heroes and achievements go. This cannot be undone.' },
+  all: { name: 'Clear save', asks: 'Clear the save and start a new game? This cannot be undone.' },
+} as const;
+
 /**
- * Export and import of the save as text, folded away until opened, and Clear
- * save behind a confirmation that offers to export first.
+ * Export and import of the save as text, folded away until opened, and two
+ * ways of starting over, of the game alone (the focus kept) or of the whole
+ * save, each behind a confirmation that offers to export first.
  */
 export function SaveControls({ exportText, importText, clearSave, locked = false }: SaveControlsProps) {
   const [text, setText] = useState('');
   const [refused, setRefused] = useState<Refusal | null>(null);
-  const [clearing, setClearing] = useState(false);
+  const [clearing, setClearing] = useState<keyof typeof ASKS | null>(null);
 
   return (
     <details class="save">
@@ -59,15 +66,17 @@ export function SaveControls({ exportText, importText, clearSave, locked = false
       </div>
       {clearSave && !clearing && (
         <div>
-          <button type="button" class="quiet" disabled={locked} onClick={() => setClearing(true)}>
-            Clear save
-          </button>
+          {(['game', 'all'] as const).map((what) => (
+            <button key={what} type="button" class="quiet" disabled={locked} onClick={() => setClearing(what)}>
+              {ASKS[what].name}
+            </button>
+          ))}
         </div>
       )}
       {clearSave && clearing && !locked && (
         // The question stays open through Export first, so the text can be copied before anything is lost.
         <div class="clear-save" role="alertdialog" aria-labelledby="clear-save-question">
-          <p id="clear-save-question">Clear the save and start a new game? This cannot be undone.</p>
+          <p id="clear-save-question">{ASKS[clearing].asks}</p>
           <div>
             <button type="button" onClick={() => setText(exportText())}>
               Export first
@@ -77,14 +86,14 @@ export function SaveControls({ exportText, importText, clearSave, locked = false
               class="confirm"
              
               onClick={() => {
-                setClearing(false);
+                setClearing(null);
                 setText('');
-                clearSave();
+                clearSave(clearing === 'game');
               }}
             >
-              Clear save
+              {ASKS[clearing].name}
             </button>
-            <button type="button" class="quiet" onClick={() => setClearing(false)}>
+            <button type="button" class="quiet" onClick={() => setClearing(null)}>
               Cancel
             </button>
           </div>

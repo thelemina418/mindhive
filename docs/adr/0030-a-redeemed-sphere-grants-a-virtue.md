@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: amended by ADR-0033 (but for Regnum, a virtue is both abilities of a building's first offer)
 ---
 # A redeemed sphere grants a virtue
 

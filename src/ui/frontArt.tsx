@@ -1,14 +1,14 @@
 /**
  * The drawing of the contest on one cell (ADR 0024; `DESIGN.md`,
  * the map), each round the cell's centre: the hive's walls of wax inked on
- * the hexagon's sides, her bite, a struck cell's two traces along the
- * hexagon, her three elite marks, the rally marker, and the two ways a cell
+ * the hexagon's sides, the shell's bite, a struck cell's hold round its edge, its
+ * rings and its time left, a reliquary, the beeline's pennant and line, and the two ways a cell
  * is singled out (pointed at, selected). `mapArt.tsx` draws what stands on a
  * cell; the Grimoire's plate draws through both.
  */
-import type { EliteKind } from '../engine/engine';
-import { R } from './geometry';
-import { corner, f2, hexAt } from './mapArt';
+import { fallTimer } from './format';
+import { centreOf, R } from './geometry';
+import { corner, cornerFill, f2, hexAt } from './mapArt';
 import { PENNANT } from './Pennant';
 
 /* ---------- The hive's walls: one side of the hexagon a wall, counted clockwise from the top. ---------- */
@@ -23,15 +23,15 @@ function side(i: number, k: number, part = 1) {
   return { x1: f2(a.x), y1: f2(a.y), x2: f2(a.x + (b.x - a.x) * part), y2: f2(a.y + (b.y - a.y) * part) };
 }
 
-/** A cell's walls as the map draws them: those standing full, whether a scaffold is being filled and how far (0–1), and how many the cell could hold. */
+/** A cell's walls as the map draws them: those standing whole, how much of the wall after them is laid (0–1, null for none), and how many the cell holds. */
 export interface WaxWalls {
   readonly full: number;
-  readonly filling: number | null;
+  readonly part: number | null;
   readonly holds: number;
 }
 
 /**
- * The full walls, and the wax laid so far along the scaffold after them, as
+ * The whole walls, and the wax laid so far along the one after them, as
  * one path round the cell's corners, so the walls meet in a mitred corner
  * rather than each stopping short of it (#400). Six full walls close it.
  */
@@ -39,7 +39,7 @@ function run(full: number, laid: number): string {
   if (full === 0 && laid === 0) return '';
   const start = side(0, WALL_K);
   const points = [`M${start.x1} ${start.y1}`];
-  for (let i = 0; i < full; i++) {
+  for (let i = 0; i < Math.min(full, 6); i++) {
     const s = side(i, WALL_K);
     points.push(i === 5 ? 'Z' : `L${s.x2} ${s.y2}`);
   }
@@ -51,20 +51,20 @@ function run(full: number, laid: number): string {
 }
 
 /**
- * A full wall inks one side thick; a scaffold being filled is that side
- * thin, with the wax laid so far inked along it; a wall the cell could hold
- * is that side dotted. Six walls ink every side. The thick ink is one path
- * (`run`), drawn over the thin and dotted sides, its count of full walls on it.
+ * A whole wall inks one side thick; one being laid is that side thin, with
+ * the wax laid so far inked along it; a wall the cell could hold is that
+ * side dotted. The thick ink is one path (`run`), drawn over the thin and
+ * dotted sides, its count of whole walls on it.
  */
-export function Walls({ full, filling, holds }: WaxWalls) {
-  const laid = filling === null ? 0 : Math.max(0, Math.min(1, filling));
+export function Walls({ full, part, holds }: WaxWalls) {
+  const laid = part === null ? 0 : Math.max(0, Math.min(1, part));
   const d = run(full, laid);
   return (
-    <g class="walls" data-full={full} data-holds={holds} data-filling={filling === null ? undefined : filling.toFixed(2)}>
+    <g class="walls" data-full={full} data-holds={holds} data-part={part === null ? undefined : part.toFixed(2)}>
       {Array.from({ length: 6 }, (_, i) => {
-        if (i === full && filling !== null)
+        if (i === full && part !== null)
           return (
-            <g key={i} class="scaffold" data-laid={laid.toFixed(2)}>
+            <g key={i} class="laying" data-laid={laid.toFixed(2)}>
               <line class="frame" {...side(i, WALL_K)} />
             </g>
           );
@@ -76,86 +76,129 @@ export function Walls({ full, filling, holds }: WaxWalls) {
   );
 }
 
-/** Her bite, on a cell that would not stand the next husk: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), outlined in her hue. */
-export function Bite({ edge }: { edge: number }) {
+/** The shell's bite, on a cell its next surge would strike: a notch out of the cell's edge `edge` (0–5: E SE SW W NW NE), in outline where a wall stands the husk, and filled in its hue where none does and the cell would fall. */
+export function Bite({ edge, falls = false }: { edge: number; falls?: boolean }) {
   const [a, b] = [corner(edge, 1), corner(edge + 1, 1)];
   const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const span = Math.hypot(b.x - a.x, b.y - a.y);
   const along = { x: (b.x - a.x) / span, y: (b.y - a.y) / span };
   const reach = Math.hypot(m.x, m.y);
   const tip = { x: m.x * (1 - 4.2 / reach), y: m.y * (1 - 4.2 / reach) };
-  return <path class="bite" data-bite={edge} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
+  return <path class={falls ? 'bite falls' : 'bite'} data-bite={edge} data-falls={falls || undefined} d={`M${f2(m.x - along.x * 2.7)} ${f2(m.y - along.y * 2.7)}L${f2(tip.x)} ${f2(tip.y)}L${f2(m.x + along.x * 2.7)} ${f2(m.y + along.y * 2.7)}`} />;
 }
 
-/* ---------- A struck cell: two traces that follow the hexagon. ---------- */
+/* ---------- A struck cell: the hold left round its edge, and rings lit toward its middle for how fast it falls. ---------- */
 
-/** A struck cell's reading: the strike on it and her recovery, each as a share of the most strike the cell's edges can carry, and the hold left (0–1). */
+/** A struck cell's reading: the hold left (0–1), and how fast it falls, in rings lit (0–3): none while it won't fall. Null on a cell nothing works on, only short of its hold. */
 export interface Struck {
-  readonly strike: number;
-  readonly recovery: number;
   readonly hold: number;
+  readonly rings: number | null;
 }
 
-/** A closed hexagon at `k`, from the top corner clockwise, as a path: a trace is laid along it by dashes. */
+/** A closed hexagon at `k`, from the top corner clockwise, as a path: the hold's trace is laid along it by dashes. */
 const round = (k: number): string => `M${[5, 0, 1, 2, 3, 4].map((i) => `${f2(corner(i, k).x)} ${f2(corner(i, k).y)}`).join('L')}Z`;
 
 const OUTER = round(0.865);
-const INNER = round(0.74);
 
 const share = (n: number) => Math.max(0, Math.min(1, n));
 
 /**
- * The outer trace is the hold left; the inner is the strike, with a tick
- * where her recovery stands: past the tick the cell is falling. Each grows
- * and shrinks along the hexagon (map-motion.css). A cell not struck but
- * short of its hold draws the outer alone (`strike` 0).
+ * The hold left on a cell the hive wears, or one short of its hold, round its
+ * edge (#505). What the wear comes to is the rings' (`Rings`), drawn
+ * over the cell's own mark.
  */
-export function Traces({ strike, recovery, hold }: Struck) {
-  const tick = Math.min(0.985, share(recovery)) * 100;
+export function Traces({ hold, rings }: Struck) {
   return (
-    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-strike={strike > 0 ? Math.round(share(strike) * 1000) / 1000 : undefined} data-recovery={strike > 0 ? Math.round(share(recovery) * 1000) / 1000 : undefined}>
+    <g class="traces" data-hold={Math.round(share(hold) * 1000) / 1000} data-rings={rings ?? undefined}>
       <path class="track" d={OUTER} />
       <path class="trace hold" d={OUTER} pathLength={100} style={{ strokeDasharray: `${f2(share(hold) * 100)} 100` }} />
-      {strike > 0 && (
-        <>
-          <path class="track" d={INNER} />
-          <path class="trace strike" d={INNER} pathLength={100} style={{ strokeDasharray: `${f2(share(strike) * 100)} 100` }} />
-          <path class="recovery" d={INNER} pathLength={100} style={{ strokeDasharray: `0 ${f2(tick - 0.9)} 1.8 100` }} />
-        </>
-      )}
     </g>
   );
 }
 
-/* ---------- Her elites: one mark a kind, in the middle of the cell. ---------- */
+/** The rings, the outermost first: evenly from inside the hold's line to round the time left, at the same places in every cell. */
+const RINGS = [0.76, 0.66, 0.56].map(round);
 
-const ELITE_Y = -0.9;
-
-/** Stout a solid block; close two brackets, a narrow gate; mending a cross in a dotted ring. Each ends above the cell's number, which a struck cell that is falling writes under it. */
-export function Elite({ kind, ghost = false }: { kind: EliteKind; ghost?: boolean }) {
+/**
+ * How fast a struck cell falls (#505, #558): three hexagons, one in another,
+ * lit from the outside in for how fast the strike and the magic, less what the
+ * shell recovers, wear the whole of its hold (`ringsOf`): one slow, two steady,
+ * three strong, none while it won't fall. Drawn alike whatever stands in the
+ * cell, the time left inside them.
+ */
+export function Rings({ lit }: { lit: number }) {
   return (
-    <g class={`elite ${kind}`} data-elite={ghost ? undefined : kind} transform={`translate(0 ${ELITE_Y})`}>
-      {kind === 'stout' && <polygon class="block" points={hexAt(0, 0, 2.9)} />}
-      {kind === 'close' && <path d="M-1.3 -3H-2.9V3H-1.3M1.3 -3H2.9V3H1.3" />}
-      {kind === 'mending' && (
-        <>
-          <path class="cross" d="M0 -2.1V2.1M-2.1 0H2.1" />
-          <circle class="dotted" r={3.1} />
-        </>
-      )}
+    <g class="rings">
+      {RINGS.map((d, i) => (
+        <path key={i} class={i < lit ? 'ring-mark lit' : 'ring-mark'} d={d} />
+      ))}
     </g>
   );
 }
 
-/* ---------- The rally marker: a pennant (ADR 0025), heavy while the aim is rally and quiet, in dashed line, under any other aim. ---------- */
+/** The seconds left in a falling cell, in its middle whatever else stands there. */
+export const TimeLeft = ({ seconds, held = false }: { seconds: number; held?: boolean }) => (
+  <text class={held ? 'number falls held' : 'number falls'} y={0} aria-hidden="true">
+    {fallTimer(seconds)}
+  </text>
+);
+
+/** A cell of the shell's worn open (spec 09, The two arms): the hive's honey all the way round, where its hold was. The hive takes it as soon as it touches it. */
+export const Opened = () => <path class="opened" d={OUTER} />;
+
+/* ---------- A reliquary (spec 06, Between shells; #516): a casket in the middle and a pale corner at each of its six, as a deposit has honey's; all filled while its first take pays royal jelly, all in outline once it pays honey. ---------- */
+
+export function Reliquary({ pays, ghost = false }: { pays: 'jelly' | 'honey'; ghost?: boolean }) {
+  return (
+    <g class={`reliquary ${pays}`} data-reliquary={ghost ? undefined : pays}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <polygon key={i} points={cornerFill(i)} />
+      ))}
+      <path d="M0 -4.1L3 0L0 4.1L-3 0Z" />
+    </g>
+  );
+}
+
+/* ---------- The beeline (spec 04, The beeline): a pennant on its last cell (ADR 0025), heavy while the aim is the beeline and quiet, in dashed line, under any other aim; and one line through its cells. ---------- */
+
+/** How far over a cell's middle the pennant stands. */
+const PENNANT_Y = -0.9;
 
 /** The pennant's 14-unit box drawn 7 map units across, its staff's foot at the cell's middle line. */
-const PENNANT_AT = `translate(-3 ${f2(ELITE_Y - 3.6)}) scale(0.5)`;
+const PENNANT_AT = `translate(-3 ${f2(PENNANT_Y - 3.6)}) scale(0.5)`;
 
-export function Rally({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
+export function BeelineEnd({ ghost = false, quiet = false }: { ghost?: boolean; quiet?: boolean }) {
   return (
-    <g class={quiet ? 'rally quiet' : 'rally'} data-rally={ghost ? undefined : quiet ? 'quiet' : 'aimed'} transform={PENNANT_AT}>
+    <g class={quiet ? 'beeline-end quiet' : 'beeline-end'} data-beeline-end={ghost ? undefined : quiet ? 'quiet' : 'aimed'} transform={PENNANT_AT}>
       <path d={PENNANT} />
+    </g>
+  );
+}
+
+/**
+ * The beeline's line (spec 04, The beeline): from the middle of the held
+ * cell `from` it starts beside (none: from its first cell) through the
+ * middle of each of `cells` in turn, cased in the sheet's ground, drawn
+ * under the cells' marks. A step into a cell already taken is done: thin and
+ * faint. Quiet, while the aim is not the beeline, it is dashed, as the
+ * pennant is. Map units, so the Grimoire draws its figure through it too
+ * (a `ghost`, with no data attributes).
+ */
+export function BeelineLine({ from, cells, taken, quiet = false, ghost = false, at = centreOf }: { from: string | null; cells: readonly string[]; taken: readonly boolean[]; quiet?: boolean; ghost?: boolean; at?: (key: string) => { x: number; y: number } }) {
+  const keys = from === null ? cells : [from, ...cells];
+  const done = from === null ? taken.slice(1) : taken;
+  const steps = keys.slice(1).map((k, i) => {
+    const [a, b] = [at(keys[i]!), at(k)];
+    return { d: `M${f2(a.x)} ${f2(a.y)}L${f2(b.x)} ${f2(b.y)}`, done: done[i] ?? false, key: `${keys[i]}>${k}` };
+  });
+  return (
+    <g class={quiet ? 'beeline quiet' : 'beeline'} data-beeline={ghost ? undefined : cells.length} aria-hidden="true">
+      {steps.map((s) => (
+        <path key={`c${s.key}`} class="case" d={s.d} />
+      ))}
+      {steps.map((s) => (
+        <path key={s.key} class={s.done ? 'line done' : 'line'} d={s.d} data-done={s.done && !ghost ? 'true' : undefined} />
+      ))}
     </g>
   );
 }
@@ -173,15 +216,34 @@ export function Picked() {
   );
 }
 
+/** How far along each of its two sides a corner of `Acted` runs. */
+const CORNER_ARM = 0.27;
+
+/** A Hero ability acts on the cell (spec 09, Heroes): its six corners in ink, where the selected cell's outline runs all the way round. */
+export function Acted() {
+  const d = [0, 1, 2, 3, 4, 5]
+    .map((i) => {
+      const [was, at, next] = [corner(i + 5, 1.0), corner(i, 1.0), corner(i + 1, 1.0)];
+      const arm = (to: { x: number; y: number }) => `${f2(at.x + (to.x - at.x) * CORNER_ARM)} ${f2(at.y + (to.y - at.y) * CORNER_ARM)}`;
+      return `M${arm(was)}L${f2(at.x)} ${f2(at.y)}L${arm(next)}`;
+    })
+    .join('');
+  return (
+    <g class="acted">
+      <path class="case" d={d} />
+      <path class="line" d={d} />
+    </g>
+  );
+}
+
 /**
  * A pencil ring round a cell: a loose loop a little off level, its end
- * running past its start. `light` is the ring of a cell the Inspector's cell
- * acts on: thinner, with no tail. A cell ringed for a row of the panel takes
- * the full ring with no tail, as the row does.
+ * running past its start. A cell ringed for a row of the panel takes
+ * it with no tail, as the row does.
  */
-export function PencilRing({ light = false, tail = !light }: { light?: boolean; tail?: boolean }) {
+export function PencilRing({ tail = true }: { tail?: boolean }) {
   return (
-    <g class={light ? 'pencil light' : 'pencil'} transform="rotate(-9)">
+    <g class="pencil" transform="rotate(-9)">
       <ellipse class="case" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
       <ellipse class="line" rx={R * 1.04} ry={R * 1.15} pathLength={100} />
       {tail && <path class="line tail" d={`M${f2(-R * 0.94)} ${f2(-R * 0.62)}q-1.3 -1.2 -0.5 -2.9`} />}
@@ -200,7 +262,7 @@ export function Focused() {
   );
 }
 
-/** The cell a tick on the session's line points to (#400): a true circle in ink set well off the cell, with four short marks out from it like a sight, cased in the sheet's ground. Never the pencil's loose ring nor her husk's ring in her hue. */
+/** The cell a tick on the session's line points to (#400): a true circle in ink set well off the cell, with four short marks out from it like a sight, cased in the sheet's ground. Never the pencil's loose ring nor the shell's husk's ring in its hue. */
 export function ChangeRing() {
   const r = R * 1.1;
   const marks = [0, 90, 180, 270].map((deg) => <path key={deg} d={`M0 ${f2(-r)}V${f2(-r - R * 0.17)}`} transform={`rotate(${deg})`} />);

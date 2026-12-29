@@ -33,4 +33,12 @@ describe('flicker (spec 06, Settled)', () => {
     const lost = flickered(took.taken, at(1001, CELL, 'hive'), at(2000, CELL, 'shell'));
     expect(lost.taken.has(CELL)).toBe(false);
   });
+
+  it('doesn’t count the swarm: a new map loses no cell, and forgets those taken on the last', () => {
+    const took = flickered(new Map(), at(1000, CELL, 'shell'), at(1001, CELL, 'hive'));
+    const fell = at(1200, CELL, 'shell');
+    const swarmed = flickered(took.taken, at(1199, CELL, 'hive'), { ...fell, map: { ...fell.map, seed: fell.map.seed + 1 } });
+    expect(swarmed.flicker).toEqual([]);
+    expect(swarmed.taken.size).toBe(0);
+  });
 });

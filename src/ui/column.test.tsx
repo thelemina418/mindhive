@@ -4,9 +4,8 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
-import { lastCell } from '../engine/ground.test-helper';
-import { advanceTo, initialState, showsBuildings, showsStrength, type GameState } from '../engine/engine';
-import { D } from '../engine/num';
+import { lastHeart } from '../engine/ground.test-helper';
+import { advanceTo, initialState, type GameState } from '../engine/engine';
 
 const MIN = 60_000;
 
@@ -29,14 +28,14 @@ function draw(first: GameState) {
 const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
 /** `seen()` after an untimed focus session of `minutes`, ended; the return report still open unless `dismissed`. */
 const after = (minutes: number, dismissed = true): GameState => {
-  const ended = acted(advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes: null, at: 0 }), minutes * MIN), { type: 'endFocus', at: minutes * MIN });
+  const ended = acted(advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }), minutes * MIN), { type: 'endFocus', at: minutes * MIN });
   return dismissed ? acted(ended, { type: 'dismiss', at: minutes * MIN }) : ended;
 };
 
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
 /** The groups in the column's one panel, in order, by their names. */
 const shown = (root: Element) => [...root.querySelectorAll('.column .panel > section')].map((s) => s.getAttribute('aria-label'));
-/** Each group's caption: its name, and beside the Front's the front's word. */
+/** Each group's caption. */
 const heads = (root: Element) => [...root.querySelectorAll('.column .panel .section-head')].map((h) => text(h));
 
 afterEach(() => {
@@ -44,67 +43,38 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #368)", () => {
-  it('opens with the Inspector blank in the map’s foot, out of the column and of the top strip (#368), and one panel holding the four groups, Bees, Front, Build and Strength, under their captions: no tab strip', () => {
+  it('opens with the Inspector in the map’s foot, nothing inspected, out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
     const { root } = draw(seen());
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
     expect(root.querySelector('.top .inspector')).toBeNull();
-    expect(root.querySelector('main.hive + .map-foot > .inspector[data-empty]')).not.toBeNull();
+    expect(root.querySelector('main.hive + .map-foot > .inspector[data-rest]')).not.toBeNull();
     expect(root.querySelector('.map-foot + .column')).not.toBeNull();
-    expect(root.querySelector('.inspector[data-empty]')?.childElementCount).toBe(0);
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // The allowance's point is free from the start, and the 160 honey a new game starts with covers a strength level (50, #343): both show from the first screen (spec 04, Settled).
-    expect(shown(root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    expect(heads(root)).toEqual(['Bees', 'Front · Holding', 'Build · 0 of 1', 'Strength · +5% a level']);
-  });
-
-  it('adds Strength under Bees, Front and Build only when it would show', () => {
-    // Honey set by hand on a new game (every new game starts with 160): 60 covers a strength level (50); none covers none.
-    // The buildings show whatever the honey, while the allowance's point is free.
-    const some: GameState = { ...seen(), honey: D(60) };
-    expect([showsBuildings(some), showsStrength(some)]).toEqual([true, true]);
-    expect(shown(draw(some).root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    document.body.innerHTML = '';
-    expect(shown(draw({ ...seen(), honey: D(0) }).root)).toEqual(['Bees', 'Front', 'Build']);
-  });
-
-  it('keeps the groups in the order Bees, Front, Build, Strength, and keeps one once shown though the honey falls back under every price', () => {
-    const rich = after(50);
-    expect(showsStrength(rich)).toBe(true);
-    const app = draw(rich);
-    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    expect(heads(app.root).map((h) => h?.split(' · ')[0])).toEqual(['Bees', 'Front', 'Build', 'Strength']);
-    // A new game with no honey, set by hand (every new game starts with 160): under every price. The buildings show
-    // whatever the honey, while the allowance's point is free.
-    const poor: GameState = { ...seen(), honey: D(0) };
-    app.redraw(poor);
-    expect([showsBuildings(poor), showsStrength(poor)]).toEqual([true, false]);
-    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    // All three from the first screen (spec 09, The panel).
+    expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings']);
+    expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings']);
   });
 
   it('keeps the tending panel in focus and in a breather: the same groups and rows in the same places, with no control in it, and the controls again in tending (ADR 0025, #386)', () => {
     const s = after(50);
     const app = draw(s);
     /** Every row and place of the panel, in order: what must stay where it is. */
-    const places = () => [...app.root.querySelectorAll('.column .panel :is(.group, .section-head, .mix, .mark-row, .mark-row > *, .building-kinds li, .strength-kind, .strength-kind > *, .swarm-row)')].map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
+    const places = () => [...app.root.querySelectorAll('.column .panel :is(.group, .section-head, .mix, .mark-row, .mark-row > *, .lever, .lever-row, .lever-row > *, .swarm-row)')].map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
     const controls = () => app.root.querySelectorAll('.column .panel :is(button, input, select)');
     const tending = places();
     expect(tending.length).toBeGreaterThan(15);
     expect(controls().length).toBeGreaterThan(5);
-    app.redraw(acted(s, { type: 'beginFocus', habit: null, minutes: null, at: 50 * MIN }));
+    app.redraw(acted(s, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('focus');
-    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(places()).toEqual(tending);
     expect(controls()).toHaveLength(0);
-    // A control whose room no column holds leaves a stand-in, which says and takes nothing.
-    const standIns = [...app.root.querySelectorAll('.column .panel .stand-in')];
-    expect(standIns.length).toBeGreaterThan(0);
-    expect(standIns.every((el) => el.getAttribute('aria-hidden') === 'true' && el.tagName === 'SPAN')).toBe(true);
     // The breather the first session banked, taken: the same panel.
     app.redraw(acted(s, { type: 'takeBreather', at: 50 * MIN }));
     expect(app.root.querySelector('.column .panel')?.getAttribute('data-mode')).toBe('breather');
-    expect(shown(app.root)).toEqual(['Bees', 'Front', 'Build', 'Strength']);
+    expect(shown(app.root)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(places()).toEqual(tending);
     expect(controls()).toHaveLength(0);
     expect(app.root.querySelectorAll('.column .panel')).toHaveLength(1);
@@ -119,16 +89,16 @@ describe("the hive screen's column (#301, #322, #368)", () => {
     expect(root.querySelector('main.hive')?.previousElementSibling).toBeNull();
   });
 
-  it('keeps the frame in the bivouac: the faint map, the Inspector, the bivouac’s panel under the royal jelly it spends, and the top strip’s slots empty', () => {
-    const fell = acted(advanceTo(acted(advanceTo(lastCell(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
+  it('after the first fall, holds this hive at its head, and nothing of the swarm (#577)', () => {
+    const fell = acted(advanceTo(acted(advanceTo(lastHeart(), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 10, at: 0 }), 10 * MIN), { type: 'endFocus', at: 10 * MIN });
     const { root } = draw(acted(fell, { type: 'dismiss', at: 10 * MIN }, { type: 'swarm', at: 10 * MIN }));
-    expect(root.querySelector('.frame[data-bivouac] main.hive svg.map.faint')).not.toBeNull();
-    expect(root.querySelector('.frame[data-bivouac] > .map-foot > .inspector')).not.toBeNull();
-    expect(shown(root)).toEqual(['Bivouac']);
-    expect([...root.querySelectorAll('.top .ledger')].map((l) => [l.getAttribute('data-slot'), text(l)])).toEqual([
-      ['honey', ''],
-      ['bees', ''],
-    ]);
-    expect(text(root.querySelector('.column .panel > .bivouac-jelly'))).toBe('Royal jelly · 10');
+    // Swarmed to Gamaliel: the frame is the hive's, its panel the tending panel, with this hive at its head, its Hero against its shell (#537, #579).
+    expect(root.querySelector('.frame main.hive svg.map')?.getAttribute('data-shell')).toBe('gamaliel');
+    expect(shown(root)).toEqual(['This hive', 'Bees', 'Honey', 'Buildings']);
+    // The Works are beside the map (#583).
+    expect(root.querySelector('main.hive .works-rail')).not.toBeNull();
+    // The swarm is on the Tree alone (#577), and the royal jelly in the header (#504), beside the bees.
+    expect(root.querySelector('.column')?.textContent).not.toMatch(/swarm/i);
+    expect(text(root.querySelector('.top .ledger[data-slot="bees"] + .ledger'))).toBe('Royal jelly · 30');
   });
 });

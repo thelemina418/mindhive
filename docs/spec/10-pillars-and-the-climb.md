@@ -1,0 +1,60 @@
+# 10: Pillars, the shells' words and the climb
+
+*Settled with the author in a design grilling on 2026-12-26 (`docs/design/pillars-ledger.md`; ADRs 0037 and 0038). Part 1 is built (#531); parts 2 and 3 are not. It wins over specs 00 to 09 where they differ. No part of it moves the pace.*
+
+Three builds, in this order. The abilities and Samael (spec 09) come between the second and the third.
+
+## 1. A session is given to a planet
+
+*Built by #531.*
+
+- **The planner opens on the seven planets**, each with its symbol, its hue and what it means; one is always chosen before `Begin`. The planet last focused under is chosen already, so `Begin focus` still starts at once from a complete plan.
+- **Meaning first.** The chosen planet shows its line of mythology and its own line, then, below, what it strengthens and the way to its next free level. The numbers are as they were.
+- **Own line**: the player's words for what the planet means in their life, edited where it is read. While it is empty the planet's `Suits` line stands in its place, and clearing it brings that back.
+- **A habit is an optional label.** The planner offers the chosen planet's habits and a new one. The Almanac's history sets, changes or clears a session's label after it. Moving a habit to another planet is immediate, and leaves past sessions on the planet they were focused under.
+- **Re-attuning at the swarm goes**, with the Tree's rows for it and what waits in the save.
+- **A session under a planet counts that planet's free levels half again**, ☉'s in a session under ☉. A session under ☉ credits ☉ alone; under any other, that planet and ☉.
+- **The Almanac is by planet**: its focus time, its days and its intention, with its habits as a breakdown inside. History names the planet, then the label if there is one.
+- **The return report's header** names the planet, then the label: `50 min of focus · ☿ Mercury · Writing`.
+- **The save.** The plan's planet is its habit's, or none chosen where it had no habit. An intention moves from its habit to its planet, those of several active habits added; an archived habit's is dropped. A habit waiting to move at the swarm moves at once. A session running in the save keeps its habit's planet, ☉ for none. No second of credited time changes planet.
+- **The plain player** chooses the seven in turn, as its seven habits were worked. Its times stand.
+
+### As built
+
+- **With no planet chosen**, in a new game or a save whose plan had no habit, the planner lists what each of the seven means under their tiles, and `Choose a planet` stands where the breather's line will. Nothing else asks.
+- **Choosing a planet brings back the habit its last session had**, so a practice kept under it needs one press. `No habit` clears it.
+- **A habit's name is taken once across all seven**, so a name says one thing in history. A planet has as many as the player likes.
+- **A past session is offered only its own planet's habits**, and `Add habit` while it has none. Its planet and its minutes can't be changed.
+- **A planet's row in the Almanac counts what was given to it.** ☉'s is its own sessions, not all focus, though its level is from all of it. A row opens on its last 30 days, its intention, and its habits with their time; a habit's time stays on the planet it was focused under when the habit moves.
+- **The own line** holds 120 characters. Enter keeps it, Esc leaves it as it was. The planet's card in the Inspector shows it too.
+- **Intentions that meet on a planet** are added, to a day at the most.
+
+## 2. The shells' words
+
+| Now | Becomes |
+|---|---|
+| she, her, hers, of a shell | it, its, the shell's |
+| `Alarm 14 · 2 husks in 1:47` | `Unrest 14 · 2 husks in 1:47` |
+| Raid, `Her raids` | Surge, `Surges` |
+| a rival hive | a hive come apart |
+| `Take Lilith’s heart` | `Banish Lilith` |
+| `Lilith falls · 41 min in` | `Lilith banished · 41 min in` |
+| `Take Propylaia’s heart` | `Pass the gate` |
+| `Propylaia falls · 47 min in` | `The gate opens · 47 min in` |
+
+- In copy and in the code's names, but for the migrations, which read old saves by their old words. `src/words.test.ts` keeps the old ones out, Hekate's "she" excepted.
+- Where a sentence holds a demon or a cell as well as the shell, the shell is named (ADR 0038).
+- Husk, demon, front, strike and hold stay.
+- *Built (#532).* Beside the table: `Lilith is banished` once its heart is taken, `Swarms to Samael after Gamaliel`, and `banished 1` on the Tree; of Propylaia, `The gate is open`, and `passed 1` (`src/engine/shell-words.ts`). The panel's bell is three waves. The save is version 48.
+
+## 3. The Opening, the rites and the Tree
+
+- **The Opening**: a wilderness, one drop of honey on it, and Hekate's voice; one plain line still says what the game is and how a session works. The drop becomes the Heart as the first screen comes. She is never drawn.
+- **Four rites**, each taught by a line or two of hers the first time the player does it: beginning a focus session, tending, taking a breather, swarming. They are the tutorial (#507), and are shown where her lines already are (#346). A rite stops nothing and asks for nothing during focus. Buttons keep their plain names.
+- **Her lines are drafted for the author to rewrite**, the Opening and the four rites first, the rest of #347 after.
+- **The Tree is there from the start, dark**, as the hive screen's other view. Propylaia stands at its foot as the gate. Each sphere redeemed is lit, and the Serpent rises to it from the gate.
+- **No stage is named** and nothing here is a system: the lit spheres, the Serpent and her lines tell the climb (philosophy, Words 7).
+
+## Not here
+
+The Focus Engine, the hive network and the dashboard: a project of their own, outlined in `focus-kit`. Mindhive works by itself without them, always.

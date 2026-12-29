@@ -1,10 +1,10 @@
 /**
- * The plate of an attempt begun again (spec 04, The tended hive, Not settled
- * by the prototype; #350): a save whose attempt was in progress when the
+ * The plate of an attempt begun again (spec 04,
+ * Disclosure; #350): a save whose attempt was in progress when the
  * tended hive arrived begins that attempt again on the same shell, and is
  * shown once, in the manner of the carried plate, what began again and that
  * nothing lasting was lost. `beganAgain` is set when the save arrives and
- * never again; a new game, a save in the bivouac and the built game's
+ * never again; a new game, a save from between attempts and the built game's
  * import never owe it. Pure.
  */
 import { showsOpening } from './opening';

@@ -9,13 +9,12 @@ import { earlyMissed } from './early';
 import { nextBetter, jellyRate } from './farming';
 import { FLICKER_MINUTES } from './flicker';
 import { MAX_GAP_HOURS } from './gaps';
-import { planetsMissed } from './planets';
 import type { Attempt, PaceReport } from './run';
 
 /** The first ground is taken in under this many credited minutes of an attempt. */
 export const FIRST_GROUND_MINUTES = 10;
 
-/** The first deployment and the first deposit taken come within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
+/** The first deposit taken comes within an attempt's first session: under this many credited minutes (spec 04, Pace targets). */
 export const FIRST_SESSION_MINUTES = 50;
 
 /**
@@ -31,13 +30,13 @@ export const isPinned = (shell: ShellId): boolean => (PINNED as readonly ShellId
 
 /**
  * The plain player's falls on the shells set by play, in credited hours, as
- * pinned (#352, from `npm run pace`; every seed alike, since both formations
+ * pinned (#490, from `npm run pace`; every seed alike to six minutes, since both formations
  * and their deposits are fixed). The ladder's cumulative targets past Lilith
- * run from hers.
+ * run from Lilith's.
  */
-export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5171 / 3600, lilith: 15375 / 3600 };
+export const PINNED_FALLS: { readonly [S in 'propylaia' | 'lilith']: number } = { propylaia: 5070 / 3600, lilith: 18000 / 3600 };
 
-/** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times her pinned fall. */
+/** A shell set by play has fallen in time to pass its hard check while the run is still short of this many times its pinned fall. */
 export const PINNED_SLACK = 2;
 
 /** Each derived shell's own time, in credited hours (progression-map.md, The ladder: Time for it). */
@@ -72,7 +71,7 @@ function fallsAt(shell: ShellId): number {
 /** A derived shell falls within this share of its cumulative time either side (spec 06, Pace runner: ±15%). */
 export const FALL_BAND = 0.15;
 
-/** The credited hours `shell`'s first fall is due within: a shell set by play any time up to `PINNED_SLACK` × her pin. */
+/** The credited hours `shell`'s first fall is due within: a shell set by play any time up to `PINNED_SLACK` × its pin. */
 export const fallBand = (shell: ShellId): { readonly from: number; readonly to: number } =>
   isPinned(shell) ? { from: 0, to: fallsAt(shell) * PINNED_SLACK } : { from: fallsAt(shell) * (1 - FALL_BAND), to: fallsAt(shell) * (1 + FALL_BAND) };
 
@@ -215,22 +214,17 @@ export const into = (report: PaceReport, index: number, id: string): number | un
 /** Each per-attempt target `attempt` (`index` in the run) missed, in words (progression-map.md, Within an attempt; spec 05's guardrail; spec 06's flicker). */
 function attemptMissed(report: PaceReport, attempt: Attempt, index: number): string[] {
   const out: string[] = [];
-  // A shell set by play is held to the hard checks alone (#352): no flat stretch over 3 hours, no flicker (and her fall, judged with the ladder's).
+  // A shell set by play is held to the hard checks alone (#352): no flat stretch over 3 hours, no flicker (and its fall, judged with the ladder's).
   if (isPinned(attempt.shell)) return hardMissed(attempt).map((m) => `${shellById(attempt.shell).name}: ${m}`);
   const length = (attempt.to - attempt.from) * 60;
   const first = into(report, index, 'first-ground');
   if (first === undefined) {
     if (length >= FIRST_GROUND_MINUTES) out.push('no ground taken');
   } else if (first * 60 >= FIRST_GROUND_MINUTES) out.push(`first ground at ${clock(first)} into it, not under ${FIRST_GROUND_MINUTES} minutes`);
-  for (const [id, words, none] of [
-    ['first-deployment', 'first deployment', 'no deployment'],
-    ['first-deposit', 'first deposit taken', 'no deposit taken'],
-  ] as const) {
-    const at = into(report, index, id);
-    if (at === undefined) {
-      if (length >= FIRST_SESSION_MINUTES) out.push(none);
-    } else if (at * 60 >= FIRST_SESSION_MINUTES) out.push(`${words} at ${clock(at)} into it, not within the first session`);
-  }
+  const deposit = into(report, index, 'first-deposit');
+  if (deposit === undefined) {
+    if (length >= FIRST_SESSION_MINUTES) out.push('no deposit taken');
+  } else if (deposit * 60 >= FIRST_SESSION_MINUTES) out.push(`first deposit taken at ${clock(deposit)} into it, not within the first session`);
   if (earlyMissed(attempt.early)) out.push(`${attempt.early!.honey} honey at its first tending, short of the cheapest level’s ${attempt.early!.price}`);
   out.push(...hardMissed(attempt));
   return out.map((m) => `${shellById(attempt.shell).name}: ${m}`);
@@ -272,6 +266,5 @@ export function missed(report: PaceReport): string[] {
   }
   if (report.honeyZero) out.push('honey per second fell to 0');
   if (report.tendingChanged) out.push('tending changed the game');
-  out.push(...planetsMissed(report));
   return out;
 }

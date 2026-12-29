@@ -4,11 +4,11 @@
  * recovery, on the shell attempted (the strike itself is strike.ts's). Pure.
  */
 import { fullShellHold, heartOf, neighbours, type Cell } from './map';
-import { mendingOf } from './elites';
+import { buerOf } from './demons';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
 import { vowRecovery } from './vows';
-import type { GameState, VowId } from './state';
+import type { GameState } from './state';
 
 type Cells = Readonly<Record<string, Cell>>;
 
@@ -28,8 +28,6 @@ export const front = (state: GameState): string[] => frontOf(shellOf(state), sta
 /** Cell keys in order, as a sort's comparison: the tie-break every ranking ends on. */
 export const byKey = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-
-
 /** The hive's cells on the front in `cells` on `shell`: every hive cell beside a shell cell, by key. */
 export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
   return Object.keys(cells)
@@ -40,9 +38,9 @@ export function hiveFrontOf(shell: Shell, cells: Cells): string[] {
 /** The hive's cells on the front now. */
 export const hiveFront = (state: GameState): string[] => hiveFrontOf(shellOf(state), state.map.cells);
 
-/** A cell of `shell`'s recovery per second in `cells` under `vows`, before any harrying: `recovery.shell` of its full hold, × a mending elite's beside it, × Adamant's factor, ÷ ☿'s blessing (`expansion`). */
-export const shellRecovery = (shell: Shell, cells: Cells, key: string, vows: readonly VowId[], expansion: number): number =>
-  (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * mendingOf(shell, cells, key) * vowRecovery(vows)) / expansion;
+/** A cell of `shell`'s recovery per second in `cells` under the shell's vow: `recovery.shell` of its full hold, × a Buer's beside it, × the vow's factor, ÷ Apertum's (`expansion`). */
+export const shellRecovery = (shell: Shell, cells: Cells, key: string, expansion: number): number =>
+  (TUNING.recovery.shell * fullShellHold(shell, key).toNumber() * buerOf(shell, cells, key) * vowRecovery(shell.vow)) / expansion;
 
 /** Notches cut into a struck cell's hold: 1 if it won't fall, 2 falling slowly, 3 falling; 0 if not struck. */
 export function notches(strike: number, recovery: number): 0 | 1 | 2 | 3 {

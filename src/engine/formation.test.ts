@@ -4,7 +4,7 @@ import { art, cellPxAtFit, depthsOn, drawn, flaw, GLANCE, rectangle as grid, typ
 import { FORMATIONS, PROPYLAIA, PROPYLAIA_DOOR } from './formations';
 import { gapLines, numberedFormation } from './numbered-formation';
 
-/** A shell's grid as built before #304, as a formation: her rectangle, the Heart and her heart. */
+/** A shell's grid as built before #304, as a formation: its rectangle, the Heart and its heart. */
 const rectangle = (id: 'lilith' | 'ghagsheblah' | 'choronzon'): Formation => {
   const [columns, rows] = { lilith: [15, 9], ghagsheblah: [25, 15], choronzon: [41, 23] }[id];
   return grid(columns!, rows!);
@@ -35,8 +35,8 @@ describe('a formation drawn as hex art (spec 02, Formations)', () => {
 
   it('draws back to the same formation', () => {
     expect(drawn(art(u))).toEqual(u);
-    // The art draws the ground, the hearts and the fixed deposits; elites are placed beside it (Propylaia's, #341).
-    for (const { elites: _, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
+    // The art draws the ground, the hearts and the fixed deposits; demon sites are listed beside it (Propylaia's, #341).
+    for (const { demons: _, filled: __, classes: ___, pollen: ____, ...f } of Object.values(FORMATIONS)) expect(drawn(art(f))).toEqual(f);
   });
 
   it('refuses a slip in the drawing', () => {
@@ -78,12 +78,12 @@ describe('the named formations (`FORMATIONS`)', () => {
     for (const [id, f] of Object.entries(FORMATIONS)) expect(flaw(f), id).toBeNull();
   });
 
-  it('gives Lilith 50 to 70 cells, fewer than her 135 today', () => {
+  it('gives Lilith 50 to 70 cells, fewer than the 135 it had', () => {
     expect(FORMATIONS.lilith.cells.length).toBeGreaterThanOrEqual(50);
     expect(FORMATIONS.lilith.cells.length).toBeLessThanOrEqual(70);
   });
 
-  it('gives each shell her own formation', () => {
+  it('gives each shell its own formation', () => {
     const drawings = Object.values(FORMATIONS).map((f) => art(f).join('\n'));
     expect(new Set(drawings).size).toBe(drawings.length);
   });
@@ -94,22 +94,27 @@ describe('the named formations (`FORMATIONS`)', () => {
 });
 
 describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
-  it('keeps every rule, draws back to itself, her two deposits with it, and is first on the ladder', () => {
+  it('keeps every rule, draws back to itself, the shell’s two deposits with it, and is first on the ladder', () => {
     expect(flaw(PROPYLAIA)).toBeNull();
-    const { elites, ...ground } = PROPYLAIA;
+    const { demons, filled, ...ground } = PROPYLAIA;
     expect(drawn(art(PROPYLAIA))).toEqual(ground);
     expect(PROPYLAIA.deposits).toEqual({ '3,-2': 4, '4,2': 4 });
-    expect(elites).toEqual({ '4,0': 'stout', '5,1': 'close', '6,-1': 'mending' });
-    expect(flaw({ ...PROPYLAIA, elites: { '1,0': 'stout' } })).toMatch(/elite at 1,0/);
-    expect(flaw({ ...PROPYLAIA, elites: { '6,0': 'close' } })).toMatch(/elite at 6,0/);
+    expect(demons!.slice(0, filled)).toEqual([{ cell: '4,0', kind: 'malphas' }, { cell: '5,1', kind: 'bael' }, { cell: '6,-1', kind: 'buer' }]);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '1,0', kind: 'malphas' }] })).toMatch(/demon site at 1,0/);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '6,0', kind: 'bael' }] })).toMatch(/demon site at 6,0/);
+    expect(flaw({ ...PROPYLAIA, demons: [{ cell: '4,0', kind: 'bael' }, { cell: '4,0', kind: 'buer' }] })).toMatch(/demon site at 4,0/);
     expect(FORMATIONS.propylaia).toBe(PROPYLAIA);
+  });
+
+  it('refuses a class on the shell’s heart, whose class is a rule’s, beside the Heart or off the ground', () => {
+    for (const key of [PROPYLAIA.shellHeart, '1,0', '3,-1']) expect(flaw({ ...PROPYLAIA, classes: { [key]: 'stone' } }), key).toMatch(/a class at/);
   });
 
   it('refuses a fixed deposit beside the Heart', () => {
     expect(flaw(drawn([' 4 o', 'H o o @', ' o o']))).toMatch(/fixed deposit/);
   });
 
-  it('is small, her heart shallower than Lilith’s: 20 to 35 cells, her heart 5 to 9 deep', () => {
+  it('is small, the shell’s heart shallower than Lilith’s: 20 to 35 cells, its heart 5 to 9 deep', () => {
     const depths = depthsOn(PROPYLAIA);
     expect(PROPYLAIA.cells.length).toBeGreaterThanOrEqual(20);
     expect(PROPYLAIA.cells.length).toBeLessThanOrEqual(35);
@@ -118,12 +123,12 @@ describe("Propylaia's formation (`PROPYLAIA`; #305)", () => {
     expect(depths.get(PROPYLAIA.shellHeart)).toBeLessThan(depthsOn(FORMATIONS.lilith).get(FORMATIONS.lilith.shellHeart)!);
   });
 
-  it('has one door: a pass one cell wide, without which no path reaches her heart', () => {
+  it('has one door: a pass one cell wide, without which no path reaches the shell’s heart', () => {
     const shut = { ...PROPYLAIA, cells: PROPYLAIA.cells.filter((k) => k !== PROPYLAIA_DOOR) };
     expect(depthsOn(shut).has(PROPYLAIA.shellHeart)).toBe(false);
   });
 
-  it('hangs a gap before her heart, so the hive goes round it', () => {
+  it('hangs a gap before the shell’s heart, so the hive goes round it', () => {
     expect(depthsOn(PROPYLAIA).get(PROPYLAIA.shellHeart)).toBeGreaterThan(distance(HEART, PROPYLAIA.shellHeart));
   });
 });
@@ -141,7 +146,7 @@ describe('the numbered formations (`numberedFormation`)', () => {
     for (const place of PLACES) for (const seed of SEEDS) expect(flaw(numberedFormation(seed, place)), `${place}/${seed}`).toBeNull();
   });
 
-  it('puts her heart on the deepest ground', () => {
+  it('puts the shell’s heart on the deepest ground', () => {
     for (const seed of SEEDS) {
       const f = numberedFormation(seed, 14);
       const depths = depthsOn(f);
@@ -154,7 +159,7 @@ describe('the numbered formations (`numberedFormation`)', () => {
     expect(numberedFormation(3, 11)).toEqual(numberedFormation(3, 1000));
   });
 
-  it('winds her heart 66 to 69 deep on 179 to 190 cells, from Shell 11 on (#308)', () => {
+  it('winds the shell’s heart 66 to 69 deep on 179 to 190 cells, from Shell 11 on (#308)', () => {
     for (const seed of SEEDS) {
       const f = numberedFormation(seed, 11);
       expect(depthsOn(f).get(f.shellHeart), `${seed}`).toBeGreaterThanOrEqual(66);

@@ -1,46 +1,36 @@
 /**
- * The orders (spec 04, Orders; ADR 0025): the soldiers' share's step and the
- * aim, set in tending and acting from the next played second, and the
- * readouts of the share and the aim (the caste mix's own rules are in
- * caste-mix.ts, the rally marker's in rally.ts). Pure.
+ * The aim (spec 04, Orders; ADR 0025), set in tending and acting from the
+ * next played second, and its readout; and the limit, which stops the two arms
+ * short of the thorns (#563). What is wanted of each caste and the
+ * training queue are training.ts's, the beeline beeline.ts's. Pure.
  */
 import { depthOf } from './map';
 import { shellOf } from './shells';
-import { bees, strikes } from './hive';
-import { perSecond } from './num';
-import { aimInEffect, rallyInEffect } from './rally';
-import { AIMS, type Aim, type GameState, type OrderReadout } from './state';
-
-/** The soldiers' share's step, in whole percent. */
-export const SHARE_STEP = 5;
-
-/** Whether `soldiers` is a soldiers' share the player may set: a whole percent from 0 to 100, in steps of 5. */
-export const isShare = (soldiers: number): boolean => Number.isInteger(soldiers) && soldiers >= 0 && soldiers <= 100 && soldiers % SHARE_STEP === 0;
+import { strikes } from './hive';
+import { surgesOf } from './husks';
+import { aimInEffect, beelineInEffect } from './beeline';
+import { AIMS, type Aim, type GameState, type Limit, type OrderReadout } from './state';
 
 /**
  * Whether `setAim` would change something: an aim, and not the one set;
- * `rally` only with a marker in effect, so never with none set and never on
- * Choronzon (ADR 0025).
+ * `beeline` only with a beeline in effect, so never with none drawn and never
+ * on Choronzon (ADR 0025; spec 04, The beeline).
  */
-export const mayAim = (state: GameState, aim: Aim): boolean => AIMS.includes(aim) && aim !== state.orders.aim && (aim !== 'rally' || rallyInEffect(state) !== null);
+export const mayAim = (state: GameState, aim: Aim): boolean => AIMS.includes(aim) && aim !== state.orders.aim && (aim !== 'beeline' || beelineInEffect(state) !== null);
 
-/** `state` with the aim set. The rally marker stays where it is: under any aim but `rally` it has no effect. */
+/** `state` with the aim set. The beeline stays as drawn: under any aim but `beeline` it has no effect. */
 export const setAim = (state: GameState, aim: Aim): GameState => ({ ...state, orders: { ...state.orders, aim } });
 
-/**
- * The orders' readouts (spec 04, Orders): the soldiers' share with the
- * soldiers it keeps and their strike per second now (`Soldiers · 40% · 4 ·
- * strike 2.8/s`), and the aim in effect with the depth of the first cell
- * struck in its order (`Aim · heart · striking depth 4`), or `nothing to
- * strike`.
- */
-export function ordersReadout(state: GameState): { castes: OrderReadout; aim: OrderReadout } {
-  const struck = Object.entries(strikes(state));
-  const strike = struck.reduce((n, [, x]) => n + x, 0);
+/** Whether `setLimit` would change something: on a shell that sends surges, whose heart stands, to the thorns, a whole number of unrest, or none. */
+export const mayLimit = (state: GameState, limit: Limit): boolean =>
+  surgesOf(state) !== null && limit !== state.orders.limit && (limit === null || limit === 'thorns' || (Number.isSafeInteger(limit) && limit >= 0));
+
+/** `state` with the two arms told how far they may raise unrest: no higher than it is, up to a number, or freely (#563, #580). */
+export const setLimit = (state: GameState, limit: Limit): GameState => ({ ...state, orders: { ...state.orders, limit } });
+
+/** The aim's readout (spec 04, Orders): the aim in effect with the depth of the first cell struck in its order (`Aim · heart · striking depth 4`), or `nothing to strike`. */
+export function aimReadout(state: GameState): OrderReadout {
   // The first struck in the aim's order.
-  const lead = struck[0] ?? null;
-  return {
-    castes: { name: 'Soldiers', value: `${state.orders.soldiers}%`, effect: `${bees(state).soldiers} · strike ${perSecond(strike)}` },
-    aim: { name: 'Aim', value: aimInEffect(state), effect: lead ? `striking depth ${depthOf(shellOf(state), lead[0])}` : 'nothing to strike' },
-  };
+  const lead = Object.keys(strikes(state))[0];
+  return { name: 'Aim', value: aimInEffect(state), effect: lead === undefined ? 'nothing to strike' : `striking depth ${depthOf(shellOf(state), lead)}` };
 }

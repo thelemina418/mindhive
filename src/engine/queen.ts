@@ -1,53 +1,41 @@
 /**
- * The Queen powers (spec 06, Queen powers): permanent hive-wide upgrades bought with
- * royal jelly in the bivouac and nowhere else, and applied to every attempt
- * that begins after. What a power costs, whether it may be bought, and what
- * it does are read here, so buying, leaving the bivouac, `play` and the
- * readouts share one rule. Pure.
+ * The Queen powers (spec 09, What lasts): one a lever, each level multiplying
+ * what every bee of that lever does by `queen.gives` (`queenGives`, read by
+ * `workings` and the hatching), for good. They are bought with royal jelly in
+ * any tending and act at once. A lever's power is on offer once its building
+ * has been met. Pure.
  */
+import { hasWork } from './buildings';
+import { buildingOf } from './levers';
 import { gte, sub } from './num';
+import type { Planet } from './planets';
+import { shellById } from './shells';
 import { TUNING } from './tuning';
-import { inBivouac, type GameState, type Queen, type QueenPower } from './state';
+import { BUILDING_KINDS, type BuildingKind, type GameState, type Queen } from './state';
 
-/** Each power's name, as the panel and the Inspector show it. */
-export const POWER_NAMES: Readonly<Record<QueenPower, string>> = { fecund: 'Fecund', viaticum: 'Viaticum', quickening: 'Quickening', temenos: 'Temenos' };
+/** Whether the player has met `kind`: it has work on a shell attempted now, by either hive, or on one beaten before. */
+const met = (state: Pick<GameState, 'ladder' | 'second'>, kind: BuildingKind): boolean => [state.ladder.shell, ...(state.second?.hive ? [state.second.hive.shell] : []), ...state.ladder.defeats.map((d) => d.shell)].some((id) => hasWork(shellById(id), kind));
 
-/** The levels a power may reach: Temenos one, the rest without end. */
-export const MOST_LEVELS: Readonly<Partial<Record<QueenPower, number>>> = { temenos: 1 };
+/** The buildings whose lever has a power on offer now, in the panel's order: those met. */
+export const offered = (state: Pick<GameState, 'ladder' | 'second'>): readonly BuildingKind[] => BUILDING_KINDS.filter((k) => met(state, k));
 
-/** The threshold's powers (spec 06, Redeemed spheres): those on offer in every bivouac, in the panel's order. Temenos, which has nothing to pay now a building costs no honey, is not: a save that holds it keeps it, and it does nothing. */
-export type OfferedPower = Exclude<QueenPower, 'temenos'>;
-export const OFFERED: readonly OfferedPower[] = ['fecund', 'viaticum', 'quickening'];
+/** The royal jelly the next level of `planet`'s power costs: `price × growth^level`, whole jelly. */
+export const powerPrice = (queen: Queen, planet: Planet): number => Math.round(TUNING.queen.price * TUNING.queen.growth ** queen[planet]);
 
-/** Whether `power` is on offer (`OFFERED`). */
-const offered = (power: QueenPower): power is OfferedPower => (OFFERED as readonly QueenPower[]).includes(power);
+/** The royal jelly given for every level held, by the prices they are bought at. */
+export const jellyGiven = (queen: Queen): number => (Object.keys(queen) as Planet[]).reduce((sum, planet) => sum + Array.from({ length: queen[planet] }, (_, level) => powerPrice({ ...queen, [planet]: level }, planet)).reduce((a, b) => a + b, 0), 0);
 
-/** Whether `queen` holds every level `power` has: none is left to buy. */
-export const fullyHeld = (queen: Queen, power: QueenPower): boolean => queen[power] >= (MOST_LEVELS[power] ?? Infinity);
-
-/** The royal jelly `power`'s next level costs: the first `queen.first`, the same for every power; each later `price × growth^level`. */
-export const powerPrice = (queen: Queen, power: QueenPower): number => {
-  const level = queen[power];
-  if (level === 0) return TUNING.queen.first;
-  const { price, growth } = TUNING.queen[power];
-  return price * growth ** level;
+/** Whether the next level of `planet`'s power may be bought now: on offer, and the jelly covers its price. `permits` waits for tending. */
+export const mayBuyPower = (state: GameState, planet: Planet): boolean => {
+  const kind = buildingOf(planet);
+  return kind !== null && met(state, kind) && gte(state.jelly, powerPrice(state.queen, planet));
 };
 
-/** Whether `power`'s next level may be bought now: in the bivouac, on offer, a level left to hold, and the jelly covers its price. */
-export const mayBuyPower = (state: GameState, power: QueenPower): boolean =>
-  inBivouac(state) && offered(power) && !fullyHeld(state.queen, power) && gte(state.jelly, powerPrice(state.queen, power));
+/** `queen` with one more level of `planet`'s power. */
+export const withPower = (queen: Queen, planet: Planet): Queen => ({ ...queen, [planet]: queen[planet] + 1 });
 
-/** `state` with `power`'s next level paid for in jelly and held. */
-export function buyPower(state: GameState, power: QueenPower): GameState {
-  if (!mayBuyPower(state, power)) return state;
-  return { ...state, jelly: sub(state.jelly, powerPrice(state.queen, power)), queen: { ...state.queen, [power]: state.queen[power] + 1 } };
+/** `state` with the next level of `planet`'s power paid for in jelly and held. */
+export function buyPower(state: GameState, planet: Planet): GameState {
+  if (!mayBuyPower(state, planet)) return state;
+  return { ...state, jelly: sub(state.jelly, powerPrice(state.queen, planet)), queen: withPower(state.queen, planet) };
 }
-
-/** What `queen`'s Quickening multiplies the hatching by: `factor^level`, for good. */
-export const quickening = (queen: Queen): number => TUNING.queen.quickening.factor ** queen.quickening;
-
-/** The brood an attempt starts with under `queen`'s Fecund: `brood.start × factor^level`. */
-export const startingBrood = (queen: Queen): number => TUNING.brood.start * TUNING.queen.fecund.factor ** queen.fecund;
-
-/** The honey an attempt starts with under `queen`'s Viaticum: `amount × level`. */
-export const startingHoney = (queen: Queen): number => TUNING.queen.viaticum.amount * queen.viaticum;

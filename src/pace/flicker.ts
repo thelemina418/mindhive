@@ -22,9 +22,12 @@ export type Taken = ReadonlyMap<string, number>;
 /**
  * From one step, `before` to `after`: the cells taken still held (`taken`
  * with each cell the hive took in the step added, each it lost removed), and
- * each cell lost back within `FLICKER_MINUTES` of being taken.
+ * each cell lost back within `FLICKER_MINUTES` of being taken. A swarm is no
+ * loss: the step onto a new map (its seed) forgets every cell of the last, so
+ * cells taken just before a fall aren't read as lost at it (#445).
  */
 export function flickered(taken: Taken, before: GameState, after: GameState): { taken: Map<string, number>; flicker: Flicker[] } {
+  if (after.map.seed !== before.map.seed) return { taken: new Map(), flicker: [] };
   const next = new Map(taken);
   const flicker: Flicker[] = [];
   for (const [cell, c] of Object.entries(after.map.cells)) {

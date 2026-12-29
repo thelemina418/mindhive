@@ -1,66 +1,101 @@
 /**
- * Swarm (spec 06, UI): a tending control at the foot of the tending panel,
- * under its groups (#322), shown once any shell has fallen (`showsSwarm`) and
- * drawn disabled while a report is owed; while a focus session or a breather
- * runs it is gone, its room kept (ADR 0025, Focus keeps the panel; #386).
- * The royal jelly held stands at its left (`Royal jelly · 12`; it left the
- * top strip, #368), once any has been (`showsJelly`). From a fallen shell it swarms at once. From one
- * still standing it asks once, in one line in its place (`Swarm · Gamaliel
- * stands · no bounty`), with `Swarm` and `Stay`: the asking is UI state,
- * never saved.
+ * The foot of the Tree (spec 06, Between shells; #577, #579, #591): one row,
+ * always in view under the page. What is chosen above, each over its word: the
+ * next hive's shell and the Hero who leads it, the largest; the bounty that
+ * shell would pay (#589); and the level of its vow, smaller, where
+ * there is less room. Then `Swarm`, the page's main
+ * action: in honey once the shell is banished, outlined while it stands, for
+ * leaving then earns nothing, and disabled in a session or while a report is
+ * owed. It opens the sheet that says all of that and confirms it
+ * (`SwarmSheet.tsx`). For the second hive it is `Begin` instead, with nothing to
+ * confirm, as nothing is left (#605). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
-import { permits, showsJelly, swarmAsks, type Action, type GameState } from '../engine/engine';
-import { fmt } from '../engine/num';
-import { inSession, StandIn } from './MarkRow';
+import { fallen, leadsNext, nextBounty, permits, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
+import { CellEmblem } from './CellEmblem';
+import { Emblem } from './heroArt';
+import { JellyAmount } from './goodsArt';
+import { HERO_NAMES } from './heroWords';
 import { sender } from './send';
+import { lookOf } from './sigils';
+import { SwarmSheet } from './SwarmSheet';
+import { VowBound } from './Vows';
 
 export interface SwarmProps {
   state: GameState;
   dispatch: (action: Action) => void;
   now: () => number;
+  /** The hive has swarmed. */
+  onSwarmed?: (() => void) | undefined;
+  /** The state itself while it is the second hive that is planned, `state` then being as it is read (`planningSecond`); null for the next. */
+  second?: GameState | null;
 }
 
-/** The royal jelly held, `Royal jelly · 12`, once any has been (`showsJelly`): beside Swarm in an attempt, and over the bivouac's panel, where it is spent. */
-export function Jelly({ state }: { state: GameState }) {
-  if (!showsJelly(state)) return null;
-  return (
-    <span class="ledger" data-slot="jelly">
-      <span class="name">Royal jelly</span>
-      <span class="dot"> · </span>
-      <span class="value">{fmt(state.jelly)}</span>
-    </span>
-  );
-}
-
-export function Swarm({ state: s, dispatch, now }: SwarmProps) {
-  const asking = useSignal(false);
-  const send = sender(s, dispatch, now);
+export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: SwarmProps) {
+  const open = useSignal(false);
+  if (!showsSwarm(s)) return null;
+  const send = sender(second ?? s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
-  const ask = swarmAsks(s);
-  if (asking.value && may && ask !== null) {
-    return (
-      <p class="swarm-row swarm-ask">
-        <span class="readout">{ask}</span>
-        <button type="button" onClick={() => ((asking.value = false), send({ type: 'swarm' }))}>
-          Swarm
-        </button>
-        <button type="button" onClick={() => (asking.value = false)}>
-          Stay
-        </button>
-      </p>
-    );
-  }
+  const fell = fallen(s);
+  const to = shellById(swarmsTo(s));
+  const look = lookOf(to);
+  const hero = leadsNext(s)?.id ?? null;
   return (
-    <p class="swarm-row">
-      <Jelly state={s} />
-      {inSession(s) ? (
-        <StandIn class="swarm">Swarm</StandIn>
-      ) : (
-        <button type="button" class="swarm" disabled={!may} onClick={() => (ask === null ? send({ type: 'swarm' }) : (asking.value = true))}>
-          Swarm
-        </button>
+    <section class="swarm-foot" aria-label="The swarm">
+      <div class="foot-row">
+        <div class="next-hive" role="group" aria-label="Next hive" style={{ '--shell': look.hue }}>
+          <p class="shell">
+            <CellEmblem mark={{ side: 'shell', sigil: look.sigil }} />
+            <b>{to.name}</b> <span class="word">{second === null ? 'next hive' : 'second hive'}</span>
+          </p>
+          {showsHeroes(s) && (
+            <p class="led">
+              {hero !== null && <Emblem hero={hero} />}
+              <b>{hero === null ? 'none' : HERO_NAMES[hero]}</b> <span class="word">Hero</span>
+            </p>
+          )}
+          <p class="pays">
+            <b>
+              <JellyAmount>{nextBounty(s)}</JellyAmount>
+            </b>{' '}
+            <span class="word">bounty</span>
+          </p>
+          {showsVows(s) && (
+            <p class="bound">
+              <VowBound vow={s.nextVow ? vowNext(s.ladder.defeats, to.id) : 0} /> <span class="word">vow</span>
+            </p>
+          )}
+        </div>
+        {second === null ? (
+          <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
+            Swarm
+          </button>
+        ) : (
+          <button
+            type="button"
+            class="swarm"
+            data-fell
+            disabled={permits(second, { type: 'beginSecond' }) !== true}
+            onClick={() => {
+              send({ type: 'beginSecond' });
+              onSwarmed?.();
+            }}
+          >
+            Begin
+          </button>
+        )}
+      </div>
+      {open.value && may && second === null && (
+        <SwarmSheet
+          state={s}
+          onStay={() => (open.value = false)}
+          onSwarm={() => {
+            open.value = false;
+            send({ type: 'swarm' });
+            onSwarmed?.();
+          }}
+        />
       )}
-    </p>
+    </section>
   );
 }

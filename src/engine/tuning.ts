@@ -1,43 +1,100 @@
 import type { AchievementRow } from './achievements';
-import type { Option } from './options';
+import type { CellClass } from './formation';
+import { ABILITY_TUNING } from './ability-tuning';
+import { HERO_TUNING } from './hero-tuning';
+import type { BuildingKind, Caste } from './hive-state';
 import type { Planet } from './planets';
 
 /**
  * The one table of tunable numbers. Every number the pace runner may tune
  * lives here (ADR 0005's method).
  */
-/** A shell's husks (`TUNING.husks`): null for a shell that sends none. */
-export interface Husks {
+/** A shell's surges (`TUNING.surges`): null for a shell that sends none. */
+export interface Surges {
+  /** The seconds between two surges at no unrest, and what a step of unrest multiplies them by. */
   readonly every: number;
   readonly quicken: number;
+  /** The steps of unrest that add a husk to the one a surge begins with. */
+  readonly more: number;
+  /** The seconds a husk flies a cell of its way. */
   readonly fly: number;
+  /** The wax a husk takes at no unrest, a wall's worth, and what a step of unrest multiplies it by. */
   readonly takes: number;
   readonly harder: number;
+  /** The share of its full hold a cell taken back has. */
   readonly back: number;
-  /** The honey of a cell's first scaffold at no alarm. */
-  readonly scaffold: number;
-  /** How much dearer a scaffold is a step of alarm: × `(1 + alarm × dearer)^wax.alarmPower`. */
-  readonly dearer: number;
 }
 
-/** A shell's numbers set by play (ADR 0019): her holds, her deposit odds and, where they differ from `TUNING.husks`, her husks. */
+/** A shell's numbers set by play (ADR 0019): its holds, its deposit odds and, where they differ from `TUNING.surges`, the shell's surges. */
 export interface Played {
-  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number };
+  readonly holds: { readonly base: number; readonly growth: number; readonly heart: number; /** What the shell's Malphas holds × where it is not `demons.malphas`. */ readonly malphas?: number };
   readonly deposits: { readonly x8: number; readonly x4: number };
-  readonly husks?: Husks | null;
-  /** Her prices over Lilith's where they are not `ladder.prices^place`: Propylaia's as played, 1 ÷ 1.75 (#352). */
+  /** What an attempt on the shell starts with (spec 09, What lasts): its bees and honey, where they are not `brood.start` and `honey.start`. */
+  readonly start?: { readonly bees: number; readonly honey: number };
+  readonly surges?: Surges | null;
+  /** What the shell's reliquaries' honey is × over Lilith's where it is not `ladder.prices^place`. */
   readonly prices?: number;
 }
 
+/** A planet's lever (GLOSSARY.md, Lever; spec 09, The shape): its building and caste, what one bee of the caste does a second before any level (`each`), and what a level of the building (`work`) and of the Heart's cell (`heart`) multiply that by. */
+export interface Lever {
+  readonly building: BuildingKind;
+  readonly caste: Caste;
+  readonly each: number;
+  readonly work: number;
+  readonly heart: number;
+}
+
+/** What a class of the shell's cells turns away (GLOSSARY.md, Rating), in percent of the strike and of the magic. */
+export interface Ratings {
+  readonly strike: number;
+  readonly magic: number;
+}
+
 export const TUNING = {
+  /**
+   * The levers (spec 09, Bees; Buildings; Starting numbers), one a planet: a
+   * lever is a row of `planets`, and its rules are written once
+   * (`levers.ts`, `training.ts`). `each` is honey for a worker, bees hatched
+   * for a nurse, building work for a builder, strike for a soldier, wax
+   * for a chandler, magic for a melissa and, for a scout, pollen for each its cell holds. The Shrine's cell counts in full
+   * (`cells.gives`), since melissae never stand on the front's cells.
+   * A building's next level costs `price × priceGrowth^level` honey, the same
+   * on every shell; at level n it has room for `room × roomGrowth^(n−1)` of
+   * its caste and trains one in `train ÷ trainGrowth^(n−1)` seconds. The
+   * planet's free levels count × `own` in a focus session given to it, but
+   * never for room. The scouts' work grows least with a level: an ability's price in
+   * pollen does not grow as honey's do. `workers` is the share of the bees that stays workers;
+   * `queue` is the most bees the training queue holds.
+   */
+  levers: {
+    price: 120,
+    priceGrowth: 3.5,
+    room: 5,
+    roomGrowth: 1.36,
+    train: 20,
+    trainGrowth: 1.2,
+    own: 1.5,
+    workers: 0.4,
+    queue: 30,
+    planets: {
+      Sun: { building: 'heart', caste: 'workers', each: 0.1, work: 1.155, heart: 1.07 },
+      Venus: { building: 'nursery', caste: 'nurses', each: 0.00012, work: 1.08, heart: 1.07 },
+      Jupiter: { building: 'lodge', caste: 'builders', each: 1, work: 1.08, heart: 1.07 },
+      Mars: { building: 'armoury', caste: 'soldiers', each: 1, work: 1.08, heart: 1.07 },
+      Saturn: { building: 'chandlery', caste: 'chandlers', each: 0.25, work: 1.08, heart: 1.07 },
+      Moon: { building: 'shrine', caste: 'melissae', each: 0.9, work: 1.08, heart: 1.16 },
+      Mercury: { building: 'dance floor', caste: 'scouts', each: 0.0003, work: 1.05, heart: 1.01 },
+    } as Readonly<Record<Planet, Lever>>,
+  },
   /** How much faster the hive plays during a breather than in a focus session. */
   breather: 2,
   /**
    * Banking a breather at the end of a focus session (spec 03): its length is
-   * this share of the credited time, clamped to [minSeconds, maxSeconds], and
+   * this share of the credited time, up to maxSeconds, and
    * none is banked under minCredited seconds credited.
    */
-  banking: { share: 1 / 5, minSeconds: 5 * 60, maxSeconds: 15 * 60, minCredited: 10 * 60 },
+  banking: { share: 1 / 5, maxSeconds: 15 * 60, minCredited: 10 * 60 },
   /**
    * Planet level thresholds, in hours of credited focus time on that planet,
    * the game as built's (progression-map.md, Planets). Beyond the table each
@@ -46,7 +103,7 @@ export const TUNING = {
   planetLevels: [0.5, 1.5, 3, 5, 8, 12, 17] as readonly number[],
   /**
    * ☉'s level thresholds, in hours of all credited focus time (ADR 0011): ☉
-   * levels from every session, whatever its habit. Beyond the table each gap
+   * levels from every session, whichever planet it is given to. Beyond the table each gap
    * is one hour longer than the last, as `planetLevels`.
    */
   sunLevels: [0.5, 2, 5.5, 9, 15.5, 24, 34, 45.5, 59, 80.5, 108, 140, 190, 250] as readonly number[],
@@ -74,65 +131,94 @@ export const TUNING = {
   holds: { shell: 17000, shellHeart: 1, hive: 100 },
   /**
    * Shells whose numbers are set by play (ADR 0019; spec 02, Propylaia as
-   * played): their `holds` (`base × growth^depth`, her heart × `heart`) and
+   * played): their `holds` (`base × growth^depth`, the shell's heart × `heart`) and
    * deposit odds stand in for the ladder's derived entries. Propylaia holds
-   * 1,000 at every depth, her heart 2,000, and rolls no deposit but her two
-   * fixed ones, and sends no husks. Lilith holds 1,000 × 1.055 a depth, her
-   * heart ×1.5, her deposits fixed on her formation (spec 06, Lilith, as
-   * played).
+   * 1,400 × 1.055 a depth (#622), under Lilith's at every depth, its heart ×1.5 and
+   * its Malphas ×3: the armoury alone is held at its one edge for most of two hours, and
+   * the four buildings together do (#477; #520). An attempt on it starts with 36 bees and the honey for all four
+   * first levels, or for two of one. The shell rolls no deposit but its two fixed
+   * ones, and sends no surges. Lilith (#480, #622) holds 4,000 × 1.27 a depth, its
+   * heart ×1.25: beyond an armoury with no Queen power, and steep enough that
+   * no choice of powers bought first runs far ahead of another. The shell's deposits
+   * are fixed on its formation (spec 06, Lilith, as played), an attempt on
+   * it starts with as much as Propylaia's, four of the five first levels,
+   * and its surges are its own: one each 90 s at every unrest, two husks more a
+   * step, so its surges ask more wax the more of it is held. Gamaliel (#483, #622) holds
+   * 4,500 × 1.52 a depth, its heart ×1.5: a hive comes to it with a power on
+   * every building, so it grows several times over each session, and only a
+   * climb as steep keeps its last cells from falling in one. The shell rolls its
+   * deposits. The shell's surges come each 120 s at every unrest, a husk more a step,
+   * and each takes about six times what Lilith's do, against wax laid at three
+   * times the rate; two Vepars add a husk each. An attempt on it starts with
+   * the honey for three buildings and a second level of one of them. Samael
+   * holds 20,000 × 2.9 a depth (#622): with a power on every building and its abilities, only as steep a climb lasts five hours.
    */
   played: {
-    propylaia: { holds: { base: 1000, growth: 1, heart: 2 }, deposits: { x8: 0, x4: 0 }, husks: null, prices: 1 / 1.75 },
-    lilith: { holds: { base: 1000, growth: 1.055, heart: 1.5 }, deposits: { x8: 0, x4: 0 } },
+    propylaia: { holds: { base: 1400, growth: 1.055, heart: 1.5, malphas: 3 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: null, prices: 1 / 1.75 },
+    lilith: { holds: { base: 4000, growth: 1.27, heart: 1.25 }, deposits: { x8: 0, x4: 0 }, start: { bees: 36, honey: 540 }, surges: { every: 90, quicken: 1, more: 0.5, fly: 2, takes: 50, harder: 1.25, back: 0.5 } },
+    gamaliel: { holds: { base: 4500, growth: 1.52, heart: 1.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 780 }, surges: { every: 120, quicken: 1, more: 1, fly: 2, takes: 200, harder: 1.3, back: 0.5 } },
+    samael: { holds: { base: 20000, growth: 2.9, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6000, harder: 1.35, back: 0.5 } },
+    'aarab-zaraq': { holds: { base: 1e5, growth: 4.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 6e4, harder: 1.9, back: 0.5 } },
+    thagirion: { holds: { base: 1e6, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 5e5, harder: 2.1, back: 0.5 } },
+    golachab: { holds: { base: 1e7, growth: 7.4, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 2e7, harder: 2.2, back: 0.5 } },
+    ghagsheblah: { holds: { base: 1e8, growth: 5.8, heart: 2.5 }, deposits: { x8: 0.05, x4: 0.13 }, start: { bees: 36, honey: 900 }, surges: { every: 180, quicken: 0.98, more: 1, fly: 2, takes: 1e8, harder: 1.9, back: 0.5 } },
   } as Readonly<Record<string, Played>>,
   /**
-   * Her husks (spec 02, The tended hive, Push back; Lilith as played): every
-   * shell's from Lilith on until her own numbers say otherwise (Propylaia
-   * sends none, `played`). Her heart sends one every `every` seconds ×
-   * `quicken` a step of alarm; it flies `fly` seconds a cell of the way and
-   * takes `takes` wax × `harder` a step of alarm; a cell with less is hers
-   * again at `back` of its full hold. A cell's `n`th wall's scaffold costs
-   * `scaffold × wax.growth^(n−1) × (1 + alarm × dearer)^wax.alarmPower`
-   * honey, rounded. Past Lilith each shell's are derived from these
-   * (`ladder.husks`, `shells.ts`).
+   * Surges (spec 09, Push back): what every shell's past Gamaliel derive from
+   * (`ladder.surges`, `shells.ts`) until the shell's own numbers say otherwise, as
+   * Lilith's and Gamaliel's do; Propylaia sends none (`played`). A shell's
+   * heart sends one every `every` seconds × `quicken` a step of unrest, of one
+   * husk and one more each `more` steps (under 1, more than one a step), no
+   * more than the cells they may strike; a husk flies `fly` seconds a cell of the way and takes
+   * `takes` wax × `harder` a step; a cell with less is the shell's again at `back`
+   * of its full hold.
    */
-  husks: { every: 240, quicken: 0.97, fly: 2, takes: 100, harder: 1.063, back: 0.5, scaffold: 8, dearer: 0.5 } as Husks,
+  surges: { every: 360, quicken: 0.92, more: 2, fly: 2, takes: 40, harder: 1.15, back: 0.5 } as Surges,
   /**
-   * Wax (spec 02, The tended hive, Push back): it stands in walls of `wall`,
-   * `walls` to a cell and `chandlery.walls` more a chandlery level. Workers
-   * lay `lay` a second each × the cell's warmth × wax processing, at most
-   * `layers` to a cell. Each wall's scaffold above the first costs `growth`
-   * × the one below, and her alarm makes them dearer to the `alarmPower`
-   * (her `husks.scaffold` and `husks.dearer`).
+   * Wax (spec 09, Push back), one set for every shell: a cell of the front
+   * holds `walls` walls, each the wax one husk takes at its unrest now, and
+   * one just taken starts with `taken` of them. A wax costs `honey` honey ×
+   * `dearer` a step of the shell's unrest, as it is laid. `All` the chandlers are
+   * `all` for each cell the shell's surges may strike: more mostly wait at walls that
+   * stand.
    */
-  wax: { wall: 100, walls: 3, lay: 0.3, layers: 3, growth: 1.3, alarmPower: 2.5 },
+  wax: { walls: 3, taken: 1, honey: 1.5, dearer: 1.12, all: 2 },
   /**
-   * Elites (spec 02, The tended hive, Elites): a stout cell holds ×`stout`;
-   * at most `close` soldiers strike across each edge into a close cell; her
-   * cells beside a mending one recover ×`mending`.
+   * Demons (spec 02, Demons; spec 09, Demons): a Malphas holds
+   * ×`malphas`; `bael` soldiers have places at each edge into a Bael;
+   * the shell's cells beside a Buer recover ×`buer`. A Halphas sends a husk every
+   * `halphas` × the shell's heart's seconds, a Vepar one with every surge;
+   * Amdusias raises its unrest `amdusias` steps while it stands within
+   * `rouses` cells of the hive's ground; Valefor's deposit
+   * gives × `valefor` its honey; Focalor's cells count × `focalor` of their
+   * levels; Raum's building counts `raum` levels lower; Vinea's cells hold
+   * `vinea` walls fewer. `near` is how many cells those two
+   * reach; Halphas, Valefor and Raum wake once the hive's front
+   * comes within `wakes`.
    */
-  elites: { stout: 1.5, close: 2, mending: 2 },
+  demons: { malphas: 1.5, bael: 1, buer: 2, halphas: 2, amdusias: 2, valefor: 0.5, focalor: 0.5, raum: 3, vinea: 1, near: 2, rouses: 3, wakes: 3 },
   /**
    * The ladder (spec 06, Shells; #308): each named shell's holds over
-   * `holds.shell` and her growth of hold a depth along the ground, one entry
+   * `holds.shell` and its growth of hold a depth along the ground, one entry
    * a place, Propylaia first, then Lilith to Thaumiel (`SHELLS`), so each is set
-   * for her formation; Choronzon holds × `abyss.holds` besides. Shell 11
-   * holds Thaumiel's × `numbered.holds`, each numbered shell after her
+   * for its formation; Choronzon holds × `abyss.holds` besides. Shell 11
+   * holds Thaumiel's × `numbered.holds`, each numbered shell after its
    * × `numbered.step` more a place, and each grows by `numbered.growth` a
-   * depth, gentler, since her heart lies deeper. Each
-   * shell's hold beside the Heart is harder than the last's, Choronzon's the
-   * hardest of the named (the Ladder rule, `shells.test.ts`).
-   * Strength and point prices past Lilith are hers × `prices^place`
-   * (Lilith 0; Propylaia's as played, a point 700 honey). Past Lilith her husks take
-   * `husks.takes^place` more wax and her scaffolds cost `husks.scaffold^place`
-   * more honey than Lilith's (`shells.ts`, `derivedHusks`).
+   * depth, gentler, since its heart lies deeper. Each
+   * shell's hold beside the Heart is harder than the last's
+   * (`shells.test.ts`). Past Gha'agsheblah these stand in until #490: each place ×
+   * 1,000, about what a bounty's powers multiply a hive by, or it would run up the ladder in one session.
+   * What the shell's reliquaries pay in honey past Lilith is Lilith's × `prices^place`
+   * (Lilith 0). Past Lilith its surges
+   * come `surges.every^place` further apart and its husks take
+   * `surges.takes^place` more wax than `TUNING.surges` (`shells.ts`, `derivedSurges`).
    */
   ladder: {
-    holds: [0.4283, 0.4489, 0.05572, 0.05768, 0.05559, 0.05798, 0.10637, 0.14141, 0.13295, 0.14706, 0.15736, 0.16708] as readonly number[],
-    growth: [1.2, 1.2253, 1.125, 1.09766, 1.15039, 1.114, 1.106, 1.04, 1.021, 1.04, 1.028, 1.021] as readonly number[],
-    numbered: { holds: 0.5, step: 1.1, growth: 1.01 },
+    holds: [0.4283, 0.4489, 0.05572, 0.05768, 1e1, 1e4, 1e7, 1e10, 1e13, 1e16, 1e19, 1e22] as readonly number[],
+    growth: [1.2, 1.2253, 1.125, 1.09766, 3, 3, 3, 2.6, 1.8, 2.2, 2, 1.8] as readonly number[],
+    numbered: { holds: 1000, step: 1.1, growth: 1.6 },
     prices: 1.35,
-    husks: { every: 1.2, takes: 1, scaffold: 1.35 },
+    surges: { every: 1.2, takes: 1 },
   },
   /**
    * The numbered shells' formation rule (spec 02, Numbered shells;
@@ -147,147 +233,116 @@ export const TUNING = {
    */
   numberedRule: { box: { columns: 19, rows: 15 }, trim: 4, gapLines: { first: 6, every: 3, cap: 6, apart: 3 }, pass: 2, gaps: { count: 0, size: 1 } },
   /**
-   * The bounty (spec 06, Settled): a shell's first defeat pays
+   * The bounty (spec 09, What lasts): a shell's first defeat pays
    * `base × growth^place` royal jelly (Lilith's place 0), each later defeat of
-   * it the first × `repeat^k` after k before, rounded to whole jelly.
-   * Propylaia's, at place −1, is 10 ÷ 1.8 → 6 (#305). Provisional for #308,
-   * which keeps it at least `queen.fecund.price`, so her first bounty buys a
-   * Queen power in the first bivouac.
+   * it the first × `repeat^k` after k before, rounded to whole jelly; a
+   * defeat under vow levels not yet fulfilled on the shell pays the first in full,
+   * once for each. Propylaia's, at place −1, is 15: three first levels of the
+   * Queen powers on offer.
    */
-  bounty: { base: 10, growth: 1.8, repeat: 0.25 },
+  bounty: { base: 30, growth: 2, repeat: 0.25 },
   /**
    * The Abyss (spec 08, Choronzon and the supernal shells): Choronzon holds
-   * × `holds` over her place, and her first bounty is × `bounty` over what her
+   * × `holds` over its place, and its first bounty is × `bounty` over what its
    * place pays (the burst past the Abyss), later defeats reduced from that.
    */
   abyss: { bounty: 3, holds: 1.3 },
   /**
-   * Tribute (spec 06, Settled): a defeated shell pays `share` of the bounty
-   * its last defeat paid per played hour, accruing per second, until the swarm.
+   * Reliquaries (spec 06, Between shells; *proposed*): `count` a shell, the
+   * first entry Lilith's and the second every shell's after (Propylaia has
+   * none); a reliquary's first take ever pays `jelly` × the shell's first
+   * bounty, at least 1, and every later take the honey raising a building to
+   * level `level` takes (`levers.price`), × its prices.
    */
-  tribute: { share: 0.02 },
+  reliquary: { count: [2, 3] as readonly number[], jelly: 0.1, level: 3 },
+  /** A shell's first completion (spec 06, Between shells; *proposed*): `jelly` × the shell's first bounty. */
+  completion: { jelly: 0.5 },
   /**
-   * The Queen powers (spec 06, Settled; Redeemed spheres, The threshold's
-   * powers): each power's first level costs `first` royal jelly, the same for
-   * all, so Propylaia's first bounty (6) buys exactly one; each later level
-   * `price × growth^level`. Fecund multiplies an attempt's starting brood by
-   * `factor^level`, Viaticum starts it with `amount × level` honey, and
-   * Quickening multiplies the hatching by `factor^level`. Temenos (one level)
-   * is off offer and does nothing: its row stays for the saves that hold it.
+   * The Queen powers (spec 09, What lasts), one a lever: each level
+   * multiplies the lever by `gives` and costs `price` royal jelly, ×
+   * `growth` for each level of that power held, rounded.
    */
-  queen: {
-    first: 5,
-    fecund: { price: 5, growth: 2, factor: 1.5 },
-    viaticum: { price: 8, growth: 2, amount: 500 },
-    quickening: { price: 12, growth: 2, factor: 1.25 },
-    temenos: { price: 20, growth: 2 },
-  },
+  queen: { price: 5, growth: 1.6, gives: 3 },
+  /** The slot for a second hive (spec 09, The second hive; #602): the royal jelly it costs, once. A first guess. */
+  second: { price: 45 },
   /**
-   * Vows (spec 06, Settled): each vow the attempt is bound to multiplies its
-   * bounty by `bounty`. Adamant multiplies the shell's recovery by `recovery`;
-   * Ascesis the starting brood and the hatching by `brood`.
+   * The vow (`vows.ts`; #623): `demons` more stand at its first level and
+   * again at its fourth; the shell's unrest starts `unrest` steps higher; its
+   * ground recovers × `recovery`; and a fallen demon comes back after
+   * `returns` seconds, unless the hive holds every cell beside it. A level
+   * pays `pays` of the first bounty at the place the shell then holds as.
    */
-  vows: { bounty: 1.5, recovery: 1.5, brood: 0.75 },
+  vows: { demons: 2, unrest: 4, recovery: 1.5, returns: 300, pays: 0.5 },
   /**
-   * The brood (spec 02, The tended hive; Propylaia as played): an attempt
-   * starts with `start` bees, `builders` of them builders (in proportion, for
-   * a brood Fecund or Ascesis changes), and grows by `hatch` bees/s before the
+   * The brood (spec 09, Bees): an attempt starts with `start` bees, all of
+   * them workers, unless the shell has its own (`played`), and grows by `hatch` bees/s before the
    * nurses add theirs. Nothing caps it.
    */
-  brood: { start: 12, builders: 2, hatch: 1 / 300 },
-  /** The honey an attempt starts with at its first tending (Propylaia as played), before Viaticum's. */
+  brood: { start: 12, hatch: 0.003 },
+  /** The honey an attempt starts with at its first tending unless the shell has its own (`played`). */
   honey: { start: 160 },
+  /** Places (spec 09, Bees): so many bees work in full at one spot, workers and builders at a held cell, soldiers at an edge of the front, chandlers at a cell of it, melissae at a cell of the shell's and scouts at a pollen cell. */
+  places: { workers: 4, builders: 2, soldiers: 4, chandlers: 3, melissae: 8, scouts: 3 },
+  /** Magic (spec 09, The two arms): how many cells deep into the shell's ground melissae work, from the hive's, and `All` the melissae, so many for each cell of its front, or this share of the hive's bees where that is more: past both they would mostly crowd, and take the soldiers' and builders' share. */
+  magic: { deep: 2, all: 2, share: 1 / 16 },
   /**
-   * The caste mix (spec 04, The tended hive, Orders): a new attempt's
-   * soldiers' share of the workers and soldiers. With its tick box on, the
-   * soldiers stop at what the front can use: `perEdge` across each edge of
-   * the front and `harriers` more (spec 02, Each step 4: ten harriers bring
-   * the most harrying gives).
+   * Pollen (spec 09, Pollen and abilities; #485): a pollen cell holds `store` ×
+   * `growth` a depth, × `off` two cells or more off the road to the shell's
+   * heart, and gives it up as it is taken; `share` of the shell's cells are
+   * one where its formation draws none; scouts fly `reach` cells from the
+   * hive's ground.
    */
-  castes: { soldiers: 0.4, perEdge: 4, harriers: 10 },
+  pollen: { store: 3, growth: 1.08, off: 2, share: 0.16, reach: 2 },
+  /** The shell's classes of ground (spec 09, The two arms): the percentage of strike and of magic a cell of each turns away. */
+  classes: {
+    plain: { strike: 0, magic: 0 },
+    stone: { strike: 0, magic: 90 },
+    veiled: { strike: 90, magic: 0 },
+    bulwark: { strike: 25, magic: 97 },
+    shrouded: { strike: 97, magic: 25 },
+    guarded: { strike: 50, magic: 50 },
+  } as Readonly<Record<CellClass, Ratings>>,
+  /** Crowding (spec 09, Bees; Honey): a bee past the places does `does` of what one in them does; workers crowd the `richest` richest cells. */
+  crowd: { does: 0.25, richest: 7 },
   /**
-   * Harvest (spec 02, The tended hive): `perCell` workers to a held cell and
-   * `levels.room` more for each of its levels, each making `honey`/s × the
-   * cell's yield × `1 + levels.honey × level`.
+   * A held cell's levels (spec 09, Cells), without end: its first takes
+   * `work` builder-seconds and each after `dearer` × the last; each
+   * multiplies whatever happens on the cell by `gives` (the Heart's cell
+   * every caste's work too, by its lever's `heart`); and a cell the shell takes keeps
+   * `kept` of them, rounded down.
    */
-  harvest: { perCell: 4, honey: 0.1 },
+  cells: { gives: 1.16, work: 300, dearer: 1.55, kept: 0.5 },
+  /** Builders (spec 09, Cells): they raise the `cells` lowest held cells, a cell of the priority counted `ahead` levels lower. */
+  builders: { cells: 6, ahead: 4 },
   /**
-   * A held cell's levels (spec 02, The tended hive, Levels and warmth):
-   * building it up to level 1, 2 and 3 takes `work` builder-seconds each; at
-   * each level it passes on `carry` of the warmth reaching it, has room for
-   * `room` more worker a level, and each worker there makes `honey` more a
-   * level. The Heart has no level.
+   * Works (spec 09, Works): the hive may have one for each `each` levels
+   * raised of the Lodge; one asks `asks` × the builders' work its cell's next
+   * level does. A Granary adds `granary` workers' places, a Gatehouse
+   * multiplies the soldiers' at its edges by `gatehouse`, and a bee crowding
+   * at either does `crowd`, not `crowd.does`; soldiers strike
+   * `onager` cells farther from an Onager; wax is laid × `trench` as fast on a
+   * Trench; melissae reach `spire` cells deeper from a Spire; magic is × `gives`
+   * on the shell's cells within `near` of an Obelisk.
    */
-  levels: { work: [150, 600, 2400] as readonly number[], carry: [0.7, 0.85, 0.93, 0.97] as readonly number[], room: 1, honey: 0.5 },
-  /** Builders (spec 02, The tended hive): the hive has room for `room` of its own, each doing `work` a second, at most `perCell` to a cell. */
-  builders: { room: 4, work: 1, perCell: 2 },
-  /**
-   * The strike (spec 02, The tended hive, Each step 4): each soldier strikes
-   * `perSoldier` hold/s × the warmth of the held cell it stands on; each
-   * harrier slows the recovery of the cell the aim points at by `harry`, at
-   * most by `harried` (`castes.harriers` of them).
-   */
-  strike: { perSoldier: 1, harry: 0.05, harried: 0.5 },
-  /** Recovery (spec 02, The tended hive, Each step 6): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing (spec 02, The tended hive, Push back). */
+  works: { each: 3, asks: 2, granary: 8, gatehouse: 2, crowd: 0.5, trench: 2, onager: 1, spire: 1, obelisk: { near: 2, gives: 1.5 } },
+  /** Heroes (spec 09, Heroes; ADR 0039): `hero-tuning.ts`'s. */
+  heroes: HERO_TUNING,
+  /** The abilities (spec 09, Pollen and abilities): `ability-tuning.ts`'s. */
+  abilities: ABILITY_TUNING,
+  /** Recovery (spec 02, The tended hive, Each step 5): the shell's cells recover `shell` of their full hold per second, up to it. The hive's cells recover nothing: wax keeps them (spec 09, Push back). */
   recovery: { shell: 0.0025 },
   /**
-   * The rally marker (spec 04, The tended hive, Orders): the front nearest it
-   * is struck first, and the readout counts the front cells within `near` of
-   * it.
+   * A comb (spec 04, Combs; spec 09, Cells): a held deposit's own
+   * build-up, from level 0 with no top. Its level 1 asks `asks` workers and
+   * each level after `dearer` × the last, rounded; each multiplies the
+   * deposit's honey by `honey`. The same on every shell.
    */
-  rally: { near: 2 },
-  /**
-   * The building kinds (spec 04, The tended hive, Building kinds): each costs
-   * `points` of the allowance and no honey, and is built up to `levels`.
-   * A nursery has room for `room` nurses a level, a lodge `room` builders
-   * beyond the hive's own, an armoury `room` champions. A comb's cell is worth
-   * its yield × `yield` and holds `workers` more than `harvest.perCell`; a
-   * nectary (♀'s level 2) makes each held deposit beside it × `honey`.
-   */
-  nursery: { points: 1, levels: 3, room: 3 },
-  lodge: { points: 1, levels: 3, room: 4 },
-  armoury: { points: 1, levels: 3, room: 1 },
-  comb: { points: 1, levels: 1, yield: 3, workers: 2 },
-  nectary: { points: 1, levels: 1, honey: 1.5 },
-  /** The chandlery (spec 04, The tended hive): every cell of the hive holds `walls` more walls a level, wherever it stands, and a cell just taken starts with as many more. */
-  chandlery: { points: 1, levels: 3, walls: 1 },
-  /**
-   * A building's levels (spec 04, The tended hive, Levels): level 2 and 3
-   * take `work` builder-seconds and `honey`, spent evenly as the work is
-   * done, by up to `builders` builders, who go to it in whole stretches when
-   * the honey in hand covers `stretch` seconds of the work.
-   */
-  raising: { work: [300, 900] as readonly number[], honey: [600, 2400] as readonly number[], builders: 2, stretch: 30 },
-  /** A champion (spec 04, The tended hive): trained from a soldier for `price` × `growth` for each champion the hive has, on every shell until the pace ticket. */
-  champions: { price: 250, growth: 1.8 },
-  /** The nurse (spec 02, The tended hive, Each step 1): each adds `hatch` bees/s to the hatching, at its nursery's warmth, before the brood's strength, Quickening, Ascesis and ♃'s blessing multiply it. */
-  nurse: { hatch: 1 / 300 },
-  /** The allowance (spec 04, The tended hive; spec 07): the base of the one budget of points buildings and sites may cost in all, beside the points bought and the planets' points. */
-  allowance: 1,
-  /**
-   * The options (spec 07, Settled; The tended hive): at each row's `level`
-   * its `planet` grants `grant`, derived from planet time and never lost. ♂'s
-   * level 1 grants room for one champion, with no armoury needed.
-   */
-  options: [
-    { planet: 'Mars', level: 1, grant: { type: 'champions', champions: 1 } },
-    { planet: 'Sun', level: 3, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Venus', level: 2, grant: { type: 'kind', kind: 'nectary' } },
-    { planet: 'Jupiter', level: 3, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Sun', level: 6, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Mercury', level: 4, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Moon', level: 4, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Sun', level: 8, grant: { type: 'allowance', points: 1 } },
-    { planet: 'Saturn', level: 5, grant: { type: 'allowance', points: 1 } },
-  ] as readonly Option[],
-  /**
-   * The blessings (spec 07, Settled): each planet's factor is
-   * `1 + step × level` on the one rate it acts on (`blessings.ts`).
-   */
-  blessings: { Sun: 0.01, Moon: 0.02, Mercury: 0.02, Venus: 0.02, Mars: 0.02, Jupiter: 0.02, Saturn: 0.02 } as Readonly<Record<Planet, number>>,
+  comb: { asks: 5, dearer: 2.6, honey: 1.3 },
+  /** Regnum's milestones (spec 06, Virtues, *proposed*): it begins an attempt on one cell for each milestone of all credited hours reached, at least 1, and past these each is double the last. */
+  regnum: [10, 25, 50, 100, 200] as readonly number[],
   /**
    * The achievements (spec 08, The achievements): each multiplies the one
-   * rate it names (a blessing's, `achievements.ts`) by `factor`, for good.
+   * rate it names (`achievements.ts`) by `factor`, for good.
    */
   achievements: [
     { id: 'votum', rate: 'wax', factor: 1.05 },
@@ -301,24 +356,13 @@ export const TUNING = {
     { id: 'apertum', rate: 'expansion', factor: 1.05 },
   ] as readonly AchievementRow[],
   /**
-   * Strength (spec 05, Made exact #343): a level of any kind adds `adds` of
-   * its base, × `1 + adds × level`. A kind's next level costs
-   * `first × growth^level` honey, rounded, where `first` is Propylaia's, then
-   * Lilith's, and past her Lilith's × `ladder.prices^place` (ADR 0005). An
-   * allowance point costs `price × growth^bought` × the shell's prices.
-   */
-  strength: {
-    adds: 0.05,
-    first: [50, 88] as readonly number[],
-    growth: 1.5,
-    point: { price: 1225, growth: 2.2 },
-  },
-  /**
    * The front's word (spec 02), in simulated seconds: `Advancing` while ground
    * was gained within `advancing`, `Pushed back` while lost within
    * `pushedBack`, `Stalled` once nothing changed hands for `stalled`.
    */
   frontWord: { advancing: 600, pushedBack: 120, stalled: 600 },
+  /** A stalled front names the building to raise, as far as so many levels up (#525): past that it is ground and not a level the hive wants. */
+  stall: { levels: 9 },
   /**
    * Notches (spec 02, The contest): a struck cell's strike ÷ recovery up to
    * `held` cuts one, up to `slow` two, past it three.

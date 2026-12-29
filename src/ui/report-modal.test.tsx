@@ -12,7 +12,7 @@ const MIN = 60_000;
 function inSession() {
   let t = 0;
   const begun = apply(apply(advanceTo(initialState(0), 0), { type: 'seeOpening', at: 0 }), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-  const host = createHost(apply(begun, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 }), 0);
+  const host = createHost(apply(begun, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 }), 0);
   const root = document.createElement('div');
   document.body.append(root);
   const view = signal<View>('hive');
@@ -103,8 +103,9 @@ describe('the return report as a dismissable modal (#324)', () => {
     const tend = buttonNamed(app.root, 'Tend');
     // The card takes focus, and listens for Tab, once its effects have run.
     await vi.waitFor(() => expect(document.activeElement).toBe(tend));
+    // Past the last control to the first, the map that plays the session again (#594), and back.
     expect((await press('Tab')).defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(tend);
+    expect(document.activeElement).toBe(app.root.querySelector('.replay'));
     expect((await press('Tab', true)).defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(tend);
   });
@@ -156,5 +157,17 @@ describe('the return report as a dismissable modal (#324)', () => {
       expect(dialog(app.root, 'Return report')?.parentElement?.matches('.screen > .report-modal')).toBe(true);
       expect(app.root.querySelector('.almanac .report, .grimoire .report')).toBeNull();
     }
+  });
+
+  it('draws the session’s line under its header, and Tend keeps the focus (#512)', async () => {
+    const app = inSession();
+    app.pass(MIN);
+    await app.end();
+    const card = dialog(app.root, 'Return report')!;
+    expect(card.querySelector('[data-kind="header"]')!.nextElementSibling?.matches('.report-run')).toBe(true);
+    expect(card.querySelector('.report-run .meter')!.getAttribute('aria-label')).toBe('1 min · 0 cells gained · 0 cells lost');
+    expect(card.querySelector('.report-run .length')!.textContent).toBe('1:00');
+    // The dialog takes the focus once its frame is drawn, later on a busy machine.
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(card, 'Tend')));
   });
 });

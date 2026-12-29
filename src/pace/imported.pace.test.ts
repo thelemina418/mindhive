@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { importedLines } from './format-planets';
-import { IMPORTED_TO, runImported } from './imported';
+import { IMPORTED_TO, importedLines, runImported } from './imported';
 import { LADDER_HOURS } from './run';
 import { importBuilt } from '../save/built-import';
 import { BUILT_V30 } from '../save/store.test-helper';

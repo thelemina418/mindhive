@@ -1,17 +1,24 @@
 /**
  * The Inspector's card for a cell (spec 02, Ledger and Inspector; ADR 0025,
  * The Inspector is a card; #382). Its heading is what is particular about the
- * cell (`Stout elite`, `Deposit ×8`, `Armoury`, `Heart`, or `Cell`), with a
+ * cell (`Malphas`, `Deposit ×8`, `Heart`, or `Cell`), with a
  * short note beside it (`level 2`); under it, small, whose it is, its depth
- * and a short fact where there is one; one lead line with a bar (her cell's
- * hold, a held cell's work toward its next level, the Heart's hatching); at
- * most four short facts on one line; and a second line only where it is the
- * point of the cell. `inspectorLines` says all of it in words. A planet's
- * card is `inspectPlanet.ts`; the table of what each kind of cell shows is in
- * `docs/build-log.md` (#382).
+ * and a short fact where there is one; one lead line with a bar (the shell's cell's
+ * hold, a held cell's work toward its next level, the Heart's hatching); on a
+ * cell of the shell's in the arms' reach the sum that says whether it falls; the
+ * bees there, by caste; a held cell's honey and walls; and what is happening
+ * to it, a line each. `inspectorLines` says all of it in words. The sum, the
+ * bees and the walls are `inspectWork.ts`.
  */
-import { alarmReadout, bees, buildingLevel, buildersNow, cellHoneyRate, cellRoom, depthOf, eliteAt, fallsIn, frontWalls, frontWord, fullShellHold, hatchingNow, HEART, heartOf, hiveFront, honeyRate, inBivouac, levelIn, mendingOf, MOST_LEVELS, nextBee, points, posts, POWER_NAMES, QUEEN_POWERS, scattered, shellOf, shellRecoveryOn, showsJelly, siteWaits, strikePlanOf, strikes, TOP_LEVEL, TUNING, warmth, warmthAt, type BuildingKind, type EliteKind, type GameState } from '../engine/engine';
-import { fmt, fmtRate, perSecond } from '../engine/num';
+import { actingNow, stirs, unrest, unrestReadout, bees, beelineInEffect, beelineReadout, combLine, combOf, heldDeposit, buildersNow, cellHoneyRate, cellWork, depthOf, demonAt, demonReading, demonsOf, frontWalls, frontWord, flowersNow, fullShellHold, gatheringNow, hatchingNow, HEART, heartOf, hiveFront, honeyRate, levelIn, buerOf, nextBee, pollenHere, reliquaryLine, returnsTo, powersHeld, scattered, secondsAhead, slotReadouts, coveredBy, isOpen, malphasHolds, shellOf, shellRecoveryOn, showsJelly, strikeCounts, strikePlanOf, TUNING, workAsks, workingNow, workOn, within, type Between, type DemonKind, type GameState } from '../engine/engine';
+import { D, fmt, fmtRate, fmtSteady, fmtThree, perSecond, type Num } from '../engine/num';
+import { classLine } from './classWords';
+import { figure } from './figures';
+import { timer } from './format';
+import { ABILITY_NAMES } from './heroWords';
+import { countdown, crewLine, crews, mendsIn, sumLine, sumOn, wallsLine, wallsOn, type Crew, type Sum, type Walls } from './inspectWork';
+import { capitalise, levelWords } from './words';
+import { workLine, workName } from './workWords';
 
 /** A label and its value: one fact (`Strike` · `21/s`), or the card's second line. A fact that is all words has no value (`won’t fall`). */
 export interface Row {
@@ -29,15 +36,27 @@ export interface Lead {
 
 /** The Inspector's card. */
 export interface Readout {
-  /** What is particular about it: `Stout elite`. */
+  /** What is particular about it: `Malphas`. */
   readonly title: string;
   /** Beside the heading, lighter: `level 1 of 3`. */
   readonly note: string | null;
   /** Under the heading, small: whose it is, its depth, a short fact. */
   readonly under: readonly string[];
-  readonly lead: Lead | null;
-  /** At most four. */
+  /** What is happening to it, or taking it would do, a line each: `Breach acts` · `12:40`. */
+  readonly says: readonly Row[];
+  /** The shell's class of ground and what it turns, on a shell where magic is met; or the Work on a held cell. */
+  readonly ground?: string;
+  /** What a demon does, on a line of its own that wraps and is never cut (#471). */
+  readonly rule?: string;
+  readonly lead: Lead;
+  /** What wears it and what it recovers, on a cell of the shell's. */
+  readonly sum: Sum | null;
+  /** The bees at it. */
+  readonly crews: readonly Crew[];
+  /** What it makes, or what a cell no arm reaches recovers. */
   readonly facts: readonly Row[];
+  /** On the front of a shell that sends husks. */
+  readonly walls: Walls | null;
   /** The second line, where it is the point of the cell. */
   readonly more: Row | null;
 }
@@ -45,53 +64,48 @@ export interface Readout {
 /** A row as one line, `label · value`: how tests and a screen reader read it. */
 export const rowLine = ({ label, value }: Row): string => (value === '' ? label : `${label} · ${value}`);
 
-/** The card's heading and what is under it as one line: `Stout elite · Lilith’s · depth 16 · holds ×1.5`. */
-export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under].join(' · ');
+/** The card's heading and what is under it as one line, the shell’s class and a demon's rule last: `Malphas · demon · Lilith’s · depth 16 · holds ×1.5`. */
+export const headLine = (r: Readout): string => [r.title, ...(r.note === null ? [] : [r.note]), ...r.under, ...r.says.map(rowLine), ...(r.ground === undefined ? [] : [r.ground]), ...(r.rule === undefined ? [] : [r.rule])].join(' · ');
 
 /** The lead as one line: `To level 3 · 120 / 600 · 2 builders · 2/s`. */
 export const leadLine = (l: Lead): string => [l.label, l.value, ...(l.beside === null ? [] : [l.beside])].join(' · ');
 
-/** A card as lines: its heading's, its lead's, each fact, its second line. */
-export const readoutLines = (r: Readout): string[] => [headLine(r), ...(r.lead ? [leadLine(r.lead)] : []), ...r.facts.map(rowLine), ...(r.more ? [rowLine(r.more)] : [])];
+/** A card as lines: its heading's, its lead's, its sum, each caste at it, each fact, its walls, its second line. */
+export const readoutLines = (r: Readout): string[] => [headLine(r), leadLine(r.lead), ...(r.sum ? [sumLine(r.sum)] : []), ...r.crews.map(crewLine), ...r.facts.map(rowLine), ...(r.walls ? [wallsLine(r.walls)] : []), ...(r.more ? [rowLine(r.more)] : [])];
 
-/** Whose a cell is: the hive's, the shell's (by her name). */
+/** Whose a cell is: the hive's, the shell's (by its name). */
 function whose(state: GameState, key: string): string {
-  return state.map.cells[key]?.side === 'hive' ? 'the hive’s' : `${shellOf(state).name}’s`;
+  return state.map.cells[key]?.side === 'hive' ? 'the hive’s' : `${within(shellOf(state))}’s`;
 }
 
-/** `word` with its first letter capitalised: `Nectary`. */
-export const capitalise = (word: string): string => word[0]!.toUpperCase() + word.slice(1);
-
-/** `n` and a noun, plural unless `n` is 1. */
-const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`;
-
-/** What each elite kind does (spec 02, The tended hive, Elites). */
-const ELITE_LINES: Readonly<Record<EliteKind, string>> = {
-  stout: `holds ×${TUNING.elites.stout}`,
-  close: `${TUNING.elites.close} soldiers an edge`,
-  mending: `her cells beside it recover ×${TUNING.elites.mending}`,
+/** What each demon but a Malphas does (spec 02, Demons), written whole: no number hidden. A Malphas's hold is its shell's (`malphasHolds`). */
+const DEMON_LINES: Readonly<Record<Exclude<DemonKind, 'malphas'>, string>> = {
+  bael: 'only the first soldier at each edge strikes in full',
+  buer: `the shell’s cells beside it recover ×${TUNING.demons.buer}`,
+  vepar: 'a husk of its own with every surge, at the front’s cell nearest it',
+  amdusias: `the shell’s unrest +${TUNING.demons.amdusias} while it stands within ${TUNING.demons.rouses} of the hive’s ground`,
+  valefor: `the held deposit nearest it gives ×${TUNING.demons.valefor} honey`,
+  focalor: `the levels of the hive’s cells within ${TUNING.demons.near} count ×${TUNING.demons.focalor}`,
+  halphas: `husks at the front’s cell nearest it, every ${TUNING.demons.halphas}× the shell’s heart’s`,
+  raum: `the hive’s highest building works ${TUNING.demons.raum} levels lower`,
+  vinea: `the hive’s cells within ${TUNING.demons.near} hold ${TUNING.demons.vinea} wall fewer`,
 };
 
 /**
  * What is particular about a cell, and its note: one of the two hearts
- * (`Heart`, `Lilith’s heart`), a building with its level (`Armoury`, `level 1
- * of 3`), a site with its points (`Armoury site`, `1 point`), an elite
- * (`Stout elite`), a deposit (`Deposit ×8`), or `Cell`; a held cell that is
- * no building has its level as its note. Never `Ground`, nor her name for a
+ * (`Heart` with its level once raised, `level 12 + 3`, `Lilith’s heart`), a demon by its name (`Malphas`), a
+ * deposit (`Deposit ×8`), or `Cell`; a held cell has
+ * its level as its note. Never `Ground`, nor the shell's name for a
  * kind of cell.
  */
-function titled(state: GameState, key: string): { title: string; note: string | null } {
+export function titled(state: GameState, key: string): { title: string; note: string | null } {
   const shell = shellOf(state);
   const cell = state.map.cells[key];
-  if (key === HEART) return { title: 'Heart', note: null };
+  if (key === HEART) return { title: 'Heart', note: state.buildings.heart.level > 0 ? `level ${levelWords(workingNow(state).heart)}` : null };
   if (key === heartOf(shell)) return { title: `${shell.name}’s heart`, note: null };
-  const kind = state.buildings[key];
-  if (kind !== undefined) return { title: capitalise(kind), note: TUNING[kind].levels > 1 ? `level ${buildingLevel(state.buildingLevels, key)} of ${TUNING[kind].levels}` : null };
-  const site = state.sites[key];
-  if (site !== undefined) return { title: `${capitalise(site)} site`, note: count(points(site), 'point') };
-  const elite = eliteAt(shell, state.map.cells, key);
-  const note = cell?.side === 'hive' && !inBivouac(state) ? `level ${levelIn(state.levels, key)}` : null;
-  if (elite !== null) return { title: `${capitalise(elite)} elite`, note };
+  const demon = demonAt(shell, state.map.cells, key);
+  const note = cell?.side === 'hive' ? `level ${levelIn(state.levels, key)}` : null;
+  if (demon !== null) return { title: capitalise(demon), note };
   const y = cell?.yield ?? 1;
   return { title: y > 1 ? `Deposit ×${y}` : 'Cell', note };
 }
@@ -110,174 +124,151 @@ export function cellLine(state: GameState, key: string): string {
   return [y > 1 ? `Deposit ×${y}` : 'Cell', whose(state, key), depth].join(' · ');
 }
 
-/**
- * Under the heading: whose the cell is and its depth, then what the heading
- * left unsaid, each a few words: a deposit under a building, a site or an
- * elite, a building's cell at its top level, what an elite does, a mending
- * elite beside it, what a site waits for, `on the front` on a held cell of
- * it and `falls to the next husk` where its wax is short, and Choronzon's
- * rule (on every cell during her attempt, on her heart in the bivouac).
- */
+/** Under the heading: whose the cell is and its depth, then what the heading left unsaid, each a few words: a deposit under a demon, the level of the Heart's cell, a comb on the shell's ground, `demon`, a reaching one awake or asleep, and `on the front` on a held cell of it. */
 function under(state: GameState, key: string, title: string): string[] {
   const shell = shellOf(state);
   const cell = state.map.cells[key];
-  const herHeart = key === heartOf(shell);
-  const out = [...(herHeart ? [] : [whose(state, key)]), `depth ${depthOf(shell, key)}`];
+  const out = [...(key === heartOf(shell) ? [] : [whose(state, key)]), `depth ${depthOf(shell, key)}`];
   const y = cell?.yield ?? 1;
   if (y > 1 && !title.startsWith('Deposit')) out.push(`deposit ×${y}`);
-  const bivouac = inBivouac(state);
-  if (!bivouac && state.buildings[key] !== undefined && levelIn(state.levels, key) >= TOP_LEVEL) out.push(`cell level ${TOP_LEVEL}`);
-  const elite = eliteAt(shell, state.map.cells, key);
-  if (elite !== null) out.push(ELITE_LINES[elite]);
-  if (cell?.side === 'shell' && mendingOf(shell, state.map.cells, key) > 1) out.push('mending beside it');
-  const waits = siteWaits(state, key);
-  if (waits !== null) out.push(waits.replace(/^Waits/, 'waits'));
-  if (!bivouac && key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) {
-    out.push('on the front');
-    if (frontWalls(state).some((w) => w.key === key && !w.stands)) out.push('falls to the next husk');
-  }
-  if (scattered(state) && (!bivouac || herHeart)) out.push('rally marker scattered');
+  // The Heart's card leads with the hatching, so its cell's level is said here.
+  if (key === HEART && levelIn(state.levels, key) > 0) out.push(`cell level ${levelIn(state.levels, key)}`);
+  // A comb the second line doesn't read: on the shell's ground, kept for the hive's return.
+  if (combOf(state, key) > 0 && cell?.side !== 'hive') out.push(`comb level ${combOf(state, key)}`);
+  const demon = demonAt(shell, state.map.cells, key);
+  if (demon !== null) out.unshift('demon');
+  const reading = demon === null ? null : demonReading(state, key);
+  if (reading?.sleeps) out.push(reading.awake ? 'awake' : cell?.asleep ? 'asleep' : `asleep · wakes within ${TUNING.demons.wakes}`);
+  if (key !== HEART && cell?.side === 'hive' && hiveFront(state).includes(key)) out.push('on the front');
   return out;
 }
 
 /**
- * A held cell's lead: the work toward its next level, the builders on it and
- * their work a second beside the label, craft's levels with it (spec 05, Made
- * exact #343): `To level 3` · `120 / 600` · `2 builders · 2/s`, `Cell level 2
- * → 3` under a building, which has a level of its own. None at the top level.
+ * What is happening to the cell, or taking it would do, a line each: a Hero
+ * ability on it, what the next surge does to it, a Buer beside it, a demon on its way back under a vow, what taking
+ * it does to the shell's unrest (`raises unrest to 5` · `2 husks every 71 s`), a
+ * reliquary and what taking it pays, and the beeline through it.
  */
-function levelLead(state: GameState, key: string): Lead | null {
+function says(state: GameState, key: string): Row[] {
+  const shell = shellOf(state);
+  const side = state.map.cells[key]?.side;
+  const out: Row[] = [];
+  const say = (label: string, value = ''): void => void out.push({ label, value });
+  for (const t of slotReadouts(state)) if (coveredBy(state, t).includes(key)) say(`${ABILITY_NAMES[t.ability]} acts`, timer(secondsAhead(state, t.acts)));
+  const w = key === HEART || side !== 'hive' ? undefined : frontWalls(state).find((f) => f.key === key);
+  if (w?.next) say(w.stands ? 'the next surge strikes it' : 'falls to the next surge');
+  const back = returnsTo(shell, state, key);
+  if (back !== null) say(back.kept ? 'its demon stays gone while all beside it is held' : `its ${capitalise(demonsOf(shell)[key]!)} comes back unless all beside it is held`, timer(secondsAhead(state, back.left)));
+  if (side === 'shell' && buerOf(shell, state.map.cells, key) > 1) say('a Buer beside it');
+  const then = stirs(state, key);
+  if (then !== null) say(`${then.unrest > unrest(state) ? 'raises' : 'lowers'} unrest to ${then.unrest}`, `${then.size === 1 ? 'a husk' : `${then.size} husks`} every ${Math.ceil(then.every)} s`);
+  const relic = reliquaryLine(state, key);
+  if (relic !== null) say('reliquary', relic.replace(/^Reliquary · /, ''));
+  const pollen = side === 'shell' ? pollenHere(state).get(key) : undefined;
+  if (pollen !== undefined) say('pollen', pollenLine(state, key, pollen));
+  if (scattered(state)) say('beeline scattered');
+  // A cell of the beeline reads it (spec 04, The beeline): `beeline` · `6 cells · 2 taken · ends at depth 9`.
+  if (beelineInEffect(state)?.cells.includes(key)) {
+    const b = beelineReadout(state);
+    say('beeline', `${b.value} · ${b.effect}`);
+  }
+  return out;
+}
+
+/**
+ * A held cell's lead: the work toward its next level, its builders' work a
+ * second and when they are done beside the label: `To level 3` · `120 / 600` · `2/s · in 4:00`; or the Work under way there.
+ */
+function levelLead(state: GameState, key: string, run: Between | null): Lead {
   const level = levelIn(state.levels, key);
-  if (level >= TOP_LEVEL) return null;
-  const work = Math.floor(state.levels[key]?.work ?? 0);
-  const need = TUNING.levels.work[level]!;
-  const builders = buildersNow(state).filter((b) => b.key === key);
+  const under = workOn(state, key);
+  const building = under !== null && !under.stands;
+  const work = run?.work(key) ?? (building ? under.work : (state.levels[key]?.work ?? 0));
+  const need = building ? workAsks(level) : cellWork(level);
+  const at = buildersNow(state).find((b) => b.key === key);
   return {
-    label: state.buildings[key] === undefined ? `To level ${level + 1}` : `Cell level ${level} → ${level + 1}`,
-    beside: builders.length > 0 ? `${count(builders.length, 'builder')} · ${perSecond(builders.reduce((n, b) => n + b.rate, 0))}` : null,
-    value: `${work} / ${need}`,
+    label: building ? `${workName(under.kind)} built` : `To level ${level + 1}`,
+    beside: at === undefined ? null : `${perSecond(at.rate)} · in ${countdown(secondsAhead(state, Math.max(0, need - work) / at.rate))}`,
+    value: `${fmt(D(Math.floor(work)))} / ${fmt(D(Math.ceil(need)))}`,
     fill: Math.min(1, work / need),
   };
 }
 
-/** The Heart's lead: the hatching, bees an hour, the brood's levels with it (spec 05, Made exact #343), its bar the part of the next bee hatched: `Hatching` · `12/h`. */
+/** The Heart's lead: the hatching, bees an hour, its bar the part of the next bee hatched, by the clock and not the step, and full where they come faster than one a second: `Hatching` · `12/h`. */
 function hatchingLead(state: GameState): Lead {
-  const { brood } = state.hive;
-  return { label: 'Hatching', beside: null, value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h'), fill: Math.max(0, Math.min(1, brood - Math.floor(brood + 1e-9))) };
+  const next = nextBee(state);
+  return { label: 'Hatching', beside: null, value: perSecond(3600 * hatchingNow(state)).replace(/\/s$/, '/h'), fill: next === null ? 0 : next.each < 1 ? 1 : next.grown };
 }
 
-/** A cell of hers' lead: its hold against its full hold (`Hold` · `2 211 / 3 417`). */
-function holdLead(state: GameState, key: string): Lead {
-  const hold = state.map.cells[key]!.hold;
+/** A shell cell's lead: its hold against its full hold, and when it is whole again (`Hold` · `2 211 / 3 417` · `whole in 3:20`). */
+function holdLead(state: GameState, key: string, run: Between | null): Lead {
+  const hold = run?.hold(key) ?? state.map.cells[key]!.hold;
   const full = fullShellHold(shellOf(state), key);
-  return { label: 'Hold', beside: null, value: `${fmt(hold)} / ${fmt(full)}`, fill: Math.max(0, Math.min(1, hold.toNumber() / full.toNumber())) };
+  return { label: 'Hold', beside: mendsIn(state, key), value: `${fmt(hold)} / ${fmt(full)}`, fill: Math.max(0, Math.min(1, hold.toNumber() / full.toNumber())) };
 }
 
 /** Honey per second to the hundredth, truncated, for one cell's small rate: `0.48`. */
-const cellRate = (perSecond: number): string => (Math.floor(perSecond * 100 + 1e-6) / 100).toFixed(2);
+const cellRate = (perSecond: number): string => (perSecond >= 1000 ? fmtRate(D(perSecond)) : (Math.floor(perSecond * 100 + 1e-6) / 100).toFixed(2));
 
-/**
- * A held cell's facts: its warmth (the Heart's is full, and unsaid), its
- * posted workers against its room, the honey they make, and on the front of a
- * shell that sends husks its walls, those standing full of what a cell holds
- * (#344; its wax is the map's to draw): `Warmth 0.61`, `Workers 7/7`, `Honey
- * 0.48/s`, `Walls 3/3`. At the Heart, the workers waiting for a post and the
- * nurses.
- */
-function heldFacts(state: GameState, key: string): Row[] {
-  const post = posts(state)[key];
-  const out: Row[] = [];
-  if (key !== HEART) out.push({ label: 'Warmth', value: warmthAt(warmth(state), key).toFixed(2) });
-  out.push({ label: 'Workers', value: `${post?.workers ?? 0}/${cellRoom(state.levels, state.buildings, key)}` }, { label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` });
-  if (post?.waiting) out.push({ label: 'Waiting', value: String(post.waiting) });
-  if (post?.nurses) out.push({ label: 'Nurses', value: String(post.nurses) });
-  const w = frontWalls(state).find((f) => f.key === key);
-  if (w !== undefined) out.push({ label: 'Walls', value: `${w.full}/${w.holds}` });
-  return out;
-}
-
-/** A count of seconds as `m:ss`, or `h:mm:ss` from an hour. */
-function clock(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const ss = String(seconds % 60).padStart(2, '0');
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+/** A cell's facts: the honey a held one makes; on one of the shell's that neither arm reaches, or leaves alone past the thorns, what it recovers; one worn open says so. */
+function factsOf(state: GameState, key: string, sum: Sum | null): Row[] {
+  if (state.map.cells[key]?.side === 'hive') return [{ label: 'Honey', value: `${cellRate(cellHoneyRate(state, key).toNumber())}/s` }];
+  if (isOpen(state, key)) return [{ label: 'open · taken when the hive touches it', value: '' }];
+  if (sum !== null) return [];
+  const barred = strikePlanOf(state).front.some((c) => c.key === key && c.barred);
+  return [...(barred ? [{ label: 'past the thorns', value: 'left alone' }] : []), { label: 'Recovers', value: perSecond(shellRecoveryOn(state, key)) }];
 }
 
 /**
- * A cell of hers' facts: the strike on it and when it falls, what it
- * recovers now, and the soldiers harrying it (#341): `Strike 21/s`, `falls in
- * 4:10` or `won’t fall`, `recovers 6.8/s`, `harried by 10`. In the bivouac,
- * where nothing strikes, what it recovers.
- */
-function herFacts(state: GameState, key: string): Row[] {
-  const recovers: Row = { label: 'recovers', value: perSecond(shellRecoveryOn(state, key)) };
-  if (inBivouac(state)) return [recovers];
-  const out: Row[] = [];
-  const strike = strikes(state)[key];
-  if (strike !== undefined) {
-    const steps = fallsIn(state.map.cells[key]!.hold.toNumber(), strike, shellRecoveryOn(state, key));
-    out.push({ label: 'Strike', value: perSecond(strike) }, steps === null ? { label: 'won’t fall', value: '' } : { label: 'falls in', value: clock(steps) });
-  }
-  out.push(recovers);
-  const plan = strikePlanOf(state);
-  if (plan.lead === key && plan.harriers > 0) out.push({ label: 'harried by', value: String(plan.harriers) });
-  return out;
-}
-
-/** What each kind gives at `level`, as its card's second line says it. */
-const GIVES: Readonly<Record<BuildingKind, (level: number) => string>> = {
-  nursery: (l) => `room for ${count(TUNING.nursery.room * l, 'nurse')}`,
-  lodge: (l) => `room for ${count(TUNING.lodge.room * l, 'builder')}`,
-  armoury: (l) => `room for ${count(TUNING.armoury.room * l, 'champion')}`,
-  comb: () => `×${TUNING.comb.yield} honey · +${TUNING.comb.workers} workers`,
-  chandlery: (l) => `+${count(TUNING.chandlery.walls * l, 'wall')} on every cell`,
-  nectary: () => `×${TUNING.nectary.honey} honey on deposits beside`,
-};
-
-/**
- * The second line, where it is the point of the cell: what a building gives
- * (`Gives` · `room for 3 nurses`); on the Heart the Queen powers held (spec
- * 06, The Inspector: `Queen powers` · `Fecund 2 · Temenos`, a power of one
- * level by its name alone); on her heart her alarm, on a shell that sends
- * husks (`Alarm` · `0 · a husk every 240 s · takes 100 wax`); on a struck
- * cell of hers each edge into it, warmest first, as soldiers striking across
- * it of those that may (`Edges` · `4 of 4 · 2 of 4`). Null elsewhere, and in
- * the bivouac.
+ * The second line, where it is the point of the cell: on a held deposit its comb (spec 04,
+ * Combs: `Comb` · `level 2 · honey ×5 · next: 20 workers`); on the Heart the Queen powers held (spec
+ * 06, The Inspector: `Queen powers` · `hatching ×3`); on the shell's heart its unrest,
+ * on a shell that sends husks (`Unrest` · `0 · a husk every 240 s · takes 100 wax`). Null elsewhere.
  */
 function second(state: GameState, key: string): Row | null {
-  if (inBivouac(state)) return null;
-  const kind = state.buildings[key];
-  if (kind !== undefined) return { label: 'Gives', value: GIVES[kind](buildingLevel(state.buildingLevels, key)) };
+  if (heldDeposit(state, key)) return { label: 'Comb', value: combLine(state, key).replace(/^Comb · /, '') };
   if (key === HEART) {
-    const { queen } = state;
-    const powers = QUEEN_POWERS.filter((p) => queen[p] > 0);
-    return powers.length === 0 ? null : { label: 'Queen powers', value: powers.map((p) => (MOST_LEVELS[p] === 1 ? POWER_NAMES[p] : `${POWER_NAMES[p]} ${queen[p]}`)).join(' · ') };
+    const powers = powersHeld(state);
+    return powers === null ? null : { label: 'Queen powers', value: powers };
   }
-  const a = key === heartOf(shellOf(state)) ? alarmReadout(state) : null;
-  if (a !== null) return { label: 'Alarm', value: `${a.alarm} · a husk every ${Math.ceil(a.every)} s · takes ${a.takes} wax` };
-  if (strikes(state)[key] === undefined) return null;
-  const struck = strikePlanOf(state).front.find((c) => c.key === key);
-  return struck ? { label: 'Edges', value: struck.edges.map((e) => `${e.soldiers} of ${e.may}`).join(' · ') } : null;
+  const a = key === heartOf(shellOf(state)) ? unrestReadout(state) : null;
+  return a === null ? null : { label: 'Unrest', value: `${a.unrest} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };
 }
 
-/** The side a card's plate is drawn for: the Heart, the hive's other cells, or hers. */
+/** What a pollen cell gives: what its scouts bring an hour, or that it is past their reach; and what taking it wins: `12.4 an hour · 6.1 when taken`. */
+function pollenLine(state: GameState, key: string, holds: number): string {
+  const at = gatheringNow(state).find((g) => g.key === key);
+  const flow = at !== undefined ? [`${figure(3600 * at.brings)} an hour`] : flowersNow(state).some((f) => f.key === key) ? [] : ['past the scouts’ reach'];
+  return [...flow, `${figure(holds)} when taken`].join(' · ');
+}
+
+/** The class of a cell of the shell's and what it turns, as the hive's Hero and abilities leave it. */
+function groundLine(state: GameState, key: string): string | null {
+  const acting = actingNow(state);
+  const plan = strikePlanOf(state);
+  return classLine(shellOf(state), key, acting.breached.get(key), strikeCounts(acting, [...plan.front, ...plan.deep].find((c) => c.key === key)?.melissae ?? 0));
+}
+
+/** The side a card's plate is drawn for: the Heart, the hive's other cells, or the shell's. */
 export const sideOf = (state: GameState, key: string): 'heart' | 'hive' | 'shell' => (key === HEART ? 'heart' : state.map.cells[key]?.side === 'hive' ? 'hive' : 'shell');
 
 /**
  * The Inspector's card for a cell (#382). A held cell leads with the work
- * toward its next level, the Heart with its hatching, a cell of hers with
- * its hold; in the bivouac, where the map is the chosen shell's ground with
- * no bees on it, a cell of hers has its hold and what it recovers, and a
- * cell of the hive's its heading alone.
+ * toward its next level, the Heart with its hatching, a cell of the shell's with
+ * its hold, each run on between the hive's steps by `run`, where it is given.
  */
-export function inspection(state: GameState, key: string): Readout {
+export function inspection(state: GameState, key: string, run: Between | null = null): Readout {
   const { title, note } = titled(state, key);
-  const head = { title, note, under: under(state, key, title) };
+  const demon = demonAt(shellOf(state), state.map.cells, key);
+  const head = { title, note, under: under(state, key, title), ...(demon === null ? {} : { rule: demon === 'malphas' ? `holds ×${malphasHolds(shellOf(state))}` : DEMON_LINES[demon] }) };
   const side = sideOf(state, key);
-  if (side === 'shell') return { ...head, lead: holdLead(state, key), facts: herFacts(state, key).slice(0, 4), more: second(state, key) };
-  if (inBivouac(state)) return { ...head, lead: null, facts: [], more: null };
-  return { ...head, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key), facts: heldFacts(state, key).slice(0, 4), more: second(state, key) };
+  const ground = side === 'shell' ? groundLine(state, key) : workLine(state, key);
+  const said = { ...head, ...(ground === null ? {} : { ground }), says: says(state, key), crews: crews(state, key), more: second(state, key) };
+  if (side === 'shell') {
+    const sum = sumOn(state, key);
+    return { ...said, lead: holdLead(state, key, run), sum, facts: factsOf(state, key, sum), walls: null };
+  }
+  return { ...said, lead: side === 'heart' ? hatchingLead(state) : levelLead(state, key, run), sum: null, facts: factsOf(state, key, null), walls: wallsOn(state, key, run) };
 }
 
 /** The Inspector's card for a cell as lines (`readoutLines`): everything it shows, in words. */
@@ -286,19 +277,26 @@ export const inspectorLines = (state: GameState, key: string): string[] => reado
 /** A rate per second written per minute, as `perSecond` writes it (`0.2/min`, `12/min`, `0.07/min`). */
 export const perMinute = (n: number): string => `${perSecond(n * 60).slice(0, -2)}/min`;
 
+/** The strip's hatching rate, a minute: from four figures its tenths say nothing, and take the room of the slot, as honey's do. */
+const hatched = (n: number): string => (n >= 1000 ? fmtThree(D(n)) : perSecond(n).slice(0, -2));
+
 /**
  * The top strip's ledger and what left it for the panel (#368): the honey and
- * its rate, the bee count and its hatching rate (#407: per minute, null while
+ * its rate, the bee count, whether it is past four digits (`long`, #614), and its hatching rate (#407: per minute, null while
  * none hatches or the shell has fallen, `nextBee`), royal jelly once shown
- * (null before), and the front's word.
+ * (null before), and the front's word (over the map, `Watch`).
  */
-export function ledgerLines(state: GameState): { honey: string; rate: string; bees: string; hatching: string | null; jelly: string | null; front: string } {
+export function ledgerLines(state: GameState, honey: Num = state.honey): { honey: string; rate: string; bees: string; long: boolean; hatching: string | null; jelly: string | null; front: string } {
   const next = nextBee(state);
+  const rate = honeyRate(state);
+  const { total } = bees(state);
   return {
-    honey: fmt(state.honey),
-    rate: `+${fmtRate(honeyRate(state))}/s`,
-    bees: String(bees(state).total),
-    hatching: next === null ? null : `+${perMinute(1 / next.each)}`,
+    honey: fmtSteady(honey),
+    // From five figures its tenths say nothing, and take the room of the slot.
+    rate: `+${rate.gte(10_000) ? fmtThree(rate) : fmtRate(rate)}/s`,
+    bees: fmtSteady(D(total)),
+    long: total >= 10_000,
+    hatching: next === null ? null : `+${hatched(60 / next.each)}/min`,
     jelly: showsJelly(state) ? fmt(state.jelly) : null,
     front: frontWord(state),
   };

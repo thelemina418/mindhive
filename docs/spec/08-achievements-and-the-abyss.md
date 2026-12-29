@@ -1,10 +1,16 @@
 # 08: Achievements and the Abyss (framework)
 
-*Revised on 2026-12-19 (#425, spec 07 **Blessings and talismans**): Corona and Examen act on ☽'s revised rate, her husks' rate during a breather ÷, where they acted on the breather's rate. Not built.*
+> **The deeper hive** ([spec 09](09-the-deeper-hive.md), 2026-12-24). Where the two differ, spec 09 wins.
+>
+> - **Still stands**: the achievements, where they are shown, the burst past the Abyss, and Choronzon's rule.
+> - **Changed by spec 09**: Votum multiplies the wax each chandler lays.
+> - **Parked**: Numbered shells, with the Aeons.
+
+*Revised on 2026-12-19 (#425): Corona and Examen act on her husks' rate during a breather ÷, where they acted on the breather's rate. Built by #445 (`huskPace`).*
 
 *A framework: the structure and guardrails are fixed, the numbers and concrete kinds open. Made exact just before it is built (`00-overview.md`).*
 
-*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Built by #349: its rate is `wax` (`Votum · wax ×1.05`).*
+*Revised on 2026-12-18, the author's decision after Lilith's tending prototype (ADR 0023): **Votum** multiplies the wax each worker lays, where the table below has the hive's recovery, which the hive's cells no longer have. Since #479 it is each chandler's. Built by #349: its rate is `wax` (`Votum · wax ×1.05`).*
 
 Achievements, the built save's deeds turned into them, Choronzon, the three supernal shells, and the numbered shells without end.
 
@@ -12,13 +18,13 @@ Achievements, the built save's deeds turned into them, Choronzon, the three supe
 
 - **Achievements.** One-time deeds, each granting a small lasting bonus. They gate nothing. They are collected in tending and kept forever.
 - **The built save's deeds.** The `deeds` record kept since chunk 01 awards its achievements the first time this chunk runs: swarms made, the Abyss crossed, Stones made, planets unsealed, vows fulfilled. They are shown once, in the same quiet plate as chunk 07's (or with it, if both arrive together).
-- *(#452: the rally marker is replaced by the beeline, which Choronzon scatters as she scattered the marker; spec 04, **The beeline**.)* **Choronzon.** The shell of Da'ath, opened by the first defeat of Gha'agsheblah, and the only shell with a rule of its own: it scatters the hive's rally marker. During a Choronzon attempt the marker can't be set and has no effect, so Choronzon falls to the build alone. It is the biggest single wall (`progression-map.md`). Its first defeat opens Satariel.
+- *(#452, built by #455: the rally marker is replaced by the beeline, which Choronzon scatters as she scattered the marker; `scattered` and `beelineInEffect` read it, and the swarm into her clears any beeline, so none reaches her; spec 04, **The beeline** and **Made exact by #455**.)* **Choronzon.** The shell of Da'ath, opened by the first defeat of Gha'agsheblah, and the only shell with a rule of its own: it scatters the hive's rally marker. During a Choronzon attempt the marker can't be set and has no effect, so Choronzon falls to the build alone. It is the biggest single wall (`progression-map.md`). Its first defeat opens Satariel.
 - **The supernal shells.** Satariel, Ghagiel and Thaumiel, each opened by the one before.
 - **Numbered shells.** *(Retired by #434: past Thaumiel the ladder begins again in a new Aeon; spec 06, **Aeons**.)* Beyond Thaumiel, shells without end, each larger than the last, each taking about 1.35× the time of the one before.
 
 ## Guardrails
 
-- **Achievements gate nothing.** No content, option or shell waits on one.
+- **Achievements gate nothing.** No content or shell waits on one.
 - **A deed is something the player did, not a total that accumulated.** "Took Lilith's heart under two vows" is a deed; "made a million honey" is not.
 - **Choronzon's rule is the only one.** No other shell gets a rule of its own, now or later.
 - **Crossing the Abyss pays a burst.** The supernal shells fall faster than the trend before the wall predicts.
@@ -34,8 +40,8 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 | Achievement | Deed | Built deed that also awards it | Rate it multiplies | Factor |
 | --- | --- | --- | --- | --- |
-| **Votum** | a shell defeated under at least one vow | `vowsFulfilled` not empty | the wax each worker lays × (#349; was the hive's recovery) | 1.05 |
-| **Triplex** | a shell defeated under all three vows at once | — | each soldier's strike × | 1.05 |
+| **Votum** | a shell defeated under a vow, at any level | `vowsFulfilled` not empty | the wax each chandler lays × (#349, #479; was the hive's recovery) | 1.05 |
+| **Triplex** | a shell defeated under a vow at III or higher *(all three vows at once until #623)* | — | each soldier's strike × | 1.05 |
 | **Iterum** | a shell defeated a second time | — | honey each worker makes × | 1.05 |
 | **Transitus** | Choronzon defeated | `abyssCrossed` | the hatching × | 1.05 |
 | **Corona** | Thaumiel defeated | — | the breather's rate × | 1.05 |
@@ -45,13 +51,13 @@ One table in `TUNING`, `achievements`: rows of `{ id, rate, factor }`, each with
 
 - Every deed is a choice made or a wall taken, never a total. A built count awards one achievement at ≥ 1, never one per unit.
 - The built deed `shellsFallen` awards nothing: those shells aren't the rewrite's ladder. The record stays in the save, untouched.
-- The three import-only achievements can't be earned in the rewrite. Only held achievements are shown, so they add nothing for a new player to chase.
-- An achievement is derived (`achievementsHeld(state)`, from `ladder.defeats` and `deeds`), never stored, never lost, and gates nothing. Its factor multiplies its rate in the same helper that applies the planets' blessings, so readouts equal play. It acts from the next played second, never in tending.
+- The three import-only achievements can't be earned in the rewrite. They are shown only where held.
+- An achievement is derived (`achievementsHeld(state)`, from `ladder.defeats` and `deeds`), never stored, never lost, and gates nothing. Its factor multiplies its rate in the helper every readout of that rate reads, so readouts equal play. It acts from the next played second, never in tending.
 - Votum and Triplex mark vows, which the plain player never takes (ADR 0005): their bonuses are tested in the fast set, not tuned against.
 
 ### Where achievements are shown
 
-No panel of their own (bible principle 8), and no list of those not held. Gold line only, no hue (The Side Rule).
+No panel of their own (bible principle 8). *All that can be earned are listed with their deeds, on the sheet `Sphere powers` opens on the Tree, by the author's wish (#586); a shell not met yet keeps its name back there.* Gold line only, no hue (The Side Rule).
 - **The bivouac**: readout lines under the Queen powers (`Transitus · hatching ×1.05`), once any is held.
 - **The Heart's Inspector**, during an attempt, beside the Queen powers line (`Achievements · Transitus · Votum`): every one held by name, in the table's order, however many (eight at most). *Taken out by #382 (ADR 0025): the Inspector is a card with one second line, the Heart's is its Queen powers, and the achievements held are read in the bivouac and the Grimoire.*
 - **The return report**, in the session that earned one: `Achievement · <name> · <rate> ×<factor>`, with its fall line.

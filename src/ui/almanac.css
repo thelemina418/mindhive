@@ -1,4 +1,4 @@
-/* The Almanac: its frame, its focus time, its planets and its bars. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the 30-day chart is in almanac-marks.css, the habits' rows and the history in habits.css and the day view in dayview.css. */
+/* The Almanac: its frame, its focus time and its bars. Tokens are on :root in style.css; form fields are drawn once, in controls.css; the 30-day chart is in almanac-marks.css, the planets' rows in habits.css, the history in almanac-marks.css and the day view in dayview.css. */
 
 /* The caption (DESIGN.md, Typography): capitals, tracked, quieter than the body. The Almanac's labels, column heads and section heads. */
 .almanac .label,
@@ -15,7 +15,6 @@
 }
 
 /* A ruled line across a block's top, the bar's edge weight. */
-.almanac .habit::before,
 .almanac .save::before,
 .almanac .clear-save::before,
 .almanac .settings::before {
@@ -36,9 +35,9 @@ button.quiet {
 }
 
 /*
- * The Almanac: the focus time as a whole, the habits, each on a grid of
- * labelled rows, the archived habits folded, then the history as a table. One
- * column on a phone; from 64rem the history stands beside the rest, the Save
+ * The Almanac: the focus time as a whole, the planets, each a row
+ * that opens on its days, intention and habits, then the history as a table. One
+ * column under 64rem, each part as wide as the page (#471); from 64rem the history stands beside the rest, the Save
  * disclosure under them, the pair centred in the screen (habits.css).
  */
 .almanac {
@@ -57,7 +56,6 @@ button.quiet {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  max-width: 30rem;
 }
 
 /*
@@ -136,54 +134,6 @@ button.quiet {
 }
 
 /*
- * Each planet's time, a row of the panel's grammar (DESIGN.md, The Row
- * Rule): its symbol and name, a bar against the fullest planet, its time; the
- * names, bars and counts each in one column down the group.
- */
-.almanac .planets {
-  margin-top: 1.125rem;
-}
-
-.almanac .planets h3 {
-  margin: 0 0 0.25rem;
-}
-
-.almanac .planet-rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.almanac .planet-rows .stat {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(2rem, 1fr) 4.5rem;
-  align-items: center;
-  column-gap: 0.75rem;
-  height: 1.625rem;
-}
-
-/* The planet's name in ink, a name's weight, as a row of the panel names its caste. */
-.almanac .planet-rows .label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-
-.almanac .planet-rows .planet-symbol {
-  width: 1.125rem;
-  text-align: center;
-}
-
-.almanac .planet-rows .value {
-  text-align: right;
-  font-size: 0.875rem;
-}
-
-/*
  * A bar of focus time: the panel's faint track, filled from the left flat in
  * its planet's hue in an ink edge (#412), the planet's symbol naming its row.
  * A bar whose count has met its room (a day's intention) has its end marked.
@@ -218,30 +168,30 @@ button.quiet {
 }
 
 /* Each planet's hue (#411), flat (#412): its bar, block, column and strip, the symbol beside them telling the planet as well. */
-.almanac [data-planet='Saturn'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Saturn'] {
   --planet: var(--planet-saturn);
 }
 
-.almanac [data-planet='Jupiter'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Jupiter'] {
   --planet: var(--planet-jupiter);
 }
 
-.almanac [data-planet='Mars'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Mars'] {
   --planet: var(--planet-mars);
 }
 
-.almanac [data-planet='Sun'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Sun'] {
   --planet: var(--planet-sun);
 }
 
-.almanac [data-planet='Venus'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Venus'] {
   --planet: var(--planet-venus);
 }
 
-.almanac [data-planet='Mercury'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Mercury'] {
   --planet: var(--planet-mercury);
 }
 
-.almanac [data-planet='Moon'] {
+:is(.almanac, .begin-focus, .planet-levels, .session-bar) [data-planet='Moon'] {
   --planet: var(--planet-moon);
 }

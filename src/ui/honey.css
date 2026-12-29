@@ -1,0 +1,106 @@
+/*
+ * The Honey group (spec 09, Honey; #477): the honey a second as one bar, its
+ * numbers on a line under it, and the deposits, a row a yield in the
+ * building's own row (`.lever-row`, buildings.css). Imported after it, and
+ * after panels.css, whose `--row` sets every row's height.
+ */
+
+/* What stands beside a caption: the workers the ground has room for, or those crowding. */
+.honey-places {
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Out to its end, what the ground held would make with every place taken: kept in honey, to wax in ink's own hatching (no hue of its own), the rest the empty track. */
+.honey-bar {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  height: 0.75rem;
+  margin: 0.25rem 0 0.125rem;
+  border: 1.5px solid var(--ink);
+}
+
+.honey-bar > i {
+  flex: none;
+  height: 100%;
+}
+
+.honey-bar .kept {
+  background: var(--honey);
+}
+
+.honey-bar .to-wax {
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, var(--ground) 1.5px 4px);
+}
+
+/* Where the ground's own places end, once workers crowd it: the tick the castes' bars carry. */
+.honey-bar .tick {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  width: 2.5px;
+  height: auto;
+  margin-left: -1.25px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ground);
+}
+
+.honey-line {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.honey-line b {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.honey-line .ground {
+  margin-left: auto;
+}
+
+.deposits,
+.each-deposit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deposits {
+  margin-top: var(--between);
+}
+
+/* A comb's cells that hold honey, as the map fills them. */
+.deposit-mark {
+  flex: none;
+  width: 1.375rem;
+  height: 1.5625rem;
+}
+
+.deposit-mark .cell {
+  fill: var(--honey);
+}
+
+.deposit-mark .corner {
+  stroke-width: 0.8;
+}
+
+/* Every deposit of a yield: a few of them in sight, the rest scrolled to, so the buildings under them stay near. */
+.each-deposit {
+  max-height: calc(4.5 * var(--row) * 1.6);
+  margin-top: var(--between);
+  overflow-y: auto;
+}
+
+.each-deposit .lever-row .name {
+  font-weight: 500;
+}

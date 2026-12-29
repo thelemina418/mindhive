@@ -4,7 +4,7 @@
  * (ADR 0002).
  */
 import type { Planet } from './planets';
-import type { ReportStart } from './state';
+import type { FirstHalf, ReportStart } from './state';
 
 /** A breather in progress. Its length is fixed when it is taken. */
 export interface Breather {
@@ -28,16 +28,10 @@ export interface SessionEntry {
   readonly at: number;
   /** When it began (wall-clock ms). Absent on some imported sessions: its end less its credited time stands in. */
   readonly start?: number;
-  /** The habit worked, or null for a session with no habit. */
+  /** Its label, a habit's id, or null for none: set, changed or cleared at any time (ADR 0037). */
   readonly habit: string | null;
-  /**
-   * The planet its time was credited to: its habit's as it ended, ☉ for none.
-   * Kept because re-attuning moves the habit, never its past (spec 06). The
-   * version 9 migration and the import from the game as built record it from
-   * the habit; absent only on a session saved at version 9 before it was
-   * kept, which the day view reads on its habit's planet now.
-   */
-  readonly planet?: Planet;
+  /** The planet it was given to, which its time was credited to beside ☉: never changed, wherever its habit is moved. */
+  readonly planet: Planet;
   /** Credited seconds. */
   readonly credited: number;
 }
@@ -52,17 +46,17 @@ export const isBreather = (e: HistoryEntry): e is BreatherEntry => e.kind === 'b
 export const isSession = (e: HistoryEntry): e is SessionEntry => e.kind === 'session';
 
 /**
- * A focus session's end as shown: its entry, its habit's planet (☉ for none),
- * the breather it banked (seconds, or null), and the hive as it stood when it
+ * A focus session's end as shown: its entry, the breather it banked (seconds, or null), and the hive as it stood when it
  * began (absent on a report from an older save).
  */
 export interface SessionReport extends SessionEntry {
-  readonly planet: Planet;
   readonly breather: number | null;
   readonly from?: ReportStart;
+  readonly half?: FirstHalf;
 }
 
 /** A breather's end as shown: its entry, and the hive as it stood when it was taken (absent on a report from an older save). */
 export interface BreatherReport extends BreatherEntry {
   readonly from?: ReportStart;
+  readonly half?: FirstHalf;
 }

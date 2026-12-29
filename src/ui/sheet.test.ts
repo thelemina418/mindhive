@@ -2,14 +2,14 @@
  * The sheet's colours (ADR 0024; DESIGN.md, the sheet; #366):
  * every pair of text and the ground it is set on meets WCAG AA (4.5:1) on the
  * light sheet and on the dark one, each mark that is not text stands 3:1 off
- * its ground, and her ground stands off the sheet at every depth. Read from
+ * its ground, and the shell's ground stands off the sheet at every depth. Read from
  * style.css's tokens and sigils.ts's hues, as the page draws them.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { contrast, deltaE, sheetTokens, type DrawnOn } from './colour.test-helper';
-import { groundOn, heartOn, LOOKS, shellDark, shellFill, heartFill } from './sigils';
+import { groundOn, HEART_GROUND, heartOn, LOOKS, shellDark, shellFill, wokenFill } from './sigils';
 
 const css = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8');
 const tokens = sheetTokens(css('style.css'));
@@ -24,8 +24,8 @@ const on = (name: string, sheet: DrawnOn): string => {
   return token![sheet];
 };
 
-/** Her ground on `sheet`, shallowest to deepest, then her heart. */
-const hers = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
+/** A shell's ground on `sheet`, shallowest to deepest, then its heart. */
+const shades = (hue: string, sheet: DrawnOn): string[] => [...[0, 0.25, 0.5, 0.75, 1].map((d) => groundOn(hue, d, sheet)), heartOn(hue, sheet)];
 
 /** The planets whose hues the Almanac draws flat (#411, #412). */
 const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['mercury'], ['moon']] as const;
@@ -34,29 +34,41 @@ const PLANET_HUES = [['saturn'], ['jupiter'], ['mars'], ['sun'], ['venus'], ['me
 const mix = (a: string, b: string, share: number): string =>
   `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
 
-/** The castes' fills off the map (#412, mark-rows.css): soldiers paint, workers honey, nurses salmon, builders umber. */
-const CASTE_FILLS = ['paint', 'honey', 'nurse', 'builder'] as const;
+/** The castes off the map (#497, mark-rows.css): each caste's name, its map mark's, its fill (its planet's hue, the workers honey) and the ink of the words on it. */
+const CASTES = [
+  ['workers', 'worker', 'honey', 'on-honey'],
+  ['nurses', 'nurse', 'planet-venus', 'on-honey'],
+  ['builders', 'builder', 'planet-jupiter', 'on-honey'],
+  ['soldiers', 'soldier', 'planet-mars', 'on-shell'],
+  ['chandlers', 'chandler', 'planet-saturn', 'on-shell'],
+  ['melissae', 'melissa', 'planet-moon', 'on-honey'],
+  ['scouts', 'scout', 'planet-mercury', 'on-honey'],
+] as const;
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['builder', 'ground', 'honey', 'ink', 'nurse', 'on-her', 'on-honey', 'paint', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', 'hero-warrior', 'hero-matriarch', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
-    // Honey, and the marks on honey and on her ground, are the same on both sheets.
-    // So are the planets' hues, the Almanac's alone.
+    // Honey, and the marks on honey and on the shell's ground, are the same on both sheets.
+    // So are the planets' hues, in the Almanac and on the castes.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'nurse', 'on-honey', 'on-her']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'on-honey', 'on-shell', 'hero-warrior', 'hero-matriarch']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
-  it('fills each caste’s bar and mix segment, and its mark, with its own hue, no texture but the champions’ dots (#412)', () => {
+  it('fills each caste’s bar, mix segment and mark with its planet’s hue, the workers’ with honey, no texture (#497)', () => {
     const rows = css('mark-rows.css').replace(/\/\*[\s\S]*?\*\//g, '');
     const marks = css('panels.css').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [caste, mark, fill] of [['soldiers', 'soldier', 'paint'], ['workers', 'worker', 'honey'], ['nurses', 'nurse', 'nurse'], ['builders', 'builder', 'builder']] as const) {
-      expect(rows, caste).toMatch(new RegExp(`\\.bar\\[data-tone='${caste}'\\] \\.fill,\\s*\\.mix-seg\\[data-caste='${caste}'\\] \\{\\s*background-color: var\\(--${fill}\\);\\s*\\}`));
-      if (mark !== 'soldier') expect(marks, mark).toMatch(new RegExp(`\\.caste-mark\\[data-caste='${mark}'\\] \\{\\s*fill: var\\(--${fill}\\);\\s*\\}`));
-    }
-    expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--paint\);/);
-    expect(rows.match(/gradient\(/g)).toHaveLength(1);
+    for (const [caste, mark, fill, words] of CASTES) expect(rows, caste).toContain(`:is([data-caste='${caste}'], [data-tone='${caste}'], [data-caste='${mark}']) {\n  --caste: var(--${fill});\n  --on-caste: var(--${words});\n}`);
+    expect(rows.match(/--caste: /g)).toHaveLength(CASTES.length);
+    expect(rows).toMatch(/\.mark-row \.bar \.fill,\s*\.mix-seg \{\s*background-color: var\(--caste, var\(--ink\)\);\s*\}/);
+    expect(rows).toMatch(/\.mix-count \{[^}]*color: var\(--on-caste\);/);
+    expect(marks).toMatch(/\.caste-mark \{[^}]*fill: var\(--caste\);/);
+    expect(rows).not.toMatch(/gradient\(/);
+  });
+
+  it('draws no planet’s hue on the map, where a hue means a side: no stylesheet of the map names one, or a caste’s (#497)', () => {
+    for (const file of ['map.css', 'map-bees.css', 'map-motion.css', 'beeline.css']) expect(css(file), file).not.toMatch(/--planet-|--caste/);
   });
 
   it('follows the system’s setting unless a sheet is picked', () => {
@@ -87,11 +99,11 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
       }
     });
 
-    it('the marks on every shell’s ground meet AA at every depth and on her heart', () => {
-      for (const [id, look] of LOOKS) for (const ground of hers(look.hue, sheet)) expect(contrast(on('on-her', sheet), ground), `${id} ${ground}`).toBeGreaterThanOrEqual(AA);
+    it('the marks on every shell’s ground meet AA at every depth and on its heart', () => {
+      for (const [id, look] of LOOKS) for (const ground of shades(look.hue, sheet)) expect(contrast(on('on-shell', sheet), ground), `${id} ${ground}`).toBeGreaterThanOrEqual(AA);
     });
 
-    it('her words on the honey (a wall that won’t stand, her husk) meet AA, in her hue at its darkest', () => {
+    it('the shell’s words on the honey (a wall that won’t stand, its husk) meet AA, in its hue at its darkest', () => {
       for (const [id, look] of LOOKS) expect(contrast(shellDark(look.hue), on('honey', sheet)), id).toBeGreaterThanOrEqual(AA);
     });
 
@@ -102,26 +114,45 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     });
 
     it('the castes’ fills take the dark mark (3:1): the mix bar’s ink border, a caste mark’s outline on the light sheet', () => {
-      for (const fill of CASTE_FILLS) expect(contrast(on('on-honey', sheet), on(fill, sheet)), fill).toBeGreaterThanOrEqual(MARK);
+      for (const [caste, , fill] of CASTES) expect(contrast(on('on-honey', sheet), on(fill, sheet)), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('the nurses’ salmon is a light fill, as honey is: words in the dark mark on it meet AA', () => {
-      expect(contrast(on('on-honey', sheet), on('nurse', sheet))).toBeGreaterThanOrEqual(AA);
+    it('the symbol and the count written on a caste’s fill in the mix bar meet AA', () => {
+      for (const [caste, , fill, words] of CASTES) expect(contrast(on(words, sheet), on(fill, sheet)), caste).toBeGreaterThanOrEqual(AA);
     });
 
-    it('the builders’ umber stands off the sheet, and the sheet’s ink off it (3:1)', () => {
-      expect(contrast(on('builder', sheet), on('ground', sheet))).toBeGreaterThanOrEqual(MARK);
-      expect(contrast(on('ink', sheet), on('builder', sheet))).toBeGreaterThanOrEqual(MARK);
+    // The Moon's silver is a light fill, as honey is: the ink round it tells it from the sheet.
+    it('the planets’ hues the castes wear, but the Moon’s silver, stand off the sheet (3:1)', () => {
+      for (const [caste, , fill] of CASTES) if (fill !== 'honey' && fill !== 'planet-moon') expect(contrast(on(fill, sheet), on('ground', sheet)), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('a tick on a kept caste’s bar, ink cased in the ground, stands 3:1 off the nurses’ and the builders’ fills', () => {
-      for (const fill of ['nurse', 'builder']) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), fill).toBeGreaterThanOrEqual(MARK);
+    it('a tick on a caste’s bar, ink cased in the ground, stands 3:1 off its fill', () => {
+      for (const [caste, , fill] of CASTES) expect(Math.max(contrast(on('ink', sheet), on(fill, sheet)), contrast(on('ground', sheet), on(fill, sheet))), caste).toBeGreaterThanOrEqual(MARK);
     });
 
-    it('every shell’s hue stands off the sheet (3:1), and her ground darkens with depth to her heart', () => {
+    it('the shell’s classes’ grain stands off its ground at every depth (2:1), and every mark in full stands off the grain (1.5:1): it lies under them (#482)', () => {
+      const opacity = Number(/\.grain path \{[^}]*stroke-opacity: ([\d.]+);/.exec(css('map-classes.css'))![1]);
+      for (const [id, look] of LOOKS)
+        for (const ground of shades(look.hue, sheet)) {
+          const grain = mix(on('on-shell', sheet), ground, opacity);
+          expect(contrast(grain, ground), `${id} ${ground}`).toBeGreaterThanOrEqual(2);
+          expect(contrast(on('on-shell', sheet), grain), `${id} ${ground}`).toBeGreaterThanOrEqual(1.5);
+        }
+    });
+
+    it('a deposit out of the hive’s reach is a tone of the shell’s hue that stands off its ground at every depth (2:1), and off woken ground (3:1) (#547)', () => {
+      const white = Number(/\.shell \.corner \{[^}]*var\(--shell\), white (\d+)%/.exec(css('map.css'))![1]) / 100;
+      for (const [id, look] of LOOKS) {
+        const tone = mix('#ffffff', look.hue, white);
+        for (const ground of shades(look.hue, sheet)) expect(contrast(tone, ground), `${id} ${ground}`).toBeGreaterThanOrEqual(2);
+        for (const near of [0, 0.5, 1]) expect(contrast(tone, wokenFill(look.hue, near)), id).toBeGreaterThanOrEqual(MARK);
+      }
+    });
+
+    it('every shell’s hue stands off the sheet (3:1), and its ground darkens with depth to its heart', () => {
       for (const [id, look] of LOOKS) {
         expect(contrast(look.hue, on('ground', sheet)), id).toBeGreaterThanOrEqual(MARK);
-        const [first, ...deeper] = hers(look.hue, sheet).map((c) => contrast(c, '#000000'));
+        const [first, ...deeper] = shades(look.hue, sheet).map((c) => contrast(c, '#000000'));
         let last = first!;
         for (const next of deeper) {
           expect(next, id).toBeLessThan(last);
@@ -131,7 +162,7 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     });
   });
 
-  it('on the dark sheet her deepest ground and her heart still stand off the sheet (2.5:1 and 2:1): her hue sinks less there', () => {
+  it('on the dark sheet the shell’s deepest ground and its darkest hue still stand off the sheet (2.5:1 and 2:1): its hue sinks less there', () => {
     for (const [id, look] of LOOKS) {
       expect(contrast(groundOn(look.hue, 1, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
       expect(contrast(heartOn(look.hue, 'dark'), on('ground', 'dark')), id).toBeGreaterThanOrEqual(2);
@@ -141,12 +172,33 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('gives the map each sheet’s colour in one value, so the sheet drawn follows the setting', () => {
     expect(shellFill('#5063ca', 0)).toBe('light-dark(#5063ca, #5063ca)');
     expect(shellFill('#5063ca', 1)).toBe(`light-dark(${groundOn('#5063ca', 1, 'light')}, ${groundOn('#5063ca', 1, 'dark')})`);
-    expect(heartFill('#5063ca')).toBe(`light-dark(${heartOn('#5063ca', 'light')}, ${heartOn('#5063ca', 'dark')})`);
+  });
+
+  it('reads every mark on woken ground and on the black heart, whose sigil is lit in the shell’s hue, and inks a woken cell’s seams so it stands off the dark sheet (#545)', () => {
+    for (const [id, look] of LOOKS) {
+      // The sigil's colour is mixed in map-heart.css, as here.
+      expect(contrast(mix('#ffffff', look.hue, 0.62), HEART_GROUND), id).toBeGreaterThanOrEqual(7);
+      for (const near of [0, 0.5, 1]) expect(contrast(on('on-shell', 'light'), wokenFill(look.hue, near)), id).toBeGreaterThanOrEqual(7);
+      expect(contrast(wokenFill(look.hue, 1), HEART_GROUND)).toBeLessThan(contrast(wokenFill(look.hue, 0), HEART_GROUND));
+      expect(contrast(look.hue, on('ground', 'dark')), id).toBeGreaterThanOrEqual(2.5);
+    }
+  });
+});
+
+describe('the page never scrolls past the hive screen (#591)', () => {
+  // What scrolls holds words kept for a screen reader, placed absolutely: placed in it, they are cut with it; in the page, they lengthen it.
+  it.each([
+    ['frame.css', '.screen[data-frame]'],
+    ['tree.css', '.tree-page'],
+  ])('%s: %s places what is out of the flow within itself', (file, selector) => {
+    const sheet = css(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = sheet.slice(sheet.indexOf(`${selector} {`)).split('}')[0];
+    expect(rule).toMatch(/position: relative;/);
   });
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'frame.css', 'inspector.css', 'map.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'session-view.css', 'buildings.css', 'bivouac.css', 'session.css', 'begin.css', 'session-strip.css', 'report.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'abilities.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'second-hive.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'replay.css', 'keys.css', 'works.css', 'heroes.css', 'hero-page.css', 'hero-art.css', 'almanac.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

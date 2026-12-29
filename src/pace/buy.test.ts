@@ -1,45 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, strengthReadout, type GameState } from '../engine/engine';
-import { crafted } from '../engine/ground.test-helper';
+import { advanceTo, buildingsHere, leverReadout, type GameState } from '../engine/engine';
+import { alsoHeld, crafted } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
 import { saved } from '../engine/saved.test-helper';
-import { buyStrength } from './buy';
+import { buyLevels } from './buy';
 
-/** A crafted front in tending at clock 0, with `honey` to spend: part of a layout no play reaches. */
-const tending = (state: GameState, honey: number): GameState => ({ ...advanceTo(state, 0), honey: D(honey) });
+/** Lilith's first ground in tending at clock 0, with `honey` to spend and no bees. */
+const tending = (honey: number): GameState => ({ ...advanceTo(crafted({}, 0), 0), honey: D(honey) });
 
-const levels = (s: GameState) => s.strength.levels;
-
-describe('the plain player buys strength (spec 04 and spec 05, The plain player; #352)', () => {
-  it('spends the rest of its honey on the cheapest level, again and again, until the honey covers none', () => {
-    // 178 minutes saved on Lilith: five kinds' 88 honey for a first level, ×1.5 a level after (wax processing among them, #344).
-    const rich = saved(178);
-    const { state, bought } = buyStrength(rich);
-    const all = levels(state);
-    expect(bought.length).toBe(all.foragers + all.craft + all.stingers + all.brood + all.waxProcessing);
-    // The honey left covers no level: every kind's next is dearer than it.
-    expect(bought.length).toBeGreaterThan(10);
-    expect(strengthReadout(state).kinds.filter((k) => k.affordable)).toEqual([]);
-    expect(bought.every((b) => b !== 'point')).toBe(true);
-    expect(state.strength.points).toBe(rich.strength.points);
+describe('the plain player raises buildings (spec 09, The plain player)', () => {
+  it('raises the cheapest level the honey covers, again and again, until it covers none', () => {
+    // Ground held past the Heart's three free cells, so that every building has one to stand on.
+    const { state, bought } = buyLevels(alsoHeld(saved(50), '2,0', '2,-1', '1,1'));
+    expect(bought.length).toBeGreaterThan(5);
+    expect(bought.length).toBe(Object.values(state.buildings).reduce((n, b) => n + b.level, 0));
+    expect(leverReadout(state).filter((r) => r.affordable)).toEqual([]);
+    // The cheapest each time: no building Lilith has is more than a level past another; the Shrine is not one.
+    expect(state.buildings.shrine.level).toBe(0);
+    const levels = buildingsHere(state).map((k) => state.buildings[k].level);
+    expect(Math.max(...levels) - Math.min(...levels)).toBeLessThanOrEqual(1);
   });
 
-  it('breaks a tie by the panel’s order: foragers, craft, stingers, brood, then wax processing', () => {
-    // Every kind's first level is 88 on Lilith, its second 132: 5 × 88 buys the five firsts in the panel's order.
-    const { bought } = buyStrength(tending(crafted({}, 0), 5 * 88));
-    expect(bought).toEqual(['foragers', 'craft', 'stingers', 'brood', 'waxProcessing']);
+  it('breaks a tie by the armoury first, then the shrine, then the chandlery, then the panel’s order', () => {
+    // Every first level is 120: 600 buys the five.
+    expect(buyLevels(tending(600)).bought).toEqual(['armoury', 'chandlery', 'heart', 'nursery', 'lodge']);
+    // From Gamaliel on there is a shrine.
+    expect(buyLevels({ ...advanceTo(crafted({}, 0, 'gamaliel'), 0), honey: D(600) }).bought.slice(0, 3)).toEqual(['armoury', 'shrine', 'chandlery']);
+    // On Propylaia, who sends no surges, there is no chandlery.
+    expect(buyLevels({ ...advanceTo(crafted({}, 0, 'propylaia'), 0), honey: D(480) }).bought).toEqual(['armoury', 'heart', 'nursery', 'lodge']);
   });
 
   it('pays for each through `apply`: the honey falls by the prices paid', () => {
-    // 88 for foragers' first, then 88 for craft's; 132 for foragers' second is more than the 50 left.
-    const { state, bought } = buyStrength(tending(crafted({}, 0), 226));
-    expect(bought).toEqual(['foragers', 'craft']);
-    expect(state.honey.toNumber()).toBe(50);
+    const { state, bought } = buyLevels(tending(300));
+    expect(bought).toEqual(['armoury', 'chandlery']);
+    expect(state.honey.toNumber()).toBe(60);
   });
 
-  it('buys nothing when the honey covers no level', () => {
-    const { state, bought } = buyStrength(tending(crafted({}, 0), 87));
+  it('raises nothing when the honey covers no level', () => {
+    const { state, bought } = buyLevels(tending(119));
     expect(bought).toEqual([]);
-    expect(state.honey.toNumber()).toBe(87);
+    expect(state.honey.toNumber()).toBe(119);
   });
 });

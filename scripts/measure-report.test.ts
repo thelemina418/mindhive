@@ -17,9 +17,9 @@ describe('the recording’s report (#233)', () => {
     expect(failureLine(drawn)).toBe('frame 412 (6.95 s): mark 3 at 0,0 was drawn 86.6 map units from where it was (one cell is 17.32)');
   });
 
-  it('says which struck cell drew no trace of the strike, since which frame it is struck, and in how many frames it drew none', () => {
-    expect(failureLine(unnotched)).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no trace of the strike, in 31 frames');
-    expect(failureLine({ ...unnotched, frames: 1 })).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no trace of the strike, in 1 frame');
+  it('says which struck cell drew no rings, since which frame it is struck, and in how many frames it drew none', () => {
+    expect(failureLine(unnotched)).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no rings, in 31 frames');
+    expect(failureLine({ ...unnotched, frames: 1 })).toBe('frame 90 (1.50 s): cell 2,-1 is struck (since frame 88) but drew no rings, in 1 frame');
   });
 
   it('says why a recording too thin to judge failed', () => {
@@ -29,20 +29,16 @@ describe('the recording’s report (#233)', () => {
   it('heads a pass with what was played and seen, and nothing more', () => {
     expect(report(passed, run)).toEqual({
       ok: true,
-      text: 'measure: recorded 10 minutes of play at ×30 from seed 5 (the game played 10.0): 1185 frames over 20.00 s, 9 bee marks, 4 cells struck.\nmeasure: passed. No bee mark moved more than one cell between frames; every struck cell drew the strike’s trace from its first frame.',
+      text: 'measure: recorded 10 minutes of play at ×30 from seed 5 (the game played 10.0): 1185 frames over 20.00 s, 9 bee marks, 4 cells struck.\nmeasure: passed. No bee mark moved more than one cell between frames; every struck cell drew its rings from its first frame.',
     });
   });
 
-  it('names the nurses hatched when the run had them', () => {
-    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'nurse' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with nurses hatched \(/);
+  it('names the nurses trained when the run had them', () => {
+    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'nurse' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with nurses trained \(/);
   });
 
-  it('names a nectary standing when the run had one', () => {
-    expect(report(passed, { ...run, standing: 'nectary' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 with a nectary standing \(/);
-  });
-
-  it('names the shell and an armoury standing when the run had them', () => {
-    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'armoury' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah with an armoury standing \(/);
+  it('names the shell when it is not Lilith', () => {
+    expect(report(passed, { ...run, shell: 'ghagsheblah', standing: 'armoury' }).text).toMatch(/^measure: recorded 10 minutes of play at ×30 from seed 5 on ghagsheblah \(/);
   });
 
   it('lists the failures, counting them, and cuts a long list after 20', () => {

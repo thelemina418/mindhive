@@ -1,6 +1,15 @@
-import { apply, fallen, permits, returnReport, type Action, type GameState } from '../engine/engine';
+import { Fragment } from 'preact';
+import { fallReplay, permits, reportRun, returnReport, sessionReplay, shellById, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
 import { wholeMinutes } from './format';
+import { BeeMark, HoneyMark, JellyMark } from './goodsArt';
+import { PollenMark } from './pollenArt';
 import { Modal } from './Modal';
+import { useMemo } from 'preact/hooks';
+import { ReportRun } from './ReportRun';
+import { lookOf } from './sigils';
+
+/** The lines whose value is an amount of what is drawn, and its mark after it (#589). */
+const COUNTED: Partial<Record<ReportLine['kind'], preact.JSX.Element>> = { honey: <HoneyMark />, bounty: <JellyMark />, completion: <JellyMark />, bees: <BeeMark />, pollen: <PollenMark /> };
 
 export interface ReportsProps {
   state: GameState;
@@ -14,11 +23,12 @@ export interface ReportsProps {
  * is held (`Away 14 min · Working · Not working`), which only an answer
  * closes; then the return report, `returnReport(state)` drawn line by line as
  * readouts (`name · number · effect`), set as the panel sets a row: the name
- * at the left, the numbers at the right (#370). `Tend`, Esc or a click on the
+ * at the left, the numbers at the right (#370), and under its header the
+ * session's own line, run to its end (`ReportRun`; #512). `Tend`, Esc or a click on the
  * scrim dismisses it. A report whose session saw the shell fall leads with
- * the fall and offers `Swarm` first, which closes it and swarms, as the
- * tending panel's Swarm does, and `Keep tending` second, in `Tend`'s place
- * (#400). A breather banked is read in its line and taken from the strip:
+ * the fall (#400). Where the other hive took over in it, the first's half
+ * comes first and the other's under `Samael · took over 30 min ago`
+ * (spec 09, The second hive). A breather banked is read in its line and taken from the strip:
  * the report no longer offers it, as that would skip the tending the report
  * opens onto (#400, replacing #386's offer). The same modal on every view. Focus moves into the card as
  * each opens and goes back where it was once both are closed. The map
@@ -28,22 +38,17 @@ export interface ReportsProps {
 export function Reports({ state: s, dispatch, now }: ReportsProps) {
   const honesty = s.honesty !== null;
   const lines = honesty ? [] : returnReport(s);
+  const run = honesty ? null : reportRun(s);
+  // Worked out once a report, not once a frame of the clock over it.
+  const [replay, hive] = useMemo(() => (honesty ? [null, null] : [sessionReplay(s), fallReplay(s)]), [honesty, s.report, s.map]);
   const kind = honesty ? 'honesty' : lines.length > 0 ? 'return' : null;
   if (kind === null) return null;
   const dismiss = () => {
     if (permits(s, { type: 'dismiss' }) === true) dispatch({ type: 'dismiss', at: now() });
   };
-  // The session saw the shell fall (its report leads with it): Swarm is offered, while the engine would swarm once the report is closed.
-  const swarms = !honesty && lines[0]?.kind === 'falls' && fallen(s) && permits(apply(s, { type: 'dismiss', at: now() }), { type: 'swarm' }) === true;
-  /** Closes the report and swarms, as the tending panel's Swarm does: from a fallen shell, at once. */
-  const swarm = () => {
-    if (permits(s, { type: 'dismiss' }) !== true) return;
-    dispatch({ type: 'dismiss', at: now() });
-    dispatch({ type: 'swarm', at: now() });
-  };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss}>
+    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss} opensOn=".report-actions button">
       {s.honesty ? (
         <p class="honesty">
           {`Away ${Math.max(1, wholeMinutes(s.honesty.seconds))} min · `}
@@ -57,37 +62,34 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
         </p>
       ) : (
         <>
-          {lines.map((l) => (
-            <p key={`${l.kind} ${l.name}`} class="report-line" data-kind={l.kind}>
-              <span class="name">{l.name}</span>
-              {(l.value !== null || l.detail !== null) && (
-                <>
-                  <span class="sep"> · </span>
-                  <span class="reading">
-                    {l.value !== null && <span class="value">{l.value}</span>}
-                    {l.value !== null && l.detail !== null && ' · '}
-                    {l.detail !== null && <span class="effect">{l.detail}</span>}
-                  </span>
-                </>
-              )}
-            </p>
+          {lines.map((l, i) => (
+            // Two hives give a report two halves, so a kind may appear twice: keyed by its place.
+            <Fragment key={i}>
+              <p class="report-line" data-kind={l.kind}>
+                <span class="name">{l.name}</span>
+                {(l.value !== null || l.detail !== null) && (
+                  <>
+                    <span class="sep"> · </span>
+                    <span class="reading">
+                      {l.value !== null && (
+                        <span class="value goods-amount">
+                          {l.value}
+                          {COUNTED[l.kind]}
+                        </span>
+                      )}
+                      {l.value !== null && l.detail !== null && ' · '}
+                      {l.detail !== null && <span class="effect">{l.detail}</span>}
+                    </span>
+                  </>
+                )}
+              </p>
+              {l.kind === 'header' && run && <ReportRun run={run} hue={lookOf(shellOf(s)).hue} replay={replay} hive={hive} hiveHue={hive === null ? undefined : lookOf(shellById(hive.shell)).hue} />}
+            </Fragment>
           ))}
           <div class="report-actions">
-            {swarms ? (
-              <>
-                {/* The fall leads the report, and Swarm is offered first (#400). */}
-                <button type="button" class="primary" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={swarm}>
-                  Swarm
-                </button>
-                <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
-                  Keep tending
-                </button>
-              </>
-            ) : (
-              <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
-                Tend
-              </button>
-            )}
+            <button type="button" disabled={permits(s, { type: 'dismiss' }) !== true} onClick={dismiss}>
+              Tend
+            </button>
           </div>
         </>
       )}

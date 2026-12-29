@@ -7170,3 +7170,1234 @@ Pace: nothing moved (no engine change).
 Checks: `npm run measure -- --record` passed. Not looked at by eye in a browser.
 
 Pace: nothing moved (no engine change).
+
+## The progression (#459)
+
+Built on the long-lived branch `t3/progression` (`docs/agents/workflow.md`, A build sequence's branch). Each entry leaves the shells' tables alone and reports which of the plain player's times moved; the re-derivation (#435) re-records the pins.
+
+### #442 Combs as a deposit's build-up, and the allowance renamed propolis
+
+**Built**
+- **The comb** (spec 04, **Combs and propolis (#406)**, and its **Made exact by #442**): `combs` on the state, an attempt field the swarm clears; `comb-levels.ts` (`combAsks`, `combHoney`, `combRoom`) and `combs.ts` (`combOf`, `heldDeposit`, `mayRaiseComb`, `raiseComb`, `combLine`). `TUNING.comb` `asks` 5, `dearer` 2, `honey` 2, `room` 2, *proposed*. The comb kind left `TUNING`'s kinds, the buildings section, the report's plurals and the plain player's site list.
+- **`raiseComb {cell}`**, a tending action through `apply`: the level's workers leave the brood at once, no honey. A level's honey multiplies the deposit's worth in `harvestOrder`; its room adds to the cell's in `roomIn` (none under a building).
+- **The Inspector**: `Comb · level 2 · honey ×5 · next: 20 workers` on a held deposit, a `Raise comb` button in tending; `comb level N` under a building on a comb. **The map**: `Comb` in `mapArt.tsx`, a bar a level, dashed on a lost cell; spoken `comb, level N`; the comb flourish. **The Grimoire**: a Comb entry with its marks.
+- **The Goal**: `Raise a comb on a deposit`.
+- **Propolis everywhere**: `TUNING.propolis`, `TUNING.strength.propolis`, `buyPropolis`, `propolis(state)`, `propolisOf`, `propolisWord`, a kind's `propolis`, the planets' `propolis` grant, the Build tab's row, the Grimoire's Propolis entry. `allowance` joined the cut words (`src/words.test.ts`), with the save code that reads the old field exempt.
+- **The plain player's comb** (`src/pace/cycle.ts`, `combFor`, `COMB_SPARE` 4): each tending, before its purchases, one level on the held deposit with the highest yield, then the warmest, then by key, if its workers are 4× that level's.
+- **Save v26** (`src/save/combs-migration.ts`): a comb building on a deposit becomes its comb at level 1 with no workers charged; any other comb building and every comb site is removed with its levels and build-up; the comb leaves the totals; `strength.points` becomes `propolis`, the Grimoire's `Allowance` `Propolis`. The shape check refuses a comb off a deposit.
+- **Docs**: spec 04 marked built with **Made exact by #442**; `DESIGN.md`'s map (and the building row in `.impeccable/design-full.md`); `docs/agents/workflow.md`, A build sequence's branch.
+
+**Improvised**
+- **The Goal no longer waits on the buildings section** being disclosed: the comb is raised from the Inspector, not the section. It holds while a deposit is held, no comb is raised on a held cell, and no shell has fallen.
+- **A comb under a building**: the building's cell still takes no workers, so the comb's honey and room wait until it moves. The map draws the building, the Inspector names the comb under it.
+- **A lost cell's comb is drawn dashed**, like a site, so its kept level reads without seeming to work.
+- **The flourish**: five bees fly into the comb as a level is raised (`MapFlourish.tsx`, `.fl-into`), the spec's "the bees go into the comb".
+- **The level's bars have no top**: one a level, as many as it has.
+- **The plain player picks one deposit** among all held ones and raises nothing that tending if that one's level is too dear; it doesn't fall back to a cheaper comb.
+- **Copy**: a kind's price reads `1 propolis`; the Build tab's button is labelled `A measure of propolis, <price> honey`.
+
+**Pace** (`npm run test:pace`, seed 0; the pins fail and are left for #435). Propylaia unchanged at 1:26:11; Gamaliel 4 minutes later; every other fall earlier, the more so up the ladder:
+
+| Shell | Pinned | Now |
+| --- | --- | --- |
+| Lilith | 4:16:15 | 4:15:58 |
+| Gamaliel | 8:20:48 | 8:24:40 |
+| Samael | 13:44:28 | 13:02:32 |
+| A'arab Zaraq | 19:59:23 | 18:03:27 (under its band) |
+| Thagirion | 27:34:56 | 23:20:00 (under its band) |
+| Golachab | 39:10:00 | 32:05:11 (under its band) |
+| Gha'agsheblah | 47:05:25 | 39:38:59 |
+| Choronzon | 70:00:00 | 54:58:06 |
+| Satariel | 85:11:51 | 65:12:41 |
+| Ghagiel | 106:27:33 | 79:10:00 |
+| Thaumiel | 129:11:58 | 93:20:00 |
+| Shell 11 | 144:20:25 | 103:20:00 |
+
+Lilith's first-tending affordable levels moved from `[1, 22, 26, 24]` to `[1, 22, 26, 18]`; the burst no longer misses on Satariel and Ghagiel. `lilith-played.pace.test.ts`: with no chandlery she now falls at 3:02:27 (the test wants 4.5h or more), since combs feed the hive more honey.
+
+Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
+
+**Review fixes** (the review of #459)
+- **The flourish reads `combsHeld`** for the combs it compares, not `state.combs` (`src/ui/flourish.ts`).
+- **`renamedEntry`** (`src/save/shape.ts`) renames a Grimoire entry for `withCombs`, as for the later migrations (one helper for four copies).
+- **`DESIGN.md` and `.impeccable/design-full.md` say propolis**, not allowance, for the Build group's points.
+
+### #443 Between shells: the scout, the kit, reliquaries, completion, and Queen powers in any tending
+
+**Built**
+- **The bivouac and tribute retired** (spec 06, **Between shells (#399, #421, #423)**, and its **Made exact by #443**): `bivouac.ts`, `inBivouac`, `chooseShell`, `leaveBivouac`, the faint map, `TUNING.tribute` and the report's tribute line are gone. `bivouac` and `tribute` joined the cut words (`src/words.test.ts`), the save code that reads them exempt.
+- **The scout and the swarm by itself**: `scout` on the state (`highest`, `none` or a shell), the `scout {shell}` action, `scouted`, `swarmsTo`, `mayScout`, `swarmLine` (`swarm.ts`). The step a heart falls with a shell scouted, `play` arrives there (`arrive`) and plays the rest of the time on it (`after-fall.ts`); `swarm` by hand flies to the scouted shell, refused with none.
+- **Completion**: with nothing scouted the hive stays on her, her husks stopped, and taking her last cell completes her (`complete`, `ladder.completions`); `completion.jelly` 0.5, the first only. The Goal `Take every cell of …`, then `Swarm`.
+- **Reliquaries** (`reliquaries.ts`): `reliquariesOf` (laid out by the seed in a roll of their own, memoised), `takeReliquaries` in `play`, `ladder.reliquaries` (first takes ever) and `hive.reliquaries` (this attempt's). `TUNING.reliquary` `count [2, 3]`, `jelly` 0.1, `level` 3, *proposed*. The map's lozenge (`Reliquary` in `frontArt.tsx`), its spoken words, the Inspector's line, the Grimoire's entry and marks.
+- **The kit** (`kit.ts`): `kit` on the state, `setKit {kinds}`, `startingPropolis`, `kitLanding`, `landKit` at the arrival, `kitReadout`. **Temenos** offered at 20 jelly: the kit at level 2.
+- **Queen powers in any tending** (spec 06, **Vows in levels, Queen powers and virtues**, its Queen powers part): `fromNext`, the readout's `when` (`· from the next attempt`); Quickening acts at once. Steps and prices unchanged, for #435.
+- **Vows for the next attempt** (`nextVows`), bound at the swarm; **re-attuning at the swarm** (`attuning`, `attuningTo`; ADR 0028); `heldSinceSwarm` (was `heldSinceBivouac`).
+- **The return report's two halves**: `session.half` (`FirstHalf`), copied to the report; the `arrived` line; `reliquaries` and `completion` lines.
+- **The Tree** as a screen (`Tree.tsx`, `tree.css`, was the bivouac's): shells with `Scout`/`Scouted` and `here now`, vows, Queen powers, kit, habits to re-attune, achievements. The tending panel's Swarm line.
+- **The plain player** (`src/pace/between.ts`): `buyPowers` cheapest first in every tending, `kitFor` (armoury, nursery, lodge, a chandlery where she sends husks, to the starting propolis), `retake` for the farming check. The runner reads a swarm by itself as a new seed, walks it a second at a time, and splits the attempt at the fall (`src/pace/attempts.ts`).
+- **Save v27** (`src/save/scout-migration.ts`): a save in the bivouac swarms on load to the shell it had chosen, with its vows (bound and kept for the next) and powers, on the layout it showed, an empty kit; a save mid-attempt keeps it, scout `highest`, empty kit; the Grimoire's Bivouac and Tribute go. Each new field is written under what is there.
+- **Docs**: spec 06 marked built, with **Made exact by #443**; `DESIGN.md`'s reliquary mark.
+
+**Improvised**
+- **`highest` before the fall** reads the shell above her (her fall will open it): the Tree's mark, the Swarm line and the kit all name where the hive goes when she falls, and scouting that shell, though not yet open, sets `highest` again. A fresh start on the current shell is a scout by hand.
+- **Vows taken stay taken** across swarms until set aside; the Tree's row says `bound now` for the attempt's own.
+- **The Tree is a screen**, shown from the first defeat; re-attuning moved there from the Almanac. The Swarm row, line included, shows from the first defeat (the first screen's disclosure stays nine things).
+- **The kit is set whole** (`setKit`), at most 12 kinds; a chandlery in it lands only where she sends husks.
+- **Reliquary layout**: off every shortest road, two cells off where she has room, three apart, ×1 cells past the Heart's ring; drawn as a lozenge where an elite's mark stands. Not on the Tree.
+- **Completion needs nothing scouted at the fall**, so the moment her heart falls with her last cell it pays only when the hive stays.
+- **A session that swarms twice** keeps only the latest first half in its report.
+- **A mid-session swarm** restarts the session line's ticks from the arrival; the fall's ring shows only when the hive stays.
+- **The farming check** retakes from the first tending after the swarm by itself, scouting the beaten shell by hand.
+- **The report offers no Swarm** after a fall any more: the hive has swarmed, or stays with nothing scouted.
+
+**Pace** (`npm run test:pace`, seed 0; the pins fail and are left for #435). Against #442's times: Propylaia unchanged at 1:26:11; every fall from Lilith to Satariel earlier, Ghagiel, Thaumiel and Shell 11 later:
+
+| Shell | Pinned | #442 | Now |
+| --- | --- | --- | --- |
+| Lilith | 4:16:15 | 4:15:58 | 4:04:18 |
+| Gamaliel | 8:20:48 | 8:24:40 | 7:30:00 |
+| Samael | 13:44:28 | 13:02:32 | 11:24:20 (under its band) |
+| A'arab Zaraq | 19:59:23 | 18:03:27 | 15:48:35 (under its band) |
+| Thagirion | 27:34:56 | 23:20:00 | 21:21:25 (under its band) |
+| Golachab | 39:10:00 | 32:05:11 | 30:00:00 (under its band) |
+| Gha'agsheblah | 47:05:25 | 39:38:59 | 37:18:03 |
+| Choronzon | 70:00:00 | 54:58:06 | 49:33:49 |
+| Satariel | 85:11:51 | 65:12:41 | 61:03:13 |
+| Ghagiel | 106:27:33 | 79:10:00 | 83:55:10 |
+| Thaumiel | 129:11:58 | 93:20:00 | 98:20:00 |
+| Shell 11 | 144:20:25 | 103:20:00 | 105:50:00 (0.52× Thaumiel's own) |
+
+The swarm by itself saves the wait for a tending after each fall, and the kit landing at arrival puts Lilith's first deployment 1 second into her attempt (it was 14:49 after Propylaia's fall). The burst misses on Ghagiel again (22:51:57 own, over the 17:57:46 trend). The farming check holds on every rung. 12 pace tests fail, each a pin: the run.pace pins and `lilith-played`'s no-chandlery (3:02:27, unchanged from #442).
+
+Checks: `npm run measure -- --record` and `-- --layout` passed. Not looked at by eye in a browser.
+
+**Review fixes** (the review of #459)
+- **Swarm's asking names where it flies** (`swarmAsks`: `Swarm to a fresh Gamaliel · Gamaliel stands · no bounty`, `Swarm to Samael · …`). The destination is unchanged: spec 06's **Made exact by #443** says a swarm by hand from a shell that stands, with `highest`, goes to the highest open shell then, a fresh start on her while she is it. So the screen now says so before it goes, and the Swarm line still names where her fall would take the hive.
+- **The design docs' bivouac is the Tree** (`DESIGN.md`, `.impeccable/design-full.md`, `.impeccable/design.json`): still in tending and when a shell has fallen, its ledger figure, its panel and the frame line; `Take flight` and the empty ledger slots are gone.
+- **Tests unscout through the Tree's action** (`unscouted` in `ground.test-helper.ts`, `scout` with `shell: null`) instead of spreading `scout: 'none'`, in 20 files. A fresh scout of Lilith on the crafted Lilith stays a spread, with a comment: no defeat of Propylaia opens her.
+
+### #444 Vows in levels I to III, and Vigil in place of Unwalled
+
+**Built**
+- **Vows at their levels** (spec 06, **Vows in levels, Queen powers and virtues**, its **Vows** part, and its **Made exact by #444**): `Vows` (`ladder-state.ts`), a vow's level by its id, on `vows`, `nextVows` and each `Defeat`. `vows.ts`: `vowLevel`, `vowLevels`, `vowsTaken`, `vowFulfilled`, `vowOpen`, `mayTakeVow(state, vow, level)`, `vowBounty` (`vows.bounty` a level), `vowRecovery` and `vowBrood` compounding a level, `vowAlarm`, `roman`, and `vowReadout` (level, bound, open, fulfilled, effect, bounty factor, next). `TUNING.vows` gains `alarm` 3 (*proposed*) and `levels` 3.
+- **Vigil** replaces Unwalled: `alarmOf(shell, cells, vows)` starts her alarm `vows.alarm` steps higher a level, read by `play`, `alarm`, `alarmReadout`, the walls' and scaffolds' prices and the map's alarm ticks (`mapReading.ts`, whose reach grows by as many). The no-walls rule and `unwalled` are gone.
+- **The action** `takeVow {vow, level}`: any open level, or another level of one taken. `setAsideVow` unchanged.
+- **Votum and Triplex** read vows at any level (`achievements.ts`).
+- **The Tree** (`Tree.tsx`): the Vows group is its own component, each row a level select (`not taken`, then each open level) beside `Adamant · II · bounty ×2.25 · shell recovery ×2.25 · III opens when fulfilled at II`. The Grimoire's Vow entry rewritten.
+- **Save v28** (`src/save/vigil-migration.ts`, `withVigil`): every list of vows (bound, next, each defeat's and completion's) to vows at level I, Unwalled as Vigil I. The migrations before it read old lists through `isOldVows`/`vowsOfOld`. `unwalled` joined the cut words (`READS_OLD_VIGIL` exempts the save code that reads it).
+- **Docs**: spec 06's Vows part marked built, with **Made exact by #444** and Vigil I scripted; the #349 section marked history.
+
+**Improvised**
+- **Fulfilled at a level** counts a defeat under that level or higher, so a defeat under III fulfils I and II. Completions don't fulfil (the glossary: "a shell defeated under it").
+- **The level is chosen with a select**, like the habits' planets, so one control still acts on one row. Before a vow is taken its row reads `not taken` with level I's bounty and hardship.
+- **Vigil's line** is `alarm starts at 3` (6, 9), and its steps add to the alarm everywhere it is read, so the walls a cell just taken starts with grow with it (no change on Lilith until alarm 13).
+- **Triplex** is three vows at once (`vowsTaken(...).length >= 3`), which is all three until Legion.
+- **Levels past III** are capped by `TUNING.vows.levels`; the Aeons ticket raises it.
+- **The scripted vows test** (`lilith-played.pace.test.ts`) now asserts only that each level-I vow lets Lilith fall without the Heart lost, and reports the figures. Unwalled's "far more" assertion went with it.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:29 wall clock). The plain player takes no vow, so **no plain-player time moved**: Propylaia 1:26:11 through Shell 11 105:50:00 are #443's to the second. The same 12 tests fail, all pins left for #435 (the run.pace pins and `lilith-played`'s no-chandlery, 3:02:27). The new Vigil row of the scripted vows: no vow 3:07:47 (3 lost), Adamant I 3:31:19 (2), Ascesis I 3:28:29 (3), Vigil I 3:51:25 (13, scaffolds 20.2% of the honey made).
+
+### #445 The blessings as revised, and the 1-point talismans
+
+**Built**
+- **The blessings as revised** (spec 07, its revision and **Made exact by #445**): ☉ divides the warmth a held cell loses (`warmthKept`, `Glow` in `warmth.ts`), ☽ slows her husks' clock in a breather (`huskPace`, read by `flown`, the husk readout and the map), ☿ multiplies the cells an alarm step needs (`alarmStep`, `alarmSteps`, `alarmTop`). Iterum stays on harvest and Apertum on recovery; Corona and Examen now act on ☽'s husk pace. ADR 0022's **own** is built: a blessing's step counts ×1.5 (`TUNING.own`) in a focus session of its planet's habit (`ownPlanet`, `ownFactor`).
+- **Talismans** (ADR 0029, `talismans.ts`): a point at level 2 and every 3 levels (`TUNING.talismans`), `placeTalisman`, `moveTalisman`, `liftTalisman` (tending only), the area of a cell and its neighbours, stacking, own ×1.5, back to the hand when a husk takes the cell and at the swarm (an attempt field). Each planet's 1-point effect is read through one `Sway` (`sway.ts`) by play and by every readout: ☉ warmth, ♂ strike, ☽ her husks' take in a breather, ♄ her recovery, ☿ alarm cells, ♃ nursing, ♀ a comb asks a fifth fewer workers (`combAsksOn`, spec 04).
+- **On the screen**: the planet row's `◇ n` button arms a talisman; the map draws each one as its planet's glyph in the cell's corner, with the area in the light pencil; the Inspector reads `Talismans · ♂♂ strike ×1.2` and moves or lifts them; the planet card tells points, placed and the next level; the Grimoire's Talisman entry. The planet row is disclosed at the first talisman point.
+- **The plain player** places each planet's talismans at each tending (`src/pace/talismans.ts`): ☉ the Heart, ♂ the champion's post, ♄ and ☽ the first front wall, ☿ the front cell beside most of her cells, ♃ the warmest nursery, ♀ the held cell beside most deposits.
+- **Save v29**: `talismans: []`, checked by `talismansFit`.
+
+**Improvised**
+- **Own** was built with the talismans, for the blessings too.
+- **Talisman points disclose the planet row**, so it appears at ☉ level 2 (about 2h).
+- **☉'s talisman** multiplies its cells' warmth without passing it on; **♂'s** multiplies the warmth of an edge for the strike.
+- **☽'s talisman** acts only in a breather, so it gets no own (no session runs in one).
+- **♀'s fifth fewer** is linear in the talismans on the cell, rounded up and never below 1 worker.
+- **♃ with no nursery, ♀ with no deposit beside a held cell** keep their points in hand for the plain player.
+- **The talisman glyph** is a mark, not a number: DESIGN.md's Four Numbers Rule notes it, and the numbers tests leave `text.talisman` out.
+- **No drag**: a talisman is moved by the Inspector's Move button, then a cell. A talisman from the hand stays armed after placing, until Escape or none is left.
+- **On a cell** the talisman line is the second line when nothing else is, otherwise a fact after the warmth.
+- **The planet card's talisman line** is hidden for ♄ and ☽ on a shell without husks.
+- **A planet's talisman button shows only in tending with one in hand**, not drawn unavailable, so the planet row keeps its one line from 1280×800 once they are placed and in every session (`npm run measure -- --layout` passes). With most planets' talismans in hand, after a swarm, it wraps upward over the map's corner until they are placed; no frame region moves.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests). The plain player now has blessings that bite and places talismans, so almost every time fell: Propylaia 1:26:11 → 1:26:00, Lilith 4:04:18 → 3:54:05, Gamaliel 7:30:00 → 7:10:37, Samael 11:24:20 → 10:48:48, A'arab 15:48:35 → 15:12:19, Thagirion 21:21:25 → 20:25:52, Golachab 30:00:00 → 28:39:55, Gha'agsheblah 37:18:03 → 35:33:26, Choronzon 49:33:49 → 46:37:21, Ghagiel 83:55:10 → 80:38:55, Thaumiel 98:20:00 → 93:20:00, Shell 11 105:50:00 → 100:57:04 (0.60× Thaumiel). Satariel rose, 61:03:13 → 64:53:57; the burst now misses Satariel only. 13 tests fail, all pins left for #435: #444's 12 and run.pace's flicker pin. The first run also read flicker at three falls (Propylaia's 4 cells, Thagirion's 8,1, Shell 11's 15,4, each lost at its fall's second): the swarm's step onto the next shell's map was read as losing the cells taken in the last 10 minutes. `flickered` now forgets every cell on a new map (`src/pace/flicker.ts`, a test in `flicker.test.ts`), and they are gone. What is left is real: Lilith loses 9,0 (taken 3:14:02) in the breather after it, at 3:20:00 credited, the same kind of loss the pin names for 11,2 twice; with the blessings and talismans she reaches it on another cell, once. The pin is left for #435, not re-recorded. The scripted Lilith: reference 3:02:42, no chandlery 3:03:56, Adamant I 3:33:20, Vigil I 3:41:11, Ascesis I 3:17:46.
+
+**Review fixes** (the review of #459)
+- **A talisman is dragged** to another held cell in tending (spec 07: "dragged on a pointer that can drag"). A drag from a cell with no building or site to carry takes the talisman on top of it (`talismanOnTop`, the last placed or moved there) and sends `moveTalisman` (`src/ui/carrying.ts`, `carryFrom`). It takes the drag before the beeline would. `Move ♂` stays.
+- **The map reads `talismansAt`** for a cell's talismans, by planet and the cheapest first (`src/ui/mapReading.ts`), and so does the Inspector's talisman row (`src/ui/inspect.ts`), not `state.talismans`.
+
+### #446 The 2-point and 3-point talismans
+
+**Built**
+- **Dearer talismans** (spec 07, **The 2-point talismans (#428)**, **The 3-point talismans (#433)**, made exact under **Made exact by #446**): `Talisman.points` is 1, 2 or 3 (`TalismanPoints`); `placeTalisman`, `moveTalisman` and `liftTalisman` take `points`; a 3-point talisman is one a planet (`mayPlaceTalisman`). Only 1-point talismans step (`reachOf`).
+- **The rules** (`talisman-rules.ts`: `rulesOf`, `rulesNow`, `levelsActing`, `combsActing`, `asDeposits`, `isDeposit`), read once into `Sway.rules` for `play` and every readout: ☉ a second source and a lossless way (`Glow.sources`, `Glow.ways`, `losslessWays` in `warmth.ts`); ☽ her husks pass over its area in a breather (`huskOrder`) and Somnium's factor for the talismans beside its 3-point one (`dreamWeight`, `TUNING.somnium` 3); ☿ no alarm for the cells beside it (`alarmOf`'s `quiet`) and the lure (`huskOrder`); ♂ her cells two away (`struckFront`, `strikersOf`, `StrikeInput.reach`, the soldiers' room) and no cap across its cell's edges; ♃ a level higher in its area and no propolis on its cell (`propolisUsed`'s `free`, `unpaidStandsDown`, `raisable`'s `fits`, `siteWaits` `Waits for propolis`); ♄ scaffolds kept (`struckWalls`'s `keep`) and the shield (`huskStrike`); ♀ a deposit of yield `TUNING.talismans.deposit` 4 and the comb floor.
+- **The plain player** (`src/pace/talismans.ts`): `bought` (3, then 2, then 1s), `talismanCell` for the 2-point and 1-point ones, `landmarkCell` for the 3-point ones, `wanted`, and `placeTalismans` now moves only what is out of place.
+- **On the screen**: `Place ♂²` / `Place ♂³` on the planet's card, its `Rules` row, the cell's `♂² soldiers strike two away` with `Move ♂²` / `Lift ♂²`, and the map's bar and ring (`Talismans` in `mapArt.tsx`, `talismans.css`, `DESIGN.md`). The Grimoire's Talisman entry and marks name them.
+- **No save version**: v29's list holds them; `talismansFit` takes 1 to 3 points and one 3-point a planet, and `combsFit` keeps a comb on any cell of the map (a sleeping one).
+- `her-again.ts` takes a cell her husk takes back out of `play`, to keep it under the line limit.
+
+**Improvised**
+- **A rule counts once** where two of a planet's 2-point talismans overlap: a rule, not a step.
+- **♀'s 2-point yield** is 4, the lesser deposit (`TUNING.talismans.deposit`, *proposed*); never on the Heart.
+- **☿'s 2-point** quiets the cells beside it, not its own cell, so placing it on the nearest cell lowers nothing.
+- **♂'s 3-point** makes an edge's cap the soldiers on the strike (what "no cap" reaches), and makes the front's use unbounded; the caste mix reads `the front can use any number`.
+- **♂'s 2-point far edges** take the cap of an edge into the cell they strike, and count in the soldiers' room.
+- **♃'s 3-point stand-down**: the building becomes a site keeping its level, and any site rises only when the propolis covers it beside the buildings standing (always so without the talisman).
+- **♄'s 3-point** gives its wax only while it covers a whole husk's take; it never takes the talisman's cell.
+- **☽'s 3-point** counts by `TUNING.somnium` (3, spec 06's proposed value), as Somnium is not built; the planet-picked rule waits for Somnium.
+- **The plain player's ♂ 3-point** goes beside the rally marker's cell, as the beeline is not built; **its ☽ 3-point** needs a cell already holding another planet's talisman; **its ♄ 3-point** with no ☿ 3-point goes on the front cell with the most wax.
+- **The plain player keeps a talisman in place** when its rule still puts it there, rather than lifting all first, so lifting ♃'s 3-point talisman can't stand a building down each tending.
+- **The dearer talismans are armed from the planet's card**, not the planet row, so the row keeps its one line.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 3:01 wall clock). Nothing moves before a planet's level 5 (☉ at 15.5h), so Propylaia to A'arab are as #445 left them. Thagirion rose, 20:25:52 → 20:50:00; then every time fell: Golachab 28:39:55 → 28:20:00, Gha'agsheblah 35:33:26 → 35:10:58, Choronzon 46:37:21 → 45:58:11, Satariel 64:53:57 → 55:47:14, Ghagiel 80:38:55 → 65:35:53, Thaumiel 93:20:00 → 75:46:33, Shell 11 100:57:04 → 80:59:24 (0.51× Thaumiel). The burst now meets its trend on all three supernal shells (Satariel 9:49:03 under 12:28:59). The scripted Lilith is unchanged (reference 3:02:42, no chandlery 3:03:56, Adamant I 3:33:20, Vigil I 3:41:11, Ascesis I 3:17:46). The same 13 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+### #447 Late buildings: levels 4 and 5, what each asks of the map, and dearer copies
+
+**Built**
+- **Levels 4 and 5** (spec 04, **Late buildings (#423)**, made exact under **Made exact by #447**): the nursery, lodge, armoury and chandlery have `levels` 5; `raising.work` and `raising.honey` run on to 2,700 / 9,600 and 8,100 / 38,400. Each level past 3 gives what the kind's levels give, by the same step (room, walls, champions' room). ♃'s 2-point talisman already lifted a level-5 building to act as 6 (#446).
+- **What a late level asks** (`unmetNeed`, `levelNeed` in `build-up.ts`, `TUNING.raising.beside` 3): level 4 its cell at level 3, level 5 a building of another kind at level 3 or more beside it. `orderLevel` refuses an entry that lacks its need; `stintOn` passes over an entry whose need has gone since and works the next. The Inspector leads a building's facts with `Level 4 · needs its cell at level 3`.
+- **Dearer copies** (`copyPrice`, `priceOfCopy`, `heldBy` in `buildings.ts`, `TUNING.copies` `{ free: 2, step: 1 }`): a kind's first two copies cost its propolis, each after one more than the last. `propolisHeld` keeps what each building or site was placed for, moving with it and freed when it comes down. The Build group, the Inspector's site heading and the kit (`kitCost`, `landKit`) read it.
+- **On the screen**: five bars under a building's mark and five segments in its Build row (`DESIGN.md`); the Grimoire's Building entry names the needs and the copies.
+- **Save v30**: `propolisHeld: {}` (`migrations.ts`; `propolisHeldFit` in `shape.ts`); every older building holds its kind's propolis, as it was placed for.
+- **The plain player** orders every level whose need is met and moves no building (`orderEvery`); it places by the copy's price; its ♃ 3-point talisman goes under the building holding the most propolis.
+
+**Improvised**
+- **Raising is not × the shell's prices.** The spec's proposal reads "× the shell's prices (`raising`)", but levels 2 and 3 never were; levels 4 and 5 follow them, and the re-derivation (#435) decides.
+- **An entry whose need has gone waits in the order** rather than leaving it or blocking it: the builders pass over it to the next entry they can work, and come back to it once its need is met again.
+- **The Inspector names the need** of the next level to rise, or else of the next to order, so a building with levels 2 and 3 ordered already says what its level 4 lacks.
+- **Needs read the levels things stand at**, not ♃'s acting ones, and count only standing buildings beside it, not sites.
+- **The plain player passes over a kind** whose next copy the free propolis won't cover for the next in its list it will, as it already passed over a kind with no cell.
+- **The kit's copies are priced in the kit's own order**, as copies placed one after another on arrival.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:43 wall clock), against #446. Propylaia 1:26:00 → 1:25:59. The plain player now sinks honey into level 4s and pays more for each further copy, so the early shells rose: Lilith 3:54:05 → 4:23:16, Gamaliel 7:10:37 → 7:59:34, Samael 10:48:48 → 11:47:37, A'arab 15:12:19 → 16:28:20, Thagirion 20:50:00 → 21:40:00. From Golachab on, as the late levels' rooms and walls pay back, every time fell: Golachab 28:20:00 → 28:10:42, Gha'agsheblah 35:10:58 → 34:56:29, Choronzon 45:58:11 → 45:34:57, Satariel 55:47:14 → 52:57:32, Ghagiel 65:35:53 → 61:32:32, Thaumiel 75:46:33 → 69:10:00, Shell 11 80:59:24 → 75:19:32 (0.81× Thaumiel; the burst misses Shell 11's 1.15× to 1.55×). The scripted Lilith places by the copy's price now: reference 3:02:42 → 3:19:10 with 4 cells lost (its pin wants at most 3), no chandlery 3:03:56 → 3:55:28 (its pin wants 4.5h or more, failing as before), Adamant I 3:33:20 → 4:11:20, Vigil I 3:41:11 → 3:53:18, Ascesis I 3:17:46 → 3:41:11. 14 tests fail, all pins left for #435: #446's 13 and the scripted reference's cells lost. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **Levels 4 and 5 take the shell's prices in honey** (`raisingCost` in `build-up.ts`, `nextLevelCost(kind, level, shell)`): 9,600 and 38,400 × her prices, rounded, Samael's 17,496 and 69,984. Levels 2 and 3 cost the same on every shell, and the work is no price.
+- **A site's propolis is read with `propolisOn`** in the Inspector, not `state.propolisHeld`.
+
+### #448 The virtues from Regnum to Largitas, in ranks
+
+**Built**
+- **Ranks** (spec 06, **The spheres' virtues (#428)** and **Virtues**, made exact under **Made exact by #448**; `virtues.ts`, `TUNING.virtues` `{ every: 3, top: 7, regnum: [10, 25, 50, 100, 200], silentium: 3 }`): a shell's first defeat grants her sphere's virtue at rank 1, and its planet's levels 3, 6, 9… one more rank each, hours from before the defeat counted. Regnum's ranks come with all credited hours, Claritas's with the hours on ☉'s own habit (`sunHabitSeconds`, `habitLevel` on `planetLevels`). Derived on every read (`virtueRank`, `virtuesOf`), never saved. `Sway.virtues` carries them to `play` and every readout.
+- **Regnum** (`regnum.ts`, `begunWithVirtues` in the swarm's `arrive`): each attempt begins holding her shallowest ground nearest the Heart, one cell a rank, never a deposit, an elite, a reliquary or her heart, each with walls for one husk; her alarm counts from them (`alarmZero`, `AlarmSway.began`), so they raise none. The kit stands on them after the cells beside the Heart.
+- **Somnium**: `pickBlessing {planet, picked}` in any tending, as many as the rank; in a breather a picked planet's blessing and talismans act at `1 + step × somnium × level` (`ownFactor`, `dreaming`); ☽'s 3-point talisman never adds to a picked planet's (`dreamWeight`). Picked on the planet's card in the Inspector, marked with a line over it in the planet row.
+- **Silentium** (`AlarmSway.lower`) takes 3 steps a rank off her alarm, never below none; **Ubertas** lays every deposit's comb at its rank as the swarm arrives; **Claritas** (`Glow.clear`) carries the warmth without loss across held cells within its rank of the Heart; **Fortitudo** (`edgeCap`'s `more`, `Rules.edge`) adds its rank to every edge's cap and the soldiers' room; **Largitas** adds its rank in bees to the brood for each cell taken (`play`).
+- **On the screen**: the Tree's readout gains a fourth line, the selected shell's sphere's virtue (`ShellReadout.virtue`): `Malkuth · Regnum · 2 starting cells · the next at 50h`, or `Yesod · Somnium · opens when Gamaliel falls`. The planet's card reads `Somnium · picked · in a breather ×1.12, its talismans with it` and offers `Somnium`. The Grimoire gains **Virtue**, from Lilith's first defeat.
+- **Save v31** (`migrations.ts`; `somniumFits`, `regnumFits` in `shape.ts`): `somnium: []` and `regnum: []`, no blessing picked and the attempt under way begun on no Regnum cell. Nothing earned is touched; the ranks are derived.
+- **The plain player** (`pace/dreams.ts`, from `tend`) picks Somnium's blessings each tending: the planet of its next session's habit, then the highest levels, ties in the planets' order.
+
+**Improvised**
+- **Regnum's cells are one a milestone reached, at least 1**, so 1 at Lilith's fall, 2 at 25h, 3 at 50h: the reading under which the spec's example (`2 starting cells · the next at 50h`) holds. It leaves the 10h milestone adding nothing over the defeat's cell; the other reading (1 + milestones) would put 2 at 10h and 3 at 25h.
+- **Regnum's cells are kept by the attempt** (`regnum`, save v31) rather than derived from the rank, so a rank that grows mid-attempt, or an attempt that plays on after Lilith's first fall with none scouted, doesn't move her alarm's zero under it. The rank itself is still derived.
+- **Claritas's "first N cells out from the Heart"** reads as the held cells within N of the Heart along the ground, whichever way the warmth comes through them.
+- **Fortitudo lifts a close elite's cap too**: "one more soldier for each rank may strike across every edge" (GLOSSARY.md) names no exception.
+- **Somnium's pick is made on the planet's card** opened from the planet row, not on the row itself: a control a planet would cost the row its one line at 1280×800 (the No-Shift Rule). The row marks a picked planet with an overline, which takes no room. A pick past the rank is refused rather than replacing the oldest.
+- **Ubertas's combs are laid at the swarm's arrival**, every deposit on the map at once, so a deposit not yet held starts at the rank too; a rank that grows mid-attempt waits for the next.
+- **The Tree's fourth line** reads `redeems no sphere` on Propylaia, `Da'ath grants no virtue` and `Kether grants no virtue`, `no virtue` on a numbered shell, and nothing on Satariel and Ghagiel until Constantia and Sapientia are built.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:39 wall clock), against #447. Unchanged until Lilith's fall: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (no virtue before her first defeat). Every time after fell, Regnum's cell from Gamaliel on and the others as their shells fall: Gamaliel 7:59:34 → 7:59:14, Samael 11:47:37 → 11:40:00, A'arab 16:28:20 → 15:54:04, Thagirion 21:40:00 → 20:44:12, Golachab 28:10:42 → 26:13:22, Gha'agsheblah 34:56:29 → 30:50:00, Choronzon 45:34:57 → 39:25:48, Satariel 52:57:32 → 46:40:00, Ghagiel 61:32:32 → 52:39:12, Thaumiel 69:10:00 → 59:10:00, Shell 11 75:19:32 → 62:30:00 (0.51× Thaumiel's; the burst misses Shell 11 and meets its trend on all three supernal shells). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **Somnium's picked blessing is `somniumBlessing`** (`blessings.ts`), which the planet's card reads instead of working it out again (`src/ui/inspectPlanet.ts`).
+- **Why `state.regnum` is stored** is said in `state.ts` and spec 06: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on.
+
+### #449 The fourteen paths open by Gha'agsheblah's fall
+
+**Built**
+- **Paths** (spec 06, **The paths' virtues (#432)**, made exact under **Made exact by #449**; `paths.ts`: `PATHS`, `pathOpen`, `pathsOf`, `pathReadout`, `pathLine`): all twenty-two named, Tav to Kaph built. A path opens on both its shells' first defeats, read from the defeats every time and never saved; `Sway.paths` carries the open ones to `play` and the readouts. No `TUNING` key: no path has a number of its own.
+- **On her alarm** (`husks.ts` `AlarmSway`): Shin takes a step for each of Regnum's cells (`lower`), Peh leaves deposits out of what she counts from (`deposits`), Mem takes a step for each elite's cell held (`fallen`, `elitesFallen`), Resh holds her at what the breather's first ground gave (`before`, `groundAt`; `alarmHeld`, `alarmReadout.held`, shown as `+2` beside the alarm).
+- **On the warmth** (`Glow`, `path-rules.ts`): Ayin widens Claritas's reach by Silentium's rank (`claritasReach`), Samekh clears every held cell in a breather (`clear`), Lamed makes the cells taken this session as warm as the Heart (`Glow.hot`, `takenThisSession`, read afresh in `play`'s survey).
+- **On combs, nurseries and the brood**: Tzaddi gives every comb a level's more honey in a breather (`Harvesting.richer`); Nun lays a deposit inside the reach one comb level higher at the swarm (`begunWithVirtues`); Yod lifts a nursery inside the reach a level (`nurseLevels`, in `levelsNow` and `play`); Kaph hatches Largitas's bees when a comb is raised (`raiseComb`); Teth makes Largitas's bees soldiers for good (`hive.sworn`, `castesOf`) and strikes from the taken cell at once (`tethStrike`).
+- **On Regnum**: Qoph runs Regnum's cells first along the way to the deposit nearest the Heart (`qophWay`, `regnumCells`'s `qoph`); Tav strengthens Somnium's picks through an attempt's first session (`dreaming`, `ownFactor`).
+- **Mem is inert on the ladder as it stands**: it is built and tested on Lilith's elites, but it opens at Golachab's fall and no formation past Lilith places an elite until #454.
+- **On the screen**: the Tree draws its twenty-two paths between the spheres' cells, open in full ink and unopened faint, each tapped for a four-line readout (`Teth · Chesed to Geburah`, `open` or `opens when Gha'agsheblah falls`, its rule). `DESIGN.md` gains the paths' look.
+- **Save v32** (`migrations.ts`; `hiveFits` in `shape.ts`): `hive.sworn: 0`, no Teth's soldiers hatched before it. Nothing earned is touched; which paths are open is derived.
+- **The plain player** holds every open path, as the spec gives it no rule of its own. Kaph acts when it raises combs.
+
+**Improvised**
+- **Qoph with too few cells** runs as far along the way as Regnum's cells reach, from the hive's side, rather than laying them as Regnum would: "reach first for the deposit" read as their direction, and "take it when Regnum has cells enough" as when the deposit comes.
+- **Resh's held ground** is rebuilt from the changes the hive keeps (`hive.changes`, the last 240), not saved: a breather that changed hands past 240 times would count from the oldest kept.
+- **Lamed's session** is the focus session or breather running: a breather after a session starts its own, and tending has none.
+- **Tav's first session** is a focus session begun on the attempt's step 0 (`session.from.played`), so the half played on a shell swarmed to mid-session counts as that attempt's first; a picked planet's `somnium` there wins over its own session's `own`.
+- **Mem counts the elites held now**, not those ever taken: a cell she takes back stands its elite again (`eliteAt`), so its step comes back with it.
+- **Teth's soldiers are held as a count** (`hive.sworn`) among the pool, soldiers whatever the share and past what the front can use; a strike "at once" lands on the holds of her cells beside the cell taken in the same step, and takes them in the next.
+- **Yod lifts the nursery's room with its nursing**: as if one level higher, a nursery has a level's more places, and its nurses fill them.
+- **Nun's deposits are those within the reach along the ground**, held or not, when the swarm arrives, as Ubertas lays every deposit's comb.
+- **Tzaddi raises a comb's honey, not its room**, and a deposit with no comb gives as at level 1.
+- **Mem's rule is written `each elite's fall`**: the game still calls them elites until #454 renames them demons.
+- **An unopened path reads its rule as well as what opens it** (the readout's third line), and Cheth to Gimel read `waits for the supernal shells` until they are built.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:16 wall clock), against #448. Unchanged through Samael: Propylaia 1:25:59, Lilith 4:23:16, Gamaliel 7:59:14, Samael 11:40:00, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after fell as the paths open: A'arab Zaraq 15:54:04 → 15:50:00, Thagirion 20:44:12 → 20:00:00, Golachab 26:13:22 → 25:00:00, Gha'agsheblah 30:50:00 → 27:28:37, Choronzon 39:25:48 → 31:04:43, Satariel 46:40:00 → 35:00:00, Ghagiel 52:39:12 → 39:35:35, Thaumiel 59:10:00 → 42:57:05, Shell 11 62:30:00 → 45:00:00 (0.61× Thaumiel's; the burst misses Shell 11 and meets its trend on all three supernal shells). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **The paths' tests use actions where play reaches the shape**: the Lamed session begun and ended with `beginFocus`/`endFocus`. Regnum's cells, the Lamed cell's taking and the defeats in `paths.test.ts` stay spreads, each with a comment saying why play doesn't reach them.
+- **`ladder-play.test.ts` raises its comb** with `raiseComb` instead of spreading `combs`.
+
+### #454 The ten demons, and their sites past Lilith
+
+**Built**
+- **Elites renamed demons** (spec 02, **Demons (#432)**, made exact under **Made exact by #454**): `elites.ts` is `demons.ts`; stout, close and mending are **Malphas**, **Bael** and **Buer** everywhere, in the engine, the screen, the Grimoire and the docs. `elites?`, `stout` and `mending` join the words cut list; Mem's rule now reads `each demon's fall` and acts from Gamaliel on.
+- **Ordered demon sites** (`formation.ts`: `Formation.demons`, `filled`, `sites`; `demons.ts`: `demonSites`, `demonsFilled`, `demonsOf`, `demonAt`): a shell lists its sites in order and the first Aeon fills the first `filled`. A formation is flawed with a site off the ground, on or beside the Heart, or listed twice.
+- **The seven new kinds** (`demon-rules.ts`, `TUNING.demons`): Vepar, Amdusias, Valefor, Focalor, Halphas, Raum, Vinea, each read from the ground as `play` steps it. Focalor's chill is `Glow.chill`; Valefor robs and Raum idles a nectary in `harvestOrder`; Raum lowers levels in `levelsNow`; Amdusias thins the walls (`wallsCapOn`, per-cell holds in `frontWalls`); Halphas and Vepar send her husks (`sendersOf`, `flown`), each from its own cell (`Husk.from`); Vinea rouses (`rousedBy`). Reaching demons sleep until her hold comes within 3 (`isAwake`), Vepar in a breather.
+- **Sites past Lilith, a draft awaiting the author**: Gamaliel 6 of 18, Samael 5 of 17, A'arab Zaraq 5 of 17, Thagirion 6 of 18, Golachab 8 of 20, Gha'agsheblah 7 of 19. Listed in spec 02 and drawn by `scripts/formations-sheet.ts`, which now rings and numbers each site with its kind, the first fill solid and the rest dashed.
+- **Readouts** (`demon-readouts.ts`: `demonReadings`, `demonReading`): kind, asleep or awake, and what it picks; the Inspector reads `asleep · wakes within 3` or `asleep outside a breather`, and a line of rule for each kind (`DEMON_LINES`).
+- **On the screen**: a mark for each kind on its cell, a reaching demon drawn faint while asleep (`.demon.asleep`), a demon's husk drawn from its own cell, a Grimoire page for each kind met. `DESIGN.md` gains the marks.
+- **Save v33** (`migrations.ts`, `demons-migration.ts`; `husksFit` in `shape.ts`): the Grimoire's `Elite` entry becomes `Demon`, and `husks.demons: {}`. Which demons stand, and which are awake, is derived.
+- **The plain player** fights demons as it fights any cell; its beeline rule waits for #455.
+
+**Improvised**
+- **The first fill is `round(cells / 15)`** of a shell's ground; twelve more sites follow it on each list for later Aeons.
+- **Propylaia's and Lilith's lists are not extended**: they keep their three kinds as placed.
+- **The tails use only kinds met by that shell**, and Vinea, which first stands in Golachab's tail.
+- **Waking is derived, and a demon sleeps again** when her hold falls back past 3; nothing about it is saved.
+- **Halphas's and Vepar's spells run per demon** and start full when it wakes; a demon's husk retargets the nearest held cell (`nearestTo`) if its own is gone.
+- **Amdusias counts held cells within 2** of it, the breather's first ground left out.
+- **Raum's nectary stands idle** rather than giving less; Vinea's rousing stacks with ♄2's.
+- **Two of one kind never stack**: kinds are counted as sets.
+- **Each kind has its own Grimoire entry**, and the Demon entry names the rule they share.
+- **The marks' designs** (spec 02 gives the kinds, not their look) are mine; see `DESIGN.md`.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 5:03 wall clock), against #449. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, and the scripted Lilith (reference 3:19:10, 4 lost). Every time after rose as the demons stand: Gamaliel 7:59:14 → 8:56:37, Samael 11:40:00 → 12:47:00, A'arab Zaraq 15:50:00 → 21:35:08, Thagirion 20:00:00 → 26:40:00, Golachab 25:00:00 → 32:07:15, Gha'agsheblah 27:28:37 → 34:30:27, Choronzon 31:04:43 → 37:42:14, Satariel 35:00:00 → 41:40:00, Ghagiel 39:35:35 → 45:22:10, Thaumiel 42:57:05 → 48:35:15, Shell 11 45:00:00 → 50:50:00 (0.70× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **A demon once woken stays awake for the rest of the attempt** (spec 02: "sleeps until the hive's front comes within three cells"). `woken` is a new attempt field: `play` adds each Halphas, Valefor and Raum the front comes within `demons.wakes` of (`wokenOn`), and `isAwake`, `robbedBy`, `thrownBy`, `raumLevels`, `sendersOf` and `harvestOrder` read it. Save v35 (`withWoken`): a save from before keeps none woken. `cellsFit` checks it. This replaces #454's reading that a demon sleeps again when the front falls back.
+- **"a demon"** for "an demon" in `regnum.ts` and `inspect.ts`.
+- **The design docs say demon**, not elite, in `.impeccable/design.json`.
+
+### #455 The beeline, in place of the rally marker
+
+**Built**
+- **The beeline** (spec 04, **The beeline**, made exact under **Made exact by #455**; `src/engine/beeline.ts`, was `rally.ts`): the orders' `beeline` (`{ cells, was }`, was `rally`), the aim `beeline` (was `rally`), `setBeeline { beeline }` (was `setRally`), legal for a chain of her cells from the hive's ground (`isChain`, `mayBeeline`). `shortestBeeline` draws the tapped one; `nextOf`/`beelineNext` read its next cell; `beelineInEffect`, `aimInEffect`, `byBeeline`, `beelineReadout`. `unlined` (was `unmarked`) takes an aim of `beeline` back to the aim it was drawn over. `TUNING.rally` is gone.
+- **In play**: the strike puts the next cell first when it is on the front and ranks the rest `wide` (`ranked` in `strike.ts`; `StrikeInput.beeline`, `Sights.beeline`); the beeline is done the second its last cell is taken (`play.ts`), and the swarm clears it (`begin` in `swarm.ts`, `rallyOn` gone).
+- **Choronzon scatters it** (spec 08): none can be drawn on her, and the swarm into her has cleared any.
+- **On the screen**: `Beeline` / `Clear beeline` in the Inspector (with the pennant); a drag from the hive's ground across her cells draws an exact one (`src/ui/tracing.ts`; `Trace` in `mapNavigation.ts`; `ShellMap`'s `trace`/`tracing`), drawn as it goes; the line and pennant on the map (`BeelineLine`, `BeelineEnd` in `frontArt.tsx`, `beeline.css`, `MapReading.beeline`, `CellReading.pennant`/`onBeeline`); the readout in the aim row's name and on its cells' cards; the Grimoire's Beeline entry and figure. `DESIGN.md` describes the line.
+- **Save v34** (`src/save/beeline-migration.ts`, `beelineFits` in `shape.ts`): a rally marker is a one-cell beeline drawn over `wide`, an aim of `rally` is `beeline` (or `wide` with no marker), the Grimoire's Rally marker entry is its Beeline entry. Old migrations that begin an attempt again clear the marker, as the swarm clears the beeline.
+- **`rally`, `rallies`, `rallied`** join the cut words (`src/words.test.ts`, `READS_OLD_RALLY`).
+- **The plain player** (`src/pace/beeline.ts`, first in `tend`): a tapped beeline to an awake Halphas, or with none to an awake Raum or Valefor (#454's item 5 too); ♂'s 3-point talisman then stands beside its next cell.
+
+**Improvised**
+- **"Can't reach its next cell"** is read as the next cell not being on the strike's front (`struckFront`, ♂'s 2-point reach included): then the order is `wide`'s, with no pull toward it.
+- **A beeline done goes back to `was`** whether it is done by its last cell, the player clearing it or the swarm; a beeline drawn over another keeps the first one's `was`.
+- **A migrated marker keeps its one cell wherever it stood**, though a cell not beside the hive's ground could not be drawn now; it acts once the hive stands beside it.
+- **The readout's place**: the aim row's accessible name while one is drawn, and the small line of each of its cells' cards; the panel gains no row (the No-Shift Rule and the panel's height).
+- **The tap's tie by key** is the step from the predecessor with the lower key, layer by layer.
+- **The drag starts only on a held cell beside her ground**; from there it no longer pans. Passing back over the cell before the last takes the last off; cells skipped by a fast drag are not filled in.
+- **The line's look** (ink, cased, under the cells' marks; done steps thin and faint; dashed while not aimed along) is mine; see `DESIGN.md`.
+- **The plain player's nearest demon** is the one whose tapped beeline has the fewest cells, ties by key; it draws again only when the demon it wants changes.
+
+**Pace** (`npm run test:pace`, seed 0, 3 files, 27 tests, 2:42 wall clock), against #454. Unchanged: Propylaia 1:25:59, Lilith 4:23:16, the scripted Lilith (reference 3:19:10, 4 lost), Gamaliel 8:56:37, Samael 12:47:00, Satariel 41:40:00, Shell 11 50:50:00. Moved, as the plain player beelines to Valefors, Halphases and Raums: A'arab Zaraq 21:35:08 → 21:38:34, Thagirion 26:40:00 → 26:26:29, Golachab 32:07:15 → 31:54:39, Gha'agsheblah 34:30:27 → 34:22:55, Choronzon 37:42:14 → 37:55:20, Ghagiel 45:22:10 → 45:12:59, Thaumiel 48:35:15 → 49:06:35 (Shell 11's own time 0.44× Thaumiel's). The same 14 tests fail, all pins left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+**Review fixes** (the review of #459)
+- **The beeline's readout is shown**: at the left of the map's line, from the first beeline drawn (`showsBeeline`: its Grimoire entry flagged), `Beeline · none` once cleared. It is cut short rather than wrapped, so the line keeps its height (`ShellMap`'s `BeelineReadout`, `beeline.css`). The aim row's name and the cells' cards still read it.
+- **The drag's rules are the engine's** (`beelineStart`, `beelineGoesOn` in `beeline.ts`, the latter through `isChain`), which `tracing.ts` calls instead of repeating them. The map reads the quiet pennant and line from `aimInEffect`.
+- **The design docs say beeline**, not rally, in `.impeccable/design.json`.
+
+**Pace after the review fixes** (`npm run test:pace`, seed 0, 3 files, 27 tests, 3:55 wall clock), against #455. The scripted Lilith is unchanged (reference 3:19:10, 4 lost). Every plain-player time moved, since level 4 and 5 honey now follows her prices (cheaper on Propylaia, dearer past Lilith) and demons stay awake: Propylaia 1:25:59 → 1:26:04, Lilith 4:23:16 → 4:10:00, Gamaliel 8:56:37 → 8:40:21, Samael 12:47:00 → 11:55:52, A'arab Zaraq 21:38:34 → 21:05:34, Thagirion 26:26:29 → 25:50:00, Golachab 31:54:39 → 31:40:00, Gha'agsheblah 34:22:55 → 34:20:57, Choronzon 37:55:20 → 37:44:35, Satariel 41:40:00 → 40:44:53, Ghagiel 45:12:59 → 44:32:31, Thaumiel 49:06:35 → 47:49:55, Shell 11 50:50:00 → 50:00:00 (0.66× Thaumiel's). The same 14 tests fail, and every pin is left for #435. `npm run measure -- --record` and `-- --layout` pass.
+
+### #471 Fixes from the playtest through A'arab Zaraq
+
+**Built**
+- **The map starts afresh on new ground** (item 1). `settle` kept the last map's bee marks across a swarm, on cells the hive doesn't hold. What the UI remembers of the map now carries the map's seed (`state.map.seed`, new on every swarm, a fresh start on the same shell included) and is let go when it changes: `Swarm.ground` (`marks.ts`), `Flourishes.ground` (`flourish.ts`), `HatchMemo.ground` (`NextBee.tsx`), the work's key (`ShellMap.tsx`), and `Happenings.ground` (`happenings.ts`). `new-ground.test.ts` swarms in tending, in a session and in a breather, to the next shell and to a fresh start on the same one.
+- **The Swarm row on the Tree** (item 2): `Swarm` with `onTree`, under the scouted shell's readout, its line and its asking as in the tending panel.
+- **Seven-figure numbers** (item 3): counts in the Bees rows, the caste mix and the ledger are written by `fmt`; the panel's count column widens to its number; `Swarm` keeps its words whole; more than twelve points of propolis close up; from 1248 to 1535 px the Goal stands over the screens (`strip.css`), and the narrow layout runs to 1247 px.
+- **What a demon does has a line of its own on its card** (item 4), last and wrapping: `Readout.rule` (`inspect.ts`), `.inspector-rule`.
+- **The Almanac's today** (items 5 and 6): the strip runs over the hours used (`hoursOf`), a breather stands at its real length, and `dayView` gives what runs now as a block of its own (`running`), drawn pale to a heavy edge at the present. In one column the page fills the width.
+- **The time played in the attempt** (item 7): `3h 39m in A'arab Zaraq` on the map's line, before `Fit`.
+- **The Tree on a phone**: its page counted its padding outside its width and ran 32 px past the screen; it now holds.
+
+**Improvised**
+- **The Tree's row leaves out the jelly**, which already leads that page, and wraps in a room of two lines, so the asking is never cut and moves nothing.
+- **A swarm from the Tree stays on the Tree**, the new shell marked as the one attempted.
+- **The played time is `hive.played`**, the count the return report and the front's word use: a breather's seconds count at the rate it plays, so it is the hive's time and not the clock's. It is not shown before the first minute.
+- **Where the line that names what happened lies over the map's line** (narrow windows), the played time drops the shell's name.
+- **What runs now is not counted** in the day's sum until it ends.
+- **`happenings.ts` was not named in the ticket**, but had the same fault: a swarm read every cell's side as changed.
+
+**Pace**: nothing here touches what moves it, and the pace set was not run.
+
+## 09: The deeper hive
+
+Built on the long-lived branch `t3/deeper-hive` (`docs/agents/workflow.md`, A build sequence's branch). Each entry leaves the shells' tables alone and reports which of the plain player's times moved; the ticket that re-derives re-records the pins.
+
+### #474 What the deeper hive cuts, taken out
+
+**Built**
+- **Out of the engine**: the talismans and their points, the blessings, the options, the paths, every virtue but Regnum, Somnium's picks, the kit, Temenos, the nectary, the champions and harrying, with their actions, permits, readouts and `TUNING` keys. `talismans.ts`, `talisman-rules.ts`, `options.ts`, `kit.ts`, `paths.ts`, `path-rules.ts`, `champions.ts`, `champion-post.ts`, `virtues.ts`, `blessings.ts`, `sway.ts` and `affects.ts` are gone with their tests. Two modules took what was left: `regnum.ts` (its rank, milestones, cells and line; `TUNING.regnum`) and `rates.ts` (the breather's rate and her husks' pace in one).
+- **Off the screens**: the Champions row, the harriers and the champions' star on the map, the talismans' marks, buttons and light ring, the planet's grants on the propolis row, the Tree's kit, the paths' taps and readout, and the Grimoire's Harry, Nectary, Champion, Kit, Blessing and Talisman entries. A planet's card has its level, its habit and the hours to the next.
+- **Out of the pace runner**: `talismans.ts`, `dreams.ts` (Somnium's pick), `planets.ts` and `format-planets.ts` (the report of options and blessings), and the kit. `measure` lost `--nectary`.
+- **The save is version 36** (`src/save/cut-migration.ts`): the cut fields dropped, 20 jelly paid back for Temenos, a nectary's cell freed with its level, its turn and its propolis. Tested on a version 35 save written by the code before this ticket (`src/save/fixtures/v35-mid-session.save.json`, `cut-save.test.ts`): focus history, habits, planet time, defeats, vows, completions, reliquaries, jelly, the other Queen powers and the hive in play come through.
+- **The words**: the cut layers' names are cut words (`src/words.test.ts`), but in the migrations and the tests of old saves. `path`, `option` and `kit` have plain uses in code and are not cut; nor are the letters that are words or names.
+- **The docs**: specs 02 to 08 lose the sections and lines on what went. Spec 07 is now planet levels alone. Spec 06 keeps the designs that are parked, not cut. Spec 09 gains **What is built**.
+
+**Improvised**
+- **The armoury stays, and gives nothing.** Training champions was all it did, and spec 09's soldiers come with the next ticket. Taking the kind out would have pulled armouries down in every save, to be brought back a ticket later. Its card says `Gives · nothing yet`, and the plain player places none.
+- **Soldiers past the front's room wait**, and `No more soldiers than the front can use` stops at its room, where it allowed ten more to harry.
+- **Propolis may stand over its budget.** A save may have placed buildings on propolis its planets granted. Every one is kept, and nothing more is placed until the budget covers them.
+- **A champion or one of Teth's soldiers in a save** was counted in the brood, so it is a worker or a soldier again and the hive loses no bee. A champion's honey is not returned.
+- **A comb on ground that is no deposit goes**: only ♀'s talisman could make one work.
+- **The planet row shows from the first planet level**, and an imported player's plate lists levels, where both waited for an option.
+- **The paths stay on the Tree as plain lines**: #327 drew them before they carried anything.
+- **Pointing at a building rings its own cell alone**: the lighter ring was for a kind that acts on the cells beside it, and none is left.
+- **`migrations.ts` passed 400 lines**, so its Propylaia step moved to `propylaia-migration.ts`.
+
+**Lilith does not fall to the plain player.** It takes 44 cells by 5:00 and stands there for hours: every edge of the front is full, and her cells recover what the soldiers strike. Champions and harrying were what got past that. The code before this ticket stalls at the same 44 cells with both switched off (champions priced out of reach, `strike.harry=0`); with harrying alone off, she still falls, at 5:04:55. Her prototype said the same: a player who trained no champion never took her. Nothing here was changed to hide it, since her numbers are set again when spec 09's Lilith is built. Until then a player on this branch may not get past her.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after). The pace set was not run, and no pin is re-recorded: they wait for the ticket that re-derives.
+
+| Shell | Falls at | From the imported start |
+|---|---|---|
+| Propylaia | 1:26:04 → 1:40:00 | 1:00:34 → 1:40:00 |
+| Lilith | 4:10:00 → never (nor in 30 hours) | 3:08:03 → never |
+| Gamaliel | 8:40:21 → never reached | 6:07:35 → never reached |
+| Samael | 11:55:52 → never reached | 9:10:20 → never reached |
+
+The longest flat stretch on Lilith goes from 0.4 to 7.5 hours. The scripted players on Propylaia moved too:
+
+- **The tended player** (`propylaia-tended.test.ts`, seed 5, 25-minute sessions) takes her at 2:07:09, where it took her at 1:35:21, so she is past the author's 1:10 to 1:45. The test's ceiling is 2:15 until her numbers are set again.
+- **A new game nobody tends** (`propylaia-played.test.ts`) no longer takes her: it took her at 4:20:42, by harrying the Malphas at her door. With all its honey spent on stingers it takes her at 2:01:00.
+- **The reference player on Lilith** (`lilith-played.pace.test.ts`) lists no armoury now. Its times in that file are from before this ticket and will fail.
+
+### #475 Seven levers: buildings raised for honey, training, and the training queue
+
+**Built**
+- **The levers** (spec 09, **What is built**, has the rules as they stand): `TUNING.levers`, `levers.ts`, `training.ts`, `buildings.ts`, `room.ts` and `lever-readout.ts`. The Heart, Nursery, Lodge and Armoury are raised at once for honey, without end; their planets' levels are free levels, half again in the planet's own session. Every bee hatches a worker and is trained; the training queue replaces the caste mix. A building moves for nothing in tending, and stops on ground she takes.
+- **The second** in `play.ts` follows spec 09's order: honey, hatching and training, then cells raised, then the strike, then her recovery, then wax and husks as before.
+- **The panel** has three groups, Bees, Buildings and Front. A building's entry has its level (`12 + 3`), its caste's place in the queue with two arrows, the next level's price, what its caste makes now and with the next level, its room, and its caste's row with `All` or the number wanted.
+- **Out**: strength and its five kinds, propolis, copies and their dearer price, sites, deployment, the build-up order, the soldiers' share and its tick box, bees moved by hand, and the chandlery (it comes back as ♄'s lever, #479). `strength.ts`, `buying.ts`, `build-up.ts`, `placement.ts`, `caste-mix.ts`, `workplaces.ts`, `per-bee.ts`, `Build.tsx`, `BuildUp.tsx`, `Strength.tsx` and the runner's `sites.ts` are gone with their tests. `words.test.ts` guards the words a search can tell apart (propolis, deploy, foragers, stingers).
+- **The save is version 37** (`src/save/lever-migration.ts`): the hive starts afresh on the shell it was attacking, and the plate says so. Tested on the version 35 fixture (35 → 36 → 37) and on a version 36 save written by the code before this ticket (`v36-mid-session.save.json`): credited time, planet time, habits, intentions, focus history, settings, defeats with their vows, completions, reliquaries, jelly and Queen powers come through unchanged.
+- **`npm run measure`** begins with an armoury standing, since a hive with none strikes nothing; `--armoury` is gone, and `--nurse` adds a nursery with two nurses. `--layout` plays 18 minutes of focus where it played 13, so the honey gains its digit.
+- **The docs**: spec 04 keeps the aim, combs and the beeline; spec 05 is retired but for two guardrails and its pace targets; specs 02, 03, 06 and 07 lose what went.
+
+**Improvised** (what the rules left open is in spec 09)
+- **The plain player** puts nurses in the queue, raises a comb by its old rule (#477 has its final ones), moves a building only when its cell is lost, and buys the cheapest level with **the armoury first on a tie**. All four first levels cost 120 and it starts with 160 honey; with the Heart first, no ground falls for 25 minutes.
+- **The runner's "first deployment"** milestone, target and column are gone, since nothing is deployed.
+- **The Raise button's row, the queue's arrows and the bars of five** are mine; see `DESIGN.md`.
+
+**Waiting, not met**
+- The pins of `run.pace.test.ts` wait for #477, #480 and the re-derivation.
+- `lilith-played.pace.test.ts`: the reference player's fall waits for #479 and #480; its player with no chandlery is a `todo` for #479.
+- `propylaia-tended.test.ts`: its ceiling goes from 2:15 to 2:45 until #477.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after). The pace set was not run, and no pin is re-recorded.
+
+| Player | Falls at |
+|---|---|
+| The plain player on Propylaia | 1:40:00 → **2:30:00** (first ground 0:14:32, first deposit 1:02:18) |
+| The plain player on Lilith | never → never, with 77 flickers and a flat stretch of 4.2 hours |
+| Gamaliel and on | never reached → never reached |
+| The tended player on Propylaia (seed 5, 25-minute sessions) | 2:07:09 → **2:28:34** |
+
+**Found, for the tickets after**
+- **#477**: 160 honey covers one building. Propylaia starts with four cells, so three buildings take all the ground but the Heart's and honey falls as they are raised. A player who raises only the armoury, or it and the nursery, stands at 12 cells before the Malphas at her door after 16 sessions of 25 minutes. Hatching and cell work read `0 → 0` until there is a nurse or a builder. The workers' row can read past its room (`37 / 8`).
+- **#476**: crowding will soften that drop in honey, and give the bees past their places something to do.
+- **Not new**: a deposit taken and lost again within one long `advanceTo` is not flagged for the Grimoire.
+
+### #476 Cells rise without end, extra bees crowd, warmth goes
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Cell levels** without end (`cell-levels.ts`, `TUNING.cells`): × 1.16 to whatever happens on the cell, × 1.07 to a building's bees, half kept when she takes the cell. `warmth.ts` is gone.
+- **The builders' priority** (`builders.ts`, `setPriority`, `TUNING.builders`), with its row in the panel.
+- **Places and crowding** (`places.ts`, `TUNING.places`, `TUNING.crowd`) for workers, builders and soldiers. `room.ts` is gone. No bee waits while there is work it can do.
+- **Combs** at 5 workers, × 2.6 a level, and × 1.3 honey. **Focalor** halves the levels near it.
+- **The map**: a cell's level counted like change at its foot, past three; bees in fives and tens past a hundred without end (`stacks.ts`), at most 14 marks for a caste at a post; three numbers where there were four. The Grimoire's page on warmth is replaced by `Places`. `words.test.ts` guards the words.
+- **The save is version 38** (`src/save/cells-migration.ts`), tested on a version 37 save written by the code before this ticket (`v37-mid-session.save.json`). The hive plays on where it stood.
+- **A hive without end**: `large-hive.test.ts` plays 25 minutes with a thousand bees and with a billion, in 79 and 174 ms on a shared machine, and holds the two together. It also holds the bees trained at once to those training one at a time would give.
+
+**Improvised** (the rules the spec left open are in spec 09)
+- **The Workers' row** reads `37`, a full bar and `8 places`. It first read `29 crowd`, and at a million bees the two numbers ran together.
+- **A level's marks** stand a little higher in the cell than the pips did, since a wall on the lower side covered the last of them.
+- **An ending cell's work** carries over: at a billion bees a cell gains several levels a second.
+- **Ties among cells to raise** go to the one with most work done, so builders finish a cell. By depth alone, six cells crept up together.
+
+**Crowding and the fall in honey** that #475 found, on Propylaia's first four cells as the nursery, armoury and lodge go up, honey a second:
+
+| Bees | Before this ticket | After |
+|---|---|---|
+| 12, none trained | 1.2 → 0.4 (−67%) | 1.2 → 0.6 (−50%) |
+| 20, none trained | 1.6 → 0.4 (−75%) | 1.7 → 0.8 (−53%) |
+| 20, with 9 trained | 1.6 → 0.4 (−75%) | 1.7 → 0.575 (−66%) |
+
+It softens the fall and does not end it. It helps more the more bees there are.
+
+**In the browser** (production build, Chromium, 60 Hz; sixteen held cells but for the 20 bees, in a session)
+
+| Bees | Bee marks | Frame, median and 95th | Main thread a frame, 1280×800 and 390×844 |
+|---|---|---|---|
+| 20 | 14 | 16.7, 16.7 ms | 7.9, 7.3 ms |
+| 25,000 | 83 | 16.7, 16.7 ms | 12.8, 12.6 ms |
+| 1,000,000 | 85 | 16.7, 16.7 ms | 12.2, 11.8 ms |
+| 1,000,000,000 | 93 | 16.7, 16.8 ms | 13.9, 13.4 ms |
+
+The crowd is seen to grow from 20 to 25,000 by its marks. Past that it grows by their beads alone, which read at 1280×800 and are small on a phone; the ledger has the number. Levels of 1, 5, 12 and 40 are told apart at both widths, a dot, a pill, a hexagon and two dots, four hexagons. On a phone a dot is about two pixels.
+
+**Waiting, not met**
+- `propylaia-played.test.ts`: a new game with only its armoury raised is no longer stopped by the Malphas at her door; it takes Propylaia at 2:00:42. The old check is kept as an expected failure until #477.
+- The pins of `run.pace.test.ts` and `lilith-played.pace.test.ts` wait for #477, #479, #480 and the re-derivation. The pace set was not run, and no pin is re-recorded.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, before → after)
+
+| Shell | Falls at | From the imported start |
+|---|---|---|
+| Propylaia | 2:30:00 → **1:40:00** | 2:05:01 → 1:40:00 |
+| Lilith | never → **5:00:00** | never → 4:23:24 |
+| Gamaliel | never reached → **8:38:54** | never reached → 8:20:00 |
+| Samael | never reached → **11:49:52** | never reached → 11:09:02 |
+
+The longest flat stretch on Lilith goes from 4.2 hours to 0.8, and her flickers from 77 to 13. The tended player on Propylaia (seed 5, 25-minute sessions) goes from 2:28:34 to **1:39:03**, inside the author's 1:10 to 1:45, so the ceiling of `propylaia-tended.test.ts` is back at 1:45.
+
+**Found, for the tickets after**
+- **#477**: Propylaia's and Lilith's times are near their targets before any tuning. Flicker still misses its target of none: 13 on Lilith, 10 on Gamaliel, 1 on Samael. First ground on Gamaliel takes 18:00 and on Samael 37:30, where the target is under 10 minutes. A soldier strikes as hard at her door as beside the Heart, and those left over crowd, so soldiers alone go further than they did.
+- **#479**: an hour on Lilith with an armoury and two builders raises 30 scaffolds for 2,249 honey, 30% of what it makes, where it was 21 for 802 and 17%.
+- **The panel at a large hive**: the Lodge's small line is cut at its right end once its numbers pass six figures (`raising cells 1.65e6/s → 1.78e6 · room …`). A time to fall of six figures of hours overruns its cell; only a cell set by hand reached one.
+
+### #477 The panel's honey, the session planner's planet, and Propylaia's numbers
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **The Honey group** (`HoneyGroup.tsx`, `honey.css`, `honey-readout.ts`), second in the panel: one bar of what is kept, what goes to wax and what the ground would make with every place taken; a row a yield with the comb that gains most next; `Each` for every deposit.
+- **The building rows** say what the next level makes once its bees are trained, and with how many (`LeverReadout.staff`). A first level no longer reads `0 → 0`, and `levers.test.ts` trains those bees and measures the same number.
+- **Every row holds its price and count** at 1280×800, 900 and 390 px with numbers past seven figures, a number wanted included. Checked in Chromium on hand-made saves: no text cut, nothing past the panel's edge, and no scrolling inside the panel at the first two.
+- **The session planner** shows the planet the session feeds (`PlannedPlanet.tsx`, `planetLines.ts`). Its seven lines are a draft for the author's approval.
+- **The return report**: `Cells · +19 · levels raised`, and the scaffolds' line is folded into the wax's.
+- **Propylaia's numbers** (`TUNING.played.propylaia`): cells 990 × 1.055 a depth where they were 1,000 flat, her heart ×1.5 where it was ×2, the Malphas at her door ×3 where it was ×1.5, and an attempt on her begins with 36 bees and 540 honey where it was 12 and 160. No number of the hive's moved.
+- **The plain player** follows spec 09's comb rule: it buys, then raises a comb while one gains honey now.
+- **The beeline's readout** stood behind the Inspector on a wide window. It now stands under `Fit`.
+
+**Improvised**
+- **A Malphas of her own and a start of her own.** One hold for every cell could not both let four levers through in time and stop the armoury alone: at 1,500 a cell her ground held harder than Lilith's at the same depth, which the ladder does not allow. The door does it instead.
+- **To wax** is a rate, each wall's honey spread over the time its wax takes. It first read the next scaffold's price, which is nothing on a cell that has all its walls, and so read 0 through most of a session while husks were costing honey.
+- **`in places`** in place of `all places` while workers crowd, since the number is then less than what is kept.
+- **`Raise comb` left the Inspector.** Everything bought is a row in the panel, and a comb was bought in two places.
+- **Deposits keep the order of the ground** under `Each`, nearest the Heart first. Sorted by comb, a row jumped from under the pointer as its comb was raised.
+
+**Propylaia, 25-minute sessions** (the plain player and the tended one; she rolls nothing, so seeds 0, 1, 4, 5, 7 and 42 give the same times)
+
+| Player | Before | After |
+|---|---|---|
+| Plain | 1:40:00 | **1:21:43** |
+| Tended | 1:39:03 | **1:15:42** |
+| Armoury alone | 2:00:42 | 2:59:48, 1:48 of it at the Malphas |
+
+Before, with spec 09's comb rule in place of the old one, the plain player took 2:11:08. Her longest wait between two cells is now 23 minutes, at the door, from 0:31. Every session takes ground. The door was first set at ×3.6, which the armoury alone never passed, but which held the plain player 34 minutes and one that raises the armoury first 43, a whole session with nothing taken; the review set it to ×3.
+
+| Tending | Honey | Honey a second | Levels it covers, one of each | Bought |
+|---|---|---|---|---|
+| 0:00 | 540 | 2.10 → 1.39 | 4 of 4 | armoury, heart, nursery, lodge to 1 |
+| 0:25 | 3,344 | 4.48 → 5.18 | 4 of 4 | all to 2, armoury to 3 |
+| 0:50 | 14,221 | 11.95 → 14.00 | 4 of 4, and a comb that gains | heart, nursery, lodge to 3, armoury to 4, a comb |
+| 1:15 | 27,570 | 19.27 → 22.26 | 4 of 4 | heart, nursery, lodge to 4 |
+
+The table was read at ×3.6; its first two tendings come before the door and are the same at ×3. In each the honey covers one level of everything, or two of one: the choice is where the second goes. By length of session the plain player takes 1:19:26 at 15 minutes, 1:25:16 at 30, 1:28:03 at 50, 1:38:32 at 60 and 1:56:17 at 90. On a single habit it takes from 1:03:42 (♂, under the band) to 1:21:43.
+
+**Pace** (`npm run pace -- --hours 12`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
+
+| Shell | Falls at | From the imported start |
+|---|---|---|
+| Propylaia | 1:40:00 → **1:27:32** | 1:40:00 → 1:20:01 |
+| Lilith | 5:00:00 → **4:18:35** | 4:23:24 → 4:10:00 |
+| Gamaliel | 8:38:54 → **8:23:51** | 8:20:00 → 8:08:44 |
+| Samael | 11:49:52 → **11:40:00** | 11:09:02 → 11:11:14 |
+
+The longest flat stretch is 0.3 hours on Propylaia and 0.7 on Lilith. Propylaia has no flicker; Lilith has 11, where she had 13.
+
+**Found, for the tickets after**
+- **#479**: Lilith begins with the shared 12 bees and 160 honey, so the swarm to her is a drop from Propylaia's 36 and 540. With 160 honey one building goes up and the first tending holds no choice.
+- **#479**: to wax is read from the scaffolds. When chandlers lay it, `waxHoney` in `honey-readout.ts` is the one place to change.
+- **Raising a building costs honey a second** as well as its price, since its cell holds no workers. The bar shows the fall once it has happened, and no row says so before.
+- **The Goal** turns to `Raise a comb on a deposit` with the first deposit, even while the front is stalled and the comb gains almost nothing.
+
+### #479 Her raids strike several cells, and chandlers lay the wax
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Raids** (`husks.ts`): one husk and one more each two steps of alarm, each at a different cell of the front, sooner and larger as she is roused. The Heart and the cells beside it are never struck.
+- **The Chandlery and its chandlers**, ♄'s building and caste, first met on Lilith: a panel row with the honey a second the wax takes, a place in the training queue, and the planner's line for Saturn. Propylaia's panel has no row for it.
+- **Wax** is an amount on a cell, and a wall is what one husk takes at her alarm now. A cell holds three, and one just taken starts with one.
+- **On the map**: a bite on every cell the next raid strikes, in outline where it stands and filled where it falls; the husks of a raid fly at once.
+- **The return report** says `Her raids · 10 · 17 husks struck, 17 died on the wax`, and `Lost to her husks` in ink.
+- **Vinea, Vigil, Votum and Regnum** on the new walls and alarm. Save version 39, tested on a save written by version 38.
+- **Out**: scaffolds, the walls to keep, wax laid by workers, with their tests, words and styles. `scaffold` is a cut word.
+
+**Lilith's numbers**, to play from (#480 sets the final ones)
+- **Start** 36 bees and 540 honey, as Propylaia, where it was 12 and 160: the first tending raises four of the five buildings.
+- **Raids** every 360 s, ×0.92 a step of alarm; a husk takes 40 wax, ×1.15 a step. At alarm 0 one husk comes in six minutes; beside her heart eight come every 1:43 and each takes 325. They start gently and quicken a lot, so her raids matter by the middle of the attempt and not before the hive has its first wall. At ×1.18 to ×1.2 a step the plain player loses 10 to 60 cells.
+- **Wax** 0.25 a second a chandler and 1.5 honey each, ×1.12 a step.
+
+**Improvised**
+- **`All` of the chandlers is two for each cell her raids may strike.** Meant as all the room, a hive with many ♄ hours trained nearly every bee into a chandler with nothing to lay, and Lilith took 4:20 where she had taken 2:50. Tried at one, two and three a cell: one loses 18 cells in 25-minute sessions, three takes 3:20 on many ♄ hours, two loses 3 and takes 2:37. A number set by hand goes to the room.
+- **A husk whose cell was retaken or left the front strikes nothing**, where it used to turn to another. A raid with no cell to strike is not sent.
+- **Honey short of the wax's price** is shared over the cells being laid, each the same part of its own.
+- **The chandler's colour** is a beeswax yellow, `--chandler`, the same on both sheets, and passes their contrast and difference tests.
+- **Shells past Lilith** have raids derived from hers, as before.
+
+**The plain player on Lilith alone**, seed 0, from a new attempt (credited time, but for the last two rows, which are 25-minute sessions without breathers)
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| 50-minute sessions, with breathers | 2:44 | 0 | 19% |
+| 25-minute sessions, no breathers | 3:51 | 3 | 15% |
+| The same with no chandlers | 4:21 | 77 | 0% |
+
+**The scripted players** (`lilith-played.pace.test.ts`, Fecund, 54 bees, 25-minute sessions)
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| Reference | 2:36:36 | 1 | 23% |
+| No chandlery | 2:39:50 | 47 | 0% |
+| Tends once | stands after 16 sessions | 76, never the Heart | 0% |
+| Adamant I | 2:56:08 | 1 | 20% |
+| Vigil I | 3:43:58 | 28 | 26% |
+| Ascesis I | 3:01:54 | 1 | 21% |
+
+The hour that raised 30 scaffolds for 2,249 honey, 30% of what the hive made, now lays 2,705 wax for 5,206 honey, 28%: ten raids, 17 husks, no cell lost. It starts from 36 bees, not 12.
+
+**Pace** (`npm run pace -- --hours 13`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
+
+| Shell | Falls at | Its own | Lost back within 10 minutes | From the imported start |
+|---|---|---|---|---|
+| Propylaia | 1:27:32 → 1:27:32 | the same | none → none | 1:20:01 → 1:20:01 |
+| Lilith | 4:18:35 → **3:56:21** | 2:51:03 → 2:28:49 | 11 → 1 | 4:10:00 → **3:42:59** |
+| Gamaliel | 8:23:51 → **8:20:00** | 4:05:16 → 4:23:39 | 4 → 3 | 8:08:44 → **8:20:00** |
+| Samael | 11:40:00 → **11:46:16** | 3:16:09 → 3:26:16 | 1 → **24** | 11:11:14 → **11:45:06** |
+
+Propylaia still takes 1:21:43 plain and 1:15:42 tended in 25-minute sessions. First ground on Lilith comes at 0:17:56, where it came at 0:36:31, and her longest flat stretch is 0.3 hours, where it was 0.7.
+
+**Found, for the tickets after**
+- **#480**: the Chandlery saves ground, and hardly any time: the reference player without one falls her three minutes later. Two checks wait for it as `todo` in `lilith-played.pace.test.ts`: she falls in 2:45 to 3:30, and holds far longer with no chandlery.
+- **#480**: Vigil I costs the reference player 1:07 and 27 cells, Adamant I 0:20 and Ascesis I 0:25, for the same bounty.
+- **#480**: the first session on Lilith is slow. Played by hand its first cell fell at 8 minutes, and early on a hive with no chandlers gained ground faster than it lost it.
+- **#480**: a cell Regnum gives can be lost before the first tending when the hive swarms in the middle of a session, since raids come while nothing is raised yet.
+- **#482 and after**: Samael's flicker rose from 1 to 24 cells, and Gamaliel is at 3. Their raids are Lilith's derived, and wait for numbers of their own.
+
+### #497 The seven planets on the hive's buildings and castes
+
+**Built** (spec 09, **What is built**, has it as it stands)
+- **`Sign`** (`src/ui/mapArt.tsx`), a table of the planets' symbols as ink line, a row a building: ♀ ♃ ♂ ♄, and ☉ for the Heart off the map. The map's `Building`, the panel's `KindMark`, the Inspector's plate and the symbol behind its card, and the Grimoire's pages draw it. About 8 map units tall, where the cradle, the house and the candle were 5, and a step heavier than a demon's mark.
+- **The castes** wear `planet-venus`, `planet-jupiter`, `planet-mars` and `planet-saturn` in the panel and on the strip, the workers honey, from one table in `mark-rows.css` (`--caste`, `--on-caste`). `nurse`, `builder` and `chandler` are gone.
+- **The bar of all the castes** carries the planet's symbol and the count straight on the fill, with no slip of the sheet under them, and shows them in narrower segments than before: the count goes first, then the symbol.
+- **A building's row** is led by its symbol, hung between its two lines; the small soft one on the second line is gone, and that line starts under the name as it did. Every row keeps its height.
+
+**Improvised**
+- **Three planets' hues moved.** Jupiter `#2f6fd0` → `#3f87e6`, Saturn `#5b59a6` → `#6d5fb1`, Mars `#c2343a` → `#c5363c`. As they were, Jupiter and Saturn were ΔE00 13 apart where the castes' fills must be 20, Saturn stood 2.8:1 off the dark sheet, and Saturn and Mars fell just short of 3:1 under the dark outline. Each failed on both sheets or needed the same change on both, so each is one value and no `light-dark()` pair. The Almanac draws the same tokens.
+- **What the hue guards say.** That the castes' fills are warm, and stand 25 from every shell's hue, went with the warm hues: Jupiter's blue is close to Gamaliel's. In their place: each planet keeps its colour, the fills stand 20 from each other, no stylesheet of the map names a planet's or a caste's hue, and none of the panel's rows and bars names a shell's.
+- **The Inspector on a building's cell** shows the building's symbol on its plate and behind the card, where it showed the Heart's ring and dot. One she holds is faint on her hue.
+- **A stopped building** is its symbol whole and faint, on the map and in its panel row, with no bars, and a comb on ground she took back the same. Dashed, as it was, ♄ and ♃ could not be recognised at 1280x800; the author chose faint.
+- **Bees beside a mark** stand a third of a map unit further from it (`ROOM.low` in `stacks.ts`), clear of ♃'s arm.
+
+**Pace**: nothing moved. No engine file, `TUNING` value or save field changed.
+
+### #482 Magic, the Shrine and melissae, and her classes of ground
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Ratings and the six classes** (`classes.ts`, `TUNING.classes`): each of her cells turns away a part of strike and a part of magic. Regions are drawn with a formation, in the same art, and her heart is Guarded from Gamaliel on.
+- **The Shrine and its melissae**, ☽'s building and caste, first met on Gamaliel: a panel row, its place in the training queue, the planner's line for the Moon, and the cell under it at its full 16% a level.
+- **Magic** (`strike.ts`, `play.ts`): melissae work on any cell of hers up to two deep, eight to a cell. A deeper cell worn to nothing stays open and is the hive's the second it touches it.
+- **Both arms follow every aim and the beeline**, in one order.
+- **Gamaliel's regions**: Stone above, Veiled below, then Veiled and Stone across the long drip.
+- **On the map**: the class as the grain of her ground, magic in dashes along the struck cell's inner line, an open cell ringed in honey. **In the Inspector**: the class and what it turns, on a line of its own. **In the Grimoire**: the pages `Shrine` and `Class`.
+- **The plain player** raises the Armoury first, then the Shrine, then the Chandlery, of those at one price.
+- **Save version 40**, tested on a save written by version 39, of invented data.
+
+**Gamaliel's numbers**, to play from (#483 sets the final ones)
+- **Hold** 1,000, ×1.06 a depth, her heart ×1.5, where the ladder derived 947 and ×1.125: her heart lies eighteen cells out, so a steep climb made her last cells a wall that no rating could be judged behind. The base stays between Lilith's and Samael's at the first depth.
+- **Start** 36 bees and 780 honey: a first level on each of the three free cells, and a second on one of them.
+- **Raids** every 420 s, ×0.94 a step of alarm, one husk more each three steps, and a husk takes 40 wax, ×1.13 a step. Gentler a step than Lilith's, since her heart is further and her front wider.
+
+**The class marks.** Four sets were drawn on Gamaliel's own map and looked at in 1280×800 and at phone width, on both sheets.
+- **Built**: brick turns strike, dots turn magic, fine for 90% and heavy for 97%, with a band of the other at the foot for the lesser rating; Guarded is half of each.
+- **Not built**: brick against waves (two sets of level lines, hard to tell apart at phone width); blocks and arcs along the cell's edges (they meet the struck cell's lines and the seams); a small glyph at the cell's foot (too small on a phone, and it lies under the time left).
+
+**Improvised**
+- **`All` of the melissae is two for each cell of the front.** Meant as all the room, a hive with thirty hours of ☽ took 5:24 where one with none took 3:20. With two: 2:58 with thirty hours, 3:01 with eight, 3:18 with none (25-minute sessions, tried on nearly these holds).
+- **One order for both arms**, by what the two wear together with every place taken.
+- **The soldiers and melissae left over go together** to the first cell of the front they beat, as the spec has it, though that can crowd soldiers on Stone at a tenth.
+- **An open cell shows no class**, since nothing is left to wear.
+- **The Shrine follows the shell and not the player**: it isn't offered on Propylaia or Lilith when they are taken again after Gamaliel.
+- **`Stone` was a cut word**, for the built game's deed. The glossary gives it to a class, so `words.test.ts` lets the eleven files that name the class write it, in the singular, and nowhere else.
+- **The melissae's colour** in the panel is the Moon's own, beside the castes of #497. It is a light fill, as honey is, so the check that a caste's fill stands 3:1 off the sheet leaves it out as it does honey. `#a3a6cc` → `#a7a9ca`, since beside Jupiter's lighter blue it was ΔE00 19.96 where the castes' fills must be 20.
+- **A planet's card names its building's free levels only where the hive may raise it**: ♄'s no longer speaks of a Chandlery on Propylaia.
+- **The Shrine's `all is 6 now` stands in the room's place** and not under it, so the panel still fits 1280×800.
+- **The return report** counted `6 melissas`; it says `6 melissae`.
+
+**Pace** (`npm run pace -- --hours 13`, seed 0, before → after). No pin is re-recorded. Propylaia's and Lilith's reports are the same line for line, in sessions of 50 and of 25 minutes.
+
+| Shell | Its own, 50-minute sessions | Lost back within 10 minutes | Its own, 25-minute sessions | From the imported start, falls at |
+|---|---|---|---|---|
+| Propylaia | 1:27:32, the same | none | 1:06:39, the same | 1:20:01, the same |
+| Lilith | 2:28:49, the same | 1 | 2:46:12, the same | 3:42:59, the same |
+| Gamaliel | 4:23:39 → **3:15:16** | 3 → 12 | 4:39:33 → **2:52:57** | 8:20:00 → **5:32:22** |
+| Samael | 3:26:16 → **4:40:49** | 24 → **95** | 3:58:33 → **4:46:56** | 11:45:06 → **8:20:00** |
+
+On the ladder Gamaliel falls at 7:11:37, where she fell at 8:20:00, and Samael at 11:52:26, where it was 11:46:16. First ground on Gamaliel comes at 0:15:50, and her longest flat stretch is 0.5 hours. Eight hours of play simulate in 142 ms on Lilith, where it was 123, and in 184 on Gamaliel, where it was 121.
+
+**Found, for the tickets after**
+- **#483**: the regions stand under her demons as they are, so a Buer beside the first Veiled cells doubles what they recover, and nine soldiers can't open the lower arch in the second session. All of them then crowd the Stone above at a tenth.
+- **#483**: a hive with no Chandlery lost four cells in its first session of 33 minutes. In the second, wax took 80% of the honey made.
+- **#483 and #489**: Samael takes longer by an hour and a quarter and flickers 95 cells. What changed there is a Guarded heart, the Shrine to pay for, and an hour less of practice behind the hive that arrives. The holds and raids are still the derived ones.
+- **#485**: the panel's five trained castes fill 1280×800 on Gamaliel, so the Dance floor's rows will not fit there as the rows are now.
+- **#480**: a Queen power's `after` reads the shell the hive would swarm to on her fall, not one swarmed to by hand. It did before this ticket.
+
+### #480 A Queen power for each lever, vows on beaten shells, and Lilith's numbers
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Seven Queen powers**, one a lever, each level ×3 (`queen.ts`, `queen-readout.ts`, `TUNING.queen`): 5 jelly, then 8, 13, 20. Fecund, Viaticum and Quickening are out, with a guard on their names in `src/words.test.ts`.
+- **The bounty** (`TUNING.bounty`): 30 × 2 a place, ×0.25 on a later defeat. Propylaia pays 15, which buys three first levels of the five powers then on offer; she paid 6.
+- **Vows only on a shell already beaten** (`vow-taking.ts`). Each level not yet fulfilled on her pays her first bounty in full, once; the vows' multipliers are gone.
+- **Marking** where it was scouting: action, state, copy and save.
+- **Save version 41** (`queen-migration.ts`), tested on a save written by version 40, on ones holding the three old powers, on a bound vow and on a scouted shell.
+- **A new game's builders raise the cells under the buildings first** (`DEFAULT_ORDERS.priority`), where it was the deposits. A save keeps its own.
+- **`npm run pace -- --minutes N`** plays sessions of that length; 50 without it.
+
+**Lilith's numbers** (`TUNING.played.lilith`)
+- **Hold** 3,500 × 1.2 a depth, her heart ×1.25, where it was 1,000 × 1.055 and ×1.5. Three powers at ×3 took the old ones in an hour. The steep growth is there so that no choice of powers runs away with her: on a flat one, honey and hatching first took her in half the time of the rest.
+- **Raids** every 90 s at every alarm, two husks more each step and never more than the cells they may strike, each taking 52 wax, ×1.2 a step. Before, a raid each six minutes made the Chandlery worth ground and hardly time.
+- **Vows**: Adamant ×1.4 (was 1.5), Vigil 2 steps (3), Ascesis ×0.65 (0.75).
+
+**Improvised**
+- **☿'s power is not on offer** until its lever is built (#485), ☽'s waits for Gamaliel.
+- **♀'s power multiplies the hive's own hatching too**, or with no nurse it would do nothing.
+- **Vigil is not offered on Propylaia**, who sends no raids: it would be a bounty for nothing.
+- **Vows taken are spent by the swarm that binds them.** They used to stay taken; a level now pays once a shell.
+- **The alarm's row counts no more husks than there are cells to strike.** It promised raids that could not come.
+- **An old attempt on Lilith** keeps the share of its hold each cell of hers had left, on her new holds.
+- **`TUNING.raids` keeps #479's numbers** as the base for the shells past Gamaliel, so Samael's raids do not move with Lilith's.
+- **A bound retake reads what it pays.** Found by playing: with Adamant bound, Propylaia's row read `bounty 4` and the vow `not taken`. It reads 15 and `bound now at I`.
+- **The dev build's `?standing=` gives the Armoury's power past Propylaia**, or the measure runs on Lilith have no struck cell to look at.
+
+**The plain player and one who never queues.** The second keeps every caste at `All`, uses no queue, and is otherwise the same. Lilith's own time, from Propylaia's fall in the same run; her map is fixed, so seeds 0, 3 and 11 are the same to the second.
+
+| Sessions | Plain | Lost | No queue | Lost |
+|---|---|---|---|---|
+| 25 minutes, breathers | 2:59:06 | 6 | 2:59:36 | 7 |
+| 25 minutes, none | 3:26:38 | 1 | 3:27:24 | 1 |
+| 50 minutes, breathers | 2:59:32 | 0 | 2:58:11 | 0 |
+| 50 minutes, none | 3:43:28 | 3 | 3:43:21 | 3 |
+
+Wax takes 4% to 8% of the honey. No stretch of 25 minutes passes with nothing to raise and nothing gained. With no chandlery she falls at 3:24:06 with 351 cells lost.
+
+**What the first 15 jelly buys** (plain, 25 minutes, breathers): ♂ ♀ ♃ 3:05:50, ♀ ☉ ♂ 3:16:56 (2:59:06 when the first reliquary's jelly buys a fourth), ♂ ♄ ☉ 3:51:19, ♀ ♃ ♄ 5:03:21, ♃ ♄ ☉ 5:04:28, none 8:15:11. The Armoury's is the one she asks for.
+
+**The scripted players** (`lilith-played.pace.test.ts`: 36 bees, ♀ ☉ ♂ at level 1, 25-minute sessions, no breathers). Both `todo`s are tests now.
+
+| Player | Falls | Cells lost | Of the honey, wax |
+|---|---|---|---|
+| Reference | 3:29:13 | 5 | 5.6% |
+| No chandlery | 5:29:24 | 394 | 0% |
+| Tends once | stands after 16 sessions | 52, never the Heart | 0% |
+| Adamant I | 4:08:03 | 3 | 3.6% |
+| Vigil I | 4:08:40 | 49 | 7.0% |
+| Ascesis I | 4:14:38 | 26 | 7.1% |
+
+**Retakes**, with only a first run's jelly spent (25 minutes, breathers): Propylaia 27:12 of 1:10:54, and 25:53 with no queue; Lilith 1:01:46 of 2:59:06. Under a first vow Propylaia takes 30:07 (Adamant) or 27:30 (Ascesis).
+
+**The new default priority**, plain player, before → after, on these numbers
+
+| | Propylaia | Lilith's own | Lost on Lilith |
+|---|---|---|---|
+| 25 minutes, breathers | 1:06:39 → 1:10:54 | 3:13:59 → 2:59:06 | 12 → 6 |
+| 25 minutes, none | 1:21:43 → 1:20:19 | 3:56:46 → 3:26:38 | 7 → 1 |
+| 50 minutes, breathers | 1:27:32 → 1:20:23 | 3:32:28 → 2:59:32 | 18 → 0 |
+
+Propylaia's numbers are untouched: with the deposits set, her report is the same line for line on seeds 0, 3 and 7, but for her bounty and the names of the powers.
+
+**Pace** (`npm run pace -- --hours 6`, seed 0, 50-minute sessions, before → after). No pin is re-recorded.
+
+| Shell | Falls at | Its own | From the imported start |
+|---|---|---|---|
+| Propylaia | 1:27:32 → **1:20:23** | the same | 1:20:01 → **1:17:13** |
+| Lilith | 3:56:21 → **4:19:55** | 2:28:49 → 2:59:32 | 3:42:59 → **4:04:10** |
+| Gamaliel | 7:11:37 → **5:43:20** | 3:15:16 → 1:23:25 | 5:32:22 → **4:41:59** |
+| Samael | 11:52:26 → **5:57:39** | 4:40:49 → 0:14:19 | 8:20:00 → **5:04:45** |
+
+**Found, for the tickets after**
+- **#481**: a hive that comes to Lilith and does not buy the Armoury's power stands at her first ring. The row says so; whether that is choice enough is the author's to say.
+- **#481**: an hour left untended early on Lilith lays 68% of its honey as wax and still loses 4 cells. Tended, it is 5%.
+- **#481**: in 25-minute sessions the plain player takes six cells and loses them back within ten minutes, all beside the first ring. The flicker check calls that a miss.
+- **#483**: Gamaliel holds less than Lilith at every depth, and falls in 0:40:59 in 25-minute sessions. The check that each shell holds harder than the last leaves that pair out until then, as a `todo` in `shells.test.ts`.
+- **After #483**: Samael falls in a quarter of an hour, and so do the two after her in 25-minute sessions. In 50-minute ones the hive takes no ground on A'arab Zaraq in its first 40 minutes.
+- **A shell marked by hand stays marked after she falls**, so after a retake the hive swarms to a fresh one of her until the mark is moved.
+- **The panel, from play** (1280×800 and 390×844): the first tending on Lilith has three free cells for four buildings, and a Chandlery that cannot be raised for want of a cell looks as if it wants honey. The Armoury's row does not point to its Queen power. Three of the five powers read `waits for the …` until a building is raised, so the Tree says little to who opens it first.
+
+### #500 The tending panel: raising a building leads
+
+From the author's play of Propylaia: the panel was cluttered, and the upgrade buttons should be its main focus. In that whole attempt the training queue was never used and every caste stayed on `All`, yet both stood on every building's row at the weight of the button that raises it.
+
+**Built**
+- **One row, two lines, an entry** (`Buildings.tsx`, `HoneyGroup.tsx`, `buildings.css`), read from what the hive has to what it can buy: the building with its level and what its caste makes, the caste's count, and the upgrade button. Six buildings take about 260 px at 1280×800 where they took 440, so the Dance floor's row (#485) has room.
+- **The upgrade button** (`Upgrade.tsx`): what the next level gains over its price, one size in one column down the panel, filled with honey while it can be paid. Not yet payable, a line of honey along its foot shows how much of the price is saved; it grows through a session.
+- **A caste's settings** open under its row by its count: the number wanted, the training queue, the next level in full. What is set there and is not the default shows on the row (`nurses · 1st`, `25 wanted`).
+- **The builders' priority** is in the builders' settings, and shows on the Lodge's row while it is not the default (`to the front`). It stood after the last building until the author saw it: they only ever set it to `buildings`.
+
+**Improvised**
+- **A comb that would lose honey for now is outlined, not filled**: while places stand free, the workers it asks are worth more at work. Its gain with every place taken is beside it.
+- **A next level that makes nothing more says the room it adds** (`+12 room`), and `+1 level` where it adds none.
+- **The rate a level brings the caste to**, and the bees that takes (`with 6 soldiers`), moved from the row to the settings and the button's name for a screen reader.
+- **`all is 16 now`** is a sentence in the settings: `All is 16 now: the front has work for no more`.
+- **Under 1152 px** the caste's mark says its name.
+
+**Measured: the three priorities.** The author sets `buildings` in every hive, as the strongest. It is. A plain player held to one priority up the ladder (seven habits in turn, no breathers), played time to each fall, seed 0:
+
+| Sessions | Priority | Propylaia | Lilith | Gamaliel | Samael |
+|---|---|---|---|---|---|
+| 25 min | deposits (the default then) | 1:22 | 3:57 | 3:40 | past 14 h in all |
+| 25 min | front | 1:18 | 3:31 | 3:35 | 5:23 |
+| 25 min | buildings | 1:21 | 2:37 | 2:32 | 4:11 |
+| 25 min | none counted ahead | 1:16 | 3:28 | 3:20 | 4:47 |
+| 50 min | deposits | 1:27 | 3:44 | 4:06 | past 14 h in all |
+| 50 min | buildings | 1:22 | 2:49 | 3:24 | 5:34 |
+| 50 min | none counted ahead | 1:23 | 3:21 | 3:27 | 4:40 |
+
+On Lilith's numbers before #480. Seed 1 says the same. `deposits` is slower than no priority at all from Lilith on. A new game's default went to `buildings` with Lilith's numbers (#480), since both move her time.
+
+**Propylaia's verdict** (#478): her numbers stand. She fell at 62:49 of play, in the third 25-minute session, under the target of about 1:20. The planner's seven myth lines are approved.
+
+### #483 The demons on the new rules, and Gamaliel's starting numbers
+
+**Built** (spec 09, **What is built**, has the rules as they stand)
+- **Bael** (`TUNING.demons.bael` 2 → 1), **Vepar** (a husk with every raid, `flown` in `husks.ts`), **Amdusias** (+2 while within 3 of the hive's ground, `rousedBy`) and **Raum** (three levels, never below one). Focalor and Vinea already played as the table has them.
+- **A class for each demon** (`DEMON_CLASS` in `classes.ts`), five turning strike and five magic, from Gamaliel on.
+- **Their Inspector lines and Grimoire pages**, and on a cell of her front left alone while others are struck, why: `passed over` or `waits`. The marks are as they were; a Vepar is no longer drawn faint outside a breather.
+- **Gamaliel's sites and the ground before her heart**, moved to suit her regions.
+- **Save version 42** (`gamaliel-migration.ts`), tested on a save written by version 41, of invented data.
+- **A scripted player of any shell** (`played.test-helper.ts`), taken out of Lilith's test, and Gamaliel's own (`gamaliel-played.pace.test.ts`).
+
+**Gamaliel's numbers** (`TUNING.played.gamaliel`)
+- **Hold** 4,500 × 1.3 a depth, her heart ×1.5, where it was 1,000 × 1.06. Above Lilith's at every depth.
+- **Raids** every 120 s at every alarm, one husk more each step, each taking 280 wax, ×1.18 a step; it was 420 s, ×0.94 a step, one more each three steps, 40 wax, ×1.13.
+- **Start** 36 bees and 780 honey, unchanged.
+
+**The plain player on them**, from a new game up the ladder, with breathers, seed 0. Her own time in focus, and the cells lost.
+
+| Session | Plain | No Shrine | No Armoury | No Chandlery | The 36 jelly never spent | ☽ and ♂ bought first |
+|---|---|---|---|---|---|---|
+| 15 min | 2:10, 1 | 2:53, 2 | 5:09, 1 | 2:50, 282 | 6:41, 219 | 2:23, 13 |
+| 18 | 2:16, 4 | 3:01, 2 | 5:43, 1 | 2:48, 215 | 6:44, 250 | 2:29, 13 |
+| 20 | 2:31, 1 | 3:14, 2 | 5:52, 2 | 3:06, 220 | 7:06, 185 | 2:36, 9 |
+| 25 | 2:39, 3 | 3:20, 2 | 6:42, 1 | 3:37, 284 | 7:15, 218 | 2:55, 12 |
+| 30 | 2:51, 5 | 3:45, 2 | 6:21, 2 | 3:30, 317 | 7:06, 169 | 3:00, 30 |
+| 33 | 3:12, 6 | 3:58, 2 | 7:14, 2 | 3:59, 330 | 7:38, 213 | 3:31, 26 |
+| 36 | 3:31, 8 | 4:23, 1 | 7:15, 2 | 4:17, 315 | 8:22, 277 | 3:38, 24 |
+| 40 | 3:21, 5 | 4:03, 2 | 7:11, 3 | 4:17, 264 | 7:37, 194 | 3:28, 32 |
+| 45 | 3:47, 5 | 4:18, 1 | 7:16, 2 | 4:27, 263 | 7:38, 203 | 3:51, 32 |
+| 50 | 3:45, 4 | 4:32, 1 | 7:03, 2 | 4:40, 392 | 8:04, 235 | 3:50, 33 |
+| **Mean** | **3:00, 4.2** | **3:45, 1.7** | **6:35, 1.8** | 3:45, 288 | 7:25, 216 | 3:10, 22 |
+
+- **Seeds** 3 and 11 give a mean of 3:07 and 2:59, each with 4.2 cells lost.
+- **With no breather** she falls at 3:46 on average (3:02 to 4:26), losing 1 to 6. A breather plays twice as fast, so with breathers a session of 25 minutes holds 35 of play.
+- **The start the author arrives with** (♀, ☉ and ♂ at level 1, 36 jelly) becomes the plain player's once the jelly is spent on the cheapest powers. In 25-minute sessions with no breather that hive takes 3:41:57 and loses 8 cells; with no Shrine 5:29:13; with no Armoury she stands after 15 sessions.
+- **One arm alone never does as well.** With no Shrine she costs three quarters of an hour more, and with no Armoury more than twice the time. No Shrine loses fewer cells, since it takes ground, and so rouses her, more slowly.
+- **An hour left untended** from the first tending costs 7, 0, 6, 6 and 3 cells (sessions of 15, 25, 33, 40 and 50 minutes), and the hive still ends the hour holding more than it began with, 14 to 24 cells where it had 4 to 9. She falls 6 to 43 minutes later for it, the most in 15-minute sessions. Left from 0:42 in, or later, it loses none. No building was stopped.
+- **The cells are lost early**, nearly all in the first two sessions. One goes each time in the rest of the session Lilith falls in, before anything is raised.
+- **Where a player has least to decide**: the Plain hollow, depths 11 to 16. It falls a cell a minute, some thirty cells in half an hour (about 1:38 to 2:05 in, in 25-minute sessions), between the arches, where the two arms part, and the long drip, where they must meet.
+
+**Improvised**
+- **Which class each demon has.** The spec asks for one each, hard one way.
+- **Bulwark before her heart, not Stone**: with Stone, no Shrine cost a quarter of an hour.
+- **A Vepar sends none where the raid strikes the same cell already**, as the played prototype had it.
+- **Two Amdusias are one**, by spec 02's rule on stacking.
+- **Raids no longer quicken with her alarm.** They grow by a husk a step and by what each takes.
+- **An older save's walls are kept by count**, or a hive in the middle of Gamaliel would open on bare ground.
+
+**Pace** (`npm run pace -- --hours 8`, seed 0, each shell's own time, before → after). No pin is re-recorded.
+
+| Shell | 25-minute sessions | 50-minute sessions | From the imported start |
+|---|---|---|---|
+| Propylaia | 1:10:54 → 1:11:15 | 1:20:23 → 1:21:04 | 1:17:13 → 1:16:53 |
+| Lilith | 2:59:06 → 2:58:45 | 3:16:59 → 3:15:31 | 2:51:11 → 2:50:59 |
+| Gamaliel | 0:42:00 → **2:39:33** | 1:05:58 → **past 3:43** | 0:28:39 → **2:37:15** |
+| Samael | 0:16:53 → 0:23:43 | 0:14:19 → not reached | 0:27:44 → 0:48:17 |
+| A'arab Zaraq | 0:19:48 → 0:20:33 | 0:45:30 → not reached | 0:51:00 → not reached |
+| Thagirion | 0:22:55 → 0:22:48 | 0:48:17 → not reached | 0:49:18 → not reached |
+
+Propylaia and Lilith move by Bael alone. First ground on Gamaliel comes at 0:06:41 in 25-minute sessions, and at 0:27:09 in 50-minute ones, where it was 0:23:42: she is met there with most of a session left and nothing raised. The target is ten minutes.
+
+**Found, for the tickets after**
+- **Lilith's scripted player is out of its band**, and was before this ticket: on #503 it takes 3:45:26 and loses 9 cells, where its test asks for 3:30 and 8; now 3:42:04 and 9. That test runs only with the pace set. The author has judged her numbers by play, so neither they nor the band is touched here.
+- **#487, #490**: Samael and the shells after her fall in under an hour each on derived numbers.
+- **#506**: the hollow above is where an ability would have most to give.
+- **Wax is a small part of the honey** on Gamaliel (0.7% for the scripted player), yet without a Chandlery the hive loses 288 cells: the building matters and its price hardly does.
+
+## The author's play of Lilith (#481, #503)
+
+**Played**: Lilith in 3:09 of focus. Her numbers stand. What the author asked for is in spec 09, **#503**, and in #504 to #507.
+
+**Built (#503)**: the price leads each upgrade button; a building's card counts down to its next bee (`one in 14 s` was the time each takes, and read as a stopped clock) or says why none comes; chandlers finish a wall before moving on; the game's first swarm is by hand.
+
+**Which of the plain player's times moved**: its first tending on Lilith comes after the session Propylaia falls in, not in it, so Lilith begins up to a session later. On Lilith alone, over ten session lengths from 15 to 50 minutes, she falls at 3:39 on average where she fell at 3:37. No pin is re-recorded (#490).
+
+**Built (#504, #505)**: royal jelly in the header; the Tree as the hive screen's other view; the front and her alarm on one line over the map; a deposit in its cell's corners; a struck cell's wear as one to three darts against its whole hold. The author chose the deposit and the struck cell from drawn options. Nothing in the simulation moves, so no time does.
+
+### #512 The session's line: still, sharp, and in the return report
+
+**Built**: `reportRun` and steps for places in `session-view.ts`; `FirstHalf.changes`; `ReportRun.tsx`; the pointing's `room` row; `room for 46 workers` and `ground full` in the Honey group, for `46 places free` and `all places`.
+
+**The bug**: a mark's place was its step's share of the time run so far, so it crept right within each second and sprang back 0.3 px at the next, on every mark, for the whole session; and a transform moved the line by half a pixel, which a screen at one pixel to a pixel draws as a grey edge on both sides. Seen in Chromium at 1× over four seconds before and after: none moves now.
+
+**Improvised**
+- **The marks of the shell that fell stay on the line** and point to no cell, since hers are not on the map.
+- **The run plays back over a second** as the report opens, and is whole at once with reduced motion.
+
+Nothing in the simulation moves, so no time does. No save version: the one new field may be absent.
+
+### #514 All the melissae, at her last ground
+
+**Built**: a caste in the training queue is wanted up to its room where `All` is set; out of it, `All` the melissae is never less than a sixteenth of the hive (`TUNING.magic.share`); leaving `All` for a number starts at the bees there are.
+
+**Why**: `All` was two for each cell of her front, whatever the hive. Her front narrows to two cells before her heart, where Bulwark turns 97% of strike, so a hive of 2,487 bees wanted four melissae. And pressing `All` set the number four, which sent 24 back to be workers.
+
+**Pace** (the plain player on Gamaliel with no practice and no breather, before → after, cells lost):
+
+| Sessions | Before | After |
+|---|---|---|
+| 15 min | 4:16, 4 lost | 3:41, 4 lost |
+| 25 min | 5:01, 7 lost | 4:14, 7 lost |
+| 40 min | 5:10, 14 lost | 4:33, 14 lost |
+| 50 min | 5:25, 21 lost | 5:09, 21 lost |
+| 25 min, 60 h of ☽ | 4:29, 21 lost | 3:43, 45 lost |
+
+An eighth was tried: 4:25 in 25-minute sessions, and 107 cells lost with 60 hours of ☽, whose Shrine then trains bees the front needs early. No pin is re-recorded (#490).
+
+### #531 A session is given to a planet
+
+**Built**: spec 10, part 1. The planner opens on the seven planets, what the chosen one means before what it gives; the player's own line for each; habits as labels, any number to a planet, moved at any time, and set, changed or cleared on a past session in the Almanac's history; the Almanac by planet, intentions with it. Re-attuning is out, with its rows on the Tree. The save is version 47. What the build settled is under **As built** in the spec.
+
+**Why**: the author does not want to pick a task's name but a meaningful thing to colour the time with, and the habit stood between the player and the planet (ADR 0037).
+
+**Pace**: the plain player gives its sessions to the seven in turn where it worked seven habits, and every fall to Thagirion's comes at the minute it did (1:18, 4:28, 7:24, 7:36, 8:22, 9:11). A player who focused on no habit gains ☉'s half again. No pin is re-recorded (#490).
+
+### #545 The shell's heart wakes its ground, and Buer reaches
+
+**Built**: the shell's heart as a black negative with a winding that turns into it while the hive plays; its unrest drawn as rings of woken ground out from the heart; Buer as a wheel with a leg in each cell it mends, on a pale disc. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: unrest was a number over the map and nothing on it, and Buer's five legs said nothing of what it does. The prototype is `prototypes/deeper-hive/heart-and-buer.html` on `prototype/deeper-hive`: void, whirl, waking ground and the two together for the heart; disc, reaching wheel and ripples for Buer.
+
+**Frames**: 60 a second on Samael and Golachab in play, before and after; the page's own work a frame goes from 9.6 to 9.7 ms and from 10.5 to 11.2 ms.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #547 A deposit is quiet until the hive is beside it
+
+**Built**: on the shell's ground a deposit's corners are a lighter tone of the shell's hue, and honey on a cell beside a held one; a reliquary's corners are quiet and lit the same way, its casket always pale. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the deposits were the only honey in the shell's ground, so they led the eye there, the more so once its ground woke dark (#545), and honey is the hive's side.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #550 Thorns where taking ground stirs the shell
+
+**Built**: a slim barbed line where the hive's nearest ground meets the cells a step nearer the heart, which snaps and grows again as it is crossed; what taking a cell does to unrest on its card and label. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the woken ground says how stirred the shell is, and nothing said which cell would stir it further, or which could be taken without. Drawn as thorns, a double line and a tripwire; the author chose the thorns, slimmer. Black ones were lost among the hive's black walls on a built-up front, so they are pale.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### Heroes after their first play, a swarm that lands working, and Samael's numbers
+
+**Built**: spec 09, After the first play with Heroes. Two abilities and both slots from the start; each upgrade says what it does and is bought and picked by itself; one page of the Heroes, not two; the stories in the third person; each building with work at level 1 as a swarm lands; Samael's own numbers, and stand-in holds past it; a way to start the game over with the focus kept.
+
+**Why**: the author took Samael in a couple of short sessions. No playtest had inflated the hive: Samael and every shell past it still held what was derived before the deeper hive, and fell to the plain player in 15 to 25 minutes each.
+
+**Pace** (the plain player, 25-minute sessions, seed 0, its own time, before → after): Propylaia 0:58 → 0:58, Lilith 2:46 → 2:45, Gamaliel 1:57 → 2:00, Samael 0:15 → 3:51. No pin is re-recorded (#490).
+
+### #552 The strike is a crosshair, #553 the thorns are the shell's own edge
+
+**Built**: six hairs closing on a struck cell in place of its three rings; the time left as one large count of seconds, always in the middle; what stands there faint behind it, never moved or shrunk; an edge's count in a corner of its own. The thorns cut out of the shell's cell instead of laid over the seam, the surge's notch squared, the grain stopped at the seam. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the cells busy with things making room for each other, and the thorns blunt and foreign to the map. Seconds rather than `M:SS`: one number is read faster than two.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #558 Rings round the large countdown
+
+**Built**: the three rings in place of #552's crosshair, at one set of places in every cell, under a deposit's corners; the time left as three characters at most, `760`, `40m`, `1h`.
+
+**Why**: the author played the crosshair and found it did not read; the large number did. A count of thousands on a slow strike was exact and not legible.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #555 Renown, #556 the panel led by the Hero, #557 the Tree as one figure
+
+**Built**: a Hero's tree bought with renown, which each Hero earns from the shells its hives banish; Keystone and the 50-minute Sanctuary on the longer cooldown; the Heroes' page and the panel's head drawn as cells sharing edges; the Front group out of the panel, its aim on the line over the map; Works in the panel, ghosted until the selected cell can have one; keys between the map, the panel and the Tree; the Tree as eleven cells with no gaps and no paths, and the Queen powers as a table. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: on the way through Gamaliel nearly the whole of one Hero could be bought, with the jelly the Queen powers need. The Front said what the line over the map says, the Works were hard to find, and the Tree was one of the weaker surfaces.
+
+The plain player has no Hero and builds no Work, so no time moves. The save is version 52.
+
+### #561 The winding spreads behind the ground
+
+**Built**: the winding off the woken cells and on the bare sheet behind them, reaching out with unrest, its arms opening as they go.
+
+**Why**: the author found it noise on the cells, and flavour rather than a reading: the dark ground already says how stirred the shell is. Its even spiral, drawn that far, read as the grooves of a record; one that opens reads as a pull toward the heart, with little of it near the front.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #563 Stop at the thorns, the Hero over its abilities, undiscovered shells
+
+**Built**: an order that keeps soldiers and melissae short of every cell whose taking raises unrest; the Hero's emblem larger than its slots at the panel's head, a slot that can be set off in honey, and the slot not had yet on the Hero's page only; one line for the shell chosen on the Tree whatever stands under it, and the shells past the next one undiscovered. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author wanted to gather for a push and could not hold the arms back. At the panel's head the Hero and its abilities were one size, and nothing said an ability could be set off. On the Tree the chosen shell's line was a hairline on some hues, and shells not reached looked like those that were.
+
+The plain player never sets the order, so no time moves. The save is version 53.
+
+### #564 The whirl keeps to the heart
+
+**Built**: the winding as a whirl round the heart, its arms thinning to points, over the cells beside the heart and on the sheet a few cells round; slower; the gaps between cells left open, not painted.
+
+**Why**: the author found it noise over the whole ground (#545) and a distraction behind it (#561), and right beside the heart. The dark ground carries unrest by itself.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #567 Two more abilities for each Hero, and where the hive is on the Tree
+
+**Built**: Breach and Riposte for the Warrior, Footings and Buttress for the Architect, Honeyflow and Lullaby for the Matriarch, each with its two upgrades; a tree's third, fourth and fifth abilities at 3, 4 and 5 renown; a band of honey round the shell the hive is on. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: with three abilities and two slots a Hero had one choice to make. The dot on the Tree did not say what it meant.
+
+**How**: a demon a Lullaby has asleep is marked on its cell of the map, where every demon's rule already looks, so no rule takes a word more. A free Work is marked on the Work. Both are optional in the save, which stays version 53. The Heroes' numbers have a file of their own (`src/engine/hero-tuning.ts`).
+
+### #569 The card as wide as the foot, and a weaker Breach
+
+**Built**: the Inspector's card across the whole foot of the map, in four groups; on the shell's cells the sum of what wears them, with its answer; the bees by caste in a table with their marks and places; walls as blocks that fill; the cells being worn listed while none is inspected; the planet row out, each planet's level in the session planner and the Almanac. Breach's upgrades weaker. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the card cut short exactly when a cell was busiest, its numbers there but not what they come to, and most of the foot empty on a large screen.
+
+**How**: the card's columns follow the foot's own width (`@container foot`), not the window's, since the panel beside it takes a share. Every cell of three hives was clicked through at eight sizes to see that nothing is cut.
+
+The plain player has no Hero, so no time moves, and the save is as it was: a Breach that has moved on is marked on its use, optional in version 53.
+
+### #571 The card's emblem in a cell, and the planets' levels on the hive screen
+
+**Built**: the emblem of the Inspector's card in a cell of its own in place of the coloured strip, the Hero's on the hive's cells; the seven planets' levels on the line over the card; the session's planet's level filling in the header while it runs. The rules are in spec 09 and `DESIGN.md`.
+
+**Why**: the author found the sigils cut at their edges and small. They were drawn in a box exactly their own size, so half of each stroke at the edge was lost. With the planet row gone (#569) no level was on the screen where the time that earns it is spent.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #573 The card reads the Heart until a cell is selected, and the level is a hairline under the plan
+
+**Built**: with no cell inspected the card reads the Heart, in place of the list of cells being worn, which is gone. The way to the session's planet's next level is a hairline under the plan in the header. The Heart's card offers no beeline, which it never could draw.
+
+**Why**: the author read the list as random text, and wanted the level stacked under the planet's name.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #575 The Heart's Queen powers beside its emblem
+
+**Built**: the Queen powers in the left column of the Heart's card, under the heading. The card's rows are never less than they hold.
+
+**Why**: in the card's two-column layout, on a small desktop window, a long list of powers ran over the bees under it. The row between them could shrink below its own text, so the card neither grew nor scrolled. The earlier check looked for text cut off, not for text over text.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #577 Auto-swarm as a switch, off at first, and the swarm and the Hero chosen on the Tree
+
+**Built**: auto-swarm, a setting of its own, off until turned on, in place of marking no shell; the top of the Tree, which reads this hive and the next across and holds auto-swarm and `Swarm`; the three Heroes as cells on the Tree; the header's word that auto-swarm is on. The tending panel holds nothing of the swarm. The Works' row looks different in each of its four states. The card's bars move with the clock, and the header's figures stand still as they tick. The rules are in spec 09.
+
+**Why**: the author wanted the swarm out of the tending panel, the Hero chosen in sight on the Tree, and no doubt about whether the hive would leave by itself or what was locked for which hive. The bars moved once a second because they read the state, which steps once a second, and not what lies between two steps. The header shifted because a figure written with an exponent dropped its last zero, and its place was narrower than its longest run.
+
+**How**: the header's places were measured with the longest figures at nine window sizes: nothing beside the honey moves, but on a phone. The panel was measured full at the same sizes. To fit at 720 px of height the air over each group and between rows gives way first.
+
+No time moves: the pace runner's plain player turns auto-swarm on as it takes the first swarm by hand. The save is version 54.
+
+### #579 This hive on the panel's head, the swarm at the Tree's foot with a sheet, and Works picked up and set down
+
+**Built**: the head of the tending panel as the Hero against the shell, with the Hero abilities under them; the chosen Hero's portrait on the Tree, any of the three shown in every mode; the Tree's foot, always in view, with the next hive, auto-swarm and `Swarm`; the sheet that confirms a swarm and lists what the hive earned (`attemptEarned`); Works picked up in the panel and set down on the map. The rules are in spec 09.
+
+**Why**: the author wanted the swarm to be the Tree's main action, with its rewards shown; the current hive told on the panel, like a versus screen; and reached for a Work first and its cell second. In a session a press on another Hero did nothing, so it couldn't be looked at.
+
+**How**: the panel was measured full at nine window sizes and needs no scrolling from 1280×720. Its head gives way to a short window before its rows do. The royal jelly is still paid as it is earned, so a hive that stays after the fall may spend it; the sheet only tells it.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #580 A limit on unrest, and its marks over the map
+
+**Built**: the order to stop at the thorns is a limit on unrest (`orders.limit`): none, the thorns, or a number to go up to. The unrest over the map is drawn as three marks with their numbers (`src/ui/unrestArt.tsx`), its surge a ring that fills.
+
+**Why**: the author wanted to say how high unrest may go, not only that it go no higher, and to read it by a symbol, a ring and an attack mark in place of a sentence.
+
+**How**: `pastThorns` takes the limit and bars each cell whose taking would raise unrest past it, or past where it is if that is higher. The line over the map was measured with a long front's word: the front and the unrest now stand one over the other up to 1360 px, and under the aim up to 1024 px, for the new control needs the room.
+
+No time moves: the pace runner's plain player sets no limit. The save is version 55; a hive that stopped at the thorns still does.
+
+### #583, #584 The Works beside the map, and the Queen's sheet
+
+**Built**: the Works moved from the tending panel to a rail at the map's left edge, read on the card under the map; a Work taken down from its cell's card, or by a right click, `x` or `Delete` once confirmed; on the Tree a row for each ability of the Hero shown, and the Queen's place with the sheet her powers are bought on.
+
+**Why**: the author found recycling a Work felt bad, going from its cell to the panel and back, and wanted what each ability does on the Tree, with the Queen powers' table out of its way.
+
+**How**: the rail takes 3.5rem of the map's width, which the shells played so far don't need: their fit is set by the map's height. The room the Works left in the panel goes to its rows on a short window. The card's own control doesn't ask, for it names the Work and is never pressed by a slip of the mouse on the map.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #586, #587 The next hive planned at any time, the sphere powers on a sheet, and honey and royal jelly drawn
+
+**Built**: marking a shell and taking a vow in focus and breathers; the vows as rows with icons, figures and `−`/`+`; the Tree's header; the sheet that lists every sphere power and achievement, active or with what it needs; a way in to the Queen's sheet that doesn't look like a price; symbols for honey and royal jelly; and the Lodge's level for the next Work on the Works' rail.
+
+**Why**: the author wanted to plan the next hive while this one plays, and found the vows, and what the ladder gives for good, hard to read.
+
+**How**: `permits` lets `mark`, `takeVow` and `setAsideVow` through in every mode: they write only what the next swarm reads. `vowReadout` reads the vows on any shell, `regnumReadout` gives Regnum's steps in place of its line, and `achievementRows` lists those not held too.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #589 The Tree in one view, the next bounty at its foot, and a bee drawn
+
+**Built**: the next hive's Hero and auto-swarm changed in every mode; the next bounty at the Tree's foot; the sphere powers' way in under the figure, the abilities side by side, and steps for a shorter window, so nothing scrolls from 1280 × 720 up; symbols after their numbers, smaller in the top strip; a bee for the bee count and for a comb's price; the three in the return report.
+
+**Why**: the author's notes on #586 and #587, and that a session shouldn't have to be ended to turn auto-swarm on or off.
+
+**How**: measured at ten window sizes on three saves. `permits` lets `planHero` and `setAutoSwarm` through; the Hero of the hive under way still waits.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #591 The Tree on small windows, and a simpler foot
+
+**Why**: the author's play of #589 in a small desktop window: the page scrolled past its end, the foot ran over itself, and the line over the Tree was about the map.
+
+**How**: words kept for a screen reader are placed absolutely, and in the Tree's scroller they were placed in the page, which they lengthened by the scroller's whole overflow; the scroller and the screen now hold them, and `sheet.test.ts` keeps it so. Measured at 21 window sizes on four saves for the page's own scroll, anything in the foot over anything else, and any name cut.
+
+Nothing in the simulation moves, so no time does, and the save is as it was.
+
+### #593, #594 Plainer symbols, Regnum in plain words, and a session played back
+
+**Built**: honey, royal jelly and bees drawn as one shape each; seats for a cell on the auto-swarm switch; the sphere powers' sheet in shorter words; a small map on the return report that plays the session back with its line, and the whole hive on the swarm's sheet and on the report of the session the shell fell in.
+
+**Why**: the author chose among five sets of symbols, found Regnum's text hard to read, and asked for a timelapse of the session and of the hive.
+
+**How**: nothing is recorded for a playback but the changes the hive already kept, each with its step and cell: the ground at the start is the ground at the end with each undone. Two things were missing. The hive kept 240 changes and one on Gamaliel had 407, so it keeps 1500; and a hive that swarms by itself is cleared, so the session's first half keeps its ground and earlier changes. A card may now be taller than the window: it opens at its top and its buttons stay in view.
+
+Nothing in the simulation moves, so no time does. The save stays at version 55: what is added may be absent.
+
+### #596, #597 Plan, two more Works for the Architect, and marks that don't clash
+
+**Built**: the Tree's view called `Plan` on screen; the auto-swarm switch as a slot its cell fits; two Works more for the Architect in place of faster building; combs counted out on their deposit's corners, a Granary as a band joining them, the other Works in ink at the head of their cell; and the card's controls under its heading where both don't fit.
+
+**Why**: the author found combs and Works running into the bees, and the Architect's faster building worth nothing: on Gamaliel three Works take the builders about half an hour of a hive of five.
+
+**How**: `stacks.ts` gives a post's bees a third place to stand, under a Work, beside the middle and beside a mark. Nothing on a cell is drawn in the middle but bees, a demon, a heart or a pennant.
+
+The plain player leads with no Hero, so no time moves, and the save is as it was.
+
+## 598: the shells' names
+
+**Built**: twelve names (`src/engine/shells.ts`), a line for what each is, eleven emblems (`src/ui/sigils.ts`) and eleven hues. `within` and `afresh` in `shell-words.ts` say the Gate's name inside a sentence.
+
+**Kept**: every id, and the Grimoire's entry ids, which a save keeps and which are still the old names. `shellOfConcept` goes from one to its shell.
+
+## 601: Onager, Obelisk and Moving day
+
+**Built**: `thrownOn` and `magicOn` in `work-rules.ts`, read by the strike plan (`strike.ts`); `movedUp`, called as ground is taken. An Onager's throw is an edge of the plan like any other, from a cell two away, so the sums on a card and the stall's reckoning read it without knowing. The map writes no count on one, and points an arrow the whole way.
+
+**Went**: the Yard, the Rampart and Raising day, with `hero.own`. The save is at version 56.
+
+## 602: a second hive, and auto-swarm gone
+
+**Built**: the slot, the hive at rest and the two ways of swapping (`src/engine/second-hive.ts`); the place at the foot of Plan, its sheet and the button over the map (`src/ui/SecondHive.tsx`); a swarm, a mark and a Hero that keep clear of the other hive.
+
+**Why**: the author wanted the rest of a session kept after a heart falls, but not a hive that leaves by itself.
+
+**How**: the state still holds one hive, the one playing, so nothing that reads it changed. A hive at rest is the part of the state that is a hive's own (`atRest`), and swapping exchanges the two (`playing`). A play stops at the heart's fall, as it did, and now at the last cell too; the other hive plays what is left. A session's first half was already kept for a hive that swarmed by itself, and is the first hive's now. Cooldowns are run down by the focus each hive played.
+
+**The pace**: the plain player's attempts end at its swarm, in the tending after the fall, so each is longer by what was left of that session. Recorded again at #490. The save is at version 57.
+
+## 605, 606: both hives in sight
+
+**Built**: a hive as a split cell (`src/ui/HiveCell.tsx`); both on the line over the map, and the sheet of the two (`src/ui/SecondHive.tsx`); the slot on the Queen's sheet; Plan turned to the second hive; and the word that the hive has moved (`src/ui/Moved.tsx`).
+
+**How**: Plan reads the second hive from `planningSecond`, the state with the first hive at rest already, so its shell and Hero are refused by the rules that refuse them for any hive at rest, and what is chosen is sent to the state itself. The shell it would begin on is marked as Plan turns to it, so the vows answer for the same shell the page shows. `tookOver` reads the takeover from the session's first half, which the save keeps, so it is told after a reload too.
+
+**Drawn and not taken**: the cell split along a diagonal, whose emblems were cut by its edges, and one of two half emblems, which could not be told at the line's size. A picker over the map's corner was measured on every shell: neither corner at the right is free on all of them, and Acherontia fills both at 1440×900.
+
+## 608: vows that resist
+
+**Built**: `boundQueen` in `vows.ts`, the Queen's levels as the vows leave them, read wherever a power acts on the hive (`levers.ts`, `play.ts`, `hive.ts`); `vowPays` and `vowBounty`, what each level pays; and what a vow takes, in its row (`vow-taking.ts`, `Vows.tsx`).
+
+**Tried**: more hold on every cell. Even × 256 took Braula only from 29 minutes to 91, because the powers grow by powers of three. Giving up a third of the levels at each step made III impossible; a quarter gives 49, 109 and 322 minutes.
+
+**Note**: what an old defeat under a vow paid is worked out, not kept, so where it is shown again it reads by the new shares. The royal jelly held is as it was. A hive already bound feels the change at once.
+
+## 609: a colour for each Hero
+
+**Built**: two tokens, `hero-warrior` and `hero-matriarch` (the Architect's is honey), set by `data-hero` in `hero-art.css`; the portrait on a hive's cell (`HiveCell.tsx`).
+
+**Drawn and not taken**: the emblem on each colour, portraits all on honey, a portrait filling the whole cell, and a rose for the Matriarch, which is too near the Warrior's red.
+
+## 611: each hive keeps its slot
+
+**Built**: `second.slot`, the slot of the hive that plays, turned over at every swap; the line over the map and the sheet of the two read it (`SecondHive.tsx`). The save is at version 58. Which of two hives began first was never kept, so an older save has them in the Heroes' order.
+
+## 613, 614: numbers in letters, and a still strip
+
+**Built**: `Numbers` and `writeNumbers` in `num.ts`, set by `App` from the player's setting before anything is drawn, so `fmt`'s callers are as they were; the setting (`Settings.tsx`); `long` on the ledger, and the bees' second slot (`strip.css`). The save is at version 59. #616 took the letters on to a decillion and made them a new game's.
+
+**Measured**: honey's slot had 30 px it never used at any width, and they went to the bees.
+
+## 485: pollen, scouts and the Dance floor
+
+**Built**: `pollen.ts` (where it lies, where scouts fly, what they bring and what a cell wins), the seventh lever and its caste, Acherontia's regions and pollen in `formations.ts`, the flower (`pollenArt.tsx`), and the scouts wherever a caste is drawn or counted. The save is at version 60.
+
+**Tried**: the scouts on the other castes' lever. With ground that grows and a building at level 27, pollen came in tens of thousands against prices of 10, 40 and 160.
+
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 516 → 511 minutes. No pin is re-recorded (#490).
+
+**Changed beside it**: Mercury's orange is a little darker (`#d9671e`), so a scout's bar stands 3:1 off the light sheet; and the Works beside the map keep over the session's line in a short window.
+
+## 486: the first abilities, and the spheres that let a building have both
+
+**Built**: the pairs (`ability-state.ts`, `ability-tuning.ts`), what each changes (`ability-rules.ts`), the offers and the taking (`abilities.ts`), the panel (`Abilities.tsx`, `abilities.css`, `abilityWords.ts`), the seven rows on the Sphere powers sheet. The save is at version 61.
+
+**How it comes out**, if it does: the abilities lay their changes over the Hero's in one set (`Acting`, now `acting.ts`), which `play` and every readout already took. Emptying `CHANGES` stops all of them; without them the fields after `unhealed` in `Acting`, the files above and the `abilities` field of a hive go.
+
+**Pace** (the plain player, its own time on Acherontia with the powers of a first arrival, 25-minute sessions): 511 → 331 minutes. *(Those powers were a level or two short of what its climb has bought by then: with them, 211 → 155, #489.)* Shells before Acherontia do not move. No pin is re-recorded (#490).
+
+**Changed beside it**: what husks that die on wax cost the shell is `answered.ts`'s, a Riposte's too. "Scaffolding" is a word again, for the Lodge's ability alone (`src/words.test.ts`).
+
+## 621, 622: what flies crosses gaps, and the early shells' numbers
+
+**Built**: `flight` beside `distance` in `map.ts`, read by magic, Works, scouts, husks and demons; the cap in `fullShellHold`; new rows for the first four shells in `TUNING.played`. No change to the save.
+
+**Pace** (the plain player from a new game, 25-minute sessions, each shell's own time): The Gate 0:59 → 1:11, Galleria 2:28 → 3:09, Braula 1:41 → 3:04, Acherontia 2:27 → 4:47. No pin is re-recorded (#490).
+
+**Found**: tests that met Galleria with no power on the Armoury stood on ground that now recovers faster than it is struck. They are given what a hive arrives with (`armed`).
+
+## 623: one vow, in rising levels
+
+**Built**: the rules (`vows.ts`), the shell as a vow leaves it (`underVow` in `shells.ts`, so every rule that reads a shell follows), the demons that come back (`returning.ts`), the taking and the readout (`vow-taking.ts`), the panel (`Vows.tsx`, `vowWords.ts`), and four more demon sites on the Gate and Galleria. The three vows went, with what they took from the Queen powers. The save is at version 62 (`one-vow-migration.ts`).
+
+**Tried**: holding at half, and at a third, of the shell so many places up. It took 5 to 15% off the time, as a hive's levers grow by the same steps the holds do, so a level holds in full.
+
+**Pace**: no first attempt changes. The tables are in spec 09. The levels above IV are measured over shells not tuned yet (#489). No pin is re-recorded (#490).
+
+## 489: the ground, pollen and numbers of the shells from Merops to Mellivora
+
+**Built**: regions and pollen for the four in `formations.ts`, with Guarded ground drawn as `g`; Aethina and Philanthus drawn again as open ground; their numbers, start and raids in `TUNING.played`; Choronzon's formation and the supernal shells' moved to `formations-abyss.ts` for the file limit. `groundOf` knows the two old formations by their count of cells and heart, so a hive under way plays on; no change to the save. The review sheet (`scripts/formations-sheet.ts`) draws a classed formation in the map's own grain, with its pollen and its first demons.
+
+**Tried**: a higher base hold with a gentler climb, which shortens nothing but the start. On open ground a gentle climb falls in two to four hours, since the whole width goes at once.
+
+**Found**: tuning from a save with its Queen powers set by hand misjudges a shell, since a power's level is × 3 on its lever and a level fewer of each about triples the time. The four are tuned from the arrivals of one climb from a new game.
+
+**Pace** (the plain player climbing from a new game, 25-minute sessions): Merops 7.9 hours of its own, Aethina 10.4, Philanthus 13.3, Mellivora 16.7, where they took 2.9, 3.3, 5.4 and 6.7. Shells before Merops do not move. No pin is re-recorded (#490).
+
+## 490: the ladder on the deeper hive, and to master
+
+**Built**: raids that begin gently and climb steeply on Lilith, Gamaliel and the four from A'arab Zaraq; Golachab's climb eased; the pace pins recorded again (`run.pace.test.ts`, `lilith-played.pace.test.ts`, `gamaliel-played.pace.test.ts`, `PINNED_FALLS`).
+
+**Found by the pins**:
+
+- **The first cells of a late shell flickered for an hour.** A husk took so much wax from the first surge that a new hive lost its first cell every six minutes, 20 to 37 times a shell. The author never met it, as Samael had none. A low first price and a steep one as unrest climbs takes nothing at first and as much later: no fall moved by more than minutes.
+- **Golachab stood flat for 3.3 hours**, over the hard check, in 50-minute sessions.
+- **A Gamaliel player with no Armoury wins now**, in 5:40 against 4:31 with both arms. It is left for the author to judge (#626).
+
+**Final numbers** (`TUNING.played`):
+
+| What | Value | Was |
+|---|---|---|
+| Lilith, a husk takes | 50 × 1.25 a step | 70 × 1.2 |
+| Gamaliel, a husk takes | 200 × 1.3 | 450 × 1.2 |
+| A'arab Zaraq, a husk takes | 60,000 × 1.9 | 300,000 × 1.3 |
+| Thagirion, a husk takes | 500,000 × 2.1 | 50,000,000 × 1.3 |
+| Golachab, a husk takes | 20,000,000 × 2.2 | 2 billion × 1.3 |
+| Gha'agsheblah, a husk takes | 100,000,000 × 1.9 | 20 billion × 1.3 |
+| Golachab, hold a depth | × 7.4 | × 8.2 |
+
+**Tried**: steps of 2.7 and 3.2, which took hundreds of cells back late in A'arab Zaraq and Thagirion. Golachab at × 7.6 stood flat for 2.9 hours, × 7.4 for 2.6, × 7.2 for 2.5.
+
+**Pace**: `docs/design/progression-map.md`, As re-derived. The bands past Lilith move 44 minutes later with its pin. Met through Gha'agsheblah; Choronzon and past it are stand-ins, and their misses wait for #451.
+
+**Scan method**: `npm run pace -- --seed 0 --hours 48 --override played.golachab.holds.growth=<n>`; the raids from each shell's arrival on one climb. No CI grid was run. Seed 0 through Shell 11 takes 6 to 10 minutes now, where it took two to three hours.

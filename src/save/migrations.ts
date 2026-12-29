@@ -1,15 +1,39 @@
-import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, isVowId, layOut, NO_QUEEN, QUEEN_POWERS, shellById, type Deeds, type GameState, type Orders, type Queen } from '../engine/engine';
+import { begin, bounty, carriedDeedsOn, carriedOn, CONCEPTS, FLAGGED, groundOf, heartOf, initialState, isPlanet, isShellId, layOut, shellById, type Deeds, type GameState, type Orders } from '../engine/engine';
 import { D } from '../engine/num';
 import { encode } from './codec';
+import { OLD_AIM_ENTRY, withAim, withOnlyUsable } from './aim-migration';
+import { OLD_BEELINE_ENTRY, withBeeline } from './beeline-migration';
+import { envelopeSeed } from './envelope-seed';
+import { withCells } from './cells-migration';
+import { withCombs } from './combs-migration';
+import { OLD_DEMON_ENTRY, withDemons, withWoken } from './demons-migration';
+import { withoutCutLayers } from './cut-migration';
+import { withLevers } from './lever-migration';
+import { withPropylaia } from './propylaia-migration';
+import { withPowers } from './queen-migration';
+import { withScout } from './scout-migration';
+import { isOldVows, withVigil } from './vigil-migration';
+import { withDemonRules } from './gamaliel-migration';
+import { withHeart, withQueue } from './heart-migration';
+import { withMagic } from './magic-migration';
+import { withPollen } from './pollen-migration';
+import { withPlanets } from './planet-migration';
+import { withHeroes, withRenown, withUpgrades } from './hero-migration';
+import { withHalt } from './halt-migration';
+import { withAutoSwarm } from './auto-swarm-migration';
+import { withKeptSlots, withSecondSlot } from './second-hive-migration';
+import { withLimit } from './limit-migration';
+import { withMovingDay } from './moving-day-migration';
+import { withOrders, withReportCounts } from './early-migrations';
+import { withAbilitiesTaken } from './abilities-migration';
+import { withOneVow } from './one-vow-migration';
+import { withWaxLaid } from './wax-migration';
+import { withSurges } from './shell-words-migration';
+import { withWorks } from './works-migration';
 import { deedsFit, isPlain } from './shape';
 
 /**
- * The save's envelope and how an older one is brought up to the current
- * version: the migrations, one per version.
- */
-
-/**
- * What is written to storage and exported, as JSON. `format` tells the
+ * The save's envelope and how an older one is brought up to the current version: the migrations, one per version. What is written to storage and exported, as JSON. `format` tells the
  * rewrite's saves from the game as built's, whose envelopes had none (ADR
  * 0017). `state` is the GameState with every `Num` replaced by
  * `{ "$num": [sign, layer, mag] }`. `revision` rises by one with every write,
@@ -28,7 +52,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 62;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -38,21 +62,17 @@ export const SAVE_VERSION = 25;
  */
 export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> = {
   // 2 brings the map (spec 02): a fresh Lilith, seeded from the envelope.
-  1: (blob) => ({
-    ...blob,
-    version: 2,
+  1: (blob) => ({ ...blob, version: 2,
     state: isPlain(blob.state) ? { ...blob.state, map: encode(layOut(envelopeSeed(blob.savedAt, blob.revision), LILITH)) } : blob.state,
   }),
   // 3 brings the hive's life (spec 02, The simulation): a fresh brood, nothing carried; the tally is version 20's.
   2: (blob) => ({
-    ...blob,
-    version: 3,
+    ...blob, version: 3,
     state: isPlain(blob.state) ? { ...blob.state, hive: (({ tally: _, ...hive }) => hive)(initialState().hive) } : blob.state,
   }),
   // 4 brings the front's word (spec 02): nothing played yet, no ground gained or lost.
   3: (blob) => ({
-    ...blob,
-    version: 4,
+    ...blob, version: 4,
     state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, played: 0, gained: null, lost: null } } : blob.state,
   }),
   // 5 brings the return report (spec 03): the ground taken and lost so far, Lilith's fall, and no start kept for a session or report under way.
@@ -63,13 +83,12 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   6: (blob) => ({ ...blob, version: 7, state: withOrders(blob.state) }),
   // 8 brings strength (spec 05): no levels of any kind, no allowance points bought. A literal, as version 8 wrote it. A report owed is untouched: it reads no strength.
   7: (blob) => ({
-    ...blob,
-    version: 8,
+    ...blob, version: 8,
     state: isPlain(blob.state) ? { ...blob.state, strength: { levels: { brood: 0, stingers: 0, wax: 0 }, points: 0 } } : blob.state,
   }),
   // 9 brings the ladder (spec 06): every older save attempts Lilith, the only shell before it, bound to no vows; her fall, if she has fallen, is recorded and paid.
   8: (blob) => ({ ...blob, version: 9, state: withLadder(blob.state) }),
-  // 10 brings the carried plate (spec 07): owed if the save's planet time already grants an option, else never. Planet time of the wrong shape is passed on for the shape check to reject.
+  // 10 brings the carried plate (spec 07): owed if the save's planet time already reaches a planet level, else never. Planet time of the wrong shape is passed on for the shape check to reject.
   9: (blob) => ({ ...blob, version: 10, state: withCarried(blob.state) }),
   // 11 brings the spur, the nectary and the nurse (spec 07): none of either kind deployed or lost, in the hive's counts by kind and a return report's start's, and a nurse share of 0 with no nurses hatched. Shapes that don't fit are passed on for the shape check to reject.
   10: (blob) => ({ ...blob, version: 11, state: withNurses(withNewKindCounts(blob.state)) }),
@@ -97,35 +116,86 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   23: (blob) => ({ ...blob, version: 24, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, changes: [] } } : blob.state }),
   // 25 keeps each change's cell, for a pip on the session's line to point to it (#400): the changes kept before it keep no cell, drawn but not pointed to.
   24: (blob) => ({ ...blob, version: 25 }),
+  // 26 makes the comb a deposit's own build-up and names the allowance propolis (spec 04, Combs and propolis; #442).
+  25: (blob) => ({ ...blob, version: 26, state: withCombs(blob.state) }),
+  // 27 retires the pause between attempts and plans the next in tending (spec 06, Between shells; #443): a save in it swarms on load to the shell it had chosen.
+  26: (blob) => ({ ...blob, version: 27, state: withScout(blob.state) }),
+  // 28 takes every vow at a level and reads Unwalled as Vigil I (spec 06, Vows in levels; #444).
+  27: (blob) => ({ ...blob, version: 28, state: withVigil(blob.state) }),
+  // 29 brings the talismans (#445): none placed before it, every planet's points in hand.
+  28: (blob) => ({ ...blob, version: 29, state: isPlain(blob.state) ? { ...blob.state, talismans: [] } : blob.state }),
+  // 30 keeps the propolis each building or site was placed for, a further copy of a kind costing more (spec 04, Late buildings; #447): every one before it holds its kind's, as it was placed for.
+  29: (blob) => ({ ...blob, version: 30, state: isPlain(blob.state) ? { ...blob.state, propolisHeld: isPlain(blob.state.propolisHeld) ? blob.state.propolisHeld : {} } : blob.state }),
+  // 31 brings Somnium's pick and Regnum's cells (#448): no blessing picked before it, and the attempt under way begun on none. The virtues themselves are derived, never saved.
+  30: (blob) => ({ ...blob, version: 31, state: isPlain(blob.state) ? { ...blob.state, somnium: Array.isArray(blob.state.somnium) ? blob.state.somnium : [], regnum: Array.isArray(blob.state.regnum) ? blob.state.regnum : [] } : blob.state }),
+  // 32 brings Teth's soldiers (#449): none hatched before it. Whether a path is open is derived, never saved.
+  31: (blob) => ({ ...blob, version: 32, state: isPlain(blob.state) && isPlain(blob.state.hive) ? { ...blob.state, hive: { ...blob.state.hive, sworn: typeof blob.state.hive.sworn === 'number' ? blob.state.hive.sworn : 0 } } : blob.state }),
+  // 33 brings the demons' names (#454): the Grimoire's entry for them read under its old name is its Demon entry (`withDemons`).
+  32: (blob) => ({ ...blob, version: 33, state: withDemons(blob.state) }),
+  // 34 replaces the rally marker with the beeline (spec 04, The beeline; #455): a marker set is a beeline of that one cell (`withBeeline`).
+  33: (blob) => ({ ...blob, version: 34, state: withBeeline(blob.state) }),
+  // 35 keeps the demons an attempt has woken (spec 02, Demons): none before (`withWoken`).
+  34: (blob) => ({ ...blob, version: 35, state: withWoken(blob.state) }),
+  // 36 drops what the deeper hive cuts, and pays back the jelly Temenos cost (spec 09; #474).
+  35: (blob) => ({ ...blob, version: 36, state: withoutCutLayers(blob.state) }),
+  // 37 starts the hive afresh on the shell it was attacking, on the seven levers (spec 09, Saves; #475).
+  36: (blob) => ({ ...blob, version: 37, state: withLevers(blob.state) }),
+  // 38 lets cells rise without end and brings the builders' priority (spec 09, Cells; #476).
+  37: (blob) => ({ ...blob, version: 38, state: withCells(blob.state) }),
+  // 39 brings her surges and the chandlers who lay the wax, and takes out scaffolds and the walls to keep (spec 09, Push back; #479).
+  38: (blob) => ({ ...blob, version: 39, state: withWaxLaid(blob.state) }),
+  // 40 brings the Shrine and the melissae, and Gamaliel's own holds and surges (spec 09, The two arms; #482).
+  39: (blob) => ({ ...blob, version: 40, state: withMagic(blob.state) }),
+  // 41 brings a Queen power a lever and pays back what the old ones cost, and marks the shell it scouted (spec 09, What lasts; #480).
+  40: (blob) => ({ ...blob, version: 41, state: withPowers(blob.state) }),
+  // 42 brings Gamaliel's own holds and surges, and a Vepar that sends with her surges (spec 09, Demons; #483).
+  41: (blob) => ({ ...blob, version: 42, state: withDemonRules(blob.state) }),
+  // 43 takes the buildings off the map, into the Heart (ADR 0036; #520).
+  42: (blob) => ({ ...blob, version: 43, state: withHeart(blob.state) }),
+  // 44 makes the training queue a list of the next bees, in place of a rank of the castes (#521).
+  43: (blob) => ({ ...blob, version: 44, state: withQueue(blob.state) }),
+  // 45 brings the hive screen's single keys, on, as a new game has them (#524).
+  44: (blob) => ({ ...blob, version: 45, state: isPlain(blob.state) ? { ...blob.state, keys: true } : blob.state }),
+  // 46 brings the Works (spec 09, Works; #536): none on any cell, and none counted.
+  45: (blob) => ({ ...blob, version: 46, state: withWorks(blob.state) }),
+  // 47 gives a session to a planet, with a habit as its label (ADR 0037; #531).
+  46: (blob) => ({ ...blob, version: 47, state: withPlanets(blob.state) }),
+  // 48 names a shell's raids its surges, in the counts and the Grimoire's pages read (spec 10, The shells' words; #532).
+  47: (blob) => ({ ...blob, version: 48, state: withSurges(blob.state) }),
+  // 49 brings the Heroes (spec 09, Heroes; #537): none leads the hive under way.
+  48: (blob) => ({ ...blob, version: 49, state: isPlain(blob.state) ? { ...blob.state, hero: null } : blob.state }),
+  // 50 keeps the Heroes won and their trees (#538): one that leads the hive under way counts as picked.
+  49: (blob) => ({ ...blob, version: 50, state: withHeroes(blob.state) }),
+  // 51 starts each Hero with two abilities, and buys each upgrade by itself.
+  50: (blob) => ({ ...blob, version: 51, state: withUpgrades(blob.state) }),
+  // 52 grows a Hero with its own renown (#555): the jelly its tree cost comes back.
+  51: (blob) => ({ ...blob, version: 52, state: withRenown(blob.state) }),
+  // 53 adds the order to stop at the thorns, which no hive had been given.
+  52: (blob) => ({ ...blob, version: 53, state: withHalt(blob.state) }),
+  // 54 makes auto-swarm its own setting, off, with a shell always marked (#577).
+  53: (blob) => ({ ...blob, version: 54, state: withAutoSwarm(blob.state) }),
+  // 55 makes the stop at the thorns a limit on unrest, which may be a number (#580).
+  54: (blob) => ({ ...blob, version: 55, state: withLimit(blob.state) }),
+  // 56 takes down the Yard and the Rampart, and makes Raising day Moving day (#601).
+  55: (blob) => ({ ...blob, version: 56, state: withMovingDay(blob.state) }),
+  // 57 drops auto-swarm for the second hive's slot, not bought (#602).
+  56: (blob) => ({ ...blob, version: 57, state: withSecondSlot(blob.state) }),
+  // 58 has each of two hives keep its slot (#611).
+  57: (blob) => ({ ...blob, version: 58, state: withKeptSlots(blob.state) }),
+  // 59 brings the way numbers are written (#613): an older save takes the letters, as a new game does (#616).
+  58: (blob) => ({ ...blob, version: 59, state: isPlain(blob.state) ? { ...blob.state, numbers: 'letters' } : blob.state }),
+  // 60 brings pollen, the Dance floor and its scouts (#485).
+  59: (blob) => ({ ...blob, version: 60, state: withPollen(blob.state) }),
+  // 61 keeps the abilities a hive has taken (#486).
+  60: (blob) => ({ ...blob, version: 61, state: withAbilitiesTaken(blob.state) }),
+  // 62 makes the three vows one, in rising levels (#623).
+  61: (blob) => ({ ...blob, version: 62, state: withOneVow(blob.state) }),
 };
 
 /** The order's choices before version 23, when it was the push. */
 const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];
-
-/** The Grimoire's entry for the order before version 23. */
-const OLD_AIM_ENTRY = 'Push';
-
-/**
- * A version 22 state with its orders' `push` renamed `aim` (ADR 0025): a
- * save with a rally marker set aims at it, `rally`, as its soldiers already
- * did; any other keeps its choice. Orders that already hold an aim (as
- * `tendedHive` writes them, through the engine) keep it unless a marker is
- * set. The Grimoire's entry read keeps its place under its new name.
- */
-function withAim(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.orders)) return state;
-  const { push, ...orders } = state.orders;
-  const aim = typeof orders.rally === 'string' ? 'rally' : (orders.aim ?? push);
-  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_AIM_ENTRY ? 'Aim' : c)) } : state.grimoire;
-  return { ...state, orders: { ...orders, aim }, grimoire };
-}
-
-/** A version 20 state with its orders' `capped` renamed `onlyUsable`, the value kept; orders without it (as `tendedHive` writes them) are untouched. */
-function withOnlyUsable(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.orders) || !('capped' in state.orders)) return state;
-  const { capped, ...orders } = state.orders;
-  return { ...state, orders: { onlyUsable: capped, ...orders } };
-}
+/** The Grimoire's entry for propolis before version 26 (`withCombs` renames it). */
+const OLD_PROPOLIS_ENTRY = 'Allowance';
 
 /** Nothing counted, as version 20 wrote it: a literal, whatever a new attempt's tally becomes. */
 const EMPTY_TALLY = encode({
@@ -172,10 +242,10 @@ function withTally(state: unknown): unknown {
  * walls. Everything permanent is passed on untouched.
  *
  * Mid-attempt, the attempt on the shell attempted begins again as leaving
- * the bivouac begins one: the same seed, the Queen's brood and honey, the
- * attempt's own vows, a new caste mix with the push (the aim, from version 23) and the rally
- * marker kept; and the plate is owed. In the bivouac the choice is kept and the
- * attempt cleared as the swarm clears it, with no plate.
+ * the bivouac begins one: the same seed, the attempt's own vows, the push (the
+ * aim, from version 23) kept and the rally marker cleared, as the swarm clears
+ * the beeline (#455); and the plate is owed. In the bivouac the choice is kept
+ * and the attempt cleared as the swarm clears it, with no plate.
  *
  * Either way a session's or report's start is dropped (it counted an
  * attempt that no longer is: the report shows its header and its breather
@@ -193,24 +263,21 @@ function tendedHive(blob: SaveBlob): SaveBlob {
   return { ...blob, version: 19, state: begunAgain(blob.state) };
 }
 
-/** A version 14 to 18 state with its attempt begun again, or cleared in the bivouac; a state whose shell, seed, Queen, vows or orders don't fit is passed on for the shape check to reject. */
+/** A version 14 to 18 state with its attempt begun again, or cleared in the bivouac; one whose shell, seed, vows or orders don't fit is passed on for the shape check to reject. */
 function begunAgain(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.ladder) || !isPlain(state.map) || !isPlain(state.orders)) return state;
   const { shell } = state.ladder;
   const { seed } = state.map;
-  // The push, or the aim on a state written with the engine's orders of version 23 on.
-  const { rally } = state.orders;
+  // The push, or the aim on a state written with the engine's orders of version 23 on. The swarm clears a rally marker, as it clears the beeline (#455).
   const push = state.orders.push ?? state.orders.aim;
-  const queen = state.queen;
   const vows: unknown = state.vows;
-  if (!isShellId(shell) || typeof seed !== 'number' || !isPlain(queen) || !QUEEN_POWERS.every((p) => typeof queen[p] === 'number')) return state;
-  if (!Array.isArray(vows) || !vows.every(isVowId) || ![...OLD_PUSHES, 'rally'].includes(push) || !(rally === null || typeof rally === 'string')) return state;
-  const held = { map: { seed }, queen: queen as unknown as Queen, orders: { aim: push, rally } as Pick<Orders, 'aim' | 'rally'> };
-  const inBivouac = state.bivouac !== null;
-  // In the bivouac the attempt is cleared as the swarm clears it: no Queen's brood or honey, no vows, no Temenos mark, until leaving.
-  const begun = begin(inBivouac ? { ...held, queen: NO_QUEEN } : held, shell, inBivouac ? [] : vows);
+  if (!isShellId(shell) || typeof seed !== 'number') return state;
+  if (!isOldVows(vows) || ![...OLD_PUSHES, 'rally', 'beeline'].includes(push)) return state;
+  const held = { map: { seed }, orders: { aim: push, beeline: null } as Pick<Orders, 'aim' | 'beeline'> };
+  const inBivouac = isPlain(state.bivouac);
+  const begun = begin(held, shell);
   const known = (list: unknown, among: readonly string[]): unknown => (Array.isArray(list) ? list.filter((c) => among.includes(c)) : list);
-  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY]), flagged: known(state.grimoire.flagged, FLAGGED) } : state.grimoire;
+  const grimoire = isPlain(state.grimoire) ? { ...state.grimoire, seen: known(state.grimoire.seen, [...CONCEPTS, OLD_AIM_ENTRY, OLD_PROPOLIS_ENTRY, OLD_DEMON_ENTRY, OLD_BEELINE_ENTRY]), flagged: known(state.grimoire.flagged, [...FLAGGED, OLD_BEELINE_ENTRY]) } : state.grimoire;
   // A session's start is null with none kept; a report's is absent, as on a report from an older save.
   const session = isPlain(state.session) ? { ...state.session, from: null } : state.session;
   const report = isPlain(state.report) ? (({ from: _, ...rest }) => rest)(state.report) : state.report;
@@ -222,20 +289,6 @@ function begunAgain(state: unknown): unknown {
     report,
     beganAgain: inBivouac ? 'never' : 'owed',
   };
-}
-
-/** The threshold shell's id and Grimoire entry before ADR 0020 renamed her. */
-const OLD_ID = 'naamah';
-const OLD_ENTRY = 'Naamah';
-
-/** A version 13 state with Propylaia's id and entry in place of her old ones, wherever a save names a shell or an entry read. */
-function withPropylaia(state: unknown): unknown {
-  if (!isPlain(state)) return state;
-  const id = (shell: unknown): unknown => (shell === OLD_ID ? 'propylaia' : shell);
-  const named = (holder: unknown): unknown => (isPlain(holder) ? { ...holder, shell: id(holder.shell) } : holder);
-  const ladder = isPlain(state.ladder) ? { ...state.ladder, shell: id(state.ladder.shell), defeats: Array.isArray(state.ladder.defeats) ? state.ladder.defeats.map(named) : state.ladder.defeats } : state.ladder;
-  const grimoire = isPlain(state.grimoire) && Array.isArray(state.grimoire.seen) ? { ...state.grimoire, seen: state.grimoire.seen.map((c: unknown) => (c === OLD_ENTRY ? 'Propylaia' : c)) } : state.grimoire;
-  return { ...state, ladder, bivouac: named(state.bivouac), grimoire };
 }
 
 /** A version 12 state with sites and the Temenos mark in place of the build plan: the standing buildings kept, no sites, the mark `none`, and `Build plan` no longer among the entries read. */
@@ -269,7 +322,7 @@ function withCarriedDeeds(state: unknown): unknown {
   return { ...state, carriedDeeds: carriedDeedsOn(state.deeds as Deeds | null) };
 }
 
-/** A version 9 state with `carried`: owed if its planet time already grants an option, else never owed. */
+/** A version 9 state with `carried`: owed if its planet time already reaches a planet level, else never owed. */
 function withCarried(state: unknown): unknown {
   if (!isPlain(state) || !isPlain(state.planetTime)) return state;
   const planetTime = Object.fromEntries(Object.entries(state.planetTime).filter(([p, s]) => isPlanet(p) && typeof s === 'number'));
@@ -300,7 +353,7 @@ function withLadder(state: unknown): unknown {
   // Lilith's heart on the ground the map was laid out on: before #304 her rectangle's (`groundOf`).
   const heart = cells[heartOf(groundOf(LILITH, cells))];
   const fell = isPlain(heart) && heart.side === 'hive';
-  const jelly = fell ? bounty(LILITH, 0, []) : 0;
+  const jelly = fell ? bounty(LILITH, []) : 0;
   // A return report's start keeps the royal jelly then: none if she fell after it, else all there is (no tribute was paid before version 9).
   const fellAt = isPlain(state.hive) && typeof state.hive.fellAt === 'number' ? state.hive.fellAt : null;
   const start = (from: unknown): unknown =>
@@ -316,64 +369,4 @@ function withLadder(state: unknown): unknown {
     report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
     history: Array.isArray(state.history) ? state.history.map((e: unknown) => (isPlain(e) && e.kind === 'session' ? { ...e, planet: planetOf(e.habit) } : e)) : state.history,
   };
-}
-
-/**
- * A version 6 state with spec 04's fields: the default orders (35% soldiers,
- * push `wide`, no rally marker), and a soldier brood of the floor of 35% of the whole bees, so the castes
- * read exactly as they did (soldiers the floor of it, workers the rest);
- * the default plan `comb · fort · comb` at its first kind, no buildings,
- * nothing deployed or lost, and a return report's start kept reading nothing
- * deployed or lost.
- */
-function withOrders(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.hive)) return state;
-  const brood = state.hive.brood;
-  const soldierBrood = typeof brood === 'number' ? Math.floor(Math.floor(brood) * 0.35) : brood;
-  const none = () => ({ comb: 0, fort: 0 });
-  const start = (from: unknown): unknown => (isPlain(from) ? { ...from, deployed: none(), buildingsLost: none() } : from);
-  return {
-    ...state,
-    orders: { soldiers: 35, push: 'wide', rally: null },
-    buildings: {},
-    buildPlan: { kinds: ['comb', 'fort', 'comb'], next: 0 },
-    hive: { ...state.hive, soldierBrood, deployed: none(), buildingsLost: none() },
-    session: isPlain(state.session) ? { ...state.session, from: start(state.session.from) } : state.session,
-    report: isPlain(state.report) ? { ...state.report, from: start(state.report.from) } : state.report,
-  };
-}
-
-/**
- * A version 4 state with the return report's fields: the hive's ground
- * beyond its starting ground counted as taken, none lost, Lilith's fall at
- * the step played if she has fallen, and no start kept for the session (so a
- * report shows its header and its breather banked only).
- */
-function withReportCounts(state: unknown): unknown {
-  if (!isPlain(state) || !isPlain(state.hive) || !isPlain(state.map) || !isPlain(state.map.cells) || !isPlain(state.session)) return state;
-  const cells = state.map.cells;
-  const sideOf = (key: string): unknown => (isPlain(cells[key]) ? cells[key].side : undefined);
-  const lilith = groundOf(LILITH, cells);
-  const start = typeof state.map.seed === 'number' ? Object.values(layOut(state.map.seed, lilith).cells).filter((c) => c.side === 'hive').length : 0;
-  const ground = Object.keys(cells).filter((key) => sideOf(key) === 'hive').length;
-  const fellAt = sideOf(heartOf(lilith)) === 'hive' ? state.hive.played : null;
-  return {
-    ...state,
-    hive: { ...state.hive, cellsTaken: Math.max(0, ground - start), cellsLost: 0, fellAt },
-    session: { ...state.session, from: null },
-  };
-}
-
-/**
- * A seed for a save that has no map, derived from its envelope's `savedAt`
- * and `revision` (FNV-1a over both), so laying one out stays pure: the same
- * save always gets the same Lilith.
- */
-export function envelopeSeed(savedAt: unknown, revision: unknown): number {
-  let h = 0x811c9dc5;
-  for (const ch of `${String(savedAt)}:${String(revision)}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h;
 }

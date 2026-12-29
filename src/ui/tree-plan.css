@@ -1,0 +1,124 @@
+/* Who leads, on the Tree (#577, #579; `HeroPick.tsx`). */
+
+/* ---------- Who leads: three cells that share their edges, and the one chosen beside them. ---------- */
+
+.hero-pair {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 0.625rem;
+}
+
+.hero-cells {
+  --hex: 4.25rem;
+  position: relative;
+  flex: none;
+  width: calc(var(--hex) * 2);
+  height: calc(var(--hex) * 2.0207);
+}
+
+.hero-cells .hex-cell {
+  --hex: inherit;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.hero-cells [data-place='ne'] {
+  left: var(--hex);
+}
+
+.hero-cells [data-place='s'] {
+  top: calc(var(--hex) * 0.866);
+  left: calc(var(--hex) / 2);
+}
+
+.hero-cells .hex-cell[aria-pressed='true'] {
+  background: transparent;
+  color: var(--ground);
+}
+
+.hero-cells .hex-cell[aria-pressed='true'] .face > :is(.ground, .edge) {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.hero-cells .hex-cell:not([data-won]) {
+  color: var(--soft);
+}
+
+/* The one shown and not chosen: a heavy line inside its edge. */
+.hero-cells .hex-cell[data-shown]:not([aria-pressed='true']) .face > .edge {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+
+/* The Hero shown: its portrait, as tall as the cells beside it. */
+.hero-pair .portrait {
+  width: 7.5rem;
+  height: 8.6538rem;
+}
+
+.hero-chose {
+  align-self: flex-start;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.hero-chose p {
+  margin: 0;
+}
+
+.hero-chose .hero-who {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+}
+
+.hero-chose .hero-stand {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--soft);
+}
+
+.hero-chose .hero-gives {
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.hero-chose :is(.hero-stand, .hero-gives) {
+  grid-column: 1 / -1;
+}
+
+/* Where there is less room, the cells and the portrait a step smaller, and on a phone the words under them. */
+@container (max-width: 57.99rem) {
+  .hero-cells {
+    --hex: 3.5rem;
+  }
+
+  .hero-pair {
+    gap: 1rem;
+  }
+
+  .hero-pair .portrait {
+    width: 6.25rem;
+    height: 7.2115rem;
+  }
+}
+
+@container (max-width: 27.99rem) {
+  .hero-pair {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-chose {
+    flex-basis: 100%;
+  }
+}

@@ -1,7 +1,7 @@
 /*
  * The hive screen's frame (#301; ADR 0024, #368): the top strip fixed over
  * it; the map takes everything at the left, down to a band at its foot that
- * holds the Inspector's block, the planet row and `Fit`; one fixed column at
+ * holds the Inspector's block; one fixed column at
  * the right holds the tending panel. From 768×600 the page never scrolls; on
  * a phone the band falls under the map, and the column under it. Nothing
  * here changes size when a number, mode, selection or a group's disclosure
@@ -14,8 +14,6 @@
   --strip: 4.25rem;
   /* The ledger's figures: large, and a step larger on a wide window. */
   --figure: clamp(1.75rem, 2.5vw, 2.375rem);
-  /* The Inspector's card (inspector.css): its heading and the line under it, the lead and its bar, a line of facts, the second line and the line of kinds to place. */
-  --inspector: 10rem;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -33,21 +31,189 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0.75rem 1rem 0;
+  padding: 0.5rem 1rem 0;
+}
+
+/* The line over the map (`Watch.tsx`, #504): the hive's two views at its left, the front and the shell's unrest at its right, one height whatever it holds. */
+.watch {
+  flex: none;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.watch .choice {
+  flex: none;
+}
+
+.watch .choice button {
+  height: 1.875rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+/* The aim: its name in soft ink, and the one control that chooses it, no wider than its longest word. */
+.watch .aim {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.watch .aim .name {
+  color: var(--soft);
+}
+
+.watch .aim b {
+  font-weight: 600;
+}
+
+.watch .aim select {
+  height: 1.875rem;
+  font-size: 0.875rem;
+}
+
+/* How far unrest may be raised: the thorns by one press, and a number beside it. */
+.watch .limit {
+  flex: none;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.watch .limit :is(button, select) {
+  height: 1.875rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.watch .limit button {
+  padding: 0 0.625rem;
+  line-height: 1;
+}
+
+.watch .stands {
+  margin-left: auto;
+  display: flex;
+  gap: 0 1.5rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+.watch .stands p {
+  margin: 0;
+}
+
+/* A narrow window: the aim without its word, which its control says to a reader, and the front over the shell's unrest, always two lines where it has one, so a cell beginning to fall moves nothing. */
+@media (max-width: 84.99rem) {
+  .watch .aim .name {
+    display: none;
+  }
+
+  .watch .stands {
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+}
+
+/* A phone, or a narrow map beside the panel: the front and the unrest under the views and the aim. */
+@media (max-width: 40rem), (min-width: 48rem) and (max-width: 63.99rem) {
+  .watch {
+    flex-wrap: wrap;
+  }
+
+  .watch .stands {
+    align-items: flex-start;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+.watch .stands b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The unrest's three marks (`unrestArt.tsx`), each with its number, each number in room of its own so the next mark keeps its place. */
+.watch .marks {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.watch .marks > * {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+/* Tighter in a narrow window, where the marks stand under the front's line. */
+@media (max-width: 84.99rem) {
+  .watch .marks {
+    gap: 0.625rem;
+  }
+
+  .watch .marks .unrest-mark {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+}
+
+.unrest-mark {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.unrest-sign {
+  fill: currentColor;
+}
+
+.unrest-sign path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.unrest-sign.surge circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.unrest-sign.surge .track {
+  stroke: var(--rule);
+}
+
+.unrest-sign.surge .come {
+  stroke: var(--ink);
 }
 
 /* The map fills the room the layout gives it, opened fitted (philosophy, Look). A drag pans it and the wheel zooms it, so the page never scrolls or selects text under one. */
-.map {
-  display: block;
-  width: 100%;
+.map-row {
   flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.map {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* Under the map, one line at one height whatever it holds: `Fit` at the right. */
+/* Under the map, one line at one height whatever it holds: `Fit` at the right, the attempt's played time before it. */
 .map-tools {
   flex: none;
   height: 2rem;
@@ -64,7 +230,22 @@
   text-transform: uppercase;
 }
 
-/* The map's foot: the Inspector's block, and the planet row once a planet grants an option. */
+/* The attempt's played time (#471): never cut, the beeline's readout giving it the room. */
+.map-tools .played {
+  flex: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--soft);
+}
+
+/* Where the line that names what happened lies over this one, it takes the shell's name's room, which it mostly says itself. */
+@media not ((min-width: 68rem) and (min-height: 37.5rem)) {
+  .frame:has(.named:not(:empty)) .map-tools .where {
+    display: none;
+  }
+}
+
+/* The map's foot: the Inspector's block, under the map's own line. */
 .map-foot {
   min-width: 0;
   display: flex;
@@ -115,6 +296,8 @@
     height: 100dvh;
     min-height: 0;
     overflow: hidden;
+    /* What is placed out of the flow anywhere in it is placed within it, so nothing lengthens the page past the screen (#591). */
+    position: relative;
   }
 
   .frame {
@@ -148,35 +331,6 @@
 }
 
 /*
- * A wide window, from 1088 px: the band is one line. The Inspector's block
- * at its left, at its one width; at its right `Fit`, the map's own line
- * drawn down into the band, over the planet row.
- */
-@media (min-width: 68rem) and (min-height: 37.5rem) {
-  .map-foot {
-    position: relative;
-    display: block;
-    height: var(--inspector);
-    margin-top: -2rem;
-    /* The band lies over the foot of the map's room, where only `Fit` stands: it takes no press meant for the map's line. */
-    pointer-events: none;
-  }
-
-  .map-foot > * {
-    pointer-events: auto;
-  }
-
-  .map-foot .planet-row {
-    position: absolute;
-    right: 1rem;
-    bottom: 0.75rem;
-    max-width: calc(100% - 35rem);
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-}
-
-/*
  * A phone, or a short window: the column under the map, the page scrolling.
  * The map's box takes the formation's own aspect (`--aspect`, set by the map
  * from its fitted frame; #319), so a fitted shell leaves no bands; it changes
@@ -184,16 +338,18 @@
  * too low to pan in nor taller than most of the screen.
  */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .map-row {
+    flex: none;
+    flex-direction: column;
+  }
+
   .map {
     flex: none;
+    width: 100%;
     height: auto;
     aspect-ratio: var(--aspect, 2 / 1);
     min-height: 11rem;
     max-height: min(32rem, 70svh);
-  }
-
-  .map-foot .planet-row {
-    flex-wrap: wrap;
   }
 
   .frame {

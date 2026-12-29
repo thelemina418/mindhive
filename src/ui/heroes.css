@@ -1,0 +1,272 @@
+/* The Hero (#537, #555): the cells its page and the panel's head are made of (`Face`, abilityArt.tsx), the head of the panel (`HeroGroup.tsx`), and the mark of a cell a Hero ability acts on (`Acted`, frontArt.tsx). Imported after panels.css and buildings.css; the page is hero-page.css. */
+
+/* ---------- A cell as a control: the map's shape, cut to it, so cells side by side share an edge and each takes only its own ground to the pointer. ---------- */
+
+.hex-cell {
+  --hex: 3.25rem;
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color: var(--ink);
+}
+
+.hex-cell .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hex-cell .face > .ground {
+  fill: var(--ground);
+}
+
+/* Each cell draws the half of the line that is its own: twice the width, cut at the edge. */
+.hex-cell .face > .edge {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+}
+
+/* Pointed at, the pencil's line; by keyboard, the focus ring's weight; both inside the cell, which cuts whatever is past it. */
+.hex-cell:not(:disabled)::after,
+.panel .hex-cell[data-ringed]::after {
+  content: none;
+}
+
+.hex-cell:hover .face > .edge,
+.hex-cell[data-ringed] .face > .edge {
+  stroke: var(--pencil);
+  stroke-width: 8;
+}
+
+.hex-cell:focus-visible {
+  outline: none;
+}
+
+.hex-cell:focus-visible .face > .edge {
+  stroke: var(--ink);
+  stroke-width: 14;
+}
+
+.hex-cell:not(:disabled):active {
+  box-shadow: none;
+}
+
+/* ---------- The head of the panel: the Hero against the shell, then its slots, and the words of the one pointed at. ---------- */
+
+/* Who leads at the left, the shell at the right, and the ground between them: honey as far as the hive holds it. */
+.versus {
+  /* As tall as its three lines, a little smaller where the window is short. */
+  --side: clamp(2.875rem, (100dvh - 30rem) / 8, 3.5rem);
+  display: grid;
+  grid-template:
+    'hive name against shell' 1.375rem
+    'hive holds left shell' 1.0625rem
+    'hive ground ground shell' 0.5rem / var(--side) minmax(0, 1fr) minmax(0, 1fr) var(--side);
+  align-content: center;
+  align-items: center;
+  column-gap: 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.versus b {
+  grid-area: name;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.versus .holds {
+  grid-area: holds;
+  color: var(--soft);
+}
+
+.versus b.against {
+  grid-area: against;
+}
+
+.versus .holds.against {
+  grid-area: left;
+}
+
+.versus .against {
+  text-align: right;
+}
+
+.versus .cell-emblem {
+  display: block;
+  width: var(--side);
+}
+
+.versus > .cell-emblem {
+  grid-area: shell;
+}
+
+.versus .ground {
+  grid-area: ground;
+  align-self: end;
+  height: 0.375rem;
+  background: var(--shell);
+}
+
+.versus .ground i {
+  display: block;
+  height: 100%;
+  background: var(--honey);
+  box-shadow: 1.5px 0 0 var(--ground);
+}
+
+/* Who leads, as a control: its cell alone, no box round it. */
+.panel .hero-name {
+  position: relative;
+  grid-area: hive;
+  width: var(--side);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.panel .hero-pick {
+  grid-area: hive / hive / holds / name;
+  height: 2.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.versus:has(.hero-pick) .holds:not(.against) {
+  visibility: hidden;
+}
+
+/* The slots on a row of their own, their words beside them in three lines' room, whatever is read there. */
+.hero-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+  margin-top: calc(var(--air) - 0.0625rem);
+}
+
+.hero-slots {
+  display: flex;
+}
+
+.hero-slots .hex-cell {
+  --hex: clamp(2.75rem, (100dvh - 30rem) / 8, 3.25rem);
+}
+
+.panel .hero-reads {
+  height: 3.25rem;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.hero-reads b {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.hero-reads .hero-stands {
+  color: var(--soft);
+}
+
+.hero-reads .hero-does {
+  display: block;
+  text-wrap: pretty;
+}
+
+/* Not to be set off now: soft, but for one ready that waits for a cell, which keeps its ink. */
+.hero-slot:is([data-state='waiting'], [data-state='empty']) {
+  color: var(--soft);
+}
+
+.hero-slot:is([data-state='waiting'], [data-state='empty']) .face > .edge {
+  stroke: var(--faint);
+}
+
+.hero-slot[aria-disabled='true'] {
+  cursor: default;
+}
+
+/* Ready, and pressing it sets it off: honey, as an upgrade that can be bought. */
+.hero-slot[data-state='ready'][aria-disabled='false'] {
+  color: var(--on-honey);
+}
+
+.hero-slot[data-state='ready'][aria-disabled='false'] .face > .ground {
+  fill: var(--honey);
+}
+
+/* Ready, and waiting for a cell to be picked: a band of honey inside its edge. */
+.hero-slot[data-state='ready'][aria-disabled='true'] .face > .ground {
+  stroke: var(--honey);
+  stroke-width: 20;
+}
+
+/* Cooling down: filled from its foot as far as the focus has brought it. */
+.hero-slot .rise {
+  fill: color-mix(in srgb, var(--ink) 14%, var(--ground));
+}
+
+/* Acting: filled with ink, as what is on is. */
+.hero-slot[data-state='acting'] {
+  color: var(--ground);
+}
+
+.hero-slot[data-state='acting'] .face > :is(.ground, .edge) {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.hex-cell .left {
+  fill: currentColor;
+  font-size: 23px;
+  font-weight: 600;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* An item waits: the unread's quiet dot, at the emblem's corner. */
+.panel .hero-name[data-unseen]::before {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* ---------- On the map: the six corners of a cell a Hero ability acts on. ---------- */
+
+:is(.map, .map-key) .acted path {
+  fill: none;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+
+:is(.map, .map-key) .acted .case {
+  stroke: var(--ground);
+  stroke-width: 1.7;
+}
+
+:is(.map, .map-key) .acted .line {
+  stroke: var(--ink);
+  stroke-width: 1.05;
+}

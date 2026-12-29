@@ -4,14 +4,16 @@
  * (engine.ts). Imports no engine logic but the map's layout, the shells and `TUNING`, so every module may import it. Its parts
  * live by concept in `ladder-state.ts`, `hive-state.ts` and `session-state.ts`, re-exported here.
  */
-import { D, ZERO, type Num } from './num';
+import { D, ZERO, type Num, type Numbers } from './num';
 import type { Planet } from './planets';
-import { depthOf, HEART, layOut, type ShellMap } from './map';
-import { shellById, type Shell, type ShellId } from './shells';
+import { layOut, type ShellMap } from './map';
+import { shellById, underVow, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
-import { NO_QUEEN, type Bivouac, type Ladder, type Queen, type VowId } from './ladder-state';
-import { DEFAULT_ORDERS, NO_KINDS, NO_STRENGTH, type BuildingLevels, type Buildings, type CellLevels, type CellWalls, type HerHusks, type HiveLife, type Orders, type Strength, type TemenosMark } from './hive-state';
+import { NO_QUEEN, type Ladder, type Queen, type Mark } from './ladder-state';
+import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
+import type { AbilityId } from './ability-state';
+import { NO_HEROES, type Heroes, type HiveHero } from './hero-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
 import { NO_TALLY } from './tally';
@@ -22,6 +24,8 @@ export { isBreather, isSession } from './history';
 export * from './ladder-state';
 export * from './hive-state';
 export * from './session-state';
+export * from './hero-state';
+export * from './ability-state';
 
 /** The sheets the game can be drawn on (ADR 0024): `system` follows the system's setting. */
 export const SHEETS = ['system', 'light', 'dark'] as const;
@@ -31,10 +35,12 @@ export const isSheet = (value: unknown): value is Sheet => (SHEETS as readonly u
 export interface GameState {
   /** The one in-run currency (GLOSSARY.md, Honey). Nothing makes it until the shell (spec 02). */
   readonly honey: Num;
+  /** The pollen the hive has (spec 09, Pollen and abilities), which the swarm clears. */
+  readonly pollen: Num;
   readonly session: Session;
   /** All credited focus time, in seconds. */
   readonly credited: number;
-  /** Credited seconds per planet: ☉ from all focus, every other planet from its habit's sessions. */
+  /** Credited seconds per planet: ☉ from all focus, every other planet from the sessions given to it. */
   readonly planetTime: Readonly<Partial<Record<Planet, number>>>;
   /** Whether the game's tab is visible: hidden focus time may be held. */
   readonly visible: boolean;
@@ -45,11 +51,6 @@ export interface GameState {
   readonly habits: readonly Habit[];
   /** How many habits have ever been made: the next one's id. */
   readonly habitCount: number;
-  /**
-   * The planets that have held a habit since the last bivouac (ADR 0011): a
-   * planet freed by archiving takes a new habit only at the bivouac.
-   */
-  readonly heldSinceBivouac: readonly Planet[];
   readonly plan: Plan;
   /** The end of the last session or breather, until it is dismissed. */
   readonly report: SessionReport | BreatherReport | null;
@@ -58,16 +59,22 @@ export interface GameState {
   readonly banked: number | null;
   /** The breather running, or null. */
   readonly breather: Breather | null;
-  /** Daily intentions in minutes, per habit id. */
-  readonly intentions: Readonly<Record<string, number>>;
+  /** Daily intentions in minutes, per planet. */
+  readonly intentions: Readonly<Partial<Record<Planet, number>>>;
+  /** The player's own words for what a planet means (GLOSSARY.md, Own line), each planet that has them. */
+  readonly ownLines: Readonly<Partial<Record<Planet, string>>>;
   /** Overrun (GLOSSARY.md): a planned session runs on past its length. */
   readonly overrun: boolean;
   /** Whether the end of a session or breather sounds no chime. */
   readonly mute: boolean;
+  /** Whether the hive screen's single keys act (#524): the arrows always do. */
+  readonly keys: boolean;
   /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
   readonly sheet: Sheet;
+  /** How amounts from a million up are written (#613): in letters (the default) or scientific. Display alone. */
+  readonly numbers: Numbers;
   readonly openingSeen: boolean;
-  /** The carried plate (spec 07, Disclosure): owed by a save that arrived already holding an option, seen once dismissed, never owed by a new game. */
+  /** The carried plate (spec 07, Disclosure): owed by a save that arrived with a planet at a level, seen once dismissed, never owed by a new game. */
   readonly carried: CarriedPlate;
   /** The carried plate's achievements (spec 08): owed by a save whose built `deeds` award any, seen once dismissed, never owed otherwise. */
   readonly carriedDeeds: CarriedPlate;
@@ -84,49 +91,44 @@ export interface GameState {
   readonly ladder: Ladder;
   /** Royal jelly (GLOSSARY.md): paid by a shell's bounty, kept by the swarm. */
   readonly jelly: Num;
-  /** Each Queen power's level (spec 06, Queen powers): bought in the bivouac, kept forever. */
+  /** Each Queen power's level (spec 09, What lasts): bought in any tending, kept forever. */
   readonly queen: Queen;
-  /** The vows the attempt now is bound to (spec 06, Vows), from leaving the bivouac until the swarm. */
-  readonly vows: readonly VowId[];
-  /**
-   * The bivouac (spec 06, The bivouac): the choice in progress between two
-   * attempts, or null during an attempt. While it is open, `ladder.shell` is
-   * the shell chosen and the map its layout as leaving will lay it out.
-   */
-  readonly bivouac: Bivouac | null;
+  /** The Heroes won, their trees and the one planned for the next hive (spec 09, Heroes): kept forever. */
+  readonly heroes: Heroes;
+  /** The level of the vow the attempt now is bound to (`vows.ts`), 0 with none, from the swarm that began it until the next. */
+  readonly vow: number;
+  /** Whether the next attempt is to be under the vow, set under Plan until set aside: bound at the swarm to a shell banished before, at its next level (`vowNext`). */
+  readonly nextVow: boolean;
+  /** The shell the next swarm goes to (spec 06, Between shells: Marking). */
+  readonly mark: Mark;
+  /** The slot for a second hive (spec 09, The second hive): null until it is bought. */
+  readonly second: SecondSlot | null;
   /** The map: the hive's ground and the shell's, each cell's side, hold and yield, and the seed its deposits were rolled from. */
   readonly map: ShellMap;
   /** The hive's life: its brood and the time played but not yet stepped. */
   readonly hive: HiveLife;
-  /** Each cell's level and the work toward its next (spec 02, The tended hive, Levels and warmth): kept beside the map, so the layout stays the deposit roll's. */
+  /** Each cell's level and the work toward its next (spec 09, Cells): kept beside the map, so the layout stays the deposit roll's. */
   readonly levels: CellLevels;
-  /** Each held cell's wax walls (spec 02, The tended hive, Push back): kept beside the map, by key. */
-  readonly walls: CellWalls;
-  /** Her husks: the seconds to the next and those in flight (spec 02, The tended hive, Push back). */
-  readonly husks: HerHusks;
+  /** The hive's Works (spec 09, Works): kept beside the map, by key; one goes with its cell. */
+  readonly groundworks: Groundworks;
+  /** The Hero leading the hive (spec 09, Heroes), or null for none. */
+  readonly hero: HiveHero | null;
+  /** The abilities the hive has taken, first first (spec 09, Pollen and abilities): kept to its swarm. */
+  readonly abilities: readonly AbilityId[];
+  /** The wax on each held cell (spec 09, Push back): kept beside the map, by key. */
+  readonly wax: CellWax;
+  /** The shell's husks: the seconds to its next surge and those in flight (spec 09, Push back). */
+  readonly husks: ShellHusks;
   /** The orders the player sets in tending (spec 04, Orders): they act from the next played second. */
   readonly orders: Orders;
-  /**
-   * The buildings standing (spec 04, Buildings): each cell key with its kind.
-   * Kept beside the map, not on its cells, so the layout stays the deposit roll's.
-   */
+  /** The hive's buildings (spec 09, Buildings): each kind's level. */
   readonly buildings: Buildings;
-  /**
-   * The sites (GLOSSARY.md, Site): each cell key with the kind placed there
-   * that does not stand yet, raised by the hive once its ground is held and
-   * it can pay (spec 04, Placement and sites). Never on a building's cell.
-   */
-  readonly sites: Buildings;
-  /** Each building's or site's level and the work toward its next, by cell (spec 04, The tended hive, Levels): kept beside `buildings` and `sites`, so it moves with them. */
-  readonly buildingLevels: BuildingLevels;
-  /** The attempt's Temenos mark: held or not; it pays for nothing now a building costs no honey. */
-  readonly temenos: TemenosMark;
-  /**
-   * The hive's strength (spec 05): the levels held of each kind and the
-   * allowance points bought, all bought with honey in tending. Kept apart from
-   * everything a swarm keeps, so the swarm clears it alone.
-   */
-  readonly strength: Strength;
+  /** Each held deposit's comb level (spec 04, Combs): kept beside the map, so a cell the shell takes back keeps it; the swarm clears it. */
+  readonly combs: Combs;
+  /** The cells Regnum began the attempt holding (spec 06, Virtues): ground the hive began on, so the shell's unrest counts from them. None until Lilith has fallen. Stored, not derived: Regnum's rank can rise mid-attempt, and the attempt keeps the cells it began on. */
+  readonly regnum: readonly string[];
+  /** The demons the attempt has woken (spec 02, Demons): each Halphas, Valefor or Raum the hive's front has come within `demons.wakes` of, by key. Stored, not derived: once woken a demon stays awake for the attempt though the front fall back. */
+  readonly woken: readonly string[];
 }
 
 /**
@@ -143,48 +145,63 @@ export interface Deeds {
   readonly shellsFallen: readonly string[];
 }
 
-/**
- * The walls a new attempt's ground starts with (spec 02, The tended hive,
- * Push back, Made exact #344): on a shell that sends husks, every cell
- * beside the Heart holds `wax.walls` full walls with their scaffolds; the
- * Heart, never struck, holds none. A shell that sends none gives none.
- */
-export function startingWalls(shell: Shell, map: ShellMap): CellWalls {
-  if (shell.husks === null) return {};
-  const full = { wax: TUNING.wax.walls * TUNING.wax.wall, scaffolds: TUNING.wax.walls };
-  return Object.fromEntries(Object.keys(map.cells).filter((k) => k !== HEART && map.cells[k]!.side === 'hive' && depthOf(shell, k) <= 1).map((k) => [k, full]));
-}
+/** The shell's husks at an attempt's start: the first surge due after its `every` seconds, none in flight. */
+export const startingHusks = (shell: Shell): ShellHusks => ({ next: shell.surges?.every ?? 0, flying: [], demons: {} });
 
-/** Her husks at an attempt's start: the first due after her `every` seconds, none in flight. */
-export const startingHusks = (shell: Shell): HerHusks => ({ next: shell.husks?.every ?? 0, flying: [] });
+/** A new attempt's buildings: none raised yet. */
+export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 }, 'dance floor': { level: 0 } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'map' | 'buildings' | 'sites' | 'buildingLevels' | 'levels' | 'walls' | 'husks' | 'temenos' | 'strength' | 'hive';
+export type AttemptField = 'honey' | 'pollen' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'abilities' | 'wax' | 'husks' | 'hive';
+
+/** A hive at rest (spec 09, The second hive): all that is its own, just as it was left, the shell it attempts and its plan for the hive after it among them. */
+export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vow' | 'nextVow' | 'mark'> {
+  readonly shell: ShellId;
+  readonly next: Heroes['next'];
+}
+
+/** When the hive at rest takes over in a session: at the `fall` of the shell's heart, or once its `last` cell is taken. */
+export type SwapsAt = 'fall' | 'last';
+
+/** The second slot, bought: the hive at rest, null while there is none, and when the two change about by themselves. Each hive keeps its slot, the first or the second, whichever plays: `slot` is the one the hive that plays is in (#611). */
+export interface SecondSlot {
+  readonly hive: RestingHive | null;
+  readonly swapsAt: SwapsAt;
+  readonly slot: 0 | 1;
+}
+
+/** The honey an attempt on `id` starts with: the shell's own where play has set it (ADR 0019), else `honey.start`. */
+export const attemptHoney = (id: ShellId): number => TUNING.played[id]?.start?.honey ?? TUNING.honey.start;
+
+/** The bees an attempt on `id` starts with: the shell's own where play has set it, else `brood.start`. */
+export const attemptBees = (id: ShellId): number => TUNING.played[id]?.start?.bees ?? TUNING.brood.start;
 
 /**
  * What an attempt begins with (spec 06, Swarm): `shell` laid out from `seed`,
- * `honey.start` honey, its ground's starting walls and her first husk due, no buildings, sites, building or cell levels, no champions, no Temenos mark
- * (leaving the bivouac sets it), no strength, and a new hive of `brood` cast
- * as every hive's first brood is: `brood.builders` of every `brood.start`
- * builders, rounded, no nurses, and the rest workers and soldiers by the
- * share. The swarm clears exactly these, and a new game starts with them;
- * leaving the bivouac passes the Queen's brood and honey.
+ * the shell's starting honey (`attemptHoney`), no wax (its husks never strike the ground it begins on) and its first surge due, no
+ * building raised (the Heart stands at level 0), no cell levels, Works or combs, no Hero, no ability, a
+ * new hive of the shell's bees, all of them workers, and no reliquary taken. The
+ * swarm clears exactly these, and a new
+ * game starts with them. The shell is as a vow at `vow` leaves it (`underVow`).
  */
-export const attempt = (seed: number, id: ShellId, brood: number = TUNING.brood.start): Pick<GameState, AttemptField> => {
-  const shell = shellById(id);
+export const attempt = (seed: number, id: ShellId, vow = 0): Pick<GameState, AttemptField> => {
+  const shell = underVow(shellById(id), vow);
   const map = layOut(seed, shell);
   return {
-  honey: D(TUNING.honey.start),
+  honey: D(attemptHoney(id)),
+  pollen: ZERO,
   map,
-  walls: startingWalls(shell, map),
+  wax: {},
   husks: startingHusks(shell),
-  buildings: {},
-  sites: {},
-  buildingLevels: {},
+  buildings: NO_BUILDINGS,
+  combs: {},
+  regnum: [],
+  woken: [],
   levels: {},
-  temenos: 'none',
-  strength: NO_STRENGTH,
-  hive: { brood, builders: Math.round((brood * TUNING.brood.builders) / TUNING.brood.start), nurses: 0, champions: 0, raising: false, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, changes: [], deployed: NO_KINDS, buildingsLost: NO_KINDS, tally: NO_TALLY },
+  groundworks: {},
+  hero: null,
+  abilities: [],
+  hive: { brood: attemptBees(id), trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, returning: {}, changes: [], tally: NO_TALLY, reliquaries: [] },
   };
 };
 
@@ -202,27 +219,32 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   clock: null,
   habits: [],
   habitCount: 0,
-  heldSinceBivouac: [],
-  plan: { habit: null, length: null },
+  plan: { planet: null, habit: null, length: null },
   report: null,
   history: [],
   banked: null,
   breather: null,
   intentions: {},
+  ownLines: {},
   overrun: true,
   mute: false,
+  keys: true,
   sheet: 'system',
+  numbers: 'letters',
   openingSeen: false,
   carried: 'never',
   carriedDeeds: 'never',
   beganAgain: 'never',
   grimoire: NO_GRIMOIRE,
   deeds: null,
-  ladder: { shell, defeats: [] },
+  ladder: { shell, defeats: [], completions: [], reliquaries: {} },
   jelly: ZERO,
   queen: NO_QUEEN,
-  vows: [],
-  bivouac: null,
+  heroes: NO_HEROES,
+  vow: 0,
+  nextVow: false,
+  mark: 'highest',
+  second: null,
   orders: DEFAULT_ORDERS,
   ...attempt(seed, shell),
 });

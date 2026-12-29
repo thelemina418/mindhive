@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
-import { lastCell as lastCellOf } from '../engine/ground.test-helper';
+import { lastCell as lastCellOf, lastHeart, withSecond } from '../engine/ground.test-helper';
 
 const lastCell = (): GameState => lastCellOf('lilith');
 
@@ -39,7 +39,7 @@ function play(state: GameState) {
     root,
     /** A focus session of `minutes` played and ended, its report shown. */
     session(minutes: number) {
-      host.dispatch({ type: 'beginFocus', habit: 'h1', minutes, at: t });
+      host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes, at: t });
       this.pass(minutes * MIN);
       host.dispatch({ type: 'endFocus', at: t });
       this.pass(16);
@@ -68,28 +68,22 @@ describe('a fall on screen (spec 06, Defeat and bounty)', () => {
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
   });
 
-  it('reports the fall and its bounty, then shows royal jelly beside Swarm, and the Goal reads Swarm', () => {
-    const app = play(lastCell());
+  it('reports the fall and its bounty, then shows royal jelly in the ledger, and the Goal names the heart of the hive that took over, and where it swaps to', () => {
+    const app = play(withSecond(lastHeart(), 'gamaliel'));
     expect(ledger(app.root).some((l) => l?.startsWith('Royal jelly'))).toBe(false);
     app.session(10);
-    expect(report(app.root)).toContain('Lilith falls · 1 min in');
-    expect(report(app.root)).toContain('Royal jelly · +10 · bounty');
-    expect(ledger(app.root)).toContain('Royal jelly · 10');
-    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm');
+    expect(report(app.root)).toContain('Galleria banished · 1 min in');
+    expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
+    expect(ledger(app.root)).toContain('Royal jelly · 30');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Braula · then swap to Galleria');
   });
-});
 
-describe('tribute on screen (spec 06, Tribute)', () => {
-  it('reports the tribute a session after the fall paid, with no bounty', () => {
+  it('reports the shell’s completion’s royal jelly and the Goal names the swarm', () => {
     const app = play(lastCell());
     app.session(10);
-    app.pass(MIN);
-    const tend = [...app.root.querySelectorAll('.report-actions button')].find((b) => text(b) === 'Keep tending') as HTMLButtonElement | undefined;
-    tend!.click();
-    app.pass(16);
-    app.session(60);
-    // Lilith's bounty, 10, × 0.02 for the hour.
-    expect(report(app.root)).toContain('Royal jelly · +0.2 · tribute');
-    expect(report(app.root).some((l) => l?.endsWith('· bounty'))).toBe(false);
+    expect(report(app.root)).toContain('Royal jelly · +30 · bounty');
+    expect(report(app.root)).toContain('Royal jelly · +15 · completion');
+    expect(ledger(app.root)).toContain('Royal jelly · 45');
+    expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Braula');
   });
 });

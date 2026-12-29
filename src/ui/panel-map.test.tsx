@@ -8,6 +8,7 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, type GameState } from '../engine/engine';
 import { cellsOf, rowsOn, type Row } from './pointing';
+import { opened } from './panel-play.test-helper';
 import { busy, ROWS } from './pointing.test-helper';
 
 /**
@@ -22,13 +23,18 @@ function draw(state: GameState = busy(true)) {
   const root = document.createElement('div');
   document.body.append(root);
   const selected = signal<string | null>(null);
-  render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={signal<View>('hive')} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  const view = signal<View>('hive');
+  const again = () => render(<App state={host.state} dispatch={host.dispatch} now={() => 0} view={view} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  again();
+  // The builders' settings opened: their priority's row is in them.
+  root.querySelector<HTMLButtonElement>('.panel button.staff[data-row="builders"]')?.click();
+  again();
   return { root, selected, host };
 }
 
 const css = (name: string) => readFileSync(join(import.meta.dirname, name), 'utf8');
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const row = (root: Element, name: Row) => root.querySelector<HTMLElement>(`.panel [data-row="${name}"]`)!;
+const row = (root: Element, name: Row) => root.querySelector<HTMLElement>(`:is(.panel, .watch) [data-row="${name}"]`)!;
 const cell = (root: Element, key: string) => root.querySelector<SVGGElement>(`svg.map [data-cell="${key}"]`)!;
 /** The cells ringed for a row, by key. */
 const linked = (root: Element) => [...root.querySelectorAll('svg.map .linked [data-linked]')].map((g) => g.getAttribute('data-linked')).sort();
@@ -55,7 +61,7 @@ afterEach(() => {
 describe('a row rings its cells (#369)', () => {
   it('names every row that acts on cells, once', () => {
     const { root } = draw();
-    for (const name of ROWS) expect(root.querySelectorAll(`.panel [data-row="${name}"]`).length, name).toBe(1);
+    for (const name of ROWS) expect(root.querySelectorAll(`:is(.panel, .watch) [data-row="${name}"]`).length, name).toBe(1);
     // No row is in the tab order for it: its own controls are.
     expect(root.querySelector('.panel [data-row][tabindex]')).toBeNull();
   });
@@ -67,9 +73,10 @@ describe('a row rings its cells (#369)', () => {
       await over(row(root, name));
       expect(linked(root), name).toEqual(cellsOf(host.state.value, name));
       expect(linked(root).length, name).toBeGreaterThan(0);
-      // The row takes the ring too, so the mark has two ends.
-      expect(row(root, name).hasAttribute('data-ringed'), name).toBe(true);
+      // The row takes the ring too, so the mark has two ends; the line over the map is read without one.
+      if (name !== 'aim' && name !== 'unrest') expect(row(root, name).hasAttribute('data-ringed'), name).toBe(true);
     }
+    await leave(root.querySelector('.watch')!);
     await leave(root.querySelector('.panel')!);
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
@@ -77,21 +84,13 @@ describe('a row rings its cells (#369)', () => {
 
   it('pointed at inside the row counts: on its name, or on one of its controls', async () => {
     const { root, host } = draw();
-    await over(row(root, 'builders').querySelector('.name')!);
+    await over(row(root, 'builders').querySelector('.count')!);
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
-    await over(row(root, 'builders').querySelector('button')!);
-    expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
+    await over(row(root, 'priority').querySelector('.name')!);
+    expect(linked(root)).toEqual(cellsOf(host.state.value, 'priority'));
     // A row that acts on no cell clears it.
     await over(root.querySelector('.panel [aria-label="Bees"] .section-head')!);
     expect(linked(root)).toEqual([]);
-  });
-
-  it('an aim’s word pointed at rings the cells that word would rank first', async () => {
-    const { root, host } = draw(busy());
-    for (const aim of ['wide', 'deposits', 'heart', 'rally'] as const) {
-      await over(row(root, `aim:${aim}`));
-      expect(linked(root), aim).toEqual(cellsOf(host.state.value, `aim:${aim}`));
-    }
   });
 
   it('a touch never points', async () => {
@@ -102,25 +101,29 @@ describe('a row rings its cells (#369)', () => {
 
   it('by keyboard too: focus on a row’s control does what pointing does, and leaving it clears', async () => {
     const { root, host } = draw();
-    const control = row(root, 'builders').querySelector('button')!;
+    const control = row(root, 'builders');
     control.focus();
     await settle();
     expect(linked(root)).toEqual(cellsOf(host.state.value, 'builders'));
     expect(row(root, 'builders').hasAttribute('data-ringed')).toBe(true);
-    const kind = row(root, 'kind:nursery');
-    kind.focus();
+    control.blur();
     await settle();
-    expect(linked(root)).toEqual(cellsOf(host.state.value, 'kind:nursery'));
-    kind.blur();
+    expect(linked(root)).toEqual([]);
+    // A building's own controls ring the cell it stands on.
+    const queue = row(root, 'building:nursery').querySelector<HTMLButtonElement>('button.lever-price')!;
+    queue.focus();
+    await settle();
+    expect(linked(root)).toEqual(cellsOf(host.state.value, 'building:nursery'));
+    queue.blur();
     await settle();
     expect(linked(root)).toEqual([]);
   });
 
   it('a row with no cells rings nothing, itself included', async () => {
-    // An armoury's room and no champion: the champions' row is there, and stands on no cell.
-    const { root, host } = draw({ ...busy(), hive: { ...busy().hive, champions: 0 } });
-    expect(cellsOf(host.state.value, 'champions')).toEqual([]);
-    await over(row(root, 'champions'));
+    // No lodge raised: its entry is there, and rings no cell.
+    const { root, host } = draw(opened());
+    expect(cellsOf(host.state.value, 'building:lodge')).toEqual([]);
+    await over(row(root, 'building:lodge'));
     expect(linked(root)).toEqual([]);
     expect(ringed(root)).toEqual([]);
   });
@@ -128,7 +131,7 @@ describe('a row rings its cells (#369)', () => {
   it('in focus the rows that show still ring their cells', async () => {
     const { root, host } = draw();
     host.dispatch({ type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
-    host.dispatch({ type: 'beginFocus', habit: host.state.value.habits[0]!.id, minutes: 50, at: 0 });
+    host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: host.state.value.habits[0]!.id, minutes: 50, at: 0 });
     await settle();
     const shown = ROWS.filter((name) => root.querySelector(`.panel [data-row="${name}"]`) !== null);
     for (const name of shown) {
@@ -142,7 +145,7 @@ describe('a selected cell rings its rows (#369)', () => {
   it('rings the rows that act on it, and none once it is cleared', async () => {
     const { root, selected, host } = draw();
     expect(ringed(root)).toEqual([]);
-    for (const key of ['1,0', '9,0', '0,1', host.state.value.orders.rally!]) {
+    for (const key of ['1,0', '1,-1', '0,1', host.state.value.orders.beeline!.cells[0]!]) {
       selected.value = key;
       await settle();
       expect(ringed(root).sort(), key).toEqual([...rowsOn(host.state.value, key)].sort());
@@ -155,17 +158,10 @@ describe('a selected cell rings its rows (#369)', () => {
 
   it('by a click on the map, while the Inspector says what the cell is', async () => {
     const { root, host } = draw();
-    cell(root, '1,0').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    cell(root, '0,0').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await settle();
-    expect(ringed(root)).toEqual(rowsOn(host.state.value, '1,0'));
-    expect(root.querySelector('.inspector')!.textContent).toContain('Nursery');
-  });
-
-  it('a planet selected in the planet row rings none', async () => {
-    const { root, selected } = draw();
-    selected.value = 'Moon';
-    await settle();
-    expect(ringed(root)).toEqual([]);
+    expect(ringed(root).sort()).toEqual([...rowsOn(host.state.value, '0,0')].sort());
+    expect(root.querySelector('.inspector')!.textContent).toContain('Heart');
   });
 });
 
@@ -173,9 +169,9 @@ describe('the ring is one mark (#369)', () => {
   it('on the map it is the pencil’s, never the selected outline or the focus ring', async () => {
     const { root, selected } = draw();
     selected.value = '1,0';
-    await over(row(root, 'kind:nursery'));
+    await over(row(root, 'building:nursery'));
     const rings = [...root.querySelectorAll('svg.map .linked [data-linked]')];
-    expect(rings.length).toBe(2);
+    expect(rings.length).toBe(1);
     for (const g of rings) {
       expect(g.querySelector('.pencil ellipse.line')).not.toBeNull();
       // As the row's own loop: no tail.
@@ -184,6 +180,7 @@ describe('the ring is one mark (#369)', () => {
     }
     // The selected cell keeps its outline, a different mark, and selection alone draws no pencil.
     expect(cell(root, '1,0').querySelector('.picked')).not.toBeNull();
+    await leave(root.querySelector('.watch')!);
     await leave(root.querySelector('.panel')!);
     expect(root.querySelector('svg.map .linked')).toBeNull();
     expect(cell(root, '1,0').querySelector('.picked')).not.toBeNull();
@@ -238,7 +235,7 @@ describe('the map by keyboard (#369)', () => {
     cell(root, '0,0').blur();
     await settle();
     expect(root.querySelector('svg.map .focused')).toBeNull();
-    expect(root.querySelector('.inspector')!.hasAttribute('data-empty')).toBe(true);
+    expect(root.querySelector('.inspector')!.hasAttribute('data-rest')).toBe(true);
   });
 
   it('the arrows walk the cells, and Enter or Space selects the one focus is on', async () => {
@@ -257,5 +254,28 @@ describe('the map by keyboard (#369)', () => {
     // A second press on the selected cell clears it, as a second click does.
     await press(cell(root, '0,0'), ' ');
     expect(selected.value).toBeNull();
+  });
+});
+
+describe('the last of the mouse and the keyboard used points (#524)', () => {
+  const read = (root: Element) => root.querySelector('.inspector')?.textContent;
+  const move = async (el: Element, type: string, x: number) => {
+    el.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', bubbles: true, clientX: x, clientY: 10 }));
+    await settle();
+  };
+
+  it('a cell walked to is read over a mouse lying on the map, though the map glides under it, until the mouse moves', async () => {
+    const { root } = draw();
+    await move(cell(root, '1,0'), 'pointermove', 10);
+    await move(cell(root, '1,0'), 'pointerenter', 10);
+    const byMouse = read(root);
+    cell(root, '0,0').focus();
+    await settle();
+    const byKeys = read(root);
+    expect(byKeys).not.toBe(byMouse);
+    await move(cell(root, '2,0'), 'pointerenter', 10);
+    expect(read(root)).toBe(byKeys);
+    await move(cell(root, '1,0'), 'pointermove', 14);
+    expect(read(root)).toBe(byMouse);
   });
 });

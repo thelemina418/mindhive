@@ -1,0 +1,349 @@
+/* The Works: in the map's ground (`workArt.tsx`; #536), their rail beside it (`WorksRail.tsx`; #583), the card that reads one (`WorkCard.tsx`), and what asks before one is taken down (`TakeDown.tsx`). Imported after map.css and inspector.css. */
+
+/* A Work on the map (#597): ink at the head of its cell, over its bees; a Granary, a band round the inside of its rim, pale as the corners it joins. Dashed until it stands. */
+:is(.map, .map-key) .work path {
+  stroke-linejoin: round;
+}
+
+:is(.map, .map-key) .work .laid {
+  fill: var(--on-honey);
+}
+
+:is(.map, .map-key) .work .shape {
+  fill: none;
+  stroke: var(--on-honey);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.7 1.2;
+}
+
+:is(.map, .map-key) .work .store {
+  fill: none;
+  stroke: var(--on-shell);
+  stroke-width: 1.2;
+}
+
+:is(.map, .map-key) .work .store.case {
+  stroke: var(--on-honey);
+  stroke-width: 1.9;
+}
+
+:is(.map, .map-key) .work .store.plan {
+  stroke: var(--on-honey);
+  stroke-width: 0.45;
+  stroke-dasharray: 1 0.8;
+}
+
+/* Its shape before its name, off the map: ink. */
+.work-mark {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
+}
+
+/* With one in hand (#579): the cells that don't take it lie under a veil of the sheet, and the one pointed at that does shows it as it would lie, in ink. */
+.map .placing {
+  pointer-events: none;
+}
+
+.map .veil {
+  fill: var(--ground);
+  fill-opacity: 0.6;
+}
+
+.map .laid-down polygon {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.map .laid-down .work-shape {
+  fill: var(--on-honey);
+}
+
+.map[data-placing] .cell {
+  cursor: not-allowed;
+}
+
+.map[data-placing] .cell[data-takes] {
+  cursor: pointer;
+}
+
+/* The one in hand, at the mouse: a cell of honey with its shape, up and to the right of it. Over all but a dialog, and it takes no press. */
+.held-work {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.held-work svg {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0.75rem;
+  width: 3rem;
+  height: 3.4615rem;
+}
+
+.held-work .cell {
+  fill: var(--honey);
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.held-work .work-shape {
+  fill: var(--on-honey);
+}
+
+.held-work[data-refused] .cell {
+  fill: var(--ground);
+  stroke: var(--soft);
+  stroke-dasharray: 9 7;
+}
+
+.held-work[data-refused] .work-shape {
+  fill: var(--soft);
+}
+
+/* The rail: down the map's left edge, as wide as its one column of icons, and along the map's top on a phone. */
+.works-rail {
+  flex: none;
+  box-sizing: border-box;
+  width: 3rem;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+  text-align: center;
+}
+
+.works-rail h2 {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.works-count {
+  margin: -0.3125rem 0 0.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.works-next {
+  margin: 0 0 0.125rem;
+  font-size: 0.75rem;
+  line-height: 0.9375rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.works-next span {
+  display: block;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* One is free: honey, to pick up, as all that may be pressed now is. */
+.works-rail .work-pick {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
+.works-rail .work-pick:is([aria-disabled='true'], span) {
+  border: 1.5px dashed var(--faint);
+  background: none;
+  color: var(--faint);
+  cursor: default;
+}
+
+/* All are placed: no box to fill. Those the hive has stand in ink. */
+.works-rail[data-standing='full'] .work-pick {
+  border-color: transparent;
+  background: none;
+  color: var(--faint);
+}
+
+.works-rail .work-pick[data-placed]:is(span, [data-standing='full'] *) {
+  color: var(--ink);
+}
+
+/* In hand: filled with ink, as what is on is. */
+.works-rail .work-pick[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+/* How many of it the hive has. */
+.work-n {
+  position: absolute;
+  right: 0.1875rem;
+  bottom: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Ghosted, it is still read: pointed at, its shape comes up to soft ink. */
+.works-rail .work-pick:not([data-placed]):is([aria-disabled='true'], span):is(:hover, :focus-visible) {
+  color: var(--soft);
+}
+
+.works-rail .work-pick[aria-disabled='true']::after {
+  content: none;
+}
+
+/* ---------- The card that reads a Work: the Inspector's, at its size. ---------- */
+
+.work-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.5rem 2rem;
+}
+
+.work-card .work-shape {
+  fill: var(--on-honey);
+}
+
+.work-told {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.work-card .work-does {
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.3125rem;
+  text-wrap: pretty;
+}
+
+.work-card .work-next {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.3125rem;
+  color: var(--soft);
+}
+
+.work-may {
+  flex: none;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.work-may b {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.work-may span {
+  display: block;
+  color: var(--soft);
+}
+
+/* In hand: the whole card in ink, so it is never missed. */
+.work-card[data-held] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.work-card[data-held] :is(.note, .work-may span) {
+  color: inherit;
+}
+
+.work-card[data-held] .work-next {
+  font-weight: 600;
+  color: inherit;
+}
+
+.work-card .put-back {
+  flex: none;
+  height: 2.25rem;
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+
+/* ---------- Asked before one is taken down. ---------- */
+
+.report-modal:has(> .take-down) {
+  grid-template-columns: minmax(0, 22rem);
+}
+
+.take-down h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.625rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.take-down .report-actions button {
+  flex: 1 1 0;
+  min-height: 2.5rem;
+}
+
+.take-down .take-it {
+  font-weight: 600;
+}
+
+/* A phone, or a short window: the rail lies along the map's top. */
+/* A short window: all six keep over the session's line. */
+@media (min-width: 48rem) and (max-height: 47.99rem) {
+  .works-rail {
+    gap: 0.1875rem;
+  }
+
+  .works-rail .work-pick {
+    height: 1.75rem;
+  }
+
+  .works-rail .work-mark {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}
+
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .works-rail {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .works-rail .work-pick {
+    flex: 1 1 0;
+    width: auto;
+  }
+
+  .works-count {
+    margin: 0;
+  }
+
+  .works-next {
+    margin: 0 0.25rem 0 0;
+    text-align: left;
+  }
+}

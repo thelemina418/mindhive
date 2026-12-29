@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTo, type GameState } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
-import { crafted, lastCell } from '../engine/ground.test-helper';
+import { army, crafted, lastCell, oneMoreOnShell, trained } from '../engine/ground.test-helper';
+import { D } from '../engine/num';
 import { lineRanks, motionOf, PERIOD, phaseOf, STAGGER, workOf } from './work';
 
-const tending = acted(crafted({}, 60, 'propylaia'), { type: 'seeOpening', at: 0 });
-const focusing: GameState = advanceTo(acted({ ...tending, hive: { ...tending.hive, builders: 2 } }, { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 1000);
+const tending = acted(army(crafted({}, 60, 'propylaia')), { type: 'seeOpening', at: 0 });
+const focusing: GameState = advanceTo(acted(trained(tending, { builders: 2 }), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 1000);
 const at = (caste: string, post: string, edge: string | null = null, path: readonly string[] = []) => ({ caste, post, edge, path });
 
 describe('who is at work (ADR 0026)', () => {
@@ -14,13 +15,10 @@ describe('who is at work (ADR 0026)', () => {
     expect(motionOf(workOf(tending), at('soldier', '1,0', '2,0'))).toBeNull();
   });
 
-  it('waves a line that strikes, a builder where work lands, a worker where honey is made; never a champion, an idle soldier or a mark on its way', () => {
+  it('waves a line that strikes, a builder where work lands, a worker where honey is made; never an idle soldier or a mark on its way', () => {
     const work = workOf(focusing)!;
     expect(work.paused).toBe(false);
     expect(motionOf(work, at('soldier', '1,0', '2,0'))).toBe('lean');
-    // Champions stand over the line; they are not soldiers, and keep still.
-    expect(motionOf(work, at('champion', '1,0', '2,0'))).toBeNull();
-    expect(motionOf(work, at('harrier', '1,0'))).toBe('lean');
     expect(motionOf(work, at('soldier', '1,0'))).toBeNull();
     expect(motionOf(work, at('soldier', '1,0', '2,0', ['1,1']))).toBeNull();
     const built = [...work.built][0];
@@ -31,11 +29,11 @@ describe('who is at work (ADR 0026)', () => {
     expect(motionOf(work, at('worker', 'nowhere'))).toBeNull();
   });
 
-  it('finds none once the shell’s heart is taken, a session still running: the hive settles (#400)', () => {
-    const fell = advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), 60_000);
+  it('finds work once the shell’s heart is taken with nothing marked, a session still running: the hive plays on toward its completion (spec 06, Between shells)', () => {
+    const fell = advanceTo(acted(advanceTo(army(oneMoreOnShell(lastCell('gamaliel'), D(1e12)), 60), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 60_000);
     expect(fell.session.mode).toBe('focus');
     expect(fell.hive.fellAt).not.toBeNull();
-    expect(workOf(fell)).toBeNull();
+    expect(workOf(fell)).not.toBeNull();
   });
 
   it('keeps the work through a pause, marked paused, so each wave holds where it is', () => {
@@ -64,11 +62,11 @@ describe('a wave’s phase', () => {
   it('ranks each line’s marks along it, across the way they face, one line apart from another', () => {
     // Facing east: a line runs north to south.
     const ranks = lineRanks([
-      { id: 1, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: 4 },
-      { id: 2, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: -4 },
-      { id: 3, caste: 'soldier', post: 'a', edge: 'x', turn: 0, x: 0, y: 0 },
-      { id: 4, caste: 'soldier', post: 'a', edge: 'y', turn: 0, x: 0, y: 9 },
-      { id: 5, caste: 'champion', post: 'a', edge: 'x', turn: 0, x: 0, y: -9 },
+      { id: 1, post: 'a', edge: 'x', turn: 0, x: 0, y: 4 },
+      { id: 2, post: 'a', edge: 'x', turn: 0, x: 0, y: -4 },
+      { id: 3, post: 'a', edge: 'x', turn: 0, x: 0, y: 0 },
+      { id: 4, post: 'a', edge: 'y', turn: 0, x: 0, y: 9 },
+      { id: 5, post: 'a', edge: null, turn: 0, x: 0, y: -9 },
     ]);
     expect([ranks.get(2), ranks.get(3), ranks.get(1)]).toEqual([0, 1, 2]);
     expect(ranks.get(4)).toBe(0);

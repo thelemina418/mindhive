@@ -17,9 +17,9 @@ describe('time passing', () => {
     expect(s.planetTime).toEqual({ Sun: 600, Moon: 600 });
   });
 
-  it('credits a session with no habit, or on a ☉ habit, to ☉ alone, once', () => {
+  it('credits a session given to ☉, labelled or not, to ☉ alone, once', () => {
     expect(advanceTo(focusing(25, null), 10 * MIN).planetTime).toEqual({ Sun: 600 });
-    const sun = acted(advanceTo(initialState(), 0), { type: 'createHabit', name: 'Study', planet: 'Sun', at: 0 }, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 0 });
+    const sun = acted(advanceTo(initialState(), 0), { type: 'createHabit', name: 'Study', planet: 'Sun', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: 'h1', minutes: 25, at: 0 });
     expect(advanceTo(sun, 10 * MIN).planetTime).toEqual({ Sun: 600 });
   });
 
@@ -77,20 +77,22 @@ describe('a focus session', () => {
     expect(s.credited).toBe(420);
   });
 
-  it('banks a breather of a fifth of its credited time, within 5 to 15 minutes, and none under 10 minutes', () => {
+  it('banks a breather of a fifth of its credited time, up to 15 minutes, and none under 10 minutes (#528)', () => {
     const ended = (minutes: number) => acted(advanceTo(focusing(null), minutes * MIN), { type: 'endFocus', at: minutes * MIN }).banked;
     expect(ended(9)).toBeNull();
-    expect(ended(10)).toBe(300);
+    expect(ended(10)).toBe(120);
+    expect(ended(12)).toBe(144);
+    expect(ended(25)).toBe(300);
     expect(ended(50)).toBe(600);
     expect(ended(100)).toBe(900);
   });
 
   it('keeps a banked breather when a later session banks none, and replaces it with a newer one', () => {
     let s = acted(advanceTo(focusing(50), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
-    s = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 50 * MIN });
+    s = acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 50 * MIN });
     s = acted(advanceTo(s, 55 * MIN), { type: 'endFocus', at: 55 * MIN }, { type: 'dismiss', at: 55 * MIN });
     expect(s.banked).toBe(600);
-    s = acted(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 55 * MIN });
+    s = acted(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 55 * MIN });
     s = acted(advanceTo(s, 80 * MIN), { type: 'endFocus', at: 80 * MIN });
     expect(s.banked).toBe(300);
   });
@@ -98,7 +100,7 @@ describe('a focus session', () => {
   it('estimates the breather a plan banks, an untimed one once it has run 10 minutes', () => {
     expect(plannedBreather(50)).toEqual({ banks: 600 });
     expect(plannedBreather(null)).toEqual({ after: 600 });
-    expect(plannedBreather(null, 1200)).toEqual({ banks: 300 });
+    expect(plannedBreather(null, 1200)).toEqual({ banks: 240 });
     expect(sessionBreather(advanceTo(focusing(25), MIN))).toEqual({ banks: 300 });
     expect(sessionBreather(habited())).toBeNull();
   });
@@ -116,7 +118,7 @@ describe('away time', () => {
     expect(s.credited).toBe(1500);
     expect(s.honesty).toEqual({ seconds: 900, planets: { Moon: 900 } });
     expect(s.history).toEqual([]);
-    expect(apply(s, { type: 'beginFocus', habit: 'h1', minutes: 25, at: 40 * MIN })).toBe(s);
+    expect(apply(s, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 40 * MIN })).toBe(s);
   });
 
   it('credits the held time when answered Working, in the report, the banking and the history', () => {
@@ -167,7 +169,7 @@ describe('away time', () => {
 
 describe('a breather', () => {
   /** A 50-minute session ended and its report closed, its 10-minute breather banked. */
-  // On no habit: ☽ stays at level 0, so the breather plays at its base rate (☽'s blessing is blessings.test.ts').
+  // On no habit: ☽ stays at level 0, and the breather plays at its one rate.
   const banked = (): GameState => acted(advanceTo(focusing(50, null), 50 * MIN), { type: 'endFocus', at: 50 * MIN }, { type: 'dismiss', at: 50 * MIN });
 
   it('takes the banked length, and credits no focus time', () => {
@@ -180,7 +182,7 @@ describe('a breather', () => {
 
   it('is refused with nothing banked, outside tending, or with a report owed', () => {
     expect(apply(habited(), { type: 'takeBreather', at: 0 })).toEqual(habited());
-    const inFocus = acted(banked(), { type: 'beginFocus', habit: 'h1', minutes: 25, at: 50 * MIN });
+    const inFocus = acted(banked(), { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 50 * MIN });
     expect(apply(inFocus, { type: 'takeBreather', at: 50 * MIN })).toBe(inFocus);
   });
 

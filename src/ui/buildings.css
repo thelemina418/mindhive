@@ -1,14 +1,34 @@
 /*
- * What only the Build and Strength groups draw (spec 04, Placement and
- * sites; spec 05, UI; #368, #384): a kind's mark, honey's mark before a
- * price, the allowance's points, the kinds' buttons, a building's level
- * bars, and a strength kind's row. The row itself (mark, name, bar, count,
- * steps), its bar and its tags are the panel's one grammar, in
- * mark-rows.css (#388). Imported after it and panels.css, whose `--row` and
- * `--control` set every row's height.
+ * The rows of what the panel raises (spec 09, The panel; #500): a building's
+ * mark, honey's mark before a price, an entry's row (what the hive has, its
+ * caste, the upgrade button), and a caste's settings opened under it, whose
+ * own rows are the panel's grammar, in mark-rows.css (#388). The deposits'
+ * rows are the same (honey.css).
+ * Imported after it and panels.css, whose `--row` and `--control` set every
+ * row's height.
  */
 
-/* A kind's map mark, in the ink of what it stands on. */
+/* A building's mark, its planet's symbol, in the ink of what it stands on: large, and hung between its row's two lines, which it leads both of. */
+.sign-mark {
+  flex: none;
+  width: 1.3125rem;
+  height: 1.3125rem;
+  overflow: visible;
+}
+
+.sign-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.86;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sign-mark .dot {
+  fill: currentColor;
+}
+
+/* A comb's map mark, in the ink of what it stands on. */
 .kind-mark {
   flex: none;
   width: 1rem;
@@ -24,331 +44,304 @@
   stroke-linejoin: round;
 }
 
-.kind-mark .dot {
-  fill: currentColor;
-  stroke: none;
+.levers {
+  margin-top: 0.375rem;
 }
 
-/* Honey, before a price: a cell of comb. */
-.honey-mark {
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
+/* A little air between one entry and the next, more of it as the window gives more. */
+.lever + .lever {
+  margin-top: var(--between);
 }
 
-.honey-mark polygon {
-  fill: var(--honey);
-  stroke: currentColor;
-  stroke-width: 1.1;
-  stroke-linejoin: round;
+/* A number that has just risen by the player's doing (`Rising.tsx`): written up into its place, once. */
+.rising {
+  display: inline-block;
+  animation: rise 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* What a control can't buy yet: the comb empty, as the control is. */
-button:disabled .honey-mark polygon {
-  fill: none;
+@keyframes rise {
+  from {
+    transform: translateY(0.375rem);
+    opacity: 0.2;
+  }
 }
 
-/* A point of the allowance: a dot, a planet's a diamond; outlined while free, filled once spent. */
-.point {
-  flex: 0 1 0.5625rem;
-  min-width: 0.25rem;
-  height: 0.5625rem;
-  overflow: visible;
+@media (prefers-reduced-motion: reduce) {
+  .rising {
+    animation: none;
+  }
 }
 
-.point :is(circle, path) {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-}
-
-.point[data-spent] :is(circle, path) {
-  fill: currentColor;
-}
-
-/* The allowance's points, in one line however many: past the row's width they draw closer. */
-.points {
-  display: flex;
-  align-items: center;
-  gap: 0.1875rem;
-  min-width: 0;
-}
-
-/* The allowance row has no mark (its points are its mark) and no count of its own (it is beside the caption): its name stands in the names' column, its points take the bar's and the count's places, and the next point's button the steps', widening it when its price is long. */
-.panel .mark-row.allowance {
-  grid-template-columns: var(--mark-place) var(--name-place) minmax(0, 1fr) minmax(var(--steps-place), max-content);
-}
-
-.panel .mark-row.allowance .buy-point {
-  justify-self: end;
-}
-
-/* The allowance's count, beside the Build group's caption: ink, where the caption is soft. */
-.allowance-count {
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-/* The next point's button: a plus, then its price in honey (`.buy`, mark-rows.css). */
-.panel .buy-point {
-  box-sizing: border-box;
-  height: var(--control);
-  padding: 0 0.4375rem;
-  font-size: 0.8125rem;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* The kinds, two or three to a line: each one button, its mark and name at the left and its points at the right, filled while armed. */
-.building-kinds {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.1875rem 0.375rem;
-  padding: 0.125rem 0 0.1875rem;
-}
-
-.building-kinds[data-across='3'] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 0.25rem;
-}
-
-.building-kind {
-  box-sizing: border-box;
-  width: 100%;
-  height: var(--control);
-  display: flex;
-  align-items: center;
-  gap: 0.3125rem;
-  padding: 0 0.375rem 0 0.3125rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.building-kind .name {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
+/* The pencil ring round an entry: a loose box, not a lozenge. */
+.panel .lever[data-ringed]::after {
+  inset: -0.25rem -0.5625rem;
+  border-radius: 0.875rem;
+  transform: rotate(-0.4deg);
 }
 
 /*
- * In a session a kind is no control (#386), and nothing can be placed: the
- * kinds held keep their room, so the build-up order under them stays where
- * it is (The No-Shift Rule), and are drawn in soft ink at the words' weight,
- * with no outline, so the rows that are live in a session lead (#388).
+ * An entry's row (#500): what the hive has at the left, on two lines; how
+ * many of its caste, on two; and the next level's button, over both. The
+ * button's column is one width in every row of the panel, so the buttons
+ * stand as one column at its edge.
  */
-.building-kind.set {
-  border: 1.5px solid transparent;
-  font-weight: 400;
-  color: var(--soft);
+.panel {
+  --upgrade-place: 6.75rem;
+  --between: clamp(0.125rem, (100dvh - 46rem) / 16 + 0.0625rem, 0.75rem);
 }
 
-/* A kind the selected cell would take: `here`, small, where its points were. */
-.building-kind .here {
-  flex: none;
-  font-size: var(--caption);
+.lever-row {
+  display: grid;
+  grid-template: 'mark title staff upgrade' 1fr 'mark makes staff upgrade' 1fr / var(--mark-place) minmax(0, 1fr) auto var(--upgrade-place);
+  column-gap: var(--place-gap);
+  height: calc(var(--row) * 1.6);
+  white-space: nowrap;
+}
+
+.lever-row .mark {
+  grid-area: mark;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+}
+
+.lever-row .title {
+  grid-area: title;
+  align-self: end;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+
+.lever-row .name {
   font-weight: 600;
 }
 
-.building-kind[data-here] .cost {
+.lever-row :is(.level, .held) {
+  margin-left: 0.375rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.lever-row .level b {
+  font-weight: 500;
+}
+
+.lever-row .makes {
+  grid-area: makes;
+  align-self: start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* How many of the caste, and what is set of it: read at rest, and pressed to set more. A control without a box, so it does not vie with the button beside it; its chevron says it opens. */
+.panel .staff {
+  grid-area: staff;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  justify-items: end;
+  height: 100%;
+  padding: 0 0.25rem;
+  border: 0;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.staff .count {
+  align-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1.125rem;
+}
+
+.staff .count .caste-mark {
+  align-self: center;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-right: 0.25rem;
+}
+
+.staff .count b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.staff .count .of {
+  white-space: pre;
+  color: var(--soft);
+}
+
+.staff .of-caste {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  color: var(--soft);
+}
+
+.staff .of-caste > span:not(:last-of-type)::after {
+  content: ' ·';
+}
+
+/* Something set of the caste that is not the default: in ink. */
+.staff .of-caste[data-set] {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chevron {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.staff[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* In a session nothing opens: the chevron's room is kept, and that of `each`. */
+span.staff .chevron,
+span.staff.each .of-caste {
+  visibility: hidden;
+}
+
+/* ---------- The upgrade button: the one thing in the panel that is filled. ---------- */
+
+.lever-price {
+  grid-area: upgrade;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  row-gap: 0.0625rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.625rem 0 0.25rem;
+  overflow: visible;
+  font-size: 0.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The price leads: what a level costs is what the button is read for (#503). Both lines end at one edge, so down the panel the marks stand in one column and the figures before them do too (#591). */
+.lever-price .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.0625rem;
+}
+
+.lever-price .gain {
+  font-weight: 500;
+}
+
+/* It can be paid: honey, as the session's control is. */
+button.lever-price:not(:disabled, [data-loses]) {
+  background-color: var(--honey);
+  color: var(--on-honey);
+}
+
+/* How far the honey saved reaches: a line along the foot of a button that cannot be paid yet. */
+.lever-price .saved {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.1875rem;
+  background: var(--honey);
+}
+
+button.lever-price:not(:disabled) .saved {
   display: none;
 }
 
-/* Three to a line, a button is narrow: its mark and words sit closer. */
-.building-kinds[data-across='3'] .building-kind {
-  gap: 0.25rem;
-  padding: 0 0.3125rem 0 0.25rem;
-}
-
-.building-kind .cost {
-  flex: none;
-  display: inline-flex;
-  gap: 0.125rem;
-}
-
-.building-kind .cost .point {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-}
-
-/* A building's level and its work, in the bar's place: a segment a level, at the bar's height. Built is ink; the one being built fills as its work comes; ordered is outlined; the rest is the bar's faint track. */
-.level-bars {
-  display: flex;
-  gap: 0.1875rem;
-  height: 0.4375rem;
-}
-
-.level-bars i {
-  position: relative;
-  box-sizing: border-box;
-  flex: 1 1 0;
-  background: color-mix(in srgb, var(--ink) 13%, transparent);
-}
-
-.level-bars [data-bar='built'] {
-  background: var(--ink);
-}
-
-.level-bars [data-bar='ordered'] {
-  border: 1.4px solid var(--ink);
-  background: none;
-}
-
-.level-bars b {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--ink);
-}
-
-.level-bars [data-bar='ordered'] b {
-  inset: -1.4px auto -1.4px -1.4px;
-}
-
-/* The bar's place in a build-up row (#407): the level bars, and under them, small, the honey the next level takes, both inside the row's height. The price's line is kept at a building's top, empty, so every row's bars stand at one height. */
-.level-lead {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.1875rem;
-  min-width: 0;
-}
-
-.level-price {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-  height: 0.625rem;
-  font-size: 0.625rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums lining-nums;
+/* In a session it is read, not pressed: its place and its box as the button's. */
+span.lever-price {
+  border: 1.5px solid transparent;
   color: var(--soft);
-  white-space: nowrap;
 }
 
-.level-price .honey-mark {
-  width: 0.5625rem;
-  height: 0.5625rem;
-}
-
-/* A strength kind: the mark of what it strengthens, its name, its level, what a level gives, the next level's price, then one, five and all the honey covers. The mark and the name stand in the panel's places; the kinds share the rest of their columns, the names' as wide as the longest. */
-.strength-kinds {
-  display: grid;
-  /* The gaps are a step closer than a row's, so the rate a level raises is written whole at 1280 px beside a price of six figures; the mark's place is a step wider, so the names still stand in the names' column. */
-  grid-template-columns: calc(var(--mark-place) + 0.125rem) minmax(var(--name-place), max-content) max-content minmax(0, 1fr) auto auto;
-  column-gap: 0.25rem;
-}
-
-.strength-kind .mark {
-  display: flex;
-}
-
-.strength-kind {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  /* The row, then what its levels do on a small line of its own under the name (#407). */
-  grid-template-rows: var(--row) auto;
-  align-items: center;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-}
-
-.strength-readout {
-  display: contents;
-}
-
-.strength-readout .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-}
-
-.strength-readout .value {
-  min-width: 1.125rem;
-  text-align: right;
-  font-weight: 600;
-}
-
-.strength-readout .effect {
-  grid-row: 2;
-  grid-column: 2 / -1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: -0.1875rem;
-  padding-bottom: 0.25rem;
-  color: var(--soft);
-  font-size: 0.6875rem;
-  line-height: 1;
-}
-
-/* What one bee does now and with the next level (#412): figures, so they stand in line from row to row. */
-.strength-readout .per-bee {
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-/* What a level adds, beside the Strength group's caption: ink, where the caption is soft. */
-.level-adds {
+/* And in ink once the honey for it is there, to be raised when the session ends. */
+span.lever-price[data-ready] {
   color: var(--ink);
-  white-space: nowrap;
 }
 
-/* Placed by column: the line under the name leaves the fourth column empty on the row. */
-.strength-price {
-  grid-column: 5;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
-  min-width: 2.75rem;
-  font-weight: 500;
+/* ---------- A caste's settings, opened under its building: from the name's place, with no box. ---------- */
+
+.caste-set {
+  padding: 0.25rem 0 0.25rem calc(var(--mark-place) + var(--place-gap));
 }
 
-/* The three buys, close set, so what a level gives keeps its room. */
-.panel .strength-buys {
-  grid-column: 6;
-  gap: 0.125rem;
+.panel .caste-set .mark-row {
+  grid-template-columns: 5.75rem minmax(0, 1fr) var(--steps-place);
 }
 
-.panel .strength-buys :is(button, .stand-in) {
-  padding: 0 0.3125rem;
+.panel .caste-set .mark-row :is(.mark, .count) {
+  display: none;
 }
 
-.building-kinds[data-across='3'] .kind-mark {
-  width: 0.875rem;
-  height: 0.875rem;
+.caste-notes {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  margin: 0.125rem 0 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* A phone: a strength kind's name, level and effect on a line of their own, then its price beside its three buys, so the price is never read as the row above's. */
-@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
-  .strength-kinds {
-    display: block;
+/* The builders' priority: no mark, its choices at the row's end. */
+.panel .caste-set .mark-row.aim-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* The column at its narrowest (20rem). */
+@media (min-width: 48rem) and (max-width: 72rem) {
+  .panel {
+    --upgrade-place: 5.5rem;
   }
 
-  .strength-kind {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem 0.5rem;
-    height: auto;
-    padding: 0.3125rem 0;
+  .lever-row .title {
+    font-size: 0.8125rem;
   }
 
-  .strength-kind .mark {
-    align-self: center;
+  .lever-row :is(.level, .held) {
+    margin-left: 0.25rem;
+    font-size: 0.6875rem;
   }
 
-  .strength-readout {
-    flex: 1 1 calc(100% - 2rem);
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
+  .lever-row .makes {
+    font-size: 0.6875rem;
   }
 
-  .strength-price {
-    justify-content: flex-end;
+  .lever-price .price {
+    font-size: 0.875rem;
+  }
+
+  /* The count's mark says which caste; what is set of it stays. */
+  .staff .caste-word,
+  .staff .caste-room:not(:last-of-type) {
+    display: none;
+  }
+
+  .panel .staff {
+    padding: 0;
   }
 }

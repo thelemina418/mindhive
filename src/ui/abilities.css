@@ -1,0 +1,141 @@
+/* A building's abilities on its row and under it (`Abilities.tsx`; #486). Imported after buildings.css, goods.css and honey.css. */
+
+/* The building's mark in a cell: a control cut to its shape, over the mark's place and a little of the air each side. */
+.panel .ability-cell {
+  justify-self: center;
+  width: 1.75rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.ability-cell .sign-mark {
+  width: 100%;
+  height: 100%;
+}
+
+.ability-cell .sign-mark .cell {
+  stroke-width: 0.9;
+  stroke-linecap: butt;
+}
+
+.ability-cell[data-stands='ahead'] .sign-mark .cell {
+  stroke: var(--faint);
+  stroke-dasharray: 1.4 1.2;
+}
+
+/* It may be pressed to take one: honey, as the upgrade button beside it. */
+.ability-cell[data-stands='ready'] {
+  color: var(--on-honey);
+}
+
+.ability-cell[data-stands='ready'] .sign-mark .cell {
+  fill: var(--honey);
+}
+
+/* It has what it may: ink. */
+.ability-cell[data-stands='taken'] {
+  color: var(--ground);
+}
+
+.ability-cell[data-stands='taken'] .sign-mark .cell {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+/* ---------- The pair, opened under the row. ---------- */
+
+.ability-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+  padding: 0.25rem 0 0.375rem;
+}
+
+.ability-pair > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.panel .ability-choice {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  row-gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 3px;
+  color: var(--soft);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1rem;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.ability-choice b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.ability-choice .ability-foot {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.panel button.ability-choice:not(:disabled) {
+  border-color: var(--ink);
+}
+
+/* The pollen covers it: honey, as an upgrade that can be paid. */
+.panel button.ability-choice:not(:disabled) {
+  background-color: var(--honey);
+  color: var(--on-honey);
+}
+
+.panel button.ability-choice:disabled {
+  border: 1.5px dashed var(--faint);
+}
+
+.panel .ability-choice[data-taken] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* The pencil ring is a loose box round a choice, not a lozenge. */
+.panel button.ability-choice:not(:disabled):hover::after {
+  inset: -0.25rem;
+  border-radius: 0.5rem;
+  transform: rotate(-0.4deg);
+}
+
+/* What the pollen in hand would buy, beside the buildings' name. */
+.panel .abilities-ready {
+  margin-left: auto;
+  margin-right: 0.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--honey);
+  text-decoration-thickness: 0.125rem;
+  text-transform: none;
+  text-underline-offset: 0.1875rem;
+}
+
+/* A next level that brings an ability says so by its gain. */
+.lever-price .gain .goods {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: 0.25rem;
+  vertical-align: -0.0625rem;
+}

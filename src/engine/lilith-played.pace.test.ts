@@ -1,170 +1,74 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, alarm, allowance, attempt, fallen, HEART, honeyRate, initialState, permits, points, pointsUsed, scaffoldPrice, shellById, vowBrood, type BuildingKind, type GameState, type VowId } from './engine';
+import { advanceTo, attempt, initialState, NO_QUEEN, type GameState, type Queen } from './engine';
 import { acted } from './cadence.test-helper';
-import { act, affordable, backToTending, orderEvery } from '../pace/cycle';
-import { siteFor } from '../pace/sites';
 import { budget } from '../test-budget';
+import { playedFrom, raiseAll, say, without, type Played } from './played.test-helper';
 
 /**
  * Lilith as played (spec 02, The tended hive, Lilith as played; spec 06,
- * Lilith, as played; #344): the scripted players of the prototype's last
- * round, played against the engine second by second in 25-minute sessions.
+ * Lilith, as played; #344): a scripted player played against the engine
+ * second by second in 25-minute sessions, with the shell's surges and the chandlers'
+ * wax of spec 09 (Push back; #479).
  *
- * The reference player starts with Fecund (18 bees), sets the soldiers'
- * share to 40% kept to what the front can use, keeps every wall and trains champions (the
- * defaults), and each tending buys every allowance point the honey covers,
- * places the next kind of its list where the plain player would
- * (`siteFor`), orders every level its buildings lack, and spends the rest on
- * the cheapest strength level, again and again. Its list: a nursery, an
- * armoury, a lodge, a chandlery and a comb, then more of the nursery,
- * armoury, lodge and comb in turn.
+ * The reference player holds the first level of three Queen powers, the
+ * Nursery's, the Heart's and the Armoury's: what Propylaia's bounty buys
+ * (#480). It keeps the orders a new attempt starts with, and each tending
+ * buys the cheapest power its jelly covers, as the plain player does, then
+ * raises the cheapest building's level the honey covers, again and again
+ * (spec 09, Buildings; #475). It takes no breather.
  */
 
-const SESSION_MS = 25 * 60_000;
-const MAX_SESSIONS = 24;
-
-const REFERENCE: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'chandlery', 'comb'];
-const AFTER: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
-const NO_CHANDLERY: readonly BuildingKind[] = ['nursery', 'armoury', 'lodge', 'comb'];
-
-/** A new attempt on Lilith with Fecund 1: 18 bees (× Ascesis's brood), bound to `vows`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
-function fecund(vows: readonly VowId[] = []): GameState {
-  const s = { ...initialState(0, 'lilith'), queen: { fecund: 1, viaticum: 0, quickening: 0, temenos: 0 }, ...attempt(0, 'lilith', 18 * vowBrood(vows)), vows };
+/** A new attempt on Lilith by a hive that has beaten Propylaia and bought three powers: 36 bees; or under the vow at `vow`, with the powers of `queen`. Its Opening seen and a Writing habit (h1) made, in tending at clock 0. */
+function arrived(vow = 0, queen: Partial<Queen> = { Venus: 1, Sun: 1, Mars: 1 }): GameState {
+  const fresh = initialState(0, 'lilith');
+  const s = { ...fresh, ladder: { ...fresh.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] }, queen: { ...NO_QUEEN, ...queen }, ...attempt(0, 'lilith', vow), vow };
   return acted(advanceTo(s, 0), { type: 'seeOpening', at: 0 }, { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 });
 }
 
-/** The kind the list places next, by how many buildings and sites the hive has. */
-const nextKind = (state: GameState, first: readonly BuildingKind[], then: readonly BuildingKind[]): BuildingKind => {
-  const placed = Object.keys(state.buildings).length + Object.keys(state.sites).length;
-  return placed < first.length ? first[placed]! : then[(placed - first.length) % then.length]!;
-};
-
-/** The reference player's tending at `at`, placing from `first` and then `then`. */
-function tendAll(state: GameState, at: number, first: readonly BuildingKind[], then: readonly BuildingKind[]): GameState {
-  while (permits(state, { type: 'buyPoint' }) === true) state = act(state, { type: 'buyPoint', at });
-  for (;;) {
-    const kind = nextKind(state, first, then);
-    const free = allowance(state).total - pointsUsed({ ...state.buildings, ...state.sites });
-    if (points(kind) > free) break;
-    const cell = siteFor(state, kind);
-    if (cell === null) break;
-    state = act(state, { type: 'place', kind, cell, at });
-  }
-  state = orderEvery(state, at);
-  for (;;) {
-    const level = affordable(state).find((p) => p.what !== 'point');
-    if (level === undefined) break;
-    state = act(state, level.action);
-  }
-  return state;
-}
-
-/** What a scripted run reports: the played time to her fall (or null), the cells lost, the cells lost by key, honey made and spent on scaffolds, and whether her heart ever struck the Heart. */
-interface Played {
-  readonly fellAt: number | null;
-  readonly lost: number;
-  readonly lostBy: Readonly<Record<string, number>>;
-  readonly made: number;
-  readonly scaffolds: number;
-  readonly heartLost: boolean;
-  readonly sessions: number;
-}
-
-/** One second played from `prev` to `next`: the honey the bought scaffolds cost (cells just taken are given theirs), and the cells lost. */
-function tally(prev: GameState, next: GameState, lostBy: Record<string, number>): number {
-  let spent = 0;
-  const a = alarm(prev);
-  for (const [key, w] of Object.entries(next.walls)) {
-    const before = prev.walls[key];
-    if (before === undefined) continue;
-    for (let n = before.scaffolds + 1; n <= w.scaffolds; n++) spent += scaffoldPrice(shellById('lilith').husks!, n, a);
-  }
-  for (const [key, cell] of Object.entries(next.map.cells)) if (cell.side === 'shell' && prev.map.cells[key]!.side === 'hive') lostBy[key] = (lostBy[key] ?? 0) + 1;
-  return spent;
-}
-
-/** Plays sessions of 25 minutes, tending between them with `tending` (or not at all), until she falls or `MAX_SESSIONS` are played. */
-function run(tending: ((s: GameState, at: number) => GameState) | null, sessions = MAX_SESSIONS, vows: readonly VowId[] = []): Played {
-  let state = fecund(vows);
-  if (tending && state.orders.soldiers !== 40) state = act(state, { type: 'setCastes', soldiers: 40, at: 0 });
-  let at = 0;
-  let made = 0;
-  let scaffolds = 0;
-  const lostBy: Record<string, number> = {};
-  let heartLost = false;
-  let played = 0;
-  for (; played < sessions && !fallen(state); played++) {
-    if (tending) state = tending(state, at);
-    state = act(state, { type: 'beginFocus', habit: 'h1', minutes: 25, at });
-    const end = at + SESSION_MS;
-    while (state.clock! < end && !fallen(state)) {
-      const next = advanceTo(state, state.clock! + 1000);
-      made += honeyRate(state).toNumber();
-      scaffolds += tally(state, next, lostBy);
-      if (next.map.cells[HEART]!.side !== 'hive') heartLost = true;
-      state = next;
-    }
-    at = state.clock!;
-    state = backToTending(act(state, { type: 'endFocus', at }), at);
-  }
-  return { fellAt: state.hive.fellAt ?? null, lost: state.hive.cellsLost, lostBy, made, scaffolds, heartLost, sessions: played };
-}
-
-const clock = (s: number | null) => (s === null ? 'never' : `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
-const say = (name: string, p: Played) =>
-  // Written to stderr so a local run shows the figures the ticket asks for.
-  process.stderr.write(`${name}: falls ${clock(p.fellAt)} · ${p.sessions} sessions · ${p.lost} cells lost ${JSON.stringify(p.lostBy)} · scaffolds ${(p.scaffolds / p.made * 100).toFixed(1)}% of ${Math.round(p.made)} honey made\n`);
+const run = (tending: (s: GameState) => GameState, sessions?: number): Played => playedFrom(arrived(), tending, sessions);
 
 describe('Lilith as played (spec 06, Lilith, as played)', () => {
-  it('falls to the reference player in about 3:10 of 25-minute sessions, losing few cells, its scaffolds about a tenth of the honey', () => {
-    // Played (seed 0): 2:56:40 in 8 sessions, 1 cell lost (11,2, beside her heart), scaffolds 12.2% of the honey made.
-    // The prototype's reference player: 183:43, 1 lost (11,2), 15.2%. The target: about 3:10, 2:45 to 3:30.
-    const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER));
+  it('falls to the reference player between 4:15 and 5:00, losing one to eight cells, a tenth of its honey at most going to wax', () => {
+    // Played: 4:37:25 in 12 sessions, 2 cells lost, wax 2.3% of the honey made (#490). The plain player, with its queue, combs and breathers, takes about 3:05 in sessions as long.
+    const p = run(raiseAll);
     say('reference', p);
-    expect(p.fellAt).toBeGreaterThanOrEqual(2.75 * 3600);
-    expect(p.fellAt).toBeLessThanOrEqual(3.5 * 3600);
-    expect(p.lost).toBeLessThanOrEqual(3);
-    expect(p.scaffolds / p.made).toBeGreaterThan(0.05);
-    expect(p.scaffolds / p.made).toBeLessThan(0.2);
+    expect(p.fellAt).not.toBeNull();
+    expect(p.fellAt!).toBeGreaterThanOrEqual(4.25 * 3600);
+    expect(p.fellAt!).toBeLessThanOrEqual(5 * 3600);
+    expect(p.lost).toBeGreaterThanOrEqual(1);
+    expect(p.lost).toBeLessThanOrEqual(8);
+    expect(p.wax).toBeGreaterThan(0.02);
+    expect(p.wax).toBeLessThan(0.1);
     expect(p.heartLost).toBe(false);
   });
 
-  it('holds far longer against the same player with no chandlery', () => {
-    // Played: 5:05:20 in 13 sessions, 34 cells lost, 29 of them 11,2. The prototype: 304 minutes, 34 lost.
-    const p = run((s, at) => tendAll(s, at, NO_CHANDLERY, NO_CHANDLERY), 40);
+  it('holds more than an hour longer against the same player with no chandlery, and takes ten times the ground back', () => {
+    // Played: 8:41:33 against 4:37:25, 721 cells lost against 2.
+    const [p, walled] = [run(without('chandlery')), run(raiseAll)];
     say('no chandlery', p);
-    expect(p.fellAt === null || p.fellAt >= 4.5 * 3600).toBe(true);
-    expect(p.lost).toBeGreaterThanOrEqual(20);
+    expect(p.fellAt).not.toBeNull();
+    expect(p.fellAt! - walled.fellAt!).toBeGreaterThan(3600);
+    expect(p.lost).toBeGreaterThan(10 * walled.lost);
+    expect(p.wax).toBe(0);
     expect(p.heartLost).toBe(false);
   });
 
-  it('takes the same cell back again and again from a player that never tends, never striking the Heart', () => {
-    // Played: she stands after 16 sessions (6:40); 15 cells lost, 13 of them 7,0, the deepest the untended hive reaches.
-    const p = run(null, 16);
-    say('never tends', p);
+  it('takes the same few cells back again and again from a player that raises one armoury and never tends again, never striking the Heart', () => {
+    // Played: the shell stands after 16 sessions (6:40); the cells just past the Heart's ring go back and forth. (Before #475 a hive with no armoury had soldiers; now one that never tends at all holds its first ground, which no surge strikes.)
+    const p = run((s) => (s.buildings.armoury.level > 0 ? s : raiseAll(s, (building) => building === 'armoury')), 16);
+    say('tends once', p);
     expect(p.fellAt).toBeNull();
-    const most = Math.max(...Object.values(p.lostBy));
-    expect(most).toBeGreaterThanOrEqual(5);
-    expect(most / p.lost).toBeGreaterThan(0.5);
+    const most = Object.values(p.lostBy).sort((x, y) => y - x);
+    expect(most[0]).toBeGreaterThanOrEqual(5);
+    expect(most.slice(0, 3).reduce((n, x) => n + x, 0) / p.lost).toBeGreaterThan(0.5);
     expect(p.heartLost).toBe(false);
   });
 
-  it('costs the reference player far more under Unwalled than under Adamant or Ascesis (#349, reported for the author)', () => {
-    // Played (seed 0), against the reference's 2:56:40 and 1 cell lost:
-    // Adamant 3:49:07 in 10 sessions, 3 lost; Ascesis 3:14:02 in 8, 1 lost;
-    // Unwalled 9:25:33 in 23, 192 lost (80 of them 11,2), scaffolds 1.3% of the honey made.
-    const [adamant, unwalled, ascesis] = (['adamant', 'unwalled', 'ascesis'] as const).map((vow) => {
-      const p = run((s, at) => tendAll(s, at, REFERENCE, AFTER), 40, [vow]);
-      say(vow, p);
-      return p;
-    });
-    for (const p of [adamant!, ascesis!]) {
-      expect(p.fellAt).toBeLessThanOrEqual(4.5 * 3600);
-      expect(p.lost).toBeLessThanOrEqual(5);
-    }
-    expect(unwalled!.fellAt).toBeGreaterThan(2 * adamant!.fellAt!);
-    expect(unwalled!.lost).toBeGreaterThanOrEqual(50);
-    for (const p of [adamant!, unwalled!, ascesis!]) expect(p.heartLost).toBe(false);
-    // Three runs, Unwalled's 9 hours among them: some 33 s on an idle machine, past the default 30 s.
-  }, budget(120_000));
+  it('takes the reference player longer under the vow at I with a third shell’s powers than plain with its own, never losing the Heart (#623)', () => {
+    // Held as Gamaliel is. Played: 5:24:17 in 13 sessions, 162 cells lost.
+    const p = playedFrom(arrived(1, { Venus: 2, Sun: 2, Mars: 3, Saturn: 1 }), raiseAll, 40);
+    say('vow I', p);
+    expect(p.fellAt).not.toBeNull();
+    expect(p.heartLost).toBe(false);
+  }, budget(60_000));
 });

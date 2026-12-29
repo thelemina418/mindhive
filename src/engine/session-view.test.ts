@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, fallen, initialState, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
-import { lastCell } from './ground.test-helper';
+import { advanceTo, fallen, initialState, reportRun, returnReport, sessionCells, sessionFall, sessionRun, sessionTicks, type GameState } from './engine';
+import { army, lastCell, withSecond } from './ground.test-helper';
 
 const MIN = 60_000;
 
-const seen = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
+/** A new game with an armoury and its 5 soldiers, its Opening seen. */
+const seen = (): GameState => acted(advanceTo(army(initialState(5), 5), 0), { type: 'seeOpening', at: 0 });
 /** A session of `minutes` planned (null: untimed), begun at 0 and `played` minutes in. */
-const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', habit: null, minutes, at: 0 }), played * MIN);
+const inFocus = (minutes: number | null, played: number): GameState => advanceTo(acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes, at: 0 }), played * MIN);
 
 describe('the cells a session has gained and lost (#370, #386)', () => {
   it('reads 0 and 0 as the session begins', () => {
@@ -92,11 +93,56 @@ describe('the ticks on the session’s line (ADR 0025, Won and lost)', () => {
   });
 });
 
-describe('the fall on the session’s line (#400, The fall is announced)', () => {
-  /** One cell from Gamaliel's heart, focused from 0 and `minutes` in. */
-  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+describe('a tick stands still (#512)', () => {
+  it('is where it was dropped at every moment after, within a second as across them', () => {
+    const at = (ms: number) => sessionTicks(advanceTo(inFocus(50, 30), 30 * MIN + ms));
+    const dropped = at(0);
+    expect(dropped.length).toBeGreaterThan(0);
+    for (const ms of [16, 400, 984, 1000, 1016, 7300]) expect(at(ms).slice(0, dropped.length)).toEqual(dropped);
+  });
+});
 
-  it('stands where her heart was taken, and stays there, with the ticks, as the session runs on', () => {
+describe('the run the return report draws (#512)', () => {
+  it('is the session whole: its length, and every change where the line had it', () => {
+    const playing = inFocus(25, 20);
+    const run = reportRun(acted(playing, { type: 'endFocus', at: 20 * MIN }))!;
+    expect(run.seconds).toBeCloseTo(20 * 60, 5);
+    expect(run.ticks).toEqual(sessionTicks(playing));
+    expect({ gained: run.gained, lost: run.lost }).toEqual(sessionCells(playing));
+    expect(run.falls).toEqual([]);
+    expect(reportRun(playing)).toBeNull();
+  });
+
+  it('is on a breather’s own clock', () => {
+    const ended = acted(inFocus(null, 30), { type: 'endFocus', at: 30 * MIN }, { type: 'dismiss', at: 30 * MIN });
+    const breathing = advanceTo(acted(ended, { type: 'takeBreather', at: 30 * MIN }), 34 * MIN);
+    const run = reportRun(acted(breathing, { type: 'endBreather', at: 34 * MIN }))!;
+    expect(run.seconds).toBeCloseTo(4 * 60, 5);
+    expect(run.ticks).toEqual(sessionTicks(breathing));
+  });
+
+  it('keeps the half of a hive whose shell fell with another at rest: its cells, its fall, then the other’s (#602)', () => {
+    const start = advanceTo(withSecond(lastCell('gamaliel'), 'samael'), 0);
+    const playing = advanceTo(acted(start, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), 20 * MIN);
+    const { half } = playing.session;
+    expect(playing.ladder.shell).toBe('samael');
+    const fell = half!.to.played - half!.from.played;
+    expect(sessionFall(playing)).toBe(fell);
+    // The shell's last cell stands on the line at its fall, and points to no cell, as it is not on this map.
+    expect(sessionTicks(playing)[0]).toEqual({ step: half!.to.played, won: true, at: fell });
+    expect(sessionTicks(playing).slice(1).every((t) => t.at > fell && t.cell !== undefined)).toBe(true);
+    const run = reportRun(acted(playing, { type: 'endFocus', at: 20 * MIN }))!;
+    expect(run.falls).toEqual([fell]);
+    expect(run.seconds).toBeCloseTo(20 * 60, 5);
+    expect(run.gained).toBe(sessionCells(playing).gained);
+  });
+});
+
+describe('the fall on the session’s line (#400, The fall is announced)', () => {
+  /** One cell from Gamaliel's heart, nothing marked, focused from 0 and `minutes` in. */
+  const falling = (minutes: number): GameState => advanceTo(acted(advanceTo(lastCell('gamaliel'), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 }), minutes * MIN);
+
+  it('stands where the shell’s heart was taken, and stays there, with the ticks, as the session runs on', () => {
     const fell = falling(2);
     expect(fallen(fell)).toBe(true);
     const at = sessionFall(fell)!;
@@ -111,10 +157,10 @@ describe('the fall on the session’s line (#400, The fall is announced)', () =>
     expect(sessionTicks(later).at(-1)).toMatchObject({ won: true, at });
   });
 
-  it('is not on the line of a session begun after the fall, nor in tending, nor while she stands', () => {
+  it('is not on the line of a session begun after the fall, nor in tending, nor while the shell stands', () => {
     const ended = acted(falling(2), { type: 'endFocus', at: 2 * MIN }, { type: 'dismiss', at: 2 * MIN });
     expect(sessionFall(ended)).toBeNull();
-    expect(sessionFall(acted(ended, { type: 'beginFocus', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();
+    expect(sessionFall(acted(ended, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 2 * MIN }))).toBeNull();
     expect(sessionFall(inFocus(null, 30))).toBeNull();
   });
 });
