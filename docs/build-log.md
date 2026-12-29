@@ -8407,3 +8407,11 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Built**: a gap of over 5 minutes in a page last seen in view passes as hidden time (`caughtUp` in `src/ui/host.ts`; `TUNING.stopped`), on reopening and on waking alike. A planned session is credited to its plan and the honesty report asks about the rest; an untimed one asks about all of a stop over 30 minutes. The engine's `advanceTo` is unchanged, so a run by `npm run pace` is too.
 
 **Found**: the author's battery died in a 25-minute session, which was credited 180 minutes unasked.
+
+## 543: the Settings from the first screen
+
+**Built**: the Settings leave the Almanac for a sheet of their own (`Settings.tsx`, `settings.css`), opened by `Settings` before `Keys` and `Fit`. Each is a row with its ways as one segmented choice. A new game starts on the light sheet; a save keeps what it holds.
+
+## 295: pace, a workflow of its own
+
+**Built**: `pace.yml`, on a PR to master and by hand, on GitHub's free runners only. A push makes no `pace` check, so a skipped one can no longer pass for the required check. The skip of pace on a PR that can't move it was not built: the run takes minutes since #490, where it took two to three hours.

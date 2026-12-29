@@ -119,6 +119,7 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 - *(#305, approved by the author on 2026-12-09: the first screen names Propylaia, not Lilith, and its Goal reads `Take Propylaia's heart`; spec 06, Propylaia, the threshold.)*
 - **The first screen** in this chunk holds six things: the map (the Heart, its first ground, its bees), Lilith's ground and her heart, the front, the honey count, the Goal, and `Begin focus`. Chunk 04 adds the orders, the seventh.
 - The Almanac and the Grimoire appear after the first session ends.
+- **The Settings** are there from the first screen *(#543)*: `Settings`, before `Keys` and `Fit` on the map's line, opens one sheet with the sheet the game is drawn on (light in a new game, dark, or the system's), how large numbers are written, the chime, Overrun and the single keys. The Almanac keeps the save controls.
 
 ## Almanac
 

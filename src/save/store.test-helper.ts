@@ -97,3 +97,6 @@ export function begunAgain(state: GameState): GameState {
   return { ...begun, session: { ...session, from: null }, report: state.report && (({ from: _from, half: _half, ...rest }) => rest)(state.report), beganAgain: 'owed' };
 }
 
+/** `begunAgain` for a save older than version 22, which held no sheet: it follows the system's, where a new game starts on the light one (#543). */
+export const begunAgainUnsheeted = (state: GameState): GameState => ({ ...begunAgain(state), sheet: 'system' });
+

@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import { importBuilt } from './built-import';
 import { initialState, type Deeds, type GameState } from '../engine/engine';
-import { beforePlanets, begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgainUnsheeted, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 
 /** `state` as version 11 saved it: no `carriedDeeds`. */
@@ -24,14 +24,14 @@ describe('version 12 of the save: the carried plate’s achievements (spec 08)',
 
   it('migrates a version 11 save whose deeds award an achievement to them owed, the rest as it was, its attempt begun again by version 19', () => {
     const state: GameState = { ...played, carried: 'seen', deeds: { ...NOTHING, swarms: 2 }, carriedDeeds: 'owed' };
-    expect(load(v11(state))).toEqual(begunAgain(state));
+    expect(load(v11(state))).toEqual(begunAgainUnsheeted(state));
   });
 
   it('migrates a version 11 save whose deeds award none, or with no deeds, to them never owed, the rest as it was, its attempt begun again by version 19', () => {
     const state: GameState = { ...played, carried: 'owed', deeds: NOTHING, carriedDeeds: 'never' };
-    expect(load(v11(state))).toEqual(begunAgain(state));
+    expect(load(v11(state))).toEqual(begunAgainUnsheeted(state));
     const fresh: GameState = { ...played, deeds: null, carriedDeeds: 'never' };
-    expect(load(v11(fresh))).toEqual(begunAgain(fresh));
+    expect(load(v11(fresh))).toEqual(begunAgainUnsheeted(fresh));
   });
 
   it('the built-save import owes them for the fixture’s deeds (12 swarms, 5 planets unsealed)', () => {

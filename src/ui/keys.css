@@ -1,5 +1,5 @@
 /* The sheet that lists the hive's keys (`HiveKeys.tsx`; #524), on the reports' scrim and card (report.css). Imported after report.css. */
-.keys h2 {
+:is(.keys, .report.settings) h2 {
   margin: 0 0 0.875rem;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid var(--ink);

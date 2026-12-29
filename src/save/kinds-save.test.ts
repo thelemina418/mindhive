@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
 import { initialState, NO_TALLY, TUNING, type GameState } from '../engine/engine';
-import { beforePlanets, begunAgain, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgainUnsheeted, fakeStorage, KEY, played } from './store.test-helper';
 import { SAVE_VERSION } from './migrations';
 import { D } from '../engine/num';
 
@@ -24,7 +24,7 @@ describe('the buildings in the save', () => {
   it('migrates a version 10 save, with a start its session kept, its attempt begun again by version 37', () => {
     const from = { ground: 4, cellsTaken: 1, cellsLost: 0, deposits: { '4': 0, '8': 0 }, honey: D(10), bees: 20, toHeart: 9, played: 60, jelly: D(0), tally: NO_TALLY };
     const state: GameState = { ...played, session: { ...played.session, from } };
-    expect(createSaveStore(fakeStorage({ [KEY]: v10(state) })).load()).toEqual(begunAgain(state));
+    expect(createSaveStore(fakeStorage({ [KEY]: v10(state) })).load()).toEqual(begunAgainUnsheeted(state));
   });
 
   it('round-trips each building at its level exactly', () => {

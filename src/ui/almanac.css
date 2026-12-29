@@ -16,8 +16,7 @@
 
 /* A ruled line across a block's top, the bar's edge weight. */
 .almanac .save::before,
-.almanac .clear-save::before,
-.almanac .settings::before {
+.almanac .clear-save::before {
   content: '';
   position: absolute;
   top: 0;

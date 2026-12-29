@@ -8,7 +8,7 @@ import { advanceTo, initialState, layOut, NO_TALLY, returnReport, shellById, sho
 import { acted, focusing } from '../engine/cadence.test-helper';
 
 const MIN = 60_000;
-import { beforePlanets, begunAgain, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
+import { beforePlanets, begunAgainUnsheeted, BUILT_V30, fakeStorage, KEY, played } from './store.test-helper';
 import { LILITH } from '../engine/ground.test-helper';
 
 /** `state` as text saved at the version now, for the shape check alone: a save older than 37 begins its attempt again (#475). */
@@ -23,7 +23,7 @@ const v1 = (savedAt: number, revision: number) => {
 describe('version 2 of the save: the map', () => {
   it('migrates a version 1 save to a laid-out Lilith, seeded from its envelope, where version 37 begins its attempt again', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v1(1_765_000_000_000, 4) })).load();
-    expect(loaded).toEqual(begunAgain({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH) }));
+    expect(loaded).toEqual(begunAgainUnsheeted({ ...played, map: layOut(envelopeSeed(1_765_000_000_000, 4), LILITH) }));
   });
 
   it('lays out the same Lilith for the same envelope, and another for another', () => {
@@ -68,7 +68,7 @@ describe('version 3 of the save: the hive’s life', () => {
   };
 
   it('migrates a version 2 save, its attempt begun again by version 37', () => {
-    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual(begunAgain(played));
+    expect(createSaveStore(fakeStorage({ [KEY]: v2() })).load()).toEqual(begunAgainUnsheeted(played));
   });
 
   it('round-trips the brood and the carried remainder exactly', () => {
@@ -135,7 +135,7 @@ describe('version 6 of the save: the Grimoire', () => {
   };
 
   it('migrates a version 5 save to nothing read and nothing flagged', () => {
-    expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual(begunAgain({ ...played, grimoire: { seen: [], flagged: [] } }));
+    expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual(begunAgainUnsheeted({ ...played, grimoire: { seen: [], flagged: [] } }));
   });
 
   it('round-trips the entries read and the concepts flagged exactly', () => {

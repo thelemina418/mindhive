@@ -19,11 +19,11 @@ A new worktree has no `node_modules`. Run `npm ci` first.
 
 A change that moves pace re-derives the tables and re-records the pins; when a spec has several, only one ticket does (**Pace-moving tickets** below). ADR 0005's "How to re-derive" gives the method; `npm run pace -- --hours <n>` prints the plain player's timeline against `docs/design/progression-map.md`'s targets.
 
-The pace set takes seconds until chunk 02 gives the plain player a shell to play. As it grows, run it in CI rather than on this shared machine.
+The pace set takes minutes and several cores: run it in CI rather than on this shared machine.
 
 ### Checks in CI
 
-`ci.yml` runs the checks off the shared machine: all three on GitHub's runners, free while the repo is public. The repo variable `PACE_RUNNER` can move pace and the grid to a paid runner (Ubicloud; see [thelemina ADR 0003](https://github.com/thelemina418/thelemina/blob/main/docs/adr/0003-ci-runners-across-projects.md)), only with the owner's sign-off (`CLAUDE.md`, Billed CI). Push your branch and read the results there instead of relying on local runs:
+`ci.yml` (check and fast) and `pace.yml` (pace) run the checks off the shared machine, on GitHub's runners, free while the repo is public. The repo variable `PACE_RUNNER` can move the grid to a paid runner (Ubicloud; see [thelemina ADR 0003](https://github.com/thelemina418/thelemina/blob/main/docs/adr/0003-ci-runners-across-projects.md)), only with the owner's sign-off (`CLAUDE.md`, Billed CI). Push your branch and read the results there instead of relying on local runs:
 
 | Job | What it runs | Runs on |
 | --- | --- | --- |
@@ -31,21 +31,21 @@ The pace set takes seconds until chunk 02 gives the plain player a shell to play
 | fast | `npm test` | every push to a `t3/` branch, a PR to master, by hand |
 | pace | `npm run test:pace` | a PR to master, by hand (any branch); **not** on a push |
 
-Pace isn't on every push because each run is long (about two to three hours). Runs from a push and runs by hand on the same branch share one queue, and a newer one cancels the older: trigger pace after your last push, and don't push while it runs. A PR's runs have their own queue, and every push to a branch with an open PR runs all three again, so open the PR when the branch is ready.
+Pace takes a few minutes. It is a workflow of its own so that a push makes no `pace` check: GitHub counts a skipped required check as passed (#295). A newer run of a workflow on the same ref cancels the older, so trigger pace by hand after your last push. Every push to a branch with an open PR runs all three again.
 
 ```sh
 git push origin HEAD                                  # starts check and fast
 gh run list --workflow ci.yml --branch <branch>       # find the run
 gh run watch <run-id> --exit-status                   # follow it; nonzero if it fails
 gh run view <run-id> --log-failed                     # the failing steps' logs
-gh workflow run ci.yml --ref <branch>                 # all three jobs, pace included
+gh workflow run pace.yml --ref <branch>               # pace
 ```
 
 - **Every change**: push, and read check and fast from CI. A local `npm run check` or a single test file (`npx vitest run <file>`) is still the quick loop while you work.
-- **A change that can move pace** (the list in the Checks table's `npm run test:pace` row): trigger pace by hand with `gh workflow run`, once per change, after fast is green. Don't run `test:pace` locally.
+- **A change that can move pace** (the list in the Checks table's `npm run test:pace` row): trigger pace by hand with `gh workflow run pace.yml`, once per change, after fast is green. Don't run `test:pace` locally.
 - **The PR to master** runs all three. Link the green runs in the PR.
 
-**The re-derivation's grid** runs in CI too (`pace-grid.yml`, #291). Write the scan into `.github/pace-grid.json` (`hours`, `seeds`, and `variants`, each `{ "name", "overrides": ["<TUNING path>=<JSON>", ...] }`) commit and push it, then start it by hand with `gh workflow run pace-grid.yml --ref <branch>`: one job per variant and seed, each running `npm run pace -- --seeds <seed> --hours <hours> --override <each>`. Each job's grid row is in its `run` step's log and in its artifact (`grid-<n>/grid.md`); `gh run view <run-id>` lists the jobs. A run through Shell 11 takes one to four hours a job: scan with `--hours` short of the ladder's end when the shells past it don't matter, and a few variants at a time. The push that commits the scan also starts check and fast, and cancels a pace run by hand on the same branch, so trigger pace after the last scan.
+**The re-derivation's grid** runs in CI too (`pace-grid.yml`, #291). Write the scan into `.github/pace-grid.json` (`hours`, `seeds`, and `variants`, each `{ "name", "overrides": ["<TUNING path>=<JSON>", ...] }`) commit and push it, then start it by hand with `gh workflow run pace-grid.yml --ref <branch>`: one job per variant and seed, each running `npm run pace -- --seeds <seed> --hours <hours> --override <each>`. Each job's grid row is in its `run` step's log and in its artifact (`grid-<n>/grid.md`); `gh run view <run-id>` lists the jobs. Scan with `--hours` short of the ladder's end when the shells past it don't matter, and a few variants at a time. The push that commits the scan also starts check and fast.
 
 ### Pace-moving tickets
 

@@ -74,7 +74,7 @@ export const showsAlmanac = (s: GameState): boolean => s.history.length > 0;
  * stand over the map (`Watch`), and the royal jelly is in the strip's ledger
  * beside the bees (#504). The honesty and
  * return reports, while owed, are a modal over the whole screen on every
- * screen (#324). The Almanac holds the save controls and the Settings, and
+ * screen (#324). The Almanac holds the save controls, and
  * the Grimoire comes with it. From the first defeat the Tree, where the next attempt is
  * planned in any tending (spec 06, Between shells; ADR 0027), is the hive screen's other view:
  * it takes the map's place, with the panel kept beside it (#504). In focus and a breather the hive is on screen, the map where it
@@ -101,6 +101,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
   const tickCell = useSignal<string | null>(null);
   // The sheet of keys, while it is open (#524): UI state, never saved.
   const keysOpen = useSignal(false);
+  // The Settings, while they are open (#543).
+  const settingsOpen = useSignal(false);
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
@@ -272,7 +274,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
           <SaveControls {...saves} locked={waitsFor(s, 'setPlan') !== null} />
-          <Settings state={s} dispatch={dispatch} now={now} />
         </section>
       ) : (
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
@@ -292,6 +293,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
               pointing={pointing}
               tickCell={tickCell}
               onKeys={() => (keysOpen.value = true)}
+              onSettings={() => (settingsOpen.value = true)}
               onCell={press}
               onMenu={askDown}
               rail={<WorksRail state={s} dispatch={dispatch} now={now} read={workRead} forCell={asked} held={inHand} onHold={hold} onOrdered={() => (forCell.value = workRead.value = null)} />}
@@ -326,6 +328,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves, h
           </div>
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} tree={tree} open={keysOpen} />
+          <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
           <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />
           {downAt.value !== null && (

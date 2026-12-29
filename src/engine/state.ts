@@ -28,7 +28,7 @@ export * from './hero-state';
 export * from './ability-state';
 
 /** The sheets the game can be drawn on (ADR 0024): `system` follows the system's setting. */
-export const SHEETS = ['system', 'light', 'dark'] as const;
+export const SHEETS = ['light', 'dark', 'system'] as const;
 export type Sheet = (typeof SHEETS)[number];
 export const isSheet = (value: unknown): value is Sheet => (SHEETS as readonly unknown[]).includes(value);
 
@@ -69,7 +69,7 @@ export interface GameState {
   readonly mute: boolean;
   /** Whether the hive screen's single keys act (#524): the arrows always do. */
   readonly keys: boolean;
-  /** The sheet the game is drawn on (ADR 0024): the light one, the dark one, or the system's setting (the default). */
+  /** The sheet the game is drawn on (ADR 0024): the light one (a new game's, #543), the dark one, or the system's setting. */
   readonly sheet: Sheet;
   /** How amounts from a million up are written (#613): in letters (the default) or scientific. Display alone. */
   readonly numbers: Numbers;
@@ -229,7 +229,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   overrun: true,
   mute: false,
   keys: true,
-  sheet: 'system',
+  sheet: 'light',
   numbers: 'letters',
   openingSeen: false,
   carried: 'never',

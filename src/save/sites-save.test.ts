@@ -3,7 +3,7 @@ import { createSaveStore } from './store';
 import { encode } from './codec';
 import type { GameState } from '../engine/engine';
 import { saved } from '../engine/saved.test-helper';
-import { begunAgain, fakeStorage, KEY } from './store.test-helper';
+import { begunAgainUnsheeted, fakeStorage, KEY } from './store.test-helper';
 
 /** `state` as version 12 saved it: a build plan at its `next` kind, a building standing, and the Build plan's Grimoire entry read. */
 const v12 = (state: GameState, next = 1): string => {
@@ -17,6 +17,6 @@ describe('version 13 of the save: the build plan dropped (spec 04)', () => {
     const loaded = createSaveStore(fakeStorage({ [KEY]: v12(state, 2) })).load()!;
     expect('buildPlan' in loaded).toBe(false);
     expect(loaded.grimoire.seen).not.toContain('Build plan');
-    expect(loaded).toEqual(begunAgain(state));
+    expect(loaded).toEqual(begunAgainUnsheeted(state));
   });
 });

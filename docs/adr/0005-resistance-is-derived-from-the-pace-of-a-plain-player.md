@@ -51,5 +51,5 @@ Every step is a committed command (#144). This is the rewrite's runner (#231): o
 3. **Adjust and run it again** until the plain player misses no target on any seed.
 4. **Commit the chosen values** to `src/engine/tuning.ts` (or the player's rule to `src/pace/`).
 5. **Record the pins by hand**: run `npm run pace -- --hours <n>` on the pins' seed and copy its milestone times and checks over the recorded values in `src/pace/run.pace.test.ts`, whose comment names the command they were read from. There is no `--print-pins` in the rewrite yet.
-6. **Run the pace tests** in CI, by hand (`gh workflow run ci.yml --ref <branch>`; `docs/agents/workflow.md`, **Checks in CI**), not on this shared machine.
+6. **Run the pace tests** in CI, by hand (`gh workflow run pace.yml --ref <branch>`; `docs/agents/workflow.md`, **Checks in CI**), not on this shared machine.
 7. **Record it in `docs/build-log.md`**, as **Build log** in `docs/agents/workflow.md` shapes a re-derivation's entry: the grid's table pastes in as it is, with what was tried and why the chosen values won.
