@@ -153,3 +153,14 @@
   font-weight: 400;
   color: var(--soft);
 }
+
+/* The narrowest phones: the last column whole on the card. */
+@container foot (max-width: 19rem) {
+  .inspector-bees :is(th, td) {
+    letter-spacing: 0;
+  }
+
+  .inspector-bees tbody th {
+    padding-right: 0;
+  }
+}

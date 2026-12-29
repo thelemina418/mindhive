@@ -309,7 +309,6 @@
   font-weight: 600;
 }
 
-/* A phone, or a short window: the rail lies along the map's top. */
 /* A short window: all six keep over the session's line. */
 @media (min-width: 48rem) and (max-height: 47.99rem) {
   .works-rail {
@@ -326,6 +325,36 @@
   }
 }
 
+/* Short and narrow, where what stands over the map takes more rows: the six two by two, their count beside their name. */
+@media (min-width: 48rem) and (max-width: 63.99rem) and (min-height: 37.5rem) and (max-height: 47.99rem) {
+  .works-rail {
+    width: 4.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    align-items: center;
+    padding-top: 0.25rem;
+  }
+
+  .works-rail .work-pick {
+    height: 1.5rem;
+  }
+
+  .works-rail .work-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .works-count {
+    margin: 0;
+  }
+
+  .works-next {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A phone, or a window shorter still: the rail lies along the map's top. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
   .works-rail {
     width: auto;
@@ -345,5 +374,12 @@
   .works-next {
     margin: 0 0.25rem 0 0;
     text-align: left;
+  }
+}
+
+/* The narrowest phones: the six take the next one's room. */
+@media (max-width: 22.99rem) {
+  .works-next {
+    display: none;
   }
 }

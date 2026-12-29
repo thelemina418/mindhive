@@ -99,6 +99,13 @@
   }
 }
 
+/* What names itself there takes the time played's room too, where the line can't hold both. */
+@container tools (max-width: 62rem) {
+  .frame:has(.named:not(:empty)) .played {
+    visibility: hidden;
+  }
+}
+
 @container tools (max-width: 51.99rem) {
   .frame:has(.named:not(:empty)) .planet-levels {
     visibility: hidden;
@@ -131,5 +138,30 @@
 
   .map-tools .planet-levels {
     margin-right: auto;
+  }
+}
+
+/* Under 34rem the way to the plan stands alone on the line: the Goal and the panel say what fell. */
+@container foot (max-width: 33.99rem) {
+  .named-line:has(button) .phrase {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* On a phone the line has no room for `Keys`; `?` opens them still. */
+@container tools (max-width: 24rem) {
+  .map-tools .keys-open {
+    display: none;
+  }
+}
+
+/* The narrowest phones: what fell, said in a session, keeps clear of `Settings`. */
+@container foot (max-width: 22rem) {
+  .named {
+    font-size: 0.8125rem;
   }
 }

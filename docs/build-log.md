@@ -8423,3 +8423,13 @@ The plain player leads with no Hero, so no time moves, and the save is as it was
 **Found**: `load` answered an unreadable save with a new game, which the tab wrote over it at once. A build rolled back below a save's version would have wiped it.
 
 **Kept out of the save**: when the last copy was taken, as it is about what one browser holds. No new save version.
+
+## 633: Firefox, Safari and phones
+
+**Walked**: a new game through a session, its report and a breather, and a long game through its report, map, Hero, plan, Almanac and Grimoire, in Chromium, Firefox and WebKit, at 1280×800, 768×600 and 390×780, with 900×600, 960×680, 1024×600, 820×1180, 844×390 and 320×640 in one or two of them. No errors, and the three draw alike.
+
+**Fixed**: `To the plan` lay over `Settings` on a narrow line, and over the time played on a wider one. At 768×600 two Works stood over the line under the map, and at 900×600 the card took the map's room. At 320 the Works and the planets' times ran off the sheet.
+
+**Built**: a browser with no `light-dark()` is told which it needs, over the page.
+
+**Not tested**: Safari itself, on a Mac or a phone. WebKit on Linux is its engine, not its sound, notifications or storage.

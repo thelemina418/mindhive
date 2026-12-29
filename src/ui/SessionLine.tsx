@@ -51,7 +51,7 @@ export function Named({ state, named, onTree }: { state: GameState; named: Named
       {fell ? (
         <span key={`fell ${shell.id}`} class="named-line">
           <FallMark />
-          {isBanished(shell)}
+          <span class="phrase">{isBanished(shell)}</span>
           {/* The swarm is on the Tree, and by hand (#577). */}
           {!inSession(state) && (
             <button type="button" onClick={onTree}>

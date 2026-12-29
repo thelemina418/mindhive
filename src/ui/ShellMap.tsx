@@ -367,7 +367,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
           </button>
         )}
         {onKeys && (
-          <button type="button" class="fit" onClick={onKeys}>
+          <button type="button" class="fit keys-open" onClick={onKeys}>
             Keys
           </button>
         )}

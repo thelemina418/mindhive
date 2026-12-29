@@ -315,4 +315,10 @@
       max-height: max(11rem, 100vh - 40rem);
     }
   }
+
+  @container foot (min-width: 34rem) and (max-width: 52.99rem) {
+    .inspector {
+      max-height: max(11rem, 100vh - 32rem);
+    }
+  }
 }
