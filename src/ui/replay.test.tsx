@@ -41,10 +41,13 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (f: (now: number) => void) => (frames.set(++asked, f), asked));
   vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
 });
-afterEach(() => {
+afterEach(async () => {
+  // Taken down, and Preact's last turns let pass, before the frames are given back: both cancel frames they asked for (#673).
+  for (const root of document.body.children) render(null, root);
+  await settle();
+  document.body.innerHTML = '';
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  document.body.innerHTML = '';
 });
 
 async function report(s: GameState) {
@@ -72,7 +75,8 @@ describe('the session played back on the return report', () => {
     expect(map(root).hasAttribute('data-ended')).toBe(true);
     expect(root.querySelector<HTMLElement>('.report-run')!.style.getPropertyValue('--share')).toBe('1.0000');
     await press(map(root));
-    expect(held(root)).toBe(start);
+    // The effect that sets it back runs when Preact has a turn for it, late on a busy machine (#673).
+    await vi.waitFor(() => expect(held(root)).toBe(start));
     expect(map(root).hasAttribute('data-ended')).toBe(false);
   });
 

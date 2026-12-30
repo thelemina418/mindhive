@@ -47,6 +47,8 @@ function inBrowser(seed: GameState) {
 /** Rendered text, line breaks and block ends as newlines. */
 const lines = (el: Element) =>
   el.innerHTML
+    // The game's own heading, for a screen reader's list of them.
+    .replace(/<h1[^>]*>Mindhive<\/h1>/, '')
     .replace(/<br\s*\/?>|<\/(h1|h2|p|button|label)>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&#39;|&#x27;/g, "'")
@@ -202,7 +204,7 @@ describe('the screen from the first session’s end (spec 03, Disclosure)', () =
     for (const later of ['Planets', 'Story']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal, the way to the Settings and the session's control, and nothing else (#368, #543).
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
     expect(root.querySelector('.swarm-row')).toBeNull();
   });
 
