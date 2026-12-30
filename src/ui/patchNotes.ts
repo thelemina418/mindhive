@@ -14,6 +14,22 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '0.2.2',
+    name: 'A clearer way in',
+    when: 'December 2026',
+    opening: ['A small update for anyone opening the game for the first time, and for anyone playing on a phone.'],
+    parts: [
+      {
+        title: 'What changed',
+        points: [
+          '**The title page says how the game is played**, and what early access holds.',
+          '**Buttons on a phone are easier to press.** The smallest have grown, or answer to a wider touch.',
+          '**A screen reader finds its way better**: the Hive screen and the story now have the landmarks and headings it moves by.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.2.1',
     name: 'On a phone',
     when: 'December 2026',

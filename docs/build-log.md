@@ -8677,3 +8677,11 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Left as it is**: a price named by what it does, as before; nothing moves under reduced motion.
 
 **Not checked**: a screen reader itself, and a real phone's battery.
+
+## The title page says what the game is (#632, 2026-12-30)
+
+**The author**: a line or two before the story, on what the game is and what early access means. The wording was shown first and agreed.
+
+**Built**: two paragraphs on the title page (`TitlePage.tsx`), how it is played over the buttons and early access under them. On a phone the print gives up its height to them, so the page is one view at 390×664, 375×553 and 320×568 (`story.css`).
+
+**A save refused on a phone** pushes the early access line down: its room is kept only where there is height to spare.
