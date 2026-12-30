@@ -18,10 +18,14 @@ export interface PlatesProps {
   onDone: () => void;
 }
 
-/** What a plate says: one voice alone, or each line after the name of who says it. */
+/** What a plate says: one voice alone, a paragraph to a line, or each line after the name of who says it. */
 const Said = ({ says }: { says: string | readonly Line[] }) =>
   typeof says === 'string' ? (
-    <p>{says}</p>
+    <>
+      {says.split('\n').map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+    </>
   ) : (
     <>
       {says.map(([who, line]) => (

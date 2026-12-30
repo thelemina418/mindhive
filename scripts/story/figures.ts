@@ -15,27 +15,51 @@ function scales(body: Ribbon, step: number, rows: readonly number[], size: numbe
   return d;
 }
 
-/** Its body in its first skin, black, along `line`: thickening from the tail, then to `neck`. */
-export function body(line: readonly Point[], widest: number, neck: number, step: number, rim: number, rows: readonly number[] = [-0.6, 0, 0.6]): string {
-  const r = ribbon(line, (t) => (t < 0.6 ? mix(1.2, widest, (t / 0.6) ** 0.75) : mix(widest, neck, (t - 0.6) / 0.4)));
-  return rimmed(r.outline, rim) + block(r.outline, 1.5) + cut(scales(r, step, rows, 0.5, 0.05));
-}
-
 /** A skin it has shed: the shape alone, lying open. */
 export function shed(line: readonly Point[], widest: number): string {
   const r = ribbon(line, (t) => widest * Math.sin(Math.PI * within(t, 0.004, 0.94)) ** 0.5);
   return cut(r.outline) + stroke(r.outline, 2.2, BLACK) + stroke(scales(r, 13, [-0.6, 0, 0.6], 0.92, 0.04), 1.1, BLACK);
 }
 
-const JAW = 'M45 4C34 8 20 7 8 4';
-/** Its head from the side, looking along x, its eye open or shut. */
-export const profile = (open = true): string =>
-  rimmed('M-14 -9C-6 -17 10 -20 22 -14C34 -8 43 -3 45 3C46 8 38 11 26 12C10 14 -6 15 -14 10Z', 3) +
-  stroke(JAW, 1.8) +
-  (open ? dot([20, -5], 5.4) + stroke('M20 -10v10', 2.4, BLACK) : stroke('M13 -6C17 -1 24 -1 28 -5', 3, HONEY));
-export const TONGUE = stroke('M44 5C52 5 56 2 60 -1M55 3C58 5 61 6 64 6', 2.2);
-/** Its head from above, looking along x. */
-export const fromAbove = rimmed('M-14 -9C-6 -17 10 -18 24 -10C38 -5 43 -3 43 0C43 3 38 5 24 10C10 18 -6 17 -14 9Z', 3.6) + cut('M2 -3L12 0L2 3L-6 0Z');
+const PROFILE = 'M-16 -10C-6 -17 10 -20 22 -14C34 -8 43 -3 45 3C46 8 38 11 26 12C10 14 -6 14 -16 10Z';
+const ABOVE = 'M-16 -9C-6 -17 10 -18 24 -10C38 -5 43 -3 43 0C43 3 38 5 24 10C10 18 -6 17 -16 9Z';
+const TONGUE = stroke('M44 5C52 5 56 2 60 -1M55 3C58 5 61 6 64 6', 2.2);
+
+export interface Shape {
+  /** Half its width where it is widest, and at the neck. */
+  readonly widest: number;
+  readonly neck: number;
+  /** How far apart its scales are, and the rim of light round it. */
+  readonly step: number;
+  readonly rim: number;
+  readonly rows?: readonly number[];
+  /** Its head's size, and how it is held where that isn't the way the neck goes, in degrees. */
+  readonly head: number;
+  readonly turn?: number;
+  /** Seen from above, or with its eye shut, or its tongue out. */
+  readonly as?: 'above' | 'asleep' | 'tasting';
+  /** Hekate on its brow, and her size beside its head's. */
+  readonly she?: number;
+}
+
+/** The whole snake along `line`, tail first: head and body one shape, with one rim round both. It looks to the right. Hekate, where she is on it, stands behind its eye and hides none of its face. */
+export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, she }: Shape): string {
+  const [to, from] = [line.at(-1)!, line.at(-4)!];
+  const way = turn ?? (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+  const shape = as === 'above' ? ABOVE : PROFILE;
+  const at = (drawn: string) => placed(drawn, to, way, head);
+  const r = ribbon(line, (t) => (t < 0.6 ? mix(1.2, widest, (t / 0.6) ** 0.75) : mix(widest, neck, (t - 0.6) / 0.4)));
+  const look = as === 'above' ? cut('M2 -3L12 0L2 3L-6 0Z') : stroke('M45 4C34 8 20 7 8 4', 1.8) + (as === 'asleep' ? stroke('M13 -6C17 -1 24 -1 28 -5', 3, HONEY) : dot([20, -5], 5.4) + stroke('M20 -10v10', 2.4, BLACK));
+  return (
+    at(as === 'tasting' ? TONGUE : '') +
+    rimmed(r.outline, rim) +
+    at(rimmed(shape, rim / head)) +
+    block(r.outline, 1.5) +
+    at(block(shape, 1.5 / head)) +
+    cut(scales(r, step, rows ?? [-0.6, 0, 0.6], 0.5, 0.05)) +
+    at(look + (she === undefined ? '' : placed(flying(), [1 + 0.35 * way * she, -17 - 44 * she], -way * 0.6, she)))
+  );
+}
 
 /** Its coils, each a height, its reach across and down, and half the body's width. */
 const COILS = [
@@ -99,9 +123,6 @@ const HEAD = 'M240 146C256 146 266 154 266 166C266 178 254 188 240 190C226 188 2
 const LEGS = 'M262 226C284 236 292 258 284 282M258 234C274 252 276 266 268 280';
 const FEELERS = 'M250 148C254 128 268 122 274 108C277 100 278 92 277 84';
 
-/** Everything of her in one, `edge` wider, to keep her off what burns behind. */
-const shadow = (edge: number): string => mirrored([...WINGS, FEELERS].map((d) => block(d, edge)).join('')) + [ABDOMEN, BACK, HEAD].map((d) => block(d, edge)).join('');
-
 export const wings = (): string => mirrored(WINGS.map((d) => block(d, 12)).join('') + WINGS.map(cut).join('') + stroke(VEINS, 2.4, BLACK));
 
 /** Hekate face on, upright, but her wings: her feelers are two torches, and the three small eyes every bee has are lit. */
@@ -141,6 +162,3 @@ export const flying = (): string =>
   stroke('M36 -12C42 -26 50 -30 62 -28M40 -8C50 -16 58 -18 70 -14', 3) +
   ([[27, -13], [32, -12], [29.5, -8.5]] as const).map((p) => dot(p, 2.3, 1)).join('') +
   ([[63, -28], [71, -14]] as const).map((p) => fill(flame(p, 1.05), HONEY)).join('');
-
-/** The crowned serpent small, seen from behind and above: its head with her on it, wings spread. `id` names her stripes' clip. */
-export const crowned = (at: Point, turn: number, size: number, id: string): string => placed(placed(fromAbove, [0, 0], -90, 3.4) + placed(shadow(38) + wings() + hekate(id), [-240, -290]), at, turn, size);

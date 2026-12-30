@@ -70,7 +70,7 @@ describe('winning, growing and choosing a Hero', () => {
   it('is met once the gate is passed, not before: the story, then a card with what it does, leading at once', () => {
     expect(group(playing(opened('propylaia')))).toBeNull();
     const app = playing(fresh());
-    expect([...app.root.querySelectorAll('.plate-says[data-shown] .plate-line')].map(textOf)).toEqual(['Warrior Stop there. You’re standing on a snake.', 'Hekate I am. It’s very good about it.', 'Warrior I kept this gate nine summers, facing out. What hollowed us came from behind me.']);
+    expect([...app.root.querySelectorAll('.plate-says[data-shown] .plate-line')].map(textOf)).toEqual(['Warrior That’s close enough. Nobody gets past me.', 'Hekate The gate has burnt down, you know.', 'Warrior I haven’t.', 'Hekate So I see. Put the sting down. It’s only me.', 'Warrior …Since when do you have a snake?']);
     app.click(button(app, 'Next'));
     app.click(button(app, 'Continue'));
     app.pass(16);

@@ -1,8 +1,9 @@
 /** The story's plates (ADR 0042), each a scene cut from black. */
-import { body, coiled, crowned, face, flying, fromAbove, hekate, profile, shed, TONGUE, wings } from './figures';
-import { fromBehind, warrior } from './heroes';
+import { coiled, face, flying, hekate, shed, snake, wings } from './figures';
+import { onGuard, warrior } from './heroes';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
+import { passage } from './seal';
 
 /** Where the ground begins, unless a plate sets its own. */
 const GROUND = 478;
@@ -81,8 +82,7 @@ function theWaste(): string {
       meeting(y) +
       stroke(track, 7, BLACK) +
       stroke(track, 2.4) +
-      body(curve([[104, 574], [140, 582], [172, 560], [206, 566], [232, 546], [256, 548], [270, 528]]), 7.5, 5.6, 9, 5, [0]) +
-      placed(profile(), [270, 526], -62, 0.56),
+      snake(curve([[104, 574], [140, 582], [172, 560], [206, 566], [232, 546], [256, 548], [270, 526]]), { widest: 7.5, neck: 5.6, step: 9, rim: 5, rows: [0], head: 0.6, turn: -56 }),
   );
 }
 
@@ -122,8 +122,7 @@ function theRot(): string {
       cut(eyes) +
       waste(y) +
       meeting(y) +
-      body(curve([[70, 585], [120, 574], [166, 588], [214, 574], [246, 584], [262, 556], [246, 530], [250, 508]]), 9.5, 7, 10, 5.5, [-0.45, 0.45]) +
-      placed(fromAbove, [250, 506], -94, 0.72),
+      snake(curve([[70, 585], [120, 574], [166, 588], [214, 574], [246, 584], [262, 556], [246, 530], [250, 508]]), { widest: 9.5, neck: 7, step: 10, rim: 5.5, rows: [-0.45, 0.45], head: 0.78, turn: -92, as: 'above' }),
   );
 }
 
@@ -151,8 +150,7 @@ function sheArrives(): string {
       meeting(GROUND) +
       clipped('door', doorPath(-4), cut(rays([322, 180], 46, [86, 98], [236, 156], [3.4, 2.2]))) +
       `<g transform="translate(330 190) scale(-.98 .98) rotate(28)">${flying()}</g>` +
-      body(curve([[452, 512], [404, 536], [340, 520], [272, 540], [196, 566], [112, 566], [60, 528], [84, 482], [132, 456], [150, 412], [134, 368], [156, 330]]), 15, 10.5, 14, 7) +
-      placed(profile() + TONGUE, [157, 328], -46, 1.12),
+      snake(curve([[452, 512], [404, 536], [340, 520], [272, 540], [196, 566], [112, 566], [60, 528], [84, 482], [132, 456], [150, 412], [134, 368], [156, 330]]), { widest: 15, neck: 11.5, step: 14, rim: 7, head: 1.16, turn: -46, as: 'tasting' }),
   );
 }
 
@@ -175,15 +173,13 @@ function insideOut(): string {
     const a = mix(-Math.PI / 2 + 0.12, Math.PI * 1.5 - 0.2, i / 120);
     return [x + 200 * Math.cos(a), y + 200 * Math.sin(a)];
   });
-  const end = ring.at(-1)!;
   return plate(
     cut(rays(middle, 90, [236, 244], [460, 330], [5, 3])) +
       comb +
       fill(path(hexagon(middle, r - 1)), HONEY) +
       block(`M${x} ${y - 19}C${x + 7} ${y - 8} ${x + 13} ${y - 1} ${x + 13} ${y + 6}A13 13 0 0 1 ${x - 13} ${y + 6}C${x - 13} ${y - 1} ${x - 7} ${y - 8} ${x} ${y - 19}Z`) +
       cut(`M${x} ${y - 13}C${x + 5} ${y - 5} ${x + 9} ${y} ${x + 9} ${y + 6}A9 9 0 0 1 ${x - 9} ${y + 6}C${x - 9} ${y} ${x - 5} ${y - 5} ${x} ${y - 13}Z`) +
-      body(ring, 20, 15, 18, 8) +
-      placed(profile(false), [end[0] - 6, end[1] + 2], -12, 1.45),
+      snake(ring, { widest: 20, neck: 15, step: 18, rim: 8, head: 1.45, turn: -8, as: 'asleep' }),
   );
 }
 
@@ -195,13 +191,10 @@ function tongue([x, y]: Point, wide: number, tall: number, lean: number): string
 
 const ARCH_FOOT = 452;
 /** The Gate's opening, `grow` wider all round. */
-const arch = (grow: number): string => `M${118 - grow} ${ARCH_FOOT}V240C${118 - grow} ${130 - grow} ${180 - grow * 0.4} ${84 - grow} 240 ${64 - grow * 1.3}C${300 + grow * 0.4} ${84 - grow} ${362 + grow} ${130 - grow} ${362 + grow} 240V${ARCH_FOOT}Z`;
+const arch = (grow: number, foot = ARCH_FOOT): string => `M${118 - grow} ${foot}V240C${118 - grow} ${130 - grow} ${180 - grow * 0.4} ${84 - grow} 240 ${64 - grow * 1.3}C${300 + grow * 0.4} ${84 - grow} ${362 + grow} ${130 - grow} ${362 + grow} 240V${foot}Z`;
 
-/** The Gate, in the Oak's roots: one scene, burning before it is passed and burnt out after, then with the Warrior in it, and going in. */
-function theGate(as: 'burning' | 'passed' | 'guarded' | 'entered'): string {
-  const burning = as === 'burning';
-  const rnd = numbers(101);
-  // The roots that make it, cut along the arch.
+/** The roots that make the Gate, cut along its arch. */
+function arched(rnd: (a: number, b: number) => number): string {
   let roots = '';
   for (let i = 0; i < 7; i++)
     for (const s of [-1, 1])
@@ -215,6 +208,14 @@ function theGate(as: 'burning' | 'passed' | 'guarded' | 'entered'): string {
         if (line.length > 2) roots += wedge(line, rnd(2.4, 5.4));
         t = to + rnd(0.02, 0.06);
       }
+  return cut(roots);
+}
+
+/** The Gate, in the Oak's roots: one scene, burning before it is passed and burnt out after, and as the Warrior kept it. */
+function theGate(as: 'burning' | 'passed' | 'kept'): string {
+  const burning = as === 'burning';
+  const rnd = numbers(101);
+  const roots = arched(rnd);
   let inside = '';
   if (burning) {
     const fires = (count: number, tall: readonly [number, number], wide: readonly [number, number]) => Array.from({ length: count }, (_, i) => tongue([mix(122, 358, (i + 0.5) / count) + rnd(-6, 6), ARCH_FOOT + 8], rnd(...wide), rnd(...tall) * (1 - 0.5 * Math.abs((i + 0.5) / count - 0.5)), (i % 2 ? 1 : -1) * rnd(14, 30)));
@@ -223,7 +224,7 @@ function theGate(as: 'burning' | 'passed' | 'guarded' | 'entered'): string {
     const front = fires(8, [130, 210], [11, 16]);
     inside = back.map((d) => cut(d)).join('') + mid.map((d) => block(d, 5) + fill(d, HONEY)).join('') + front.map((d) => block(d, 4) + cut(d)).join('');
     inside += cut(Array.from({ length: 26 }, () => path(hexagon([rnd(130, 350), rnd(84, 190)], rnd(1.4, 3.4), rnd(0, 1)))).join(''));
-  } else if (as === 'guarded') inside = placed(warrior(), [240 - 240 * 0.88, 32], 0, 0.88);
+  } else if (as === 'kept') inside = watched(numbers(7)) + placed(onGuard(), [240, ARCH_FOOT + 2], 0, 0.86);
   else {
     // Past it: a way of cells going up into the dark, each fainter, and ash coming down.
     for (let i = 0; i < 9; i++) {
@@ -232,19 +233,44 @@ function theGate(as: 'burning' | 'passed' | 'guarded' | 'entered'): string {
     }
     inside += dot([240 + 26 * Math.sin(8 * 1.15), 118], 3.4);
     inside += cut(Array.from({ length: 60 }, () => path(hexagon([rnd(124, 356), rnd(80, 440)], rnd(0.9, 2.3), rnd(0, 1)))).join(''));
-    if (as === 'entered') inside += placed(fromBehind(), [312, 366], -12, 0.72);
   }
-  const before = body(curve([[40, 588], [112, 568], [186, 588], [262, 572], [296, 540], [262, 512], [214, 494], [222, 458], [240, 430]]), 15, 12, 14, 7) + crowned([240, 414], 0, 0.3, 'small');
+  const before = snake(curve([[24, 586], [96, 566], [176, 590], [262, 578], [308, 546], [274, 514], [206, 500], [178, 464], [196, 424], [212, 396]]), { widest: 17, neck: 13, step: 14, rim: 7, head: 1.4, turn: -24, she: 0.62 });
   const after =
     shed(curve([[34, 566], [104, 542], [172, 572], [240, 550], [308, 576], [380, 552], [446, 574]]), 14) +
-    body(curve([[300, 520], [262, 510], [226, 488], [236, 456], [272, 432], [266, 398], [230, 376], [226, 344], [240, 318]]), 15, 12, 14, 7) +
-    crowned([240, 302], 0, 0.3, 'small');
-  // Beside a Hero it stands off to the left, so neither covers the other.
-  const beside = body(curve([[430, 584], [350, 570], [282, 590], [210, 574], [170, 588], [112, 580], [92, 552], [110, 530]]), 14, 11, 14, 7) + crowned([112, 512], 14, 0.29, 'small');
-  return plate(cut(roots) + block(arch(12)) + rimmed(arch(6), 3) + clipped('arch', arch(2), inside) + waste(ARCH_FOOT) + meeting(ARCH_FOOT) + (as === 'passed' ? after : burning ? before : beside));
+    snake(curve([[318, 520], [272, 512], [222, 492], [214, 456], [252, 428], [262, 392], [224, 362], [208, 330], [228, 304]]), { widest: 16, neck: 12.5, step: 14, rim: 7, head: 1.3, turn: -30, she: 0.62 });
+  return plate(roots + block(arch(12)) + rimmed(arch(6), 3) + clipped('arch', arch(2), inside) + waste(ARCH_FOOT) + meeting(ARCH_FOOT) + (as === 'passed' ? after : burning ? before : ''));
 }
 
-/** Every plate, by the name of its file. */
+/** What was behind the Warrior all the while: eyes, close together and no two pairs alike. */
+function watched(rnd: (a: number, b: number) => number): string {
+  const taken: (readonly [number, number, number])[] = [];
+  let d = '';
+  for (let i = 0; i < 2400 && taken.length < 30; i++) {
+    const size = mix(26, 5.5, within(i / 1400) ** 0.45);
+    // Whole inside the arch.
+    const y = rnd(110, 430);
+    const room = 112 * within((y - 70) / 150) ** 0.6 - size * 1.7;
+    const x = 240 + rnd(-room, room);
+    if (Math.abs(x - 240) < 60 + size * 1.7 && y > 200 - size) continue;
+    if (taken.some(([a, b, s]) => Math.hypot(a - x, (b - y) * 1.5) < (s + size) * 1.4)) continue;
+    taken.push([x, y, size]);
+    const lean = rnd(-9, 9);
+    d += [-1, 1].map((s) => placed(cut(`M${-size * 0.72} 0Q0 ${-size * 0.95} ${size * 0.72} ${s * -size * 0.1}Q0 ${size * 0.7} ${-size * 0.72} 0Z`) + (size > 6 ? block(`M0 ${-size * 0.3}V${size * 0.2}`, size * 0.24) : ''), [x + s * size * 0.92, y + s * lean * size * 0.02], lean + s * 8)).join('');
+  }
+  return d;
+}
+
+/** The Warrior at the burnt-out Gate, and the snake held off at the sting's point. */
+function atSting(): string {
+  const rnd = numbers(101);
+  return plate(
+    placed(arched(rnd) + block(arch(12, 600)) + rimmed(arch(6, 600), 2.4), [-72, 6], 0, 1.3) +
+      placed(warrior([244, 466], 196), [92, 22]) +
+      snake(curve([[290, 650], [240, 606], [170, 618], [100, 596], [66, 544], [84, 486], [78, 440], [92, 410]]), { widest: 20, neck: 15, step: 16, rim: 8, head: 1.56, turn: -8, she: 0.62 }),
+  );
+}
+
+/** Every plate, by the name of its file, and her sigil as it passes. */
 export const PLATES: Readonly<Record<string, () => string>> = {
   'the-waste': theWaste,
   'the-rot': theRot,
@@ -254,10 +280,11 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'her-sigil': herSigil,
   'gate-before': () => theGate('burning'),
   'gate-after': () => theGate('passed'),
-  'warrior-guard': () => theGate('guarded'),
-  'warrior-in': () => theGate('entered'),
+  'warrior-sting': atSting,
+  'warrior-watch': () => theGate('kept'),
   'architect-work': atWork,
   'architect-temple': theTemple,
   'matriarch-cells': lullaby,
   'matriarch-winter': theWinter,
+  passage,
 };

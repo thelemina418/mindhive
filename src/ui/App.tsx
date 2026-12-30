@@ -35,6 +35,7 @@ import { drawSheet } from './sheet';
 import { copyDue } from './copies';
 import { HeroSheet } from './HeroSheet';
 import { Joined } from './Joined';
+import { Passage } from './Passage';
 import { HiveKeys, toMap } from './HiveKeys';
 import { ScreenKeys } from './ScreenKeys';
 import { focusWorks, WorksRail } from './WorksRail';
@@ -108,6 +109,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
   // The Hero just met, until the card on what it does is closed (`Joined.tsx`).
   const joined = useSignal<HeroId | null>(null);
+  // The hollow a hive has just begun in, while Hekate's sigil passes over the screen (`Passage.tsx`): UI state, never saved.
+  const into = useSignal<string | null>(null);
+  /** The hive has swarmed, or the second begun: to its map, by Hekate's sigil where it has gone to another hollow. */
+  const onSwarmed = () => {
+    const to = state.value.ladder.shell;
+    if (to !== s.ladder.shell) into.value = shellById(to).name;
+    view.value = 'hive';
+  };
   // The Work in hand, picked up from the rail and set down on a cell (#579), the one the rail points at, and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the rail takes focus. UI state, never saved.
   const held = useSignal<Held | null>(null);
   const forCell = useSignal<string | null>(null);
@@ -285,7 +294,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <main class="hive">
             <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} second={second} onSecond={onSecond} />
             {screen === 'crossroads' ? (
-              <CrossroadsPage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={() => (view.value = 'hive')} second={forSecond} onSecond={onSecond} onFirst={() => (second.value = false)} />
+              <CrossroadsPage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={onSwarmed} second={forSecond} onSecond={onSecond} onFirst={() => (second.value = false)} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -354,6 +363,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       <Joined state={s} open={joined} />
+      {into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />}
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
   );
