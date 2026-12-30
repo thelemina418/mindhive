@@ -8575,3 +8575,9 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Checked** the animals' lines against what each is known to do, as the story's were. The words of a page stay short by a test: 20 words for its sentence, 27 for a line, 45 for what to do, and no multiplier or percentage outside the fold.
 
 **Looked at** at 320, 390, 768, 1280 and 1920 wide.
+
+## Opening without a connection (#679, 2026-12-30)
+
+**Found**: the save is the browser's, but the page wanted a connection, so nothing opened on a plane or a train.
+
+**Built**: `public/sw.js` keeps the page and all its files, the woodcuts too (49, about 1 MB as sent), and opens them when the network fails or takes four seconds (ADR 0044). A manifest and icons, so the game can be installed. A line in the Settings says whether this browser is ready.

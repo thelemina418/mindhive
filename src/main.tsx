@@ -5,6 +5,7 @@ import { Elsewhere } from './ui/Elsewhere';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
 import { askToKeep } from './ui/keeper';
+import { keepGame } from './ui/offline';
 import { initialState, newGame, toSeed, type GameState } from './engine/engine';
 import { speeded } from './ui/speed';
 import { shellParam, standing } from './ui/shell-param';
@@ -118,3 +119,6 @@ render(
   </>,
   document.getElementById('app')!,
 );
+
+// Kept to open without a connection (ADR 0044): never in development, where a kept file would hide an edit.
+if (import.meta.env.PROD) keepGame();
