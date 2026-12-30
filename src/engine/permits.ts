@@ -95,7 +95,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setNumbers: { waits: ANY, legal: (_, a) => isNumbers(a.numbers) },
   setProfile: { waits: ANY, legal: (s, a) => mayProfile(s, a.change) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
-  hearStory: { waits: SETTLED, legal: (s) => storyOwed(s) !== null || hallOwed(s) },
+  hearStory: { waits: SETTLED, legal: (s) => storyOwed(s) !== null || hallOwed(s) !== null },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },

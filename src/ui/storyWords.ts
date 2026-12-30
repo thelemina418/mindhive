@@ -15,6 +15,7 @@ import architectTemple from './story/architect-temple.svg';
 import architectWork from './story/architect-work.svg';
 import braulaAfter from './story/braula-after.svg';
 import braulaBefore from './story/braula-before.svg';
+import combRestored from './story/comb-restored.svg';
 import crossroads from './story/crossroads.svg';
 import galleriaAfter from './story/galleria-after.svg';
 import galleriaBefore from './story/galleria-before.svg';
@@ -179,6 +180,14 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
       ],
     },
   ],
+  comb: [
+    {
+      art: combRestored,
+      shows: 'The comb in Hekate’s hall, whole again under the Oak’s own beams, a store of honey at its middle and bees coming home to it. The snake looks up at it, Hekate on its brow.',
+      title: 'The Old Comb',
+      says: 'There. Hear it? It hums the same note as yours. Two homes, little one, and only one of you, so one will always be asleep while the other works. Don’t pity the sleeper. It wakes the moment you want it.',
+    },
+  ],
   'gamaliel-before': [
     {
       art: braulaBefore,
@@ -299,3 +308,9 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
     },
   ],
 };
+
+/** The old comb at the crossroads before it is restored (#693): what is drawn, and what Hekate says of it. */
+export const OLD_COMB = {
+  shows: 'An old comb hung in the hall between the Oak’s roots, held up by heavy beams. Its middle is torn out and webs hang in its corners.',
+  says: '“I hung this one for a long winter, when one hive wasn’t enough. It’s torn, but lean on it. Feel that? It would hold again, if you fed it.”',
+} as const;

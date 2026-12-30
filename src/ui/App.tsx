@@ -214,7 +214,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;
-  if ((storyOwed(s) !== null || (screen === 'crossroads' && hallOwed(s))) && joined.value === null)
+  if ((storyOwed(s) !== null || (screen === 'crossroads' && hallOwed(s) !== null)) && joined.value === null)
     return (
       <>
         <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />

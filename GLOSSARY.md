@@ -353,7 +353,7 @@ The hive leaving one shell, defeated or abandoned, for the marked shell. It is t
 _Avoid_: Prestige, reset, rebirth, retreat, fly on (say swarm)
 
 **Second hive**:
-The hive in the slot bought with royal jelly, from the Queen, beside the one that plays. One of the two is always **at rest**: nothing of it changes. Each has its own shell, Hero, honey, buildings and plan; royal jelly, Queen powers, renown and sphere powers are both's.
+The hive in the slot bought with royal jelly, beside the one that plays. On screen the slot is the **old comb** at the crossroads, which is restored. One of the two is always **at rest**: nothing of it changes. Each has its own shell, Hero, honey, buildings and plan; royal jelly, Queen powers, renown and sphere powers are both's.
 _Avoid_: Alt, save slot, reserve, backup, other save
 
 **Swap**:

@@ -25,7 +25,7 @@ import { CrossroadsCard } from './Card';
 import { CellEmblem } from './CellEmblem';
 import { HeroPick } from './HeroPick';
 import { QueenPlace } from './Queen';
-import { Hives } from './SecondHive';
+import { Hives, OldComb } from './SecondHive';
 import { sender } from './send';
 import { creatureLine, SmallTree } from './ShellTree';
 import { lookOf } from './sigils';
@@ -57,11 +57,12 @@ export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, sec
       <section class="crossroads-page" aria-label="Crossroads">
         <CrossroadsCard state={s} onQueen={() => (queen.value = true)} />
         <Hives state={s} send={send} second={second} onSecond={onSecond} onFirst={onFirst} />
+        <OldComb state={s} send={send} onSecond={onSecond} />
         <div class="crossroads-grid">
           <HeroPick state={p} send={send} onHero={onHero} second={second} />
           <Road state={p} send={send} second={second} />
           <Vows state={p} send={send} />
-          <QueenPlace state={s} send={send} open={queen} onSecond={onSecond} />
+          <QueenPlace state={s} send={send} open={queen} />
         </div>
       </section>
       <Swarm state={p} dispatch={dispatch} now={now} onSwarmed={onSwarmed} second={second ? s : null} />

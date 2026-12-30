@@ -1,7 +1,7 @@
 /** The story's telling and the tutorial's cards (spec 10, The story, The cards; ADR 0042): what is owed when, each told once. */
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, queenWaits, shellOf, storyOwed, TUNING, type GameState } from './engine';
+import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, queenWaits, shellOf, showsComb, storyOwed, TUNING, type GameState } from './engine';
 import { PAIRS } from './ability-state';
 import { D } from './num';
 import { SHELLS, shellById } from './shells';
@@ -29,17 +29,35 @@ describe('the story', () => {
     expect([met.told, met.heroes.picked]).toEqual([['propylaia-after'], ['warrior']]);
     expect(storyOwed(met)).toBeNull();
     // Then what the crossroads are, as they are opened.
-    expect(hallOwed(met)).toBe(true);
+    expect(hallOwed(met)).toBe('crossroads');
     const home = acted(met, { type: 'hearStory', at: 0 });
     expect(home.told).toEqual(['propylaia-after', 'crossroads']);
-    expect([hallOwed(home), permits(home, { type: 'hearStory' }) === true]).toEqual([false, false]);
+    expect([hallOwed(home), permits(home, { type: 'hearStory' }) === true]).toEqual([null, false]);
   });
 
   it('tells what the crossroads are to a hive past the Gate already, and to none before it or in a session', () => {
-    expect(hallOwed(begun())).toBe(false);
+    expect(hallOwed(begun())).toBeNull();
     const past = acted(freed(begun()), { type: 'hearStory', at: 0 }, { type: 'hearStory', at: 0 });
-    expect(hallOwed(acted(past, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }))).toBe(false);
+    expect(hallOwed(acted(past, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }))).toBeNull();
     expect([mayReread(past, 'crossroads'), mayReread(acted(past, { type: 'hearStory', at: 0 }), 'crossroads')]).toEqual([false, true]);
+  });
+
+  it('tells of the old comb once it is restored, after what the crossroads are, and to a save that had the slot before', () => {
+    const past = acted(freed(begun()), { type: 'hearStory', at: 0 }, { type: 'hearStory', at: 0 });
+    const both: GameState = { ...past, second: { hive: null, swapsAt: 'fall', slot: 0 } };
+    expect(hallOwed(both)).toBe('crossroads');
+    const home = acted(both, { type: 'hearStory', at: 0 });
+    expect([hallOwed(home), mayReread(home, 'comb')]).toEqual(['comb', false]);
+    const told = acted(home, { type: 'hearStory', at: 0 });
+    expect([hallOwed(told), mayReread(told, 'comb')]).toEqual([null, true]);
+  });
+
+  it('shows the old comb from the second hollow freed, or once the jelly covers it', () => {
+    const one = freed(begun());
+    const two: GameState = { ...one, ladder: { ...one.ladder, defeats: [...one.ladder.defeats, { ...one.ladder.defeats[0]!, shell: 'lilith' }] } };
+    const with45 = (s: GameState): GameState => ({ ...s, jelly: D(TUNING.second.price) });
+    expect([one, with45(one), two, begun()].map(showsComb)).toEqual([false, true, true, false]);
+    expect(showsComb({ ...two, second: { hive: null, swapsAt: 'fall', slot: 0 } })).toBe(false);
   });
 
   it('tells of a hollow as the hive comes to it, before the Hero met there, and not once it has been freed', () => {

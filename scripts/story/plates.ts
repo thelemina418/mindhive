@@ -3,6 +3,7 @@ import { coiled, face, flying, hekate, shed, snake, wings } from './figures';
 import { onGuard, warrior } from './heroes';
 import { ACHERONTIA } from './acherontia';
 import { AETHINA } from './aethina';
+import { combRestored, oldComb } from './comb';
 import { theCrossroads } from './crossroads';
 import { DESK_PLATE } from './desk';
 import { HOLLOWS } from './hollows';
@@ -296,6 +297,8 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'matriarch-cells': lullaby,
   'matriarch-winter': theWinter,
   crossroads: theCrossroads,
+  'old-comb': oldComb,
+  'comb-restored': combRestored,
   ...HOLLOWS,
   ...ACHERONTIA,
   ...MEROPS,

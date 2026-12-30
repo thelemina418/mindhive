@@ -4,7 +4,7 @@
  * building's sign, and the royal jelly given for them in all, with the one
  * control that opens the sheet. The sheet is where the powers are bought: a
  * row each, its building, what it multiplies now and next, what the hive
- * makes with each, and its price. It stays open as they are bought. Under them, the second hive's slot (`SlotRow`; #605). The
+ * makes with each, and its price. It stays open as they are bought. The
  * control is a way in and no purchase (#586): no price on it and no honey,
  * only how many powers may be raised. In a session both are read, and
  * `permits` refuses every price.
@@ -17,7 +17,6 @@ import { figures } from './figures';
 import { JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { QueenPortrait } from './queenArt';
-import { SlotRow } from './SecondHive';
 import { capitalise, word } from './words';
 
 /** What each power does, in the sheet: who is faster, and at what. */
@@ -44,12 +43,10 @@ const buys = (r: PowerReadout): Intent => ({ type: 'buyPower', power: r.planet }
 export interface QueenProps {
   state: GameState;
   send: (intent: Intent) => void;
-  /** Turns Plan to the second hive, once its slot is bought. */
-  onSecond?: (() => void) | undefined;
 }
 
 /** `open`: whether the sheet is open; the page's, as its card opens it too. */
-export function QueenPlace({ state: s, send, open, onSecond }: QueenProps & { open: Signal<boolean> }) {
+export function QueenPlace({ state: s, send, open }: QueenProps & { open: Signal<boolean> }) {
   const powers = queenReadout(s);
   // Those the royal jelly held would raise, a session's wait aside.
   const within = powers.filter((r) => !Object.hasOwn(Object(permits(s, buys(r))), 'refused')).length;
@@ -75,12 +72,12 @@ export function QueenPlace({ state: s, send, open, onSecond }: QueenProps & { op
           <b>Queen powers</b> <span>{within === 0 ? 'none within reach' : `${within} can be raised`}</span>
         </button>
       </div>
-      {open.value && <QueenSheet state={s} send={send} powers={powers} onSecond={onSecond} onClose={() => (open.value = false)} />}
+      {open.value && <QueenSheet state={s} send={send} powers={powers} onClose={() => (open.value = false)} />}
     </section>
   );
 }
 
-function QueenSheet({ state: s, send, powers, onSecond, onClose }: QueenProps & { powers: readonly PowerReadout[]; onClose: () => void }) {
+function QueenSheet({ state: s, send, powers, onClose }: QueenProps & { powers: readonly PowerReadout[]; onClose: () => void }) {
   const waits = queenWaits(s);
   return (
     <Modal class="report-modal" card="report queen-sheet" label="Queen powers" kind="queen" onDismiss={onClose} opensOn=".queen-close">
@@ -123,14 +120,6 @@ function QueenSheet({ state: s, send, powers, onSecond, onClose }: QueenProps & 
           );
         })}
       </ul>
-      <SlotRow
-        state={s}
-        send={send}
-        onPlan={() => {
-          onClose();
-          onSecond?.();
-        }}
-      />
       <div class="report-actions">
         <button type="button" class="queen-close" onClick={onClose}>
           Close
