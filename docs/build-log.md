@@ -8667,3 +8667,13 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Left**: a phone on its side keeps the older, scrolling column.
 
 **On the author's phone** (384×692, in a browser that keeps its bars): a cell's card in a session left the map 101 px of its 333, and stood half empty. With a card open the clock is now one line and the session's line put away, which leaves the map 262 px, and the card is as tall as what it says.
+
+## The phone's layout, checked for access and speed (#641, 2026-12-30)
+
+**Checked** on 23 phone screens (390×664), both sheets: axe's WCAG 2.2 AA and best-practice rules, the size of what a finger presses, and what still moves under reduced motion. Frames and processor time in a session, slowed as a phone is: Mellivora draws 59 frames a second slowed four times and 55 slowed six times, the processor 18% and 25% busy.
+
+**Found and changed**: many controls were under 32 px tall, the smallest 16 px; `phone-touch.css` makes a button 2.25 to 2.5rem tall, or widens where it is pressed when it stands in a line of words. The `Hive` half had no main landmark, for the map's is put away there. The story's plates had no first heading.
+
+**Left as it is**: a price named by what it does, as before; nothing moves under reduced motion.
+
+**Not checked**: a screen reader itself, and a real phone's battery.

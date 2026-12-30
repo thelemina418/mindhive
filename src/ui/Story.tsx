@@ -95,6 +95,7 @@ export function Opening({ fresh, dispatch, now, onIn, onRestore }: TellingProps 
   if (fresh && !begun) return <TitlePage onBegin={() => setBegun(true)} onRestore={onRestore} />;
   return (
     <main class="story" aria-label="Opening">
+      <h1 class="visually-hidden">Mindhive</h1>
       <Plates
         plates={OPENING}
         last="Begin"
@@ -119,6 +120,7 @@ export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state:
   };
   return (
     <main class="story" aria-label="Story">
+      <h1 class="visually-hidden">Mindhive</h1>
       <Plates key={id} plates={TELLINGS[id]} last="Continue" onDone={done} />
     </main>
   );
