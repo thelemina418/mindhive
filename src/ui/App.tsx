@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, cardShown, goal, hasUnseen, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
+import { between, cardShown, goal, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -28,7 +28,7 @@ import { Jelly } from './Jelly';
 import { CrossroadsPage } from './Crossroads';
 import { Watch } from './Watch';
 import { Moved } from './Moved';
-import { Card } from './Card';
+import { Card, standsBeside } from './Card';
 import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
@@ -197,7 +197,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
   const run = between(s, ahead);
   const ledger = ledgerLines(s, run?.honey);
-  if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
+  if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} onIn={() => (into.value = shellById(s.ladder.shell).name)} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;
@@ -210,6 +210,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
     );
   const next = takesOverNext(s);
   const card = cardShown(s);
+  // A new game's screen comes in stages (#668): what isn't there yet keeps its room (`first-hive.css`).
+  const stage = stageOf(s);
   // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
   // The cell the Works' card and rail answer for, while it is the one selected.
@@ -218,7 +220,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const workShown = inHand?.kind ?? workRead.value;
   return (
     // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
-    <div class="screen" data-frame={onHive || undefined}>
+    <div class="screen" data-frame={onHive || undefined} data-stage={stage} data-next={screen === 'hive' && card !== null ? card : undefined}>
       <header class="top">
         <div class="standing">
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
@@ -319,7 +321,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               placing={inHand === null || takes === null ? null : { kind: inHand.kind, cells: takes }}
               tracing={tracing.value}
               trace={{
-                starts: (key) => inHand === null && tracesFrom(s, key),
+                starts: (key) => inHand === null && stage !== 'first' && tracesFrom(s, key),
                 start: (key) => (tracing.value = { from: key, cells: [] }),
                 over: (key) => tracing.value && (tracing.value = traceOver(s, tracing.value, key)),
                 end: (letGo) => {
@@ -336,20 +338,26 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
-          <div class="map-foot">
+          <div class="map-foot" data-blank={(stage === 'first' && selected.value === null) || undefined}>
             {workShown !== null ? (
               <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
             ) : moved !== null && movedSeen.value !== moved ? (
               <Moved state={s} onClose={() => (movedSeen.value = moved)} />
-            ) : inspected === null && card !== null ? <Card state={s} card={card} /> : <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+            ) : (
+              <>
+                {/* With a card in the panel's column the block is the Inspector's as ever; the first screen has it only for a cell selected. */}
+                {(inspected !== null || card === null || standsBeside(card, stage)) && <Inspector state={s} cell={stage === 'first' ? selected.value : inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+                {inspected === null && card !== null && stage !== 'first' && <Card state={s} card={card} />}
+              </>
+            )}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
             <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} />
+          {stage !== 'first' && <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} />}
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
           {/* Not at the crossroads, where the page may be about the other hive (#650). */}
-          {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />}
+          {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} card={card} onHero={onHero} />}
           {downAt.value !== null && (
             <TakeDown
               state={s}

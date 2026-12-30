@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 /** The line over the map (#504): the hive's two views, and the front and the shell's unrest at a glance. */
+import { BEGUN } from './panel-play.test-helper';
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -55,10 +56,12 @@ describe('the front over the map (#504)', () => {
 
   it('says what would move it once it is stalled, and not before (#525)', () => {
     const start = seen(initialState(5));
-    const still = (s: GameState): GameState => ({ ...s, hive: { ...s.hive, played: 600 } });
+    const still = (s: GameState): GameState => ({ ...s, history: BEGUN, hive: { ...s.hive, played: 600 } });
     const read = (s: GameState) => text(draw(s).root.querySelector('.watch [data-slot="front"]'));
     expect(moverWords(start)).toBeNull();
     expect(read(still(start))).toBe('Stalled · raise the Armoury');
+    // Not in a new game's first session, before there is a panel to raise it in (#668).
+    expect(read({ ...still(start), history: [] })).toBe('Stalled');
     const armed = raised({ ...start, hive: { ...start.hive, ...broodOf(40) } }, { armoury: 1 });
     const n = (unstall(armed) as { more: number }).more;
     expect(read(still(armed))).toBe(`Stalled · ${n} more soldiers`);

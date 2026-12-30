@@ -8523,3 +8523,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 ## A cell blocks, and no longer turns (2026-12-29)
 
 **Found**: the author: on a cell's card `turns 90% of strike` says little to a player. **Changed**: every line on screen that said a cell of the hollow's turns strike or magic, or turns it away, says it blocks it: the card, the Grimoire's Classes, two abilities and Breach. The docs and the code's own names keep `turn` for the rule.
+
+## A new game's screen in stages (#668, 2026-12-29)
+
+**Found**: the author, on a new game: the first card is there, but so is everything else, and nothing leads to the card. Measured: 11 or 12 live controls and some 120 words before anything has been done; the card in the opposite corner from what it names, drawn as the Inspector is; and not true, for a first session begun as it says took no ground in 25 minutes, the front stalled for want of an Armoury.
+
+**Built**: three stages, read from what has been done (`stageOf`): the map, the Goal and `Begin focus` with its card; the bees and the honey in the first session; the Buildings with theirs from its end. What isn't there keeps its room. The cards are in ink, and what they name is ringed. A new game's hive begins with an Armoury and a Lodge raised out of its honey (`newGame`), as the plain player raises them, so no pin of the pace moves. Hekate's sigil passes between the Opening and the Gate, and `Skip` skips it. In a session the aim over the map keeps its height, where a narrow window's map moved 14 px.
+
+**Looked at** at 320, 390, 768, 1024, 1280 and 1920 wide, on both sheets.

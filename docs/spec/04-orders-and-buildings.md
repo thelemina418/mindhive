@@ -24,7 +24,7 @@ Set only in tending, acting from the next played second. The swarm keeps them. H
 
 ### Disclosure
 
-A control appears when the thing it acts on exists (`philosophy.md`, Disclosure). The buildings and their castes are there from the first screen. The Chandlery and her alarm are not shown on Propylaia: they first appear on a shell whose heart sends raids (#479). What the page has disclosed is kept while it is open, so nothing moves when its thing goes; reopened, the page discloses what exists then. Hekate's line names each as it appears (ADR 0020). `src/engine/disclosure.ts`, `src/ui/disclosure.ts`.
+A control appears when the thing it acts on exists (`philosophy.md`, Disclosure). The buildings and their castes are there from the end of the first session *(#668)*. The Chandlery and her alarm are not shown on Propylaia: they first appear on a shell whose heart sends raids (#479). What the page has disclosed is kept while it is open, so nothing moves when its thing goes; reopened, the page discloses what exists then. Hekate's line names each as it appears (ADR 0020). `src/engine/disclosure.ts`, `src/ui/disclosure.ts`.
 
 **An attempt in progress when the hive's core is replaced begins again** on the same shell, with everything permanent untouched, and one plate says so, once. *(Author's decision, 2026-12-18, for the tended hive; #475 does the same.)*
 

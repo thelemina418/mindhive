@@ -4,6 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
+import { BEGUN } from './panel-play.test-helper';
 import { lastCell } from '../engine/ground.test-helper';
 import { advanceTo, apply, bees, fallen, HEART, initialState, type GameState } from '../engine/engine';
 
@@ -38,7 +39,7 @@ afterEach(() => {
 
 describe('a bee’s hatching is seen (spec #400, item 1)', () => {
   it('fills the Bees group’s hex and the Heart’s ring as the next bee grows, and a bee rises once as it hatches', () => {
-    const app = play();
+    const app = play({ ...initialState(5), history: BEGUN });
     const start = bees(app.host.state.value).total;
     // In tending nothing plays: the next bee is read, at its full time, and no bee rises.
     expect(line(app.root).textContent).toBe('next in 5:34');

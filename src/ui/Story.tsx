@@ -15,7 +15,8 @@ export interface PlatesProps {
   plates: readonly Plate[];
   /** What the last plate's button says. */
   last: string;
-  onDone: () => void;
+  /** The last plate left, or the rest skipped. */
+  onDone: (skipped: boolean) => void;
 }
 
 /** What a plate says: one voice alone, a paragraph to a line, or each line after the name of who says it. */
@@ -60,7 +61,7 @@ export function Plates({ plates, last, onDone }: PlatesProps) {
           ))}
         </div>
         <div class="plate-actions">
-          <button ref={on} type="button" class="plate-on" onClick={() => (next ? go(at + 1) : onDone())}>
+          <button ref={on} type="button" class="plate-on" onClick={() => (next ? go(at + 1) : onDone(false))}>
             {next ? 'Next' : last}
           </button>
           {plates.length > 1 && (
@@ -68,7 +69,7 @@ export function Plates({ plates, last, onDone }: PlatesProps) {
               <button type="button" class="plate-quiet" disabled={at === 0} onClick={() => go(at - 1)}>
                 Back
               </button>
-              <button type="button" class="plate-quiet" disabled={next === undefined} onClick={onDone}>
+              <button type="button" class="plate-quiet" disabled={next === undefined} onClick={() => onDone(true)}>
                 Skip
               </button>
               <span class="plate-count">
@@ -87,10 +88,17 @@ interface TellingProps {
   now: () => number;
 }
 
-/** The Opening: shown once, before the first screen. Its end, or `Skip`, dispatches `seeOpening`; it starts no session. */
-export const Opening = ({ dispatch, now }: TellingProps) => (
+/** The Opening: shown once, before the first screen. Its end, or `Skip`, dispatches `seeOpening`; it starts no session. `onIn` hears of one read to its end. */
+export const Opening = ({ dispatch, now, onIn }: TellingProps & { onIn: () => void }) => (
   <section class="story" aria-label="Opening">
-    <Plates plates={OPENING} last="Begin" onDone={() => dispatch({ type: 'seeOpening', at: now() })} />
+    <Plates
+      plates={OPENING}
+      last="Begin"
+      onDone={(skipped) => {
+        if (!skipped) onIn();
+        dispatch({ type: 'seeOpening', at: now() });
+      }}
+    />
   </section>
 );
 

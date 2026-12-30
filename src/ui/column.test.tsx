@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { BEGUN } from './panel-play.test-helper';
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal } from '@preact/signals';
@@ -43,16 +44,16 @@ afterEach(() => {
 });
 
 describe("the hive screen's column (#301, #322, #368)", () => {
-  it('opens with the Inspector’s block in the map’s foot, the first card in it (#507), out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
-    const { root } = draw(seen());
+  it('opens with the Inspector’s block in the map’s foot, out of the column and of the top strip (#368), and one panel holding the three groups, Bees, Honey and Buildings, under their captions: no tab strip', () => {
+    const { root } = draw({ ...seen(), history: BEGUN });
     const column = root.querySelector('.column')!;
     expect(column.querySelector('.inspector')).toBeNull();
     expect(root.querySelector('.top .inspector')).toBeNull();
-    expect(root.querySelector('main.hive + .map-foot > .inspector[data-card="focus"]')).not.toBeNull();
+    expect(root.querySelector('main.hive + .map-foot > .inspector')).not.toBeNull();
     expect(root.querySelector('.map-foot + .column')).not.toBeNull();
     expect(column.querySelector('[role="tablist"], [role="tab"]')).toBeNull();
     expect(column.querySelectorAll('.panel')).toHaveLength(1);
-    // All three from the first screen (spec 09, The panel).
+    // All three from the first session's end (#668).
     expect(shown(root)).toEqual(['Bees', 'Honey', 'Buildings']);
     expect(heads(root)).toEqual(['Bees', 'Honey', 'Buildings']);
   });

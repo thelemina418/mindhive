@@ -43,9 +43,10 @@
   gap: 0.75rem;
 }
 
-/* The aim: its name in soft ink, and the one control that chooses it, no wider than its longest word. */
+/* The aim: its name in soft ink, and the one control that chooses it, no wider than its longest word; as high in a session, where it is a word. */
 .watch .aim {
   flex: none;
+  min-height: 2rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;

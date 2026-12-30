@@ -54,7 +54,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 ### The story
 
 - **Plates**: a woodcut and the words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
-- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one cell of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
+- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one cell of honey, and the Gate burning. `Begin` leaves it for the first screen, Hekate's sigil passing over it first, and `Skip` goes straight there. It is never shown again by itself.
 - **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed. The Gate's first is the Opening's last. A hollow freed before tells nothing as a hive comes to it again. As a hive begins in another hollow Hekate's sigil passes over the screen first (`Passage.tsx`).
 - **As each Hero is met** ([ADR 0043](../adr/0043-each-hero-is-met-in-the-story.md)), two plates of what it and Hekate say, each line after the name of who says it, after what the hollow tells. The Warrior is at the Gate, the Architect at Galleria and the Matriarch at Braula. A plain card then says what the Hero does (`Joined.tsx`).
 - **All that has been told may be read again** from the Oak's sheet.
@@ -64,7 +64,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 
 ### The cards
 
-The tutorial (#507): four plain cards in the Inspector's block while no cell is read, one at a time, and a fifth on the crossroads; the words that name a control in bold. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past its first sessions shows none.
+The tutorial (#507): four plain cards, one at a time, and a fifth on the crossroads; the words that name a control in bold. Each is in ink, with a ring round what it names *(#668)*. The first two stand in the panel's column, by what they name: under `Begin focus`, then under the Buildings. The others are in the Inspector's block while no cell is read, and so is the second on a phone. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past its first sessions shows none.
 
 | Card | From | Until |
 |---|---|---|
@@ -73,6 +73,10 @@ The tutorial (#507): four plain cards in the Inspector's block while no cell is 
 | Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
 | Swarm to the next hollow | the first hollow is freed | the first swarm |
 | Plan your next hive, at the head of the crossroads | the first hollow is freed | the first swarm |
+
+### The first hive
+
+A new game's hive begins with an Armoury and a Lodge at level 1, paid out of its 540 honey, so 300 is left (`newGame`, #668). With neither, a first session begun as the first card says takes no ground; with them it takes three cells in 25 minutes. The plain player raises both at its first tending, so the pace is as it was. No other attempt begins so. The screen comes in stages until the first session's end (`philosophy.md`, Disclosure).
 
 ### The Tree
 

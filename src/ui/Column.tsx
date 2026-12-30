@@ -18,10 +18,11 @@
  * The panel and the map point at each other (#369; `pointing.ts`,
  * `PanelRows.tsx`): a row pointed at or focused rings its cells on the map,
  * and the rows that act on the selected cell are ringed here.
+ * A new game's column comes in stages (`stageOf`; #668), with the tutorial's first cards in it.
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import type { Action, GameState, HeroId } from '../engine/engine';
+import { stageOf, type Action, type CardId, type GameState, type HeroId, type Stage } from '../engine/engine';
 import type { Num } from '../engine/num';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
@@ -29,12 +30,16 @@ import { usePointing, type Pointing } from './pointing';
 import { Buildings } from './Buildings';
 import { HeroGroup } from './HeroGroup';
 import { HoneyGroup } from './HoneyGroup';
+import { Card, standsBeside } from './Card';
 
 /** One of the tending panel's groups. */
 export type Group = 'hero' | 'bees' | 'honey' | 'buildings';
 
 /** The groups in the panel's order. */
 export const GROUPS: readonly Group[] = ['hero', 'bees', 'honey', 'buildings'];
+
+/** Those there are before a new game's first session, in it, and from its end (#668). The last of them comes last, so none moves another. */
+const GROUPS_AT: Readonly<Record<Stage, readonly Group[]>> = { first: [], playing: ['bees', 'honey'], all: GROUPS };
 
 export interface ColumnProps {
   state: GameState;
@@ -46,11 +51,14 @@ export interface ColumnProps {
   pointing?: Pointing;
   /** The cell selected on the map, or null: the rows that act on it are ringed. */
   selected?: Signal<string | null>;
+  /** The tutorial's card shown now, or null: under the panel where it stands there (`standsBeside`). */
+  card?: CardId | null;
   /** Opens the Hero's sheet (`HeroSheet.tsx`). */
   onHero?: ((hero: HeroId) => void) | undefined;
 }
 
-export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, onHero }: ColumnProps) {
+export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, card = null, onHero }: ColumnProps) {
+  const stage = stageOf(s);
   const props = { state: s, dispatch, now };
   const own = usePointing();
   const at = pointing ?? own;
@@ -63,13 +71,15 @@ export function Column({ state: s, honey = s.honey, dispatch, now, pointing, sel
   };
   return (
     <div class="column">
+      {stage === 'first' && card !== null && <Card state={s} card={card} beside />}
       <div class="deck">
         <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>
           <RingedRows value={ringedRows(s, at, cell)}>
-            {GROUPS.map((group) => (
+            {GROUPS_AT[stage].map((group) => (
               <Fragment key={group}>{groups[group]()}</Fragment>
             ))}
           </RingedRows>
+          {stage !== 'first' && card !== null && standsBeside(card, stage) && <Card state={s} card={card} beside />}
         </div>
       </div>
     </div>
