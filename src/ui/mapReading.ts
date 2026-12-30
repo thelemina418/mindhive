@@ -56,7 +56,7 @@ import { edgeTo } from './flourish';
 import { D, fmt } from '../engine/num';
 import { fallSpan, timer } from './format';
 import type { Struck, WaxWalls } from './frontArt';
-import { turnsLine } from './classWords';
+import { blocksLine } from './classWords';
 import { ABILITY_NAMES } from './heroWords';
 import { cellLine } from './inspect';
 import { counts, type Caste } from './marks';
@@ -339,7 +339,7 @@ export function spoken(state: GameState, map: MapReading, key: string): string {
     if (c.bite !== null) out.push(c.walls.stands ? 'the next surge strikes it' : 'falls to the next surge');
   }
   if (c.husks > 0) out.push(c.husks === 1 ? 'a husk flying at it' : `${c.husks} husks flying at it`);
-  if (c.ground !== null) out.push(`${c.ground}, ${turnsLine(c.ground, c.less, c.counts)}`);
+  if (c.ground !== null) out.push(`${c.ground}, ${blocksLine(c.ground, c.less, c.counts)}`);
   if (c.open) out.push('open, taken when the hive touches it');
   if (c.demon) out.push(`demon, ${c.demon}${c.demonAsleep ? ', asleep' : ''}`);
   if (c.returns !== null) out.push(`its demon, ${c.returns.demon}, comes back in ${fallSpan(c.returns.left)}`);

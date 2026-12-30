@@ -8519,3 +8519,7 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: two plates each for Galleria and Braula, as a hive first comes to them and once they are freed, shown to the author first (`scripts/story/hollows.ts`). Galleria is drawn as its young, which eat the comb, so the death's-head moth of Acherontia stands alone; freed, it goes up as many small moths. Braula sits where Hekate stood, as large as it feels, and is left on the old skin. The snake's scales grow lighter with each skin (`skin`). Honey is a yellow cell on every plate, as on the map, where the Opening had a drop. `storyOwed` tells what comes before a hollow once the Gate has been passed, and not on one already freed; the save keeps it in `told` as before, with no new version. The sigil passes over the plate that follows it. The crossroads have a plain card at their head until the first swarm, asked for by the author.
 
 **Looked at** at 320, 390, 768 and 1280 wide.
+
+## A cell blocks, and no longer turns (2026-12-29)
+
+**Found**: the author: on a cell's card `turns 90% of strike` says little to a player. **Changed**: every line on screen that said a cell of the hollow's turns strike or magic, or turns it away, says it blocks it: the card, the Grimoire's Classes, two abilities and Breach. The docs and the code's own names keep `turn` for the rule.

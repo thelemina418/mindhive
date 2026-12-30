@@ -514,7 +514,7 @@ What the build settled:
 - **`All` of the melissae is two for each cell of the front**, or a sixteenth of the hive's bees where that is more *(#514)*, not all their room, for the reason the chandlers' is: a Shrine with thirty free levels trained nearly every bee, and Gamaliel took 5:24 where a hive with no practice took 3:20. A number set by hand goes to the room.
 - **Her regions on Gamaliel**: Plain by the Heart, under the inner arch and at the head of the long drip; the upper arch Veiled and the lower Stone, so either arm opens a way; then the long drip Stone across both its lanes and Shrouded before her heart (Veiled until #483), so neither arm walks it alone. **Her heart is Guarded from here on**, on every shell. The shells after her are Plain but for it until #489.
 - **The marks** are `DESIGN.md`'s: a class is the grain of her ground (#516). The Grimoire's `Class` page draws all six.
-- **The Inspector** writes the class and what it turns on a line of its own (`Veiled · turns 90% of strike, none of magic`), strike and magic as what gets through, and the melissae at a cell against its places.
+- **The Inspector** writes the class and what it turns on a line of its own (`Veiled · blocks 90% of strike, none of magic`), strike and magic as what gets through, and the melissae at a cell against its places.
 - **Save version 40** adds the Shrine unraised and all the melissae wanted. A hive mid-attempt on Gamaliel or past her plays on where it stood, on ground that now has classes, and may raise a Shrine in its next tending. On Gamaliel each cell keeps the share of its hold it had left, against her new holds.
 
 Waits for a later ticket: regions for the shells after her (#489).
@@ -804,7 +804,7 @@ From the author's play: the dark round the heart says how stirred the shell is; 
 
 From the author's play on 2026-12-27. The six abilities are the author's, as written; what they left open is settled here. The plain player has no Hero, so it moves no pace, and the save keeps its version.
 
-- **Breach** may be aimed only where something is turned away, so nowhere before Gamaliel. Its cell shows no grain and its card reads `Stone, breached · turns nothing`. With the cells beside it, it acts on for them once its own cell falls. Moving on, it goes to the next cell that turns something away.
+- **Breach** may be aimed only where something is turned away, so nowhere before Gamaliel. Its cell shows no grain and its card reads `Stone, breached · blocks nothing`. With the cells beside it, it acts on for them once its own cell falls. Moving on, it goes to the next cell that turns something away.
 - **Riposte** costs each cell under strike 60 seconds of the strike it is under, with whatever multiplies that strike. Magic doesn't count. A cell it wears open is taken the second after.
 - **Footings** reads the levels of the cells held before, the Heart's among them, and a cell with a higher level of its own keeps it. Its free Work is a Granary on a deposit, else a Gatehouse; it stands at once, the Lodge never counts it, and another ordered in its place is as free.
 - **Buttress**'s wall is one more on every cell a husk may strike. What is laid of it stays once the ability ends.

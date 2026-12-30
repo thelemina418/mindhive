@@ -137,7 +137,7 @@ const DOES: Readonly<Record<AbilityId, readonly [line: string, does: () => void]
     },
   ],
   rams: [
-    'The hollow’s cells turn half as much strike away',
+    'The hollow’s cells block half as much strike',
     () => {
       const none = { ...s, hive: { ...s.hive, trained: { ...s.hive.trained, melissae: 0 } }, buildings: { ...s.buildings, shrine: { level: 0 } } };
       const turned = Object.keys(s.map.cells).find((k) => ratingsOf(shellOf(s), k).strike === 90 && neighbours(shellOf(s), k).some((n) => classOf(shellOf(s), n) === 'plain'))!;
@@ -194,7 +194,7 @@ const DOES: Readonly<Record<AbilityId, readonly [line: string, does: () => void]
     },
   ],
   unveiling: [
-    'Where melissae work, the hollow’s cells turn no strike away',
+    'Where melissae work, the hollow’s cells block no strike',
     () => {
       const shell = shellOf(s);
       const turned = Object.keys(s.map.cells).find((k) => ratingsOf(shell, k).strike === 90 && neighbours(shell, k).some((n) => classOf(shell, n) === 'plain'))!;

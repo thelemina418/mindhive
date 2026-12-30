@@ -12,7 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { CLASSES, shellOf, shellOfConcept, TUNING, WORK_KINDS, type CellClass, type DemonKind, type GameState, type HeroId, type Shell, type WorkKind, type Yield } from '../engine/engine';
 import { StrikeArrow } from './Arrows';
 import { ClassGrain } from './classArt';
-import { turnsLine } from './classWords';
+import { blocksLine } from './classWords';
 import { Demon, DEMON_SIGILS } from './demonArt';
 import { COUNT_AT, EdgeCount, HuskFlight } from './FrontMarks';
 import { Acted, Bite, ChangeRing, Opened, PencilRing, Picked, BeelineEnd, BeelineLine, Reliquary, Rings, TimeLeft, Traces, Walls } from './frontArt';
@@ -322,7 +322,7 @@ export function marksOf(page: Page, state: GameState): readonly Mark[] {
         ...(state.ladder.defeats.length > 0 ? [{ name: 'The hollow’s heart, taken', reads: 'the hollow’s sigil in ink on the hive’s honey', draw: <Cell held hue={hue}><ShellHeart strokes={look.sigil} fallen /></Cell> }] : []),
       ];
     case 'Class':
-      return CLASSES.map((ground) => ({ name: capitalise(ground), reads: `${GRAIN_READS[ground]} · ${turnsLine(ground)}`, draw: <Cell hue={hue}><ClassGrain ground={ground} /></Cell> }));
+      return CLASSES.map((ground) => ({ name: capitalise(ground), reads: `${GRAIN_READS[ground]} · ${blocksLine(ground)}`, draw: <Cell hue={hue}><ClassGrain ground={ground} /></Cell> }));
     case 'Demon':
       return DEMONS.map((kind) => ({ name: capitalise(kind), reads: DEMON_SIGILS[kind].reads, draw: <Cell depth={0.5} hue={hue}><Demon kind={kind} ghost /></Cell> }));
     case 'Vepar':
