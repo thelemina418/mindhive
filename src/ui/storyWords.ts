@@ -10,6 +10,7 @@ import architectTemple from './story/architect-temple.svg';
 import architectWork from './story/architect-work.svg';
 import braulaAfter from './story/braula-after.svg';
 import braulaBefore from './story/braula-before.svg';
+import crossroads from './story/crossroads.svg';
 import galleriaAfter from './story/galleria-after.svg';
 import galleriaBefore from './story/galleria-before.svg';
 import gateAfter from './story/gate-after.svg';
@@ -117,6 +118,14 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
         ['Warrior', 'I never once turned around.'],
         [HEKATE, 'Then turn around now.'],
       ],
+    },
+  ],
+  crossroads: [
+    {
+      art: crossroads,
+      shows: 'A hall in the Oak’s roots, Hekate’s wings spread over it. Six doors stand round it, each onto another world: a sea, mountains, stars, a meadow, a wood in snow, the dark underground. A cell of honey is its hearth, and about it sit a hound, a hare, an owl, a toad, a mouse, a hedgehog and a beetle. The snake has just come in.',
+      title: 'The Crossroads',
+      says: 'They call this a crossroads. I call it home. Every world I keep has a door here, and everyone round the honey came in lost by one of them. Sit down, little one. We’ll choose the next door when you’re warm.',
     },
   ],
   'lilith-before': [

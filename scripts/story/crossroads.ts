@@ -1,7 +1,7 @@
 /** The crossroads: Hekate's own hall under the Oak, where every world has a door and whoever comes in by one is at home. */
 import { beetle, hare, hedgehog, hound, mouse, owl, toad } from './creatures';
 import { hekate, snake, wings } from './figures';
-import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, type Point } from './line';
+import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, stroke, wedge, type Point } from './line';
 
 const HEARTH: Point = [240, 444];
 

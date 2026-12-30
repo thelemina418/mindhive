@@ -8,7 +8,7 @@
  * is shown is UI state, never saved: a page reloaded begins the telling again.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { mayReread, metIn, STORIES, storyOwed, type Action, type GameState, type HeroId } from '../engine/engine';
+import { hallOwed, mayReread, metIn, STORIES, storyOwed, type Action, type GameState, type HeroId } from '../engine/engine';
 import { OPENING, TELLINGS, type Line, type Plate } from './storyWords';
 
 export interface PlatesProps {
@@ -102,9 +102,9 @@ export const Opening = ({ dispatch, now, onIn }: TellingProps & { onIn: () => vo
   </section>
 );
 
-/** What the story tells now; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
+/** What the story tells now, or at the crossroads what they are; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
 export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state: GameState; onMet: (hero: HeroId) => void }) {
-  const owed = storyOwed(s);
+  const owed = storyOwed(s) ?? (hallOwed(s) ? 'crossroads' : null);
   const id = STORIES.find((t) => t === owed);
   if (id === undefined) return null;
   const done = () => {
