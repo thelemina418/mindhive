@@ -60,7 +60,7 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
 5. **Removal test**: if deleting a word would not let a player make a materially wrong choice, delete it.
 6. **The mystical voice belongs to names, not sentences**, but for the story's, which are Hekate's (ADR 0042). Shells, planets and Queen powers may have Hebrew, Latin or alchemical names; instructions are dry and plain.
 7. **Symbolism names things and never adds a system.** Knowing what Propylaia, Lilith or Malkuth means is never needed to play. One place says more: the session planner gives the chosen planet one line of its mythology, and the player's own line for it or the practices it suits (spec 10).
-8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. One exception: the tutorial's four **cards**, plain notes on what to do next, each gone once it is done (#507). The story teaches nothing (ADR 0042).
+8. Concept teaching lives in the **Grimoire**: voluntary, with quiet unseen dots, no tours and no locked entries. One exception: the tutorial's **cards**, plain notes on what to do next, each where a thing first matters and gone once it is done (#507, #675). The story teaches nothing (ADR 0042).
 
 ## The Grimoire
 
@@ -73,7 +73,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 
 ## Disclosure
 
-- The Opening comes first, once: one quiet plate saying what the game is.
+- The title page comes first and says what the game is in a line; the Opening follows it, once *(#674)*.
 - **A new game's screen comes in stages** *(the author, 2026-12-29, #668; before it the whole screen was there at once, seven things as first built and nine in the deeper hive)*:
   1. **Before the first session**: the map, the Goal, the way to the Settings, `Begin focus`, and the first card beside it, pointing at it. Nothing else.
   2. **In it**: the honey and the bees, in the strip and in the panel, the front's word and the session's line, as they begin to move; the block under the map and the map's own line.

@@ -77,6 +77,8 @@ describe('the Opening (spec 10, The story)', () => {
   it('does not come back after a reload', async () => {
     const { b, open } = inBrowser(advanceTo(initialState(5), 0));
     const first = open();
+    await click(buttonNamed(first.root, 'Begin'));
+    first.redraw();
     expect(opening(first.root)).not.toBeNull();
     await click(buttonNamed(first.root, 'Skip'));
     first.redraw();

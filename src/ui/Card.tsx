@@ -37,6 +37,50 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
       </>
     ),
   }),
+  planets: () => ({
+    title: 'Your planets keep your time',
+    body: 'Every session counts toward the planet you gave it to. Each level makes that planet’s building stronger, in every hive, for good.',
+  }),
+  stalled: () => ({
+    title: 'The front has stalled',
+    body: (
+      <>
+        Nothing is lost: the hive still makes honey and bees. Raise the <b>Armoury</b> for more soldiers, or begin another session and let the hive grow.
+      </>
+    ),
+  }),
+  wax: () => ({
+    title: 'The hollow strikes back',
+    body: (
+      <>
+        Husks fly from its heart and take back cells that have no wax. Raise the <b>Chandlery</b> to lay some.
+      </>
+    ),
+  }),
+  veiled: () => ({
+    title: 'Some ground blocks strikes',
+    body: (
+      <>
+        Soldiers barely mark veiled ground. Raise the <b>Shrine</b>, and its melissae will wear it down with magic.
+      </>
+    ),
+  }),
+  pollen: () => ({
+    title: 'Send for pollen',
+    body: (
+      <>
+        Some of the hollow’s cells hold pollen. Raise the <b>Dance floor</b>, and its scouts will bring it home.
+      </>
+    ),
+  }),
+  ability: () => ({
+    title: 'Choose an ability',
+    body: (
+      <>
+        You have enough pollen for one. Press a building’s <b>honey-coloured symbol</b> and pick one of its two. It can’t be swapped in this hive.
+      </>
+    ),
+  }),
   swarm: (s) => ({
     title: 'Swarm to the next hollow',
     body: (

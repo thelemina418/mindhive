@@ -32,7 +32,7 @@ import { Card, standsBeside } from './Card';
 import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
-import { copyDue } from './copies';
+import { copyDue, noteCopy } from './copies';
 import { HeroSheet } from './HeroSheet';
 import { Joined } from './Joined';
 import { Passage } from './Passage';
@@ -197,7 +197,13 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
   const run = between(s, ahead);
   const ledger = ledgerLines(s, run?.honey);
-  if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} onIn={() => (into.value = shellById(s.ladder.shell).name)} />;
+  // A save restored from its title page is a copy the player has.
+  const restore = (text: string) => {
+    const result = saves.importText(text);
+    if (result === true) noteCopy(state.value.credited);
+    return result;
+  };
+  if (showsOpening(s)) return <Opening fresh={s.credited === 0} dispatch={dispatch} now={now} onIn={() => (into.value = shellById(s.ladder.shell).name)} onRestore={restore} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;

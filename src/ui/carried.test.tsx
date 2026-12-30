@@ -107,6 +107,8 @@ describe('the carried plate (spec 07, Disclosure)', () => {
 
   it('a new game never shows it, however much planet time it then earns', async () => {
     const { tab, root, redraw } = inBrowser(initialState(5)).open();
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
+    redraw();
     await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
     expect(plate(root)).toBeNull();
@@ -120,6 +122,8 @@ describe('the carried plate (spec 07, Disclosure)', () => {
   it('a new game started over a carried save never shows it', async () => {
     const { tab, root, redraw } = inBrowser(carriedSave()).open();
     expect(tab.clearSave()).toBe(true);
+    redraw();
+    await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Begin'));
     redraw();
     await click([...root.querySelectorAll('button')].find((b) => text(b) === 'Skip'));
     redraw();
@@ -157,6 +161,8 @@ describe('the carried plate’s achievements (spec 08, The built save’s deeds)
 
   it('a new game never shows them', async () => {
     const { tab, root, redraw } = inBrowser(initialState(5)).open();
+    await click([...root.querySelectorAll('button')].find((el) => text(el) === 'Begin'));
+    redraw();
     await click([...root.querySelectorAll('button')].find((el) => text(el) === 'Skip'));
     redraw();
     expect(tab.state.value.carriedDeeds).toBe('never');

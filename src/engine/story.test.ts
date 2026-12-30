@@ -1,7 +1,9 @@
 /** The story's telling and the tutorial's cards (spec 10, The story, The cards; ADR 0042): what is owed when, each told once. */
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, shellOf, storyOwed, type GameState } from './engine';
+import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, shellOf, storyOwed, TUNING, type GameState } from './engine';
+import { PAIRS } from './ability-state';
+import { D } from './num';
 import { SHELLS, shellById } from './shells';
 import type { StoryId } from './story';
 
@@ -110,4 +112,49 @@ describe('the cards', () => {
     const s = freed(after(3));
     expect(cardShown({ ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, ...s.ladder.defeats] } })).toBeNull();
   });
+
+  it('tells of planet levels once, in the tending after the first is reached, or after the second session where the first reached it', () => {
+    const lasted = (each: number, sessions: number): GameState => {
+      const s = after(sessions);
+      return { ...s, planetTime: { Sun: each * sessions, Moon: each * sessions }, history: s.history.map((h) => (h.kind === 'session' ? { ...h, credited: each } : h)) };
+    };
+    expect(cardShown(lasted(1800, 1))).toBe('tend');
+    expect(cardShown(lasted(1800, 2))).toBe('planets');
+    expect(cardShown(lasted(1800, 3))).toBeNull();
+    expect([2, 3, 4].map((n) => cardShown(lasted(600, n)))).toEqual([null, 'planets', null]);
+  });
+
+  /** A hive on `shell` for the first time, with none of `building`. */
+  const on = (shell: 'lilith' | 'gamaliel' | 'samael', more: Partial<GameState> = {}): GameState => {
+    const s = after(6);
+    return { ...s, ladder: { ...s.ladder, shell, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] }, map: { ...s.map, cells: {} }, ...more };
+  };
+
+  it.each([['wax', 'lilith', 'chandlery'], ['veiled', 'gamaliel', 'shrine'], ['pollen', 'samael', 'dance floor']] as const)('shows %s on %s until the %s is raised, and never once that hollow has been freed', (card, shell, building) => {
+    const s = on(shell);
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 0 } } })).toBe(card);
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 1 } } })).toBeNull();
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 0 } }, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell, vow: 0, credited: 0 }] } })).toBeNull();
+  });
+
+  it('shows how to take an ability once the pollen covers the first one offered, until one is taken', () => {
+    const s = on('samael');
+    const offered = { ...s, buildings: { ...s.buildings, 'dance floor': { level: 1 }, armoury: { level: TUNING.abilities.level } } };
+    expect(cardShown({ ...offered, pollen: D(TUNING.abilities.price - 1) })).toBeNull();
+    const ready = { ...offered, pollen: D(2 * TUNING.abilities.price) };
+    expect(cardShown(ready)).toBe('ability');
+    expect(cardShown(acted(ready, { type: 'takeAbility', ability: PAIRS.armoury[0], at: 0 }))).toBeNull();
+  });
+
+  it('says what a stall is on the first hollow, while the Armoury is full and the honey is there to raise it', () => {
+    const s = after(6);
+    const still = { ...s, honey: D(1e6), hive: { ...s.hive, played: 5000, gained: null, lost: null } };
+    const bare = { ...still, buildings: { ...still.buildings, armoury: { level: 0 } }, hive: { ...still.hive, trained: { ...still.hive.trained, soldiers: 0 } } };
+    expect(cardShown(bare)).toBe('stalled');
+    expect(cardShown(acted(bare, { type: 'raise', building: 'armoury', at: 120_000 }))).toBeNull();
+    expect(cardShown({ ...bare, honey: D(0) })).toBeNull();
+    expect(cardShown({ ...bare, hive: { ...bare.hive, gained: 4900 } })).toBeNull();
+    expect(cardShown({ ...bare, ladder: { ...bare.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } })).toBeNull();
+  });
+
 });

@@ -99,10 +99,22 @@
 .screen[data-next='focus'] .bar-main .begin,
 .screen[data-next='breather'] .take-breather,
 .screen[data-next='swarm'] .slot.crossroads,
-.screen[data-next='tend'] .panel .buildings {
+.screen[data-next='tend'] .panel .buildings,
+.screen[data-next='planets'] .planet-levels,
+.screen[data-next='stalled'] .lever[data-building='armoury'],
+.screen[data-next='wax'] .lever[data-building='chandlery'],
+.screen[data-next='veiled'] .lever[data-building='shrine'],
+.screen[data-next='pollen'] .lever[data-building='dance floor'],
+.screen[data-next='ability'] .ability-cell[data-stands='ready'] {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
   border-radius: 3px;
+}
+
+/* A symbol's own ring is closer, clear of the name beside it. */
+.screen[data-next='ability'] .ability-cell[data-stands='ready'] {
+  outline-width: 2px;
+  outline-offset: 0;
 }
 
 /* From 768×600 the Buildings' card is in the column, and the Inspector's block is the Inspector's. */
