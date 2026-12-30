@@ -26,6 +26,9 @@ export const slotPrice = (): number => TUNING.second.price;
 /** Whether the slot is on offer: not bought yet, once a shell has fallen. */
 export const offersSlot = (state: Pick<GameState, 'second' | 'ladder'>): boolean => state.second === null && state.ladder.defeats.length > 0;
 
+/** Whether the old comb that is the slot is seen at the crossroads (#693): from the second hollow freed, or once the jelly covers it. At the first there is enough to take in. */
+export const showsComb = (state: GameState): boolean => offersSlot(state) && (mayBuySlot(state) || new Set(state.ladder.defeats.map((d) => d.shell)).size > 1);
+
 /** Whether the slot may be bought now. */
 export const mayBuySlot = (state: GameState): boolean => offersSlot(state) && gte(state.jelly, slotPrice());
 

@@ -8,16 +8,18 @@
  * active, and opens the crossroads on the hive that is to fill it. One of
  * them is marked: where the player is. On the crossroads itself the two
  * stand again at its head (`Hives`), each pressed to plan it, with the choice
- * of when they change places in a session. The slot is bought on the Queen's
- * sheet (`SlotRow`). `permits` answers for each.
+ * of when they change places in a session. Before the slot is bought, the old
+ * comb that is it hangs there instead (`OldComb`; #693). `permits` answers for each.
  */
 import type { Signal } from '@preact/signals';
-import { fallen, offersSlot, permits, playing, shellOf, slotPrice, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
+import { fallen, permits, playing, shellOf, showsComb, slotPrice, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
 import type { View } from './App';
 import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
 import { CrossroadsMark, EmptyCell, HiveCell } from './HiveCell';
 import { sender } from './send';
+import oldComb from './story/old-comb.svg';
+import { OLD_COMB } from './storyWords';
 
 const SWAP: Intent = { type: 'swap' };
 
@@ -130,32 +132,30 @@ const When = ({ at, send }: { at: SwapsAt; send: (intent: Intent) => void }) => 
   </label>
 );
 
-/** The slot on the Queen's sheet, under the powers: its price, then the way to plan what fills it, then that it is held. */
-export function SlotRow({ state: s, send, onPlan }: { state: GameState; send: (intent: Intent) => void; onPlan?: (() => void) | undefined }) {
-  if (s.second === null && !offersSlot(s)) return null;
+/** The slot, before it is bought (#693): an old comb hung in the hall, torn, with what Hekate says of it, what it does and the way to restore it. Bought, the hives stand here in its place, turned to the one to begin. */
+export function OldComb({ state: s, send, onSecond }: { state: GameState; send: (intent: Intent) => void; onSecond?: (() => void) | undefined }) {
+  if (!showsComb(s)) return null;
   const buy: Intent = { type: 'buySlot' };
   const price = slotPrice();
   return (
-    <div class="tree-row slot-row" data-held={s.second !== null || undefined}>
-      <span class="mark">
-        <EmptyCell />
-      </span>
-      <span class="readout">
-        <span class="name">Second hive</span>
-        <span class="dot"> · </span>
-        <span class="effect">Keep two and play one at a time. In a session the other takes over when a heart falls.</span>
-      </span>
-      {s.second === null ? (
-        <button type="button" aria-label={`Second hive, ${price} royal jelly`} disabled={permits(s, buy) !== true} onClick={() => send(buy)}>
-          <JellyAmount>{price}</JellyAmount>
-        </button>
-      ) : s.second.hive === null ? (
-        <button type="button" onClick={onPlan}>
-          Plan it
-        </button>
-      ) : (
-        <span class="slot-held">held</span>
-      )}
-    </div>
+    <section class="old-comb" aria-labelledby="old-comb">
+      <img src={oldComb} alt={OLD_COMB.shows} width={480} height={600} />
+      <div>
+        <h2 id="old-comb">An old comb</h2>
+        <p class="says">{OLD_COMB.says}</p>
+        <p>Restored, it keeps a second hive. You play one at a time, and in a session the other takes over when a heart falls.</p>
+      </div>
+      <button
+        type="button"
+        aria-label={`Restore the old comb, ${price} royal jelly`}
+        disabled={permits(s, buy) !== true}
+        onClick={() => {
+          send(buy);
+          onSecond?.();
+        }}
+      >
+        Restore <JellyAmount>{price}</JellyAmount>
+      </button>
+    </section>
   );
 }

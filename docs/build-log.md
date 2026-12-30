@@ -8629,3 +8629,9 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: `scripts/story/you.ts` cuts twelve snakes and four things to wear on one sheet, so any goes on any (`src/ui/you.ts`). `src/engine/profile.ts` holds the looks and what gives each (save version 66). `cardSays.ts` is what the card says, `drawCard.ts` draws it on a canvas, the same on both sheets. `StripEnd.tsx` is the strip's end: the snake under the gear from 992 px to 1727 px, beside it elsewhere, at the end of the screens' line on a phone.
 
 **Found**: from 960 px to 1055 px, royal jelly of five figures sent the strip's ledger to a second line and the Goal over the map. The slots are fixed from 1056 px now.
+
+## The old comb (#693, 2026-12-30)
+
+**The author**: explain the second hive's slot in the world, as an old reinforced comb that is restored.
+
+**Built**: `OldComb` (`SecondHive.tsx`) at the crossroads' head, `showsComb` for when, and two woodcuts (`scripts/story/comb.ts`), the comb torn and the comb whole. `hallOwed` now says which plate the crossroads owe. The slot's row on the Queen's sheet is gone; its price and rules are as they were.

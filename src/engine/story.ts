@@ -16,13 +16,13 @@ import { heartOf } from './map';
 import { shellById, type NamedShellId, type ShellId } from './shells';
 import { HERO_IDS, type GameState, type HeroId } from './state';
 
-/** One telling: `propylaia-after` is what is told once the Gate is passed, `warrior-met` the meeting with the Warrior, `crossroads` what the crossroads are. */
-export type StoryId = `${NamedShellId}-${'before' | 'after'}` | `${HeroId}-met` | 'crossroads';
+/** One telling: `propylaia-after` is what is told once the Gate is passed, `warrior-met` the meeting with the Warrior, `crossroads` what the crossroads are, `comb` the old comb there restored (#693). */
+export type StoryId = `${NamedShellId}-${'before' | 'after'}` | `${HeroId}-met` | 'crossroads' | 'comb';
 
 /** What there is to tell so far, in the order it is read again. Past Mellivora nothing is told yet. */
 export const STORIES = [
   'propylaia-after', 'warrior-met', 'crossroads',
-  'lilith-before', 'lilith-after', 'architect-met',
+  'lilith-before', 'lilith-after', 'architect-met', 'comb',
   'gamaliel-before', 'gamaliel-after', 'matriarch-met',
   'samael-before', 'samael-after',
   'aarab-zaraq-before', 'aarab-zaraq-after',
@@ -57,12 +57,16 @@ export function storyOwed(state: GameState): StoryId | null {
   return hero === null ? null : `${hero}-met`;
 }
 
-/** Whether the crossroads tell what they are as they are opened: once, from the first hollow freed, and after whatever else is owed. */
-export const hallOwed = (state: GameState): boolean => state.session.mode === 'tending' && state.report === null && state.honesty === null && state.ladder.defeats.length > 0 && !state.told.includes('crossroads') && storyOwed(state) === null;
+/** What the crossroads tell as they are opened, each once and after whatever else is owed: what they are, from the first hollow freed, then the old comb once it is restored. */
+export function hallOwed(state: GameState): 'crossroads' | 'comb' | null {
+  if (state.session.mode !== 'tending' || state.report !== null || state.honesty !== null || state.ladder.defeats.length === 0 || storyOwed(state) !== null) return null;
+  if (!state.told.includes('crossroads')) return 'crossroads';
+  return state.second !== null && !state.told.includes('comb') ? 'comb' : null;
+}
 
 /** `state` with the story owed told, so it is never shown by itself again. A meeting is kept by its Hero having joined, not in `told`. */
 export function hearStory(state: GameState): GameState {
-  const owed = storyOwed(state) ?? (hallOwed(state) ? 'crossroads' : null);
+  const owed = storyOwed(state) ?? hallOwed(state);
   if (owed === null) return state;
   const hero = metIn(owed);
   return hero === null ? { ...state, told: [...state.told, owed] } : join(state, hero);
@@ -73,5 +77,5 @@ export function mayReread(state: GameState, id: StoryId): boolean {
   const hero = metIn(id);
   if (hero !== null) return heroesWon(state).includes(hero);
   if (state.told.includes(id)) return true;
-  return id !== 'crossroads' && defeatsOf(state.ladder.defeats, id.slice(0, id.lastIndexOf('-')) as NamedShellId) > 0;
+  return id !== 'crossroads' && id !== 'comb' && defeatsOf(state.ladder.defeats, id.slice(0, id.lastIndexOf('-')) as NamedShellId) > 0;
 }

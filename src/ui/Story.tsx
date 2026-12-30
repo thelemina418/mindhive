@@ -107,9 +107,9 @@ export function Opening({ fresh, dispatch, now, onIn, onRestore }: TellingProps 
   );
 }
 
-/** What the story tells now, or at the crossroads what they are; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
+/** What the story tells now, or at the crossroads what is told there; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
 export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state: GameState; onMet: (hero: HeroId) => void }) {
-  const owed = storyOwed(s) ?? (hallOwed(s) ? 'crossroads' : null);
+  const owed = storyOwed(s) ?? hallOwed(s);
   const id = STORIES.find((t) => t === owed);
   if (id === undefined) return null;
   const done = () => {
