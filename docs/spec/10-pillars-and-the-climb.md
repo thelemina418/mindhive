@@ -61,7 +61,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 - **All that has been told may be read again** from the Oak's sheet.
 - **A save that had already freed a hollow** when this arrived is not told it late.
 
-**As built** (#533, #662): the Opening, the plates of the Gate, Galleria (#347) and Braula (#347), and the three meetings. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past Braula are #347's: a telling is added to `STORIES` and `TELLINGS`.
+**As built** (#533, #662): the Opening, the plates of the Gate and of every hollow from Galleria to Mellivora (#347), and the three meetings. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. Nothing is told past Mellivora yet; a telling is added to `STORIES` and `TELLINGS`.
 
 ### The cards
 

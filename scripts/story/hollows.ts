@@ -74,7 +74,7 @@ function galleriaBefore(): string {
       rings +
       placed(young(true), [240, 282], 0, 1.14) +
       others +
-      snake(curve([[250, 640], [204, 602], [140, 614], [84, 598], [58, 562], [66, 530], [82, 512]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, she: 0.6, skin: 0.56 }),
+      snake(curve([[250, 640], [204, 602], [140, 614], [84, 598], [58, 562], [66, 530], [82, 512]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, crowned: 0.6, skin: 0.56 }),
   );
 }
 
@@ -115,7 +115,7 @@ function galleriaAfter(): string {
       cells.map((c) => block(path(hexagon(c, 33)), 3) + cut(path(hexagon(c, 30.5))) + fill(path(hexagon(c, 25)), HONEY)).join('') +
       moths +
       shed(curve([[196, 588], [250, 566], [306, 584], [364, 562], [424, 578], [474, 560]]), 14) +
-      snake(curve([[262, 640], [210, 598], [146, 612], [84, 594], [54, 552], [70, 504], [66, 462], [86, 432]]), { widest: 18, neck: 14, step: 14, rim: 7, head: 1.4, turn: -18, she: 0.62, skin: 0.64 }),
+      snake(curve([[262, 640], [210, 598], [146, 612], [84, 594], [54, 552], [70, 504], [66, 462], [86, 432]]), { widest: 18, neck: 14, step: 14, rim: 7, head: 1.4, turn: -18, crowned: 0.62, skin: 0.64 }),
   );
 }
 

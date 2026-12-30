@@ -6,6 +6,10 @@
  * is on the cards (`Card.tsx`) and in the Grimoire.
  */
 import type { STORIES } from '../engine/engine';
+import acherontiaAfter from './story/acherontia-after.svg';
+import acherontiaBefore from './story/acherontia-before.svg';
+import aethinaAfter from './story/aethina-after.svg';
+import aethinaBefore from './story/aethina-before.svg';
 import architectTemple from './story/architect-temple.svg';
 import architectWork from './story/architect-work.svg';
 import braulaAfter from './story/braula-after.svg';
@@ -19,6 +23,12 @@ import herSigil from './story/her-sigil.svg';
 import insideOut from './story/inside-out.svg';
 import matriarchCells from './story/matriarch-cells.svg';
 import matriarchWinter from './story/matriarch-winter.svg';
+import mellivoraAfter from './story/mellivora-after.svg';
+import mellivoraBefore from './story/mellivora-before.svg';
+import meropsAfter from './story/merops-after.svg';
+import meropsBefore from './story/merops-before.svg';
+import philanthusAfter from './story/philanthus-after.svg';
+import philanthusBefore from './story/philanthus-before.svg';
 import sheArrives from './story/she-arrives.svg';
 import theCrown from './story/the-crown.svg';
 import theRot from './story/the-rot.svg';
@@ -43,6 +53,11 @@ export interface Plate {
 const FIRST_GATE = 'The First Gate: Calcination';
 const SECOND_GATE = 'The Second Gate: Dissolution';
 const THIRD_GATE = 'The Third Gate: Separation';
+const FOURTH_GATE = 'The Fourth Gate: Conjunction';
+const FIFTH_GATE = 'The Fifth Gate: Putrefaction';
+const SIXTH_GATE = 'The Sixth Gate: Congelation';
+const SEVENTH_GATE = 'The Seventh Gate: Cibation';
+const EIGHTH_GATE = 'The Eighth Gate: Sublimation';
 
 /** The Opening: what comes before the Gate, then the Gate itself. */
 export const OPENING: readonly Plate[] = [
@@ -203,6 +218,86 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
         [HEKATE, 'And who told you?'],
         ['Matriarch', '…Nobody has ever asked me that.'],
       ],
+    },
+  ],
+  'samael-before': [
+    {
+      art: acherontiaBefore,
+      shows: 'A hawkmoth as wide as the trunk, a skull on its back, goes up through the hive’s own door towards the honey. The guards on either side look away. The snake and Hekate watch from the foot.',
+      title: FOURTH_GATE,
+      says: 'This one comes in by the front door, smelling of home. Your own guards will step aside for it. It wears a skull on its back, and no one likes to mention it.',
+    },
+  ],
+  'samael-after': [
+    {
+      art: acherontiaAfter,
+      shows: 'The same door, its guards turned to face whoever comes in. The moth’s wings and skull lie on the floor like a dropped cloak. The snake, risen between them, speaks, and Hekate listens.',
+      title: FOURTH_GATE,
+      says: 'It spoke in your voice so well that you answered it for years. Now the voice is only yours. Say something. I’d like to hear it.',
+    },
+  ],
+  'aarab-zaraq-before': [
+    {
+      art: meropsBefore,
+      shows: 'A great masked bird on a branch of the Oak, a bee heavy with honey held in its beak. Loose wings drift down past the snake and Hekate, who look up.',
+      title: FIFTH_GATE,
+      says: 'Merops is the loveliest thing in this tree. You’ll look up. Everyone looks up. It will take you on the wing and beat you on a branch until the venom’s gone.',
+    },
+  ],
+  'aarab-zaraq-after': [
+    {
+      art: meropsAfter,
+      shows: 'The bird’s bones lie in the grass, comb and one cell of honey between its ribs. Three flowers have grown up through them, and bees fly round. The snake has lifted its head to the open sky.',
+      title: FIFTH_GATE,
+      says: 'Let it lie. Beauty rots as honestly as anything, and see what’s already growing through it. You can look up now. The sky was never the trouble.',
+    },
+  ],
+  'thagirion-before': [
+    {
+      art: aethinaBefore,
+      shows: 'A dark beetle leans over one huge open cell, its forelegs on the rim. The honey in it has gone to froth and bubbles, slime runs from under it down the comb, and pale grubs crawl round it.',
+      title: SIXTH_GATE,
+      says: 'Here is the middle of the Oak, and the best honey in it, gone sour. No one stole it. Someone made a good thing and left it open, meaning to come back.',
+    },
+  ],
+  'thagirion-after': [
+    {
+      art: aethinaAfter,
+      shows: 'Comb sealed cell by cell, and three bees at the last one open, bright with honey. The snake lies in a ring round all of it, white from end to end, Hekate on its brow.',
+      title: SIXTH_GATE,
+      says: 'Sealed, every cell of it. It will keep a thousand years now, if you ask it to. And look at you, little one. White as new wax.',
+    },
+  ],
+  'golachab-before': [
+    {
+      art: philanthusBefore,
+      shows: 'A wasp with a pale crown marked on its brow holds a bee gently in its forelegs. Under it a burrow goes down into the ground, and in each room off it two bees lie still beside a curled grub.',
+      title: SEVENTH_GATE,
+      says: 'Its name means lover of flowers. It won’t kill you. It will sting you quiet, carry you home and feed you to its children, and you’ll call that being needed.',
+    },
+  ],
+  'golachab-after': [
+    {
+      art: philanthusAfter,
+      shows: 'The white snake rears up out of the burrow, fangs bared, Hekate huge on its brow. Bees climb out of the ground and away on every side. The wasp, small now, drinks at a flower.',
+      title: SEVENTH_GATE,
+      says: 'Feel that? That’s your own anger, with no one else’s hand on it. Keep it fed. You’ll want it where we’re going.',
+    },
+  ],
+  'ghagsheblah-before': [
+    {
+      art: mellivoraBefore,
+      shows: 'A honey badger fills the Oak’s torn trunk, white-backed and black-faced, its claws in the comb and its jaws over a cell of honey. Bees sting its back, and it hasn’t noticed.',
+      title: EIGHTH_GATE,
+      says: 'Mellivora can be stung a hundred times and not put the honey down. I’ve always half admired it. It will break the whole Oak open for one mouthful, and it has never once been full.',
+    },
+  ],
+  'ghagsheblah-after': [
+    {
+      art: mellivoraAfter,
+      shows: 'The top of the Oak under the stars. The white snake sleeps, wound round the last branch, and the badger on the next. Hekate looks across the dark at a far, six-sided light, where someone small sits on a throne.',
+      title: EIGHTH_GATE,
+      says: 'That’s as high as the branches go. Past here there is a gap, and no one climbs a gap. Do you see the light on the other side? I know who that is. Sleep first, little one.',
     },
   ],
 };

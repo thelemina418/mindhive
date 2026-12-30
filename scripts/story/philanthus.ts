@@ -78,7 +78,7 @@ function philanthusBefore(): string {
       // The bee in its arms, stung still, with all it was bringing home.
       placed(worker(true), [240, 374], 4, 2.3) +
       placed(both(stroke('M66 172L40 168M70 180L46 184', 12, BLACK) + stroke('M66 172L40 168M70 180L46 184', 5)), [240, 188], 0, 1.02) +
-      snake(curve([[-30, 470], [10, 446], [54, 438], [66, 404], [48, 372], [62, 338]]), { widest: 15, neck: 11.5, step: 13, rim: 6, head: 1.12, turn: -24, she: 0.6, skin: 'white' }),
+      snake(curve([[-30, 470], [10, 446], [54, 438], [66, 404], [48, 372], [62, 338]]), { widest: 15, neck: 11.5, step: 13, rim: 6, head: 1.12, turn: -24, crowned: 0.6, skin: 'white' }),
   );
 }
 
@@ -115,7 +115,7 @@ function philanthusAfter(): string {
       block(holes, 10) +
       rimmed(holes, 3) +
       rising +
-      clipped('up', `M-60 -200H540V${top(214) + 5}H238a24 9 0 0 1 -48 0H-60Z`, snake(curve([[250, 760], [212, 640], [214, 510], [270, 462], [294, 398], [214, 352], [160, 300], [182, 232], [216, 206]]), { widest: 32, neck: 25, step: 21, rim: 8, head: 2.7, turn: -12, as: 'striking', she: 0.62, skin: 'white' })) +
+      clipped('up', `M-60 -200H540V${top(214) + 5}H238a24 9 0 0 1 -48 0H-60Z`, snake(curve([[250, 760], [212, 640], [214, 510], [270, 462], [294, 398], [214, 352], [160, 300], [182, 232], [216, 206]]), { widest: 32, neck: 25, step: 21, rim: 8, head: 2.7, turn: -12, as: 'striking', crowned: 0.62, skin: 'white' })) +
       bloom([[420, 620], [424, 580], [412, 530], [412, 492]], 44, 12) +
       placed(drinker(), [380, 448], 26, 0.98) +
       shed(curve([[-10, 590], [80, 574], [170, 592], [260, 576], [330, 592]]), 12),

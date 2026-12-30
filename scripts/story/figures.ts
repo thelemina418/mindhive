@@ -45,13 +45,13 @@ export interface Shape {
   /** Seen from above, or with its eye shut, or its tongue out, or its mouth open to bite. */
   readonly as?: 'above' | 'asleep' | 'tasting' | 'striking';
   /** Hekate on its brow, and her size beside its head's. */
-  readonly she?: number;
+  readonly crowned?: number;
   /** How light its skin has grown: how much of each scale's room is paper; or `white`, as it is from Aethina on. */
   readonly skin?: number | 'white';
 }
 
 /** The whole snake along `line`, tail first: head and body one shape, with one rim round both. It looks to the right. Hekate, where she is on it, stands behind its eye and hides none of its face. */
-export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, she, skin = FIRST_SKIN }: Shape): string {
+export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, crowned, skin = FIRST_SKIN }: Shape): string {
   const [to, from] = [line.at(-1)!, line.at(-4)!];
   const way = turn ?? (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
   const white = skin === 'white';
@@ -62,7 +62,7 @@ export function snake(line: readonly Point[], { widest, neck, step, rim, rows, h
   const mouth = as === 'striking' ? cut(FANGS) + stroke('M16 7C22 11 27 15 31 21', 1.8, ink) : stroke('M45 4C34 8 20 7 8 4', 1.8, ink);
   const eye = as === 'asleep' ? stroke('M13 -6C17 -1 24 -1 28 -5', 3, white ? BLACK : HONEY) : dot([20, -5], 5.4, white ? 2.2 : 0) + stroke('M20 -10v10', 2.4, BLACK);
   const look = as === 'above' ? fill('M2 -3L12 0L2 3L-6 0Z', ink) : mouth + eye;
-  const hers = she === undefined ? '' : placed(flying(), [1 + 0.35 * way * she, -17 - 44 * she], -way * 0.6, she);
+  const hers = crowned === undefined ? '' : placed(flying(), [1 + 0.35 * way * crowned, -17 - 44 * crowned], -way * 0.6, crowned);
   if (white)
     return (
       at(as === 'tasting' ? block(TONGUE_LINE, 7) + TONGUE : '') +

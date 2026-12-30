@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
 import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, shellOf, storyOwed, type GameState } from './engine';
+import { SHELLS, shellById } from './shells';
+import type { StoryId } from './story';
 
 const begun = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
 
@@ -51,6 +53,17 @@ describe('the story', () => {
     expect(storyOwed(both)).toBe('lilith-after');
     // Freed once, a fresh one of it tells nothing before.
     expect(storyOwed({ ...there, ladder: { ...there.ladder, defeats: both.ladder.defeats, reliquaries: {} }, heroes: { ...there.heroes, picked: ['warrior', 'architect'] } })).toBeNull();
+  });
+
+  it('tells of every hollow to Mellivora, before it and after it is freed, and of none past it yet (#347)', () => {
+    const base = freed(begun());
+    const all = { ...base, heroes: { ...base.heroes, picked: ['warrior', 'architect', 'matriarch'] as const } };
+    for (const { id } of SHELLS.filter((s) => s.place >= 0 && s.place <= shellById('ghagsheblah').place)) {
+      const there = { ...all, ladder: { ...all.ladder, shell: id }, map: { ...all.map, cells: {} } };
+      expect(storyOwed(there)).toBe(`${id}-before`);
+      expect(storyOwed(freed({ ...there, told: [`${id}-before` as StoryId] }))).toBe(`${id}-after`);
+    }
+    expect(storyOwed({ ...all, ladder: { ...all.ladder, shell: 'choronzon' }, map: { ...all.map, cells: {} } })).toBeNull();
   });
 
   it('waits for the Opening, for a session to end and for its report to be closed', () => {

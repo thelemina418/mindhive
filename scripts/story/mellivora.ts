@@ -67,7 +67,7 @@ function mellivoraBefore(): string {
         y = to + rnd(6, 24);
       }
   let comb = '';
-  for (let j = 0; j < 24; j++) for (let i = -8; i <= 8; i++) { const at: Point = [240 + (i + (j % 2) / 2) * 32, 320 + j * 27.7]; comb += block(path(hexagon(at, 17)), 2) + stroke(path(hexagon(at, 14.5)), 3); }
+  for (let j = 0; j < 11; j++) for (let i = -5; i <= 5; i++) { const at: Point = [240 + (i + (j % 2) / 2) * 32, 320 + j * 27.7]; comb += block(path(hexagon(at, 17)), 2) + stroke(path(hexagon(at, 14.5)), 3); }
   const honey: Point = [240, 432];
   // Splinters, out of the tear.
   const chips = Array.from({ length: 15 }, (_, i) => { const s = i % 2 ? 1 : -1; const at: Point = [240 + s * rnd(150, 226), rnd(410, 588)]; const a = rnd(0, 3); return wedge([at, [at[0] + 10 * Math.cos(a), at[1] + 10 * Math.sin(a)], [at[0] + 24 * Math.cos(a + 0.2), at[1] + 24 * Math.sin(a + 0.2)]], 4); }).join('');
@@ -88,7 +88,7 @@ function mellivoraBefore(): string {
       placed(paw(), [128, 404], 0, [-1, 1]) +
       block(chips, 6) +
       cut(chips) +
-      snake(curve([[330, 660], [270, 596], [190, 608], [110, 596], [78, 560], [92, 526], [110, 508]]), { widest: 17, neck: 13, step: 14, rim: 6, head: 1.24, turn: -26, she: 0.6, skin: 'white' }),
+      snake(curve([[330, 660], [270, 596], [190, 608], [110, 596], [78, 560], [92, 526], [110, 508]]), { widest: 17, neck: 13, step: 14, rim: 6, head: 1.24, turn: -26, crowned: 0.6, skin: 'white' }),
   );
 }
 
@@ -150,7 +150,7 @@ function mellivoraAfter(): string {
       placed(fill(throne, BLACK), light) +
       leaves +
       branch +
-      snake(round, { widest: 17, neck: 14, step: 15, rim: 6, head: 1.5, turn: 4, as: 'asleep', she: 0.7, skin: 'white' }) +
+      snake(round, { widest: 17, neck: 14, step: 15, rim: 6, head: 1.5, turn: 4, as: 'asleep', crowned: 0.7, skin: 'white' }) +
       over +
       placed(sleeper(), [376, 446], 7, 0.98) +
       shed(curve([[250, 592], [320, 574], [400, 592], [490, 574]]), 12),

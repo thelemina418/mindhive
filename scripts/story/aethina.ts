@@ -88,7 +88,7 @@ function aethinaBefore(): string {
       grub([[74, 300], [54, 330], [64, 364], [90, 372]], 11) +
       grub([[404, 470], [436, 462], [452, 490], [436, 516]], 11) +
       grub([[388, 548], [412, 562], [440, 552], [462, 566]], 10) +
-      snake(curve([[232, 660], [200, 606], [140, 618], [88, 600], [62, 560], [70, 524], [86, 502]]), { widest: 16, neck: 12, step: 14, rim: 8, head: 1.16, turn: -34, she: 0.6, skin: 0.95 }),
+      snake(curve([[232, 660], [200, 606], [140, 618], [88, 600], [62, 560], [70, 524], [86, 502]]), { widest: 16, neck: 12, step: 14, rim: 8, head: 1.16, turn: -34, crowned: 0.6, skin: 0.95 }),
   );
 }
 
@@ -113,7 +113,7 @@ function aethinaAfter(): string {
       fill(path(hexagon(middle, r - 4)), BLACK) +
       fill(path(hexagon(middle, r - 7)), HONEY) +
       bees +
-      snake(round, { widest: 22, neck: 17, step: 19, rim: 8, head: 1.6, turn: -6, she: 0.62, skin: 'white' }) +
+      snake(round, { widest: 22, neck: 17, step: 19, rim: 8, head: 1.6, turn: -6, crowned: 0.62, skin: 'white' }) +
       shed(curve([[-10, 588], [80, 572], [170, 590], [260, 574], [350, 590], [490, 570]]), 12),
   );
 }

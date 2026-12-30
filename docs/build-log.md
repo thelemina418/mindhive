@@ -8537,3 +8537,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Found**: the author: the crossroads are home, the lair where the next hive is planned, and where Hekate brings the worlds and creatures from every walk of life together; a plate of three roads said none of it.
 
 **Built**: one plate, told once as the crossroads are first opened after the Gate, before the plain card: her wings over a hall in the Oak's roots, six doors onto six worlds, a cell of honey for a hearth, and seven creatures and the snake round it (`scripts/story/crossroads.ts`, `creatures.ts`). `hallOwed` says when. The Heroes are not in it, for the first is only just met. No new save version: a save already past the Gate is told it the next time.
+
+## The story from Acherontia to Mellivora (#347, 2026-12-30)
+
+**Built**: two plates each for Acherontia, Merops, Aethina, Philanthus and Mellivora, a file to each in `scripts/story/`, with the words agreed on 2026-12-29. The snake is white from Aethina's second plate on (`skin: 'white'`), and Mellivora's second, the end of early access, shows the gap and someone small on a throne past it. A save already standing on one of these hollows is told what comes before it the next time it tends. No new save version.
+
+**Checked against sources**, since what each enemy of bees does in its lines must be true of the animal: Acherontia smells as the hive does and pipes as a queen does; a bee-eater beats and rubs a bee on its perch to be rid of its venom; the hive beetle's young ferment honey and slime the comb; the beewolf stings honeybees still and stores them for its young; the honey badger's loose hide shrugs off stings. **Changed**: Merops beats a bee "until the venom's gone", where the draft had "until the sting comes out": the sources differ on whether the sting comes out.
+
+**Looked at** at 320, 390, 768 and 1280 wide: nothing scrolls.

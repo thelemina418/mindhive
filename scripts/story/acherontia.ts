@@ -76,7 +76,7 @@ function acherontiaBefore(): string {
     theDoor(96) +
       guards +
       placed(moth(), [240, 352], 0, 1.06) +
-      snake(curve([[280, 640], [234, 604], [170, 616], [112, 600], [86, 564], [94, 532], [110, 514]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, she: 0.6, skin: 0.76 }),
+      snake(curve([[280, 640], [234, 604], [170, 616], [112, 600], [86, 564], [94, 532], [110, 514]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, crowned: 0.6, skin: 0.76 }),
   );
 }
 

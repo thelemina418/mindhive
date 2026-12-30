@@ -73,7 +73,7 @@ function meropsBefore(): string {
       branch() +
       claws() +
       down +
-      snake(curve([[262, 640], [222, 594], [160, 610], [104, 600], [72, 566], [76, 534], [90, 514]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -48, she: 0.6, skin: 0.86 }),
+      snake(curve([[262, 640], [222, 594], [160, 610], [104, 600], [72, 566], [76, 534], [90, 514]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -48, crowned: 0.6, skin: 0.86 }),
   );
 }
 
@@ -102,7 +102,7 @@ function meropsAfter(): string {
       block('M-10 540C60 470 80 460 120 450C180 400 330 400 380 470C420 480 460 470 490 460V620H-10Z', 4) +
       block(fallen, 6) + cut(fallen) +
       bloom([[204, 520], [196, 420], [172, 330], [184, 250]], 44, 12) +
-      bloom([[290, 520], [300, 440], [316, 372], [300, 300]], 40, 9) +
+      bloom([[284, 520], [290, 440], [296, 372], [286, 306]], 34, 9) +
       bloom([[246, 470], [242, 360], [254, 250], [240, 150]], 58, 14) +
       block(ribs, 7) + cut(ribs) +
       comb + fill(path(hexagon(honey, 15.4)), HONEY) +
@@ -111,7 +111,7 @@ function meropsAfter(): string {
       bees +
       block(grass, 3) + cut(grass) +
       shed(curve([[-10, 588], [70, 572], [150, 592], [230, 576]]), 13) +
-      placed(snake(curve([[360, 650], [282, 588], [190, 604], [88, 584], [46, 524], [72, 462], [66, 402], [84, 366]]), { widest: 22, neck: 16.5, step: 17, rim: 8, head: 1.62, turn: -46, she: 0.6, skin: 0.9 }), [452, 0], 0, [-1, 1]),
+      placed(snake(curve([[360, 650], [282, 588], [190, 604], [88, 584], [46, 524], [72, 462], [66, 402], [84, 366]]), { widest: 22, neck: 16.5, step: 17, rim: 8, head: 1.62, turn: -46, crowned: 0.6, skin: 0.9 }), [452, 0], 0, [-1, 1]),
   );
 }
 

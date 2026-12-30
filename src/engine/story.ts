@@ -19,8 +19,17 @@ import { HERO_IDS, type GameState, type HeroId } from './state';
 /** One telling: `propylaia-after` is what is told once the Gate is passed, `warrior-met` the meeting with the Warrior, `crossroads` what the crossroads are. */
 export type StoryId = `${NamedShellId}-${'before' | 'after'}` | `${HeroId}-met` | 'crossroads';
 
-/** What there is to tell so far, in the order it is read again: the hollows past Braula are #347's. */
-export const STORIES = ['propylaia-after', 'warrior-met', 'crossroads', 'lilith-before', 'lilith-after', 'architect-met', 'gamaliel-before', 'gamaliel-after', 'matriarch-met'] as const satisfies readonly StoryId[];
+/** What there is to tell so far, in the order it is read again. Past Mellivora nothing is told yet. */
+export const STORIES = [
+  'propylaia-after', 'warrior-met', 'crossroads',
+  'lilith-before', 'lilith-after', 'architect-met',
+  'gamaliel-before', 'gamaliel-after', 'matriarch-met',
+  'samael-before', 'samael-after',
+  'aarab-zaraq-before', 'aarab-zaraq-after',
+  'thagirion-before', 'thagirion-after',
+  'golachab-before', 'golachab-after',
+  'ghagsheblah-before', 'ghagsheblah-after',
+] as const satisfies readonly StoryId[];
 
 /** The Hero a telling is the meeting with, or null for a hollow's. */
 export const metIn = (id: StoryId): HeroId | null => HERO_IDS.find((hero) => id === `${hero}-met`) ?? null;

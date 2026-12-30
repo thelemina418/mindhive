@@ -1,8 +1,13 @@
 /** The story's plates (ADR 0042), each a scene cut from black. */
 import { coiled, face, flying, hekate, shed, snake, wings } from './figures';
 import { onGuard, warrior } from './heroes';
+import { ACHERONTIA } from './acherontia';
+import { AETHINA } from './aethina';
 import { theCrossroads } from './crossroads';
 import { HOLLOWS } from './hollows';
+import { MELLIVORA } from './mellivora';
+import { MEROPS } from './merops';
+import { PHILANTHUS } from './philanthus';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
 import { passage } from './seal';
@@ -234,10 +239,10 @@ function theGate(as: 'burning' | 'passed' | 'kept'): string {
     inside += dot([240 + 26 * Math.sin(8 * 1.15), 118], 3.4);
     inside += cut(Array.from({ length: 60 }, () => path(hexagon([rnd(124, 356), rnd(80, 440)], rnd(0.9, 2.3), rnd(0, 1)))).join(''));
   }
-  const before = snake(curve([[24, 586], [96, 566], [176, 590], [262, 578], [308, 546], [274, 514], [206, 500], [178, 464], [196, 424], [212, 396]]), { widest: 17, neck: 13, step: 14, rim: 7, head: 1.4, turn: -24, she: 0.62 });
+  const before = snake(curve([[24, 586], [96, 566], [176, 590], [262, 578], [308, 546], [274, 514], [206, 500], [178, 464], [196, 424], [212, 396]]), { widest: 17, neck: 13, step: 14, rim: 7, head: 1.4, turn: -24, crowned: 0.62 });
   const after =
     shed(curve([[34, 566], [104, 542], [172, 572], [240, 550], [308, 576], [380, 552], [446, 574]]), 14) +
-    snake(curve([[318, 520], [272, 512], [222, 492], [214, 456], [252, 428], [262, 392], [224, 362], [208, 330], [228, 304]]), { widest: 16, neck: 12.5, step: 14, rim: 7, head: 1.3, turn: -30, she: 0.62 });
+    snake(curve([[318, 520], [272, 512], [222, 492], [214, 456], [252, 428], [262, 392], [224, 362], [208, 330], [228, 304]]), { widest: 16, neck: 12.5, step: 14, rim: 7, head: 1.3, turn: -30, crowned: 0.62 });
   return plate(roots + block(arch(12)) + rimmed(arch(6), 3) + clipped('arch', arch(2), inside) + waste(ARCH_FOOT) + meeting(ARCH_FOOT) + (as === 'passed' ? after : burning ? before : ''));
 }
 
@@ -266,7 +271,7 @@ function atSting(): string {
   return plate(
     placed(arched(rnd) + block(arch(12, 600)) + rimmed(arch(6, 600), 2.4), [-72, 6], 0, 1.3) +
       placed(warrior([244, 466], 196), [92, 22]) +
-      snake(curve([[290, 650], [240, 606], [170, 618], [100, 596], [66, 544], [84, 486], [78, 440], [92, 410]]), { widest: 20, neck: 15, step: 16, rim: 8, head: 1.56, turn: -8, she: 0.62 }),
+      snake(curve([[290, 650], [240, 606], [170, 618], [100, 596], [66, 544], [84, 486], [78, 440], [92, 410]]), { widest: 20, neck: 15, step: 16, rim: 8, head: 1.56, turn: -8, crowned: 0.62 }),
   );
 }
 
@@ -288,5 +293,10 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'matriarch-winter': theWinter,
   crossroads: theCrossroads,
   ...HOLLOWS,
+  ...ACHERONTIA,
+  ...MEROPS,
+  ...AETHINA,
+  ...PHILANTHUS,
+  ...MELLIVORA,
   passage,
 };
