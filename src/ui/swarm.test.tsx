@@ -218,7 +218,8 @@ describe('the Swarm control (spec 06, Between shells)', () => {
   });
 
   it('from a fallen shell, tells what the hive earned and what its last cells would still pay, the Goal naming where to', async () => {
-    const app = inBrowser(lastHeart()).open();
+    // A Queen power is had, so the swarm is what is next (#688).
+    const app = inBrowser({ ...lastHeart(), queen: { ...lastHeart().queen, Venus: 1 } }).open();
     await afterTheFall(app);
     expect(text(app.root.querySelector('.goal .value'))).toBe('Swarm to Braula');
     // The way there is honey while the swarm waits, and on no shell that stands (#648).

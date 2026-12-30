@@ -31,9 +31,9 @@ export const mayBuyPower = (state: GameState, planet: Planet): boolean => {
   return kind !== null && met(state, kind) && gte(state.jelly, powerPrice(state.queen, planet));
 };
 
-/** While the Queen has been given nothing, how many powers the royal jelly held would raise, one level each; 0 once any is given. */
+/** With one hollow freed and the Queen given nothing yet, how many powers the royal jelly held would raise, one level each; 0 once any is given, or a second hollow freed. */
 export function queenWaits(state: GameState): number {
-  if (jellyGiven(state.queen) > 0) return 0;
+  if (state.ladder.defeats.length !== 1 || jellyGiven(state.queen) > 0) return 0;
   const each = powerPrice(state.queen, 'Sun');
   return offered(state).filter((_, i) => gte(state.jelly, each * (i + 1))).length;
 }

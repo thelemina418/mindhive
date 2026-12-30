@@ -53,7 +53,7 @@ const canRaise = (state: GameState): boolean => BUILDING_KINDS.some((building) =
 
 /** Whether the first hollow's royal jelly came along to the second unspent, and covers a power: without one, no ground is taken there for two sessions (#681). */
 const unspent = (state: GameState): boolean =>
-  state.ladder.defeats.length === 1 && defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && queenWaits(state) > 0;
+  defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && queenWaits(state) > 0;
 
 /** Whether the Lodge allows a Work, and none has been placed: at the Gate and on the second hollow, for past those they are known. */
 const mayPlaceFirst = (state: GameState): boolean =>

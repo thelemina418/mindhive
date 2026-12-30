@@ -79,7 +79,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Place a Work',
     body: (
       <>
-        The Lodge can keep one now. Press a <b>shape</b> at the map’s left edge, then one of your cells. The builders put it up in your next session.
+        Your Lodge allows one, and it makes the cell it stands on better at something. Point at a <b>shape</b> by the map to read what, press it, then press one of your cells. The builders put it up in your next session.
       </>
     ),
   }),
