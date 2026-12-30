@@ -17,7 +17,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Start a focus session',
     body: (
       <>
-        Press <b>Begin focus</b>, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.
+        Press <b>Begin focus</b>, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away, even with this page closed.
       </>
     ),
   }),
@@ -26,6 +26,22 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     body: (
       <>
         The hive is still until your next session, so take your time. Raise any of the <b>Buildings</b> you like the look of, or select a <b>cell</b> on the map to see what it holds.
+      </>
+    ),
+  }),
+  again: () => ({
+    title: 'Back to your own work',
+    body: (
+      <>
+        That’s all the honey for now. Press <b>Begin focus</b> again to make more.
+      </>
+    ),
+  }),
+  queen: () => ({
+    title: 'Give your royal jelly',
+    body: (
+      <>
+        Press the <b>signpost</b> over the map, then <b>Queen powers</b>. Each makes this hive and every one after it stronger, and strike takes ground the soonest.
       </>
     ),
   }),
@@ -53,7 +69,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'The hollow strikes back',
     body: (
       <>
-        Husks fly from its heart and take back cells that have no wax. Raise the <b>Chandlery</b> to lay some.
+        Husks fly from its heart and take back cells that have no wax. Raise the <b>Chandlery</b> for more chandlers to lay it.
       </>
     ),
   }),
@@ -61,7 +77,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Some ground blocks strikes',
     body: (
       <>
-        Soldiers barely mark veiled ground. Raise the <b>Shrine</b>, and its melissae will wear it down with magic.
+        Soldiers barely mark veiled ground. Raise the <b>Shrine</b> for more melissae, who wear it down with magic.
       </>
     ),
   }),
@@ -69,7 +85,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Send for pollen',
     body: (
       <>
-        Some of the hollow’s cells hold pollen. Raise the <b>Dance floor</b>, and its scouts will bring it home.
+        Some of the hollow’s cells hold pollen. Raise the <b>Dance floor</b> for more scouts to bring it home.
       </>
     ),
   }),
@@ -113,7 +129,7 @@ export function CrossroadsCard({ state: s }: { state: GameState }) {
     <aside class="crossroads-card" aria-label="What to do next" data-card="crossroads">
       <h2>Plan your next hive</h2>
       <p>
-        Every new hive is planned here. Pick the <b>Hero</b> who leads it, open <b>The Oak</b> to choose its hollow, and give royal jelly to the <b>Queen</b> to make every hive stronger. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
+        Every new hive is planned here. Pick the <b>Hero</b> who leads it, open <b>The Oak</b> to choose its hollow, and give royal jelly to the <b>Queen</b> to make every hive stronger: strike takes ground the soonest. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
       </p>
     </aside>
   );

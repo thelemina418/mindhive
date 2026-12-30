@@ -12,15 +12,17 @@ import { defeatsOf } from './ladder';
 import { workingNow } from './levers';
 import { levelThreshold } from './levels';
 import { permits } from './permits';
-import type { BuildingKind, GameState } from './state';
+import { jellyGiven } from './queen';
+import { queenReadout } from './queen-readout';
+import { BUILDING_KINDS, type BuildingKind, type GameState } from './state';
 import type { NamedShellId } from './shells';
 
-export type CardId = 'focus' | 'tend' | 'planets' | 'wax' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
+export type CardId = 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
 
 /** After this many sessions a player who has taken no breather is not asked again. */
 const ASKED = 5;
 
-/** The cards that ask for a building, each on the hollow where what the building answers is first met. */
+/** The cards that ask for a building, each on the hollow where what the building answers is first met. It stands there from the start, at level 1 (`arrive`), so what is asked for is its next level. */
 const ASKS_FOR: readonly (readonly [card: CardId, shell: NamedShellId, building: BuildingKind])[] = [
   ['wax', 'lilith', 'chandlery'],
   ['veiled', 'gamaliel', 'shrine'],
@@ -34,15 +36,23 @@ export function cardShown(state: GameState): CardId | null {
   if (fallen(state)) return defeats.length === 1 ? 'swarm' : null;
   const sessions = state.history.filter((h) => h.kind === 'session');
   if (sessions.length === 0) return defeats.length === 0 ? 'focus' : null;
-  if (sessions.length === 1) return 'tend';
+  if (sessions.length === 1) return canRaise(state) ? 'tend' : 'again';
   if (defeats.length === 0 && stalled(state)) return 'stalled';
+  if (unspent(state)) return 'queen';
   if (levelled(state, sessions)) return 'planets';
   const first = defeatsOf(defeats, shell) === 0;
-  const asks = ASKS_FOR.find(([, on, building]) => first && shell === on && state.buildings[building].level === 0);
-  if (asks !== undefined) return asks[0];
   if (first && shell === 'samael' && state.abilities.length === 0 && ABILITIES.some((a) => mayTakeAbility(state, a))) return 'ability';
+  const asks = ASKS_FOR.find(([, on, building]) => first && shell === on && state.buildings[building].level <= 1);
+  if (asks !== undefined) return asks[0];
   return state.banked !== null && sessions.length < ASKED && !state.history.some((h) => h.kind === 'breather') ? 'breather' : null;
 }
+
+/** Whether the honey covers the next level of any building. */
+const canRaise = (state: GameState): boolean => BUILDING_KINDS.some((building) => permits(state, { type: 'raise', building }) === true);
+
+/** Whether the first hollow's royal jelly came along to the second unspent, and covers a power: without one, no ground is taken there for two sessions (#681). */
+const unspent = (state: GameState): boolean =>
+  state.ladder.defeats.length === 1 && defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && jellyGiven(state.queen) === 0 && queenReadout(state).some((power) => power.affordable);
 
 /** Whether a planet reached its first level in the last session, or in the one before it where that was the first of all, whose card is `tend`. ☉ is given every session's time, so it is never later than another. */
 function levelled({ planetTime }: GameState, sessions: readonly SessionEntry[]): boolean {

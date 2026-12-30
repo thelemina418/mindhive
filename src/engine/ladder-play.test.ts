@@ -40,7 +40,7 @@ describe('a later shell in play (spec 06, Shells)', () => {
   });
 
   it('is named by the Goal', () => {
-    const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 20, 'samael');
+    const s = crafted({ '2,0': { side: 'hive', yield: 4 } }, 200, 'samael');
     // A deposit held, 2,0: the comb's line comes first.
     expect(goal(s)).toBe('Raise a comb on a deposit');
     expect(goal(acted(s, { type: 'raiseComb', cell: '2,0', at: 0 }))).toBe("Banish Acherontia");

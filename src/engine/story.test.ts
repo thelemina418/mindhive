@@ -99,12 +99,29 @@ describe('the cards', () => {
   });
 
   it('shows what tending is for after the first session, then a breather while one waits, until one is taken or five sessions are done', () => {
-    expect(cardShown(after(1, { banked: 300 }))).toBe('tend');
+    expect(cardShown(after(1, { banked: 300, honey: D(1e4) }))).toBe('tend');
     expect(cardShown(after(2, { banked: null }))).toBeNull();
     expect(cardShown(after(2, { banked: 300 }))).toBe('breather');
     expect(cardShown(after(5, { banked: 300 }))).toBeNull();
     const taken = after(2, { banked: 300 });
     expect(cardShown({ ...taken, history: [...taken.history, { kind: 'breather', at: 0, seconds: 60 }] })).toBeNull();
+  });
+
+  it('sends the player back to their work once the first honey is spent (#681)', () => {
+    expect(cardShown(after(1, { honey: D(1) }))).toBe('again');
+    expect(cardShown(after(2, { honey: D(1), banked: null }))).toBeNull();
+  });
+
+  it('asks for the first royal jelly to be given, before Galleria’s first session as after it, until some is (#681)', () => {
+    const landed = acted({ ...freed(after(3)), jelly: D(15), told: ['propylaia-before', 'propylaia-after', 'warrior-met', 'crossroads'] }, { type: 'swarm', at: 200_000 });
+    expect(landed.ladder.shell).toBe('lilith');
+    expect(cardShown(landed)).toBe('queen');
+    expect(cardShown({ ...landed, jelly: D(1) })).not.toBe('queen');
+    const given = acted(landed, { type: 'buyPower', power: 'Mars', at: 200_000 });
+    // The Chandlery stands from the landing: what the next card asks for is its next level.
+    expect(given.buildings.chandlery.level).toBe(1);
+    expect(cardShown(given)).toBe('wax');
+    expect(cardShown(acted({ ...given, honey: D(1e4) }, { type: 'raise', building: 'chandlery', at: 200_000 }))).toBeNull();
   });
 
   it('shows how to swarm once the first hollow is freed, and never again', () => {
@@ -118,7 +135,7 @@ describe('the cards', () => {
       const s = after(sessions);
       return { ...s, planetTime: { Sun: each * sessions, Moon: each * sessions }, history: s.history.map((h) => (h.kind === 'session' ? { ...h, credited: each } : h)) };
     };
-    expect(cardShown(lasted(1800, 1))).toBe('tend');
+    expect(cardShown({ ...lasted(1800, 1), honey: D(1e4) })).toBe('tend');
     expect(cardShown(lasted(1800, 2))).toBe('planets');
     expect(cardShown(lasted(1800, 3))).toBeNull();
     expect([2, 3, 4].map((n) => cardShown(lasted(600, n)))).toEqual([null, 'planets', null]);
@@ -130,16 +147,16 @@ describe('the cards', () => {
     return { ...s, ladder: { ...s.ladder, shell, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] }, map: { ...s.map, cells: {} }, ...more };
   };
 
-  it.each([['wax', 'lilith', 'chandlery'], ['veiled', 'gamaliel', 'shrine'], ['pollen', 'samael', 'dance floor']] as const)('shows %s on %s until the %s is raised, and never once that hollow has been freed', (card, shell, building) => {
+  it.each([['wax', 'lilith', 'chandlery'], ['veiled', 'gamaliel', 'shrine'], ['pollen', 'samael', 'dance floor']] as const)('shows %s on %s until the %s is raised past the level it lands with, and never once that hollow has been freed', (card, shell, building) => {
     const s = on(shell);
-    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 0 } } })).toBe(card);
-    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 1 } } })).toBeNull();
-    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 0 } }, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell, vow: 0, credited: 0 }] } })).toBeNull();
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 1 } } })).toBe(card);
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 2 } } })).toBeNull();
+    expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 1 } }, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell, vow: 0, credited: 0 }] } })).toBeNull();
   });
 
   it('shows how to take an ability once the pollen covers the first one offered, until one is taken', () => {
     const s = on('samael');
-    const offered = { ...s, buildings: { ...s.buildings, 'dance floor': { level: 1 }, armoury: { level: TUNING.abilities.level } } };
+    const offered = { ...s, buildings: { ...s.buildings, 'dance floor': { level: 2 }, armoury: { level: TUNING.abilities.level } } };
     expect(cardShown({ ...offered, pollen: D(TUNING.abilities.price - 1) })).toBeNull();
     const ready = { ...offered, pollen: D(2 * TUNING.abilities.price) };
     expect(cardShown(ready)).toBe('ability');

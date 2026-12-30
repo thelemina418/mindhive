@@ -110,7 +110,7 @@ describe('the first screens (philosophy, Disclosure; #668)', () => {
     expect(root.querySelector('.screen')!.getAttribute('data-next')).toBe('focus');
     expect(root.querySelector('.column')!.firstElementChild!.getAttribute('data-card')).toBe('focus');
     root.querySelector('svg.map')!.remove();
-    expect(lines(root)).toEqual(['Goal · Pass the Gate', 'Begin focus', 'Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.']);
+    expect(lines(root)).toEqual(['Goal · Pass the Gate', 'Begin focus', 'Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away, even with this page closed.']);
     expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
   });
 

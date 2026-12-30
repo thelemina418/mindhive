@@ -8581,3 +8581,13 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Found**: the save is the browser's, but the page wanted a connection, so nothing opened on a plane or a train.
 
 **Built**: `public/sw.js` keeps the page and all its files, the woodcuts too (49, about 1 MB as sent), and opens them when the network fails or takes four seconds (ADR 0044). A manifest and icons, so the game can be installed. A line in the Settings says whether this browser is ready.
+
+## The first hour, played as someone new (#681, 2026-12-30)
+
+**Played** in the browser from the title page to Galleria, doing what each card says: the Gate opens in the breather after three sessions, 1 h 18 min of focus in.
+
+**Found**: the cards for wax, veiled ground and pollen (#675) never showed, for each waited for a building at level 0 and a swarm lands with every one at level 1 (`arrive`); their test had set the 0 by hand. Galleria's first two sessions of 25 minutes take no ground unless royal jelly was given to the Queen first: with it on strike the first takes five cells. The Goal asked for a comb that cost more honey than it made. The ring for the first swarm was round the signpost, where the card names a button.
+
+**Built**: those cards ask for the building's next level. Two new ones: `Back to your own work` once the first honey is spent, and `Give your royal jelly` on Galleria while none is given. The first card says the page may be closed. The Goal names a comb only in tending, when raising one pays at once. No number of the hive's moved.
+
+**Left for the author**: whether Galleria's first ground should be softer, and whether Works want a card.
