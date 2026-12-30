@@ -12,8 +12,8 @@
  * all of it comes to: the next hive and `Swarm`, the page's main action
  * (`Swarm`, #577, #579). For a hive not begun yet (#605) it is the same page,
  * with the first hive's shell and Hero taken, the shell it begins on, and
- * `Begin` for `Swarm`. Until the first swarm a plain card at its head says what
- * it is for (`CrossroadsCard`). A shell is marked and a vow taken in a session too;
+ * `Begin` for `Swarm`. Until the first swarm a plain card at its head leads to
+ * the Queen, then says what the page is for (`CrossroadsCard`). A shell is marked and a vow taken in a session too;
  * the rest waits for tending. Every number is a pure engine readout, and
  * every control asks `permits`, so it is drawn disabled where the engine
  * would refuse it.
@@ -51,16 +51,17 @@ export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, sec
   // What is chosen is read as the hive planned would have it, and sent to the state itself.
   const p = second ? planningSecond(s) : s;
   const send = sender(s, dispatch, now);
+  const queen = useSignal(false);
   return (
     <>
       <section class="crossroads-page" aria-label="Crossroads">
-        <CrossroadsCard state={s} />
+        <CrossroadsCard state={s} onQueen={() => (queen.value = true)} />
         <Hives state={s} send={send} second={second} onSecond={onSecond} onFirst={onFirst} />
         <div class="crossroads-grid">
           <HeroPick state={p} send={send} onHero={onHero} second={second} />
           <Road state={p} send={send} second={second} />
           <Vows state={p} send={send} />
-          <QueenPlace state={s} send={send} onSecond={onSecond} />
+          <QueenPlace state={s} send={send} open={queen} onSecond={onSecond} />
         </div>
       </section>
       <Swarm state={p} dispatch={dispatch} now={now} onSwarmed={onSwarmed} second={second ? s : null} />

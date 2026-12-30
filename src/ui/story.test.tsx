@@ -8,6 +8,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, heartOf, initialState, shellOf, STORIES, type Action, type GameState } from '../engine/engine';
+import { D } from '../engine/num';
 import { OAK } from '../../scripts/story/oak';
 import { PLATES } from '../../scripts/story/plates';
 import type { Saves } from './SaveControls';
@@ -179,6 +180,24 @@ describe('the cards', () => {
     const card = (seed: GameState) => text(page(seed, 'crossroads').root.querySelector('[data-card="crossroads"]'));
     expect(card(s)).toContain('Every new hive is planned here.');
     expect(card(acted(s, { type: 'swarm', at: 0 }, { type: 'hearStory', at: 0 }))).toBeUndefined();
+  });
+
+  it('leads to the Queen first, the one thing in honey, until a power is had, and stops no swarm (#688)', () => {
+    const s: GameState = { ...atTheGate(), jelly: D(15), told: ['propylaia-after', 'crossroads'], heroes: { ...atTheGate().heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
+    const p = page(s, 'crossroads');
+    const card = () => text(p.root.querySelector('.crossroads-card'));
+    const swarm = () => p.root.querySelector<HTMLButtonElement>('.swarm-foot .swarm')!;
+    expect(card()).toContain('The Gate left you 15 royal jelly, enough for three powers.');
+    expect([swarm().disabled, swarm().dataset.fell]).toEqual([false, undefined]);
+    swarm().click();
+    expect(text(p.root.querySelector('.swarm-ungiven'))).toContain('Your royal jelly isn’t given yet.');
+    p.press('Stay');
+    p.press('Choose a power');
+    expect(text(p.root.querySelector('.queen-head p'))).toContain('You have enough for three, and the Armoury’s takes ground the soonest.');
+    p.root.querySelector<HTMLButtonElement>('[aria-label="Armoury, next level, 5 royal jelly"]')!.click();
+    p.press('Close');
+    expect(card()).toContain('Every new hive is planned here.');
+    expect(swarm().dataset.fell).toBe('true');
   });
 
   it('names the next hollow and what comes along, once the first is freed', () => {

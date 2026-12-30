@@ -11,13 +11,13 @@ import type { SessionEntry } from './history';
 import { defeatsOf } from './ladder';
 import { workingNow } from './levers';
 import { levelThreshold } from './levels';
+import { worksOf } from './groundworks';
 import { permits } from './permits';
-import { jellyGiven } from './queen';
-import { queenReadout } from './queen-readout';
+import { queenWaits } from './queen';
 import { BUILDING_KINDS, type BuildingKind, type GameState } from './state';
 import type { NamedShellId } from './shells';
 
-export type CardId = 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
+export type CardId = 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'works' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
 
 /** After this many sessions a player who has taken no breather is not asked again. */
 const ASKED = 5;
@@ -40,6 +40,7 @@ export function cardShown(state: GameState): CardId | null {
   if (defeats.length === 0 && stalled(state)) return 'stalled';
   if (unspent(state)) return 'queen';
   if (levelled(state, sessions)) return 'planets';
+  if (mayPlaceFirst(state)) return 'works';
   const first = defeatsOf(defeats, shell) === 0;
   if (first && shell === 'samael' && state.abilities.length === 0 && ABILITIES.some((a) => mayTakeAbility(state, a))) return 'ability';
   const asks = ASKS_FOR.find(([, on, building]) => first && shell === on && state.buildings[building].level <= 1);
@@ -52,7 +53,11 @@ const canRaise = (state: GameState): boolean => BUILDING_KINDS.some((building) =
 
 /** Whether the first hollow's royal jelly came along to the second unspent, and covers a power: without one, no ground is taken there for two sessions (#681). */
 const unspent = (state: GameState): boolean =>
-  state.ladder.defeats.length === 1 && defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && jellyGiven(state.queen) === 0 && queenReadout(state).some((power) => power.affordable);
+  state.ladder.defeats.length === 1 && defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && queenWaits(state) > 0;
+
+/** Whether the Lodge allows a Work, and none has been placed: at the Gate and on the second hollow, for past those they are known. */
+const mayPlaceFirst = (state: GameState): boolean =>
+  state.ladder.defeats.length <= 1 && defeatsOf(state.ladder.defeats, state.ladder.shell) === 0 && worksOf(state).may > 0 && Object.keys(state.groundworks).length === 0;
 
 /** Whether a planet reached its first level in the last session, or in the one before it where that was the first of all, whose card is `tend`. ☉ is given every session's time, so it is never later than another. */
 function levelled({ planetTime }: GameState, sessions: readonly SessionEntry[]): boolean {

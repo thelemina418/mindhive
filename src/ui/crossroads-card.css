@@ -29,3 +29,27 @@
 .crossroads-card b {
   font-weight: 600;
 }
+
+/* The Queen's: the way to the powers beside the words, in honey, the page's main action while it stands. */
+.crossroads-card[data-card='queen'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.crossroads-card[data-card='queen'] > div {
+  flex: 1 1 24rem;
+}
+
+.crossroads-card button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border-color: var(--honey);
+  background: var(--honey);
+  color: var(--on-honey);
+  font-size: 1rem;
+  font-weight: 600;
+}

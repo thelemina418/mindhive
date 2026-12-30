@@ -1,7 +1,7 @@
 /** The story's telling and the tutorial's cards (spec 10, The story, The cards; ADR 0042): what is owed when, each told once. */
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, shellOf, storyOwed, TUNING, type GameState } from './engine';
+import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, queenWaits, shellOf, storyOwed, TUNING, type GameState } from './engine';
 import { PAIRS } from './ability-state';
 import { D } from './num';
 import { SHELLS, shellById } from './shells';
@@ -122,6 +122,22 @@ describe('the cards', () => {
     expect(given.buildings.chandlery.level).toBe(1);
     expect(cardShown(given)).toBe('wax');
     expect(cardShown(acted({ ...given, honey: D(1e4) }, { type: 'raise', building: 'chandlery', at: 200_000 }))).toBeNull();
+  });
+
+  it('asks for the first Work once the Lodge allows one, after two sessions, until one is placed (#688)', () => {
+    const lodge = (s: GameState, level: number): GameState => ({ ...s, buildings: { ...s.buildings, lodge: { ...s.buildings.lodge, level } } });
+    expect(cardShown(lodge(after(1, { honey: D(1) }), 3))).toBe('again');
+    expect(cardShown(lodge(after(2, { banked: 300 }), 2))).toBe('breather');
+    const may = lodge(after(2, { banked: 300 }), 3);
+    expect(cardShown(may)).toBe('works');
+    const cell = Object.keys(may.map.cells).find((c) => permits(may, { type: 'orderWork', cell: c, kind: 'granary' }) === true)!;
+    expect(cardShown(acted(may, { type: 'orderWork', cell, kind: 'granary', at: 200_000 }))).toBe('breather');
+  });
+
+  it('counts the powers the first royal jelly would raise, and none once any is given (#688)', () => {
+    const s = { ...freed(after(3)), jelly: D(15) };
+    expect([queenWaits(s), queenWaits({ ...s, jelly: D(9) }), queenWaits({ ...s, jelly: D(4) })]).toEqual([3, 1, 0]);
+    expect(queenWaits(acted(s, { type: 'buyPower', power: 'Mars', at: 200_000 }))).toBe(0);
   });
 
   it('shows how to swarm once the first hollow is freed, and never again', () => {

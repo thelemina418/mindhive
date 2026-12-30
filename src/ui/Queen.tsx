@@ -9,8 +9,8 @@
  * only how many powers may be raised. In a session both are read, and
  * `permits` refuses every price.
  */
-import { useState } from 'preact/hooks';
-import { jellyGiven, permits, queenReadout, type GameState, type Intent, type PowerReadout } from '../engine/engine';
+import type { Signal } from '@preact/signals';
+import { jellyGiven, permits, queenReadout, queenWaits, type BuildingKind, type GameState, type Intent, type PowerReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { KindMark } from './buildArt';
 import { figures } from './figures';
@@ -18,7 +18,18 @@ import { JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { QueenPortrait } from './queenArt';
 import { SlotRow } from './SecondHive';
-import { capitalise } from './words';
+import { capitalise, word } from './words';
+
+/** What each power does, in the sheet: who is faster, and at what. */
+const DOES: Readonly<Record<BuildingKind, string>> = {
+  heart: 'workers make honey faster',
+  nursery: 'bees hatch faster',
+  lodge: 'builders raise cells faster',
+  armoury: 'soldiers take ground faster',
+  chandlery: 'chandlers lay wax faster',
+  shrine: 'melissae wear veils down faster',
+  'dance floor': 'scouts bring pollen home faster',
+};
 
 /** What the next level does to the hive now: `honey 1.6/s → 4.8`, or that no bee of it is at work, or no building raised for it. */
 function powerNow(r: PowerReadout): string {
@@ -37,8 +48,8 @@ export interface QueenProps {
   onSecond?: (() => void) | undefined;
 }
 
-export function QueenPlace({ state: s, send, onSecond }: QueenProps) {
-  const [open, setOpen] = useState(false);
+/** `open`: whether the sheet is open; the page's, as its card opens it too. */
+export function QueenPlace({ state: s, send, open, onSecond }: QueenProps & { open: Signal<boolean> }) {
   const powers = queenReadout(s);
   // Those the royal jelly held would raise, a session's wait aside.
   const within = powers.filter((r) => !Object.hasOwn(Object(permits(s, buys(r))), 'refused')).length;
@@ -60,23 +71,26 @@ export function QueenPlace({ state: s, send, onSecond }: QueenProps) {
             </li>
           ))}
         </ul>
-        <button type="button" class="way-in" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button type="button" class="way-in" aria-haspopup="dialog" onClick={() => (open.value = true)}>
           <b>Queen powers</b> <span>{within === 0 ? 'none within reach' : `${within} can be raised`}</span>
         </button>
       </div>
-      {open && <QueenSheet state={s} send={send} powers={powers} onSecond={onSecond} onClose={() => setOpen(false)} />}
+      {open.value && <QueenSheet state={s} send={send} powers={powers} onSecond={onSecond} onClose={() => (open.value = false)} />}
     </section>
   );
 }
 
 function QueenSheet({ state: s, send, powers, onSecond, onClose }: QueenProps & { powers: readonly PowerReadout[]; onClose: () => void }) {
+  const waits = queenWaits(s);
   return (
     <Modal class="report-modal" card="report queen-sheet" label="Queen powers" kind="queen" onDismiss={onClose} opensOn=".queen-close">
       <div class="queen-head">
         <QueenPortrait id="queen-sheet" />
         <div>
           <h2>Queen powers</h2>
-          <p>Each multiplies what every bee of its building does, in this hive and all after it.</p>
+          <p>
+            Each makes every bee of its building better at its work, in this hive and all after it.{waits > 0 && ` You have enough for ${word(waits)}, and the Armoury’s takes ground the soonest.`}
+          </p>
           <p class="queen-jelly">
             <b>{fmt(s.jelly)}</b>
             <JellyMark />
@@ -95,7 +109,7 @@ function QueenSheet({ state: s, send, powers, onSecond, onClose }: QueenProps & 
               <span class="readout">
                 <span class="name">{capitalise(r.kind)}</span>
                 <span class="dot"> · </span>
-                <span class="lever-word">{r.word}</span>{' '}
+                <span class="lever-word">{DOES[r.kind]}</span>{' '}
                 <span class="value">
                   ×{fmt(D(r.gives))} <i>→ ×{fmt(D(r.next))}</i>
                 </span>

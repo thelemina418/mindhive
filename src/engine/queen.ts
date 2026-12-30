@@ -31,6 +31,13 @@ export const mayBuyPower = (state: GameState, planet: Planet): boolean => {
   return kind !== null && met(state, kind) && gte(state.jelly, powerPrice(state.queen, planet));
 };
 
+/** While the Queen has been given nothing, how many powers the royal jelly held would raise, one level each; 0 once any is given. */
+export function queenWaits(state: GameState): number {
+  if (jellyGiven(state.queen) > 0) return 0;
+  const each = powerPrice(state.queen, 'Sun');
+  return offered(state).filter((_, i) => gte(state.jelly, each * (i + 1))).length;
+}
+
 /** `queen` with one more level of `planet`'s power. */
 export const withPower = (queen: Queen, planet: Planet): Queen => ({ ...queen, [planet]: queen[planet] + 1 });
 

@@ -77,12 +77,16 @@ The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads
 | The front has stalled | a stall at the Gate, after two sessions, with the Armoury full and the honey to raise it | it is raised |
 | Your planets keep your time | the first planet level, after two sessions | the next session begins |
 | Swarm to the next hollow | the first hollow is freed | the first swarm |
+| Place a Work *(#688)* | the Lodge allows one, after two sessions, on the first two hollows | one is placed |
 | Give your royal jelly *(#681)* | Galleria, with none given and enough for a power | some is given |
 | The hollow strikes back | Galleria | the Chandlery is raised past the level it lands with |
 | Some ground blocks strikes | Braula | the Shrine is raised, so too |
 | Send for pollen | Acherontia | the Dance floor is raised, so too, or an ability can be had |
 | Choose an ability | the pollen covers one, at Acherontia | one is taken |
-| Plan your next hive, at the head of the crossroads | the first hollow is freed | the first swarm |
+| Give your royal jelly to the Queen, at the head of the crossroads *(#688)* | the first hollow is freed, or as on Galleria | some is given |
+| Plan your next hive, there too | some is given | the first swarm |
+
+The Queen comes first at the crossroads *(the author, 2026-12-30: a player who swarms past the powers has been let down, and the numbers aren't what to change)*. That card holds the page's one honey-coloured button, `Choose a power`, and `Swarm` is outlined until a power is had. The sheet says who each power makes faster and at what, how many the royal jelly covers, and which takes ground the soonest. Swarming without giving any is never stopped; its sheet says what is being left undone.
 
 ### The first hive
 

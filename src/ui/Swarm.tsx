@@ -4,14 +4,14 @@
  * next hive's shell and the Hero who leads it, the largest; the bounty that
  * shell would pay (#589), and the renown it would give that Hero, 0 where it has already (#653); and the level of its vow, smaller, where
  * there is less room. Then `Swarm`, the page's main
- * action: in honey once the shell is banished, outlined while it stands, for
+ * action: in honey once the shell is banished and the Queen has been given something, outlined while it stands, for
  * leaving then earns nothing, and disabled in a session or while a report is
  * owed. It opens the sheet that says all of that and confirms it
  * (`SwarmSheet.tsx`). For the second hive it is `Begin` instead, with nothing to
  * confirm, as nothing is left (#605). Each keeps its place whatever is chosen.
  */
 import { useSignal } from '@preact/signals';
-import { fallen, leadsNext, nextBounty, permits, renownFrom, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
+import { fallen, leadsNext, nextBounty, permits, queenWaits, renownFrom, shellById, showsHeroes, showsSwarm, showsVows, swarmsTo, vowNext, type Action, type GameState } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { Emblem } from './heroArt';
 import { JellyAmount, RenownAmount } from './goodsArt';
@@ -37,6 +37,8 @@ export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: Swa
   const send = sender(second ?? s, dispatch, now);
   const may = permits(s, { type: 'swarm' }) === true;
   const fell = fallen(s);
+  // With the first royal jelly not given, the Queen is the page's main action (`CrossroadsCard`).
+  const ready = fell && queenWaits(s) === 0;
   const to = shellById(swarmsTo(s));
   const look = lookOf(to);
   const hero = leadsNext(s)?.id ?? null;
@@ -72,7 +74,7 @@ export function Swarm({ state: s, dispatch, now, onSwarmed, second = null }: Swa
           )}
         </div>
         {second === null ? (
-          <button type="button" class="swarm" data-fell={fell || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
+          <button type="button" class="swarm" data-fell={ready || undefined} aria-haspopup="dialog" disabled={!may} onClick={() => (open.value = true)}>
             Swarm
           </button>
         ) : (
