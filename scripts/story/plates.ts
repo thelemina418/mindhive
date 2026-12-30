@@ -4,6 +4,7 @@ import { onGuard, warrior } from './heroes';
 import { ACHERONTIA } from './acherontia';
 import { AETHINA } from './aethina';
 import { theCrossroads } from './crossroads';
+import { DESK_PLATE } from './desk';
 import { HOLLOWS } from './hollows';
 import { MELLIVORA } from './mellivora';
 import { MEROPS } from './merops';
@@ -11,6 +12,7 @@ import { PHILANTHUS } from './philanthus';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
 import { passage } from './seal';
+import { TITLE_PLATE } from './title';
 
 /** Where the ground begins, unless a plate sets its own. */
 const GROUND = 478;
@@ -275,8 +277,10 @@ function atSting(): string {
   );
 }
 
-/** Every plate, by the name of its file, and her sigil as it passes. */
+/** Every plate, by the name of its file, the title page's picture, and her sigil as it passes. */
 export const PLATES: Readonly<Record<string, () => string>> = {
+  ...TITLE_PLATE,
+  ...DESK_PLATE,
   'the-waste': theWaste,
   'the-rot': theRot,
   'she-arrives': sheArrives,

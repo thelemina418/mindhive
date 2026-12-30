@@ -10,6 +10,7 @@ import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, heartOf, initialState, shellOf, STORIES, type Action, type GameState } from '../engine/engine';
 import { OAK } from '../../scripts/story/oak';
 import { PLATES } from '../../scripts/story/plates';
+import type { Saves } from './SaveControls';
 import { OPENING, TELLINGS } from './storyWords';
 
 const later = options.debounceRendering;
@@ -22,13 +23,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-function page(seed: GameState, on: View = 'hive') {
+function page(seed: GameState, on: View = 'hive', importText: Saves['importText'] = () => true) {
   const state = signal(advanceTo(seed, 0));
   const selected = signal<string | null>(null);
   const root = document.createElement('div');
   document.body.append(root);
   const dispatch = (a: Action) => (state.value = acted(state.value, a));
-  render(<App state={state} dispatch={dispatch} now={() => 0} view={signal<View>(on)} selected={selected} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
+  render(<App state={state} dispatch={dispatch} now={() => 0} view={signal<View>(on)} selected={selected} saves={{ exportText: () => '', importText, clearSave: () => {} }} />, root);
   const button = (name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
   return { root, state, selected, button, press: (name: string) => button(name)!.click() };
 }
@@ -41,9 +42,49 @@ function atTheGate(): GameState {
   return { ...s, map: { ...s.map, cells: { ...s.map.cells, [heart]: { ...s.map.cells[heart]!, side: 'hive' } } }, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] } };
 }
 
+/** A new game past its title page. */
+function opened() {
+  const p = page(initialState(5));
+  p.press('Begin');
+  return p;
+}
+
+describe('the title page', () => {
+  const restored = async (importText: Saves['importText']) => {
+    const p = page(initialState(5), 'hive', importText);
+    const picker = p.root.querySelector<HTMLInputElement>('input[type=file]')!;
+    Object.defineProperty(picker, 'files', { value: [new File(['a save'], 'a.json')], configurable: true });
+    picker.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((done) => setTimeout(done, 5));
+    return p;
+  };
+
+  it('is what a new game opens on, and gives way to the story', () => {
+    const p = page(initialState(5));
+    expect(p.root.querySelector('h1')?.textContent).toBe('Mindhive');
+    expect(p.root.querySelector('.plate-says')).toBeNull();
+    p.press('Begin');
+    expect(p.root.querySelector('h1')).toBeNull();
+    expect(says(p.root)).toBe(OPENING[0]!.says);
+  });
+
+  it('is not shown to a game already begun, nor before the story of a save with focus in it', () => {
+    expect(says(page({ ...initialState(5), credited: 3600 }).root)).toBe(OPENING[0]!.says);
+    expect(page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 })).root.querySelector('.title-page')).toBeNull();
+  });
+
+  it('restores a save from a file, and says why one is refused', async () => {
+    let read = '';
+    await restored((t) => ((read = t), true));
+    expect(read).toBe('a save');
+    const p = await restored(() => 'unreadable');
+    expect(p.root.querySelector('.title-refused')?.textContent).toBe('Not a save');
+  });
+});
+
 describe('the Opening', () => {
   it('tells a plate at a time in place of the screen, goes back, and ends on the first screen with no session begun', () => {
-    const p = page(initialState(5));
+    const p = opened();
     expect(p.root.querySelector('svg.map')).toBeNull();
     expect(p.button('Back')!.disabled).toBe(true);
     for (const plate of OPENING.slice(0, -1)) {
@@ -61,7 +102,7 @@ describe('the Opening', () => {
   });
 
   it('gives way to Hekate’s sigil, over the Gate, once it is read to its end (#668)', () => {
-    const p = page(initialState(5));
+    const p = opened();
     for (let i = 1; i < OPENING.length; i++) p.press('Next');
     p.press('Begin');
     expect(text(p.root.querySelector('.passage'))).toContain('The Gate');
@@ -69,14 +110,14 @@ describe('the Opening', () => {
   });
 
   it('may be skipped from the first plate, the sigil with it', () => {
-    const p = page(initialState(5));
+    const p = opened();
     p.press('Skip');
     expect(p.state.value.openingSeen).toBe(true);
     expect(p.root.querySelector('.story, .passage')).toBeNull();
   });
 
   it('hides the plates not shown from a screen reader, and says what each picture shows', () => {
-    const p = page(initialState(5));
+    const p = opened();
     expect(p.root.querySelectorAll('.plate-says:not([aria-hidden])')).toHaveLength(1);
     expect(p.root.querySelector('.plate-art')?.getAttribute('alt')).toBe(OPENING[0]!.shows);
   });

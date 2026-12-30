@@ -1,7 +1,7 @@
 /**
  * The story's plates (spec 10, The story; ADR 0042): each a woodcut
- * (`scripts/story/`) and the words under it: the first two are nobody's, and
- * from the third they are Hekate's. Written with the author
+ * (`scripts/story/`) and the words under it: the first three are nobody's, and
+ * from the fourth they are Hekate's. Written with the author
  * on 2026-12-29. They set a mood and teach nothing: what the player must know
  * is on the cards (`Card.tsx`) and in the Grimoire.
  */
@@ -31,6 +31,7 @@ import philanthusAfter from './story/philanthus-after.svg';
 import philanthusBefore from './story/philanthus-before.svg';
 import sheArrives from './story/she-arrives.svg';
 import theCrown from './story/the-crown.svg';
+import theDesk from './story/the-desk.svg';
 import theRot from './story/the-rot.svg';
 import theWaste from './story/the-waste.svg';
 import warriorSting from './story/warrior-sting.svg';
@@ -44,7 +45,7 @@ export interface Plate {
   readonly art: string;
   /** What it shows, for a reader who can't see it. */
   readonly shows: string;
-  /** Set over the words where the plate has a name: the game's on the first, a gate's on its own, after George Ripley's twelve. */
+  /** Set over the words where the plate has a name: a gate's, on its own, after George Ripley's twelve. */
   readonly title?: string;
   /** Her words, a line to each breath she takes, or where a Hero is met, theirs and hers by turns. */
   readonly says: string | readonly Line[];
@@ -59,13 +60,17 @@ const SIXTH_GATE = 'The Sixth Gate: Congelation';
 const SEVENTH_GATE = 'The Seventh Gate: Cibation';
 const EIGHTH_GATE = 'The Eighth Gate: Sublimation';
 
-/** The Opening: what comes before the Gate, then the Gate itself. */
+/** The Opening: the desk the player left, what comes before the Gate, then the Gate itself. The title page is before it (`TitlePage.tsx`). */
 export const OPENING: readonly Plate[] = [
+  {
+    art: theDesk,
+    shows: 'A desk at night, a book open at one written line and the chair empty. Whoever sat there is made of bees, and is leaving by the window, a bee at a time, for a small bare oak against the moon.',
+    says: 'You sat down to do one thing. Then something buzzed, and part of you got up to see what it was. Then another part. By evening there was no one left at the desk.',
+  },
   {
     art: theWaste,
     shows: 'A small snake crosses cracked ground towards a vast bare oak, a doorway dark in its trunk.',
-    title: 'Mindhive',
-    says: 'Everything that lived here lived by the Oak. Its roots drank the dark, its crown held up the stars, and in its heart there were many bees, busy and happy.',
+    says: 'They had a home once, all of them. Everything that lived here lived by the Oak. Its roots drank the dark, its crown held up the stars, and in its heart there were many bees, busy and happy.',
   },
   {
     art: theRot,

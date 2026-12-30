@@ -10,6 +10,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hallOwed, mayReread, metIn, STORIES, storyOwed, type Action, type GameState, type HeroId } from '../engine/engine';
 import { OPENING, TELLINGS, type Line, type Plate } from './storyWords';
+import { TitlePage, type TitlePageProps } from './TitlePage';
 
 export interface PlatesProps {
   plates: readonly Plate[];
@@ -88,19 +89,23 @@ interface TellingProps {
   now: () => number;
 }
 
-/** The Opening: shown once, before the first screen. Its end, or `Skip`, dispatches `seeOpening`; it starts no session. `onIn` hears of one read to its end. */
-export const Opening = ({ dispatch, now, onIn }: TellingProps & { onIn: () => void }) => (
-  <section class="story" aria-label="Opening">
-    <Plates
-      plates={OPENING}
-      last="Begin"
-      onDone={(skipped) => {
-        if (!skipped) onIn();
-        dispatch({ type: 'seeOpening', at: now() });
-      }}
-    />
-  </section>
-);
+/** The Opening: shown once, before the first screen, after the title page where the game is `fresh`, with no focus in it. Its end, or `Skip`, dispatches `seeOpening`; it starts no session. `onIn` hears of one read to its end. */
+export function Opening({ fresh, dispatch, now, onIn, onRestore }: TellingProps & { fresh: boolean; onIn: () => void; onRestore: TitlePageProps['onRestore'] }) {
+  const [begun, setBegun] = useState(false);
+  if (fresh && !begun) return <TitlePage onBegin={() => setBegun(true)} onRestore={onRestore} />;
+  return (
+    <section class="story" aria-label="Opening">
+      <Plates
+        plates={OPENING}
+        last="Begin"
+        onDone={(skipped) => {
+          if (!skipped) onIn();
+          dispatch({ type: 'seeOpening', at: now() });
+        }}
+      />
+    </section>
+  );
+}
 
 /** What the story tells now, or at the crossroads what they are; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
 export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state: GameState; onMet: (hero: HeroId) => void }) {

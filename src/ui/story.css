@@ -93,6 +93,32 @@
   white-space: nowrap;
 }
 
+/* The title page: the game's name, large, and what it is. */
+.title-page h1 {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+  font-size: 3.5rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.title-page p {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* Its room kept, so a file refused moves nothing. */
+.title-page .title-refused {
+  min-height: 1.5rem;
+  margin-top: 0.625rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
 /* Read again, from the Oak's sheet: on a card of its own. */
 .report-modal:has(> .story-card) {
   grid-template-columns: minmax(0, 54rem);

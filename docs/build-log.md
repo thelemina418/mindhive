@@ -8553,3 +8553,13 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: the Oak's sheet with the print at the left, the height of the sheet, and all that is said at its right; under it on a phone. The Gate is on it now, at the foot, to read and never to mark. The snake's way passes between the hollows from side to side, so it touches each and covers none. Its head waits by the next. The small Oak on the crossroads shows the same.
 
 **Changed**: the hollows' hues are off the Oak; honey already says whose a thing is, and twelve hues in a print said nothing more. The Oak opens once the Gate is passed, not from the start: the crossroads, where it is, open then.
+
+## The title page, the desk and six more cards (#674, #675, 2026-12-30)
+
+**Found**: the author: the game opens on the story, and an allegory read without its frame may make no sense; and past the first swarm nothing but the Grimoire explains what is new.
+
+**Built**: a title page for a game with no focus in it, saying in a line what the game is, with a way to bring a save. A first plate at a desk, so the bees are the player's own attention before they are anything else, and the Oak is where they came from; the game's name moved from the Oak's plate to the title page. Six cards on what is new past the first sessions, each ringed, all but one gone as soon as what it asks is done. No new save version: which is shown is still read from the state (`cards.ts`).
+
+**Checked** by playing new games out in the engine: a player who raises things meets the stall at the third tending, one who raises nothing at the fourth, and each is shown the card while an Armoury raised would help.
+
+**Looked at** at 320, 390, 768, 1280 and 1920 wide.
