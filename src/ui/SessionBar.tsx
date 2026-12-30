@@ -4,6 +4,7 @@ import { isOpen, mayOpen, reopenDraft, type BeginDraft } from './BeginFocusDialo
 import { LevelWay } from './PlanetLevels';
 import { Cup } from './sessionArt';
 import { timer, wholeMinutes } from './format';
+import { phone } from './phone';
 
 /**
  * The focus clock: a planned session counts down (held while paused, as no
@@ -110,15 +111,23 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
   const focus = s.session.mode === 'focus';
   const plan = planLabel(s);
   if (focus) {
+    const pauses = s.session.paused ? 'Resume' : 'Pause';
+    const pause = () => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() });
     return (
       <section class="session-bar" aria-label="Session" data-mode={s.session.paused ? 'paused' : 'in-focus'}>
         <div class="bar-row">
           <div class="bar-side">
             {/* The clock is the pause control: a button naming its action, with a drawn mark beside the digits. */}
-            <button type="button" class="clock" aria-label={s.session.paused ? 'Resume' : 'Pause'} onClick={() => dispatch({ type: s.session.paused ? 'resume' : 'pause', at: now() })}>
-              <ClockMark paused={s.session.paused} />
-              <span role="timer">{focusClock(s)}</span>
-            </button>
+            {phone.value ? (
+              <p class="clock">
+                <span role="timer">{focusClock(s)}</span>
+              </p>
+            ) : (
+              <button type="button" class="clock" aria-label={pauses} onClick={pause}>
+                <ClockMark paused={s.session.paused} />
+                <span role="timer">{focusClock(s)}</span>
+              </button>
+            )}
             <div class="plan-line">
               <p class="plan">
                 <Plan state={s} />
@@ -128,6 +137,12 @@ export function SessionBar({ state: s, dispatch, now, begin }: SessionBarProps) 
             <Fell state={s} />
           </div>
           <div class="bar-main">
+            {/* On a phone the clock only reads, and what pauses it is by the thumb (#640). */}
+            {phone.value && (
+              <button type="button" class="pause" onClick={pause}>
+                {pauses}
+              </button>
+            )}
             <button type="button" class="end" onClick={() => dispatch({ type: 'endFocus', at: now() })}>
               End
             </button>

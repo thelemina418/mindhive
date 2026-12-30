@@ -26,7 +26,7 @@ Progress is earned by real-world focus and never wiped (ADR-0002): planet levels
 
 - A day of play cycles between Tending, a Focus session (the hive plays itself out and needs no input), an optional honesty report, a Breather (the player steps away; the hive plays on harder), and the return report.
 - A finished focus session banks one breather, and at most one is held. The focus screen never asks for anything. Its job is to be meaningful background noise, readable in two seconds.
-- Desktop browser first, usually open beside the player's real work, in a browser from 2024 or later (Chrome or Edge 123, Firefox 120, Safari 17.5): the sheet's colours need `light-dark()`. On a phone nothing may break (a readable focus screen, no overflow) until a dedicated mobile pass.
+- Desktop browser first, usually open beside the player's real work, in a browser from 2024 or later (Chrome or Edge 123, Firefox 120, Safari 17.5): the sheet's colours need `light-dark()`. A phone has a layout of its own (#640): everything can be played there, as a save lives in one browser.
 - Concept teaching lives in the voluntary Grimoire, and inspection happens in the fixed Inspector, opened by clicking.
 
 ## Capabilities and Constraints

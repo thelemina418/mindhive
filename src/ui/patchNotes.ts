@@ -14,6 +14,26 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '0.2.1',
+    name: 'On a phone',
+    when: 'December 2026',
+    opening: ['The game now has a layout made for a phone. On a computer nothing has moved.'],
+    parts: [
+      {
+        title: 'On a phone',
+        points: [
+          '**The screens are at your thumb.** Map, Hive, Crossroads, Almanac and Grimoire stand at the foot, with Begin focus above them.',
+          '**The map fills the screen**, and opens where the bees are at work. Tap a cell and its card comes up from the foot.',
+          '**A session is quiet**: the clock, the map, Pause and End. The rest is a tap away.',
+        ],
+      },
+      {
+        title: 'Everywhere',
+        points: ['A small dot by the gear says when there are new patch notes.'],
+      },
+    ],
+  },
+  {
     version: '0.2.0',
     name: 'Early access',
     when: 'December 2026',

@@ -12,6 +12,7 @@ import type { ComponentChildren } from 'preact';
 import { atTheEnd, breatherRate, cardShown, fallen, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { JellyAmount } from './goodsArt';
+import { phone } from './phone';
 import { word } from './words';
 
 const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string; readonly body: ComponentChildren }>> = {
@@ -27,7 +28,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Spend what the hive made',
     body: (
       <>
-        The hive is still until your next session, so take your time. Raise any of the <b>Buildings</b> you like the look of, or select a <b>cell</b> on the map to see what it holds.
+        The hive is still until your next session, so take your time. {phone.value ? <>Go to the <b>Hive</b> and raise any building</> : <>Raise any of the <b>Buildings</b></>} you like the look of, or select a <b>cell</b> on the map to see what it holds.
       </>
     ),
   }),
@@ -43,7 +44,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Give your royal jelly',
     body: (
       <>
-        Press the <b>signpost</b> over the map, then <b>Choose a power</b>. Each makes this hive and every one after it stronger, and strike takes ground the soonest.
+        {phone.value ? <>Go to the <b>Crossroads</b></> : <>Press the <b>signpost</b> over the map</>}, then <b>Choose a power</b>. Each makes this hive and every one after it stronger, and strike takes ground the soonest.
       </>
     ),
   }),
@@ -148,7 +149,7 @@ export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQuee
     <aside class="crossroads-card" aria-label="What to do next" data-card="crossroads">
       <h2>Plan your next hive</h2>
       <p>
-        Every new hive is planned here. Pick the <b>Hero</b> who leads it, and open <b>The Oak</b> to choose its hollow. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
+        Every new hive is planned here. Pick the <b>Hero</b> who leads it, and open <b>The Oak</b> to choose its hollow. When you’re ready, press <b>Swarm</b>.{!phone.value && ' The signpost over the map brings you back here at any time.'}
       </p>
     </aside>
   );

@@ -8651,3 +8651,15 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 ## The dot for new patch notes (#699, 2026-12-30)
 
 **Built**: `notesSeen.ts` keeps, in the browser, the newest release whose notes were read; the gear and `Patch notes` carry the quiet dot until the newest are opened. A game not focused in yet notes the version it opens on, so no one new is told of an update.
+
+## A phone's own layout (#640, 2026-12-30)
+
+**The author**: go from playable to an intentional layout, before the link goes round. Everything is played on a phone, since a save lives in one browser; a session shows the clock, the map, `Pause` and `End`; the bees and buildings are under `Hive`.
+
+**Built**: under 768 px wide, a strip of one line, a bar of the screens at the foot (`PhoneBar.tsx`) and `Begin focus` over it. `phone.ts` holds which half of the hive screen is shown and when it is calm (a session, on the map); `mapOpening.ts` opens the map over the front with cells of 44 px. The rules are in `phone.css` and `phone-session.css`, every one inside the phone's media query.
+
+**Tried** at 390×844, 375×667, 375×600 and 320×568, in Chromium: a new game from its title to its first breather, a game under way on every screen, a hollow fallen in a session, the second hive restored, the sheets, and figures as long as `888.45Qi`. At 1280×800, 1440×900, 1920×1080, 768×1024 and 844×390 the screens are the same as before, compared picture by picture.
+
+**Not tried**: a real phone, and Safari.
+
+**Left**: a phone on its side keeps the older, scrolling column.

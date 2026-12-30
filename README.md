@@ -18,7 +18,7 @@ The game is not finished. Early access goes from The Gate to Mellivora, the firs
 
 - **What carries over.** Until 1.0, an update may start a hive's hollow again. Focus time, planet levels and habits always carry over.
 - **Where the save is.** In your browser, and nowhere else. Save a copy to a file now and then, from `Settings`.
-- **What it runs in.** A desktop browser from 2024 or later. A phone works, but isn't what it was drawn for.
+- **What it runs in.** A browser from 2024 or later, on a computer or a phone. The save stays in the one you play in.
 - **Something wrong?** `Settings`, then `Feedback`. The game sends nothing by itself.
 
 ## Running it

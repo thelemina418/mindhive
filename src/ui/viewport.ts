@@ -37,6 +37,15 @@ export const ZOOM_MAX = 3;
 /** The fitted viewport: the whole frame, as the map opens and `Fit` returns to. */
 export const FIT: Viewport = { zoom: 1, centre: null };
 
+/** The viewport as the game opens, before the map has been drawn: the map takes it for where it opens (`ShellMap.tsx`). */
+export const OPENS: Viewport = { ...FIT };
+
+/** Zoomed in until `cell` map units are `px` wide on screen where the frame is `across` pixels wide, over `at`: how a phone's map opens (#640). Never past the limits, nor further out than fit. */
+export function closeTo(at: Point, frame: Frame, cell: number, px: number, across: number): Viewport {
+  const fitted = (cell * across) / frame.bounds.width;
+  return clamp({ zoom: Math.max(1, px / fitted), centre: at }, frame);
+}
+
 /** How far, in CSS pixels, a press must travel before it pans: no further is a click. */
 export const PAN_THRESHOLD_PX = 5;
 

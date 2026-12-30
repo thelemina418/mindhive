@@ -67,7 +67,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 
 ### The cards
 
-The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads; the words that name a control in bold. Each is in ink, with a ring round what it names *(#668)*. The first two stand in the panel's column, by what they name: under `Begin focus`, then under the Buildings. The others are in the Inspector's block while no cell is read, and so is the second on a phone. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past what a card tells of never shows it. Those that ask for a building are for a hollow's first hive.
+The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads; the words that name a control in bold. Each is in ink, with a ring round what it names *(#668)*. The first two stand in the panel's column, by what they name: under `Begin focus`, then under the Buildings. The others are in the Inspector's block while no cell is read, and so are both on a phone *(#640)*, where the second rings the `Hive` tab. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past what a card tells of never shows it. Those that ask for a building are for a hollow's first hive.
 
 | Card | From | Until |
 |---|---|---|
