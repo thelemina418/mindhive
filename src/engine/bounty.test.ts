@@ -73,17 +73,11 @@ describe('the return report of a fall (spec 06, The return report)', () => {
   });
 });
 
-describe('the Grimoire’s royal jelly and bounty (spec 06, Grimoire)', () => {
-  const listed = (s: GameState) => grimoireEntries(s).map((e) => e.concept as string);
-
-  it('lists Royal jelly and Bounty from the first defeat, unread, and not before', () => {
+describe('the Grimoire’s page of the crossroads (spec 06, Grimoire)', () => {
+  it('is listed from the first defeat, unread, and not before', () => {
+    const page = (s: GameState) => grimoireEntries(s).filter((e) => e.concept === 'The crossroads');
     const s = advanceTo(lastCell(), 0);
-    expect(listed(s)).not.toContain('Royal jelly');
-    expect(listed(s)).not.toContain('Bounty');
-    const fell = advance(s, 1, 'breather');
-    expect(grimoireEntries(fell).filter((e) => e.concept === 'Royal jelly' || e.concept === 'Bounty')).toEqual([
-      { concept: 'Royal jelly', seen: false },
-      { concept: 'Bounty', seen: false },
-    ]);
+    expect(page(s)).toEqual([]);
+    expect(page(advance(s, 1, 'breather'))).toEqual([{ concept: 'The crossroads', seen: false }]);
   });
 });

@@ -137,6 +137,8 @@ const ALLOWED = ['stonesMade', "'Qi'", '12.5Qi'];
  * everywhere else; these may write it in the singular alone.
  */
 const NAMES_STONE = new Set([
+  'src/ui/grimoireWords.ts',
+  'src/ui/hollowWords.ts',
   'src/engine/classes.ts',
   'src/engine/formation.ts',
   'src/engine/formation.test.ts',

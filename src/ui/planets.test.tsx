@@ -127,9 +127,9 @@ describe('the return report (spec 07, UI)', () => {
   });
 });
 
-describe('the Grimoire’s Planet level (spec 07, UI)', () => {
-  /** The Grimoire's titles after a 25-minute session on ☽'s habit with `planetTime` credited before it, its report closed. */
-  const titlesAfter = (planetTime: GameState['planetTime']) => {
+describe('the Grimoire’s page of the planets (spec 07, UI)', () => {
+  /** The rows of the Grimoire's planets after a 25-minute session on ☽'s habit with `planetTime` credited before it, its report closed. */
+  const rowsAfter = (planetTime: GameState['planetTime']) => {
     const app = play(planetTime);
     app.host.dispatch({ type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 25, at: 0 });
     app.pass(25 * MIN);
@@ -138,14 +138,17 @@ describe('the Grimoire’s Planet level (spec 07, UI)', () => {
     app.draw();
     [...app.root.querySelectorAll('button')].find((b) => text(b) === 'Grimoire')!.click();
     app.draw();
-    return [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
+    [...app.root.querySelectorAll<HTMLButtonElement>('.grimoire-index button')].find((b) => text(b) === 'Planets and habits')!.click();
+    app.draw();
+    return [...app.root.querySelectorAll('.planet-table li')].map((li) => text(li));
   };
 
-  it('appears with the first level, after Habit', () => {
+  it('gives each planet’s level as it stands, and its building once met', () => {
     // 25 minutes reach no level: ☉'s first is at half an hour.
-    expect(titlesAfter({})).toContain('Habit');
-    expect(titlesAfter({})).not.toContain('Planet level');
-    const titles = titlesAfter({ Sun: SUN_3 - 2 * 60 });
-    expect(titles.indexOf('Planet level')).toBe(titles.indexOf('Habit') + 1);
+    expect(rowsAfter({})).toHaveLength(7);
+    expect(rowsAfter({})).toContain('☉Sunlevel 0Heart');
+    expect(rowsAfter({ Sun: SUN_3 - 2 * 60 })).toContain('☉Sunlevel 3Heart');
+    // Scouts are met on Samael.
+    expect(rowsAfter({})).toContain('☿Mercurylevel 0');
   });
 });

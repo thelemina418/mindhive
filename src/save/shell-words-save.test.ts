@@ -16,9 +16,9 @@ function asRaids<T extends { tally: { surges: number } }>(kept: T): unknown {
 
 describe('version 48 of the save: a shell’s raids are its surges (spec 10, The shells’ words; #532)', () => {
   const now = saved(50);
-  const s: GameState = { ...now, hive: { ...now.hive, tally: { ...now.hive.tally, surges: 7 } }, grimoire: { ...now.grimoire, seen: ['Wax', 'Surge', 'Husk'] } };
+  const s: GameState = { ...now, hive: { ...now.hive, tally: { ...now.hive.tally, surges: 7 } } };
 
-  it('keeps the count and the page read, and leaves all the rest as it was', () => {
+  it('keeps the count, and leaves all the rest as it was', () => {
     const from = s.session.from;
     const v47 = { ...s, hive: asRaids(s.hive), session: { ...s.session, ...(from ? { from: asRaids(from) } : {}) }, grimoire: { ...s.grimoire, seen: ['Wax', 'Raid', 'Husk'] } };
     expect(load(v47)).toEqual(s);

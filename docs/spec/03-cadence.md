@@ -135,10 +135,14 @@ Imported history (chunk 01) shows exactly as the rewrite's own.
 
 ## Grimoire
 
-- Voluntary entries of at most about 80 words, with one small diagram where it helps. An entry appears when its concept first appears in play. No popups, no tours; one quiet dot marks unseen entries.
-- Entries in this chunk: the Opening, Heart, Bee, Caste, Front, Stall, Deposit, Honey, Shell, Lilith, Focus session, Breather, Habit.
-- An entry whose thing the map draws shows its marks beside its words, each drawn by the map's own function with one line (#371). Cell and Demon (Elite until #454; each of the seven shells' demons has its own page and mark) have entries for the marks they carry, from the first screen.
-- Lilith's entry names her sphere in one line, `Averse to Malkuth`, and nothing more. No entry teaches the Tree: symbolism names things, it adds no system.
+*Redrawn by #677 (2026-12-30): a page for each idea in place of an entry for each glossary term, 75 of them by then.*
+
+- Voluntary: no popups, no tours; one quiet dot marks a page not yet read, and opening it reads it. A page is listed once what it explains has been met, and never leaves.
+- **Twelve pages, in four groups.** *Playing*: How it plays · The map · Bees and buildings · Orders. *Hollows*: Wax and unrest · Ground and demons · Pollen and abilities · Combs and Works. *Lasting*: Heroes · The crossroads · Planets and habits. *The story*: The hollows. A new game lists the four of Playing, and Ground and demons.
+- **A page** is a sentence; a drawing made of the map's own marks, with a numbered line to each part of it (or a small drawing beside each line, where the things don't stand together); and what to do. Its exact figures are folded under `The numbers`, and the marks its drawing leaves out under `More of its marks` (#371). Nothing on it names what isn't met.
+- **The hollows** has one hollow at a time, chosen by its sigil from those come to: its woodcut, its gate, its animal and, once it is freed, what it means here. It says plainly what Hekate never does (ADR 0042), for a player who would rather be told.
+- **A page is reached from the thing it tells of** (`About.tsx`): a caste's settings, a building's abilities, a Hero's sheet and the crossroads each lead to theirs, once the Grimoire is a screen.
+- The words are `grimoireWords.ts` and `hollowWords.ts`; the drawings `GrimoireFigures.tsx`, `grimoireBoard.tsx` and `GrimoireMarks.tsx`. Version 65 of the save forgets which of the old entries were read.
 
 ## Pace runner
 

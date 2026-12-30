@@ -27,7 +27,7 @@
  * itself to the pointing (`useRows`), so pointing at it rings the Heart, whose
  * they are.
  */
-import { buildingsHere, DEFAULT_ORDERS, groundPlaces, hasPollen, leverReadout, permits, priorityReadout, PRIORITIES, shellOf, waitsFor, type Action, type BuildingKind, type Caste, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
+import { buildingsHere, DEFAULT_ORDERS, groundPlaces, hasPollen, leverReadout, permits, priorityReadout, PRIORITIES, shellOf, waitsFor, type Action, type BuildingKind, type Caste, type Concept, type GameState, type Intent, type LeverReadout, type Priority, type TrainedCaste, type Want } from '../engine/engine';
 import { useSignal } from '@preact/signals';
 import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
@@ -36,6 +36,7 @@ import { HoneyMark } from './goodsArt';
 import { PollenMark } from './pollenArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
+import { About } from './About';
 import { Chevron, Upgrade } from './Upgrade';
 import { nextWords } from './nextWords';
 import { useRows } from './PanelRows';
@@ -56,6 +57,9 @@ interface Opened {
   readonly kind: BuildingKind;
   readonly what: 'caste' | 'abilities';
 }
+
+/** The page of the Grimoire that tells of each building's bees. */
+const TOLD_ON: Readonly<Record<BuildingKind, Concept>> = { heart: 'Bees and buildings', nursery: 'Bees and buildings', lodge: 'Bees and buildings', armoury: 'Bees and buildings', chandlery: 'Wax and unrest', shrine: 'Ground and demons', 'dance floor': 'Pollen and abilities' };
 
 const CASTE_MARK: Readonly<Record<Caste, Mark>> = { workers: 'worker', nurses: 'nurse', builders: 'builder', soldiers: 'soldier', chandlers: 'chandler', melissae: 'melissa', scouts: 'scout' };
 
@@ -183,6 +187,7 @@ function Lever({ s, honey, r, send, open, toggle }: { s: GameState; honey: Num; 
             {takesLine(r) !== null && <span>{takesLine(r)}</span>}
             {allLine(r) !== null && <span>{allLine(r)}</span>}
           </p>
+          {!inSession(s) && <About state={s} page={TOLD_ON[r.kind]} />}
         </div>
       )}
     </li>

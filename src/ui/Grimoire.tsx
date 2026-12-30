@@ -1,172 +1,135 @@
 /**
- * The Grimoire (spec 03, Grimoire; recovered from the game as built's): the
- * entries that have appeared in play, in sections, and the section opened
- * laid out as one page to scroll through, every entry of it at once (#407).
- * Voluntary: no popups, no tours, one quiet dot on each unread entry, on its
- * section and on the view's button; an entry is read the moment it is in
- * view on its section's page (`useReadOnSight`, #412). The words name things; none teaches the
- * Tree. On the sheet (ADR 0024; #371) the index is a column of its own, each
- * section's name over its entries, each a link to it on its section's page,
- * and on a phone a row of the sections' names; an entry on the page is its
- * title, its words and the marks the map draws for its thing (`GrimoireMarks`).
+ * The Grimoire (spec 03, Grimoire; #677): a dozen pages, one for each idea
+ * the game has, each listed once what it explains has been met. A page is a
+ * sentence, a drawing made of the map's own marks with a line to each part of
+ * it, and what to do; its exact figures and the rest of the map's marks are
+ * folded under it. Voluntary: no popups, no tours, one quiet dot on each page
+ * unread and on the view's button; a page is read as it is opened. The index
+ * is a column of its own, and on a phone a row held at the top.
  */
 import type { Signal } from '@preact/signals';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { CONCEPTS, grimoireEntries, showsWalls, type Action, type Concept, type GameState } from '../engine/engine';
-import { ENTRIES, MAP_PLATE, mapWords, type Page } from './grimoireEntries';
+import { grimoireEntries, type Action, type Concept, type GameState } from '../engine/engine';
+import { figureOf, linePictures } from './GrimoireFigures';
 import { Marks } from './GrimoireMarks';
-import { useReadOnSight } from './readOnSight';
+import { wordsOf, type WordedPage } from './grimoireWords';
+import { HollowPage } from './HollowPage';
+import { Rich } from './Rich';
 
-export { ENTRIES, MAP_PLATE, type Entry, type Page } from './grimoireEntries';
-
-/** The Opening's section: how the game works and the map's plate, before every caption. */
-export const OPENING_SECTION = 'How it works';
-
-/** The sections, in the Grimoire's order: each name and the concept it begins at. */
-const SECTIONS: readonly { readonly name: string; readonly from: Concept }[] = [
-  { name: OPENING_SECTION, from: 'Opening' },
-  { name: 'The hive', from: 'Heart' },
-  { name: 'Buildings', from: 'Building' },
-  { name: 'Push back', from: 'Wax' },
-  { name: 'Hollows', from: 'Shell' },
-  { name: 'The ladder', from: 'Ladder' },
-  { name: 'Focus', from: 'Focus session' },
+/** The index's groups, in the pages' order. */
+const GROUPS: readonly { readonly name: string; readonly pages: readonly Concept[] }[] = [
+  { name: 'Playing', pages: ['How it plays', 'The map', 'Bees and buildings', 'Orders'] },
+  { name: 'Hollows', pages: ['Wax and unrest', 'Ground and demons', 'Pollen and abilities', 'Combs and Works'] },
+  { name: 'Lasting', pages: ['Heroes', 'The crossroads', 'Planets and habits'] },
+  { name: 'The story', pages: ['The hollows'] },
 ];
-
-interface Listed {
-  readonly page: Page;
-  readonly seen: boolean;
-}
-
-interface Section {
-  readonly name: string;
-  readonly pages: readonly Listed[];
-}
-
-/** The section `concept` is in: the last whose first concept is at or before it in the Grimoire's order. */
-const sectionOf = (concept: Concept): string => SECTIONS.filter((g) => CONCEPTS.indexOf(g.from) <= CONCEPTS.indexOf(concept)).at(-1)!.name;
-
-/** The section a page is in: the map's plate is the Opening's. */
-export const sectionOfPage = (page: Page): string => (page === MAP_PLATE ? OPENING_SECTION : sectionOf(page));
-
-/** The appeared pages in their sections, in order: a section with no entry yet is not drawn, and leaves no gap. */
-function sectioned(state: GameState): readonly Section[] {
-  const sections: { name: string; pages: Listed[] }[] = [];
-  for (const e of grimoireEntries(state)) {
-    const name = sectionOf(e.concept);
-    if (sections.at(-1)?.name !== name) sections.push({ name, pages: [] });
-    sections.at(-1)!.pages.push({ page: e.concept, seen: e.seen });
-    // The map's plate, after the Opening: the UI's alone, so it carries no unseen dot.
-    if (e.concept === 'Opening') sections.at(-1)!.pages.push({ page: MAP_PLATE, seen: true });
-  }
-  return sections;
-}
-
-/** A page's element id, for the index's links and the page's headings. */
-const idOf = (page: Page) => `grimoire-${page.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}`;
-/** Scrolls `page`'s entry into view and takes focus to it, so a screen reader reads on from its title. */
-function reach(root: HTMLElement, page: Page) {
-  const el = root.querySelector<HTMLElement>(`#${idOf(page)}`);
-  el?.scrollIntoView?.({ block: 'start' });
-  el?.focus({ preventScroll: true });
-}
-const titleOf = (page: Page) => (page === MAP_PLATE ? MAP_PLATE : ENTRIES[page].title);
 
 export interface GrimoireProps {
   state: GameState;
-  /** The section opened, by name; none for the first: UI state, never saved. */
-  section: Signal<string | null>;
-  /** The entry linked to, scrolled into view and marked on its section's page; none when a section was opened by its name. UI state, never saved. Set it, with the view, to open the Grimoire at an entry. */
-  entry: Signal<Page | null>;
+  /** The page opened; none for the first. UI state, never saved. Set it, with the view, to open the Grimoire at a page. */
+  page: Signal<Concept | null>;
   dispatch: (action: Action) => void;
   now: () => number;
 }
 
-/**
- * The Grimoire view: its sections, and the opened one's page beside them,
- * every entry of it laid out to scroll through. An entry is read when it
- * comes into view: its dot goes from the page and the index at once, and
- * the section's and the view's button's go with the last unread entry.
- */
-export function Grimoire({ state, section, entry, dispatch, now }: GrimoireProps) {
-  const sections = sectioned(state);
-  const linked = entry.value !== null && sections.some((g) => g.pages.some((p) => p.page === entry.value)) ? entry.value : null;
-  const wanted = linked === null ? section.value : sectionOfPage(linked);
-  const open = sections.find((g) => g.name === wanted) ?? sections[0];
-  const unread = (open?.pages ?? []).filter((p) => !p.seen && p.page !== MAP_PLATE).map((p) => p.page as Concept);
-  const pageRef = useRef<HTMLDivElement>(null);
-  useReadOnSight(pageRef, unread, (concept) => dispatch({ type: 'readEntry', concept, at: now() }), `${open?.name}:${unread.join('|')}`);
-  const shownBefore = useRef<string | null>(null);
-  // A link to an entry scrolls it into view and takes focus to it; a section opened by its name starts at its head. The view's first drawing scrolls nowhere.
+export function Grimoire({ state, page, dispatch, now }: GrimoireProps) {
+  const listed = grimoireEntries(state);
+  const open = listed.find((e) => e.concept === page.value) ?? listed[0]!;
+  const root = useRef<HTMLDivElement>(null);
+  const index = useRef<HTMLElement>(null);
+  const before = useRef<Concept | null>(null);
+  // Read as it is opened.
   useLayoutEffect(() => {
-    const root = pageRef.current;
-    if (!root || !open) return;
-    const before = shownBefore.current;
-    shownBefore.current = open.name;
-    if (linked !== null) reach(root, linked);
-    else if (before !== null && before !== open.name) {
-      root.scrollTop = 0;
-      if (root.getBoundingClientRect().top < 0) root.scrollIntoView?.({ block: 'start' });
-    }
-  }, [linked, open?.name]);
-  if (!open) return null;
-  const toSection = (name: string) => {
-    entry.value = null;
-    section.value = name;
-  };
-  const toEntry = (page: Page) => {
-    // Linking the entry already marked scrolls to it again.
-    if (entry.value === page && pageRef.current) reach(pageRef.current, page);
-    entry.value = page;
-  };
-  const headingId = `grimoire-section-${idOf(open.pages[0]!.page)}`;
+    if (!open.seen) dispatch({ type: 'readEntry', concept: open.concept, at: now() });
+  }, [open.concept, open.seen]);
+  // On a phone the names stand in one row: the open one is brought into it.
+  useLayoutEffect(() => {
+    const row = index.current;
+    const name = row?.querySelector<HTMLElement>("[aria-current='page']");
+    if (row && name && row.scrollWidth > row.clientWidth) row.scrollLeft = name.offsetLeft - (row.clientWidth - name.offsetWidth) / 2;
+  }, [open.concept]);
+  // A page turned to starts at its head, and is read on from there. The view's first drawing moves nothing.
+  useLayoutEffect(() => {
+    const turned = before.current !== null && before.current !== open.concept;
+    before.current = open.concept;
+    if (!turned || !root.current) return;
+    root.current.scrollTop = 0;
+    if (root.current.getBoundingClientRect().top < 0) root.current.scrollIntoView?.({ block: 'start' });
+    root.current.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+  }, [open.concept]);
   return (
     <section class="grimoire" aria-label="Grimoire">
       <h2 class="visually-hidden">Grimoire</h2>
-      <nav class="grimoire-index" aria-label="Sections">
-        <ul class="grimoire-sections">
-          {sections.map((g) => {
-            const isOpen = g === open;
-            return (
-              <li key={g.name}>
-                <button type="button" class="grimoire-section-name" aria-current={isOpen ? 'page' : undefined} data-unseen={g.pages.some((p) => !p.seen) || undefined} onClick={() => toSection(g.name)}>
-                  {g.name}
-                </button>
-                <ul class="grimoire-list" aria-label={`In ${g.name}`} data-open={isOpen || undefined}>
-                  {g.pages.map(({ page, seen }) => (
-                    <li key={page}>
-                      <button type="button" aria-current={page === linked ? 'location' : undefined} data-unseen={!seen || undefined} onClick={() => toEntry(page)}>
-                        {titleOf(page)}
+      <nav class="grimoire-index" aria-label="Pages" ref={index}>
+        {GROUPS.map(({ name, pages }) => {
+          const here = listed.filter((e) => pages.includes(e.concept));
+          return (
+            here.length > 0 && (
+              <div key={name} class="grimoire-group">
+                <h3>{name}</h3>
+                <ul>
+                  {here.map(({ concept, seen }) => (
+                    <li key={concept}>
+                      <button type="button" aria-current={concept === open.concept ? 'page' : undefined} data-unseen={!seen || undefined} onClick={() => (page.value = concept)}>
+                        {concept}
                       </button>
                     </li>
                   ))}
                 </ul>
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+            )
+          );
+        })}
       </nav>
-      <div class="grimoire-page" ref={pageRef}>
-        <section class="grimoire-section" aria-labelledby={headingId} data-section={open.name}>
-          <h3 id={headingId} class="grimoire-section-title">
-            {open.name}
+      <div class="grimoire-page" ref={root}>
+        <article aria-labelledby="grimoire-title" data-page={open.concept}>
+          <h3 id="grimoire-title" tabIndex={-1}>
+            {open.concept}
           </h3>
-          {open.pages.map(({ page, seen }) => {
-            const shown = page === MAP_PLATE ? { title: MAP_PLATE, body: mapWords(showsWalls(state)) } : ENTRIES[page];
-            return (
-              <article key={page} id={idOf(page)} class="grimoire-entry" tabIndex={-1} aria-label={shown.title} data-page={page} data-marked={page === linked || undefined} data-unseen={!seen || undefined}>
-                <h4>{shown.title}</h4>
-                <div class="entry-words">
-                  {shown.body.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
-                <Marks page={page} state={state} />
-              </article>
-            );
-          })}
-        </section>
+          {open.concept === 'The hollows' ? <HollowPage state={state} /> : <Worded page={open.concept} state={state} />}
+        </article>
       </div>
     </section>
+  );
+}
+
+/** A page's sentence, its drawing and the lines on it, what to do, and what is folded away. */
+function Worded({ page, state }: { page: WordedPage; state: GameState }) {
+  const { lede, key, todo, numbers } = wordsOf(page, state);
+  const figure = figureOf(page, state);
+  const pictures = linePictures(page, state);
+  // The planets' table has no numbers on it, so its lines have none either.
+  const numbered = figure !== null && page !== 'Planets and habits';
+  return (
+    <>
+      <p class="lede">{lede}</p>
+      <div class="grimoire-shown" data-beside={page === 'Planets and habits' || undefined}>
+      {figure !== null && <div class="grimoire-figure">{figure}</div>}
+      <ul class="grimoire-key" data-numbered={numbered || undefined} data-pictures={pictures.length > 0 ? (page === 'How it plays' ? 'wide' : 'beside') : undefined}>
+        {key.map((line, i) => (
+          <li key={line}>
+            {numbered && <span class="key-number">{i + 1}</span>}
+            {pictures[i] !== undefined && <span class="key-picture">{pictures[i]}</span>}
+            <span>
+              <Rich>{line}</Rich>
+            </span>
+          </li>
+        ))}
+      </ul>
+      </div>
+      <p class="grimoire-todo">
+        <b>What to do.</b> <Rich>{todo}</Rich>
+      </p>
+      {/* Keyed, so a fold opened on one page isn't open on the next. */}
+      <details key={`${page} numbers`} class="grimoire-fold">
+        <summary>The numbers</summary>
+        <ul>
+          {numbers.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </details>
+      <Marks key={`${page} marks`} page={page} state={state} />
+    </>
   );
 }

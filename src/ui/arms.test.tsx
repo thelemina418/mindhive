@@ -2,11 +2,13 @@
 import { signal } from '@preact/signals';
 import { render } from 'preact';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CLASSES, classOf, fullShellHold, grimoireEntries, heartOf, isOpen, leverReadout, magics, neighbours, shellById, shellOf, strikePlanOf, strikes, TUNING, type GameState, type ShellId } from '../engine/engine';
+import { CLASSES, classOf, fullShellHold, heartOf, isOpen, leverReadout, magics, neighbours, shellById, shellOf, strikePlanOf, strikes, TUNING, type GameState, type ShellId } from '../engine/engine';
 import { acted } from '../engine/cadence.test-helper';
 import { alsoHeld, broodOf, raised, trained } from '../engine/ground.test-helper';
 import { D } from '../engine/num';
+import { linePictures } from './GrimoireFigures';
 import { Marks } from './GrimoireMarks';
+import { wordsOf } from './grimoireWords';
 import { inspection, inspectorLines } from './inspect';
 import { ringsOf, readMap, spoken } from './mapReading';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
@@ -14,8 +16,6 @@ import { PlannedPlanet } from './PlannedPlanet';
 import { cellsOf, rowsOn } from './pointing';
 import { motionOf, workOf } from './work';
 
-/** The Grimoire's pages listed. */
-const listedPages = (s: GameState): string[] => grimoireEntries(s).map((e) => e.concept);
 
 /** The planner's lines for the Moon, on `shell` with `hours` of it practised. */
 const planned = (state: GameState, hours: number): string => {
@@ -125,21 +125,25 @@ describe('the shell’s classes of ground on the map', () => {
     expect(textOf(app.root.querySelector('.inspector-ground'))).toBe('Veiled · blocks 90% of strike, none of magic');
   });
 
-  it('are explained in the Grimoire once met: a mark and what it turns for each class, and on the Shrine’s page the crescent, magic’s dashes and a cell worn open', () => {
-    const pageOf = (page: 'Class' | 'Shrine', s: GameState) => {
+  it('are explained in the Grimoire once met: a drawing and what it stops for each class but plain, and the marks of magic folded under them', () => {
+    const lines = (s: GameState) => {
       const el = document.createElement('div');
-      render(<Marks page={page} state={s} />, el);
-      return el;
+      render(<>{linePictures('Ground and demons', s)}</>, el);
+      return { el, key: wordsOf('Ground and demons', s).key };
     };
-    for (const shell of ['propylaia', 'lilith'] as ShellId[]) expect(listedPages(opened(shell)), shell).not.toContain('Class');
+    for (const shell of ['propylaia', 'lilith'] as ShellId[]) expect(lines(opened(shell)).el.querySelector('[data-grain]'), shell).toBeNull();
     const s = opened('gamaliel');
-    expect(listedPages(s)).toEqual(expect.arrayContaining(['Class', 'Shrine']));
-    expect([...pageOf('Class', s).querySelectorAll('.entry-mark .name')].map(textOf)).toEqual(CLASSES.map((c) => c[0]!.toUpperCase() + c.slice(1)));
-    expect([...pageOf('Class', s).querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain'))).toEqual(CLASSES.filter((c) => c !== 'plain'));
-    // No two classes are drawn alike.
-    expect(new Set([...pageOf('Class', s).querySelectorAll('.entry-mark svg')].map((g) => g.innerHTML)).size).toBe(CLASSES.length);
-    for (const mark of ['.bee.melissa', '.rings', '.opened']) expect(pageOf('Shrine', s).querySelector(mark), mark).not.toBeNull();
+    const { el, key } = lines(s);
+    const told = CLASSES.filter((c) => c !== 'plain');
+    expect([...el.querySelectorAll('[data-grain]')].map((g) => g.getAttribute('data-grain')).sort()).toEqual([...told].sort());
+    for (const c of told) expect(key.join(' ')).toContain(`**${c[0]!.toUpperCase()}${c.slice(1)}** stops`);
+    // No two classes are drawn alike, and each line has its drawing.
+    expect(new Set([...el.querySelectorAll('svg')].map((g) => g.innerHTML)).size).toBe(key.length);
+    const marks = document.createElement('div');
+    render(<Marks page="Ground and demons" state={s} />, marks);
+    expect(marks.querySelector('.opened')).not.toBeNull();
   });
+
 });
 
 describe('magic on a cell of the shell’s', () => {

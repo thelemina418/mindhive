@@ -33,11 +33,10 @@ describe('version 23 of the save: the aim (ADR 0025)', () => {
     for (const push of ['wide', 'deposits', 'heart']) expect(load(v22(marked, push)), push).toEqual(begunAgain(marked));
   });
 
-  it('keeps the Grimoire’s entry read under its new name', () => {
+  it('opens with the Grimoire’s entry read under its old name, which version 65 forgets with the rest', () => {
     const state = saved(50);
-    const read = acted(state, { type: 'readEntry', concept: 'Aim', at: state.clock! });
-    expect(read.grimoire.seen).toContain('Aim');
-    expect(load(v22(read, 'wide')).grimoire.seen).toEqual(read.grimoire.seen);
+    const read = { ...state, grimoire: { ...state.grimoire, seen: ['Aim'] } } as unknown as GameState;
+    expect(load(v22(read, 'wide')).grimoire.seen).toEqual([]);
   });
 
   it('round-trips each aim, and refuses an aim that is none of the four or the old name', () => {

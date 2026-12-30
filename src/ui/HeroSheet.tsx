@@ -21,6 +21,7 @@ import {
   abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
+import { About } from './About';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { Emblem, PortraitMark } from './heroArt';
 import { RenownAmount, RenownMark } from './goodsArt';
@@ -141,6 +142,7 @@ function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: Her
               <p class="hero-story">{HERO_STORIES[hero]}</p>
               <p class="hero-passive">{PASSIVE_LINES[hero]}.</p>
               {won && <p class="hero-item">{earns(s, hero)}</p>}
+              <About state={s} page="Heroes" onGo={close} />
             </>
           ) : chosen === 'slot' ? (
             <>

@@ -10,6 +10,7 @@
  */
 import { gte } from '../engine/num';
 import { offerOf, permits, TUNING, type BuildingKind, type GameState, type Intent, type OfferReadout } from '../engine/engine';
+import { About } from './About';
 import { ABILITY_LINE, ABILITY_NAME } from './abilityWords';
 import { KindMark } from './buildArt';
 import { Sign } from './mapArt';
@@ -100,6 +101,7 @@ export function AbilityPair({ s, kind, send }: { s: GameState; kind: BuildingKin
           </button>
         );
       })}
+      {!inSession(s) && <About state={s} page="Pollen and abilities" />}
     </div>
   );
 }

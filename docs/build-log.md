@@ -8563,3 +8563,15 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Checked** by playing new games out in the engine: a player who raises things meets the stall at the third tending, one who raises nothing at the fourth, and each is shown the card while an Armoury raised would help.
 
 **Looked at** at 320, 390, 768, 1280 and 1920 wide.
+
+## The Grimoire as twelve drawn pages (#677, 2026-12-30)
+
+**Found**: the author: "grimoire is text overload". It had 75 entries, one for each glossary term, and nothing on the hive screen led to it.
+
+**Built**: twelve pages, one for each idea, five of them there from the first (spec 03, Grimoire). A page is a sentence, one drawing made of the map's own marks with a numbered line to each part, and what to do; the figures and the rest of the marks are folded. The story has a page of its own: each hollow's woodcut, its animal, its gate, and what it means once it is freed. A caste's settings, a building's abilities, a Hero's sheet and the crossroads each have a way to their page.
+
+**Changed**: a page is read as it is opened, in place of an entry read as it scrolled into view. Version 65 of the save forgets which entries were read, since none of the pages has been, and keeps only the two flags of what the state can't say was met: a deposit held, a beeline drawn. An entry for every shell, planet level, stall and swarm is gone with the rest; what they said that a player needs is a line of a page.
+
+**Checked** the animals' lines against what each is known to do, as the story's were. The words of a page stay short by a test: 20 words for its sentence, 27 for a line, 45 for what to do, and no multiplier or percentage outside the fold.
+
+**Looked at** at 320, 390, 768, 1280 and 1920 wide.

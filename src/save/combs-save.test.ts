@@ -36,7 +36,7 @@ describe('combs in the save (spec 04, Combs)', () => {
   it('loads a version 25 save, whose combs were buildings, its attempt begun again by version 37 and the cut entry dropped', () => {
     const state = tended();
     const loaded = createSaveStore(fakeStorage({ [KEY]: v25(state) })).load()!;
-    expect(loaded).toEqual({ ...begunAgain(state), grimoire: { ...state.grimoire, seen: ['Heart'] } });
+    expect(loaded).toEqual({ ...begunAgain(state), grimoire: { ...state.grimoire, seen: [] } });
     expect(loaded.combs).toEqual({});
   });
 

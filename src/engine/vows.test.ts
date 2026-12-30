@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, demonAt, demonReadings, demonsOf, depthOf, fullShellHold, grimoireEntries, heartOf, ladderReadout, neighbours, permits, shellAt, shellById, shellOf, shellRecoveryOn, showsVows, TUNING, unrest, unrestReadout, vowedShell, vowReadout, type Defeat, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, demonAt, demonReadings, demonsOf, depthOf, fullShellHold, heartOf, ladderReadout, neighbours, permits, shellAt, shellById, shellOf, shellRecoveryOn, showsVows, TUNING, unrest, unrestReadout, vowedShell, vowReadout, type Defeat, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { fallAndSwarm } from './climb.test-helper';
 import { lastCell, lastHeart } from './ground.test-helper';
@@ -101,11 +101,6 @@ describe('the vow offered (spec 09, Made exact: one vow; #623)', () => {
       [6, 'returns', null, 960, 'later'],
     ]);
     expect([r.quiet, vowReadout(acted(kept(firstFall(), 0, 'propylaia'), { type: 'mark', shell: 'propylaia', at: AT })).quiet]).toEqual([false, true]);
-  });
-
-  it('brings the Grimoire’s Vow with the first shell fallen', () => {
-    const has = (s: GameState) => grimoireEntries(s).some((e) => e.concept === 'Vow');
-    expect([has(lastCell()), has(firstFall())]).toEqual([false, true]);
   });
 });
 

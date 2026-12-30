@@ -52,12 +52,13 @@ describe('version 38 of the save: cells without end, and the builders’ priorit
     }
   });
 
-  it('sets the priority to the deposits, and forgets the entry on warmth and no other', () => {
+  it('sets the priority to the deposits, and opens with the entry on warmth read', () => {
     const loaded = load()!;
     // The queue is emptied at version 44. The walls to keep go at version 39, with the chandlers wanted that lay them (`wax-save.test.ts`).
     const { keep: _, ...orders } = before.orders;
     expect(loaded.orders).toEqual({ ...orders, limit: null, priority: 'deposits', queue: [], wants: { ...orders.wants, chandlers: 'all', melissae: 'all', scouts: 'all' } });
-    expect(loaded.grimoire).toEqual({ ...before.grimoire, seen: (before.grimoire.seen as string[]).filter((c) => c !== 'Warmth') });
+    // Version 65 forgets the entries read, and every flag but these two.
+    expect(loaded.grimoire).toEqual({ seen: [], flagged: ['Deposit', 'Beeline'] });
   });
 
   it('keeps all the rest: the ground, the bees, the buildings, the combs and the session, but for the wax, her husks and their counts, which version 39 makes anew', () => {

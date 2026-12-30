@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTo, goal, returnReport, grimoireEntries, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, mayMark, neighbours, nextUp, shellAt, shellById, shellReadout, TUNING, type GameState, type ShellId } from './engine';
+import { advanceTo, goal, returnReport, heartOf, HEART, highestNumberedOpen, initialState, isShellId, layOut, ladderReadout, mayMark, neighbours, nextUp, shellAt, shellById, shellReadout, TUNING, type ShellId } from './engine';
 import { depthOf, fullShellHold } from './map';
 import { formationAt, placeSeed } from './numbered-formation';
 import { acted } from './cadence.test-helper';
@@ -81,12 +81,6 @@ describe('the numbered shells (spec 08, Numbered shells)', () => {
     const s = acted(advanceTo(climbedTo(11), 0), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const fell = acted(advanceTo(s, 2 * MIN), { type: 'endFocus', at: 2 * MIN });
     expect(returnReport(fell)[0]).toEqual({ kind: 'falls', name: 'Hollow 11 banished', value: '1 min in', detail: null });
-  });
-
-  it('shows the Numbered shells entry in the Grimoire from Hollow 11’s opening', () => {
-    const concepts = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(concepts(climbedTo(10))).not.toContain('Numbered shells');
-    expect(concepts(fallAndSwarm(climbedTo(10)))).toContain('Numbered shells');
   });
 
   it('draws every named shell and one numbered cell showing the highest open far up the ladder, stepping down to any defeated, while any open shell may be marked', () => {

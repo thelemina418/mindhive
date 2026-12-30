@@ -20,6 +20,7 @@
  */
 import { useSignal } from '@preact/signals';
 import { fallen, planningSecond, shellById, shellOf, shellReadout, swarmsTo, toHeart, type Action, type GameState, type HeroId } from '../engine/engine';
+import { About } from './About';
 import { CrossroadsCard } from './Card';
 import { CellEmblem } from './CellEmblem';
 import { HeroPick } from './HeroPick';
@@ -109,6 +110,7 @@ function Road({ state: s, send, second }: { state: GameState; send: ReturnType<t
           <b>The Oak</b> <span>{second ? 'choose where it begins' : 'choose the next hollow'}</span>
         </span>
       </button>
+      <About state={s} page="The crossroads" />
       {open.value && <TreeSheet state={s} send={send} onClose={() => (open.value = false)} />}
     </section>
   );

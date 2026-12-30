@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, aimInEffect, apply, beelineInEffect, aimReadout, beelineNext, beelineReadout, depthOf, grimoireEntries, initialState, neighbours, permits, shellById, shortestBeeline, strikeOrder, strikes, type Cell, type GameState } from './engine';
+import { advance, advanceTo, aimInEffect, apply, beelineInEffect, aimReadout, beelineNext, beelineReadout, depthOf, initialState, neighbours, permits, shellById, shortestBeeline, strikeOrder, strikes, type Cell, type GameState } from './engine';
 import { D } from './num';
 import { acted, focusing, habited } from './cadence.test-helper';
 import { army, crafted, LILITH } from './ground.test-helper';
@@ -151,13 +151,13 @@ describe('the beeline in play (spec 04, The beeline)', () => {
   });
 });
 
-const listed = (s: GameState): boolean => grimoireEntries(s).some((e) => e.concept === 'Beeline');
+const flagged = (s: GameState): boolean => s.grimoire.flagged.includes('Beeline');
 
-describe('the Grimoire’s Beeline entry', () => {
-  it('appears once a beeline is first drawn, and stays once it is cleared', () => {
-    expect(listed(habited())).toBe(false);
+describe('the Grimoire’s flag of the beeline', () => {
+  it('is set once a beeline is first drawn, and stays once it is cleared', () => {
+    expect(flagged(habited())).toBe(false);
     const drawn = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 });
-    expect(listed(drawn)).toBe(true);
-    expect(listed(advance(acted(drawn, { type: 'setBeeline', beeline: null, at: 0 }), 60, 'focus'))).toBe(true);
+    expect(flagged(drawn)).toBe(true);
+    expect(flagged(advance(acted(drawn, { type: 'setBeeline', beeline: null, at: 0 }), 60, 'focus'))).toBe(true);
   });
 });

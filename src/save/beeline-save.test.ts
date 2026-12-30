@@ -19,7 +19,7 @@ const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: t
 
 describe('version 34 of the save: the beeline in place of the rally marker (spec 04, The beeline; #455)', () => {
   it('reads a rally marker aimed at as a beeline of that one cell, drawn over wide, which version 37 clears with the attempt', () => {
-    const state = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 }, { type: 'readEntry', concept: 'Beeline', at: 0 });
+    const state = acted(habited(), { type: 'setBeeline', beeline: ['2,0'], at: 0 });
     expect(state.orders).toMatchObject({ aim: 'beeline', beeline: { cells: ['2,0'], was: 'wide' } });
     expect(load(v33(state, '2,0'))).toEqual(begunAgain(state));
     expect(load(v33(state, '2,0')).orders).toMatchObject({ aim: 'wide', beeline: null });

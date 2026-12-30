@@ -108,7 +108,7 @@ export { seeOpening, showsOpening } from './opening';
 export { hallOwed, mayReread, metIn, STORIES, storyOwed, type StoryId } from './story';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { beganAgainLines, showsBeganAgain } from './began-again';
-export { byLaterShell, shellOfConcept, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
+export { CONCEPTS, FLAGGED, grimoireEntries, hasPage, hasUnseen, metMagic, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry } from './grimoire';
 
 /**
  * Applies one action. An action that changes nothing returns the very same

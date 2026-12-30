@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, cardShown, goal, hallOwed, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
+import { between, cardShown, goal, hallOwed, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type Concept, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -21,7 +21,8 @@ import { Reports } from './ReturnReport';
 import { Opening, Told } from './Story';
 import { Carried } from './Carried';
 import { BegunAgain } from './BegunAgain';
-import { Grimoire, type Page } from './Grimoire';
+import { Grimoire } from './Grimoire';
+import { ToPage } from './About';
 import { Column } from './Column';
 import { BeeMark, HoneyMark } from './goodsArt';
 import { Jelly } from './Jelly';
@@ -91,9 +92,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   writeNumbers(s.numbers);
   // The Begin focus sheet's draft while it is open: UI state, never saved.
   const begin = useSignal<BeginDraft | null>(null);
-  // The Grimoire's section opened and the entry linked to: UI state, never saved.
-  const grimoireSection = useSignal<string | null>(null);
-  const entry = useSignal<Page | null>(null);
+  // The Grimoire's page opened: UI state, never saved.
+  const page = useSignal<Concept | null>(null);
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
@@ -193,6 +193,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
     held.value = null;
     selected.value = cell;
   };
+  const toPage = (to: Concept) => {
+    page.value = to;
+    view.value = 'grimoire';
+  };
   // The totals run on between the hive's steps while it plays (#528): one step is played ahead, once a step.
   const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
   const run = between(s, ahead);
@@ -225,7 +229,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The card reads a Work instead: the one in hand, else the one the rail points at.
   const workShown = inHand?.kind ?? workRead.value;
   return (
-    // The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages.
+    // What has a page of the Grimoire leads to it, once the Grimoire is a screen (`About`).
+    <ToPage.Provider value={almanac ? toPage : null}>
+    {/* The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages. */}
     <div class="screen" data-frame={onHive || undefined} data-stage={stage} data-next={screen === 'hive' && card !== null ? card : undefined}>
       <header class="top">
         <div class="standing">
@@ -295,9 +301,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       </header>
       {screen === 'grimoire' ? (
-        <>
-          <Grimoire state={s} section={grimoireSection} entry={entry} dispatch={dispatch} now={now} />
-        </>
+        <Grimoire state={s} page={page} dispatch={dispatch} now={now} />
       ) : screen === 'almanac' ? (
         <section class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
@@ -387,5 +391,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       {passage}
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
+    </ToPage.Provider>
   );
 }

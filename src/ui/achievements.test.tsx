@@ -30,7 +30,6 @@ const text = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g
 const buttonNamed = (root: Element, name: string) =>
   [...root.querySelectorAll('button')].find((b) => text(b) === name || b.getAttribute('aria-label') === name) as HTMLButtonElement | undefined;
 const reportLines = (root: Element) => [...root.querySelectorAll('.report-line')].map((p) => text(p));
-const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
 
 /** `start` falling in the first second of a 10-minute session on h1, ended: its report up, drawn in a fake browser. */
 async function fallFrom(start: GameState) {
@@ -77,7 +76,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     // Galleria's power is Regnum, held since its first fall (#648).
     expect(text(app.root.querySelector('.crossroads-shell .power-of'))).toBe('Acorn activeEach new hive starts with 1 extra cell.');
     await app.click('Grimoire');
-    expect(titles(app.root)).not.toContain('Achievement');
+    expect(text(app.root.querySelector('.grimoire'))).not.toMatch(/Achievement/);
     expect(inspectorLines(initialState(), HEART).join(' ')).not.toMatch(/Achievement/);
   });
 
@@ -126,10 +125,11 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(inspectorLines(app.tab.state.value, HEART).join(' ')).not.toMatch(/Achievement|Votum/);
   });
 
-  it('opens the Grimoire’s Achievement entry from the first held', async () => {
+  it('tells of achievements on the Grimoire’s page of the crossroads', async () => {
     const app = await fallFrom(underAVow());
     await app.click('Tend');
     await app.click('Grimoire');
-    expect(titles(app.root)).toContain('Achievement');
+    await app.click('The crossroads');
+    expect(text(app.root.querySelector('.grimoire-page'))).toContain('An achievement adds a little to one rate, for good.');
   });
 });

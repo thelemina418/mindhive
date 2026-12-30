@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, returnReport, grimoireEntries, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { advance, advanceTo, goal, returnReport, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
 import { army, builtUp, crafted, oneMoreOnShell } from './ground.test-helper';
@@ -24,12 +24,8 @@ describe('Choronzon and the supernal shells (spec 08)', () => {
     for (const [from, to] of steps) {
       const b = fallAndSwarm(climbedTo(from));
       expect(b.ladder.shell, from).toBe(to);
-      // The entry's id is the name the shell had first (#598), as its own id still is.
-      const concept = `${to[0]!.toUpperCase()}${to.slice(1)}`;
       expect(goal(b)).toBe(`Banish ${shellById(to).name}`);
       expect(ladderReadout(b).map((l) => l.name)).toContain(shellById(to).name);
-      expect(grimoireEntries(b).map((e) => e.concept)).toContain(concept);
-      expect(grimoireEntries(climbedTo(from)).map((e) => e.concept)).not.toContain(concept);
     }
     // Thaumiel is the last named shell: after its fall the ladder goes on, to Shell 11 (numbered.test.ts).
     expect(fallAndSwarm(climbedTo('thaumiel')).ladder.shell).toBe('shell-11');

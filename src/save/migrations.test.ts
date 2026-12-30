@@ -138,18 +138,25 @@ describe('version 6 of the save: the Grimoire', () => {
     expect(createSaveStore(fakeStorage({ [KEY]: v5(played) })).load()).toEqual(begunAgainUnsheeted({ ...played, grimoire: { seen: [], flagged: [] } }));
   });
 
-  it('round-trips the entries read and the concepts flagged exactly', () => {
-    const state = { ...played, grimoire: { seen: ['Heart', 'Stall'], flagged: ['Stall'] } } as const;
+  it('round-trips the pages read and the things flagged exactly', () => {
+    const state = { ...played, grimoire: { seen: ['The map', 'Orders'], flagged: ['Deposit'] } } as const;
     const text = createSaveStore(fakeStorage()).exportText(state);
     expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: true, state });
   });
 
   it('refuses a Grimoire of the wrong shape', () => {
-    const wrong = [{ seen: ['Tree'], flagged: [] }, { seen: [], flagged: ['Heart'] }, { seen: 'Heart', flagged: [] }, { seen: [] }];
+    const wrong = [{ seen: ['Tree'], flagged: [] }, { seen: [], flagged: ['Heart'] }, { seen: 'The map', flagged: [] }, { seen: [] }];
     for (const grimoire of wrong) {
       const text = now({ ...played, grimoire });
       expect(createSaveStore(fakeStorage()).importText(text)).toEqual({ ok: false, refusal: 'unreadable' });
     }
+  });
+});
+
+describe('version 65 of the save: the Grimoire’s pages (#677)', () => {
+  it('begins them unread, and keeps the flags of what the state can’t say has been met', () => {
+    const v64 = JSON.stringify({ format: 'hive', version: 64, revision: 1, savedAt: 0, state: encode({ ...played, grimoire: { seen: ['Heart', 'Stall'], flagged: ['Stall', 'Deposit', 'Swarm', 'Beeline'] } } as unknown as GameState) });
+    expect(createSaveStore(fakeStorage({ [KEY]: v64 })).load()).toEqual({ ...played, grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] } });
   });
 });
 
