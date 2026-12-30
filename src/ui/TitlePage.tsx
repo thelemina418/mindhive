@@ -25,7 +25,7 @@ export function TitlePage({ onBegin, onRestore }: TitlePageProps) {
     setRefused(result === true ? null : result);
   };
   return (
-    <section class="story" aria-label="Title page">
+    <main class="story" aria-label="Title page">
       <div class="plates title-page">
         <img class="plate-art" src={art} alt="A bee in a cell of comb, twelve small cells threaded round it, in rays of light." width={480} height={600} />
         <div class="plate-side">
@@ -57,6 +57,6 @@ export function TitlePage({ onBegin, onRestore }: TitlePageProps) {
           </p>
         </div>
       </div>
-    </section>
+    </main>
   );
 }

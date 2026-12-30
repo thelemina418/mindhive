@@ -58,6 +58,7 @@ import { CellMarks } from './CellMarks';
 import { BuerWheel } from './BuerWheel';
 import { WorkGround, WorkShape } from './workArt';
 import { flourish, type Flourishes } from './flourish';
+import { drawn, motionOf } from './frames';
 import { BeelineLine, ChangeRing, Focused, PencilRing } from './frontArt';
 import { span } from './format';
 import { centre, centreOf, R } from './geometry';
@@ -137,6 +138,9 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   if (hatchNow) hatchRef.current = hatchNow.memo;
   const flourishRef = useRef<Flourishes | null>(null);
   const flourishes = (flourishRef.current = flourish(flourishRef.current, state, now));
+  // How soon it is to be drawn again; with the map gone, nothing on it moves.
+  drawn.motion = motionOf(swarm, flourishes.running.length);
+  useEffect(() => () => void (drawn.motion = 'still'), []);
   const shell = shellOf(state);
   const look = lookOf(shell);
   const heart = heartOf(shell);

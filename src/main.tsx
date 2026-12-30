@@ -4,6 +4,7 @@ import { App, type View } from './ui/App';
 import { Elsewhere } from './ui/Elsewhere';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
+import { drawn, drawsNow } from './ui/frames';
 import { askToKeep } from './ui/keeper';
 import { keepGame } from './ui/offline';
 import { initialState, newGame, toSeed, type GameState } from './engine/engine';
@@ -89,8 +90,12 @@ const host = createTab({ storage: localStorage, claims: browserClaims(), page: {
 const view = signal<View>('hive');
 // The cell clicked into the Inspector.
 const selected = signal<string | null>(null);
-const loop = () => {
-  host.frame(now());
+let last = 0;
+const loop = (at: number) => {
+  if (drawsNow(at - last, drawn.motion, host.state.value.session.mode === 'tending')) {
+    last = at;
+    host.frame(now());
+  }
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);

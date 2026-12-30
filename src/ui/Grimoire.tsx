@@ -58,7 +58,7 @@ export function Grimoire({ state, page, dispatch, now }: GrimoireProps) {
     root.current.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
   }, [open.concept]);
   return (
-    <section class="grimoire" aria-label="Grimoire">
+    <main class="grimoire" aria-label="Grimoire">
       <h2 class="visually-hidden">Grimoire</h2>
       <nav class="grimoire-index" aria-label="Pages" ref={index}>
         {GROUPS.map(({ name, pages }) => {
@@ -89,7 +89,7 @@ export function Grimoire({ state, page, dispatch, now }: GrimoireProps) {
           {open.concept === 'The hollows' ? <HollowPage state={state} /> : <Worded page={open.concept} state={state} />}
         </article>
       </div>
-    </section>
+    </main>
   );
 }
 

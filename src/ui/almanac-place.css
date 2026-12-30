@@ -92,7 +92,7 @@
   line-height: 1.25rem;
   text-align: left;
   font-variant-numeric: tabular-nums lining-nums;
-  color: var(--faint);
+  color: var(--soft);
 }
 
 /* A day that can be opened. */

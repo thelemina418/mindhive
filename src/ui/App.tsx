@@ -234,6 +234,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
     {/* The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages. */}
     <div class="screen" data-frame={onHive || undefined} data-stage={stage} data-next={screen === 'hive' && card !== null ? card : undefined}>
       <header class="top">
+        <h1 class="visually-hidden">Mindhive</h1>
         <div class="standing">
           {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
           <div class="ledgers">
@@ -303,10 +304,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       {screen === 'grimoire' ? (
         <Grimoire state={s} page={page} dispatch={dispatch} now={now} />
       ) : screen === 'almanac' ? (
-        <section class="almanac" aria-label="Almanac">
+        <main class="almanac" aria-label="Almanac">
           <h2 class="visually-hidden">Almanac</h2>
           <AlmanacView state={s} dispatch={dispatch} now={now} localDay={localDayKey} />
-        </section>
+        </main>
       ) : (
         // The hive screen's frame (#301, #368): the map at the left with the Inspector's block in the band under it, the column its fixed width at the right.
         <div class="frame" data-view={screen}>
