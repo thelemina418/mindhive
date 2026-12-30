@@ -25,6 +25,9 @@ const PROFILE = 'M-16 -10C-6 -17 10 -20 22 -14C34 -8 43 -3 45 3C46 8 38 11 26 12
 const ABOVE = 'M-16 -9C-6 -17 10 -18 24 -10C38 -5 43 -3 43 0C43 3 38 5 24 10C10 18 -6 17 -16 9Z';
 const TONGUE = stroke('M44 5C52 5 56 2 60 -1M55 3C58 5 61 6 64 6', 2.2);
 
+/** How much of a scale's room is paper in the snake's first skin; each it grows after is lighter. */
+const FIRST_SKIN = 0.5;
+
 export interface Shape {
   /** Half its width where it is widest, and at the neck. */
   readonly widest: number;
@@ -40,10 +43,12 @@ export interface Shape {
   readonly as?: 'above' | 'asleep' | 'tasting';
   /** Hekate on its brow, and her size beside its head's. */
   readonly she?: number;
+  /** How light its skin has grown: how much of each scale's room is paper. */
+  readonly skin?: number;
 }
 
 /** The whole snake along `line`, tail first: head and body one shape, with one rim round both. It looks to the right. Hekate, where she is on it, stands behind its eye and hides none of its face. */
-export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, she }: Shape): string {
+export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, she, skin = FIRST_SKIN }: Shape): string {
   const [to, from] = [line.at(-1)!, line.at(-4)!];
   const way = turn ?? (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
   const shape = as === 'above' ? ABOVE : PROFILE;
@@ -56,7 +61,7 @@ export function snake(line: readonly Point[], { widest, neck, step, rim, rows, h
     at(rimmed(shape, rim / head)) +
     block(r.outline, 1.5) +
     at(block(shape, 1.5 / head)) +
-    cut(scales(r, step, rows ?? [-0.6, 0, 0.6], 0.5, 0.05)) +
+    cut(scales(r, step, rows ?? [-0.6, 0, 0.6], skin, 0.05)) +
     at(look + (she === undefined ? '' : placed(flying(), [1 + 0.35 * way * she, -17 - 44 * she], -way * 0.6, she)))
   );
 }
@@ -72,30 +77,30 @@ type Coil = (typeof COILS)[number];
 const halfTurn = ([y, rx, ry]: Coil, from: number, to: number): Point[] => Array.from({ length: 61 }, (_, i) => [240 + rx * Math.cos(mix(from, to, i / 60)), y + ry * Math.sin(mix(from, to, i / 60))]);
 
 /** Half of a coil: the far half, or the near one with its scales. */
-function half(coil: Coil, near: boolean): string {
+function half(coil: Coil, near: boolean, light: number): string {
   const from = near ? 0 : Math.PI;
   const line = path(halfTurn(coil, from, from + Math.PI), true);
   const over = path(halfTurn(coil, from - 0.03, from + Math.PI + 0.03), true);
   const flat = (d: string, width: number, colour: string) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}"/>`;
   const wide = 2 * coil[3];
-  const skin = near ? cut(scales(ribbon(halfTurn(coil, 0.3, Math.PI - 0.3), () => coil[3]), 17, [-0.6, 0, 0.6], 0.52)) : '';
+  const skin = near ? cut(scales(ribbon(halfTurn(coil, 0.3, Math.PI - 0.3), () => coil[3]), 17, [-0.6, 0, 0.6], light)) : '';
   return flat(line, wide + 12, BLACK) + flat(line, wide + 5.2, PAPER) + flat(over, wide, BLACK) + skin;
 }
 
 /** The snake coiled, its neck rising out of the coils, face on without its head. */
-export function coiled(): string {
+export function coiled(skin = FIRST_SKIN): string {
   const neck = ribbon(curve([[240, 486], [250, 455], [240, 425], [240, 380]]), (t) => mix(23, 30, t));
   const last = COILS[2];
-  return COILS.slice(0, 2).map((c) => half(c, false) + half(c, true)).join('') + half(last, false) + rimmed(neck.outline, 2.6) + cut(scales(neck, 17, [-0.6, 0, 0.6], 0.52)) + half(last, true);
+  return COILS.slice(0, 2).map((c) => half(c, false, skin) + half(c, true, skin)).join('') + half(last, false, skin) + rimmed(neck.outline, 2.6) + cut(scales(neck, 17, [-0.6, 0, 0.6], skin)) + half(last, true, skin);
 }
 
 const FACE = 'M240 268C274 266 300 284 306 314C310 340 292 362 276 384C264 402 254 410 240 410C226 410 216 402 204 384C188 362 170 340 174 314C180 284 206 266 240 268Z';
-/** Its face, eyes shut. */
-export const face = (): string =>
+/** Its face, its eyes shut, open or heavy. */
+export const face = (eyes: 'shut' | 'open' | 'heavy' = 'shut'): string =>
   block(FACE, 10) +
   rimmed(FACE, 3) +
   mirrored(
-    stroke('M257 334C266 346 284 345 293 329', 5, HONEY) +
+    (eyes !== 'shut' ? fill('M254 334C260 320 286 318 296 331C288 345 264 347 254 334Z', HONEY) + stroke('M276 324V342', 4, BLACK) + (eyes === 'heavy' ? block('M248 314H302V333Q276 336 250 335Z') + stroke('M252 335Q276 337 299 331', 2.6) : '') : stroke('M257 334C266 346 284 345 293 329', 5, HONEY)) +
       cut(ribbon(curve([[284, 362], [272, 380], [256, 394]], 8), (t) => 2.6 * Math.sin(Math.PI * t)).outline) +
       cut(ribbon(curve([[245, 350], [252, 366], [248, 382]], 8), (t) => 2.4 * Math.sin(Math.PI * t)).outline) +
       cut(ribbon(curve([[294, 340], [290, 354], [280, 366]], 8), (t) => 2.2 * Math.sin(Math.PI * t)).outline) +
