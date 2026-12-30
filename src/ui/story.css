@@ -131,3 +131,10 @@
     margin-top: 1.25rem;
   }
 }
+
+/* The smallest phones: a hollow's one plate gives way to its words. */
+@media (max-width: 22rem) and (max-height: 40rem) {
+  .plates:not(:has(.plate-quiet)) .plate-art {
+    max-height: max(7.25rem, 100dvh - 26rem);
+  }
+}

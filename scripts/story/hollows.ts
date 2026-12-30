@@ -189,7 +189,7 @@ function braulaBefore(): string {
   );
 }
 
-/** Freed: the snake with the drop its own, Hekate on its brow again, and Braula at its true size on the old skin. */
+/** Freed: the snake with the drop its own, Hekate back on its brow, and Braula at its true size on the old skin. */
 function braulaAfter(): string {
   return plate(cut(rays([240, 200], 72, [168, 186], [480, 340], [5.4, 3])) + placed(coiled(0.72), [0, -26]) + placed(placed(wings() + face('open') + hekate('freed'), [0, 0]), [0, -26]) + drop([240, 386], 1.05) + shed(curve([[-10, 590], [60, 566], [140, 584], [220, 566], [300, 584], [380, 564], [490, 586]]), 17) + placed(louse() + both(stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 18, BLACK) + stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 9)), [392, 540], 4, 0.2));
 }

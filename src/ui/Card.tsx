@@ -3,10 +3,11 @@
  * the words that name a control in bold. One at a time (`cardShown`), in the
  * Inspector's block while no cell is inspected, at its size, so a card is
  * never over the map, pushes nothing (DESIGN.md, The No-Shift Rule) and stops
- * no play; a cell pointed at or selected takes the block.
+ * no play; a cell pointed at or selected takes the block. Past the Gate the crossroads have
+ * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
-import { breatherRate, shellById, swarmsTo, within, type CardId, type GameState } from '../engine/engine';
+import { breatherRate, cardShown, shellById, swarmsTo, within, type CardId, type GameState } from '../engine/engine';
 import { word } from './words';
 
 const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string; readonly body: ComponentChildren }>> = {
@@ -52,6 +53,19 @@ export function Card({ state: s, card }: { state: GameState; card: CardId }) {
         <h2>{title}</h2>
         <p>{body}</p>
       </div>
+    </aside>
+  );
+}
+
+/** What the crossroads are for, at the head of the page: while the swarm is what is next to do, and has never been done. */
+export function CrossroadsCard({ state: s }: { state: GameState }) {
+  if (cardShown(s) !== 'swarm') return null;
+  return (
+    <aside class="crossroads-card" aria-label="What to do next" data-card="crossroads">
+      <h2>Plan your next hive</h2>
+      <p>
+        Every new hive is planned here. Pick the <b>Hero</b> who leads it, open <b>The Oak</b> to choose its hollow, and give royal jelly to the <b>Queen</b> to make every hive stronger. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
+      </p>
     </aside>
   );
 }

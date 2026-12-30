@@ -19,13 +19,13 @@ import { HERO_IDS, type GameState, type HeroId } from './state';
 /** One telling: `propylaia-after` is what is told once the Gate is passed, `warrior-met` the meeting with the Warrior. */
 export type StoryId = `${NamedShellId}-${'before' | 'after'}` | `${HeroId}-met`;
 
-/** What there is to tell so far: the hollows past the Gate are #347's. */
-export const STORIES = ['propylaia-after', 'warrior-met', 'architect-met', 'matriarch-met'] as const satisfies readonly StoryId[];
+/** What there is to tell so far, in the order it is read again: the hollows past Braula are #347's. */
+export const STORIES = ['propylaia-after', 'warrior-met', 'lilith-before', 'lilith-after', 'architect-met', 'gamaliel-before', 'gamaliel-after', 'matriarch-met'] as const satisfies readonly StoryId[];
 
 /** The Hero a telling is the meeting with, or null for a hollow's. */
 export const metIn = (id: StoryId): HeroId | null => HERO_IDS.find((hero) => id === `${hero}-met`) ?? null;
 
-const after = (shell: ShellId): StoryId => `${shell as NamedShellId}-after`;
+const about = (shell: ShellId, when: 'before' | 'after'): StoryId => `${shell as NamedShellId}-${when}`;
 
 /** The shells whose hearts are held now: the hive's that plays, then the one at rest's, which may have won its own in the session the other took over in. */
 function held(state: GameState): ShellId[] {
@@ -33,11 +33,15 @@ function held(state: GameState): ShellId[] {
   return hives.filter((h) => h.map.cells[heartOf(shellById(h.shell))]?.side === 'hive').map((h) => h.shell);
 }
 
-/** The story owed now, or null: what a hollow tells, then the Hero found there. */
+/** The story owed now, or null: what a hollow tells once it is freed, what the one the hive stands on tells before it first is, then the Hero found there. */
 export function storyOwed(state: GameState): StoryId | null {
   if (state.session.mode !== 'tending' || state.report !== null || state.honesty !== null) return null;
   if (showsOpening(state) || showsCarried(state) || showsBeganAgain(state)) return null;
-  const at = held(state).map(after);
+  const { shell, defeats } = state.ladder;
+  const freed = held(state);
+  const at = freed.map((id) => about(id, 'after'));
+  // Nothing comes before the first hollow but the Opening.
+  if (defeats.length > 0 && !freed.includes(shell) && defeatsOf(defeats, shell) === 0) at.push(about(shell, 'before'));
   const told = STORIES.find((id) => at.includes(id) && !state.told.includes(id));
   if (told !== undefined) return told;
   const hero = heroOwed(state);
@@ -52,8 +56,9 @@ export function hearStory(state: GameState): GameState {
   return hero === null ? { ...state, told: [...state.told, owed] } : join(state, hero);
 }
 
-/** Whether `id` may be read again: its shell has been beaten, or its Hero has joined. */
+/** Whether `id` may be read again: its Hero has joined, or its hollow has been freed, or was told of as the hive came to it. */
 export function mayReread(state: GameState, id: StoryId): boolean {
   const hero = metIn(id);
-  return hero === null ? defeatsOf(state.ladder.defeats, id.slice(0, id.lastIndexOf('-')) as NamedShellId) > 0 : heroesWon(state).includes(hero);
+  if (hero !== null) return heroesWon(state).includes(hero);
+  return state.told.includes(id) || defeatsOf(state.ladder.defeats, id.slice(0, id.lastIndexOf('-')) as NamedShellId) > 0;
 }

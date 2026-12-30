@@ -27,6 +27,21 @@ describe('the story', () => {
     expect(permits(met, { type: 'hearStory' })).not.toBe(true);
   });
 
+  it('tells of a hollow as the hive comes to it, before the Hero met there, and not once it has been freed', () => {
+    const past = acted(freed(begun()), { type: 'hearStory', at: 0 }, { type: 'hearStory', at: 0 });
+    const there = acted(past, { type: 'swarm', at: 0 });
+    expect([there.ladder.shell, storyOwed(there)]).toEqual(['lilith', 'lilith-before']);
+    expect([mayReread(there, 'lilith-before'), mayReread(there, 'lilith-after')]).toEqual([false, false]);
+    const heard = acted(there, { type: 'hearStory', at: 0 });
+    expect([heard.told, storyOwed(heard)]).toEqual([['propylaia-after', 'lilith-before'], null]);
+    expect(mayReread(heard, 'lilith-before')).toBe(true);
+    const won = freed(heard);
+    const both = { ...won, ladder: { ...won.ladder, defeats: [...heard.ladder.defeats, ...won.ladder.defeats] } };
+    expect(storyOwed(both)).toBe('lilith-after');
+    // Freed once, a fresh one of it tells nothing before.
+    expect(storyOwed({ ...there, ladder: { ...there.ladder, defeats: both.ladder.defeats, reliquaries: {} }, heroes: { ...there.heroes, picked: ['warrior', 'architect'] } })).toBeNull();
+  });
+
   it('waits for the Opening, for a session to end and for its report to be closed', () => {
     const s = freed(begun());
     expect(storyOwed({ ...s, openingSeen: false })).toBeNull();

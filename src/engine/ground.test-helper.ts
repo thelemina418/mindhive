@@ -1,6 +1,6 @@
 /** Test helper: games whose ground is set by hand, for layouts and broods no play reaches. */
 import { HERO_IDS } from './hero-state';
-import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, TRAINED, trainerOf, TUNING, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
+import { frontPlaces, HEART, heartOf, initialState, NO_CASTES, mapCells, shellById, STORIES, TRAINED, trainerOf, TUNING, withNext, type BuildingKind, type ByCaste, type Cell, type GameState, type HiveLife, type ShellId } from './engine';
 import { D, type Num } from './num';
 import { atRest } from './second-hive';
 
@@ -44,8 +44,8 @@ export function crafted(cells: Record<string, Partial<Cell>>, brood = 20, shell:
   const s = initialState(5, shell);
   const all = { ...s.map.cells };
   for (const [k, c] of Object.entries(cells)) all[k] = { ...all[k]!, ...c };
-  // Every Hero met, so none's meeting is owed as a hollow falls.
-  return { ...s, map: { ...s.map, cells: all }, hive: { ...s.hive, ...broodOf(brood) }, heroes: { ...s.heroes, picked: HERO_IDS } };
+  // The story told and every Hero met, so nothing is owed on a hollow or as it falls.
+  return { ...s, map: { ...s.map, cells: all }, hive: { ...s.hive, ...broodOf(brood) }, heroes: { ...s.heroes, picked: HERO_IDS }, told: STORIES };
 }
 
 /** The keys the hive holds, sorted. */
