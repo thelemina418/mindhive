@@ -94,7 +94,7 @@ export function Opening({ fresh, dispatch, now, onIn, onRestore }: TellingProps 
   const [begun, setBegun] = useState(false);
   if (fresh && !begun) return <TitlePage onBegin={() => setBegun(true)} onRestore={onRestore} />;
   return (
-    <section class="story" aria-label="Opening">
+    <main class="story" aria-label="Opening">
       <Plates
         plates={OPENING}
         last="Begin"
@@ -103,7 +103,7 @@ export function Opening({ fresh, dispatch, now, onIn, onRestore }: TellingProps 
           dispatch({ type: 'seeOpening', at: now() });
         }}
       />
-    </section>
+    </main>
   );
 }
 
@@ -118,9 +118,9 @@ export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state:
     if (hero !== null) onMet(hero);
   };
   return (
-    <section class="story" aria-label="Story">
+    <main class="story" aria-label="Story">
       <Plates key={id} plates={TELLINGS[id]} last="Continue" onDone={done} />
-    </section>
+    </main>
   );
 }
 

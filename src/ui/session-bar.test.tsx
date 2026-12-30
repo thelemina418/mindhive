@@ -171,8 +171,8 @@ describe('the focus screen (spec 03, Focus session)', () => {
     expect(app.host.state.value.credited).toBe(180 * 60);
   });
   describe('the views (#296: viewing is never locked by the mode of play)', () => {
-    const almanac = (root: Element) => root.querySelector('section[aria-label="Almanac"]');
-    const grimoire = (root: Element) => root.querySelector('section[aria-label="Grimoire"]');
+    const almanac = (root: Element) => root.querySelector('main[aria-label="Almanac"]');
+    const grimoire = (root: Element) => root.querySelector('main[aria-label="Grimoire"]');
     const map = (root: Element) => root.querySelector('main.hive');
 
     /** Opens the Almanac, then the Grimoire, then the hive again from the views, checking each is drawn. */

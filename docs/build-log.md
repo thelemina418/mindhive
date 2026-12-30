@@ -8591,3 +8591,17 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: those cards ask for the building's next level. Two new ones: `Back to your own work` once the first honey is spent, and `Give your royal jelly` on Galleria while none is given. The first card says the page may be closed. The Goal names a comb only in tending, when raising one pays at once. No number of the hive's moved.
 
 **Left for the author**: whether Galleria's first ground should be softer, and whether Works want a card.
+
+## Accessibility and performance (#641, #673, 2026-12-30)
+
+**Checked** on the built game, 19 screens on both sheets: axe's WCAG 2.2 AA and best-practice rules; the opening, a first session begun, every sheet and the crossroads by keyboard alone; the hollows against honey and the Heart under the three common colour-vision deficiencies (Machado 2009; the least apart is Mellivora from honey at ΔE 25, and the Heart has its own mark); frames and processor time in a session on Mellivora, plainly and with the processor slowed four times.
+
+**Found and changed**: the page was drawn 60 times a second for a hive that plays one step in each, the processor 54% busy for as long as a session stayed open. `frames.ts` draws every frame for a flourish, 30 a second for bees that walk, 12 for bars and figures and 4 in tending; the bees at work are the stylesheets' and move as before. The same session: 54% to 7%; slowed four times, 23 frames a second to 52. An action, a pointer or a key still draws at once.
+
+Every screen has its `main` and the game its heading. A day of the calendar that can't be opened is soft ink and no longer faint. Focus goes to the screen when a report closes over a control that is gone.
+
+**Left as it is**: axe asks that a control's name hold the words on it. A building's price reads `120` and `+0.8/s`, and is named by what it does.
+
+**Not checked**: a screen reader itself, and a real laptop's battery.
+
+**#673**: the replay's test waited a fixed turn for an effect, and gave the frames back before Preact had cancelled its own.

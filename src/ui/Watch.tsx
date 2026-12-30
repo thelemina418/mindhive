@@ -134,7 +134,7 @@ export function Watch({ state: s, view, tree, dispatch, now, pointing, second, o
   return (
     <div class="watch" {...rowPointing(pointing)}>
       {tree && <HiveSlots state={s} dispatch={dispatch} now={now} view={view} second={second} onSecond={onSecond} />}
-      {view.value === 'crossroads' ? <h1 class="tree-title">Crossroads</h1> : <OverMap state={s} dispatch={dispatch} now={now} />}
+      {view.value === 'crossroads' ? <h2 class="tree-title">Crossroads</h2> : <OverMap state={s} dispatch={dispatch} now={now} />}
     </div>
   );
 }

@@ -59,7 +59,12 @@ export function Modal({ class: cls, card: cardClass, label, kind, onDismiss, ope
   useEffect(() => {
     const was = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     return () => {
-      if (was?.isConnected) was.focus();
+      if (was?.isConnected) return was.focus();
+      // What had it is gone, as `End` is once its report is read (#641): to the screen's own part, so Tab goes on from there and not from the top.
+      const main = document.querySelector<HTMLElement>('main');
+      if (main === null || document.activeElement !== document.body) return;
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true });
     };
   }, []);
   // Focus the control it opens on, or the card's first, as each kind opens: a card taller than the screen still opens at its top.

@@ -38,7 +38,7 @@ afterEach(() => {
 describe('the top strip (#368)', () => {
   it('holds the honey with its rate, the bee count, the Goal, the screens, the gear and the session’s control, and nothing else', () => {
     const root = draw(after());
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
     expect([...root.querySelectorAll('.top .ledger')].map((l) => l.getAttribute('data-slot'))).toEqual(['honey', 'bees']);
     // The bee count, and under it the mix of castes as a small drawn bar with no words of its own (#386).
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+ · \+[\d.]+\/min$/);
