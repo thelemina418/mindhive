@@ -155,7 +155,7 @@ const WORDS: Readonly<Record<WordedPage, (state: GameState) => PageWords>> = {
       `Builders raise your ${word(T.builders.cells)} lowest cells. The kind you put first counts ${word(T.builders.ahead)} levels lower than it is.`,
       'Soldiers go to the first cell they can beat. Those left over crowd it.',
       'A swarm keeps every order but the beeline and the limit on unrest.',
-      ...(opens(s.ladder.defeats, 'choronzon') ? ['In Nosema no beeline can be drawn.'] : []),
+      ...(opens(s, 'choronzon') ? ['In Nosema no beeline can be drawn.'] : []),
     ],
   }),
   'Wax and unrest': (s) => ({
@@ -263,7 +263,7 @@ const WORDS: Readonly<Record<WordedPage, (state: GameState) => PageWords>> = {
         : []),
       `A second hive’s place costs ${T.second.price} royal jelly. One plays while the other rests, and you may swap them in tending.`,
       'An achievement adds a little to one rate, for good. They’re listed at the foot of the Oak.',
-      ...(opens(s.ladder.defeats, shellAt(11).id) ? ['Past Vespa the hollows go on by number, each harder than the last.'] : []),
+      ...(opens(s, shellAt(11).id) ? ['Past Vespa the hollows go on by number, each harder than the last.'] : []),
     ],
   }),
   'Planets and habits': () => ({

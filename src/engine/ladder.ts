@@ -14,16 +14,46 @@ import { type Defeat, type GameState } from './state';
 /** How many times `shell` has fallen among `defeats`. */
 export const defeatsOf = (defeats: readonly Defeat[], shell: ShellId): number => defeats.filter((d) => d.shell === shell).length;
 
+type Climber = Pick<GameState, 'ladder'> & Partial<Pick<GameState, 'second'>>;
+
+/** The farthest of `place` and the ladder's end in early access (`early.ends`, #630) that `state` may go to: past the end, only a save already past it, by a shell fallen or a hive there. */
+export function reach(state: Climber, place: number): number {
+  const { ends } = TUNING.early;
+  const hives = [state.ladder.shell, ...(state.second?.hive ? [state.second.hive.shell] : [])];
+  const past = highestFallen(state.ladder.defeats) > ends || hives.some((id) => shellById(id).place > ends);
+  return past ? place : Math.min(place, ends);
+}
+
+/** The highest open place: one above the highest fallen, as far as early access goes. */
+export const highestOpen = (state: Climber): number => reach(state, highestFallen(state.ladder.defeats) + 1);
+
 /**
  * Whether `shell` is open on the ladder (spec 06, Propylaia, the threshold):
  * Propylaia always; any other once a shell has fallen and its place is at most
- * one above the highest place fallen. For a game begun on Propylaia that is the
+ * one above the highest place fallen, and no farther than early access goes. For a game begun on Propylaia that is the
  * first defeat of the one before; a save from before it keeps every shell it
  * had open, and gains it, not fallen. Jelly never opens one.
  */
-export function opens(defeats: readonly Defeat[], shell: ShellId): boolean {
+export function opens(state: Climber, shell: ShellId): boolean {
   const place = shellById(shell).place;
-  return place === PROPYLAIA_PLACE || (defeats.length > 0 && place <= highestFallen(defeats) + 1);
+  return place === PROPYLAIA_PLACE || (state.ladder.defeats.length > 0 && place <= highestOpen(state));
+}
+
+/** Whether `shell` waits for the game and not for the player: past early access's end, with every hollow up to it freed. */
+export const closed = (state: Climber, shell: ShellId): boolean => {
+  const { place } = shellById(shell);
+  return place > highestOpen(state) && highestFallen(state.ladder.defeats) >= TUNING.early.ends;
+};
+
+/** Whether early access has just been played to its end: its last hollow fallen for the first time, and the hive still on it. */
+export const atTheEnd = (state: Climber): boolean => {
+  const last = state.ladder.defeats.filter((d) => shellById(d.shell).place === TUNING.early.ends);
+  return last.length === 1 && shellById(state.ladder.shell).place === TUNING.early.ends && highestOpen(state) === TUNING.early.ends;
+};
+
+/** Opens the ladder to its top for this process: what climbs it whole, the pace runner and the tests of what is past the end, calls it first. */
+export function wholeLadder(): void {
+  TUNING.early.ends = Infinity;
 }
 
 /** The highest place on the ladder among `defeats`' shells, or Propylaia's (−1) with none. */

@@ -91,7 +91,7 @@ export { fallReplay, heldAt, hiveReplay, sessionReplay, stretchAt, type HiveRepl
 export { reportRun, sessionCells, sessionFall, tookOver, sessionRun, sessionTicks, type EndedRun, type RunTick } from './session-view';
 export { NO_TALLY, type Tally } from './tally';
 export { goal } from './goal';
-export { bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly } from './ladder';
+export { atTheEnd, bounty, bountyNow, completed, completionPays, defeatsOf, firstBounty, opens, paid, showsJelly, wholeLadder } from './ladder';
 export { arrive, begin, mayMark, nextSeed, nextUp, marked, playsOn, restsOn, showsSwarm, swarm, swarmsNowTo, swarmsTo } from './swarm';
 export { offersSlot, planningSecond, playing, secondTo, slotPrice, swapped, takesOverNext } from './second-hive';
 export { attemptEarned, type AttemptEarned, type Earned } from './earned';

@@ -18,7 +18,7 @@ const freed = (s: GameState, id: NamedShellId): boolean => defeatsOf(s.ladder.de
 
 /** The hollows the hive has come to, in order: the one it is in, those freed, and those it has been told of. */
 export const hollowsMet = (s: GameState): readonly NamedShellId[] =>
-  SHELLS.map((shell) => shell.id as NamedShellId).filter((id) => s.ladder.shell === id || freed(s, id) || (opens(s.ladder.defeats, id) && (s.told as readonly string[]).includes(`${id}-before`)));
+  SHELLS.map((shell) => shell.id as NamedShellId).filter((id) => s.ladder.shell === id || freed(s, id) || (opens(s, id) && (s.told as readonly string[]).includes(`${id}-before`)));
 
 /** The picture told last of `id`; the Gate's first is the Opening's last. */
 function plateOf(s: GameState, id: NamedShellId): Plate | undefined {

@@ -56,6 +56,15 @@
   stroke-linejoin: round;
 }
 
+/* Closed until a later update (#630): met, its rim broken and its sigil faint. */
+.tree-cell[data-closed] .rim {
+  stroke-dasharray: 7 6;
+}
+
+.tree-cell[data-closed] :is(.sigil, .unmet) {
+  opacity: 0.45;
+}
+
 /* Freed: honey, a line of black between it and its rim. */
 .tree-cell[data-freed] .hex {
   fill: var(--wood-paper);

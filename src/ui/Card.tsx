@@ -9,7 +9,7 @@
  * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
-import { breatherRate, cardShown, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
+import { atTheEnd, breatherRate, cardShown, fallen, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { JellyAmount } from './goodsArt';
 import { word } from './words';
@@ -136,8 +136,10 @@ export function Card({ state: s, card, beside = false }: { state: GameState; car
  * What to do next, at the head of the crossroads, a thing at a time: first the
  * Queen, while nothing has been given and there is enough for a power,
  * with the way to the powers in the card; then what the page is for, until the first swarm.
+ * At the other end, that the hollows stop there for now.
  */
 export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQueen: () => void }) {
+  if (atTheEnd(s) && fallen(s)) return <EndCard />;
   const card = cardShown(s);
   const waits = queenWaits(s);
   if ((card === 'swarm' || card === 'queen') && waits > 0) return <QueenCard state={s} waits={waits} onQueen={onQueen} />;
@@ -147,6 +149,18 @@ export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQuee
       <h2>Plan your next hive</h2>
       <p>
         Every new hive is planned here. Pick the <b>Hero</b> who leads it, and open <b>The Oak</b> to choose its hollow. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
+      </p>
+    </aside>
+  );
+}
+
+/** Where early access ends (#630), said once Mellivora has fallen and until the hive leaves it. */
+function EndCard() {
+  return (
+    <aside class="crossroads-card" aria-label="What to do next" data-card="end">
+      <h2>As high as the branches go, for now</h2>
+      <p>
+        Nosema waits across the gap, and is still being made. Until it opens, the hollows can be freed again: open <b>The Oak</b> to choose one, and take its <b>vow</b> for a harder hive that pays more. Your focus time, planets and royal jelly all go on.
       </p>
     </aside>
   );

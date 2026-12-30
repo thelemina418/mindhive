@@ -98,6 +98,10 @@ A new game's hive begins with an Armoury and a Lodge at level 1, paid out of its
 
 **As built** (#534): how far it has come is `climbed` (`src/ui/ShellTree.tsx`), read from the shells already beaten and stored nowhere. The trunk and the snake's twelve stages are cut by `npm run story` from `scripts/story/oak.ts`; it is black at first, lighter with each skin, white from Aethina's fall and gold at the top. The Gate may be read and never marked.
 
+### Where early access ends
+
+*(the author, 2026-12-30; #630)* Mellivora is the last hollow. Its second plate looks across the gap, and that is where the story stops for now. Nosema stands on the Oak, named and closed: `opens in a later update`. The crossroads say so once, at their head, until the hive leaves Mellivora. What is left to play is the hollows again, under their vows, and a second hive. A save with a hive on Nosema or past it, or a hollow freed there, plays on.
+
 ## Not here
 
 The Focus Engine, the hive network and the dashboard: a project of their own, outlined in `focus-kit`. Mindhive works by itself without them, always.

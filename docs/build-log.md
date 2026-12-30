@@ -8615,3 +8615,9 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 ## Before early access: the public site and the old saves (#684, #686, 2026-12-30)
 
 **Found**: Vercel's git integration had built every push to `master` since 2026-11-30 and given each build Production's domain, so the public site had the game in development, not v0.1.0. `vercel.json` now turns those builds off. And only version 30 of the built game's saves was imported, where v0.1.0 wrote version 19: 19 to 30 are read now, tried with a save made by v0.1.0's own build.
+
+## Where early access ends (#630, 2026-12-30)
+
+**Agreed**: Mellivora is the last hollow, its last plate the "to be continued"; Nosema is on the Oak, closed; a save already on it or past it plays on.
+
+**Built**: `early.ends` in `tuning.ts` is the last open hollow's place, and `reach` (`ladder.ts`) the one rule that reads it: what is open, what the mark follows and where a swarm goes all ask it. Past the end only a save with a hive there or a hollow freed there goes on; one that leaves Nosema unfreed finds it closed. The Oak draws a closed hollow with a broken rim and says it `opens in a later update`, the crossroads say so once at their head, and the Goal is `Choose a hollow`. The pace runner and the tests of what is past the end open the whole ladder (`wholeLadder`). To open Nosema, raise `early.ends`.

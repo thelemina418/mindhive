@@ -7,6 +7,7 @@ import { toBanish, within } from './shell-words';
 import { fallen } from './front';
 import { depositReadout } from './honey-readout';
 import { shellById, shellOf } from './shells';
+import { atTheEnd } from './ladder';
 import { marked } from './swarm';
 import type { GameState } from './state';
 
@@ -37,6 +38,8 @@ const GOALS: readonly (readonly [(state: GameState) => string, (state: GameState
   [() => 'Raise a comb on a deposit', (s) => !anyFallen(s) && depositHeld(s) && !combRaised(s) && !fallen(s) && combPays(s)],
   [banish, (s) => !fallen(s)],
   // Once the shell has fallen, the hive waits for the player (#577): the swarm leads on to the next (spec 06, Goal lines).
+  // Early access's end (#630): nothing is open past this one, so where to is the player's to choose.
+  [() => 'Choose a hollow', atTheEnd],
   [(s) => `Swarm to ${within(shellById(marked(s)))}`, () => true],
 ];
 

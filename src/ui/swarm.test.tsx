@@ -7,7 +7,10 @@ import { sheet } from './swarm-sheet.test-helper';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { lastCell, lastHeart, withSecond } from '../engine/ground.test-helper';
-import { advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+import { wholeLadder, advanceTo, initialState, type Action, type GameState } from '../engine/engine';
+
+// What is past early access's end (#630) is tested as it will be.
+wholeLadder();
 
 const MIN = 60_000;
 

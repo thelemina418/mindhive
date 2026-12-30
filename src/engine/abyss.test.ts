@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, goal, returnReport, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
+import { wholeLadder, advance, advanceTo, goal, returnReport, heartOf, initialState, layOut, ladderReadout, mapCells, depthOf, shellById, TUNING, type GameState, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
 import { army, builtUp, crafted, oneMoreOnShell } from './ground.test-helper';
 import { D } from './num';
 import { fullShellHold } from './map';
+
+// What is past early access's end (#630) is tested as it will be.
+wholeLadder();
 
 const MIN = 60_000;
 

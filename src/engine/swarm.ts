@@ -9,7 +9,7 @@
 import { afresh, within } from './shell-words';
 import { fallen } from './front';
 import { rolls, toSeed } from './rng';
-import { highestFallen, opens, pastTheGate } from './ladder';
+import { highestFallen, highestOpen, opens, pastTheGate, reach } from './ladder';
 import { PROPYLAIA_ID, PROPYLAIA_PLACE, shellAt, shellById, shellOf, underVow, type Shell, type ShellId } from './shells';
 import { vowNext } from './vows';
 import { begunWithRegnum } from './regnum';
@@ -39,7 +39,7 @@ function freeFrom(place: number, state: Pick<GameState, 'second'>, but: ShellId 
 
 /** The shell a hive begun now goes to, `but` left out: the one marked by hand, else the highest open. */
 export const fliesTo = (state: Pick<GameState, 'mark' | 'ladder' | 'second'>, but: ShellId | null = null): ShellId =>
-  state.mark !== 'highest' && state.mark !== restsOn(state) && state.mark !== but ? state.mark : freeFrom(highestFallen(state.ladder.defeats) + 1, state, but);
+  state.mark !== 'highest' && state.mark !== restsOn(state) && state.mark !== but ? state.mark : freeFrom(highestOpen(state), state, but);
 
 /**
  * The shell the next swarm goes to now (spec 06, Marking): the one marked
@@ -50,7 +50,7 @@ export const fliesTo = (state: Pick<GameState, 'mark' | 'ladder' | 'second'>, bu
 export const marked = (state: Pick<GameState, 'mark' | 'ladder' | 'second'>): ShellId => fliesTo(state);
 
 /** The highest open shell as it will be once the shell attempted falls: the one above it, at the least. What the mark follows, read before the fall. */
-const followed = (state: GameState): ShellId => freeFrom(Math.max(highestFallen(state.ladder.defeats), shellOf(state).place) + 1, state);
+const followed = (state: GameState): ShellId => freeFrom(reach(state, Math.max(highestFallen(state.ladder.defeats), shellOf(state).place) + 1), state);
 
 /**
  * The shell the hive swarms to once the shell attempted falls (spec 06,
@@ -64,7 +64,7 @@ export const swarmsTo = (state: GameState): ShellId => (state.mark === 'highest'
 const markFor = (state: GameState, shell: ShellId): Mark => (shell === followed(state) ? 'highest' : shell);
 
 /** Whether the mark may be set to `shell` now: an open shell the other hive isn't on, or the one the mark follows, not marked already. */
-export const mayMark = (state: GameState, shell: ShellId): boolean => shell !== restsOn(state) && (opens(state.ladder.defeats, shell) || shell === followed(state)) && markFor(state, shell) !== state.mark;
+export const mayMark = (state: GameState, shell: ShellId): boolean => shell !== restsOn(state) && (opens(state, shell) || shell === followed(state)) && markFor(state, shell) !== state.mark;
 
 /** `state` marking `shell`. */
 export const mark = (state: GameState, shell: ShellId): GameState => (mayMark(state, shell) ? { ...state, mark: markFor(state, shell) } : state);

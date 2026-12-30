@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { aimInEffect, beelineInEffect, aimReadout, permits, shortestBeeline, strikes, type GameState } from './engine';
+import { wholeLadder, aimInEffect, beelineInEffect, aimReadout, permits, shortestBeeline, strikes, type GameState } from './engine';
 import { fallInto, MARK, onChoronzon } from './choronzon.test-helper';
 import { untimedSession } from './climb.test-helper';
 import { army, lastCell } from './ground.test-helper';
 import { NO_BUILDINGS } from './state';
+
+// What is past early access's end (#630) is tested as it will be.
+wholeLadder();
 
 const MIN = 60_000;
 

@@ -200,6 +200,20 @@ describe('the cards', () => {
     expect(swarm().dataset.fell).toBe('true');
   });
 
+  it('says where the hollows end for now, once Mellivora has fallen, and the Oak that Nosema is closed (#630)', () => {
+    const at = advanceTo(initialState(5, 'ghagsheblah'), 0);
+    const heart = heartOf(shellOf(at));
+    const defeats = (['propylaia', 'lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'] as const).map((shell) => ({ shell, vow: 0, credited: 0 }));
+    const s: GameState = { ...at, openingSeen: true, told: STORIES.filter((id) => !id.endsWith('-met')), heroes: { ...at.heroes, picked: ['warrior', 'architect', 'matriarch'] }, map: { ...at.map, cells: { ...at.map.cells, [heart]: { ...at.map.cells[heart]!, side: 'hive' } } }, ladder: { ...at.ladder, defeats }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
+    const p = page(s, 'crossroads');
+    expect(text(p.root.querySelector('.crossroads-card'))).toContain('Nosema waits across the gap, and is still being made.');
+    p.root.querySelector<HTMLButtonElement>('.tree-open')!.click();
+    p.root.querySelector<SVGElement>('[data-tree-cell="choronzon"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(p.root.querySelector('[data-tree-cell="choronzon"]')!.getAttribute('aria-label')).toBe('Nosema, closed');
+    expect(text(p.root.querySelector('.tree-defeats'))).toBe('opens in a later update');
+    expect(p.root.querySelector<HTMLButtonElement>('.tree-readout .choose')!.disabled).toBe(true);
+  });
+
   it('names the next hollow and what comes along, once the first is freed', () => {
     const p = page({ ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] } });
     expect(text(p.root.querySelector('[data-card="swarm"]'))).toContain('begin a new one in Galleria. Your royal jelly, Heroes and planet levels come with you.');
