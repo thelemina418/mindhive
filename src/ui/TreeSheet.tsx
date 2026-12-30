@@ -109,24 +109,24 @@ export function TreeSheet({ state: s, send, onClose }: { state: GameState; send:
       <h2>The Oak</h2>
       <ShellTree state={s} send={send} selected={selected} select={select}>
         <PowerOf state={s} shell={selected} steps />
+        <section aria-label="Achievements">
+          <h3>Achievements</h3>
+          <ul>
+            {achievementRows(s).map((r) => (
+              <li key={r.id} class="deed" data-held={r.held || undefined}>
+                <p>
+                  <b>{r.name}</b>
+                  <span>{deedOf(s, r.id)}</span>
+                </p>
+                <p>
+                  <b>{r.effect}</b>
+                  <span>{r.held ? 'active' : 'not yet'}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </ShellTree>
-      <section aria-label="Achievements">
-        <h3>Achievements</h3>
-        <ul>
-          {achievementRows(s).map((r) => (
-            <li key={r.id} class="deed" data-held={r.held || undefined}>
-              <p>
-                <b>{r.name}</b>
-                <span>{deedOf(s, r.id)}</span>
-              </p>
-              <p>
-                <b>{r.effect}</b>
-                <span>{r.held ? 'active' : 'not yet'}</span>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
       <div class="report-actions">
         <button type="button" class="tree-story" onClick={() => read(true)}>
           Read the story again

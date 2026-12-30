@@ -1,0 +1,160 @@
+/*
+ * The Oak on its sheet (`ShellTree.tsx`; #327, #557, #534).
+ * A woodcut on the sheet: its black, its paper and honey are the plates'
+ * own, the same on a light sheet and a dark one. A hollow freed is honey behind a
+ * rim, its sigil in black; one not freed is dark, its sigil in paper, the next one's rim
+ * heavy. The one marked is on: filled with paper. The hollows lie under the snake, the rings and the hives over it.
+ */
+.shell-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  /* What the words under it need. */
+  max-height: max(20rem, 100dvh - 19rem);
+}
+
+/* The highest numbered shell open, off the Tree and under its foot. */
+.tree-beyond {
+  font-size: 0.875rem;
+}
+
+.tree-beside {
+  width: 100%;
+}
+
+.tree-cell {
+  cursor: pointer;
+  outline: none;
+}
+
+.tree-cell .hex {
+  fill: var(--wood-black);
+}
+
+.tree-cell .rim {
+  fill: none;
+  stroke: var(--wood-paper);
+  stroke-width: 2;
+}
+
+.tree-cell[data-open='true'] .rim {
+  stroke-width: 4.5;
+}
+
+.tree-cell .sigil path {
+  fill: none;
+  stroke: var(--wood-paper);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Freed: honey, a line of black between it and its rim. */
+.tree-cell[data-freed] .hex {
+  fill: var(--wood-paper);
+}
+
+.tree-cell[data-freed] .rim {
+  fill: var(--honey);
+  stroke: var(--wood-black);
+}
+
+.tree-cell[data-marked='true'] .rim {
+  fill: var(--wood-paper);
+}
+
+.tree-cell[data-marked='true']:not([data-freed]) .hex {
+  fill: var(--wood-paper);
+}
+
+.tree-cell:is([data-freed], [data-marked='true']) .sigil path {
+  stroke: var(--wood-black);
+}
+
+.tree-cell .unmet {
+  fill: var(--wood-paper);
+  font-size: 26px;
+  text-anchor: middle;
+}
+
+.tree-cell[data-marked='true'] .unmet {
+  fill: var(--wood-black);
+}
+
+.climber {
+  pointer-events: none;
+}
+
+/* Each hive on its shell: a small cell at its corner, on its Hero's colour, cased in black. */
+.tree .here {
+  color: var(--on-honey);
+  pointer-events: none;
+}
+
+.tree .here .cell {
+  fill: var(--hero, var(--honey));
+  stroke: var(--wood-black);
+  stroke-width: 9;
+}
+
+.tree .here .none {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+}
+
+.tree .here .dot {
+  fill: currentColor;
+}
+
+/* The rings, over the snake: paper cased in black, so each reads the same on honey, on bark and on a dark hollow. */
+.tree-ring {
+  pointer-events: none;
+}
+
+.tree-ring :is(.case, .line) {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.tree-ring .case {
+  stroke: var(--wood-black);
+  stroke-width: 15;
+}
+
+.tree-ring .line {
+  stroke: var(--wood-paper);
+  stroke-width: 7;
+}
+
+.tree-ring.pointed:not(.chosen) .case {
+  stroke-width: 9;
+}
+
+.tree-ring.pointed:not(.chosen) .line {
+  stroke-width: 3;
+}
+
+/* By keyboard: the one focused has the focus ring's weight. */
+.tree:has(.tree-cell:focus-visible) .tree-ring.pointed .line {
+  stroke-width: 5.5;
+}
+
+.tree:has(.tree-cell:focus-visible) .tree-ring.pointed .case {
+  stroke-width: 13;
+}
+
+.tree:has(.tree-cell:focus-visible) .tree-ring.chosen.pointed .line {
+  stroke-width: 9;
+}
+
+.tree:has(.tree-cell:focus-visible) .tree-ring.chosen.pointed .case {
+  stroke-width: 17;
+}

@@ -5,6 +5,7 @@
  * its ground, and the shell's ground stands off the sheet at every depth. Read from
  * style.css's tokens and sigils.ts's hues, as the page draws them.
  */
+import { BLACK, HONEY, PAPER } from '../../scripts/story/line';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -47,13 +48,15 @@ const CASTES = [
 
 describe('the sheet’s colours (ADR 0024; #366)', () => {
   it('declares the dance floor’s roles, each for the light sheet and the dark, and no other colour', () => {
-    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', 'hero-warrior', 'hero-matriarch', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
+    expect([...tokens.keys()].sort()).toEqual(['ground', 'honey', 'ink', 'on-shell', 'on-honey', 'paint', 'hero-warrior', 'hero-matriarch', 'wood-black', 'wood-paper', ...PLANET_HUES.map(([p]) => `planet-${p}`), 'soft'].sort());
     expect(tokens.get('ground')).toEqual({ light: '#f4efe2', dark: '#1c1a16' });
     expect(tokens.get('ink')).toEqual({ light: '#22201c', dark: '#efe8d6' });
     // Honey, and the marks on honey and on the shell's ground, are the same on both sheets.
+    // The woodcuts' two are the ones they are cut in (#534).
+    expect([tokens.get('wood-black')!.light, tokens.get('wood-paper')!.light, tokens.get('honey')!.light]).toEqual([BLACK, PAPER, HONEY]);
     // So are the planets' hues, in the Almanac and on the castes.
     for (const [p] of PLANET_HUES) expect(tokens.get(`planet-${p}`)!.light, p).toBe(tokens.get(`planet-${p}`)!.dark);
-    for (const same of ['honey', 'on-honey', 'on-shell', 'hero-warrior', 'hero-matriarch']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
+    for (const same of ['honey', 'on-honey', 'on-shell', 'hero-warrior', 'hero-matriarch', 'wood-black', 'wood-paper']) expect(tokens.get(same)!.light, same).toBe(tokens.get(same)!.dark);
   });
 
   it('fills each caste’s bar, mix segment and mark with its planet’s hue, the workers’ with honey, no texture (#497)', () => {
@@ -205,7 +208,7 @@ describe('the page never scrolls past the hive screen (#591)', () => {
 });
 
 describe('no colour or face of the old look is left (ADR 0024; #366)', () => {
-  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'abilities.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'second-hive.css', 'crossroads.css', 'crossroads-card.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'replay.css', 'keys.css', 'settings.css', 'save.css', 'story.css', 'passage.css', 'first-hive.css', 'works.css', 'heroes.css', 'hero-page.css', 'joined.css', 'hero-art.css', 'almanac.css', 'almanac-place.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
+  const sheets = ['style.css', 'controls.css', 'fonts.css', 'layout.css', 'strip.css', 'frame.css', 'inspector.css', 'inspector-groups.css', 'map.css', 'beeline.css', 'map-classes.css', 'map-heart.css', 'map-bees.css', 'map-motion.css', 'panels.css', 'mark-rows.css', 'mark-ticks.css', 'training-queue.css', 'session-view.css', 'buildings.css', 'honey.css', 'goods.css', 'abilities.css', 'oak.css', 'tree.css', 'tree-plan.css', 'swarm-sheet.css', 'tree-queen.css', 'tree-next.css', 'tree-foot.css', 'second-hive.css', 'crossroads.css', 'oak-sheet.css', 'crossroads-card.css', 'tree-fit.css', 'session.css', 'begin.css', 'planner.css', 'session-strip.css', 'planet-levels.css', 'report.css', 'replay.css', 'keys.css', 'settings.css', 'save.css', 'story.css', 'passage.css', 'first-hive.css', 'works.css', 'heroes.css', 'hero-page.css', 'joined.css', 'hero-art.css', 'almanac.css', 'almanac-place.css', 'almanac-marks.css', 'habits.css', 'dayview.css', 'grimoire.css'];
 
   it('every stylesheet the page loads is one of these', () => {
     const loaded = [...readFileSync(join(import.meta.dirname, '../main.tsx'), 'utf8').matchAll(/^import '\.\/ui\/([\w-]+\.css)';$/gm)].map((m) => m[1]!);

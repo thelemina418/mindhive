@@ -252,9 +252,12 @@ describe('the Tree (spec 06, Between shells)', () => {
     await swarmedOn(app);
     await app.click('Crossroads');
     await app.click('The Oak choose the next hollow');
-    // The eleven spheres: neither the threshold nor the numbered shells are on it (#557).
-    expect(openCells(app.root)).toEqual(['Galleria', 'Braula']);
-    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
+    // The Gate and the eleven spheres: the numbered shells are not on it (#557, #534).
+    expect(openCells(app.root)).toEqual(['The Gate', 'Galleria', 'Braula']);
+    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(12);
+    // Each freed differs by a rim, and the snake has come as far as they go, read from the defeats alone (#534).
+    expect([...app.root.querySelectorAll('.tree-cell[data-freed]')].map((c) => c.getAttribute('aria-label'))).toEqual(['The Gate', 'Galleria']);
+    expect(app.root.querySelectorAll('.climber')).toHaveLength(1);
     expect(app.root.querySelector('.tree-beyond')).toBeNull();
     expect(app.root.querySelector('.tree-cell[data-here="true"]')?.getAttribute('aria-label')).toBe('Braula');
     // The hive stands on its shell, and nowhere else (#648).
@@ -267,6 +270,9 @@ describe('the Tree (spec 06, Between shells)', () => {
     expect(reading(app.root)).toEqual(['Braula', 'the bee louse · here now', 'not yet banished · bounty 60 royal jelly', 'Mark']);
     await app.tap('Galleria');
     expect(reading(app.root)).toEqual(['Galleria', 'the wax moth', 'banished 1 · bounty 8 royal jelly', 'Mark']);
+    // The Gate is passed once, and never marked again.
+    await app.tap('The Gate');
+    expect(reading(app.root)).toEqual(['The Gate', 'the way in', 'passed']);
     // One past the next is undiscovered: there, with no name or sigil, saying what opens it, and it can't be marked (#563).
     expect([...app.root.querySelectorAll('.tree-cell[data-known="false"]')]).toHaveLength(8);
     expect(app.root.querySelector('.tree-cell[data-known="false"] .sigil')).toBeNull();
@@ -363,7 +369,7 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     await app.click('Crossroads');
     await app.click('The Oak choose the next hollow');
     // 30 × 2^11.
-    expect(app.root.querySelectorAll('.tree-cell')).toHaveLength(11);
+    expect(app.root.querySelectorAll('.tree-cell[data-freed]')).toHaveLength(12);
     await app.click('Hollow 11, past Vespa');
     expect(reading(app.root)).toEqual(['Hollow 11', 'past the last name · here now', 'not yet banished · bounty 61440 royal jelly', 'Mark']);
     await app.click('Grimoire');

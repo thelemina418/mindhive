@@ -1,20 +1,19 @@
 /**
- * The ladder drawn as the Tree of Life (spec 06, The Tree, Between shells;
- * #327, #557): the eleven named shells, each the cell of the sphere it is
- * averse to, Choronzon on Da'ath. The cells stand on one lattice and share
- * their edges, the middle pillar half a cell off the two beside it, so the
- * Tree is one figure, as the hive's map is, and a sphere touches those it is
- * joined to; no path is drawn between them. The lattice is the map's turned
- * a quarter, flat side up, which is how the three pillars stand. Propylaia,
- * the threshold, and the numbered shells are not spheres, and are not on it;
- * past Thaumiel a button under the figure reads the highest of them open.
- * The shells open stand in their hues, the one after them, not open yet, in a
- * faint wash of its own; every one past that is undiscovered: a bare cell with a
- * question mark, its name kept back. The cell chosen has one heavy ink line
- * round it, cased in the sheet's ground, and the one pointed at a lighter one,
- * the same on whatever stands under them. Choosing a cell reads it
- * beside the figure: its name, the enemy of bees it is, its defeats and bounty, with `Mark`, or `Marked`
- * on the shell marked: one always is (#577). Each hive stands on its shell as a small cell of its Hero's, as on
+ * The Oak as it is drawn (spec 06, The Tree, Between shells; #327, #557,
+ * #534): a woodcut of its trunk, the twelve named hollows as knotholes in it,
+ * where the Tree of Life has its spheres and the Gate at the foot, and the
+ * snake as far up as it has climbed. The trunk and the snake are drawings
+ * (`scripts/story/oak.ts`, cut by `npm run story`); the hollows are drawn here
+ * over the one and under the other, so each can be chosen. A hollow freed is
+ * filled with honey behind a rim of light; the next, open and not freed, is
+ * dark behind a heavy rim; one known and not open yet has a thin one; every one
+ * past that is undiscovered, a question mark, its name kept back. The one
+ * marked is filled with light. The one chosen has a heavy line round it, and the
+ * one pointed at a lighter one. How far the snake has come is read from the
+ * defeats and stored nowhere (`climbed`).
+ * Choosing one reads it beside the figure: its name, the enemy of bees it is, its defeats and bounty, with `Mark`, or `Marked`
+ * on the shell marked: one always is (#577). The Gate, passed once, has no `Mark`. The numbered shells are not on it;
+ * past Thaumiel a button under the figure reads the highest of them open. Each hive stands on its shell as a small cell of its Hero's, as on
  * the line over the map, the one at rest too (#648). Drawn on the Tree's sheet (`TreeSheet`). Every number is a pure engine readout (`shellReadout`), and
  * Mark asks `permits`.
  */
@@ -24,46 +23,44 @@ import { highestNumberedOpen, timesBanished, ladderReadout, permits, shellAt, sh
 import { JellyAmount } from './goodsArt';
 import { CELL, EmblemMark } from './heroArt';
 import { Sigil } from './mapArt';
+import { HOLLOW, PLACES, SPAN } from './oakPlaces';
 import { lookOf } from './sigils';
+import oak from './story/oak.svg';
+import snake1 from './story/oak-1.svg';
+import snake2 from './story/oak-2.svg';
+import snake3 from './story/oak-3.svg';
+import snake4 from './story/oak-4.svg';
+import snake5 from './story/oak-5.svg';
+import snake6 from './story/oak-6.svg';
+import snake7 from './story/oak-7.svg';
+import snake8 from './story/oak-8.svg';
+import snake9 from './story/oak-9.svg';
+import snake10 from './story/oak-10.svg';
+import snake11 from './story/oak-11.svg';
+import snake12 from './story/oak-12.svg';
 
 /** Dispatches an intent when `permits` allows it (`sender`). */
 type Send = (intent: Intent) => void;
 
-/** The shells on the Tree: every named one but the threshold. */
-type Sphere = Exclude<NamedShellId, 'propylaia'>;
+/** The snake with one hollow freed, and each more. */
+const SNAKES = [snake1, snake2, snake3, snake4, snake5, snake6, snake7, snake8, snake9, snake10, snake11, snake12] as const;
 
-/** Each cell's pillar (-1 left, 0 middle, 1 right) and how many cells down it stands: the outer pillars half a cell lower than the middle's. */
-const CELLS: Readonly<Record<Sphere, { readonly pillar: -1 | 0 | 1; readonly down: number }>> = {
-  thaumiel: { pillar: 0, down: 0 }, // Kether
-  ghagiel: { pillar: 1, down: 0.5 }, // Chokmah
-  satariel: { pillar: -1, down: 0.5 }, // Binah
-  choronzon: { pillar: 0, down: 1 }, // Da'ath
-  ghagsheblah: { pillar: 1, down: 1.5 }, // Chesed
-  golachab: { pillar: -1, down: 1.5 }, // Geburah
-  thagirion: { pillar: 0, down: 2 }, // Tiphareth
-  'aarab-zaraq': { pillar: 1, down: 2.5 }, // Netzach
-  samael: { pillar: -1, down: 2.5 }, // Hod
-  gamaliel: { pillar: 0, down: 3 }, // Yesod
-  lilith: { pillar: 0, down: 4 }, // Malkuth
-};
+const NAMED = Object.keys(PLACES) as NamedShellId[];
+const isNamed = (shell: ShellId): shell is NamedShellId => Object.hasOwn(PLACES, shell);
 
-const isSphere = (shell: ShellId): shell is Sphere => Object.hasOwn(CELLS, shell);
+const [LEFT, TOP, WIDE, HIGH] = SPAN;
+const SIDE = (HOLLOW * Math.sqrt(3)) / 2;
+const moved = ([x, y]: readonly [number, number]): string => `translate(${x} ${y})`;
 
-/** A cell's reach from its middle to a point, and to a side. */
-const R = 10;
-const SIDE = (R * Math.sqrt(3)) / 2;
-
-export const placeOf = (shell: Sphere): { readonly x: number; readonly y: number } => ({ x: CELLS[shell].pillar * 1.5 * R, y: CELLS[shell].down * 2 * SIDE });
-
-/** A flat-topped cell's outline, `k` of its size. */
-const hex = (k: number) =>
+/** A flat-topped cell's outline, reaching `r` from its middle to a point. */
+const hex = (r: number) =>
   Array.from({ length: 6 }, (_, i) => {
     const a = (Math.PI / 3) * i;
-    return `${(Math.cos(a) * R * k).toFixed(2)},${(Math.sin(a) * R * k).toFixed(2)}`;
+    return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
   }).join(' ');
 
-/** The figure's bounds, with room for a line round it. */
-const SPAN = `${-2.5 * R - 1} ${-SIDE - 1} ${5 * R + 2} ${10 * SIDE + 2}`;
+/** How many of the twelve the snake has behind it: those up to the highest freed, 0 before the Gate is passed. */
+export const climbed = (s: GameState): number => Math.max(0, ...ladderReadout(s).flatMap((r) => (r.defeats > 0 && isNamed(r.shell) ? [shellById(r.shell).place + 2] : [])));
 
 /** What a shell is, in words: `the wax moth`; nothing of one not met yet but that it is there. */
 export const creatureLine = (r: ShellReadout): string => (!r.known ? 'not met yet' : r.shell === 'propylaia' ? 'the way in' : (r.creature ?? 'past the last name'));
@@ -78,12 +75,15 @@ function opensAfter(s: GameState, r: ShellReadout): string {
   return before?.known ? (before.shell === 'propylaia' ? 'opens once the Gate is passed' : `opens once ${before.name} is banished`) : 'opens once the hollows before it are freed';
 }
 
-/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly. */
-const DefeatsLine = ({ r }: { r: ShellReadout }) => (
-  <>
-    {r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty <JellyAmount>{r.bounty}</JellyAmount>
-  </>
-);
+/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly; the Gate's only `passed`. */
+const DefeatsLine = ({ r, passed }: { r: ShellReadout; passed: boolean }) =>
+  r.shell === 'propylaia' ? (
+    <>{passed ? 'passed' : 'not passed'}</>
+  ) : (
+    <>
+      {r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty <JellyAmount>{r.bounty}</JellyAmount>
+    </>
+  );
 
 /** The numbered shell a hive past Thaumiel may be sent to, the highest open; null until then. */
 function beyond(s: GameState): ShellId | null {
@@ -94,7 +94,7 @@ function beyond(s: GameState): ShellId | null {
 /** The shell read as the Tree opens: the one marked, else the one attempted; Lilith from the threshold. */
 export function opensOn(s: GameState): ShellId {
   const at = ladderReadout(s).find((c) => c.marked)?.shell ?? s.ladder.shell;
-  return at === 'propylaia' ? 'lilith' : isSphere(at) ? at : (beyond(s) ?? 'thaumiel');
+  return at === 'propylaia' ? 'lilith' : isNamed(at) ? at : (beyond(s) ?? 'thaumiel');
 }
 
 export interface ShellTreeProps {
@@ -110,14 +110,14 @@ export interface ShellTreeProps {
 export function ShellTree({ state: s, send, selected, select, children }: ShellTreeProps) {
   const [pointed, point] = useState<ShellId | null>(null);
   const past = beyond(s);
-  const cells = ladderReadout(s).filter((r) => isSphere(r.shell));
+  const cells = ladderReadout(s).filter((r) => isNamed(r.shell));
+  const far = climbed(s);
   return (
     <div class="shell-tree">
-      <svg class="tree" viewBox={SPAN} role="group" aria-label="The ladder">
+      <svg class="tree" viewBox={SPAN.join(' ')} role="group" aria-label="The ladder">
+        <image href={oak} x={LEFT} y={TOP} width={WIDE} height={HIGH} />
         {cells.map((r) => {
-          const shell = r.shell as Sphere;
-          const { x, y } = placeOf(shell);
-          const { hue, sigil } = lookOf({ id: shell });
+          const shell = r.shell as NamedShellId;
           return (
             <g
               key={shell}
@@ -125,11 +125,11 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
               data-tree-cell={shell}
               data-open={r.open}
               data-known={r.known}
+              data-freed={shellById(shell).place + 1 < far || undefined}
               data-marked={r.marked}
               data-here={r.here || undefined}
               data-rests={r.rests || undefined}
-              transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}
-              style={{ '--hue': hue }}
+              transform={moved(PLACES[shell])}
               role="button"
               tabIndex={0}
               aria-label={r.known ? r.name : `Undiscovered, ${ordinal(shell)}`}
@@ -146,9 +146,10 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
                 select(shell);
               }}
             >
-              <polygon class="hex" points={hex(1)} />
+              <polygon class="hex" points={hex(HOLLOW)} />
+              <polygon class="rim" points={hex(HOLLOW - 5)} />
               {r.known ? (
-                <Sigil strokes={sigil} size={R * 1.12} width={1} />
+                <Sigil strokes={lookOf({ id: shell }).sigil} size={42} width={2.7} />
               ) : (
                 <text class="unmet" dy="0.36em">
                   ?
@@ -157,10 +158,11 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
             </g>
           );
         })}
+        {far > 0 && <image class="climber" href={SNAKES[far - 1]} x={LEFT} y={TOP} width={WIDE} height={HIGH} />}
         {/* Over every cell, so no neighbour covers them: the one pointed at or focused, then the one chosen. */}
-        {pointed !== null && pointed !== selected && isSphere(pointed) && <Ring of={pointed} look="pointed" />}
-        {isSphere(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} />}
-        {cells.map((r) => (r.here || r.rests) && <Here key={r.shell} at={r.shell as Sphere} hero={(r.here ? s.hero : s.second?.hive?.hero)?.id ?? null} rests={r.rests} />)}
+        {pointed !== null && pointed !== selected && isNamed(pointed) && <Ring of={pointed} look="pointed" />}
+        {isNamed(selected) && <Ring of={selected} look={pointed === selected ? 'chosen pointed' : 'chosen'} />}
+        {cells.map((r) => (r.here || r.rests) && <Here key={r.shell} at={r.shell as NamedShellId} hero={(r.here ? s.hero : s.second?.hive?.hero)?.id ?? null} rests={r.rests} />)}
       </svg>
       {past !== null && (
         // Off the Tree, and still where a hive may go: marked from here, as nothing else would mark it again.
@@ -176,25 +178,24 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
   );
 }
 
-/** The Tree small, on the way in to it (#650): the shell the hive is on filled with its hue, the next ringed, the rest the shape they stand in. A shell off the Tree marks none. */
-export function SmallTree({ at, next }: { at: ShellId; next: ShellId | null }) {
-  const spheres = Object.keys(CELLS) as Sphere[];
+/** The Oak small, on the way in to it (#650, #534): the hollows freed filled with honey, the one the hive is on with ink, the next ringed, the rest one quiet shade. A shell off the Oak marks none. */
+export function SmallTree({ state, at, next }: { state: GameState; at: ShellId; next: ShellId | null }) {
+  const far = climbed(state);
   return (
-    <svg class="small-tree" viewBox={SPAN} aria-hidden="true">
-      {spheres.map((shell) => {
-        const { x, y } = placeOf(shell);
-        return <polygon key={shell} class="hex" data-small-at={shell === at ? shell : undefined} style={shell === at ? { '--hue': lookOf({ id: shell }).hue } : undefined} points={hex(0.94)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} />;
-      })}
-      {next !== null && isSphere(next) && <polygon class="next" data-small-next={next} points={hex(0.88)} transform={`translate(${placeOf(next).x.toFixed(2)} ${placeOf(next).y.toFixed(2)})`} />}
+    <svg class="small-tree" viewBox="100 30 280 588" aria-hidden="true">
+      {NAMED.map((shell) => (
+        <polygon key={shell} class="hex" data-small-at={shell === at ? shell : undefined} data-freed={shellById(shell).place + 1 < far || undefined} points={hex(48)} transform={moved(PLACES[shell])} />
+      ))}
+      {next !== null && isNamed(next) && <polygon class="next" data-small-next={next} points={hex(43)} transform={moved(PLACES[next])} />}
     </svg>
   );
 }
 
 /** A hive on its shell: a small cell at the shell's corner with its Hero's emblem, on the Hero's colour, or the Heart's ring and dot on honey with none. */
-function Here({ at, hero, rests }: { at: Sphere; hero: HeroId | null; rests: boolean }) {
-  const { x, y } = placeOf(at);
+function Here({ at, hero, rests }: { at: NamedShellId; hero: HeroId | null; rests: boolean }) {
+  const [x, y] = PLACES[at];
   return (
-    <g class="here" data-hive-at={at} data-hero={hero ?? undefined} data-rests={rests || undefined} transform={`translate(${(x + 0.62 * R).toFixed(2)} ${(y - 0.66 * SIDE).toFixed(2)}) scale(.075)`} aria-hidden="true">
+    <g class="here" data-hive-at={at} data-hero={hero ?? undefined} data-rests={rests || undefined} transform={`translate(${(x + 0.62 * HOLLOW).toFixed(1)} ${(y - 0.66 * SIDE).toFixed(1)}) scale(.34)`} aria-hidden="true">
       <path class="cell" d={CELL} />
       {hero === null ? (
         <g class="none" transform="scale(.6)">
@@ -210,13 +211,12 @@ function Here({ at, hero, rests }: { at: Sphere; hero: HeroId | null; rests: boo
   );
 }
 
-/** A line round a cell, along the edges it shares, cased in the sheet's ground. */
-function Ring({ of, look }: { of: Sphere; look: string }) {
-  const { x, y } = placeOf(of);
+/** A line round a hollow, cased in the black it is cut in. */
+function Ring({ of, look }: { of: NamedShellId; look: string }) {
   return (
-    <g class={`tree-ring ${look}`} data-ring={of} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} aria-hidden="true">
-      <polygon class="case" points={hex(0.99)} />
-      <polygon class="line" points={hex(0.99)} />
+    <g class={`tree-ring ${look}`} data-ring={of} transform={moved(PLACES[of])} aria-hidden="true">
+      <polygon class="case" points={hex(HOLLOW + 2)} />
+      <polygon class="line" points={hex(HOLLOW + 2)} />
     </g>
   );
 }
@@ -231,10 +231,12 @@ function Readout({ state, reading: r, send }: { state: GameState; reading: Shell
         {creatureLine(r)}
         {r.here ? ' · here now' : r.rests && ' · the other hive is here'}
       </p>
-      <p class="tree-defeats">{r.known ? <DefeatsLine r={r} /> : opensAfter(state, r)}</p>
-      <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={!r.marked && permits(state, intent) !== true} onClick={() => send(intent)}>
-        {r.marked ? 'Marked' : 'Mark'}
-      </button>
+      <p class="tree-defeats">{r.known ? <DefeatsLine r={r} passed={climbed(state) > 0} /> : opensAfter(state, r)}</p>
+      {r.shell !== 'propylaia' && (
+        <button type="button" class="choose" aria-label={r.marked ? `Marked ${r.name}` : `Mark ${r.known ? r.name : 'it'}`} aria-pressed={r.marked} disabled={!r.marked && permits(state, intent) !== true} onClick={() => send(intent)}>
+          {r.marked ? 'Marked' : 'Mark'}
+        </button>
+      )}
     </div>
   );
 }

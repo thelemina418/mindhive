@@ -8545,3 +8545,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Checked against sources**, since what each enemy of bees does in its lines must be true of the animal: Acherontia smells as the hive does and pipes as a queen does; a bee-eater beats and rubs a bee on its perch to be rid of its venom; the hive beetle's young ferment honey and slime the comb; the beewolf stings honeybees still and stores them for its young; the honey badger's loose hide shrugs off stings. **Changed**: Merops beats a bee "until the venom's gone", where the draft had "until the sting comes out": the sources differ on whether the sting comes out.
 
 **Looked at** at 320, 390, 768 and 1280 wide: nothing scrolls.
+
+## The Oak, and the snake up it (#534, 2026-12-30)
+
+**Chosen by the author** of three drawn: the woodcut, its hollows knotholes in the trunk with honey in each one freed, over the snake laid on the figure as it was and over ink on the light sheet with the hollows' own hues kept.
+
+**Built**: the Oak's sheet with the print at the left, the height of the sheet, and all that is said at its right; under it on a phone. The Gate is on it now, at the foot, to read and never to mark. The snake's way passes between the hollows from side to side, so it touches each and covers none. Its head waits by the next. The small Oak on the crossroads shows the same.
+
+**Changed**: the hollows' hues are off the Oak; honey already says whose a thing is, and twelve hues in a print said nothing more. The Oak opens once the Gate is passed, not from the start: the crossroads, where it is, open then.

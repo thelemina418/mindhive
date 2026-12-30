@@ -15,6 +15,8 @@ colors:
   hero-warrior: "#c23c34"
   hero-matriarch: "#f6e4b4"
   on-honey: "#22201c"
+  wood-black: "#1b1916"
+  wood-paper: "#efe6d0"
   on-shell: "#f4efe2"
   shell-propylaia: "#5063ca"
   shell-lilith: "#94568d"
