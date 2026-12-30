@@ -105,7 +105,7 @@ export { roman, vowedShell, vowReadout, type VowReadout, type VowStep } from './
 export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { mayReread, metIn, STORIES, storyOwed, type StoryId } from './story';
+export { hallOwed, mayReread, metIn, STORIES, storyOwed, type StoryId } from './story';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, shellOfConcept, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';

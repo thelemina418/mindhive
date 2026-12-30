@@ -1,6 +1,7 @@
 /** The story's plates (ADR 0042), each a scene cut from black. */
 import { coiled, face, flying, hekate, shed, snake, wings } from './figures';
 import { onGuard, warrior } from './heroes';
+import { theCrossroads } from './crossroads';
 import { HOLLOWS } from './hollows';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
@@ -285,6 +286,7 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'architect-temple': theTemple,
   'matriarch-cells': lullaby,
   'matriarch-winter': theWinter,
+  crossroads: theCrossroads,
   ...HOLLOWS,
   passage,
 };

@@ -1,7 +1,7 @@
 /** The story's telling and the tutorial's cards (spec 10, The story, The cards; ADR 0042): what is owed when, each told once. */
 import { describe, expect, it } from 'vitest';
 import { acted } from './cadence.test-helper';
-import { advanceTo, cardShown, heartOf, initialState, mayReread, permits, shellOf, storyOwed, type GameState } from './engine';
+import { advanceTo, cardShown, hallOwed, heartOf, initialState, mayReread, permits, shellOf, storyOwed, type GameState } from './engine';
 
 const begun = (): GameState => acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
 
@@ -24,7 +24,18 @@ describe('the story', () => {
     const met = acted(heard, { type: 'hearStory', at: 0 });
     expect([met.told, met.heroes.picked]).toEqual([['propylaia-after'], ['warrior']]);
     expect(storyOwed(met)).toBeNull();
-    expect(permits(met, { type: 'hearStory' })).not.toBe(true);
+    // Then what the crossroads are, as they are opened.
+    expect(hallOwed(met)).toBe(true);
+    const home = acted(met, { type: 'hearStory', at: 0 });
+    expect(home.told).toEqual(['propylaia-after', 'crossroads']);
+    expect([hallOwed(home), permits(home, { type: 'hearStory' }) === true]).toEqual([false, false]);
+  });
+
+  it('tells what the crossroads are to a hive past the Gate already, and to none before it or in a session', () => {
+    expect(hallOwed(begun())).toBe(false);
+    const past = acted(freed(begun()), { type: 'hearStory', at: 0 }, { type: 'hearStory', at: 0 });
+    expect(hallOwed(acted(past, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }))).toBe(false);
+    expect([mayReread(past, 'crossroads'), mayReread(acted(past, { type: 'hearStory', at: 0 }), 'crossroads')]).toEqual([false, true]);
   });
 
   it('tells of a hollow as the hive comes to it, before the Hero met there, and not once it has been freed', () => {

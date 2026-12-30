@@ -8531,3 +8531,9 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: three stages, read from what has been done (`stageOf`): the map, the Goal and `Begin focus` with its card; the bees and the honey in the first session; the Buildings with theirs from its end. What isn't there keeps its room. The cards are in ink, and what they name is ringed. A new game's hive begins with an Armoury and a Lodge raised out of its honey (`newGame`), as the plain player raises them, so no pin of the pace moves. Hekate's sigil passes between the Opening and the Gate, and `Skip` skips it. In a session the aim over the map keeps its height, where a narrow window's map moved 14 px.
 
 **Looked at** at 320, 390, 768, 1024, 1280 and 1920 wide, on both sheets.
+
+## Hekate's hall, at the crossroads (#347, 2026-12-30)
+
+**Found**: the author: the crossroads are home, the lair where the next hive is planned, and where Hekate brings the worlds and creatures from every walk of life together; a plate of three roads said none of it.
+
+**Built**: one plate, told once as the crossroads are first opened after the Gate, before the plain card: her wings over a hall in the Oak's roots, six doors onto six worlds, a cell of honey for a hearth, and seven creatures and the snake round it (`scripts/story/crossroads.ts`, `creatures.ts`). `hallOwed` says when. The Heroes are not in it, for the first is only just met. No new save version: a save already past the Gate is told it the next time.

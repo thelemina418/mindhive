@@ -97,11 +97,11 @@ describe('what is told at a hollow', () => {
 
   it('may be read again from the Oak, after the Opening', () => {
     const s = acted(atTheGate(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 0 });
-    const p = page({ ...s, report: null, told: ['propylaia-after'], heroes: { ...s.heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] }, 'crossroads');
+    const p = page({ ...s, report: null, told: ['propylaia-after', 'crossroads'], heroes: { ...s.heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] }, 'crossroads');
     p.root.querySelector<HTMLButtonElement>('.tree-open')!.click();
     p.press('Read the story again');
     expect(says(p.root)).toBe(OPENING[0]!.says);
-    expect(text(p.root.querySelector('.plate-count'))).toBe(`1 of ${OPENING.length + 3}`);
+    expect(text(p.root.querySelector('.plate-count'))).toBe(`1 of ${OPENING.length + 4}`);
     p.press('Skip');
     expect(p.root.querySelector('.plates')).toBeNull();
     expect(p.root.querySelector('.shell-tree')).not.toBeNull();
@@ -122,8 +122,18 @@ describe('the cards', () => {
     expect(p.root.querySelector('[data-card="focus"]')).not.toBeNull();
   });
 
+  it('come after Hekate’s plate on the crossroads, told as they are first opened and not over the map', () => {
+    const s: GameState = { ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
+    expect(page(s).root.querySelector('.story')).toBeNull();
+    const p = page(s, 'crossroads');
+    expect(says(p.root)).toBe(TELLINGS.crossroads[0]!.says);
+    p.press('Continue');
+    expect(p.root.querySelector('.story')).toBeNull();
+    expect(p.root.querySelector('[data-card="crossroads"]')).not.toBeNull();
+  });
+
   it('says what the crossroads are for, at the head of the page, until the first swarm', () => {
-    const s = { ...atTheGate(), told: ['propylaia-after'] as const, heroes: { ...atTheGate().heroes, picked: ['warrior'] as const }, history: [{ kind: 'breather' as const, at: 0, seconds: 60 }] };
+    const s = { ...atTheGate(), told: ['propylaia-after', 'crossroads'] as const, heroes: { ...atTheGate().heroes, picked: ['warrior'] as const }, history: [{ kind: 'breather' as const, at: 0, seconds: 60 }] };
     const card = (seed: GameState) => text(page(seed, 'crossroads').root.querySelector('[data-card="crossroads"]'));
     expect(card(s)).toContain('Every new hive is planned here.');
     expect(card(acted(s, { type: 'swarm', at: 0 }, { type: 'hearStory', at: 0 }))).toBeUndefined();

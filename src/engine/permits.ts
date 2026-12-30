@@ -8,7 +8,7 @@
 import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
-import { storyOwed } from './story';
+import { hallOwed, storyOwed } from './story';
 import { showsCarried } from './carried';
 import { showsBeganAgain } from './began-again';
 import { mayRead } from './grimoire';
@@ -93,7 +93,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
   setNumbers: { waits: ANY, legal: (_, a) => isNumbers(a.numbers) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
-  hearStory: { waits: SETTLED, legal: (s) => storyOwed(s) !== null },
+  hearStory: { waits: SETTLED, legal: (s) => storyOwed(s) !== null || hallOwed(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },
   seeBeganAgain: { waits: ANY, legal: (s) => showsBeganAgain(s) },
   readEntry: { waits: ANY, legal: (s, a) => mayRead(s, a.concept) },

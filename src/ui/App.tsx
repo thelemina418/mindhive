@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, cardShown, goal, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
+import { between, cardShown, goal, hallOwed, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -201,7 +201,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
   const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;
-  if (storyOwed(s) !== null && joined.value === null)
+  if ((storyOwed(s) !== null || (screen === 'crossroads' && hallOwed(s))) && joined.value === null)
     return (
       <>
         <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />
