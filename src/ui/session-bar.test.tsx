@@ -129,7 +129,7 @@ describe('the focus screen (spec 03, Focus session)', () => {
     // A breather banked: it waits for tending, and is not drawn in the session.
     expect([...again.root.querySelectorAll('.session-bar button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim())).toEqual(['Pause', 'End']);
     // The Almanac is disclosed once a session has ended, and the panel's groups stay, their controls gone (#386): viewing is never locked by the mode of play (#296, #301, #322).
-    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Settings', 'Pause', 'End', 'Keys', 'Fit']);
+    expect(enabled(again.root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Profile', 'Settings', 'Pause', 'End', 'Keys', 'Fit']);
   });
 
   it('keeps the map and the Inspector live', async () => {

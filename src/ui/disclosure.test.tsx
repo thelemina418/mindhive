@@ -179,8 +179,8 @@ describe('the screen from the first session’s end (spec 03, Disclosure)', () =
     for (const g of groups) g.remove();
     root.querySelector('.map-foot')!.remove();
     expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Hive', 'Almanac', 'Grimoire', 'Begin focus']);
-    // And the gear, the way to the Settings (#543).
-    expect(buttons(root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Settings', 'Begin focus']);
+    // And the ways to the profile (#690) and the Settings (#543).
+    expect(buttons(root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Profile', 'Settings', 'Begin focus']);
   });
 
   it('holds nine things, philosophy’s seven, the buildings and the honey whole, and nothing else (philosophy, Disclosure; #346, #477)', () => {
@@ -203,8 +203,8 @@ describe('the screen from the first session’s end (spec 03, Disclosure)', () =
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings']);
     for (const later of ['Planets', 'Story']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
-    // The top strip holds the honey, the bee count, the Goal, the way to the Settings and the session's control, and nothing else (#368, #543).
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
+    // The top strip holds the honey, the bee count, the Goal, the ways to the profile and the Settings and the session's control, and nothing else (#368, #543, #690).
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'profile-open', 'settings-open', 'session-bar']);
     expect(root.querySelector('.swarm-row')).toBeNull();
   });
 

@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
+import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, profileFits, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
 import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -344,6 +344,7 @@ export function isGameState(state: unknown): state is GameState {
     combsFit(s.combs, s.map.cells) &&
     isSheet(s.sheet) &&
     isNumbers(s.numbers) &&
+    profileFits(s.profile) &&
     queenFits(s.queen) &&
     isVow(s.vow) &&
     typeof s.nextVow === 'boolean' &&

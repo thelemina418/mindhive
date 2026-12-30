@@ -16,7 +16,12 @@ export function askToKeep(): void {
 
 /** Hands `text` to the browser to save as the file `name`. */
 export function saveFile(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  saveBlob(name, new Blob([text], { type: 'application/json' }));
+}
+
+/** The same, of anything a file may hold: the profile card's picture (#690). */
+export function saveBlob(name: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;

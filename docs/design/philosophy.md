@@ -77,7 +77,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 - **A new game's screen comes in stages** *(the author, 2026-12-29, #668; before it the whole screen was there at once, seven things as first built and nine in the deeper hive)*:
   1. **Before the first session**: the map, the Goal, the way to the Settings, `Begin focus`, and the first card beside it, pointing at it. Nothing else.
   2. **In it**: the honey and the bees, in the strip and in the panel, the front's word and the session's line, as they begin to move; the block under the map and the map's own line.
-  3. **From its end**: the Buildings, with the second card under them, the aim, the Almanac and the Grimoire. The Works come with the first the Lodge allows.
+  3. **From its end**: the Buildings, with the second card under them, the aim, the Almanac, the Grimoire and the profile. The Works come with the first the Lodge allows.
 - Each comes in its own place and at its turn in the order, and what isn't there yet keeps its room, so nothing moves. A hive that has raised anything itself, or stands on another shell, has the whole screen (`stageOf`).
 - **A control appears when the thing it acts on exists**: the wax, her alarm and the Chandlery on the first shell whose heart sends husks, never on Propylaia; the Shrine, magic and classes on Gamaliel; the Dance floor, pollen and abilities on Samael. Once met, each is there from the start in every later hive (spec 09). Built by #346: once shown, a control stays where it is while the page is open, even when its thing goes.
 - Everything else appears the first time it matters (a section appears once and never moves after): the Tree at the first defeat (from the start, once spec 10's third part is built).

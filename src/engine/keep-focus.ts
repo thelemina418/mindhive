@@ -7,7 +7,7 @@ import { session, type GameState } from './state';
 /**
  * `game` with `from`'s focus: its credited time and each planet's (so every
  * planet's level stands), its habits, history, intentions, own lines and
- * plan, the breather banked and the settings, the Opening seen or not as it
+ * plan, the breather banked, the settings and the profile, the Opening seen or not as it
  * was. Everything of the hive is `game`'s: the shells banished, jelly,
  * powers, Heroes, achievements and the Grimoire's pages read. It is tending.
  */
@@ -33,5 +33,6 @@ export const keepingFocus = (from: GameState, game: GameState): GameState => ({
   keys: from.keys,
   sheet: from.sheet,
   numbers: from.numbers,
+  profile: from.profile,
   openingSeen: from.openingSeen,
 });

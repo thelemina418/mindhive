@@ -36,9 +36,9 @@ afterEach(() => {
 });
 
 describe('the top strip (#368)', () => {
-  it('holds the honey with its rate, the bee count, the Goal, the screens, the gear and the session’s control, and nothing else', () => {
+  it('holds the honey with its rate, the bee count, the Goal, the screens, the profile, the gear and the session’s control, and nothing else', () => {
     const root = draw(after());
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['visually-hidden', 'standing', 'ledgers', 'goal', 'views', 'profile-open', 'settings-open', 'session-bar']);
     expect([...root.querySelectorAll('.top .ledger')].map((l) => l.getAttribute('data-slot'))).toEqual(['honey', 'bees']);
     // The bee count, and under it the mix of castes as a small drawn bar with no words of its own (#386).
     expect(text(root.querySelector('.top [data-slot="bees"]'))).toMatch(/^Bees · \d+ · \+[\d.]+\/min$/);
@@ -52,7 +52,7 @@ describe('the top strip (#368)', () => {
   it('seats the screens after the fixed slots, so their arrival after the first session moves neither', () => {
     const order = (root: Element) => [...root.querySelectorAll('.top .standing > *')].map((e) => e.className);
     expect(order(draw(seen()))).toEqual(['ledgers', 'goal', 'settings-open']);
-    expect(order(draw(after()))).toEqual(['ledgers', 'goal', 'views', 'settings-open']);
+    expect(order(draw(after()))).toEqual(['ledgers', 'goal', 'views', 'profile-open', 'settings-open']);
   });
 
   it('keeps the session’s control one block: Begin focus with the banked breather beside it in tending, the clock and End in a session', () => {

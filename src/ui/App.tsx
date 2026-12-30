@@ -14,7 +14,8 @@ import { localDayKey } from './host';
 import type { Saves } from './SaveControls';
 import { Settings } from './Settings';
 import { SessionBar } from './SessionBar';
-import { Gear } from './sessionArt';
+import { ProfileSheet } from './ProfileSheet';
+import { StripEnd } from './StripEnd';
 import { Named, SessionLine } from './SessionLine';
 import { happen, type Happenings } from './happenings';
 import { Reports } from './ReturnReport';
@@ -33,7 +34,7 @@ import { Card, standsBeside } from './Card';
 import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
-import { copyDue, noteCopy } from './copies';
+import { noteCopy } from './copies';
 import { HeroSheet } from './HeroSheet';
 import { Joined } from './Joined';
 import { Passage } from './Passage';
@@ -104,6 +105,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const keysOpen = useSignal(false);
   // The Settings, while they are open (#543).
   const settingsOpen = useSignal(false);
+  // The profile, while it is open (#690).
+  const profileOpen = useSignal(false);
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
@@ -294,10 +297,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               </button>
             </nav>
           )}
-          {/* On every screen and from the first, always at the strip's end (#543), the quiet dot on it once a copy of the save is worth taking (#629), never in a session. */}
-          <button type="button" class="settings-open" aria-label="Settings" aria-haspopup="dialog" data-unseen={(s.session.mode === 'tending' && copyDue(s.credited)) || undefined} onClick={() => (settingsOpen.value = true)}>
-            <Gear />
-          </button>
+          <StripEnd state={s} settings={settingsOpen} profile={profileOpen} showsYou={almanac} />
         </div>
         <SessionBar state={s} dispatch={dispatch} now={now} begin={begin} />
       </header>
@@ -390,6 +390,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       <Joined state={s} open={joined} />
       {passage}
+      <ProfileSheet state={s} open={profileOpen} dispatch={dispatch} now={now} localDay={localDayKey} />
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
     </ToPage.Provider>

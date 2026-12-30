@@ -102,6 +102,15 @@ A new game's hive begins with an Armoury and a Lodge at level 1, paid out of its
 
 *(the author, 2026-12-30; #630)* Mellivora is the last hollow. Its second plate looks across the gap, and that is where the story stops for now. Nosema stands on the Oak, named and closed: `opens in a later update`. The crossroads say so once, at their head, until the hive leaves Mellivora. What is left to play is the hollows again, under their vows, and a second hive. A save with a hive on Nosema or past it, or a hollow freed there, plays on.
 
+### The profile card
+
+*(the author, 2026-12-30; #690)* The player's own snake, as the plates draw it but seen from the side: a name, a skin, a pose, something to wear and what is behind it. It is a small cell at the strip's end, there with the Almanac, that opens the profile: the card, what changes it, and the card as a picture of 1200 × 630 to save or to share.
+
+- **Looks are earned, a few there from the start.** Skins: ink from the start, white from Aethina, gold from the top of the Oak, as the story sheds them. Poses: calm and tasting the air; asleep from Braula, striking from Acherontia. Worn: nothing or leaves; a bee from the Gate, a moon from Galleria, a crown from Mellivora. Behind it: honey; the Oak from the Gate, and each hollow's print from that hollow. One not had says which hollow gives it, and no hollow is named or shown before it is met. What is on stays on in a game started over.
+- **The card says** the name, since when the hive has been kept, the hours of focus, the hollows freed and the sessions, each planet's share and the last 26 weeks. With the Oak behind it, the Oak stands at the card's left as far as it is climbed, and the snake in a cell by the name.
+- **Focus time may be kept back** with one switch: the hours, the sessions and the weeks go. No habit, intention or planned time is ever on it.
+- **It is a picture and nothing else.** It is drawn in the browser and leaves it only when the player sends it.
+
 ## Not here
 
 The Focus Engine, the hive network and the dashboard: a project of their own, outlined in `focus-kit`. Mindhive works by itself without them, always.

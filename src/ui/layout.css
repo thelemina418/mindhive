@@ -200,7 +200,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
       'ledgers ledgers settings'
-      'goal views views';
+      'goal views you';
     grid-template-rows: 1fr 1.75rem;
     align-items: center;
     padding-top: 0.25rem;
@@ -255,8 +255,8 @@
   }
 }
 
-/* Where such a window has the room, the slots are still fixed. */
-@media (min-width: 60rem) and (max-width: 77.99rem) {
+/* Where such a window has the room, five figures of royal jelly beside them included, the slots are still fixed. */
+@media (min-width: 66rem) and (max-width: 77.99rem) {
   .top .ledger[data-slot='honey'] {
     min-width: calc(4.9 * var(--figure) + 7rem);
   }

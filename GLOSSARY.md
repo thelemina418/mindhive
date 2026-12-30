@@ -584,6 +584,10 @@ _Avoid_: Gap, dead zone, grind
 The voluntary reference: a page for each idea, drawn as the map draws it, listed once what it explains has been met. Nothing forces the player into it.
 _Avoid_: Encyclopedia, help, tutorial, codex, wiki
 
+**Profile**:
+The player's name and how their snake is drawn, on a card with their progress that can be saved as a picture. Its looks are earned by hollows freed, and touch nothing of the hive.
+_Avoid_: Avatar, account, character sheet, skin shop
+
 **Almanac**:
 The planning view: focus time, intentions and history by planet, each planet's habits inside it. Nothing in it affects the hive.
 _Avoid_: Planner, dashboard, stats page, journal
