@@ -9,10 +9,13 @@ import { envelopeSeed } from './envelope-seed';
 import { planetIntentions, planetPlan } from './planet-migration';
 import { habitsFit, isPlain, type Plain } from './shape';
 
-/** The game as built's final save version: the only one imported. */
+/** The game as built's final save version: the last one imported. */
 export const BUILT_VERSION = 30;
 
-/** A built save at a version older than `BUILT_VERSION`: the game as built migrates it the first time it opens it. */
+/** The save version of v0.1.0, the first the public could play: the first one imported (#686). */
+export const FIRST_PUBLIC_VERSION = 19;
+
+/** A built save from before `FIRST_PUBLIC_VERSION`. */
 export class BuiltTooOld extends Error {}
 
 /** Whether parsed JSON is an envelope of the game as built: a version and a state, and no `format`. */
@@ -56,6 +59,13 @@ function planetTimeOf(planetTime: unknown): Partial<Record<Planet, number>> {
   return out;
 }
 
+/** The built habits; one from before habits could be archived (version 23) is in use. */
+function habitsOf(habits: unknown): GameState['habits'] {
+  const kept = Array.isArray(habits) ? habits.map((h: unknown) => (isPlain(h) ? { ...h, archived: h.archived ?? false } : h)) : habits;
+  if (!habitsFit(kept)) throw new Unreadable('built habits');
+  return kept as GameState['habits'];
+}
+
 /** Each planet's intention, from its active habits' as built. */
 function intentionsOf(intentions: unknown, habits: GameState['habits']): GameState['intentions'] {
   if (!isPlain(intentions) || !Object.values(intentions).every(isCount)) throw new Unreadable('built intentions');
@@ -84,9 +94,9 @@ function deedsOf(s: Plain): Deeds {
   };
 }
 
-/** The built plan's planet, its habit's, and its length; its Hour is dropped. */
-function planOf(plan: unknown, habits: GameState['habits']): GameState['plan'] {
-  if (!isPlain(plan)) return { planet: null, habit: null, length: null };
+/** The built plan's planet, its habit's, and its length; its Hour is dropped. Before there was a plan (version 20), the last habit's. */
+function planOf({ plan, lastHabit }: Plain, habits: GameState['habits']): GameState['plan'] {
+  if (!isPlain(plan)) return { ...planetPlan(typeof lastHabit === 'string' ? lastHabit : null, habits), length: null };
   const length = plan.length === 'untimed' || typeof plan.length === 'number' ? plan.length : null;
   return { ...planetPlan(typeof plan.habit === 'string' ? plan.habit : null, habits), length };
 }
@@ -97,15 +107,15 @@ function planOf(plan: unknown, habits: GameState['habits']): GameState['plan'] {
  * with its own Opening unseen, the carried plate owed if its planet time
  * reaches a level or its deeds award an achievement, and a fresh Lilith seeded from the envelope
  * (`envelopeSeed`), so the import stays pure. Throws `BuiltTooOld` for a version before
- * `BUILT_VERSION`, and `Unreadable` for anything else it cannot read.
+ * `FIRST_PUBLIC_VERSION`, and `Unreadable` for anything else it cannot read.
  */
 export function importBuilt(blob: Plain): GameState {
   if (typeof blob.version !== 'number' || blob.version > BUILT_VERSION) throw new Unreadable('not a built save');
-  if (blob.version < BUILT_VERSION) throw new BuiltTooOld(`built save version ${blob.version}`);
+  if (blob.version < FIRST_PUBLIC_VERSION) throw new BuiltTooOld(`built save version ${blob.version}`);
   const s = blob.state;
-  if (!isPlain(s) || !isSeconds(s.credited) || !habitsFit(s.habits) || !isCount(s.habitCount)) throw new Unreadable('built state');
+  if (!isPlain(s) || !isSeconds(s.credited) || !isCount(s.habitCount)) throw new Unreadable('built state');
   const fresh = initialState();
-  const habits = s.habits as GameState['habits'];
+  const habits = habitsOf(s.habits);
   const planetTime = planetTimeOf(s.planetTime);
   const deeds = deedsOf(s);
   return {
@@ -117,7 +127,7 @@ export function importBuilt(blob: Plain): GameState {
     habitCount: s.habitCount,
     intentions: intentionsOf(s.intentions, habits),
     history: historyOf(s.history, habits),
-    plan: planOf(s.plan, habits),
+    plan: planOf(s, habits),
     mute: s.mute === true,
     // The game as built had one sheet: its import follows the system.
     sheet: 'system',

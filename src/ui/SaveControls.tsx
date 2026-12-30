@@ -8,7 +8,7 @@ import { saveFile } from './keeper';
 /** What the save controls say when text is refused. */
 export const REFUSED: Record<Refusal, string> = {
   unreadable: 'Not a save',
-  builtTooOld: 'Built save is too old · open it in the game as built first',
+  builtTooOld: 'Save from before v0.1.0 · can’t be read',
   stale: 'Newer save in another tab',
 };
 

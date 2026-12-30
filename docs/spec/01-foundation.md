@@ -64,7 +64,7 @@ New in this chunk: `deeds`, a plain record of what the built save had done, kept
 
 ### What a built save gives
 
-Only a built save at version 30 is imported. Any other version is refused with `Built save is too old · open it in the game as built first`.
+A built save from version 19, v0.1.0's and so the first the public could play, to version 30, the last, is imported (#686). An older one is refused with `Save from before v0.1.0 · can’t be read`. What a version didn't have yet reads as it was before: no habit archived, no vow, the last habit as the plan.
 
 | Built field | Rewrite |
 |---|---|
@@ -89,6 +89,7 @@ A ☉ habit stays on ☉ (ADR 0013). A session's credited time keeps counting to
 - `advance(s, 3600, 'tending')` leaves every field but the clock unchanged.
 - A rewrite save round-trips `GameState` exactly, Decimals included.
 - A version 30 built save becomes a fixture, `src/save/fixtures/built-v30.save.json`: the author's own save exported from Production if they provide one, otherwise `src/fixtures/citrinitas-heart.save.json` loaded and saved once by the game at `built-final` (it is version 29). Importing it keeps every habit, intention, session's credited minutes and planet's time, and the Almanac's totals for each habit equal the built game's.
+- A version 19 save made by v0.1.0's own build is a fixture too, `src/save/fixtures/built-v19.save.json`, and keeps the same.
 - After an import, `mindhive.save` is byte-for-byte what it was.
 - Two tabs: the newer tab holds the hive, and the older freezes behind `Open in another tab · Use here` without writing (ADR 0009).
 - `npm run check` passes with no file left over from a cut system: a test fails if any source file, string or identifier uses a word from the built glossary that the rewrite glossary doesn't define (glyph, sigil, qi, route, tint, zodiac, decan, Dignity, Hour as a planet, arc, sanctum, Stone).
