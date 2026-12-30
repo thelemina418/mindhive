@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
+import { wholeLadder, advance, advanceTo, fallen, front, fullShellHold, goal, returnReport, shellById, shellRecoveryOn, strikePlanOf, strikes, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { army, crafted, lastCell as lastCellOf, LILITH_HEART } from './ground.test-helper';
 import { D } from './num';
+
+// What is past early access's end (#630) is tested as it will be.
+wholeLadder();
 
 const MIN = 60_000;
 const GHA = shellById('ghagsheblah');

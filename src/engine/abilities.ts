@@ -36,7 +36,7 @@ const SPHERES = Object.keys(OWN_SHELL) as readonly Planet[];
 
 /** The planets' sphere powers, in the ladder's order; none before pollen is met, since none does anything without it. */
 export const sphereReadout = (state: GameState): readonly SphereReadout[] =>
-  !hasPollen(shellOf(state)) && !opens(state.ladder.defeats, 'samael')
+  !hasPollen(shellOf(state)) && !opens(state, 'samael')
     ? []
     : SPHERES.map((planet) => ({ planet, building: buildingOf(planet), shell: OWN_SHELL[planet], held: takesBoth(state, planet) }));
 

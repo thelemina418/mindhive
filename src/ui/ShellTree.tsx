@@ -68,17 +68,23 @@ export const creatureLine = (r: ShellReadout): string => (!r.known ? 'not met ye
 /** Which shell of the ladder it is, for one whose name is kept back: `the sixth shell`. */
 export const ordinal = (shell: NamedShellId): string => `the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][shellById(shell).place + 1]} hollow`;
 
+/** What is said of a hollow past early access's end, once the player is there (#630). */
+const LATER = 'opens in a later update';
+
 /** What opens a shell not met yet: the one before it, named once it is known itself. */
 function opensAfter(s: GameState, r: ShellReadout): string {
+  if (r.closed) return LATER;
   const all = ladderReadout(s);
   const before = all[all.findIndex((c) => c.shell === r.shell) - 1];
   return before?.known ? (before.shell === 'propylaia' ? 'opens once the Gate is passed' : `opens once ${before.name} is banished`) : 'opens once the hollows before it are freed';
 }
 
-/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly; the Gate's only `passed`. */
+/** The defeats line of a readout: `banished 1 · bounty 3`, `not yet banished · bounty 18`, or `not yet open · bounty 32`, the bounty in royal jelly; of one closed only that; the Gate's only `passed`. */
 const DefeatsLine = ({ r, passed }: { r: ShellReadout; passed: boolean }) =>
   r.shell === 'propylaia' ? (
     <>{passed ? 'passed' : 'not passed'}</>
+  ) : r.closed ? (
+    <>{LATER}</>
   ) : (
     <>
       {r.open ? timesBanished({ id: r.shell }, r.defeats) : 'not yet open'} · bounty <JellyAmount>{r.bounty}</JellyAmount>
@@ -125,6 +131,7 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
               data-tree-cell={shell}
               data-open={r.open}
               data-known={r.known}
+              data-closed={r.closed || undefined}
               data-freed={shellById(shell).place + 1 < far || undefined}
               data-marked={r.marked}
               data-here={r.here || undefined}
@@ -132,7 +139,7 @@ export function ShellTree({ state: s, send, selected, select, children }: ShellT
               transform={moved(PLACES[shell])}
               role="button"
               tabIndex={0}
-              aria-label={r.known ? r.name : `Undiscovered, ${ordinal(shell)}`}
+              aria-label={r.known ? `${r.name}${r.closed ? ', closed' : ''}` : `Undiscovered, ${ordinal(shell)}`}
               aria-pressed={selected === shell}
               aria-current={r.here || undefined}
               onClick={() => select(shell)}

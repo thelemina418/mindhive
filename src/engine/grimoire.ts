@@ -45,7 +45,7 @@ const FLAGS: Readonly<Record<Flagged, (state: GameState) => boolean>> = {
 };
 
 /** Whether `state` has met magic: a shell with it attempted, or opened, which never closes. */
-export const metMagic = (s: GameState): boolean => hasMagic(shellOf(s)) || opens(s.ladder.defeats, 'gamaliel');
+export const metMagic = (s: GameState): boolean => hasMagic(shellOf(s)) || opens(s, 'gamaliel');
 
 const always = (): boolean => true;
 const freedOne = (s: GameState): boolean => s.ladder.defeats.length > 0;
@@ -60,8 +60,8 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   // The first shell stands demons, seen from its first tending; the page says what blocks strike and magic once a shell with magic is met.
   'Ground and demons': always,
   // From the first shell that sends surges, attempted or opened, which never closes.
-  'Wax and unrest': (s) => showsWalls(s) || opens(s.ladder.defeats, 'lilith'),
-  'Pollen and abilities': (s) => hasPollen(shellOf(s)) || opens(s.ladder.defeats, 'samael'),
+  'Wax and unrest': (s) => showsWalls(s) || opens(s, 'lilith'),
+  'Pollen and abilities': (s) => hasPollen(shellOf(s)) || opens(s, 'samael'),
   'Combs and Works': (s) => s.grimoire.flagged.includes('Deposit') || worksOf(s).may > 0 || freedOne(s),
   Heroes: showsHeroes,
   // The defeats open the crossroads, and never shrink.

@@ -3,7 +3,7 @@
  * player whose milestones are timed in credited hours against the
  * progression map's targets. It is consulted, never a gate on commits.
  */
-import { achievementsHeld, advance, advanceTo, bees, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, permits, shellAt, shellById, type AchievementId, type BuildingKind, type GameState, type Planet, type ShellId } from '../engine/engine';
+import { achievementsHeld, advance, advanceTo, bees, defeatsOf, fallen, frontWord, heldGround, honeyRate, initialState, LAST_NAMED, ladderTo, permits, shellAt, shellById, wholeLadder, type AchievementId, type BuildingKind, type GameState, type Planet, type ShellId } from '../engine/engine';
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
 import { buyLevels } from './buy';
@@ -45,6 +45,9 @@ export const FALLS: readonly Milestone[] = CLIMBED.map((s) => ({
   target: fallTarget(s.id),
   reached: (state: GameState) => defeatsOf(state.ladder.defeats, s.id) > 0,
 }));
+
+// The run climbs past where early access ends (#630).
+wholeLadder();
 
 /** The first numbered shell (Shell 11): the run ends at its fall. */
 const LAST: ShellId = shellAt(LAST_NAMED + 1).id;

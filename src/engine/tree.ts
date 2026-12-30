@@ -3,7 +3,7 @@
  * of Life, where the next shell is marked. Its numbers
  * are pure readouts (`ladderReadout`, `shellReadout`). Pure.
  */
-import { bounty, defeatsOf, highestFallen, opens } from './ladder';
+import { bounty, closed, defeatsOf, highestFallen, highestOpen, opens } from './ladder';
 import { LAST_NAMED, SHELLS, shellAt, shellById, type ShellId } from './shells';
 import { restsOn, swarmsTo } from './swarm';
 import { vowNext } from './vows';
@@ -24,6 +24,8 @@ export interface ShellReadout {
   readonly name: string;
   readonly creature: string | null;
   readonly open: boolean;
+  /** Whether it waits for a later update (#630). */
+  readonly closed: boolean;
   readonly known: boolean;
   readonly defeats: number;
   readonly bounty: number;
@@ -39,7 +41,7 @@ export function shellReadout(state: GameState, shell: ShellId): ShellReadout {
   const before = defeatsOf(defeats, s.id);
   const here = s.id === state.ladder.shell;
   const vow = here && !fallen(state) ? state.vow : state.nextVow ? vowNext(defeats, s.id) : 0;
-  return { shell: s.id, name: s.name, creature: s.creature, open: opens(defeats, s.id), known: s.place <= highestFallen(defeats) + 2, defeats: before, bounty: bounty(s, defeats, vow), marked: s.id === swarmsTo(state), here, rests: s.id === restsOn(state) };
+  return { shell: s.id, name: s.name, creature: s.creature, open: opens(state, s.id), closed: closed(state, s.id), known: s.place <= highestFallen(defeats) + 2, defeats: before, bounty: bounty(s, defeats, vow), marked: s.id === swarmsTo(state), here, rests: s.id === restsOn(state) };
 }
 
 /** The royal jelly the next hive's shell would pay, under the vow taken for it (#589). */
@@ -51,7 +53,7 @@ export function nextBounty(state: GameState): number {
 
 /** The highest numbered shell open (`Shell 11` and up), or null while Thaumiel has not fallen. Every numbered shell below it has fallen. */
 export function highestNumberedOpen(state: GameState): number | null {
-  const top = highestFallen(state.ladder.defeats) + 1;
+  const top = highestOpen(state);
   return top > LAST_NAMED ? top : null;
 }
 

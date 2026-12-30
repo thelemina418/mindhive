@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { createHost } from './host';
-import { apply, heartOf, shellById, shortestBeeline, type GameState } from '../engine/engine';
+import { wholeLadder, apply, heartOf, shellById, shortestBeeline, type GameState } from '../engine/engine';
 import { acted, habited } from '../engine/cadence.test-helper';
 import { armed, army } from '../engine/ground.test-helper';
 import { lastOfGhagsheblah, MARK, onChoronzon } from '../engine/choronzon.test-helper';
@@ -13,6 +13,9 @@ import { fallAndSwarm } from '../engine/climb.test-helper';
 import { inspectorLines } from './inspect';
 import { inspectorText } from './inspector.test-helper';
 import { PENNANT } from './Pennant';
+
+// What is past early access's end (#630) is tested as it will be.
+wholeLadder();
 
 /** The App drawn through a host on a fake clock: `pass` moves the clock on and renders a frame. */
 function play(initial: GameState, from = 0) {

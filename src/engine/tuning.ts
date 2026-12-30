@@ -247,6 +247,8 @@ export const TUNING = {
    * Queen powers on offer.
    */
   bounty: { base: 30, growth: 2, repeat: 0.25 },
+  /** The place of the last hollow open in early access, Mellivora's (#630); those past it are closed but to a save already there (`reach`). The pace runner climbs past it (`wholeLadder`). */
+  early: { ends: 6 },
   /**
    * The Abyss (spec 08, Choronzon and the supernal shells): Choronzon holds
    * × `holds` over its place, and its first bounty is × `bounty` over what its

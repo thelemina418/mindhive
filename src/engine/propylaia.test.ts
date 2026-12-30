@@ -101,8 +101,8 @@ describe('a new game (#305)', () => {
 
   it('starts on Propylaia, open from the start, Lilith not yet open, its heart the Goal', () => {
     expect(shellOf(fresh).name).toBe('The Gate');
-    expect(opens(fresh.ladder.defeats, 'propylaia')).toBe(true);
-    expect(opens(fresh.ladder.defeats, 'lilith')).toBe(false);
+    expect(opens(fresh, 'propylaia')).toBe(true);
+    expect(opens(fresh, 'lilith')).toBe(false);
     // The free point shows the buildings, but no deposit is held yet: the shell's heart leads (spec 06, The first Goal).
     expect(goal(fresh)).toBe("Pass the Gate");
   });
@@ -116,8 +116,8 @@ describe('a new game (#305)', () => {
     expect(down.ladder.defeats.map((d) => d.shell)).toEqual(['propylaia']);
     expect(down.jelly.toNumber()).toBeGreaterThanOrEqual(15);
     expect(goal(down)).toBe('Swarm to Galleria');
-    expect(opens(down.ladder.defeats, 'lilith')).toBe(true);
-    expect(opens(down.ladder.defeats, 'gamaliel')).toBe(false);
+    expect(opens(down, 'lilith')).toBe(true);
+    expect(opens(down, 'gamaliel')).toBe(false);
     const waits = down;
     expect(waits.ladder.shell).toBe('propylaia');
     expect(waits.mark).toBe('highest');
@@ -142,7 +142,7 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     const b = swarmed(lastCell('lilith'));
     const { defeats } = b.ladder;
     expect(defeats.map((d) => d.shell)).toEqual(['lilith']);
-    expect(['propylaia', 'lilith', 'gamaliel', 'samael'].map((id) => opens(defeats, id as 'propylaia'))).toEqual([true, true, true, false]);
+    expect(['propylaia', 'lilith', 'gamaliel', 'samael'].map((id) => opens(b, id as 'propylaia'))).toEqual([true, true, true, false]);
     expect(nextUp(defeats)).toBe('gamaliel');
     expect(shells(b)).toEqual(['The Gate · 0 · 15', 'Galleria · 1 · 8', 'Braula · 0 · 60']);
     expect(reloaded(b)).toEqual({ ok: true, state: b });
@@ -162,6 +162,6 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));
     expect(shells(b)).toEqual(['The Gate · 0 · 15', 'Galleria · 1 · 8', 'Braula · 0 · 60']);
-    expect(opens(b.ladder.defeats, 'gamaliel')).toBe(true);
+    expect(opens(b, 'gamaliel')).toBe(true);
   });
 });
