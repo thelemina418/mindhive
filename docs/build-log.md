@@ -8647,3 +8647,7 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **The author**: a patch notes page, beginning with this release, and a clearer away message.
 
 **Built**: `patchNotes.ts` holds what each release brought; `PatchNotes.tsx` draws it on a sheet opened beside the Settings' version, and `npm run -s notes` prints the newest for GitHub. A test holds the newest entry to `package.json`'s version. The honesty report asks `Were you still focusing?` and says what each answer does; what is held, and when, is as it was.
+
+## The dot for new patch notes (#699, 2026-12-30)
+
+**Built**: `notesSeen.ts` keeps, in the browser, the newest release whose notes were read; the gear and `Patch notes` carry the quiet dot until the newest are opened. A game not focused in yet notes the version it opens on, so no one new is told of an update.

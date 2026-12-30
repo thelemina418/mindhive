@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 /** The Settings' sheet, opened from the top strip on every screen, from the first on (spec 03, Settings and saves; #543), drawn through the App. */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 import { COPY_AFTER, copiedAt } from './copies';
+import { meetNotes, notesSeen } from './notesSeen';
 import { RELEASES } from './patchNotes';
 
 const MIN = 60_000;
@@ -52,6 +53,9 @@ async function playing(start: GameState = first()) {
   await settle();
   return app;
 }
+
+// The notes read, but where a test says otherwise.
+beforeEach(() => meetNotes(0));
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -180,6 +184,27 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     const due = { ...first(), credited: COPY_AFTER };
     expect(dotted(await playing(due))).toBe(true);
     expect(dotted(await playing(acted(due, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 })))).toBe(false);
+  });
+
+  it('mark the gear and the patch notes after an update until they are opened, in tending alone, and never for someone new (#699)', async () => {
+    const dotted = (app: { root: Element }) => app.root.querySelector('.settings-open')!.hasAttribute('data-unseen');
+    notesSeen.value = null;
+    meetNotes(0);
+    expect(notesSeen.value).toBe(RELEASES[0]!.version);
+    // Someone who has focused, on a browser that noted none or an older one.
+    for (const seen of [null, '0.0.1']) {
+      notesSeen.value = seen;
+      meetNotes(600);
+      expect(dotted(await playing(acted(first(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: 0 })))).toBe(false);
+      document.body.innerHTML = '';
+      const app = await playing();
+      expect(dotted(app)).toBe(true);
+      await app.open();
+      expect([...app.sheet()!.querySelectorAll('button[data-unseen]')].map((b) => b.textContent)).toEqual(['Patch notes']);
+      await app.press('Patch notes');
+      expect(dotted(app)).toBe(false);
+      document.body.innerHTML = '';
+    }
   });
 
   it('change nothing of the hive', async () => {
