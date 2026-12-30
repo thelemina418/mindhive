@@ -98,6 +98,7 @@ export { attemptEarned, type AttemptEarned, type Earned } from './earned';
 export { nextBounty, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
 export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
+export { givenBy, GROUNDS, mayWear, NAME_ROOM, NO_PROFILE, POSES, profileFits, SKINS, WEARS, type LookPart, type Profile } from './profile';
 export { jellyGiven, offered, powerPrice, queenWaits } from './queen';
 export { returnsTo } from './returning';
 export { showsVows, VOW_LEVELS, vowHas, vowKept, vowNext, VOW_RULES, type VowRule } from './vows';
@@ -168,6 +169,8 @@ export function apply(state: GameState, action: Action): GameState {
       return state.sheet === action.sheet ? state : { ...state, sheet: action.sheet };
     case 'setNumbers':
       return state.numbers === action.numbers ? state : { ...state, numbers: action.numbers };
+    case 'setProfile':
+      return { ...state, profile: { ...state.profile, ...action.change } };
     case 'seeOpening':
       return seeOpening(state);
     case 'hearStory':

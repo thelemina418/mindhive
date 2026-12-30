@@ -56,6 +56,7 @@ import './ui/replay.css';
 import './ui/keys.css';
 import './ui/settings.css';
 import './ui/save.css';
+import './ui/profile.css';
 import './ui/story.css';
 import './ui/passage.css';
 import './ui/first-hive.css';

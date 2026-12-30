@@ -8,6 +8,7 @@ import type { NewHabit } from './plan';
 import type { AbilityId, Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
+import type { Profile } from './profile';
 
 export type Action =
   /** Begins a focus session given to a planet, labelled with a habit under it (null for none, or a new one, made first) for `minutes` (null for untimed). */
@@ -44,6 +45,8 @@ export type Action =
   | { readonly type: 'setSheet'; readonly sheet: Sheet; readonly at: number }
   /** How amounts from a million up are written (#613). */
   | { readonly type: 'setNumbers'; readonly numbers: Numbers; readonly at: number }
+  /** The player's name or a look on their card changed (#690). */
+  | { readonly type: 'setProfile'; readonly change: Partial<Profile>; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
   /** What the story tells now has been read, or skipped: it is not told again by itself, and a Hero it told of has joined. */

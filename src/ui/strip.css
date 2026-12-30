@@ -7,7 +7,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       'ledgers goal settings'
-      'ledgers views views';
+      'ledgers views you';
     grid-template-rows: minmax(0, 1fr) 1.75rem;
   }
 
@@ -32,7 +32,7 @@
 }
 
 /* From 10 000 bees the slot holds `123.45Qa · +123Qa/min` or `1.23e12 · +1.23e13/min` (#614), wherever the slots are fixed and the hatching rate shows. */
-@media (min-width: 62rem) {
+@media (min-width: 66rem) {
   .top .ledger[data-slot='bees'][data-long] {
     min-width: calc(5.2 * var(--figure) + 7.5rem);
   }

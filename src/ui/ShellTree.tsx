@@ -43,7 +43,7 @@ import snake12 from './story/oak-12.svg';
 type Send = (intent: Intent) => void;
 
 /** The snake with one hollow freed, and each more. */
-const SNAKES = [snake1, snake2, snake3, snake4, snake5, snake6, snake7, snake8, snake9, snake10, snake11, snake12] as const;
+export const SNAKES = [snake1, snake2, snake3, snake4, snake5, snake6, snake7, snake8, snake9, snake10, snake11, snake12] as const;
 
 const NAMED = Object.keys(PLACES) as NamedShellId[];
 const isNamed = (shell: ShellId): shell is NamedShellId => Object.hasOwn(PLACES, shell);

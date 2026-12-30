@@ -5,6 +5,7 @@
  * action's own legality, which lives in named predicates the action calls
  * too, so each rule is written once. Pure.
  */
+import { mayProfile } from './profile';
 import { changedPlan, mayBegin } from './plan';
 import { breatherLength } from './breather';
 import { showsOpening } from './opening';
@@ -92,6 +93,7 @@ const RULES: { readonly [T in Action['type']]: Rule<T> } = {
   setKeys: { waits: ANY, legal: always },
   setSheet: { waits: ANY, legal: (_, a) => isSheet(a.sheet) },
   setNumbers: { waits: ANY, legal: (_, a) => isNumbers(a.numbers) },
+  setProfile: { waits: ANY, legal: (s, a) => mayProfile(s, a.change) },
   seeOpening: { waits: ANY, legal: (s) => showsOpening(s) },
   hearStory: { waits: SETTLED, legal: (s) => storyOwed(s) !== null || hallOwed(s) },
   seeCarried: { waits: ANY, legal: (s) => showsCarried(s) },

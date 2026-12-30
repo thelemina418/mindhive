@@ -11,6 +11,7 @@ import { advanceTo, heartOf, initialState, shellOf, STORIES, type Action, type G
 import { D } from '../engine/num';
 import { OAK } from '../../scripts/story/oak';
 import { PLATES } from '../../scripts/story/plates';
+import { YOU } from '../../scripts/story/you';
 import type { Saves } from './SaveControls';
 import { OPENING, TELLINGS } from './storyWords';
 
@@ -222,6 +223,6 @@ describe('the cards', () => {
 
 describe('the woodcuts', () => {
   it('are each as `npm run story` cuts them', () => {
-    for (const [name, draw] of Object.entries({ ...PLATES, ...OAK })) expect(readFileSync(join(import.meta.dirname, 'story', `${name}.svg`), 'utf8') === draw(), name).toBe(true);
+    for (const [name, draw] of Object.entries({ ...PLATES, ...OAK, ...YOU })) expect(readFileSync(join(import.meta.dirname, 'story', `${name}.svg`), 'utf8') === draw(), name).toBe(true);
   });
 });

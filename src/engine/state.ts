@@ -11,6 +11,7 @@ import { layOut, type ShellMap } from './map';
 import { shellById, underVow, type Shell, type ShellId } from './shells';
 import { TUNING } from './tuning';
 import { NO_QUEEN, type Ladder, type Queen, type Mark } from './ladder-state';
+import { NO_PROFILE, type Profile } from './profile';
 import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { AbilityId } from './ability-state';
@@ -74,6 +75,8 @@ export interface GameState {
   readonly sheet: Sheet;
   /** How amounts from a million up are written (#613): in letters (the default) or scientific. Display alone. */
   readonly numbers: Numbers;
+  /** The player's name and their snake, as their card shows them (#690). */
+  readonly profile: Profile;
   readonly openingSeen: boolean;
   /** What of the story has been told (`story.ts`), each once. */
   readonly told: readonly StoryId[];
@@ -234,6 +237,7 @@ export const initialState = (seed = 0, shell: ShellId = 'propylaia'): GameState 
   keys: true,
   sheet: 'light',
   numbers: 'letters',
+  profile: NO_PROFILE,
   openingSeen: false,
   told: [],
   carried: 'never',

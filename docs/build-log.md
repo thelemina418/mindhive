@@ -8621,3 +8621,11 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Agreed**: Mellivora is the last hollow, its last plate the "to be continued"; Nosema is on the Oak, closed; a save already on it or past it plays on.
 
 **Built**: `early.ends` in `tuning.ts` is the last open hollow's place, and `reach` (`ladder.ts`) the one rule that reads it: what is open, what the mark follows and where a swarm goes all ask it. Past the end only a save with a hive there or a hollow freed there goes on; one that leaves Nosema unfreed finds it closed. The Oak draws a closed hollow with a broken rim and says it `opens in a later update`, the crossroads say so once at their head, and the Goal is `Choose a hollow`. The pace runner and the tests of what is past the end open the whole ladder (`wholeLadder`). To open Nosema, raise `early.ends`.
+
+## The profile card (#690, 2026-12-30)
+
+**The author**: a card with the player's name, their progress and their own snake, to share. The face-on snake did not read small, so it is seen from the side, over the hollows' prints; the card with the Oak on it stays as another ground.
+
+**Built**: `scripts/story/you.ts` cuts twelve snakes and four things to wear on one sheet, so any goes on any (`src/ui/you.ts`). `src/engine/profile.ts` holds the looks and what gives each (save version 66). `cardSays.ts` is what the card says, `drawCard.ts` draws it on a canvas, the same on both sheets. `StripEnd.tsx` is the strip's end: the snake under the gear from 992 px to 1727 px, beside it elsewhere, at the end of the screens' line on a phone.
+
+**Found**: from 960 px to 1055 px, royal jelly of five figures sent the strip's ledger to a second line and the Goal over the map. The slots are fixed from 1056 px now.
