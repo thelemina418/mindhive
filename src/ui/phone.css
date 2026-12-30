@@ -275,9 +275,6 @@
   }
 
   .sheet-close {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.375rem;
     z-index: 2;
     width: 2.5rem;
     height: 2.5rem;
@@ -289,6 +286,33 @@
 
   .map-foot .inspector-actions {
     margin-right: 1.75rem;
+  }
+
+  /* A cell's card is as tall as what it says, in a foot of one height, so the map above never moves from one cell to the next. */
+  .map-foot:has(> .sheet-close) {
+    display: grid;
+    align-content: end;
+    height: min(14.5rem, 34svh);
+  }
+
+  .map-foot > .sheet-close {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+    place-self: start end;
+    margin: 0.25rem 0.375rem 0 0;
+  }
+
+  .sheet-close + .inspector {
+    grid-area: 1 / 1;
+    height: auto;
+    max-height: min(14.5rem, 34svh);
+    padding: 0.625rem 0.875rem 0.875rem 4.875rem;
+  }
+
+  .sheet-close + .inspector .inspector-read {
+    height: auto;
+    max-height: calc(min(14.5rem, 34svh) - 1.625rem);
   }
 
   /* A short phone: with a card open the map keeps the room of the lines about it. */

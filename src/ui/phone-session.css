@@ -106,4 +106,21 @@
     flex: 1 1 0;
     font-size: 1.125rem;
   }
+  /* With a cell's card open the clock is one line and the session's line is put away: the map takes their room. */
+  .screen[data-calm]:has(.sheet-close) .top {
+    padding: 0.75rem 1rem 0.375rem;
+  }
+
+  .screen[data-calm]:has(.sheet-close) .top .session-bar {
+    --clock: 2.25rem;
+  }
+
+  .screen[data-calm]:has(.sheet-close) .top .bar-side {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .screen[data-calm]:has(.sheet-close) :is(.session-line, .bar-side .fell) {
+    display: none;
+  }
 }
