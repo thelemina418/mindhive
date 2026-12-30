@@ -1,0 +1,43 @@
+/* The card on a Hero just met (`Joined.tsx`). Imported after hero-page.css, whose words and foot it shares. */
+.report-modal:has(> .joined) {
+  grid-template-columns: minmax(0, 36rem);
+}
+
+.joined-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1.25rem;
+}
+
+.joined-who .portrait {
+  width: 6.25rem;
+  height: 7.2115rem;
+}
+
+.report.joined h2 {
+  margin: 0 0 0.125rem;
+  color: var(--ink);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.report .joined-who .hero-passive {
+  margin: 0.5rem 0 0;
+}
+
+.joined .hero-abilities {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 40rem) {
+  .joined-who .portrait {
+    width: 4.5rem;
+    height: 5.1923rem;
+  }
+}

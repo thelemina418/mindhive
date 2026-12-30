@@ -1,5 +1,5 @@
 /** The Heroes in words (spec 09, Heroes): who each is, its passive, and what each Hero ability does in each form, by the numbers it plays by. Pure. */
-import { FORMS, heroesWon, relicsOwed, leadsOther, servesHere, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
+import { FORMS, heroesWon, leadsOther, servesHere, TUNING, type Form, type GameState, type HeroAbilityId, type HeroId, type SlotReadout } from '../engine/engine';
 import { timer, wholeMinutes } from './format';
 import { capitalise, word } from './words';
 
@@ -10,18 +10,18 @@ export const HERO_NAMES: Readonly<Record<HeroId, string>> = { warrior: 'Warrior'
 /** The relic that brings each Hero. */
 export const HERO_RELICS: Readonly<Record<HeroId, string>> = { warrior: 'the Broken Sting', architect: 'the First Cell', matriarch: 'the Cradle' };
 
-/** How a Hero stands with the player: `leads this hive`, `leads the next hive`, both, or the other hive, or whether it is won. */
+/** How a Hero stands with the player: `leads this hive`, `leads the next hive`, both, or the other hive, or whether it has joined. */
 export function standing(state: GameState, hero: HeroId): string {
   const [here, next] = [state.hero?.id === hero, state.heroes.next?.id === hero];
   if ((here || next) && !leadsOther(state, hero)) return here && next ? 'leads this hive and the next' : here ? 'leads this hive' : 'leads the next hive';
   if (leadsOther(state, hero)) return 'leads the other hive';
-  return heroesWon(state).includes(hero) ? 'won' : relicsOwed(state) > 0 ? 'may be picked' : 'not found yet';
+  return heroesWon(state).includes(hero) ? 'has joined' : 'not met yet';
 }
 
 /** Each Hero's story, the author's, told by the Hero *(2026-12-29)*. */
 export const HERO_STORIES: Readonly<Record<HeroId, string>> = {
   warrior: 'I was the last guard standing when the old hive fell. I pulled the sting from the gate and walked out with it. I have defended nothing since.',
-  architect: 'The old queen asked me for a hive, and I drew her a city. She laughed. So I left at night with the plans, and everyone who had read them came too.',
+  architect: 'The old queen asked me for a hive, and I drew her a city. She laughed. So I left at night with the plans. I didn’t notice until morning that everyone who had read them had come too.',
   matriarch: 'I never raised a sting. I raised nine hundred daughters through a winter that should have killed them. Any one of them would fly into the dark if I asked.',
 };
 

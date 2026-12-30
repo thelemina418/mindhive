@@ -93,10 +93,10 @@ describe('who leads, on the Tree (#577)', () => {
     expect(page.state.heroes.next).toMatchObject({ id: 'warrior', slots: [{ ability: 'breach' }, { ability: 'charge' }] });
   });
 
-  it('shows one not won, choosing nothing, and opens the page of the one shown', async () => {
+  it('shows one not met, choosing nothing, and opens the page of the one shown', async () => {
     const page = opened(led());
-    await page.click('Matriarch, not won yet', '.hero-cells');
-    expect(shown(page.root)).toEqual(['Matriarch', 'Not won yet: a reliquary holds its relic']);
+    await page.click('Matriarch, not met yet', '.hero-cells');
+    expect(shown(page.root)).toEqual(['Matriarch', 'Not met yet: somewhere further up the Oak']);
     expect(chosen(page.root)).toEqual(['Warrior']);
     await page.click('Abilities', '.hero-chose');
     expect(page.heroes).toEqual(['matriarch']);
@@ -109,7 +109,7 @@ describe('who leads, on the Tree (#577)', () => {
     expect(rows().map((r) => r[0])).toEqual(['Breach', 'Charge']);
     expect(rows()[1]![1]).toBe('Soldiers crowding work in full for 10 minutes.');
     for (const [, , back] of rows()) expect(back).toMatch(/^back in \d+ min$/);
-    await page.click('Matriarch, not won yet', '.hero-cells');
+    await page.click('Matriarch, not met yet', '.hero-cells');
     expect(rows().map((r) => r[0])).toEqual(['High summer', 'Call to arms']);
   });
 

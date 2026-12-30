@@ -131,11 +131,11 @@ One improvement on one held cell, ordered by the player in tending and built by 
 _Avoid_: Building (that is the Heart's), site, tile improvement, structure, district
 
 **Hero**:
-Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, chosen as a hive begins and kept to its swarm. Brought by a relic.
+Who leads a hive: a leader with a story, a passive, Hero abilities and a tree of its own, chosen as a hive begins and kept to its swarm. Met in the story: the Warrior at the Gate, the Architect at Galleria, the Matriarch at Braula (ADR 0043).
 _Avoid_: Champion (a cut word), class (that is ground's), character, commander, general
 
 **Relic**:
-The thing that brings a Hero: the Broken Sting, the First Cell, the Cradle. One of the three is taken as the Gate falls; the others lie in reliquaries further up the ladder. Drawn by its emblem, which stands for its Hero.
+The thing each Hero is found with: the Broken Sting, the First Cell, the Cradle. Drawn by its emblem, which stands for its Hero. Nothing is picked: which comes when is set (ADR 0043).
 _Avoid_: Item, artefact, token, talisman, trophy
 
 **Hero ability**:
@@ -393,7 +393,7 @@ The keeper of the gates, who tells the story (ADR 0042): a bee, and the Serpent'
 _Avoid_: Hecate, narrator, tutor, tutorial, mascot, advisor
 
 **Plate** (of the story):
-One woodcut with Hekate's words. A telling is what a hollow says before it and after it is freed, a plate each.
+One woodcut with the words under it. A telling is what a hollow says before it and after it is freed, a plate each, or the **meeting** with a Hero, two.
 _Avoid_: Panel (the tending panel's word), cutscene, card (that is the tutorial's)
 
 **Card** (of the tutorial):
@@ -603,6 +603,10 @@ _Avoid_: Header, toolbar, console
 **Ledger**:
 The strip beneath the session bar that shows the hive's stores and the front's word: honey, bees, royal jelly once there is any.
 _Avoid_: Resource bar, HUD, stats
+
+**Sigil** (Hekate's):
+Her wheel folded into comb, one unbroken line in three equal parts with a bee in the middle, over which she says her name. The **mark** is the game's own: the same bee on a black cell. The **great seal** is the wheel in a ring of torches and keys, kept for beginning again and the ending (ADR 0043).
+_Avoid_: Logo (say mark), a shell's sigil (that is on its heart)
 
 **Opening**:
 The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one drop of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.

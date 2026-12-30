@@ -8497,3 +8497,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: ADR 0042. The Opening is six woodcuts, written with the author; the Gate has a second once it is passed, told in tending before the relics are offered. All of it may be read again from the Oak. Four plain cards take over the teaching, in the Inspector's block, shown by what has been done. The empty table of Hekate's lines and the page's record of what it had disclosed, which nothing read, are gone. The Grimoire's first page is How it works. Save version 63 keeps what has been told; hollows an older save had freed count as told.
 
 **Looked at** at 320, 390, 768, 1280 and 1920 wide.
+
+## Each Hero met in the story, and Hekate's sigil (#662, 2026-12-29)
+
+**Found**: the author, on playing the plates: the Heroes were chosen off a sheet and nobody met them; it was not clear who spoke on the second plate; Hekate's entrance was thin; and it wanted a sigil for her.
+
+**Built**: ADR 0043. Each Hero has two woodcuts and a few lines with Hekate, at a set hollow, and joins as they are told; then a card says plainly what it does. The choice of a relic is gone. The Opening's first two plates are no one's voice, the snake has come home to the Oak, and Hekate names herself over her sigil, which draws itself. The game's mark is her bee on a black cell. Save version 64: who had joined stays joined, and the rest are met in order.
+
+**Looked at** at 320, 390, 768 and 1280 wide.

@@ -1,6 +1,6 @@
 import { useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
-import { between, cardShown, goal, hasUnseen, heroesWon, relicsOwed, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
+import { between, cardShown, goal, hasUnseen, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
 import { ledgerLines } from './inspect';
@@ -34,7 +34,7 @@ import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { copyDue } from './copies';
 import { HeroSheet } from './HeroSheet';
-import { RelicSheet, useRelics } from './RelicSheet';
+import { Joined } from './Joined';
 import { HiveKeys, toMap } from './HiveKeys';
 import { ScreenKeys } from './ScreenKeys';
 import { focusWorks, WorksRail } from './WorksRail';
@@ -105,9 +105,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const settingsOpen = useSignal(false);
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
-  // The choice of a relic (`RelicSheet.tsx`): by itself once the report it came with is closed, and from wherever a Hero not won is asked for.
-  const relicOpen = useRelics(s);
-  const onHero = (hero: HeroId) => (relicsOwed(s) > 0 && !heroesWon(s).includes(hero) ? (relicOpen.value = true) : (heroOpen.value = hero));
+  const onHero = (hero: HeroId) => (heroOpen.value = hero);
+  // The Hero just met, until the card on what it does is closed (`Joined.tsx`).
+  const joined = useSignal<HeroId | null>(null);
   // The Work in hand, picked up from the rail and set down on a cell (#579), the one the rail points at, and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the rail takes focus. UI state, never saved.
   const held = useSignal<Held | null>(null);
   const forCell = useSignal<string | null>(null);
@@ -191,7 +191,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
-  if (storyOwed(s) !== null) return <Told state={s} dispatch={dispatch} now={now} />;
+  if (storyOwed(s) !== null && joined.value === null) return <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />;
   const next = takesOverNext(s);
   const card = cardShown(s);
   // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
@@ -331,7 +331,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </div>
           )}
           <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} />
-          <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} onRelic={() => { heroOpen.value = null; relicOpen.value = true; }} />
+          <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
           {/* Not at the crossroads, where the page may be about the other hive (#650). */}
           {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} onHero={onHero} />}
           {downAt.value !== null && (
@@ -353,7 +353,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       <Reports state={s} dispatch={dispatch} now={now} />
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
-      <RelicSheet state={s} open={relicOpen} dispatch={dispatch} now={now} />
+      <Joined state={s} open={joined} />
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
   );

@@ -1,15 +1,15 @@
 /**
  * The story as it is told (spec 10, The story; ADR 0042): one plate at a
  * time, its woodcut and Hekate's words, with `Back` and `Skip` beside the one
- * control that goes on. Told by itself it takes the whole screen, before the
- * first screen (`Opening`) or in tending once a hollow is freed (`Told`), and
+ * control that goes on, or where a Hero is met, what it and Hekate say by turns. Told by itself it takes the whole screen, before the
+ * first screen (`Opening`) or in tending once a hollow is freed or a Hero found (`Told`), and
  * each once; read again it is on the Oak's sheet (`TreeSheet`). Every plate's
  * words keep the room of the longest, so going on moves nothing. Which plate
  * is shown is UI state, never saved: a page reloaded begins the telling again.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { mayReread, STORIES, storyOwed, type Action, type GameState } from '../engine/engine';
-import { OPENING, TELLINGS, type Plate } from './storyWords';
+import { mayReread, metIn, STORIES, storyOwed, type Action, type GameState, type HeroId } from '../engine/engine';
+import { OPENING, TELLINGS, type Line, type Plate } from './storyWords';
 
 export interface PlatesProps {
   plates: readonly Plate[];
@@ -17,6 +17,20 @@ export interface PlatesProps {
   last: string;
   onDone: () => void;
 }
+
+/** What a plate says: one voice alone, or each line after the name of who says it. */
+const Said = ({ says }: { says: string | readonly Line[] }) =>
+  typeof says === 'string' ? (
+    <p>{says}</p>
+  ) : (
+    <>
+      {says.map(([who, line]) => (
+        <p key={line} class="plate-line">
+          <b>{who}</b> {line}
+        </p>
+      ))}
+    </>
+  );
 
 export function Plates({ plates, last, onDone }: PlatesProps) {
   const [at, go] = useState(0);
@@ -35,9 +49,9 @@ export function Plates({ plates, last, onDone }: PlatesProps) {
         <div class="plate-words" aria-live="polite">
           {plates.map((p, i) => (
             // Each stands in the one place, so the longest sets its height.
-            <div key={p.says} class="plate-says" data-shown={i === at || undefined} aria-hidden={i !== at || undefined}>
+            <div key={p.art} class="plate-says" data-shown={i === at || undefined} aria-hidden={i !== at || undefined}>
               {p.title !== undefined && <h2>{p.title}</h2>}
-              <p>{p.says}</p>
+              <Said says={p.says} />
             </div>
           ))}
         </div>
@@ -76,17 +90,22 @@ export const Opening = ({ dispatch, now }: TellingProps) => (
   </section>
 );
 
-/** What the story tells now; nothing while none is owed. */
-export function Told({ state: s, dispatch, now }: TellingProps & { state: GameState }) {
+/** What the story tells now; nothing while none is owed. `onMet` hears of a Hero it was the meeting with. */
+export function Told({ state: s, dispatch, now, onMet }: TellingProps & { state: GameState; onMet: (hero: HeroId) => void }) {
   const owed = storyOwed(s);
   const id = STORIES.find((t) => t === owed);
   if (id === undefined) return null;
+  const done = () => {
+    const hero = metIn(id);
+    dispatch({ type: 'hearStory', at: now() });
+    if (hero !== null) onMet(hero);
+  };
   return (
     <section class="story" aria-label="Story">
-      <Plates key={id} plates={TELLINGS[id]} last="Continue" onDone={() => dispatch({ type: 'hearStory', at: now() })} />
+      <Plates key={id} plates={TELLINGS[id]} last="Continue" onDone={done} />
     </section>
   );
 }
 
-/** The story so far, to be read again: the Opening, then what each hollow freed has told. */
+/** The story so far, to be read again: the Opening, then what each hollow freed has told and each Hero met. */
 export const storySoFar = (s: GameState): Plate[] => [...OPENING, ...STORIES.filter((id) => mayReread(s, id)).flatMap((id) => TELLINGS[id])];

@@ -71,7 +71,8 @@ describe('the plate of an attempt begun again (#350)', () => {
     await vi.waitFor(() => expect(first.tab.state.value.beganAgain).toBe('seen'));
     first.redraw();
     expect(plate(first.root)).toBeNull();
-    expect(first.root.querySelector('svg.map')).not.toBeNull();
+    // A save from before the Heroes, past its first hollow, is then told of the first it meets.
+    expect(first.root.querySelector('.plate-says[data-shown] b')?.textContent).toBe('Warrior');
     first.tab.page.pagehide();
     b.pass(1_000);
     expect(b.stored().beganAgain).toBe('seen');

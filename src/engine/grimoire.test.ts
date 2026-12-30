@@ -141,7 +141,7 @@ describe('the Grimoire’s entries (spec 03, Grimoire)', () => {
   it('keeps the entries in the Grimoire’s order', () => {
     // Lilith's court with the Armoury's Queen power, its soldiers and a nursery's nurses, and its ×4 deposit 1,2 a step from the hive, struck down to a hold of 1: a session takes it, and a breather is taken after.
     const start = trained(army(armed(crafted({ '1,1': { side: 'hive' }, '1,2': { hold: D(1) } })), 4), { nurses: 2 });
-    const begun = acted(advanceTo(start, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 });
+    const begun = acted(advanceTo({ ...start, heroes: initialState(0).heroes }, 0), { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 }, { type: 'setBeeline', beeline: ['1,2'], at: 0 }, { type: 'beginFocus', planet: 'Moon', habit: 'h1', minutes: 60, at: 0 });
     const ended = acted(advanceTo(advanceTo(begun, 1000), 60 * MIN), { type: 'endFocus', at: 60 * MIN }, { type: 'dismiss', at: 60 * MIN }, { type: 'takeBreather', at: 60 * MIN });
     expect(listed(ended)).toEqual(['Opening', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Beeline', 'Front', 'Deposit', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Chandlery', 'Comb', 'Nurse', 'Free level', 'Wax', 'Surge', 'Husk', 'Shell', 'Demon', 'Propylaia', 'Lilith', 'Reliquary', 'Focus session', 'Breather', 'Habit', 'Planet level']);
   });

@@ -17,7 +17,7 @@ import { setAim, setLimit } from './orders';
 import { setPriority } from './builders';
 import { orderWork, takeWorkDown } from './groundworks';
 import { lead, setOff } from './heroes';
-import { growHero, pickRelic, planHero } from './hero-trees';
+import { growHero, planHero } from './hero-trees';
 import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
@@ -61,7 +61,7 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
 export { keepingFocus } from './keep-focus';
 export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
-export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, heroesWon, relicsOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, startsWith, treeAllows } from './hero-trees';
+export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, heroesWon, heroOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, startsWith, treeAllows } from './hero-trees';
 export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './hero-rules';
 export type { Acting } from './acting';
 export { strikeCounts } from './ability-rules';
@@ -104,7 +104,7 @@ export { roman, vowedShell, vowReadout, type VowReadout, type VowStep } from './
 export { unrestOf, byWax, huskTakes, surgeEvery, surgeSize, startToHeart, struckable, takenWax, wallsIn, waxOn, waxPrice, type Laying } from './husks';
 export { wholeMinutes } from './minutes';
 export { seeOpening, showsOpening } from './opening';
-export { mayReread, STORIES, storyOwed, type StoryId } from './story';
+export { mayReread, metIn, STORIES, storyOwed, type StoryId } from './story';
 export { carriedDeedsOn, carriedLines, carriedOn, carriedReadout, seeCarried, showsCarried, type CarriedPlate } from './carried';
 export { beganAgainLines, showsBeganAgain } from './began-again';
 export { byLaterShell, shellOfConcept, CONCEPTS, FLAGGED, grimoireEntries, hasUnseen, NO_GRIMOIRE, type Concept, type Flagged, type Grimoire, type GrimoireEntry, type LaterShell } from './grimoire';
@@ -189,8 +189,6 @@ export function apply(state: GameState, action: Action): GameState {
       return takeWorkDown(state, action.cell);
     case 'lead':
       return lead(state, action.hero, action.slots);
-    case 'pickRelic':
-      return pickRelic(state, action.hero);
     case 'growHero':
       return growHero(state, action.hero, action.grows);
     case 'planHero':

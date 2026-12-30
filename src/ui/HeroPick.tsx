@@ -5,11 +5,11 @@
  * it always gives, and under both a row for each of its abilities, with what
  * it does and its cooldown (#584). Pressing a cell shows its Hero, and chooses
  * one won for the next hive, in a session too (#589), or in tending for this
- * one while it has played nothing. The one shown and not chosen, not won yet, has a heavy line round its cell, and says why. `Abilities` opens its
+ * one while it has played nothing. The one shown and not chosen, not met yet, has a heavy line round its cell, and says why. `Abilities` opens its
  * page. `permits` answers for each.
  */
 import { useRef, useState } from 'preact/hooks';
-import { abilitiesOf, asGrown, cooldownOf, heroesWon, relicsOwed, leadsNext, leadsOther, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
+import { abilitiesOf, asGrown, cooldownOf, heroesWon, leadsNext, leadsOther, permits, picksHero, showsHeroes, type GameState, type HeroId, type HeroSlot, type Intent } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
 import { EmblemMark, Portrait } from './heroArt';
 import { inSession } from './MarkRow';
@@ -26,7 +26,7 @@ const PLACES: readonly (readonly [HeroId, string])[] = [
 export interface HeroPickProps {
   state: GameState;
   send: (intent: Intent) => void;
-  /** Opens the Heroes' page, or with a relic waiting and the Hero not won, the choice of one. */
+  /** Opens the Heroes' page. */
   onHero?: ((hero: HeroId) => void) | undefined;
   /** Whether it is for the second hive, not begun yet (#605). */
   second?: boolean;
@@ -47,9 +47,7 @@ export function HeroPick({ state: s, send, onHero, second = false }: HeroPickPro
   const shown = looked ?? chosen?.id ?? won.find((id) => !leadsOther(s, id)) ?? won[0] ?? 'warrior';
   const slots = (id: HeroId) => asGrown(s.heroes.trees[id], id, kept.current[id] ?? slotsAtFirst(s, id));
   const stands = !won.includes(shown)
-    ? relicsOwed(s) > 0
-      ? 'Not won yet: a relic waits to be chosen'
-      : 'Not won yet: a reliquary holds its relic'
+    ? 'Not met yet: somewhere further up the Oak'
     : leadsOther(s, shown)
       ? 'Leads the other hive'
     : chosen === null
@@ -76,7 +74,7 @@ export function HeroPick({ state: s, send, onHero, second = false }: HeroPickPro
                 data-won={has || undefined}
                 data-shown={id === shown || undefined}
                 aria-pressed={has ? on : undefined}
-                aria-label={has ? HERO_NAMES[id] : `${HERO_NAMES[id]}, not won yet`}
+                aria-label={has ? HERO_NAMES[id] : `${HERO_NAMES[id]}, not met yet`}
                 onClick={() => {
                   const intent: Intent = { type: here ? 'lead' : 'planHero', hero: id, slots: slots(id) };
                   const may = has && !on && permits(s, intent) === true;
@@ -98,7 +96,7 @@ export function HeroPick({ state: s, send, onHero, second = false }: HeroPickPro
         <div class="hero-chose" aria-live="polite">
           <p class="hero-who">{HERO_NAMES[shown]}</p>
           <button type="button" aria-haspopup="dialog" onClick={() => onHero?.(shown)}>
-            {relicsOwed(s) > 0 && !won.includes(shown) ? 'Choose a relic' : 'Abilities'}
+            Abilities
           </button>
           <p class="hero-gives">{PASSIVE_LINES[shown]}.</p>
           {stands !== null && <p class="hero-stand">{stands}</p>}

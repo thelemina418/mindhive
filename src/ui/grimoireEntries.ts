@@ -215,7 +215,7 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Hero: {
     title: 'Hero',
     body: [
-      `Who leads the hive, chosen as it begins and won by a relic: one of three once the gate is passed, the others in reliquaries. Each gives the hive one thing always, and starts with two abilities. Each hollow its hives free gives it renown, which buys more.`,
+      `Who leads the hive, chosen as it begins. One is met past the gate, and one in each of the next two hollows, with its first reliquary or as it is freed. Each always gives the hive one thing, and has two abilities. The renown of the hollows its hives free buys more.`,
       `Set one off in tending. It acts for the hive’s next minutes, and is ready again after ${TUNING.heroes.cooldown.cell} or ${TUNING.heroes.cooldown.other} minutes of focus. It costs nothing else.`,
     ],
   },

@@ -10,7 +10,7 @@ import { demonAt, demonsOf } from './demons';
 import { hasMagic } from './classes';
 import { neighbours } from './map';
 import { shellOf } from './shells';
-import { heroesWon, leadsNext, leadsOther, sameSlots, treeAllows } from './hero-trees';
+import { heroesWon, leadsNext, leadsOther, sameSlots, startsWith, treeAllows } from './hero-trees';
 import { attemptBees, type GameState, type HeroAbilityId, type HeroId, type HeroSlot, type HiveHero } from './state';
 import { TUNING } from './tuning';
 
@@ -54,6 +54,13 @@ export function lead(state: GameState, hero: HeroId, slots: readonly HeroSlot[])
 export function ledOn(state: GameState, last: GameState): GameState {
   const next = leadsNext(last);
   return next === null ? state : { ...lead(state, next.id, next.slots), heroes: { ...state.heroes, next: null } };
+}
+
+/** `state` with `hero` joined, as its meeting is told: it leads this hive and the next where no other does. */
+export function join(state: GameState, hero: HeroId): GameState {
+  const joined = { ...state, heroes: { ...state.heroes, picked: [...state.heroes.picked, hero] } };
+  const slots = startsWith(hero).map((ability): HeroSlot => ({ ability, form: 'plain' }));
+  return leadsNext(joined) === null && mayLead(joined, hero, slots) ? lead(joined, hero, slots) : joined;
 }
 
 /** How many cells `ability` of `hero` is aimed at in all. */

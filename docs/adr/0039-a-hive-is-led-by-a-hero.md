@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0043 (how a Hero is won)
 ---
 # A hive is led by a Hero, and Works give the ground something to build
 
