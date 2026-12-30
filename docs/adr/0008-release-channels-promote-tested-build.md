@@ -15,3 +15,4 @@ mindhive is served on two channels, the same way as Lem Reader (its ADR 0013). *
 - Next sends `X-Robots-Tag: noindex`, keyed on the host in `vercel.json`.
 - Rollback is Vercel's Instant Rollback from the dashboard.
 - Agents may draft release notes, but never publish a release or deploy.
+- `vercel.json` sets `git.deploymentEnabled` to false. The project's own setting was not enough: from 2026-11-30 to 2026-12-30 Vercel built every push as well, and each build of `master` took Production's domain (#684).
