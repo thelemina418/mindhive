@@ -4,7 +4,7 @@
  * and saves from before it neither sent back nor credited with its fall.
  */
 import { describe, expect, it } from 'vitest';
-import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, grimoireEntries, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
+import { achievementsHeld, demonsOf, depthOf, levelPrice, malphasHolds, fullShellHold, shellRecoveryOn, advance, advanceTo, bounty, goal, initialState, ladderReadout, nextUp, opens, permits, shellById, shellOf, showsSwarm, TUNING, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { lastCell, propylaiaHold } from './ground.test-helper';
 import { createSaveStore } from '../save/store';
@@ -105,8 +105,6 @@ describe('a new game (#305)', () => {
     expect(opens(fresh.ladder.defeats, 'lilith')).toBe(false);
     // The free point shows the buildings, but no deposit is held yet: the shell's heart leads (spec 06, The first Goal).
     expect(goal(fresh)).toBe("Pass the Gate");
-    expect(grimoireEntries(fresh).map((e) => e.concept)).toContain('Propylaia');
-    expect(grimoireEntries(fresh).map((e) => e.concept)).not.toContain('Lilith');
   });
 
   it('fixes the ×4 deposit of its court on every seed', () => {
@@ -161,7 +159,6 @@ describe('a save from before Propylaia (#305: opened, not defeated)', () => {
     expect(showsSwarm(mid)).toBe(false);
     // No deposit held on a new attempt on Lilith either: its heart leads.
     expect(goal(initialState(5, 'lilith'))).toBe("Banish Galleria");
-    expect(grimoireEntries(mid).map((e) => e.concept)).toEqual(expect.arrayContaining(['Propylaia', 'Lilith']));
     expect(reloaded(mid)).toEqual({ ok: true, state: mid });
     const b = swarmed(lastCell('lilith'));
     expect(shells(b)).toEqual(['The Gate · 0 · 15', 'Galleria · 1 · 8', 'Braula · 0 · 60']);

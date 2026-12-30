@@ -3,35 +3,34 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
-import { ENTRIES, MAP_PLATE, type Page } from './Grimoire';
+import { figureOf, linePictures } from './GrimoireFigures';
 import { Marks } from './GrimoireMarks';
+import { wordsOf, type WordedPage } from './grimoireWords';
+import { HOLLOW_WORDS } from './hollowWords';
+import { HollowPage } from './HollowPage';
 import { browser } from './tab.test-helper';
-import { fakeIntersections } from './intersection.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { raised } from '../engine/ground.test-helper';
-import { advanceTo, CONCEPTS, grimoireEntries, initialState, type Action, type GameState } from '../engine/engine';
+import { advanceTo, CONCEPTS, grimoireEntries, initialState, type Action, type GameState, type NamedShellId } from '../engine/engine';
 
 /** Draws the App for a live state and dispatch into a fresh container, on the Grimoire's view when asked. */
 function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now = () => 0, view = signal<View>('hive')) {
   const root = document.createElement('div');
   document.body.append(root);
   const redraw = () =>
-    render(
-      <App
-        state={state}
-        dispatch={dispatch}
-        now={now}
-        view={view}
-        selected={signal<string | null>(null)}
-        saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }}
-      />,
-      root,
-    );
+    render(<App state={state} dispatch={dispatch} now={now} view={view} selected={signal<string | null>(null)} saves={{ exportText: () => '', importText: () => true, clearSave: () => {} }} />, root);
   redraw();
   return { root, redraw, view };
 }
 
-const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+/** `node` drawn by itself. */
+const drawn = (node: preact.ComponentChildren) => {
+  const el = document.createElement('div');
+  render(<>{node}</>, el);
+  return el;
+};
+
+const buttonNamed = (root: Element, name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name);
 const click = async (el: Element | null | undefined) => {
   if (!el) throw new Error('no such control');
   el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -39,24 +38,34 @@ const click = async (el: Element | null | undefined) => {
 };
 /** Whether the Grimoire's view button carries the unseen dot. */
 const dotted = (root: Element) => buttonNamed(root, 'Grimoire')?.hasAttribute('data-unseen');
-/** The entries listed in the index, by title. */
-const titles = (root: Element) => [...root.querySelectorAll('.grimoire-list button')].map((b) => b.textContent?.trim());
-/** The index's sections, by name, and those dotted. */
-const sectionNames = (root: Element) => [...root.querySelectorAll('.grimoire-section-name')].map((b) => b.textContent?.trim());
-const dottedSections = (root: Element) => [...root.querySelectorAll('.grimoire-section-name[data-unseen]')].map((b) => b.textContent?.trim());
-/** The entries on the page opened still dotted unread, by title. */
-const unseenOnPage = (root: Element) => [...root.querySelectorAll('.grimoire-entry[data-unseen]')].map((a) => a.getAttribute('aria-label'));
-/** The entries laid out on the page opened, by their headings. */
-const onPage = (root: Element) => [...root.querySelectorAll('.grimoire-page .grimoire-entry h4')].map((h) => h.textContent);
-
-/** The pages the Grimoire lists for `state`: the map's plate and each entry that has appeared. */
-const listedPages = (state: GameState): Page[] => [MAP_PLATE, ...grimoireEntries(state).map((e) => e.concept)];
+/** The pages listed in the index, those dotted, and the one open. */
+const pages = (root: Element) => [...root.querySelectorAll('.grimoire-index button')].map((b) => b.textContent?.trim());
+const unread = (root: Element) => [...root.querySelectorAll('.grimoire-index button[data-unseen]')].map((b) => b.textContent?.trim());
+const title = (root: Element) => root.querySelector('.grimoire-page h3')?.textContent;
 
 /** A new game (seed 5), the Opening seen, with its first session (a minute untimed, on no habit) ended and its report closed. */
 const afterFirstSession = () => {
   const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
   return acted(advanceTo(begun, 60_000), { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 });
 };
+const FIRST = ['How it plays', 'The map', 'Bees and buildings', 'Orders', 'Ground and demons', 'Planets and habits'];
+
+/** `shell`'s attempt with every hollow before it freed, and all that the Grimoire's pages wait on met. */
+const LADDER = ['propylaia', 'lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah', 'choronzon'] as const;
+const on = (shell: (typeof LADDER)[number]): GameState => {
+  const s = raised(advanceTo(initialState(5, shell), 0), { armoury: 1 });
+  const below = LADDER.slice(0, LADDER.indexOf(shell));
+  return {
+    ...s,
+    openingSeen: true,
+    heroes: { ...s.heroes, picked: ['warrior', 'architect', 'matriarch'] },
+    told: [...below.flatMap((id) => [`${id}-before`, `${id}-after`]), 'crossroads', `${shell}-before`] as GameState['told'],
+    ladder: { ...s.ladder, defeats: below.map((id) => ({ shell: id, vow: 0, credited: 0 })) },
+    grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] },
+    history: afterFirstSession().history,
+  };
+};
+const worded = (s: GameState) => grimoireEntries(s).map((e) => e.concept).filter((c): c is WordedPage => c !== 'The hollows');
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -64,11 +73,10 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
 
-describe('the Grimoire (spec 03, Grimoire)', () => {
+describe('the Grimoire (spec 03, Grimoire; #677)', () => {
   it('appears with the Almanac, after the first session', () => {
     const begun = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
     expect(buttonNamed(draw(signal(begun), () => {}).root, 'Grimoire')).toBeUndefined();
@@ -77,250 +85,198 @@ describe('the Grimoire (spec 03, Grimoire)', () => {
     expect(buttonNamed(root, 'Grimoire')).toBeDefined();
   });
 
-  it('lists each section by name over its entries, and lays out the section opened as one page, every entry of it at once', async () => {
+  it('lists its pages in groups, only those with a page met, and shows one page at a time', async () => {
     const { root, redraw } = draw(signal(afterFirstSession()), () => {});
     await click(buttonNamed(root, 'Grimoire'));
     redraw();
-    // The buildings and their castes are on the first screen, so their entries have appeared too.
-    expect(titles(root)).toEqual(['How it works', 'The map', 'Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey', 'Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury', 'Hollow', 'Demon', 'The Gate', 'Focus session']);
-    // Only sections with an entry, so none leaves a gap.
-    expect(sectionNames(root)).toEqual(['How it works', 'The hive', 'Buildings', 'Hollows', 'Focus']);
-    // It opens on the first section: its page heads the Grimoire's landmark under its name, each entry a heading and its words.
+    expect(pages(root)).toEqual(FIRST);
+    expect([...root.querySelectorAll('.grimoire-index h3')].map((h) => h.textContent)).toEqual(['Playing', 'Hollows', 'Lasting']);
     expect(root.querySelector('.grimoire h2')?.textContent).toBe('Grimoire');
-    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('How it works');
-    expect(onPage(root)).toEqual(['How it works', 'The map']);
-    expect(buttonNamed(root, 'How it works')?.getAttribute('aria-current')).toBe('page');
-
-    await click(buttonNamed(root, 'Buildings'));
+    expect(title(root)).toBe('How it plays');
+    await click(buttonNamed(root, 'The map'));
     redraw();
-    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Buildings');
-    expect(onPage(root)).toEqual(['Building', 'Training', 'Training queue', 'Nursery', 'Lodge', 'Armoury']);
-    for (const article of root.querySelectorAll('.grimoire-entry')) expect(article.querySelector('.entry-words p')?.textContent?.length, article.getAttribute('aria-label')!).toBeGreaterThan(0);
-    // The marks of each entry that has them, under their caption: a building's sign as it is raised.
-    expect(root.querySelector('[aria-label="Building"] .entry-marks h5')?.textContent).toBe('On the map');
-    expect(root.querySelector('[aria-label="Building"] .building .sign')).not.toBeNull();
-    expect(buttonNamed(root, 'Buildings')?.getAttribute('aria-current')).toBe('page');
-    expect(buttonNamed(root, 'How it works')?.hasAttribute('aria-current')).toBe(false);
+    expect(title(root)).toBe('The map');
+    expect(root.querySelectorAll('.grimoire-page article')).toHaveLength(1);
+    expect(buttonNamed(root, 'The map')?.getAttribute('aria-current')).toBe('page');
+    expect(buttonNamed(root, 'How it plays')?.hasAttribute('aria-current')).toBe(false);
+    // Its exact figures are folded until asked for.
+    expect(root.querySelector<HTMLDetailsElement>('.grimoire-fold')?.open).toBe(false);
   });
 
-  it('opens an entry linked to on its section’s page, scrolled into view, marked and focused', async () => {
-    const scrolled: string[] = [];
-    const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (this: HTMLElement) {
-      scrolled.push(this.getAttribute('aria-label') ?? this.className);
-    });
-    const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
-    await click(buttonNamed(root, 'Demon'));
-    redraw();
-    expect(root.querySelector('.grimoire-page h3')?.textContent).toBe('Hollows');
-    expect(onPage(root)).toEqual(['Hollow', 'Demon', 'The Gate']);
-    expect([...root.querySelectorAll('.grimoire-entry[data-marked]')].map((a) => a.getAttribute('aria-label'))).toEqual(['Demon']);
-    expect(scrolled).toEqual(['Demon']);
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Demon');
-    expect(buttonNamed(root, 'Demon')?.getAttribute('aria-current')).toBe('location');
-    // Linked again, it is reached again; a section opened by its name marks none.
-    await click(buttonNamed(root, 'Demon'));
-    redraw();
-    expect(scrolled).toEqual(['Demon', 'Demon']);
-    await click(buttonNamed(root, 'Focus'));
-    redraw();
-    expect(root.querySelectorAll('.grimoire-entry[data-marked]')).toHaveLength(0);
-    spy.mockRestore();
+  it('lists every page there is, once all is met', () => {
+    const { root } = draw(signal(on('choronzon')), () => {}, () => 0, signal<View>('grimoire'));
+    expect(pages(root)).toEqual([...CONCEPTS]);
   });
 
-  it('reads an entry the moment it is in view, its dot gone at once; the section’s with the last, and the view’s when none is left, across a reload (#412)', async () => {
-    const seen = fakeIntersections();
-    const hive = ['Heart', 'Cell', 'Places', 'Bee', 'Caste', 'Order', 'Aim', 'Front', 'Honey'];
+  it('reads a page as it is opened, and the view’s dot goes with the last, across a reload (#412)', async () => {
     const b = browser(afterFirstSession());
     const tab = b.open();
     const first = draw(tab.state, tab.dispatch, b.now);
     expect(dotted(first.root)).toBe(true);
     await click(buttonNamed(first.root, 'Grimoire'));
     first.redraw();
-    // The Opening was read before the first screen, and the map's plate is a key, never marked: every other section is dotted.
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Hollows', 'Focus']);
-    await click(buttonNamed(first.root, 'The hive'));
     first.redraw();
-    // Opening the section reads nothing: every entry is dotted on the page and in the index, and watched.
-    expect(unseenOnPage(first.root)).toEqual(hive);
-    expect(seen.watched()).toEqual(hive);
-    // Half of the Heart in view reads it: its dot goes from the page and the index at once, the section keeps its own.
-    seen.show('Heart', 0.5);
+    expect(unread(first.root)).toEqual(FIRST.slice(1));
+    await click(buttonNamed(first.root, 'Orders'));
     first.redraw();
-    expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
-    expect(buttonNamed(first.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    expect(buttonNamed(first.root, 'Cell')?.hasAttribute('data-unseen')).toBe(true);
-    expect(dottedSections(first.root)).toEqual(['The hive', 'Buildings', 'Hollows', 'Focus']);
-    // A glimpse is not a reading; an entry taller than twice the view is read once it fills half of it.
-    seen.show('Cell', 0.3);
     first.redraw();
-    expect(unseenOnPage(first.root)).toEqual(hive.slice(1));
-    seen.show('Cell', 0.3, 400);
-    first.redraw();
-    expect(unseenOnPage(first.root)).toEqual(hive.slice(2));
-    expect(seen.watched()).toEqual(hive.slice(2));
-    // The last one read takes the section's dot; the view's stays for the sections not yet read.
-    for (const title of hive.slice(2)) seen.show(title, 1);
-    first.redraw();
-    expect(unseenOnPage(first.root)).toEqual([]);
-    expect(dottedSections(first.root)).toEqual(['Buildings', 'Hollows', 'Focus']);
+    expect(unread(first.root)).toEqual(FIRST.filter((p) => p !== 'How it plays' && p !== 'Orders'));
     expect(dotted(first.root)).toBe(true);
-
-    // A reload keeps what was read, and the dot for what was not.
+    // A reload keeps what was read.
     tab.page.pagehide();
     const again = b.open();
     const second = draw(again.state, again.dispatch, b.now, signal<View>('grimoire'));
-    expect(dotted(second.root)).toBe(true);
-    expect(buttonNamed(second.root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    for (const name of ['Buildings', 'Hollows', 'Focus']) {
+    for (const name of FIRST) {
       await click(buttonNamed(second.root, name));
       second.redraw();
-      for (const title of seen.watched()) seen.show(title, 1);
       second.redraw();
     }
+    expect(unread(second.root)).toEqual([]);
     expect(dotted(second.root)).toBe(false);
-    expect(dottedSections(second.root)).toEqual([]);
-    again.page.pagehide();
-    expect(dotted(draw(b.open().state, () => {}).root)).toBe(false);
   });
 
-  it('reads a section’s entries as it is opened where the browser cannot tell what is in view', async () => {
-    vi.stubGlobal('IntersectionObserver', undefined);
-    const b = browser(afterFirstSession());
-    const tab = b.open();
-    const { root, redraw } = draw(tab.state, tab.dispatch, b.now, signal<View>('grimoire'));
-    await click(buttonNamed(root, 'The hive'));
+  it('is reached from what a page tells of, once the Grimoire is a screen', async () => {
+    const { root, redraw, view } = draw(signal(on('samael')), () => {});
+    await click(root.querySelector('[data-building="chandlery"] button.staff'));
     redraw();
-    expect(unseenOnPage(root)).toEqual([]);
-    expect(buttonNamed(root, 'Heart')?.hasAttribute('data-unseen')).toBe(false);
-    expect(dottedSections(root)).toEqual(['Buildings', 'Hollows', 'Focus']);
+    await click(buttonNamed(root, 'About wax and unrest'));
+    redraw();
+    expect(view.value).toBe('grimoire');
+    expect(title(root)).toBe('Wax and unrest');
+    // Before the first session's end there is no Grimoire to go to, so no way there.
+    const fresh = draw(signal({ ...on('lilith'), history: [] }), () => {});
+    await click(fresh.root.querySelector('[data-building="armoury"] button.staff'));
+    fresh.redraw();
+    expect(fresh.root.querySelector('.caste-set')).not.toBeNull();
+    expect(fresh.root.querySelector('.about')).toBeNull();
   });
 });
 
 describe('the Grimoire’s words', () => {
-  const words = (text: string) => text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
+  const words = (text: string) => text.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
-  it('gives every concept an entry of at most 80 words', () => {
-    for (const concept of CONCEPTS) {
-      const { title, body } = ENTRIES[concept];
-      expect(title.length, concept).toBeGreaterThan(0);
-      expect(words(body.join(' ')).length, concept).toBeLessThanOrEqual(80);
-    }
+  it('stay short: a sentence or two, a line to each thing drawn, and what to do; the figures are apart', () => {
+    for (const shell of LADDER)
+      for (const page of worded(on(shell))) {
+        const { lede, key, todo, numbers } = wordsOf(page, on(shell));
+        expect(words(lede), `${page}: ${lede}`).toBeLessThanOrEqual(20);
+        for (const line of key) expect(words(line), `${page}: ${line}`).toBeLessThanOrEqual(27);
+        expect(words(todo), `${page}: ${todo}`).toBeLessThanOrEqual(45);
+        expect(numbers.length, page).toBeGreaterThan(0);
+        // What can be read without opening a fold holds no multiplier and no percentage.
+        expect([lede, ...key, todo].join(' '), page).not.toMatch(/×|%/);
+      }
   });
 
-  it('says how the game works, and gives Propylaia and Lilith one line each', () => {
-    expect(ENTRIES.Opening.body[0]).toMatch(/^A hive that grows while you work\. Begin a focus session/);
-    expect(ENTRIES.Propylaia.body).toEqual(['The way in, and the first hollow a hive takes.']);
-    expect(ENTRIES.Lilith.body).toEqual(['The wax moth. Its young tunnel through comb and leave it in webs.']);
+  it('name nothing before it is met', () => {
+    const fresh = afterFirstSession();
+    const all = worded(fresh).map((page) => JSON.stringify(wordsOf(page, fresh))).join(' ');
+    expect(all).not.toMatch(/Shrine|Chandlery|Dance floor|melissa|chandler|scout|husk|pollen/i);
+  });
+
+  it('gives each hollow its animal, its gate and, up to Mellivora, what it means here', () => {
+    for (const [id, { animal, gate, means }] of Object.entries(HOLLOW_WORDS) as [NamedShellId, (typeof HOLLOW_WORDS)[NamedShellId]][]) {
+      expect(gate, id).toMatch(/step|gates/);
+      expect(animal === undefined, id).toBe(id === 'propylaia');
+      expect(means === undefined, id).toBe(['choronzon', 'satariel', 'ghagiel', 'thaumiel'].includes(id));
+      for (const part of [animal, gate, means]) if (part !== undefined) expect(words(part), id).toBeLessThanOrEqual(55);
+    }
   });
 });
 
-describe('the map’s marks in the Grimoire (ADR 0024; #371)', () => {
-  /** Lilith's attempt after Propylaia's fall, with nurses, a held deposit and a beeline drawn: every page the first two shells can list. */
-  const everything = (): GameState => {
-    const s = advanceTo(initialState(5, 'lilith'), 0);
-    const met: GameState = {
-      ...raised(s, { nursery: 1, armoury: 1, chandlery: 1 }),
-      ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }] },
-      planetTime: { Venus: 5400 },
-      grimoire: { seen: [], flagged: ['Deposit', 'Beeline'] },
-    };
-    return met;
-  };
+describe('the hollows’ page (#677)', () => {
+  const row = (el: Element) => [...el.querySelectorAll('.hollow-cell')].map((b) => b.getAttribute('aria-label'));
+  const heads = (el: Element) => [...el.querySelectorAll('.hollow-told h5')].map((h) => h.textContent);
 
-  /** Each listed page's marks, drawn as the page draws them. */
-  const drawn = (state: GameState) =>
-    listedPages(state).map((page) => {
-      const el = document.createElement('div');
-      render(<Marks page={page} state={state} />, el);
-      return { page, el };
-    });
+  it('has those come to, open on the one attempted, whose meaning waits until it is freed', async () => {
+    const el = drawn(<HollowPage state={on('gamaliel')} />);
+    expect(row(el)).toEqual(['The Gate', 'Galleria', 'Braula']);
+    expect(el.querySelector('h4')?.textContent).toBe('Braula');
+    expect(el.querySelector('.hollow-gate')?.textContent).toBe('The Third Gate: Separation');
+    expect(heads(el)).toEqual(['The animal', 'The gate']);
+    const before = el.querySelector('img')!.src;
+    await click(buttonNamed(el, 'Galleria'));
+    expect(el.querySelector('h4')?.textContent).toBe('Galleria');
+    expect(heads(el)).toEqual(['The animal', 'The gate', 'What it means here']);
+    expect(el.querySelector('img')!.src).not.toBe(before);
+    await click(buttonNamed(el, 'The Gate'));
+    expect(heads(el)).toEqual(['The gate', 'What it means here']);
+    expect(el.querySelector('img')).not.toBeNull();
+  });
+});
 
-  /** Each mark of `DESIGN.md`'s table, by what the map's function draws for it, and the one page it is explained on. The two grounds are every figure's backdrop: they are named on the map's plate (below). */
-  const MARKS: readonly (readonly [string, string, string])[] = [
-    ['the Heart', '.heart', 'Heart'],
-    ['a bee hatching', '.hatching .grown', 'Heart'],
-    ['a cell’s level', '.pip', 'Cell'],
-    ['a wall the cell could hold', '.walls .room', 'Wax'],
-    ['a wall being laid', '.walls .laying', 'Wax'],
-    ['a cell the next surge strikes', '.bite:not(.falls)', 'Surge'],
-    ['a cell that falls to the next surge', '.bite.falls', 'Surge'],
-    ['a husk', '.husk .dart', 'Husk'],
-    ['a deposit', '.corners:not([data-comb])', 'Deposit'],
-    ['the thorns', '.thorns', 'Surge'],
-    ['malphas', '.demon.malphas', 'Demon'],
-    ['bael', '.demon.bael', 'Demon'],
-    ['buer', '.demon.buer', 'Demon'],
-    ['a building raised', '.building .sign', 'Building'],
-    ['a struck cell', '.rings', 'Front'],
-    ['the time left', '.number.falls', 'Front'],
-    ['soldiers striking against how many may', '.edge .number', 'Front'],
-    ['a builder', '.bee.builder', 'Caste'],
-    ['a chandler', '.bee.chandler', 'Chandlery'],
-    ['a soldier', ':not(.line) > .bee.soldier', 'Caste'],
-    ['soldiers in a line at an edge', '.line > .bee.soldier', 'Front'],
-    ['the strike of the cell pointed at', '.arrows .arrow', 'Front'],
-    ['a level being built', '.pip-next', 'Cell'],
-    ['a nurse', '.bee.nurse', 'Nurse'],
-    ['one, five, ten, fifty, a hundred', '.bee.t100', 'Bee'],
-    ['the beeline', '.beeline-end', 'Beeline'],
+describe('the map’s marks in the Grimoire (ADR 0024; #371, #677)', () => {
+  /** Everything drawn on each page listed, folded or not. */
+  const all = (s: GameState) => worded(s).map((page) => ({ page, figure: drawn(figureOf(page, s)), lines: drawn(linePictures(page, s)), folded: drawn(<Marks page={page} state={s} />) }));
+
+  it('gives every page a drawing: one with a number for each line, or one beside each', () => {
+    for (const shell of LADDER)
+      for (const { page, figure, lines } of all(on(shell))) {
+        const { key } = wordsOf(page, on(shell));
+        if (page === 'Planets and habits') expect(figure.querySelectorAll('.planet-table li')).toHaveLength(7);
+        else if (figure.childElementCount > 0) expect([...figure.querySelectorAll('.badge text')].map((t) => t.textContent).sort(), page).toEqual(key.map((_, i) => String(i + 1)));
+        else expect(lines.childElementCount, page).toBe(key.length);
+      }
+  });
+
+  /** Each mark of `DESIGN.md`'s table, by what the map's function draws for it, and the page that explains it. */
+  const MARKS: readonly (readonly [string, string, WordedPage])[] = [
+    ['the Heart', '.heart', 'The map'],
+    ['a cell’s level', '.pip', 'The map'],
+    ['a level being built', '.pip-next', 'The map'],
+    ['a struck cell', '.rings', 'The map'],
+    ['the time left', '.number.falls', 'The map'],
+    ['a deposit', '.corners:not([data-comb])', 'The map'],
     ['pointed at', '.pencil', 'The map'],
     ['selected', '.picked', 'The map'],
-    ['the hollow’s heart taken', '.shell-heart.fallen', 'Shell'],
-    ['a deposit’s comb', '.held .corners[data-comb]', 'Comb'],
-    ['a comb on the hollow’s ground', '.shell .corners[data-comb]', 'Comb'],
+    ['the hollow’s heart taken', '.shell-heart.fallen', 'The map'],
+    ['a worker', '.bee.worker', 'Bees and buildings'],
+    ['a nurse', '.bee.nurse', 'Bees and buildings'],
+    ['a builder', '.bee.builder', 'Bees and buildings'],
+    ['soldiers in a line at an edge', '.line > .bee.soldier', 'Bees and buildings'],
+    ['a chandler', '.bee.chandler', 'Bees and buildings'],
+    ['a melissa', '.bee.melissa', 'Bees and buildings'],
+    ['a scout', '.bee.scout', 'Bees and buildings'],
+    ['a bee hatching', '.hatching .grown', 'Bees and buildings'],
+    ['a building raised', '.building .sign', 'Bees and buildings'],
+    ['soldiers striking against how many may', '.edge .number', 'Bees and buildings'],
+    ['the strike of the cell pointed at', '.arrows .arrow', 'Bees and buildings'],
+    ['one hundred', '.bee.t100', 'Bees and buildings'],
+    ['the beeline', '.beeline-end', 'Orders'],
+    ['a wall the cell could hold', '.walls .room', 'Wax and unrest'],
+    ['a wall being laid', '.walls .laying', 'Wax and unrest'],
+    ['a cell the next surge strikes', '.bite:not(.falls)', 'Wax and unrest'],
+    ['a cell that falls to the next surge', '.bite.falls', 'Wax and unrest'],
+    ['a husk', '.husk .dart', 'Wax and unrest'],
+    ['the thorns', '.thorns', 'Wax and unrest'],
+    ['malphas', '.demon.malphas', 'Ground and demons'],
+    ['bael', '.demon.bael', 'Ground and demons'],
+    ['buer', '.demon.buer', 'Ground and demons'],
+    ['a cell worn open', '.opened', 'Ground and demons'],
+    ['pollen', '.flower', 'Pollen and abilities'],
+    ['a deposit’s comb', '.held .corners[data-comb]', 'Combs and Works'],
+    ['a comb on the hollow’s ground', '.shell .corners[data-comb]', 'Combs and Works'],
+    ['a cell a Hero acts on', '.acted', 'Heroes'],
+    ['a reliquary', '.reliquary', 'The crossroads'],
   ];
 
-  it('explains each of the map’s marks once, on the page of the thing it marks, drawn through the map’s own functions', () => {
-    const pages = drawn(everything());
-    for (const [mark, selector, page] of MARKS) expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), mark).toEqual([page]);
-    const on = (page: string) => pages.find((p) => p.page === page)!.el;
-    // The castes by shape on Caste's page; the Bee page counts in the worker's dot.
-    expect([...on('Caste').querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Worker', 'Builder', 'Soldier']);
-    expect([...on('Bee').querySelectorAll('.bee')].map((b) => b.getAttribute('class'))).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100', 'bee worker t500', 'bee worker t1000', 'bee worker t10000', 'bee worker t1000000']);
-    expect([...on('Bee').querySelectorAll('.beads')].map((b) => b.getAttribute('data-beads'))).toEqual(['1', '1', '2', '4']);
-    // A comb's level is bars, with no top: levels 1 to 3 drawn.
-    expect([...on('Comb').querySelectorAll('.corners')].map((c) => c.getAttribute('data-comb'))).toEqual(['1', '3', '5', '1']);
-    expect(on('Cell').querySelectorAll('.pip')).toHaveLength(3 + 3 + 3 + 2 + 1);
-    expect(on('Deposit').querySelectorAll('.corner')).toHaveLength(3 * (3 + 6));
-    // The shell's ground by depth, and each named shell's own sigil in its own hue, on its page.
-    expect(on('Shell').querySelectorAll('.ground.mass')).toHaveLength(3);
-    expect(on('Lilith').querySelector<HTMLElement>('[style*="--shell"] .shell-heart')).not.toBeNull();
-    expect(on('Lilith').innerHTML).toContain('#94568d');
-    expect(on('Propylaia').innerHTML).toContain('#5063ca');
+  it('explains each of the map’s marks, drawn through the map’s own functions', () => {
+    const drawings = all(on('samael'));
+    const has = (page: WordedPage, selector: string) => drawings.some((p) => p.page === page && [p.figure, p.lines, p.folded].some((el) => el.querySelector(selector)));
+    for (const [mark, selector, page] of MARKS) expect(has(page, selector), `${mark} on ${page}`).toBe(true);
+    const folded = (page: WordedPage) => drawings.find((p) => p.page === page)!.folded;
+    expect([...folded('Bees and buildings').querySelectorAll('.bee.worker')].map((b) => b.getAttribute('class')).slice(0, 9)).toEqual(['bee worker t1', 'bee worker t5', 'bee worker t10', 'bee worker t50', 'bee worker t100', 'bee worker t500', 'bee worker t1000', 'bee worker t10000', 'bee worker t1000000']);
+    expect([...folded('Combs and Works').querySelectorAll('.corners[data-comb]')].map((c) => c.getAttribute('data-comb')).slice(0, 4)).toEqual(['1', '3', '5', '1']);
     // Every mark has its line, in the readout's form.
-    for (const { page, el } of pages) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
-    // A figure names nothing for the map's tests or the measure script, and the only words drawn in one are the map's two numbers.
-    for (const { el } of pages) expect(el.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge]')).toHaveLength(0);
-    expect(pages.flatMap((p) => [...p.el.querySelectorAll('svg text')].map((t) => t.textContent?.trim())).sort()).toEqual(['160', '2/4']);
+    for (const { page, folded: el } of drawings) for (const li of el.querySelectorAll('.entry-mark')) expect(li.querySelector('.readout')?.textContent, page).toMatch(/^.+ · .+$/);
+    // A drawing names nothing for the map's tests or the measure script.
+    for (const { page, figure, lines, folded: el } of drawings) for (const d of [figure, lines, el]) expect(d.querySelectorAll('[data-building], [data-demon], [data-beeline-end], [data-beeline], [data-husk], [data-edge]'), page).toHaveLength(0);
   });
 
-  it('explains a mark only once its thing is disclosed', () => {
-    // A new game on Propylaia: no wax, no husks, no nurse, deposit or beeline yet.
-    const fresh = acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 });
-    const pages = drawn(fresh);
-    for (const selector of ['.walls', '.bite', '.husk', '.bee.nurse', '.corner', '.beeline-end', '.shell-heart.fallen'])
-      expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([]);
-    // What the first screen shows is explained from the start.
-    for (const [selector, page] of [['.heart', 'Heart'], ['.pip', 'Cell'], ['.demon.malphas', 'Demon'], ['.traces', 'Front'], ['.building .sign', 'Building']] as const)
-      expect(pages.filter((p) => p.el.querySelector(selector)).map((p) => p.page), selector).toEqual([page]);
-    // A page of something the map does not draw has no marks, and no caption for them.
-    expect(pages.find((p) => p.page === 'Honey')!.el.innerHTML).toBe('');
-  });
-
-  it('draws an opened page’s marks beside its words, in the hue of the shell attempted', async () => {
-    const { root, redraw } = draw(signal(afterFirstSession()), () => {}, () => 0, signal<View>('grimoire'));
-    await click(buttonNamed(root, 'Demon'));
-    redraw();
-    const marks = root.querySelector<HTMLElement>('[aria-label="Demon"] .entry-marks')!;
-    expect(marks.getAttribute('aria-label')).toBe('On the map');
-    expect(marks.getAttribute('style')).toContain('--shell: #5063ca');
-    expect([...marks.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['Malphas', 'Bael', 'Buer']);
-    // The map's plate says how the map is read: two numbers on a shell that sends no husks.
-    await click(buttonNamed(root, 'The map'));
-    redraw();
-    const plate = root.querySelector('[aria-label="The map"]')!;
-    expect(plate.querySelector('.entry-words')?.textContent).toContain('only two are');
-    expect(plate.querySelector('.entry-words')?.textContent).not.toContain('husk');
-    expect([...plate.querySelectorAll('.entry-mark .name')].map((n) => n.textContent)).toEqual(['The hive’s ground', 'The Gate’s ground', 'Pointed at', 'Selected', 'Its tick pointed at']);
+  it('draws no mark before its thing is met, and draws in the hue of the hollow attempted', () => {
+    const drawings = all(afterFirstSession());
+    for (const selector of ['.walls', '.bite', '.husk', '.bee.chandler', '.bee.melissa', '.bee.scout', '.flower', '.opened', '[data-grain]', '.shell-heart.fallen', '.reliquary', '.acted'])
+      expect(drawings.filter((p) => p.page !== 'How it plays' && [p.figure, p.lines, p.folded].some((el) => el.querySelector(selector))).map((p) => p.page), selector).toEqual([]);
+    expect(drawings.find((p) => p.page === 'The map')!.figure.innerHTML).toContain('--shell: #5063ca');
   });
 });

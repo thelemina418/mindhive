@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { NO_BUILDINGS } from './state';
-import { advance, advanceTo, apply, grimoireEntries, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
+import { advance, advanceTo, apply, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
-import { climbedTo, fallAndSwarm, untimedSession } from './climb.test-helper';
+import { climbedTo, fallAndSwarm } from './climb.test-helper';
 import { lastCell, lastHeart } from './ground.test-helper';
 import { D } from './num';
 import { TUNING } from './tuning';
@@ -172,14 +172,5 @@ describe('the Queen powers’ readout (spec 09, What lasts)', () => {
 
   it('reads the powers held in one line', () => {
     expect(powersHeld(buy(withJelly(1000), 'Venus', 'Venus', 'Sun'))).toBe('honey ×3 · hatching ×9');
-  });
-});
-
-describe('the Grimoire’s Queen power (spec 06, Grimoire)', () => {
-  it('appears at the first swarm, and stays', () => {
-    const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(untimedSession(lastCell(), 0, AT))).not.toContain('Queen power');
-    expect(names(tended())).toContain('Queen power');
-    expect(names(acted(tended(), { type: 'swarm', at: AT }))).toContain('Queen power');
   });
 });

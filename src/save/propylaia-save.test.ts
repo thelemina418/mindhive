@@ -24,13 +24,15 @@ const hers: GameState = (() => {
       completions: [],
       reliquaries: {},
     },
-    grimoire: { ...fresh.grimoire, seen: ['Heart', 'Propylaia', 'Shell'] },
   };
 })();
 
+/** The Grimoire's entries read then, hers by her old name, which version 65 forgets. */
+const SEEN = ['Heart', 'Propylaia', 'Shell'];
+
 /** `state` as version 13 saved it, in the bivouac with her chosen again: the threshold shell by her old id, and her Grimoire entry by her old name. Version 27 swarms it to her on load. */
 const v13 = (state: GameState): string =>
-  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: { ...(encode(state) as object), bivouac: { shell: 'propylaia', vows: {} } } })
+  JSON.stringify({ format: 'hive', version: 13, revision: 1, savedAt: 0, state: { ...(encode(state) as object), grimoire: { ...state.grimoire, seen: SEEN }, bivouac: { shell: 'propylaia', vows: {} } } })
     .replaceAll('"propylaia"', '"naamah"')
     .replaceAll('"Propylaia"', '"Naamah"');
 

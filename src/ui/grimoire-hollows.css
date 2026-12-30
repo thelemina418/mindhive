@@ -1,0 +1,104 @@
+/*
+ * The hollows' page of the Grimoire (`HollowPage.tsx`; #677): their sigils in
+ * a row to choose from, and the one chosen: its woodcut, and beside it the
+ * gate, the animal and what it means here.
+ */
+
+.hollow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.hollow-cell {
+  width: 3.25rem;
+  padding: 0.125rem;
+  border-color: transparent;
+}
+
+.hollow-cell svg {
+  display: block;
+  width: 100%;
+}
+
+.hollow-cell svg > path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 2.5;
+}
+
+.hollow-cell .sigil path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The one read: ink on its cell filled, the sigil cut out of it. */
+.hollow-cell[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hollow-cell[aria-pressed='true'] svg > path {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.hollow-cell[aria-pressed='true'] .sigil path {
+  stroke: var(--ground);
+}
+
+.hollow-told img {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin-bottom: 1.25rem;
+}
+
+.hollow-gate {
+  margin: 0 0 0.125rem;
+  color: var(--soft);
+}
+
+.hollow-told h4 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.hollow-told h5 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: var(--caption);
+  font-weight: 500;
+  letter-spacing: var(--caption-track);
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.hollow-told section p {
+  max-width: 36rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (min-width: 48rem) {
+  .hollow-told:has(img) {
+    display: grid;
+    grid-template-columns: minmax(12rem, 22rem) minmax(16rem, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  .hollow-told img {
+    margin-bottom: 0;
+  }
+}

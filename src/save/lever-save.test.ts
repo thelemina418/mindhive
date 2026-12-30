@@ -73,10 +73,9 @@ describe('version 37 of the save: the hive started afresh on the seven levers (s
     expect(load().orders).toEqual({ ...initialState().orders, aim: 'heart' });
   });
 
-  it('leaves no field of what the levers replace, and the Grimoire’s entries still there', () => {
+  it('leaves no field of what the levers replace', () => {
     const loaded = load() as unknown as Record<string, unknown>;
     for (const field of ['strength', 'sites', 'buildingLevels', 'propolisHeld']) expect(field in loaded, field).toBe(false);
-    expect((loaded.grimoire as GameState['grimoire']).seen).toEqual(['Wax', 'Lilith', 'Virtue']);
   });
 
   it('owes the plate that says the hive began again and what was not lost', () => {

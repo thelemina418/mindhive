@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextBounty, advanceTo, apply, fallen, goal, grimoireEntries, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
+import { nextBounty, advanceTo, apply, fallen, goal, initialState, layOut, permits, shellById, showsSwarm, swarmsNowTo, swarmsTo, DEFAULT_ORDERS, shortestBeeline, type GameState } from './engine';
 import { acted } from './cadence.test-helper';
 import { alsoHeld, held, lastCell } from './ground.test-helper';
 import { bought, saved, savedMore } from './saved.test-helper';
@@ -65,12 +65,6 @@ describe('the swarm (spec 06, Between shells)', () => {
     expect(s.ladder.shell).toBe('lilith');
     expect(fallen(s)).toBe(true);
     expect(s.hive.tally.husksCame).toBe(0);
-  });
-
-  it('brings Swarm, Mark and Ladder into the Grimoire', () => {
-    const names = (s: GameState) => grimoireEntries(s).map((e) => e.concept);
-    expect(names(lastCell())).not.toContain('Swarm');
-    expect(names(swarmedOn())).toEqual(expect.arrayContaining(['Swarm', 'Mark', 'Ladder']));
   });
 });
 

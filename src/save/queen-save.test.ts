@@ -121,11 +121,10 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     expect(s.jelly).toEqual(D(51 + 4 + 15));
   });
 
-  it('marks the shell that was scouted, its Grimoire entry read still read', () => {
+  it('marks the shell that was scouted', () => {
     const s = load()!;
     expect(s.mark).toBe('lilith');
     expect('scout' in s).toBe(false);
-    expect(s.grimoire.seen).toEqual(['Mark']);
     // None marked is the highest open since version 54.
     expect(load(changed((x) => (x.scout = 'none')))!.mark).toBe('highest');
     expect(load(changed((x) => (x.scout = 'kether')))).toBeNull();

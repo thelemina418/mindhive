@@ -103,6 +103,10 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+/** The Grimoire's pages listed, and the hollows its story page has. */
+const pages = (root: Element) => [...root.querySelectorAll('.grimoire-index button')].map((b) => text(b));
+const hollows = (root: Element) => [...root.querySelectorAll('.hollow-cell')].map((b) => b.getAttribute('aria-label'));
+
 describe('the fall, announced (#400)', () => {
   it('is said on the map, the strip and the session’s line, and the report leads with it', async () => {
     const app = inBrowser(lastHeart()).open();
@@ -237,13 +241,15 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.tab.state.value.jelly.toNumber()).toBe(jelly);
   });
 
-  it('brings Swarm, Mark, Ladder and Gamaliel into the Grimoire', async () => {
+  it('brings the crossroads and the hollows into the Grimoire', async () => {
     const app = inBrowser(lastCell()).open();
     await swarmedOn(app);
     await app.click('Grimoire');
-    const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
-    expect(titles).toEqual(expect.arrayContaining(['Swarm', 'Mark', 'Ladder', 'Braula']));
+    expect(pages(app.root)).toEqual(expect.arrayContaining(['The crossroads', 'The hollows']));
+    await app.click('The hollows');
+    expect(hollows(app.root)).toEqual(['Galleria', 'Braula']);
   });
+
 });
 
 describe('the Tree (spec 06, Between shells)', () => {
@@ -321,13 +327,8 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } };
   };
 
-  it('swarms to Choronzon after Gha’agsheblah’s fall, the Goal naming its heart, the Tree it and the Grimoire its entry', async () => {
+  it('swarms to Choronzon after Gha’agsheblah’s fall, the Goal naming its heart, the Tree it and the Grimoire its page', async () => {
     const app = inBrowser(onGhagsheblah()).open();
-    app.view.value = 'grimoire';
-    app.redraw();
-    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Nosema');
-    app.view.value = 'hive';
-    app.redraw();
     await swarmedOn(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('choronzon');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Nosema');
@@ -336,15 +337,12 @@ describe('past Gha’agsheblah (spec 08, Choronzon and the supernal shells)', ()
     await app.tap('Nosema');
     expect(reading(app.root)).toEqual(["Nosema", "the spore · here now", 'not yet banished · bounty 11520 royal jelly', 'Mark']);
     await app.click('Grimoire');
-    const titles = [...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b));
-    expect(titles).toContain('Nosema');
-    expect(titles).not.toContain('Varroa');
-    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Nosema') as HTMLButtonElement;
-    entry.click();
-    await Promise.resolve();
-    app.redraw();
-    expect(text(app.root.querySelector('.grimoire'))).toContain('The spore. It sickens a bee from within');
-    expect(text(app.root.querySelector('.grimoire'))).toContain('Nosema scatters the beeline');
+    await app.click('The hollows');
+    expect(hollows(app.root)).toContain('Nosema');
+    expect(hollows(app.root)).not.toContain('Varroa');
+    const page = text(app.root.querySelector('.grimoire-page'));
+    expect(page).toContain('The Ninth Gate: Fermentation');
+    expect(page).toContain('It scatters the beeline: none can be drawn here.');
   });
 });
 
@@ -356,13 +354,8 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     return { ...s, ladder: { ...s.ladder, defeats: below.map((shell) => ({ shell, vow: 0, credited: 0 })) } };
   };
 
-  it('swarms to Hollow 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the Numbered shells entry', async () => {
+  it('swarms to Hollow 11 after Thaumiel’s fall, the Goal naming its heart, the Tree it and the Grimoire the hollows past it', async () => {
     const app = inBrowser(onThaumiel()).open();
-    app.view.value = 'grimoire';
-    app.redraw();
-    expect([...app.root.querySelectorAll('.grimoire-list button')].map((b) => text(b))).not.toContain('Numbered hollows');
-    app.view.value = 'hive';
-    app.redraw();
     await swarmedOn(app);
     expect(app.root.querySelector('svg.map')!.getAttribute('data-shell')).toBe('shell-11');
     expect(text(app.root.querySelector('.goal .value'))).toBe('Banish Hollow 11');
@@ -373,11 +366,8 @@ describe('past Thaumiel (spec 08, Numbered shells)', () => {
     await app.click('Hollow 11, past Vespa');
     expect(reading(app.root)).toEqual(['Hollow 11', 'past the last name · here now', 'not yet banished · bounty 61440 royal jelly', 'Mark']);
     await app.click('Grimoire');
-    const entry = [...app.root.querySelectorAll('.grimoire-list button')].find((b) => text(b) === 'Numbered hollows') as HTMLButtonElement;
-    entry.click();
-    await Promise.resolve();
-    app.redraw();
-    expect(text(app.root.querySelector('.grimoire'))).toContain('Each hollow beyond it is named by its place on the ladder, Hollow 11 first');
+    await app.click('The crossroads');
+    expect(text(app.root.querySelector('.grimoire-page'))).toContain('Past Vespa the hollows go on by number');
   });
 
   it('keeps a way back past the Tree from a shell marked on it: a button under the figure for the highest numbered open', async () => {

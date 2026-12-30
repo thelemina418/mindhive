@@ -88,7 +88,8 @@ describe('version 36 of the save: what the deeper hive cuts, dropped (spec 09; #
     const loaded = load();
     const gone = ['talismans', 'somnium', 'kit', 'temenos', 'train', 'champions', 'sworn', 'trainedByHive', 'trainingHoney', 'harried', 'nectary'];
     expect(keysIn(loaded).filter((k) => gone.includes(k))).toEqual([]);
-    expect(loaded.grimoire).toEqual({ seen: before.grimoire.seen.filter((c: string) => ['Wax', 'Lilith', 'Virtue'].includes(c)), flagged: before.grimoire.flagged.filter((c: string) => c !== 'Harry') });
+    // Version 65 forgets the entries read.
+    expect(loaded.grimoire).toEqual({ seen: [], flagged: ['Deposit'] });
   });
 
   it('carries the session under way to its return report', () => {

@@ -53,7 +53,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 64;
+export const SAVE_VERSION = 65;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -195,7 +195,15 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   62: (blob) => ({ ...blob, version: 63, state: withStory(blob.state) }),
   // 64 has each Hero join as it is met (ADR 0043).
   63: (blob) => ({ ...blob, version: 64, state: withJoined(blob.state) }),
+  // 65 makes the Grimoire a dozen pages (#677): every one is new, so none is read.
+  64: (blob) => ({ ...blob, version: 65, state: withPages(blob.state) }),
 };
+
+/** A version 64 state with none of the Grimoire's old entries read, and of its flags the two still asked. A literal, as version 65 wrote it. */
+function withPages(state: unknown): unknown {
+  if (!isPlain(state) || !isPlain(state.grimoire) || !Array.isArray(state.grimoire.flagged)) return state;
+  return { ...state, grimoire: { seen: [], flagged: state.grimoire.flagged.filter((f: unknown) => f === 'Deposit' || f === 'Beeline') } };
+}
 
 /** The order's choices before version 23, when it was the push. */
 const OLD_PUSHES: readonly unknown[] = ['wide', 'deposits', 'heart'];

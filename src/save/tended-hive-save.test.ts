@@ -74,8 +74,8 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(load(MID).map.seed).toBe((saved(MID).map as { seed: number }).seed);
   });
 
-  it('loads the retired kinds and the Grimoire entries read of them: Fort and Spur dropped, Wax kept', () => {
-    expect(load(MID).grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);
+  it('loads the retired kinds and the Grimoire entries read of them, which version 65 forgets', () => {
+    expect(load(MID).grimoire.seen).toEqual([]);
   });
 
   it('owes one plate, which says what began again and that nothing lasting was lost', () => {
@@ -107,7 +107,6 @@ describe('version 19 of the save: the tended hive (#350)', () => {
     expect(loaded.mark).toBe('highest');
     // Version 37 begins every attempt again, and says so.
     expect(loaded.beganAgain).toBe('owed');
-    expect(loaded.grimoire.seen).toEqual(['Wax', 'Comb', 'Propylaia']);
   });
 
   it('a new game and the built game’s import never owe the plate; the import lays its hive out on the new rules', () => {

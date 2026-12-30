@@ -17,15 +17,15 @@ function v32(state: GameState): string {
 const load = (text: string): GameState => createSaveStore(fakeStorage({ [KEY]: text })).load()!;
 
 describe('version 33 of the save: the demons named, and their husks (spec 02, Demons; #454)', () => {
-  it('loads a version 32 save that read the Elite entry as having read the Demon entry, everything earned kept', () => {
-    const state: GameState = { ...habited(), grimoire: { ...habited().grimoire, seen: ['Heart', 'Demon'] } };
-    expect(load(v32(state))).toEqual(begunAgain(state));
+  it('loads a version 32 save with the Elite entry read, everything earned kept (version 65 forgets the entries read)', () => {
+    const read = { ...habited(), grimoire: { ...habited().grimoire, seen: ['Heart', 'Demon'] } } as unknown as GameState;
+    expect(load(v32(read))).toEqual(begunAgain(habited()));
   });
 
-  it('round-trips the Demon entry read, a demon\'s husk in flight and its spell', () => {
+  it('round-trips the demons’ page read, a demon\'s husk in flight and its spell', () => {
     const h = habited();
     const [from, target] = Object.keys(h.map.cells);
-    const state: GameState = { ...h, grimoire: { ...h.grimoire, seen: ['Demon'] }, husks: { next: 30, flying: [{ target: target!, left: 4, from: from! }], demons: { [from!]: 120 } } };
+    const state: GameState = { ...h, grimoire: { ...h.grimoire, seen: ['Ground and demons'] }, husks: { next: 30, flying: [{ target: target!, left: 4, from: from! }], demons: { [from!]: 120 } } };
     const store = createSaveStore(fakeStorage());
     expect(SAVE_VERSION).toBeGreaterThanOrEqual(33);
     expect(store.importText(store.exportText(state))).toEqual({ ok: true, state });

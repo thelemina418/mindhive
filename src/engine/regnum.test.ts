@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unrest, frontWalls, grimoireEntries, initialState, regnumRank, regnumReadout, type GameState } from './engine';
+import { unrest, frontWalls, initialState, regnumRank, regnumReadout, type GameState } from './engine';
 import { habited } from './cadence.test-helper';
 import { climbedTo, defeatsBelow, fallAndSwarm } from './climb.test-helper';
 import { held } from './ground.test-helper';
@@ -38,12 +38,6 @@ describe('Regnum (spec 06, Virtues)', () => {
     const after = fallAndSwarm(before);
     expect(after.ladder.shell).toBe('gamaliel');
     expect(regnumRank(after)).toBe(1);
-  });
-
-  it('brings Virtue into the Grimoire at Lilith’s fall', () => {
-    const has = (s: GameState) => grimoireEntries(s).some((e) => e.concept === 'Virtue');
-    expect(has(climbed(0))).toBe(false);
-    expect(has(climbed(1))).toBe(true);
   });
 
   it('begins each attempt holding one more of the shell’s shallowest ground for each milestone, with a cell just taken’s one wall, and raises no unrest', () => {

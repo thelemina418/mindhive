@@ -248,6 +248,7 @@ Map: src/ui/work.ts
 Map: src/ui/MarkRow.tsx
 Map: src/ui/mark-rows.css
 Map: src/ui/InspectorCard.tsx
+Map: src/ui/GrimoireFigures.tsx
 Map: src/ui/GrimoireMarks.tsx
 Map: src/ui/side-hues.test.ts
 Map: src/ui/sheet.test.ts

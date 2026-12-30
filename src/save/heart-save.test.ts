@@ -57,7 +57,7 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
 
   it('keeps all the rest exactly, but the count of buildings stopped', () => {
     const s = load() as unknown as Record<string, any>;
-    for (const field of Object.keys(kept)) if (!['buildings', 'orders', 'hive', 'session'].includes(field)) expect(s[field], field).toEqual(kept[field]);
+    for (const field of Object.keys(kept)) if (!['buildings', 'orders', 'hive', 'session', 'grimoire'].includes(field)) expect(s[field], field).toEqual(kept[field]);
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
     // The Works built are version 46's count (`works-save.test.ts`), and its raids are surges from 48 (`shell-words-save.test.ts`).

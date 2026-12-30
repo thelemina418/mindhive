@@ -64,11 +64,11 @@ Adopted by [ADR 0024](../adr/0024-the-look-is-the-dance-floor.md) on 2026-12-18,
 
 ## The Grimoire
 
-Settled in a design grilling on 2026-12-14, after the author found the Grimoire disconnected from what it describes and far too granular. Not yet built: as built it holds a page per glossary term, 53 in all, twelve of them single shells, and nothing on the hive screen leads to it. Its pages are rebuilt to these rules once the redesign of tending and the swarm layer settles, since their words change with it.
+Settled in a design grilling on 2026-12-14, after the author found the Grimoire disconnected from what it describes and far too granular, and built by #677 (2026-12-30) as twelve pages (spec 03, Grimoire).
 
-- **The fewest pages that teach the concepts.** A page per idea, never per glossary term: one page for shells, not twelve.
-- **A page teaches from an example**, drawn as the map draws it, before it says anything in words. The pages that matter most are marked.
-- **A page is reached from the thing it describes.** The Inspector, on a pinned thing, offers that thing's page. It gives the way to the page, never the explanation itself, so "no tooltips" holds.
+- **The fewest pages that teach the concepts.** A page per idea, never per glossary term: one page for the hollows, not twelve.
+- **A page teaches from an example**, drawn as the map draws it, and says no more than what is in the drawing and what to do about it. Exact figures are there for whoever wants them, folded.
+- **A page is reached from the thing it describes.** A caste's settings, a building's abilities, a Hero's sheet and the crossroads each offer their page. They give the way to the page, never the explanation itself, so "no tooltips" holds.
 - **What the map can't show isn't taught by a page instead.** A rule the player meets only by reading is a defect in the map (the bible's principle 7), not a page owed. As built, two fail it: hold growing with depth, and what a planet's level gives.
 
 ## Disclosure
