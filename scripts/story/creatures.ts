@@ -1,5 +1,5 @@
 /** Who comes to Hekate's hall: each cut from paper, its feet at the origin, looking to the right. */
-import { BLACK, block, cut, fill, rimmed, stroke, wedge, type Point } from './line';
+import { BLACK, block, cut, fill, HONEY, rimmed, stroke, wedge, type Point } from './line';
 
 const marks = (lines: readonly (readonly Point[])[], half = 2.4): string => fill(lines.map((l) => wedge(l, half)).join(''), BLACK);
 const eye = ([x, y]: Point, r = 3): string => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BLACK}"/>`;
@@ -66,3 +66,14 @@ export const beetle = (): string => {
     both(block('M3 -25C10 -34 14 -46 6 -60C24 -52 24 -36 12 -24Z', 6) + cut('M3 -25C10 -34 14 -46 6 -60C24 -52 24 -36 12 -24Z') + cut('M15 -42L6 -42L14 -36Z'))
   );
 };
+
+/** A bee of the hive from above, its head to the right, full of honey if it is `laden`. */
+export const worker = (laden = false): string =>
+  block('M-22 0C-22 -11 -8 -12 2 -10C10 -10 18 -6 18 0C18 6 10 10 2 10C-8 12 -22 11 -22 0Z', 6) +
+  stroke('M2 -8L-14 -26L-24 -18L-4 -5M2 8L-14 26L-24 18L-4 5', 8, BLACK) +
+  cut('M3 -7C-4 -22 -18 -32 -27 -25C-29 -15 -14 -6 1 -4ZM3 7C-4 22 -18 32 -27 25C-29 15 -14 6 1 4Z') +
+  block('M-24 0C-24 -9 -10 -10 -3 -7V7C-10 10 -24 9 -24 0Z', 4) +
+  cut('M-24 0C-24 -9 -10 -10 -3 -7V7C-10 10 -24 9 -24 0ZM-1 -8H8V8H-1ZM10 -6.4C16 -6.4 19 -4 19 0C19 4 16 6.4 10 6.4Z') +
+  (laden ? fill('M-24 0C-24 -9 -10 -10 -3 -7V7C-10 10 -24 9 -24 0Z', HONEY) : '') +
+  stroke('M-17 -8V8M-10.5 -8V8', 2.8, BLACK) +
+  stroke('M17 -4L27 -10M17 4L27 10', 2);
