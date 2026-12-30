@@ -113,6 +113,13 @@ describe('the cards', () => {
     expect(p.root.querySelector('[aria-label="Inspector"]')).not.toBeNull();
   });
 
+  it('says what the crossroads are for, at the head of the page, until the first swarm', () => {
+    const s = { ...atTheGate(), told: ['propylaia-after'] as const, heroes: { ...atTheGate().heroes, picked: ['warrior'] as const }, history: [{ kind: 'breather' as const, at: 0, seconds: 60 }] };
+    const card = (seed: GameState) => text(page(seed, 'crossroads').root.querySelector('[data-card="crossroads"]'));
+    expect(card(s)).toContain('Every new hive is planned here.');
+    expect(card(acted(s, { type: 'swarm', at: 0 }, { type: 'hearStory', at: 0 }))).toBeUndefined();
+  });
+
   it('names the next hollow and what comes along, once the first is freed', () => {
     const p = page({ ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] } });
     expect(text(p.root.querySelector('[data-card="swarm"]'))).toContain('begin a new one in Galleria. Your royal jelly, Heroes and planet levels come with you.');

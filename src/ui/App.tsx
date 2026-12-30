@@ -200,7 +200,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsOpening(s)) return <Opening dispatch={dispatch} now={now} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
-  if (storyOwed(s) !== null && joined.value === null) return <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />;
+  const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;
+  if (storyOwed(s) !== null && joined.value === null)
+    return (
+      <>
+        <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />
+        {passage}
+      </>
+    );
   const next = takesOverNext(s);
   const card = cardShown(s);
   // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
@@ -363,7 +370,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       <Joined state={s} open={joined} />
-      {into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />}
+      {passage}
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
   );

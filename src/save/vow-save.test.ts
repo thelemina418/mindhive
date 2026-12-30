@@ -54,7 +54,7 @@ describe('version 62 of the save: one vow, in rising levels (spec 09, Made exact
   it('does the same for the hive at rest', () => {
     const s = withSecond(lastCell(), 'gamaliel');
     const old = { ...v61(s, {}, {}), second: { ...s.second, hive: v61(s.second!.hive!, { vigil: 1 }, { adamant: 2 }) } };
-    expect(read(saved(old, 61))).toEqual({ ok: true, state: { ...s, second: { ...s.second, hive: { ...s.second!.hive!, vow: 0, nextVow: true } } } });
+    expect(read(saved(old, 61))).toEqual({ ok: true, state: { ...s, told: [], second: { ...s.second, hive: { ...s.second!.hive!, vow: 0, nextVow: true } } } });
   });
 
   it('refuses a level that is not one, and a demon coming back to no cell', () => {

@@ -322,7 +322,7 @@ describe('the contest (DESIGN.md, the map)', () => {
 
   it('shows Lilith fallen once its heart is taken', () => {
     expect(draw(initialState(11, 'lilith')).querySelector('.shell-heart.fallen')).toBeNull();
-    expect(draw(withCells({ [LILITH_HEART]: { side: 'hive', hold: D(100) } })).querySelector('.shell-heart.fallen')).not.toBeNull();
+    expect(draw({ ...withCells({ [LILITH_HEART]: { side: 'hive', hold: D(100) } }), told: ['lilith-after'] }).querySelector('.shell-heart.fallen')).not.toBeNull();
   });
 });
 

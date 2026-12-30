@@ -3,7 +3,7 @@
  * Hekate's sigil draws itself over the whole screen, a line in from either
  * end, and is drawn away into the place they met, with the hollow's name
  * under it. It asks nothing: it goes by itself, and a press or a key ends it.
- * The hive is there beneath it already.
+ * The hive, or what is told there first, is beneath it already.
  */
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import drawn from './story/passage.svg?raw';
@@ -13,7 +13,14 @@ const STAYS_MS = 4100;
 
 export function Passage({ to, onDone }: { to: string; onDone: () => void }) {
   const on = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => on.current?.focus({ preventScroll: true }), []);
+  // Takes the keyboard while it is there, and gives it back to what it covered.
+  useLayoutEffect(() => {
+    const was = document.activeElement;
+    on.current?.focus({ preventScroll: true });
+    return () => {
+      if (was instanceof HTMLElement && was.isConnected) was.focus({ preventScroll: true });
+    };
+  }, []);
   useEffect(() => {
     const over = setTimeout(onDone, STAYS_MS);
     return () => clearTimeout(over);

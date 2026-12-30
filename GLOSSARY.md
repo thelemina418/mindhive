@@ -397,7 +397,7 @@ One woodcut with the words under it. A telling is what a hollow says before it a
 _Avoid_: Panel (the tending panel's word), cutscene, card (that is the tutorial's)
 
 **Card** (of the tutorial):
-One of four plain notes on what to do next: beginning a focus session, tending, taking a breather, swarming. No part of the story. They were called rites, and were Hekate's.
+One of five plain notes on what to do next: beginning a focus session, tending, taking a breather, swarming, planning at the crossroads. No part of the story. They were called rites, and were Hekate's.
 _Avoid_: Rite, quest, tip, tooltip
 
 **Redeem**:
@@ -609,7 +609,7 @@ Her wheel folded into comb, one unbroken line in three equal parts with a bee in
 _Avoid_: Logo (say mark), a shell's sigil (that is on its heart)
 
 **Opening**:
-The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one drop of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.
+The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one cell of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.
 _Avoid_: Tutorial, onboarding, intro, tour
 
 **Carried plate**:

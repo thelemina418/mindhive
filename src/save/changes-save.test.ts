@@ -67,7 +67,7 @@ describe('version 25 of the save: each change keeps its cell, for a tick to poin
 
   it('loads an older save’s changes with no cell, its attempt begun again by version 37', () => {
     const s = playing();
-    expect(createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()).toEqual({ ...begunAgain({ ...s, plan: { ...s.plan, planet: null } }), heroes: NO_HEROES });
+    expect(createSaveStore(fakeStorage({ [KEY]: v24(s) })).load()).toEqual({ ...begunAgain({ ...s, plan: { ...s.plan, planet: null } }), heroes: NO_HEROES, told: [] });
   });
 
   it('refuses a cell kept as anything but text', () => {

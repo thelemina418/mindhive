@@ -1,6 +1,7 @@
 /** The story's plates (ADR 0042), each a scene cut from black. */
 import { coiled, face, flying, hekate, shed, snake, wings } from './figures';
 import { onGuard, warrior } from './heroes';
+import { HOLLOWS } from './hollows';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
 import { passage } from './seal';
@@ -157,7 +158,7 @@ function sheArrives(): string {
 /** 4. The crowned serpent. */
 const theCrown = (): string => plate(cut(rays([240, 190], 72, [158, 176], [470, 330], [5.4, 3])) + coiled() + wings() + face() + hekate('stripes'));
 
-/** 5. Inside out: the snake round its own comb, and one drop in it. */
+/** 5. Inside out: the snake round its own comb, and one cell of honey in it. */
 function insideOut(): string {
   const middle: Point = [240, 300];
   const [x, y] = middle;
@@ -177,8 +178,6 @@ function insideOut(): string {
     cut(rays(middle, 90, [236, 244], [460, 330], [5, 3])) +
       comb +
       fill(path(hexagon(middle, r - 1)), HONEY) +
-      block(`M${x} ${y - 19}C${x + 7} ${y - 8} ${x + 13} ${y - 1} ${x + 13} ${y + 6}A13 13 0 0 1 ${x - 13} ${y + 6}C${x - 13} ${y - 1} ${x - 7} ${y - 8} ${x} ${y - 19}Z`) +
-      cut(`M${x} ${y - 13}C${x + 5} ${y - 5} ${x + 9} ${y} ${x + 9} ${y + 6}A9 9 0 0 1 ${x - 9} ${y + 6}C${x - 9} ${y} ${x - 5} ${y - 5} ${x} ${y - 13}Z`) +
       snake(ring, { widest: 20, neck: 15, step: 18, rim: 8, head: 1.45, turn: -8, as: 'asleep' }),
   );
 }
@@ -286,5 +285,6 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'architect-temple': theTemple,
   'matriarch-cells': lullaby,
   'matriarch-winter': theWinter,
+  ...HOLLOWS,
   passage,
 };

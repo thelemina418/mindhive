@@ -8513,3 +8513,9 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: one `snake()` draws head and body as one shape, with Hekate behind its eye. The Warrior's plates are new: the sting held at the snake's throat, then the Gate as it was, the dark behind it full of eyes. The Matriarch's winter is in a hollow of the Oak, with the Matriarch in the middle of it. Both have new lines, the Gate is put as a trial, and Hekate pauses. The sigil's line comes in from either end and meets halfway along a straight. As a hive begins in another hollow it passes over the screen (`Passage.tsx`), and is drawn away into where it met. The share picture has the mark.
 
 **Looked at** at 320, 390, 768 and 1280 wide.
+
+## Galleria and Braula told, and a card for the crossroads (#347, 2026-12-29)
+
+**Built**: two plates each for Galleria and Braula, as a hive first comes to them and once they are freed, shown to the author first (`scripts/story/hollows.ts`). Galleria is drawn as its young, which eat the comb, so the death's-head moth of Acherontia stands alone; freed, it goes up as many small moths. Braula sits where Hekate stood, as large as it feels, and is left on the old skin. The snake's scales grow lighter with each skin (`skin`). Honey is a yellow cell on every plate, as on the map, where the Opening had a drop. `storyOwed` tells what comes before a hollow once the Gate has been passed, and not on one already freed; the save keeps it in `told` as before, with no new version. The sigil passes over the plate that follows it. The crossroads have a plain card at their head until the first swarm, asked for by the author.
+
+**Looked at** at 320, 390, 768 and 1280 wide.

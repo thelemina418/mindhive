@@ -8,6 +8,10 @@
 import type { STORIES } from '../engine/engine';
 import architectTemple from './story/architect-temple.svg';
 import architectWork from './story/architect-work.svg';
+import braulaAfter from './story/braula-after.svg';
+import braulaBefore from './story/braula-before.svg';
+import galleriaAfter from './story/galleria-after.svg';
+import galleriaBefore from './story/galleria-before.svg';
 import gateAfter from './story/gate-after.svg';
 import gateBefore from './story/gate-before.svg';
 import herSigil from './story/her-sigil.svg';
@@ -36,6 +40,8 @@ export interface Plate {
 }
 
 const FIRST_GATE = 'The First Gate: Calcination';
+const SECOND_GATE = 'The Second Gate: Dissolution';
+const THIRD_GATE = 'The Third Gate: Separation';
 
 /** The Opening: what comes before the Gate, then the Gate itself. */
 export const OPENING: readonly Plate[] = [
@@ -67,7 +73,7 @@ export const OPENING: readonly Plate[] = [
   },
   {
     art: insideOut,
-    shows: 'The snake lies in a ring, its tail at its mouth, and within it is comb with one drop of honey in the middle cell.',
+    shows: 'The snake lies in a ring, its tail at its mouth, and within it is comb, its middle cell full of honey.',
     says: 'This is the inside of you, turned out. That light is your attention. The hollows have swallowed the rest. Set it down, and we’ll begin.',
   },
   {
@@ -113,6 +119,22 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
       ],
     },
   ],
+  'lilith-before': [
+    {
+      art: galleriaBefore,
+      shows: 'A wall of comb with a ragged hole in it. A great pale grub comes out of the hole, a cell of honey in its jaws, trailing silk. Smaller ones look out all round. The snake looks up at it, Hekate on its brow.',
+      title: SECOND_GATE,
+      says: 'Listen. That small, dry sound is Galleria, eating. It has never once been in a hurry. A little wax, then a little more, and one day you lean on a wall that isn’t there.',
+    },
+  ],
+  'lilith-after': [
+    {
+      art: galleriaAfter,
+      shows: 'The silk hangs cut open from top to foot, and in it seven cells of honey shine. Many small moths stream up out of it and away. The snake looks in, its old skin behind it.',
+      title: SECOND_GATE,
+      says: 'It had spun your comb into silk and wrapped the dark in it. We cut it open, and there was your honey, still warm. Leave the old skin, little one. You’ve outgrown it. Did you think it hated you? It was only hungry, in a thousand places at once.',
+    },
+  ],
   'architect-met': [
     {
       art: architectWork,
@@ -133,6 +155,22 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
         [HEKATE, 'It shone, little one. You could see it from the roots.'],
         ['Architect', '…Is there any more wax?'],
       ],
+    },
+  ],
+  'gamaliel-before': [
+    {
+      art: braulaBefore,
+      shows: 'The coiled snake, its eyes heavy. A huge bristling louse sits on its brow where Hekate stood, all its legs round it, drinking the honey at its lips.',
+      title: THIRD_GATE,
+      says: 'Braula is so small you’ll feel foolish for minding. It rides on your shoulder and eats from your mouth, and after a while you can’t say which of you was hungry.',
+    },
+  ],
+  'gamaliel-after': [
+    {
+      art: braulaAfter,
+      shows: 'Hekate stands on the snake’s brow again, wings spread. Its eyes are open and the honey at its lips is its own. On the skin it has shed sits a louse, tiny.',
+      title: THIRD_GATE,
+      says: 'It went off with the old skin. It never could tell the two of you apart. One hunger now, little one, and it’s yours. I’d almost forgotten the sound of a creature wanting only what it wants.',
     },
   ],
   'matriarch-met': [

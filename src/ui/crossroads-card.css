@@ -1,0 +1,29 @@
+/* What the page is for, at its head until the first swarm (`CrossroadsCard`): the tutorial's card, ruled off as the hives are. */
+
+.crossroads-card {
+  max-width: 58rem;
+  margin: 0 auto 0.875rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.crossroads-card h2 {
+  margin: 0 0 0.25rem;
+  color: var(--ink);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.crossroads-card p {
+  max-width: 44rem;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.crossroads-card b {
+  font-weight: 600;
+}

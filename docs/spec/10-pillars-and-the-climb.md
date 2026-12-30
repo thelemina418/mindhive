@@ -54,17 +54,17 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 ### The story
 
 - **Plates**: a woodcut and the words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
-- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one drop of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
-- **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed. The Gate's first is the Opening's last.
+- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one cell of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
+- **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed. The Gate's first is the Opening's last. A hollow freed before tells nothing as a hive comes to it again. As a hive begins in another hollow Hekate's sigil passes over the screen first (`Passage.tsx`).
 - **As each Hero is met** ([ADR 0043](../adr/0043-each-hero-is-met-in-the-story.md)), two plates of what it and Hekate say, each line after the name of who says it, after what the hollow tells. The Warrior is at the Gate, the Architect at Galleria and the Matriarch at Braula. A plain card then says what the Hero does (`Joined.tsx`).
 - **All that has been told may be read again** from the Oak's sheet.
 - **A save that had already freed a hollow** when this arrived is not told it late.
 
-**As built** (#533, #662): the Opening, the Gate's two plates and the three meetings. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past the Gate are #347's: a telling is added to `STORIES` and `TELLINGS`.
+**As built** (#533, #662): the Opening, the plates of the Gate, Galleria (#347) and Braula (#347), and the three meetings. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past Braula are #347's: a telling is added to `STORIES` and `TELLINGS`.
 
 ### The cards
 
-The tutorial (#507): four plain cards in the Inspector's block while no cell is read, one at a time, the words that name a control in bold. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past its first sessions shows none.
+The tutorial (#507): four plain cards in the Inspector's block while no cell is read, one at a time, and a fifth on the crossroads; the words that name a control in bold. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past its first sessions shows none.
 
 | Card | From | Until |
 |---|---|---|
@@ -72,6 +72,7 @@ The tutorial (#507): four plain cards in the Inspector's block while no cell is 
 | Spend what the hive made | the first session's end | the second begins |
 | Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
 | Swarm to the next hollow | the first hollow is freed | the first swarm |
+| Plan your next hive, at the head of the crossroads | the first hollow is freed | the first swarm |
 
 ### The Tree
 

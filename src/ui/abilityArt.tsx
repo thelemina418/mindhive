@@ -121,11 +121,11 @@ const ICONS: Readonly<Record<HeroAbilityId, preact.JSX.Element>> = {
       <path class="line" d="M-31,-8 C-34,0 -34,8 -31,16 M31,-8 C34,0 34,8 31,16" />
     </>
   ),
-  // A drop of honey, and more running down beside it.
+  // A cell of honey, running over.
   honeyflow: (
     <>
-      <path class="solid" d="M0,-31 C9,-15 16,-6 16,4 A16,16 0 0 1 -16,4 C-16,-6 -9,-15 0,-31Z" />
-      <path class="line" d="M-26,-12 V6 A26,26 0 0 0 -13,28 M26,-12 V6 A26,26 0 0 1 13,28" />
+      <path class="solid" d={cell(0, -9, 23)} />
+      <path class="line" d="M-14,2 V18 M0,8 V32 M14,2 V25" />
     </>
   ),
   // The moon, a star by it.
