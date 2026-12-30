@@ -6,6 +6,7 @@ import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
 import { drawn, drawsNow } from './ui/frames';
 import { askToKeep } from './ui/keeper';
+import { meetNotes } from './ui/notesSeen';
 import { keepGame } from './ui/offline';
 import { initialState, newGame, toSeed, type GameState } from './engine/engine';
 import { speeded } from './ui/speed';
@@ -88,6 +89,7 @@ const begun = (fresh: GameState): GameState => (import.meta.env.DEV && location.
 // new game's map is laid out from a seed the host draws here.
 const notifier = browserNotifier(() => host.state.value.mute);
 const host = createTab({ storage: localStorage, claims: browserClaims(), page: { doc: document, win: window, ...notifier, askToKeep }, now, fresh: () => begun(initialState(toSeed(Math.random() * 2 ** 32), shell)) });
+meetNotes(host.state.value.credited);
 // The view on screen: the hive, or the Almanac once disclosed.
 const view = signal<View>('hive');
 // The cell clicked into the Inspector.

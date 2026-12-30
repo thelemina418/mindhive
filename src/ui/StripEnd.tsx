@@ -2,6 +2,7 @@
 import type { Signal } from '@preact/signals';
 import type { GameState } from '../engine/engine';
 import { copyDue } from './copies';
+import { notesDue } from './notesSeen';
 import { Gear } from './sessionArt';
 import { YourHead } from './YourHead';
 
@@ -14,8 +15,8 @@ export function StripEnd({ state: s, settings, profile, showsYou }: { state: Gam
           <YourHead profile={s.profile} />
         </button>
       )}
-      {/* From the first, always at the strip's end, the quiet dot on it once a copy of the save is worth taking (#629), never in a session. */}
-      <button type="button" class="settings-open" aria-label="Settings" aria-haspopup="dialog" data-unseen={(s.session.mode === 'tending' && copyDue(s.credited)) || undefined} onClick={() => (settings.value = true)}>
+      {/* From the first, always at the strip's end, the quiet dot on it once a copy of the save is worth taking (#629) or a release has notes not read yet (#699), never in a session. */}
+      <button type="button" class="settings-open" aria-label="Settings" aria-haspopup="dialog" data-unseen={(s.session.mode === 'tending' && (copyDue(s.credited) || notesDue())) || undefined} onClick={() => (settings.value = true)}>
         <Gear />
       </button>
     </>

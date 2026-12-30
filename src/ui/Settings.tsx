@@ -5,6 +5,7 @@ import { NUMBERS, type Numbers } from '../engine/num';
 import { FEEDBACK_FORM, version } from './about';
 import { Modal } from './Modal';
 import { canKeep, lookForCopy, offline } from './offline';
+import { notesDue, noteNotes } from './notesSeen';
 import { PatchNotes } from './PatchNotes';
 import { SaveControls, type Saves } from './SaveControls';
 
@@ -92,8 +93,10 @@ export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
           <span class="version">{version}</span>
           <button
             type="button"
+            data-unseen={notesDue() || undefined}
             onClick={() => {
               close();
+              noteNotes();
               notes.value = true;
             }}
           >
