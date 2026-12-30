@@ -21,9 +21,14 @@ describe('the Goal (spec 03, The Goal)', () => {
     expect(goal(lost)).toBe('Raise a comb on a deposit');
   });
 
+  it('waits to name the comb until it would pay: with ground short of workers, the workers it takes cost more honey than it makes (#681)', () => {
+    const short = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }, 12), 0);
+    expect(goal(short)).toBe('Banish Galleria');
+  });
+
   it('drops the comb’s line once any shell has ever fallen, on every later attempt (#325)', () => {
     // The same deposit held as above, but with Propylaia behind it: a swarm cleared the buildings, and the comb no longer teaches anything.
-    const rich = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }), 0);
+    const rich = advanceTo(crafted({ '1,2': { side: 'hive', hold: D(100) } }, 200), 0);
     expect(goal(rich)).toBe('Raise a comb on a deposit');
     const later = { ...rich, ladder: { ...rich.ladder, defeats: [{ shell: 'propylaia' as const, vow: 0, credited: 0 }] } };
     expect(goal(later)).toBe("Banish Galleria");

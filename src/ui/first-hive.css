@@ -96,9 +96,10 @@
 
 /* ---------- The ring, round what the card names. ---------- */
 
-.screen[data-next='focus'] .bar-main .begin,
+.screen:is([data-next='focus'], [data-next='again']) .bar-main .begin,
 .screen[data-next='breather'] .take-breather,
-.screen[data-next='swarm'] .slot.crossroads,
+.screen[data-next='swarm'] .named button,
+.screen[data-next='queen'] .slot.crossroads,
 .screen[data-next='tend'] .panel .buildings,
 .screen[data-next='planets'] .planet-levels,
 .screen[data-next='stalled'] .lever[data-building='armoury'],
@@ -111,7 +112,9 @@
   border-radius: 3px;
 }
 
-/* A symbol's own ring is closer, clear of the name beside it. */
+/* A symbol's own ring is closer, clear of the name beside it, and the signpost's and the crossroads' button's of what is by them. */
+.screen[data-next='swarm'] .named button,
+.screen[data-next='queen'] .slot.crossroads,
 .screen[data-next='ability'] .ability-cell[data-stands='ready'] {
   outline-width: 2px;
   outline-offset: 0;

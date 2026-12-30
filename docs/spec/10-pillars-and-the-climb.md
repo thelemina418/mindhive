@@ -71,14 +71,16 @@ The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads
 | Card | From | Until |
 |---|---|---|
 | Start a focus session | the first screen | the first session begins |
-| Spend what the hive made | the first session's end | the second begins |
+| Spend what the hive made | the first session's end | the honey covers no building, or the second begins |
+| Back to your own work *(#681)* | the honey after the first session is spent | the second begins |
 | Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
 | The front has stalled | a stall at the Gate, after two sessions, with the Armoury full and the honey to raise it | it is raised |
 | Your planets keep your time | the first planet level, after two sessions | the next session begins |
 | Swarm to the next hollow | the first hollow is freed | the first swarm |
-| The hollow strikes back | Galleria | the Chandlery is raised |
-| Some ground blocks strikes | Braula | the Shrine is raised |
-| Send for pollen | Acherontia | the Dance floor is raised |
+| Give your royal jelly *(#681)* | Galleria, with none given and enough for a power | some is given |
+| The hollow strikes back | Galleria | the Chandlery is raised past the level it lands with |
+| Some ground blocks strikes | Braula | the Shrine is raised, so too |
+| Send for pollen | Acherontia | the Dance floor is raised, so too, or an ability can be had |
 | Choose an ability | the pollen covers one, at Acherontia | one is taken |
 | Plan your next hive, at the head of the crossroads | the first hollow is freed | the first swarm |
 

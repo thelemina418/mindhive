@@ -47,7 +47,7 @@ Decided by the author on 2026-12-19, in the triage grilling of #406, from the au
 - **A lost cell keeps its comb's level**; it works again when the hive retakes the cell. A swarm clears every comb.
 - **On the map** the bees go into the comb as it is raised (the `comb` flourish, `MapFlourish.tsx`), and its level reads on its cell in bars, with no top; on a lost cell it is dashed.
 - **The Inspector** of a held deposit reads `Comb · level 2 · honey ×1.69 · next: 34 workers`. It offers no button: everything bought is a row in the panel (#477).
-- **The Goal** reads `Raise a comb on a deposit` while a deposit is held, no comb on a held cell is raised, and no shell has ever fallen.
+- **The Goal** reads `Raise a comb on a deposit` while a deposit is held, no comb on a held cell is raised, and no shell has ever fallen; and, *since #681*, in tending while a comb would raise the hive's honey at once.
 - **A comb level raised is not a ground event** (`progression-map.md`, Pacing law).
 - **The state** is `combs`, a record from a deposit's key to its level. `TUNING.comb`: `asks` 5, `dearer` 2.6, `honey` 1.3. The workers are taken from the brood at once.
 - **The plain player**, each tending once its honey is spent, raises the comb that gains the most honey now, and goes on while one gains any (spec 09, **The plain player**; #477).
