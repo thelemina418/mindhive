@@ -8665,3 +8665,5 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Not tried**: a real phone, and Safari.
 
 **Left**: a phone on its side keeps the older, scrolling column.
+
+**On the author's phone** (384×692, in a browser that keeps its bars): a cell's card in a session left the map 101 px of its 333, and stood half empty. With a card open the clock is now one line and the session's line put away, which leaves the map 262 px, and the card is as tall as what it says.
