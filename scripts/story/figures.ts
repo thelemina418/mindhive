@@ -35,6 +35,8 @@ export interface Shape {
   /** Half its width where it is widest, and at the neck. */
   readonly widest: number;
   readonly neck: number;
+  /** How far along it is as wide as it gets, as a share of its length: 0.6 where not said. */
+  readonly full?: number;
   /** How far apart its scales are, and the rim of light round it. */
   readonly step: number;
   readonly rim: number;
@@ -46,21 +48,22 @@ export interface Shape {
   readonly as?: 'above' | 'asleep' | 'tasting' | 'striking';
   /** Hekate on its brow, and her size beside its head's. */
   readonly crowned?: number;
-  /** How light its skin has grown: how much of each scale's room is paper; or `white`, as it is from Aethina on. */
-  readonly skin?: number | 'white';
+  /** How light its skin has grown: how much of each scale's room is paper; or `white`, as it is from Aethina on, and `gold` at the top of the Oak. */
+  readonly skin?: number | 'white' | 'gold';
 }
 
 /** The whole snake along `line`, tail first: head and body one shape, with one rim round both. It looks to the right. Hekate, where she is on it, stands behind its eye and hides none of its face. */
-export function snake(line: readonly Point[], { widest, neck, step, rim, rows, head, turn, as, crowned, skin = FIRST_SKIN }: Shape): string {
+export function snake(line: readonly Point[], { widest, neck, full = 0.6, step, rim, rows, head, turn, as, crowned, skin = FIRST_SKIN }: Shape): string {
   const [to, from] = [line.at(-1)!, line.at(-4)!];
   const way = turn ?? (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
-  const white = skin === 'white';
+  const white = typeof skin === 'string';
+  const flesh = skin === 'gold' ? HONEY : PAPER;
   const ink = white ? BLACK : PAPER;
   const shape = as === 'above' ? ABOVE : as === 'striking' ? STRIKING : PROFILE;
   const at = (drawn: string) => placed(drawn, to, way, head);
-  const r = ribbon(line, (t) => (t < 0.6 ? mix(1.2, widest, (t / 0.6) ** 0.75) : mix(widest, neck, (t - 0.6) / 0.4)));
+  const r = ribbon(line, (t) => (t < full ? mix(1.2, widest, (t / full) ** 0.75) : mix(widest, neck, (t - full) / (1 - full))));
   const mouth = as === 'striking' ? cut(FANGS) + stroke('M16 7C22 11 27 15 31 21', 1.8, ink) : stroke('M45 4C34 8 20 7 8 4', 1.8, ink);
-  const eye = as === 'asleep' ? stroke('M13 -6C17 -1 24 -1 28 -5', 3, white ? BLACK : HONEY) : dot([20, -5], 5.4, white ? 2.2 : 0) + stroke('M20 -10v10', 2.4, BLACK);
+  const eye = as === 'asleep' ? stroke('M13 -6C17 -1 24 -1 28 -5', 3, white ? BLACK : HONEY) : (skin === 'gold' ? `<circle cx="20" cy="-5" r="5.4" fill="${PAPER}" stroke="${BLACK}" stroke-width="2.2"/>` : dot([20, -5], 5.4, white ? 2.2 : 0)) + stroke('M20 -10v10', 2.4, BLACK);
   const look = as === 'above' ? fill('M2 -3L12 0L2 3L-6 0Z', ink) : mouth + eye;
   const hers = crowned === undefined ? '' : placed(flying(), [1 + 0.35 * way * crowned, -17 - 44 * crowned], -way * 0.6, crowned);
   if (white)
@@ -68,8 +71,8 @@ export function snake(line: readonly Point[], { widest, neck, step, rim, rows, h
       at(as === 'tasting' ? block(TONGUE_LINE, 7) + TONGUE : '') +
       block(r.outline, rim * 1.6) +
       at(block(shape, (rim * 1.6) / head)) +
-      cut(r.outline) +
-      at(cut(shape)) +
+      fill(r.outline, flesh) +
+      at(fill(shape, flesh)) +
       stroke(scales(r, step, rows ?? [-0.6, 0, 0.6], 0.9, 0.05), Math.max(1.1, step / 11), BLACK) +
       at(look + hers)
     );

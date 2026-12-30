@@ -32,6 +32,7 @@ import './ui/buildings.css';
 import './ui/honey.css';
 import './ui/goods.css';
 import './ui/abilities.css';
+import './ui/oak.css';
 import './ui/tree.css';
 import './ui/tree-plan.css';
 import './ui/swarm-sheet.css';

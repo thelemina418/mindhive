@@ -8,6 +8,7 @@ import { signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, heartOf, initialState, shellOf, STORIES, type Action, type GameState } from '../engine/engine';
+import { OAK } from '../../scripts/story/oak';
 import { PLATES } from '../../scripts/story/plates';
 import { OPENING, TELLINGS } from './storyWords';
 
@@ -147,6 +148,6 @@ describe('the cards', () => {
 
 describe('the woodcuts', () => {
   it('are each as `npm run story` cuts them', () => {
-    for (const [name, draw] of Object.entries(PLATES)) expect(readFileSync(join(import.meta.dirname, 'story', `${name}.svg`), 'utf8') === draw(), name).toBe(true);
+    for (const [name, draw] of Object.entries({ ...PLATES, ...OAK })) expect(readFileSync(join(import.meta.dirname, 'story', `${name}.svg`), 'utf8') === draw(), name).toBe(true);
   });
 });

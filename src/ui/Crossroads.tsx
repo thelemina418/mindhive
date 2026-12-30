@@ -104,7 +104,7 @@ function Road({ state: s, send, second }: { state: GameState; send: ReturnType<t
         </div>
       )}
       <button type="button" class="way-in tree-open" aria-haspopup="dialog" onClick={() => (open.value = true)}>
-        <SmallTree at={at.id} next={second ? null : to.id} />
+        <SmallTree state={s} at={at.id} next={second ? null : to.id} />
         <span>
           <b>The Oak</b> <span>{second ? 'choose where it begins' : 'choose the next hollow'}</span>
         </span>

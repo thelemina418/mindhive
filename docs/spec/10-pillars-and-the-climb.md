@@ -81,7 +81,9 @@ A new game's hive begins with an Armoury and a Lodge at level 1, paid out of its
 
 ### The Tree
 
-- **The Tree is there from the start, dark**, as the hive screen's other view. Propylaia stands at its foot as the gate. Each sphere redeemed is lit, and the Serpent, the story's snake, rises to it from the gate (#534).
+- **The Oak opens with the crossroads, once the Gate is passed** *(the author, 2026-12-30; it was to be there from the start)*. It is a woodcut of the trunk, the hollows knotholes in it, and Propylaia stands at its foot as the gate. Each hollow freed is filled with honey, and the Serpent, the story's snake, has climbed from the gate to the next one (#534).
+
+**As built** (#534): how far it has come is `climbed` (`src/ui/ShellTree.tsx`), read from the shells already beaten and stored nowhere. The trunk and the snake's twelve stages are cut by `npm run story` from `scripts/story/oak.ts`; it is black at first, lighter with each skin, white from Aethina's fall and gold at the top. The Gate may be read and never marked.
 
 ## Not here
 

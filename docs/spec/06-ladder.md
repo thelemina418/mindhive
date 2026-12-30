@@ -216,7 +216,7 @@ Unwalled costs about 6:30 more than no vow, where Adamant costs about 0:50 and A
 
 ## The Tree (#327)
 
-*(Redrawn by #557, spec 09: the cells share their edges on a flat-topped lattice, with no paths between them, and Propylaia and the numbered shells are off the figure.)*
+*(Redrawn by #534, spec 10: a woodcut of the Oak, the Gate on it again. Before that:)* *(Redrawn by #557, spec 09: the cells share their edges on a flat-topped lattice, with no paths between them, and Propylaia and the numbered shells are off the figure.)*
 
 Decided by the author on 2026-12-10. The ladder already maps one to one onto the Tree of Life, so the bivouac draws it as the Tree: it shows the climb ahead.
 
