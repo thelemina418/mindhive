@@ -244,7 +244,7 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     return app;
   }
   const report = (root: Element) => root.querySelector('[aria-label="Return report"]');
-  const honesty = (root: Element) => root.querySelector('[aria-label="Honesty report"]');
+  const honesty = (root: Element) => root.querySelector('[aria-label="Were you still focusing?"]');
   const lines = (root: Element) => [...(report(root)?.querySelectorAll('p') ?? [])].map((p) => p.textContent);
 
   it('goes from End straight to the return report when no time is held, and Tend returns to tending', async () => {
@@ -269,10 +269,16 @@ describe('the end of a session (spec 03, End of a session; The return report)', 
     app.host.dispatch({ type: 'show', at: 40 * MIN });
     await click(buttonNamed(app.root, 'End'));
     app.redraw();
-    expect(honesty(app.root)?.textContent).toBe('Away 15 min · Working · Not working');
+    expect([...honesty(app.root)!.querySelectorAll('h2, p, button')].map((e) => e.textContent)).toEqual([
+      'Were you still focusing?',
+      'The game was out of sight for 15 minutes, so it can’t tell. If you were, that time counts as focus and the hive plays it.',
+      'Your other 25 minutes of focus count either way.',
+      'Yes, count it',
+      'No, leave it out',
+    ]);
     expect(report(app.root)).toBeNull();
     expect(buttonNamed(app.root, 'Tend')).toBeNull();
-    await click(buttonNamed(app.root, 'Working'));
+    await click(buttonNamed(app.root, 'Yes, count it'));
     app.redraw();
     expect(honesty(app.root)).toBeNull();
     expect(lines(app.root)[0]).toBe('40 min of focus · ☽ Moon · Writing');

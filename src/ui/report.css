@@ -206,19 +206,25 @@
   color: var(--ink);
 }
 
-/* The honesty report: the one question, its two answers beside it. */
-.report .honesty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 500;
+/* The honesty report (#697): the one question, what each answer does, and the two answers under it. */
+.report .honesty h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
-.report .honesty button {
-  min-height: 2.25rem;
-  min-width: 6rem;
+.report .honesty p {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.report .honesty p + p {
+  margin-top: 0.5rem;
+  color: var(--soft);
 }
 
 .report-actions {

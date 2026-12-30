@@ -157,8 +157,8 @@ describe('the full loop on a fake clock (spec 03, Acceptance)', () => {
     app.tab.page.show();
     app.pass(1_000);
     await app.press('End');
-    expect(app.root.querySelector('[aria-label="Honesty report"]')).not.toBeNull();
-    await app.press('Working');
+    expect(app.root.querySelector('[aria-label="Were you still focusing?"]')).not.toBeNull();
+    await app.press('Yes, count it');
     expect(reportLines(app.root)).toContain('Breather banked · 8 min');
     await app.press('Tend');
     expect(app.tab.state.value.session.mode).toBe('tending');

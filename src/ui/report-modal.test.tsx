@@ -117,18 +117,18 @@ describe('the return report as a dismissable modal (#324)', () => {
     app.pass(39 * MIN);
     app.host.dispatch({ type: 'show', at: 40 * MIN });
     await app.end();
-    const honesty = dialog(app.root, 'Honesty report')!;
+    const honesty = dialog(app.root, 'Were you still focusing?')!;
     expect(honesty.getAttribute('aria-modal')).toBe('true');
-    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(honesty, 'Working')));
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(honesty, 'Yes, count it')));
     await press('Escape');
     modal(app.root)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
-    expect(dialog(app.root, 'Honesty report')).not.toBeNull();
+    expect(dialog(app.root, 'Were you still focusing?')).not.toBeNull();
     expect(app.host.state.value.honesty).not.toBeNull();
-    buttonNamed(app.root, 'Working')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    buttonNamed(app.root, 'Yes, count it')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     app.redraw();
     await vi.waitFor(() => {
-      expect(dialog(app.root, 'Honesty report')).toBeNull();
+      expect(dialog(app.root, 'Were you still focusing?')).toBeNull();
       // Forty minutes bank a breather, which the report reads and does not offer (#400): its one button is Tend.
       expect(document.activeElement).toBe(buttonNamed(dialog(app.root, 'Return report')!, 'Tend'));
     });

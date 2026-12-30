@@ -1,10 +1,11 @@
 import { useEffect } from 'preact/hooks';
-import type { Signal } from '@preact/signals';
+import { useSignal, type Signal } from '@preact/signals';
 import { SHEETS, waitsFor, type Action, type GameState } from '../engine/engine';
 import { NUMBERS, type Numbers } from '../engine/num';
 import { FEEDBACK_FORM, version } from './about';
 import { Modal } from './Modal';
 import { canKeep, lookForCopy, offline } from './offline';
+import { PatchNotes } from './PatchNotes';
 import { SaveControls, type Saves } from './SaveControls';
 
 export interface SettingsProps {
@@ -59,9 +60,13 @@ const SWITCH = ['on', 'off'] as const;
  * (`HiveKeys.tsx`; #524). None touches the hive. Then the save, folded
  * (#657), its copies and the ways of starting over, and under it the feedback
  * form (#631), whether the game opens here without a connection (#679), and
- * the version to write on the form (#632): the game sends nothing.
+ * the version to write on the form (#632), with the patch notes beside it
+ * (#697): the game sends nothing.
  */
 export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
+  // The patch notes, which take this sheet's place while they are open: UI state, never saved.
+  const notes = useSignal(false);
+  if (notes.value) return <PatchNotes open={notes} />;
   if (!open.value) return null;
   const close = () => (open.value = false);
   const onOff = (on: boolean) => (on ? 'on' : 'off');
@@ -83,7 +88,18 @@ export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
       <Offline />
       <div class="setting">
         <span>Version</span>
-        <span class="version">{version}</span>
+        <span class="build">
+          <span class="version">{version}</span>
+          <button
+            type="button"
+            onClick={() => {
+              close();
+              notes.value = true;
+            }}
+          >
+            Patch notes
+          </button>
+        </span>
       </div>
       <div class="settings-foot">
         <button type="button" class="settings-close" onClick={close}>

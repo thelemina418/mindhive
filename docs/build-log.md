@@ -8641,3 +8641,9 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: `package.json` at `0.2.0`, and the README, held until now (#632).
 
 **Tried before it**: the release's own build opened over the two games the public address has served, in Chromium and Firefox. A save made by v0.1.0 keeps its focus time, planets and habits, and the story opens; a first session played on the build served since the morning of 2026-12-30 goes on with its focus time and its map. A cold start was played through the Opening and a first session. No errors on the page.
+
+## Patch notes, and the away question (#697, 2026-12-30)
+
+**The author**: a patch notes page, beginning with this release, and a clearer away message.
+
+**Built**: `patchNotes.ts` holds what each release brought; `PatchNotes.tsx` draws it on a sheet opened beside the Settings' version, and `npm run -s notes` prints the newest for GitHub. A test holds the newest entry to `package.json`'s version. The honesty report asks `Were you still focusing?` and says what each answer does; what is held, and when, is as it was.

@@ -7,6 +7,7 @@ import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, apply, initialState, type Action, type GameState } from '../engine/engine';
 import { COPY_AFTER, copiedAt } from './copies';
+import { RELEASES } from './patchNotes';
 
 const MIN = 60_000;
 
@@ -139,6 +140,20 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     // The form's own mark that it is filled in, and its Game Version.
     expect([...new URL(link.href).searchParams]).toEqual([['usp', 'pp_url'], ['entry.1379307026', version]]);
     expect(version).toMatch(/^\d+\.\d+\.\d+( · [0-9a-f]{7})?$/);
+  });
+
+  it('give way to the patch notes, opened beside the version, which close to the game (#697)', async () => {
+    const app = await playing();
+    const notes = () => document.querySelector('[role="dialog"][aria-label="Patch notes"]');
+    await app.open();
+    await app.press('Patch notes');
+    expect(app.sheet()).toBeNull();
+    const [release] = RELEASES;
+    expect(notes()!.querySelector('h3')!.textContent).toBe(`${release!.version} · ${release!.name}${release!.when}`);
+    expect(notes()!.textContent).not.toContain('**');
+    await vi.waitFor(() => expect(document.activeElement).toBe(notes()!.querySelector('.settings-close')));
+    notes()!.querySelector('.settings-close')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.waitFor(() => expect(notes()).toBeNull());
   });
 
   it('hold the save from the first screen, folded, and close as another game takes its place (#657)', async () => {
