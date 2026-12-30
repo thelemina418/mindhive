@@ -1,0 +1,182 @@
+/* The sheet that begins a session, on a phone: all of it in one view under a browser's own bars. Imported after phone-session.css. */
+
+@media (max-width: 47.99rem) {
+  .begin-modal {
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  /* The card scrolls, not the scrim, when there are more habits than room; `Begin` stands at its foot always. */
+  .begin-focus {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    padding: 0.875rem 0.875rem 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .begin-focus .title {
+    margin-bottom: 0.625rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.375rem;
+  }
+
+  /* The planets, the chips and the lengths say what they are; the words still name each group for a screen reader. */
+  .begin-focus .label {
+    display: none;
+  }
+
+  .begin-focus .planet-choice {
+    margin-bottom: 0.625rem;
+  }
+
+  .begin-focus .planet-choice:has(.planet-level) button {
+    height: 4.25rem;
+  }
+
+  .planet-meanings {
+    margin-bottom: 0.75rem;
+  }
+
+  .planned-planet {
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+  }
+
+  .planned-planet :is(.suits, .strengthens, .way) {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .planned-planet :is(.myth, .suits) {
+    min-height: 2.375rem;
+  }
+
+  .planned-planet .strengthens {
+    min-height: 0;
+  }
+
+  /* A field under 16px makes Safari zoom the page in on it. */
+  .begin-focus :is(input.new-habit, .writing input) {
+    font-size: 1rem;
+  }
+
+  .begin-focus .chips {
+    margin-bottom: 0.75rem;
+  }
+
+  .begin-focus .lengths {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .begin-focus .length,
+  .begin-focus .length:nth-child(n + 4) {
+    grid-column: auto;
+    gap: 0.25rem;
+    height: 3.75rem;
+  }
+
+  .begin-focus .length .figure {
+    height: 1.75rem;
+    font-size: 1.625rem;
+  }
+
+  .begin-focus .length .unit {
+    letter-spacing: 0.02em;
+  }
+
+  .begin-focus .will {
+    margin-top: 0.5rem;
+  }
+
+  .begin-focus .begin-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem -0.875rem 0;
+    padding: 0.625rem 0.875rem 0.75rem;
+    background: var(--ground);
+  }
+
+  .begin-focus .begin-actions .quiet {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .begin-focus .begin-actions .go {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 3rem;
+  }
+}
+
+/* With the height for it, more air. */
+@media (max-width: 47.99rem) and (min-height: 39rem) {
+  .begin-focus .planet-choice:has(.planet-level) button {
+    height: 4.75rem;
+  }
+
+  .planned-planet {
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .planned-planet :is(.myth, .suits) {
+    min-height: 2.5rem;
+  }
+
+  .planned-planet .strengthens {
+    margin-top: 0.125rem;
+  }
+
+  .begin-focus .chips {
+    margin-bottom: 1rem;
+  }
+
+  .begin-focus .length,
+  .begin-focus .length:nth-child(n + 4) {
+    height: 4.25rem;
+  }
+
+  .begin-focus .will {
+    margin-top: 0.75rem;
+  }
+}
+
+/* A short phone: what the planet does is kept, and its line of myth goes. */
+@media (max-width: 47.99rem) and (max-height: 38.99rem) {
+  .planned-planet .myth {
+    display: none;
+  }
+}
+
+/* The narrowest phones. */
+@media (max-width: 22.99rem) {
+  .begin-focus .planet-choice .planet-level,
+  .begin-focus .length .unit {
+    font-size: 0.625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .planned-planet .way .hours {
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+  }
+}
+
+@media (max-width: 21rem) {
+  /* Its lines wrap for some planets: each keeps the longest's height, so none moves `Begin`. */
+  .planned-planet .suits {
+    min-height: 3.5625rem;
+  }
+
+  .planned-planet .strengthens {
+    min-height: 2.375rem;
+  }
+}
