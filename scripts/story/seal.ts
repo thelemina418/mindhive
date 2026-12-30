@@ -15,7 +15,7 @@ const thrice = (drawn: string, from = 0): string => [0, 120, 240].map((a) => `<g
 const flame = (x: number, y: number, s: number): string => path([[x, y - 13 * s], [x + 5 * s, y], [x, y + 6 * s], [x - 5 * s, y]]);
 
 /** Her wheel as one closed line: `folds` runs, `gap` apart, the innermost `inner` from the middle to its corners. */
-export function wheelLine(inner: number, gap: number, folds: number): string {
+export function wheel(inner: number, gap: number, folds: number): Point[] {
   const wide = Math.sqrt(3) / 2;
   const beside = (r: number, a: number, off: number): Point => {
     const [x, y] = turned(r * wide, a);
@@ -29,8 +29,9 @@ export function wheelLine(inner: number, gap: number, folds: number): string {
       const run = [beside(r, from, i === folds - 1 ? 0 : gap), turned(r, from + 30), turned(r, from + 90), beside(r, from + 120, i === 0 ? 0 : -gap)];
       line.push(...((folds - 1 - i) % 2 === 0 ? run : run.reverse()));
     }
-  return path(line);
+  return line;
 }
+const wheelLine = (inner: number, gap: number, folds: number): string => path(wheel(inner, gap, folds));
 
 /** The bee, its wings to a hexagon's corners. `fine` leaves out what is lost where it is small. */
 export const ruledBee = (fine = true): string => {
@@ -52,11 +53,56 @@ export const ruledBee = (fine = true): string => {
   );
 };
 
-/** Her sigil. The line draws itself round and then the bee is there, once as it is shown, unless less motion is asked for. */
-export const sigil = (): string =>
-  '<style>@media (prefers-reduced-motion:no-preference){.w{stroke-dasharray:1;animation:w 2.4s ease-in-out backwards}.b{animation:b .7s 1.9s ease-out backwards}}@keyframes w{from{stroke-dashoffset:1}}@keyframes b{from{opacity:0}}</style>' +
-  ruled(wheelLine(47, 9.6, 5), 4.2).replace('<path', '<path class="w" pathLength="1"') +
-  `<g class="b" transform="translate(0 1) scale(.47)">${ruledBee()}</g>`;
+/** How far off a line comes from: past the edge of what it is drawn on. */
+const FAR = 700;
+
+/**
+ * Her wheel as two lines that come in from either end: each follows one side
+ * of the rim from out of sight, and they wind opposite ways until they meet.
+ * Each is as long as half the wheel, so the wheel is whole just as they do.
+ */
+function threads(): { readonly lines: readonly string[]; readonly half: number } {
+  const round = wheel(47, 9.6, 5);
+  // Begun halfway along the rim's right side, so neither end is at a corner.
+  const from = round.findIndex((p, i) => p[0] > 60 && Math.abs(p[0] - round[(i + 1) % round.length]![0]) < 0.01 && Math.abs(p[1] + round[(i + 1) % round.length]![1]) < 0.01);
+  const start: Point = [round[from]![0], 0];
+  const whole = [start, ...round.slice(from + 1), ...round.slice(0, from + 1), start];
+  const long = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const half = whole.slice(1).reduce((sum, p, i) => sum + long(whole[i]!, p), 0) / 2;
+  const lines = [whole, [...whole].reverse()].map((way) => {
+    const line: Point[] = [[start[0], -Math.sign(way[1]![1]) * FAR]];
+    // A little past where they meet, so no light shows between them.
+    for (let i = 0, left = half + 0.5; left > 0; i++) {
+      const [a, b] = [way[i]!, way[i + 1]!];
+      const share = Math.min(1, left / long(a, b));
+      line.push(...(i === 0 ? [a] : []), [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
+      left -= long(a, b);
+    }
+    return path(line, true);
+  });
+  return { lines, half };
+}
+
+/**
+ * Her sigil, drawing itself: the two lines come in and meet, then the bee is
+ * there. Where it is `passing`, both go on and are drawn into the place they
+ * met, and it is gone. Still where less motion is asked for.
+ */
+export function sigil(passing = false): string {
+  const { lines, half } = threads();
+  const dash = Math.ceil(half + 1);
+  const [come, stay, go] = passing ? [1.9, 0.7, 1.1] : [2.4, 0, 0];
+  const all = come + stay + go;
+  const at = (s: number) => `${Math.round((s / all) * 1000) / 10}%`;
+  const drawn = passing
+    ? `.her-line{stroke-dashoffset:-${FAR + dash};animation:her-line ${all}s linear}.her-bee{opacity:0;animation:her-bee ${all}s linear}@keyframes her-line{0%{stroke-dashoffset:${dash};animation-timing-function:cubic-bezier(.35,.1,.25,1)}${at(come)},${at(come + stay)}{stroke-dashoffset:-${FAR};animation-timing-function:cubic-bezier(.6,0,.75,.6)}to{stroke-dashoffset:-${FAR + dash}}}@keyframes her-bee{0%,${at(come - 0.5)}{opacity:0}${at(come)},${at(all - 0.6)}{opacity:1}to{opacity:0}}`
+    : `.her-line{animation:her-line ${come}s cubic-bezier(.35,.1,.25,1) backwards}.her-bee{animation:her-bee .7s ${come - 0.5}s ease-out backwards}@keyframes her-line{from{stroke-dashoffset:${dash}}}@keyframes her-bee{from{opacity:0}}`;
+  return (
+    `<style>.her-line{stroke-dasharray:${dash} 9999;stroke-dashoffset:-${FAR}}@media (prefers-reduced-motion:no-preference){${drawn}}</style>` +
+    lines.map((d) => ruled(d, 4.2).replace('<path', '<path class="her-line"')).join('') +
+    `<g class="her-bee"><g transform="translate(0 1) scale(.47)">${ruledBee()}</g></g>`
+  );
+}
 
 /** Her sigil still, for where it is part of a scene. */
 export const stillSigil = (): string => ruled(wheelLine(47, 9.6, 5), 4.2) + `<g transform="translate(0 1) scale(.47)">${ruledBee()}</g>`;
@@ -76,6 +122,9 @@ export const greatSeal = (): string =>
 
 /** `drawn` alone on black, a square. */
 const square = (drawn: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" width="440" height="440"><rect x="-110" y="-110" width="220" height="220" fill="${BLACK}"/>${drawn}</svg>\n`;
+
+/** Her sigil passing, alone and on nothing, its lines from past the edge of any screen: what is seen between one hollow and the next (`Passage.tsx`). */
+export const passage = (): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" overflow="visible" aria-hidden="true">${sigil(true)}</svg>\n`;
 
 /** The game's mark (`assets/icon.svg`): the bee on a black cell, plain enough to read at 16 pixels. */
 export const mark = (): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${fill(hex(0, 100), BLACK)}<g transform="translate(0 3) scale(1.06)">${ruledBee(false)}</g></svg>\n`;

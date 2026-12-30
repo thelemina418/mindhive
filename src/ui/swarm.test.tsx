@@ -209,6 +209,8 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.tab.state.value.ladder.shell).toBe('gamaliel');
     expect(app.tab.state.value.map.seed).not.toBe(seed);
     expect(app.view.value).toBe('hive');
+    // It has gone nowhere new, so Hekate's sigil doesn't pass.
+    expect(app.root.querySelector('.passage')).toBeNull();
   });
 
   it('from a fallen shell, tells what the hive earned and what its last cells would still pay, the Goal naming where to', async () => {
@@ -225,6 +227,11 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(sheet(app.root)).toMatchObject({ head: 'Swarm to Braula', from: 'Galleria is banished, after 10 min', jelly: '30 royal jelly earned', earned: ['Galleria banished: 30 royal jelly'], left: ['Its last cell: 15 royal jelly'] });
     await app.click('Swarm to Braula');
     expect(app.tab.state.value.ladder.shell).toBe('gamaliel');
+    // Hekate's sigil passes over the screen, and goes at a press (`Passage.tsx`).
+    expect(text(app.root.querySelector('.passage'))).toBe('Braula');
+    app.root.querySelector<HTMLButtonElement>('.passage')!.click();
+    app.redraw();
+    expect(app.root.querySelector('.passage')).toBeNull();
     expect(ready()).toBe(false);
     // Paid as it was earned: the swarm pays nothing.
     expect(app.tab.state.value.jelly.toNumber()).toBe(jelly);

@@ -1,0 +1,74 @@
+/* Between one hollow and the next (`Passage.tsx`): a print, black and paper on either sheet. */
+.passage,
+.passage:hover,
+.passage:focus-visible {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(1.5rem, 5vh, 3rem);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: var(--on-honey);
+  color: var(--on-shell);
+  cursor: pointer;
+}
+
+.passage-sigil svg {
+  display: block;
+  width: min(68vw, 52vh);
+  height: auto;
+}
+
+.passage-to {
+  position: relative;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .passage {
+    animation: passage 4.1s linear both;
+  }
+
+  .passage-to {
+    animation: passage-to 4.1s ease-out both;
+  }
+}
+
+@keyframes passage {
+  0% {
+    opacity: 0;
+  }
+
+  6%,
+  91% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes passage-to {
+  0%,
+  36% {
+    opacity: 0;
+  }
+
+  50%,
+  78% {
+    opacity: 1;
+  }
+
+  86%,
+  100% {
+    opacity: 0;
+  }
+}

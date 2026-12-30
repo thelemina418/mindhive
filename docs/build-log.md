@@ -8505,3 +8505,11 @@ From the author's play: the map, `Plan` and the hives' cells were hard to tell a
 **Built**: ADR 0043. Each Hero has two woodcuts and a few lines with Hekate, at a set hollow, and joins as they are told; then a card says plainly what it does. The choice of a relic is gone. The Opening's first two plates are no one's voice, the snake has come home to the Oak, and Hekate names herself over her sigil, which draws itself. The game's mark is her bee on a black cell. Save version 64: who had joined stays joined, and the rest are met in order.
 
 **Looked at** at 320, 390, 768 and 1280 wide.
+
+## The meetings redrawn, and Hekate's sigil between hollows (#664, 2026-12-29)
+
+**Found**: the author, on playing #662: the Warrior stood in the Gate at the wrong scale and had nothing to do with whoever it spoke to, and its lines were stilted; wherever Hekate rode the snake she hid its head, so it looked cut off; the last of the Matriarch's plates hung in nothing; the Gate's words were vague; and the sigil's line never closed at the corner it began on.
+
+**Built**: one `snake()` draws head and body as one shape, with Hekate behind its eye. The Warrior's plates are new: the sting held at the snake's throat, then the Gate as it was, the dark behind it full of eyes. The Matriarch's winter is in a hollow of the Oak, with the Matriarch in the middle of it. Both have new lines, the Gate is put as a trial, and Hekate pauses. The sigil's line comes in from either end and meets halfway along a straight. As a hive begins in another hollow it passes over the screen (`Passage.tsx`), and is drawn away into where it met. The share picture has the mark.
+
+**Looked at** at 320, 390, 768 and 1280 wide.

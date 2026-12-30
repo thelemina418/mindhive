@@ -56,8 +56,8 @@
   text-wrap: pretty;
 }
 
-/* A meeting: each line after the name of who says it. */
-.plate-says .plate-line + .plate-line {
+/* A breath between, or in a meeting each line after the name of who says it. */
+.plate-says p + p {
   margin-top: 0.625rem;
 }
 
@@ -114,12 +114,12 @@
     width: 100%;
     height: auto;
     max-width: none;
-    max-height: min(56dvh, 100dvh - 19.5rem);
+    max-height: min(56dvh, 100dvh - 21.5rem);
   }
 
   /* A meeting has more lines, so its picture gives way. */
   .plates:has(.plate-line) .plate-art {
-    max-height: min(56dvh, max(8rem, 100dvh - 25.5rem));
+    max-height: min(56dvh, max(7.25rem, 100dvh - 26.25rem));
   }
 
   .plate-says {

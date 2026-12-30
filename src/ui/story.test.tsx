@@ -31,7 +31,7 @@ function page(seed: GameState, on: View = 'hive') {
   const button = (name: string) => [...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
   return { root, state, selected, button, press: (name: string) => button(name)!.click() };
 }
-const says = (root: Element) => root.querySelector('.plate-says[data-shown] p')?.textContent;
+const says = (root: Element) => [...root.querySelectorAll('.plate-says[data-shown] p')].map((p) => p.textContent).join('\n');
 const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim();
 
 function atTheGate(): GameState {

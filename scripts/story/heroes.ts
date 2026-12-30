@@ -64,15 +64,43 @@ const shoulders = (y: number): number => 40 + 124 * within((y - 318) / 110) ** 0
 const STING = 'M0 -128C5 -112 8 -96 9 -80L21 -62L10 -66L10 -44L22 -26L10 -30L10 -6L22 12L10 8L9 88L3 78L-2 94L-6 80L-10 86L-10 8L-22 12L-10 -6L-10 -30L-22 -26L-10 -44L-10 -66L-21 -62L-9 -80C-8 -96 -5 -112 0 -128Z';
 export const sting = (): string => block(STING, 9) + fill(STING, HONEY) + stroke('M0 -100V66', 2.4, BLACK);
 
-/** The Warrior: one feeler broken short, a cut across an eye, plates at its shoulders, and the sting it pulled out of the gate. */
-export const warrior = (): string => {
-  const plates = 'M396 460C408 410 384 362 322 346C300 344 286 352 284 366C318 372 340 402 340 460Z';
+const PLATES = 'M396 470C408 410 384 362 322 346C300 344 286 352 284 366C318 372 340 402 340 470Z';
+const SCARRED: Looks = { feelers: `${FORE}M218 182C206 160 204 140 192 122`, over: stroke('M206 166L158 274', 17, BLACK) + stroke('M206 166L158 274', 6) };
+
+/** The Warrior: one feeler broken short, a cut across an eye, plates at its shoulders, its head bent to whoever is at the sting's point. It holds the sting it pulled out of the gate levelled along `aim`, from its grip to where it points. */
+export const warrior = ([gx, gy]: Point, aim: number): string => {
+  const along = (d: number, off = 0): Point => [gx + d * Math.cos((aim * Math.PI) / 180) - off * Math.sin((aim * Math.PI) / 180), gy + d * Math.sin((aim * Math.PI) / 180) + off * Math.cos((aim * Math.PI) / 180)];
   return (
-    thatch(7, 316, 470, shoulders, 44, 5) +
-    mirrored(rimmed(plates, 3.4) + stroke('M300 356C344 366 368 404 366 458M330 352C376 368 390 410 384 458', 2.6)) +
-    visage({ feelers: `${FORE}M218 182C206 164 206 152 200 142`, over: stroke('M206 166L158 274', 17, BLACK) + stroke('M206 166L158 274', 6) }) +
-    placed(sting(), [356, 318], 3, 1.24) +
-    leg([[330, 470], [306, 440], [322, 408], [352, 396]])
+    thatch(7, 316, 560, shoulders, 44, 5) +
+    mirrored(rimmed(PLATES, 3.4) + stroke('M300 356C344 366 368 404 366 468M330 352C376 368 390 410 384 468', 2.6)) +
+    placed(placed(visage(SCARRED), [-240, -320]), [236, 324], 11) +
+    placed(sting(), along(20), aim + 90, 1.7) +
+    leg([[128, 420], [96, 470], [120, 500], along(62, -4)]) +
+    leg([[356, 420], [392, 470], [330, 500], along(-62, -4)])
+  );
+};
+
+/** The Warrior whole, on its feet and face on, the sting stood beside it: its feet at the origin, 300 high. */
+export const onGuard = (): string => {
+  const both = (d: string) => `<g>${d}</g><g transform="scale(-1 1)">${d}</g>`;
+  const wing = 'M22 -196C58 -170 78 -96 62 -34C44 -48 24 -110 14 -180Z';
+  const tail = 'M0 -140C30 -138 42 -112 38 -82C34 -52 14 -34 0 -22C-14 -34 -34 -52 -38 -82C-42 -112 -30 -138 0 -140Z';
+  const limb = (line: readonly Point[], from: number, to: number) => {
+    const r = ribbon(curve(line, 8), (t) => mix(from, to, t));
+    return block(r.outline, 7) + cut(r.outline);
+  };
+  return (
+    both(block(wing, 8) + cut(wing) + stroke('M24 -184C46 -150 60 -96 58 -46M30 -150L54 -120M38 -118L62 -88', 2.2, BLACK)) +
+    both(limb([[22, -124], [46, -92], [38, -44], [44, -4], [58, 0]], 6, 3)) +
+    block(tail, 9) +
+    cut(tail) +
+    clipped('guard', tail, [-122, -98, -74, -50].map((y) => stroke(`M-46 ${y}Q0 ${y + 14} 46 ${y}`, 11, BLACK)).join('')) +
+    placed(placed(thatch(7, 316, 440, (y) => shoulders(y) * 0.8, 44, 6), [-240, -316]), [0, -196], 0, 0.44) +
+    placed(placed(mirrored(rimmed('M372 440C388 400 370 362 322 346C300 344 286 352 284 366C318 372 336 402 336 440Z', 6)), [-240, -316]), [0, -196], 0, 0.44) +
+    placed(placed(visage(SCARRED), [-240, -320]), [0, -192], 0, 0.46) +
+    placed(sting(), [76, -128], 0, 1.24) +
+    limb([[46, -168], [62, -150], [58, -128], [78, -122]], 5.4, 3.4) +
+    limb([[-46, -168], [-66, -142], [-50, -116], [-30, -124]], 5.4, 3.4)
   );
 };
 
@@ -99,42 +127,12 @@ export const architect = (cell: Point): string => {
   );
 };
 
-/** The Matriarch: old, its eyes shut, three cells for a crown, and a louse on its shoulder. */
+const CROWN = ([[-30, 130], [0, 120], [30, 130]] as const).map(([dx, y]) => block(path(hexagon([240 + dx, y + 8], 17)), 8) + cut(path(hexagon([240 + dx, y + 8], 16))) + fill(path(hexagon([240 + dx, y + 8], 9)), BLACK)).join('');
+/** The Matriarch's face, its eyes shut, and three cells for a crown. */
+export const dreaming = (): string => visage({ shut: true, feelers: 'M262 182C280 150 318 140 336 166C346 182 344 206 338 220M218 182C200 150 162 140 144 166C134 182 136 206 142 220' }) + CROWN;
+
+/** The Matriarch, old, a louse on its shoulder. */
 export const matriarch = (): string =>
   thatch(31, 296, 500, (y) => 70 + 130 * within((y - 296) / 130) ** 0.6, 52, 6.4, 17) +
-  visage({ shut: true, feelers: 'M262 182C280 150 318 140 336 166C346 182 344 206 338 220M218 182C200 150 162 140 144 166C134 182 136 206 142 220' }) +
-  ([[-30, 130], [0, 120], [30, 130]] as const).map(([dx, y]) => block(path(hexagon([240 + dx, y + 8], 17)), 8) + cut(path(hexagon([240 + dx, y + 8], 16))) + fill(path(hexagon([240 + dx, y + 8], 9)), BLACK)).join('') +
+  dreaming() +
   placed(`<circle r="26" fill="${BLACK}"/>` + stroke('M-12 -6L-22 -14M-13 2L-25 2M-10 9L-20 17M12 -6L22 -14M13 2L25 2M10 9L20 17', 4) + rimmed('M0 -17C11 -17 15 -6 14 4C13 14 7 19 0 19C-7 19 -13 14 -14 4C-15 -6 -11 -17 0 -17Z', 3.4) + stroke('M-9 -4Q0 1 9 -4M-10 6Q0 11 10 6', 2.2), [354, 362], 28, 1.15);
-
-/** A bee from behind, going up and away, its wings folded: the Warrior's, with the sting across its back. */
-export const fromBehind = (): string => {
-  const wing = 'M8 -26C34 -8 52 60 40 112C30 118 12 84 4 -8Z';
-  const tail = 'M0 -10C30 0 38 40 30 82C22 112 8 128 0 134C-8 128 -22 112 -30 82C-38 40 -30 0 0 -10Z';
-  const half = (d: string) => `<g>${d}</g><g transform="scale(-1 1)">${d}</g>`;
-  return (
-    half(stroke('M20 -40C40 -46 50 -34 58 -46M24 -24C46 -20 56 -4 70 -8', 13, BLACK) + stroke('M20 -40C40 -46 50 -34 58 -46M24 -24C46 -20 56 -4 70 -8', 5.5)) +
-    block(tail, 10) +
-    cut(tail) +
-    clipped('behind', tail, [24, 50, 76, 102].map((y) => stroke(`M-44 ${y}Q0 ${y + 18} 44 ${y}`, 13, BLACK)).join('')) +
-    half(block(wing, 8) + cut(wing) + stroke('M10 -20C26 16 36 60 36 104M14 0L30 24M22 22L40 52M28 44L42 76', 2.2, BLACK)) +
-    block('M0 -66C24 -66 34 -50 32 -32C30 -12 16 -2 0 -2C-16 -2 -30 -12 -32 -32C-34 -50 -24 -66 0 -66Z', 9) +
-    cut(ribbonFur()) +
-    stroke('M9 -92C14 -112 22 -120 34 -126M-8 -92C-12 -102 -14 -106 -18 -110', 11, BLACK) +
-    stroke('M9 -92C14 -112 22 -120 34 -126M-8 -92C-12 -102 -14 -106 -18 -110', 4.6) +
-    block('M0 -98C16 -98 24 -90 23 -80C22 -68 12 -62 0 -62C-12 -62 -22 -68 -23 -80C-24 -90 -16 -98 0 -98Z', 7) +
-    cut('M0 -98C16 -98 24 -90 23 -80C22 -68 12 -62 0 -62C-12 -62 -22 -68 -23 -80C-24 -90 -16 -98 0 -98Z') +
-    placed(sting(), [0, -14], 38, 0.66)
-  );
-};
-
-/** The down between its wings, from above. */
-const ribbonFur = (): string => {
-  const rnd = numbers(3);
-  let d = '';
-  for (let r = 6; r < 32; r += 8)
-    for (let i = 0; i < 6 + r / 1.6; i++) {
-      const a = (i / (6 + r / 1.6)) * Math.PI * 2 + r;
-      d += wedge([[r * Math.cos(a), -34 + r * Math.sin(a) * 0.95], [(r + 6) * Math.cos(a + 0.08), -34 + (r + 6) * Math.sin(a + 0.08) * 0.95], [(r + 12) * Math.cos(a + 0.1), -34 + (r + 12) * Math.sin(a + 0.1) * 0.95]], rnd(1.8, 2.8));
-    }
-  return d;
-};
