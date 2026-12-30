@@ -5,7 +5,7 @@ const marks = (lines: readonly (readonly Point[])[], half = 2.4): string => fill
 const eye = ([x, y]: Point, r = 3): string => `<circle cx="${x}" cy="${y}" r="${r}" fill="${BLACK}"/>`;
 const cutOut = (d: string): string => block(d, 9) + cut(d);
 
-/** Her hound, sitting. */
+/** A hound, sitting. */
 export const hound = (): string =>
   stroke('M-34 -6C-58 2 -78 -4 -84 -24', 15, BLACK) +
   stroke('M-34 -6C-58 2 -78 -4 -84 -24', 6.5) +
