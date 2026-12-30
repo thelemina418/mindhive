@@ -13,7 +13,7 @@ const PILLAR = 90;
 export const HOLLOW = 44;
 
 /** What of the drawing is shown: its left, top, width and height. */
-export const SPAN = [0, -76, 480, 736] as const;
+export const SPAN = [0, -90, 480, 750] as const;
 
 const at = (pillar: -1 | 0 | 1, down: number): readonly [number, number] => [240 + pillar * PILLAR, 74 + down * STEP];
 

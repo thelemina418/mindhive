@@ -1,0 +1,96 @@
+/* The Oak's sheet (`TreeSheet.tsx`; #534): the Oak, the shell chosen and the achievements beside it, or under it on a phone. Imported after crossroads.css. */
+
+.report-modal:has(> .the-tree) {
+  grid-template-columns: minmax(0, 46rem);
+}
+
+.the-tree h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.875rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.the-tree h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.the-tree section {
+  margin-top: 0.75rem;
+}
+
+.the-tree section p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.the-tree ul {
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* With room, the Oak the height of the sheet at the left, and all that is said at the right of it, over its buttons. */
+@media (min-width: 48rem) {
+  .the-tree {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: 2rem;
+  }
+
+  .the-tree .shell-tree {
+    display: contents;
+  }
+
+  .the-tree h2 {
+    grid-column: 1 / -1;
+  }
+
+  .the-tree .tree {
+    grid-area: 2 / 1 / 4 / 2;
+    width: auto;
+    max-width: 24rem;
+    height: max(26rem, 100dvh - 10.5rem);
+    max-height: 37.5rem;
+  }
+
+  .the-tree .tree-beside {
+    grid-area: 2 / 2;
+  }
+
+  .the-tree .report-actions {
+    grid-area: 3 / 2;
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0 0;
+  }
+
+  .the-tree .tree-beyond {
+    grid-area: 4 / 1;
+    justify-self: center;
+    margin-top: 0.75rem;
+  }
+}
+
+.the-tree .power-of {
+  margin-top: 1rem;
+}
+
+.the-tree .report-actions {
+  flex-wrap: nowrap;
+}
+
+.the-tree .report-actions button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}

@@ -18,7 +18,7 @@
   max-width: 24rem;
   height: auto;
   /* What the words under it need. */
-  max-height: max(24rem, 100dvh - 19rem);
+  max-height: max(20rem, 100dvh - 19rem);
 }
 
 /* The highest numbered shell open, off the Tree and under its foot. */

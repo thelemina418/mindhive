@@ -126,15 +126,15 @@ export function TreeSheet({ state: s, send, onClose }: { state: GameState; send:
             ))}
           </ul>
         </section>
-        <div class="report-actions">
-          <button type="button" class="tree-story" onClick={() => read(true)}>
-            Read the story again
-          </button>
-          <button type="button" class="tree-close" onClick={onClose}>
-            Close
-          </button>
-        </div>
       </ShellTree>
+      <div class="report-actions">
+        <button type="button" class="tree-story" onClick={() => read(true)}>
+          Read the story again
+        </button>
+        <button type="button" class="tree-close" onClick={onClose}>
+          Close
+        </button>
+      </div>
     </Modal>
   );
 }
