@@ -54,7 +54,7 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 ### The story
 
 - **Plates**: a woodcut and the words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
-- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one drop of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
+- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one cell of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
 - **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed. The Gate's first is the Opening's last. A hollow freed before tells nothing as a hive comes to it again. As a hive begins in another hollow Hekate's sigil passes over the screen first (`Passage.tsx`).
 - **As each Hero is met** ([ADR 0043](../adr/0043-each-hero-is-met-in-the-story.md)), two plates of what it and Hekate say, each line after the name of who says it, after what the hollow tells. The Warrior is at the Gate, the Architect at Galleria and the Matriarch at Braula. A plain card then says what the Hero does (`Joined.tsx`).
 - **All that has been told may be read again** from the Oak's sheet.

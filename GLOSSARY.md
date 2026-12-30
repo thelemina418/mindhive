@@ -609,7 +609,7 @@ Her wheel folded into comb, one unbroken line in three equal parts with a bee in
 _Avoid_: Logo (say mark), a shell's sigil (that is on its heart)
 
 **Opening**:
-The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one drop of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.
+The story's first plates, shown once, before the first screen: the Oak and its rot, Hekate, the one cell of honey that is the player's attention, and the Gate. It says nothing of how the game works; the cards and the Grimoire's first page, How it works, do. It may be read again from the Tree.
 _Avoid_: Tutorial, onboarding, intro, tour
 
 **Carried plate**:

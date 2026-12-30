@@ -73,7 +73,7 @@ export const OPENING: readonly Plate[] = [
   },
   {
     art: insideOut,
-    shows: 'The snake lies in a ring, its tail at its mouth, and within it is comb with one drop of honey in the middle cell.',
+    shows: 'The snake lies in a ring, its tail at its mouth, and within it is comb, its middle cell full of honey.',
     says: 'This is the inside of you, turned out. That light is your attention. The hollows have swallowed the rest. Set it down, and we’ll begin.',
   },
   {
@@ -160,7 +160,7 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
   'gamaliel-before': [
     {
       art: braulaBefore,
-      shows: 'The coiled snake, its eyes heavy. A huge bristling louse sits on its brow where Hekate stood, all its legs round it, drinking the drop of honey at its lips.',
+      shows: 'The coiled snake, its eyes heavy. A huge bristling louse sits on its brow where Hekate stood, all its legs round it, drinking the honey at its lips.',
       title: THIRD_GATE,
       says: 'Braula is so small you’ll feel foolish for minding. It rides on your shoulder and eats from your mouth, and after a while you can’t say which of you was hungry.',
     },
@@ -168,7 +168,7 @@ export const TELLINGS: Readonly<Record<(typeof STORIES)[number], readonly Plate[
   'gamaliel-after': [
     {
       art: braulaAfter,
-      shows: 'Hekate stands on the snake’s brow again, wings spread. Its eyes are open and the drop of honey is its own. On the skin it has shed sits a louse, tiny.',
+      shows: 'Hekate stands on the snake’s brow again, wings spread. Its eyes are open and the honey at its lips is its own. On the skin it has shed sits a louse, tiny.',
       title: THIRD_GATE,
       says: 'It went off with the old skin. It never could tell the two of you apart. One hunger now, little one, and it’s yours. I’d almost forgotten the sound of a creature wanting only what it wants.',
     },

@@ -165,10 +165,8 @@ function louse(): string {
   );
 }
 
-const drop = ([x, y]: Point, s: number): string => {
-  const shape = `M${x} ${y - 22 * s}C${x + 8 * s} ${y - 8 * s} ${x + 15 * s} ${y} ${x + 15 * s} ${y + 8 * s}A${15 * s} ${15 * s} 0 0 1 ${x - 15 * s} ${y + 8 * s}C${x - 15 * s} ${y} ${x - 8 * s} ${y - 8 * s} ${x} ${y - 22 * s}Z`;
-  return block(shape, 9) + fill(shape, HONEY);
-};
+/** A cell of honey, as the map has it. */
+const honeyed = (at: Point, r: number): string => block(path(hexagon(at, r)), 10) + fill(path(hexagon(at, r)), HONEY);
 
 /** Braula, as large as it feels: sat where Hekate should be, all its legs round the snake, eating what the snake was given. */
 function braulaBefore(): string {
@@ -182,16 +180,16 @@ function braulaBefore(): string {
       face('heavy') +
       placed(louse(), [240, 190], 0, 1.3) +
       sides(clasp([[330, 236], [366, 282], [346, 338], [302, 356]], 11)) +
-      // What it feeds with, down to the drop at the snake's lips.
+      // What it feeds with, down to the honey at the snake's lips.
       stroke('M240 306C245 330 236 350 240 376', 16, BLACK) +
       stroke('M240 306C245 330 236 350 240 376', 7) +
-      drop([240, 398], 1.05),
+      honeyed([240, 398], 21),
   );
 }
 
-/** Freed: the snake with the drop its own, Hekate back on its brow, and Braula at its true size on the old skin. */
+/** Freed: the snake with the honey its own, Hekate back on its brow, and Braula at its true size on the old skin. */
 function braulaAfter(): string {
-  return plate(cut(rays([240, 200], 72, [168, 186], [480, 340], [5.4, 3])) + placed(coiled(0.72), [0, -26]) + placed(placed(wings() + face('open') + hekate('freed'), [0, 0]), [0, -26]) + drop([240, 386], 1.05) + shed(curve([[-10, 590], [60, 566], [140, 584], [220, 566], [300, 584], [380, 564], [490, 586]]), 17) + placed(louse() + both(stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 18, BLACK) + stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 9)), [392, 540], 4, 0.2));
+  return plate(cut(rays([240, 200], 72, [168, 186], [480, 340], [5.4, 3])) + placed(coiled(0.72), [0, -26]) + placed(placed(wings() + face('open') + hekate('freed'), [0, 0]), [0, -26]) + honeyed([240, 384], 21) + shed(curve([[-10, 590], [60, 566], [140, 584], [220, 566], [300, 584], [380, 564], [490, 586]]), 17) + placed(louse() + both(stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 18, BLACK) + stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 9)), [392, 540], 4, 0.2));
 }
 
 export const HOLLOWS: Readonly<Record<string, () => string>> = { 'galleria-before': galleriaBefore, 'galleria-after': galleriaAfter, 'braula-before': braulaBefore, 'braula-after': braulaAfter };
