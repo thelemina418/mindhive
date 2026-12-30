@@ -18,7 +18,7 @@ import { useState } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import {
   within,
-  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, relicsOwed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
+  abilitiesOf, addsTo, cooldownOf, growsNext, growthPrice, hasForm, HERO_ABILITIES, HERO_IDS, heroesWon, isAimed, leadsOther, permits, picksHero, renown, renownFrom, shellOf, showsHeroes, slotsOf, waitsFor,
   type Action, type GameState, type Growth, type HeroAbilityId, type HeroId, type HeroSlot, type Intent,
 } from '../engine/engine';
 import { AbilityMark, Face, Lock } from './abilityArt';
@@ -34,8 +34,6 @@ export interface HeroSheetProps {
   state: GameState;
   /** The Hero it opens on, or null while it is closed. */
   open: Signal<HeroId | null>;
-  /** Goes to the choice of a relic. */
-  onRelic: () => void;
   dispatch: (action: Action) => void;
   now: () => number;
 }
@@ -53,7 +51,7 @@ const PLACES = ['ne', 'e', 'se'] as const;
 /** The cell chosen: the Hero, one of its abilities, or a slot with none. */
 type Chosen = 'hero' | 'slot' | HeroAbilityId;
 
-function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & { at: HeroId }) {
+function Sheet({ state: s, open, at, dispatch, now }: HeroSheetProps & { at: HeroId }) {
   const [hero, setHero] = useState<HeroId>(at);
   const [slots, setSlots] = useState(() => slotsAtFirst(s, at));
   const [chosen, choose] = useState<Chosen>('hero');
@@ -169,11 +167,11 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
         </div>
       )}
       <div class="hero-foot">
-        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : relicsOwed(s) > 0 ? 'A relic waits to be chosen.' : 'A reliquary holds its relic, the first taken in each hollow past the gate.'}</p>
+        <p>{won ? (leadsOther(s, hero) ? 'Leads the other hive, and no second one meanwhile.' : thisHive ? 'For this hive, to its swarm.' : 'For the next hive: this one plays on as it is.') : 'The next to join is met as a hollow’s first reliquary is taken, or as the hollow is freed.'}</p>
         <button type="button" class="hero-close" onClick={close}>
           Close
         </button>
-        {won ? (
+        {won && (
           <button
             type="button"
             class="hero-lead"
@@ -185,12 +183,6 @@ function Sheet({ state: s, open, at, dispatch, now, onRelic }: HeroSheetProps & 
           >
             {thisHive ? (s.hero?.id === hero && !picksHero(s) ? 'Add to this hive' : `Lead as the ${HERO_NAMES[hero]}`) : 'Lead the next hive'}
           </button>
-        ) : (
-          relicsOwed(s) > 0 && (
-            <button type="button" class="hero-lead" onClick={onRelic}>
-              Choose a relic
-            </button>
-          )
         )}
       </div>
     </Modal>

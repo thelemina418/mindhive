@@ -56,6 +56,17 @@
   text-wrap: pretty;
 }
 
+/* A meeting: each line after the name of who says it. */
+.plate-says .plate-line + .plate-line {
+  margin-top: 0.625rem;
+}
+
+.plate-line b {
+  margin-right: 0.25rem;
+  color: var(--soft);
+  font-weight: 600;
+}
+
 .plate-actions {
   display: flex;
   align-items: center;
@@ -104,6 +115,11 @@
     height: auto;
     max-width: none;
     max-height: min(56dvh, 100dvh - 19.5rem);
+  }
+
+  /* A meeting has more lines, so its picture gives way. */
+  .plates:has(.plate-line) .plate-art {
+    max-height: min(56dvh, max(8rem, 100dvh - 25.5rem));
   }
 
   .plate-says {

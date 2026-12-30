@@ -1,6 +1,8 @@
 /** The story's plates (ADR 0042), each a scene cut from black. */
 import { body, coiled, crowned, face, flying, fromAbove, hekate, profile, shed, TONGUE, wings } from './figures';
+import { fromBehind, warrior } from './heroes';
 import { BLACK, block, clipped, curve, cut, dot, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
+import { atWork, herSigil, lullaby, theTemple, theWinter } from './meetings';
 
 /** Where the ground begins, unless a plate sets its own. */
 const GROUND = 478;
@@ -195,8 +197,9 @@ const ARCH_FOOT = 452;
 /** The Gate's opening, `grow` wider all round. */
 const arch = (grow: number): string => `M${118 - grow} ${ARCH_FOOT}V240C${118 - grow} ${130 - grow} ${180 - grow * 0.4} ${84 - grow} 240 ${64 - grow * 1.3}C${300 + grow * 0.4} ${84 - grow} ${362 + grow} ${130 - grow} ${362 + grow} 240V${ARCH_FOOT}Z`;
 
-/** The Gate, in the Oak's roots: one scene, burning before it is passed and burnt out after. */
-function theGate(burning: boolean): string {
+/** The Gate, in the Oak's roots: one scene, burning before it is passed and burnt out after, then with the Warrior in it, and going in. */
+function theGate(as: 'burning' | 'passed' | 'guarded' | 'entered'): string {
+  const burning = as === 'burning';
   const rnd = numbers(101);
   // The roots that make it, cut along the arch.
   let roots = '';
@@ -220,7 +223,8 @@ function theGate(burning: boolean): string {
     const front = fires(8, [130, 210], [11, 16]);
     inside = back.map((d) => cut(d)).join('') + mid.map((d) => block(d, 5) + fill(d, HONEY)).join('') + front.map((d) => block(d, 4) + cut(d)).join('');
     inside += cut(Array.from({ length: 26 }, () => path(hexagon([rnd(130, 350), rnd(84, 190)], rnd(1.4, 3.4), rnd(0, 1)))).join(''));
-  } else {
+  } else if (as === 'guarded') inside = placed(warrior(), [240 - 240 * 0.88, 32], 0, 0.88);
+  else {
     // Past it: a way of cells going up into the dark, each fainter, and ash coming down.
     for (let i = 0; i < 9; i++) {
       const k = i / 8;
@@ -228,13 +232,16 @@ function theGate(burning: boolean): string {
     }
     inside += dot([240 + 26 * Math.sin(8 * 1.15), 118], 3.4);
     inside += cut(Array.from({ length: 60 }, () => path(hexagon([rnd(124, 356), rnd(80, 440)], rnd(0.9, 2.3), rnd(0, 1)))).join(''));
+    if (as === 'entered') inside += placed(fromBehind(), [312, 366], -12, 0.72);
   }
   const before = body(curve([[40, 588], [112, 568], [186, 588], [262, 572], [296, 540], [262, 512], [214, 494], [222, 458], [240, 430]]), 15, 12, 14, 7) + crowned([240, 414], 0, 0.3, 'small');
   const after =
     shed(curve([[34, 566], [104, 542], [172, 572], [240, 550], [308, 576], [380, 552], [446, 574]]), 14) +
     body(curve([[300, 520], [262, 510], [226, 488], [236, 456], [272, 432], [266, 398], [230, 376], [226, 344], [240, 318]]), 15, 12, 14, 7) +
     crowned([240, 302], 0, 0.3, 'small');
-  return plate(cut(roots) + block(arch(12)) + rimmed(arch(6), 3) + clipped('arch', arch(2), inside) + waste(ARCH_FOOT) + meeting(ARCH_FOOT) + (burning ? before : after));
+  // Beside a Hero it stands off to the left, so neither covers the other.
+  const beside = body(curve([[430, 584], [350, 570], [282, 590], [210, 574], [170, 588], [112, 580], [92, 552], [110, 530]]), 14, 11, 14, 7) + crowned([112, 512], 14, 0.29, 'small');
+  return plate(cut(roots) + block(arch(12)) + rimmed(arch(6), 3) + clipped('arch', arch(2), inside) + waste(ARCH_FOOT) + meeting(ARCH_FOOT) + (as === 'passed' ? after : burning ? before : beside));
 }
 
 /** Every plate, by the name of its file. */
@@ -244,6 +251,13 @@ export const PLATES: Readonly<Record<string, () => string>> = {
   'she-arrives': sheArrives,
   'the-crown': theCrown,
   'inside-out': insideOut,
-  'gate-before': () => theGate(true),
-  'gate-after': () => theGate(false),
+  'her-sigil': herSigil,
+  'gate-before': () => theGate('burning'),
+  'gate-after': () => theGate('passed'),
+  'warrior-guard': () => theGate('guarded'),
+  'warrior-in': () => theGate('entered'),
+  'architect-work': atWork,
+  'architect-temple': theTemple,
+  'matriarch-cells': lullaby,
+  'matriarch-winter': theWinter,
 };

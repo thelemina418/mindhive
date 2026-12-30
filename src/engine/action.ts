@@ -46,7 +46,7 @@ export type Action =
   | { readonly type: 'setNumbers'; readonly numbers: Numbers; readonly at: number }
   /** The Opening's `Begin`: it never shows again. */
   | { readonly type: 'seeOpening'; readonly at: number }
-  /** What the story tells now has been read, or skipped: it is not told again by itself. */
+  /** What the story tells now has been read, or skipped: it is not told again by itself, and a Hero it told of has joined. */
   | { readonly type: 'hearStory'; readonly at: number }
   /** The carried plate's dismiss control: it never shows again. */
   | { readonly type: 'seeCarried'; readonly at: number }
@@ -66,8 +66,6 @@ export type Action =
   | { readonly type: 'takeWorkDown'; readonly cell: string; readonly at: number }
   /** The Hero that leads the hive, with the Hero abilities in its slots, each in its form (spec 09, Heroes). */
   | { readonly type: 'lead'; readonly hero: HeroId; readonly slots: readonly HeroSlot[]; readonly at: number }
-  /** A Hero's relic taken, which wins it (spec 09, Heroes; #538). */
-  | { readonly type: 'pickRelic'; readonly hero: HeroId; readonly at: number }
   /** One thing grown on a Hero's tree with royal jelly, in any tending. */
   | { readonly type: 'growHero'; readonly hero: HeroId; readonly grows: Growth; readonly at: number }
   /** The Hero that leads the next hive, and its slots. */

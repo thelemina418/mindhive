@@ -53,13 +53,14 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 
 ### The story
 
-- **Plates**: a woodcut and Hekate's words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
-- **The Opening** is six: the waste and the Oak, the rot, her arrival, the crown, the inside turned out with its one drop of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
-- **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed and before the relics are offered. The Gate's first is the Opening's last.
+- **Plates**: a woodcut and the words under it or beside it, one at a time, with `Next`, `Back` and `Skip`. They teach nothing.
+- **The Opening** is seven: the waste and the Oak, the rot, her arrival, her name over her sigil, the crown, the inside turned out with its one drop of honey, and the Gate burning. `Begin` or `Skip` leaves it for the first screen, and it is never shown again by itself.
+- **At each hollow**, one plate as the hive first comes to it and one once it is freed, over the gate's name (`The First Gate: Calcination`). Each is told once, by itself, in tending, after the reports are closed. The Gate's first is the Opening's last.
+- **As each Hero is met** ([ADR 0043](../adr/0043-each-hero-is-met-in-the-story.md)), two plates of what it and Hekate say, each line after the name of who says it, after what the hollow tells. The Warrior is at the Gate, the Architect at Galleria and the Matriarch at Braula. A plain card then says what the Hero does (`Joined.tsx`).
 - **All that has been told may be read again** from the Oak's sheet.
 - **A save that had already freed a hollow** when this arrived is not told it late.
 
-**As built** (#533): the Opening and the Gate's two plates. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past the Gate are #347's: a telling is added to `STORIES` and `TELLINGS`.
+**As built** (#533, #662): the Opening, the Gate's two plates and the three meetings. `src/ui/storyWords.ts` holds the words and `scripts/story/` cuts the pictures (`npm run story`); `src/engine/story.ts` says what is owed, by `told`, which the save keeps from version 63. The hollows past the Gate are #347's: a telling is added to `STORIES` and `TELLINGS`.
 
 ### The cards
 

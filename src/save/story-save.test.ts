@@ -31,3 +31,16 @@ describe('version 63', () => {
     expect(load({ ...s, told: [3] as unknown as GameState['told'] }, SAVE_VERSION)).toBeNull();
   });
 });
+
+describe('version 64', () => {
+  /** On Gamaliel with Lilith's and Gamaliel's reliquaries taken, `picked` picked: the third was won with nothing to pick. */
+  const relics = (picked: GameState['heroes']['picked'], taken: GameState['ladder']['reliquaries']): GameState => {
+    const s = initialState(5, 'gamaliel');
+    return { ...s, heroes: { ...s.heroes, picked }, ladder: { ...s.ladder, defeats: [{ shell: 'propylaia', vow: 0, credited: 0 }], reliquaries: taken } };
+  };
+
+  it('has every Hero joined where the reliquaries had brought the last, and leaves one still to come to be met', () => {
+    expect(load(relics(['matriarch', 'warrior'], { lilith: [0], gamaliel: [1] }), 63)?.heroes.picked).toEqual(['matriarch', 'warrior', 'architect']);
+    expect(load(relics(['matriarch'], { lilith: [0] }), 63)?.heroes.picked).toEqual(['matriarch']);
+  });
+});

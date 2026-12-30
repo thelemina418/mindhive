@@ -19,8 +19,12 @@ describe('the story', () => {
     expect(storyOwed(s)).toBe('propylaia-after');
     const heard = acted(s, { type: 'hearStory', at: 0 });
     expect(heard.told).toEqual(['propylaia-after']);
-    expect(storyOwed(heard)).toBeNull();
-    expect(permits(heard, { type: 'hearStory' })).not.toBe(true);
+    // Then the Hero found there, whose joining is what is kept of it.
+    expect(storyOwed(heard)).toBe('warrior-met');
+    const met = acted(heard, { type: 'hearStory', at: 0 });
+    expect([met.told, met.heroes.picked]).toEqual([['propylaia-after'], ['warrior']]);
+    expect(storyOwed(met)).toBeNull();
+    expect(permits(met, { type: 'hearStory' })).not.toBe(true);
   });
 
   it('waits for the Opening, for a session to end and for its report to be closed', () => {
@@ -34,9 +38,11 @@ describe('the story', () => {
     expect(storyOwed(acted(ended, { type: 'dismiss', at: 120_000 }))).toBe('propylaia-after');
   });
 
-  it('lets what a freed hollow told be read again, and no other', () => {
+  it('lets what a freed hollow told and a Hero’s meeting be read again, and no other', () => {
     expect(mayReread(begun(), 'propylaia-after')).toBe(false);
     expect(mayReread(freed(begun()), 'propylaia-after')).toBe(true);
+    expect(mayReread(freed(begun()), 'warrior-met')).toBe(false);
+    expect(mayReread(acted(freed(begun()), { type: 'hearStory', at: 0 }, { type: 'hearStory', at: 0 }), 'warrior-met')).toBe(true);
   });
 });
 

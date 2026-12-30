@@ -1,3 +1,4 @@
+import { NO_HEROES } from '../engine/state';
 import { describe, expect, it } from 'vitest';
 import { createSaveStore } from './store';
 import { encode } from './codec';
@@ -133,7 +134,7 @@ describe('version 9 of the save: the ladder', () => {
     expect(loaded.ladder).toEqual({ shell: 'lilith', defeats: [{ shell: 'lilith', vow: 0, credited: 600, hero: 'every' }], completions: [], reliquaries: {} });
     expect(loaded.jelly.toNumber()).toBe(30);
     // Version 37 begins the attempt again on Lilith, her defeat and bounty kept (#475).
-    expect(loaded).toEqual({ ...begunAgainUnsheeted(fell), told: ['lilith-after'] });
+    expect(loaded).toEqual({ ...begunAgainUnsheeted(fell), heroes: NO_HEROES, told: ['lilith-after'] });
   });
 
   it('round-trips a session’s start with its royal jelly', () => {

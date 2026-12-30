@@ -78,17 +78,22 @@ describe('what is told at a hollow', () => {
     const p = page(atTheGate());
     expect(says(p.root)).toBe(TELLINGS['propylaia-after'][0]!.says);
     p.press('Continue');
+    // The Hero found there, then the card on what it does.
+    expect(text(p.root.querySelector('.plate-says[data-shown] b'))).toBe('Warrior');
+    p.press('Skip');
+    expect(p.root.querySelector('.joined')).not.toBeNull();
+    p.press('Continue');
     expect(p.root.querySelector('.story')).toBeNull();
     expect(p.root.querySelector('svg.map')).not.toBeNull();
   });
 
   it('may be read again from the Oak, after the Opening', () => {
     const s = acted(atTheGate(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }, { type: 'endFocus', at: 0 });
-    const p = page({ ...s, report: null, told: ['propylaia-after'], history: [{ kind: 'breather', at: 0, seconds: 60 }] }, 'crossroads');
+    const p = page({ ...s, report: null, told: ['propylaia-after'], heroes: { ...s.heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] }, 'crossroads');
     p.root.querySelector<HTMLButtonElement>('.tree-open')!.click();
     p.press('Read the story again');
     expect(says(p.root)).toBe(OPENING[0]!.says);
-    expect(text(p.root.querySelector('.plate-count'))).toBe(`1 of ${OPENING.length + 1}`);
+    expect(text(p.root.querySelector('.plate-count'))).toBe(`1 of ${OPENING.length + 3}`);
     p.press('Skip');
     expect(p.root.querySelector('.plates')).toBeNull();
     expect(p.root.querySelector('.shell-tree')).not.toBeNull();
@@ -109,7 +114,7 @@ describe('the cards', () => {
   });
 
   it('names the next hollow and what comes along, once the first is freed', () => {
-    const p = page({ ...atTheGate(), told: ['propylaia-after'] });
+    const p = page({ ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] } });
     expect(text(p.root.querySelector('[data-card="swarm"]'))).toContain('begin a new one in Galleria. Your royal jelly, Heroes and planet levels come with you.');
   });
 });

@@ -55,7 +55,7 @@ import './ui/story.css';
 import './ui/works.css';
 import './ui/heroes.css';
 import './ui/hero-page.css';
-import './ui/relics.css';
+import './ui/joined.css';
 import './ui/hero-art.css';
 import './ui/almanac.css';
 import './ui/almanac-place.css';
