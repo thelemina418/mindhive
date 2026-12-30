@@ -31,6 +31,7 @@ import { Buildings } from './Buildings';
 import { HeroGroup } from './HeroGroup';
 import { HoneyGroup } from './HoneyGroup';
 import { Card, standsBeside } from './Card';
+import { phone } from './phone';
 
 /** One of the tending panel's groups. */
 export type Group = 'hero' | 'bees' | 'honey' | 'buildings';
@@ -70,7 +71,8 @@ export function Column({ state: s, honey = s.honey, dispatch, now, pointing, sel
     hero: () => <HeroGroup {...props} cell={cell} onHero={onHero} />,
   };
   return (
-    <div class="column">
+    // On a phone the map's half is put away behind it, so it is what the page is about (#640).
+    <div class="column" role={phone.value ? 'main' : undefined} aria-label={phone.value ? 'Hive' : undefined}>
       {stage === 'first' && card !== null && <Card state={s} card={card} beside />}
       <div class="deck">
         <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>

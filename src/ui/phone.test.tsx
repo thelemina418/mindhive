@@ -63,6 +63,15 @@ describe('a phone’s screen (#640)', () => {
     expect([app.on(), app.screen().half]).toEqual([['Map'], 'map']);
   });
 
+  it('makes the hive’s half what the page is about, for a screen reader', async () => {
+    const app = await playing(after());
+    const column = () => app.root.querySelector('.column')!;
+    expect([column().getAttribute('role'), column().getAttribute('aria-label')]).toEqual(['main', 'Hive']);
+    phone.value = false;
+    await app.settle();
+    expect(column().getAttribute('role')).toBeNull();
+  });
+
   it('shows a cell’s card for a cell selected, and lets it be put away', async () => {
     const app = await playing(acted(after(), { type: 'raise', building: 'armoury', at: 25 * MIN }));
     app.selected.value = HEART;

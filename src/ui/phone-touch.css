@@ -1,0 +1,63 @@
+/* What a finger presses on a phone (#641): a control drawn small for a mouse is taller here, or, where it stands in a line of words, is pressed a little way round it. Imported after phone-begin.css. */
+
+@media (max-width: 47.99rem) {
+  .report :is(button:not(.quiet, .about, .hex-cell), .setting a) {
+    min-height: 2.5rem;
+  }
+
+  .setting a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .almanac .turn {
+    width: 2.75rem;
+    height: 2.5rem;
+  }
+
+  .map-tools {
+    height: 2.75rem;
+  }
+
+  .map-tools .fit {
+    min-width: 3.5rem;
+    min-height: 2.25rem;
+  }
+
+  .watch :is(select, button) {
+    min-height: 2.25rem;
+  }
+
+  .hero-chose button {
+    min-height: 2.5rem;
+  }
+
+  .panel .training-queue .add {
+    width: 2.125rem;
+    height: 2.25rem;
+  }
+
+  .panel .training-queue {
+    margin-block: 0.25rem 0.375rem;
+  }
+
+  .training-queue .sign-mark {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Pressed past their edges, by what lies between them and the next. */
+  :is(.ability-cell, .abilities-ready, .about, .own .quiet, .report .quiet) {
+    position: relative;
+  }
+
+  :is(.ability-cell, .abilities-ready, .about, .own .quiet, .report .quiet)::before {
+    content: '';
+    position: absolute;
+    inset: -0.375rem -0.5rem;
+  }
+
+  .panel button.abilities-ready::before {
+    inset: -0.75rem -0.5rem;
+  }
+}

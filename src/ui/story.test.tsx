@@ -66,7 +66,7 @@ describe('the title page', () => {
     expect(p.root.querySelector('h1')?.textContent).toBe('Mindhive');
     expect(p.root.querySelector('.plate-says')).toBeNull();
     p.press('Begin');
-    expect(p.root.querySelector('h1')).toBeNull();
+    expect(p.root.querySelector('.title-page')).toBeNull();
     expect(says(p.root)).toBe(OPENING[0]!.says);
   });
 
