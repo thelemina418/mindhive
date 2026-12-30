@@ -11,8 +11,8 @@
 # deployment Next built from the tag's commit. It never rebuilds, and fails
 # if Next never built that commit.
 #
-# Vercel's git integration is connected but its deployments are disabled, so
-# this workflow is the only thing that deploys.
+# Vercel's git integration is connected but its deployments are disabled in
+# vercel.json, so this workflow is the only thing that deploys.
 name: deploy
 
 on:
