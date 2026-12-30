@@ -13,6 +13,7 @@
     "test:all": "vitest run",
     "pace": "tsx scripts/pace.ts",
     "measure": "tsx scripts/measure.ts",
+    "notes": "tsx scripts/notes.ts",
     "story": "tsx scripts/story/cut.ts"
   },
   "dependencies": {

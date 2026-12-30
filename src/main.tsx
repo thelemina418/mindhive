@@ -55,6 +55,7 @@ import './ui/report.css';
 import './ui/replay.css';
 import './ui/keys.css';
 import './ui/settings.css';
+import './ui/patch-notes.css';
 import './ui/save.css';
 import './ui/profile.css';
 import './ui/story.css';

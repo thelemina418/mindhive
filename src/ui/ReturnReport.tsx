@@ -11,6 +11,9 @@ import { lookOf } from './sigils';
 /** The lines whose value is an amount of what is drawn, and its mark after it (#589). */
 const COUNTED: Partial<Record<ReportLine['kind'], preact.JSX.Element>> = { honey: <HoneyMark />, bounty: <JellyMark />, completion: <JellyMark />, bees: <BeeMark />, pollen: <PollenMark /> };
 
+/** Seconds in words, a minute at the least. */
+const minutes = (seconds: number) => ((m) => `${m} ${m === 1 ? 'minute' : 'minutes'}`)(Math.max(1, wholeMinutes(seconds)));
+
 export interface ReportsProps {
   state: GameState;
   dispatch: (action: Action) => void;
@@ -20,8 +23,8 @@ export interface ReportsProps {
 /**
  * The end of a session (spec 03; #324): a modal over the whole screen, the
  * card centred on a dimming scrim. First the honesty report while away time
- * is held (`Away 14 min · Working · Not working`), which only an answer
- * closes; then the return report, `returnReport(state)` drawn line by line as
+ * is held, `Were you still focusing?`, which says what each answer does and only
+ * an answer closes (#697); then the return report, `returnReport(state)` drawn line by line as
  * readouts (`name · number · effect`), set as the panel sets a row: the name
  * at the left, the numbers at the right (#370), and under its header the
  * session's own line, run to its end (`ReportRun`; #512). `Tend`, Esc or a click on the
@@ -48,18 +51,21 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
   };
   const answer = (working: boolean) => () => dispatch({ type: 'answerHonesty', working, at: now() });
   return (
-    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Honesty report' : 'Return report'} onDismiss={honesty ? null : dismiss} opensOn=".report-actions button">
+    <Modal class="report-modal" card="report" data={{ 'data-report': kind }} kind={kind} label={honesty ? 'Were you still focusing?' : 'Return report'} onDismiss={honesty ? null : dismiss} opensOn=".report-actions button">
       {s.honesty ? (
-        <p class="honesty">
-          {`Away ${Math.max(1, wholeMinutes(s.honesty.seconds))} min · `}
-          <button type="button" onClick={answer(true)}>
-            Working
-          </button>
-          {' · '}
-          <button type="button" onClick={answer(false)}>
-            Not working
-          </button>
-        </p>
+        <div class="honesty">
+          <h2>Were you still focusing?</h2>
+          <p>{`The game was out of sight for ${minutes(s.honesty.seconds)}, so it can’t tell. If you were, that time counts as focus and the hive plays it.`}</p>
+          {s.report?.kind === 'session' && wholeMinutes(s.report.credited) > 0 && <p>{`Your other ${minutes(s.report.credited)} of focus ${wholeMinutes(s.report.credited) === 1 ? 'counts' : 'count'} either way.`}</p>}
+          <div class="report-actions">
+            <button type="button" onClick={answer(true)}>
+              Yes, count it
+            </button>
+            <button type="button" onClick={answer(false)}>
+              No, leave it out
+            </button>
+          </div>
+        </div>
       ) : (
         <>
           {lines.map((l, i) => (

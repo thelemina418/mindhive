@@ -547,7 +547,7 @@ Focus time while the game's tab was hidden, or not running at all, that is held,
 _Avoid_: Idle time, AFK
 
 **Honesty report**:
-The one question asked at the end of a focus session that held away time, before the return report: `Away 14 min · Working · Not working`. Working credits and plays the held time; Not working drops it. Nothing already credited is taken back.
+The one question asked at the end of a focus session that held away time, before the return report: `Were you still focusing?`. `Yes, count it` credits and plays the held time; `No, leave it out` drops it. Nothing already credited is taken back.
 _Avoid_: Check-in, confirmation, audit, prompt
 
 **Breather**:

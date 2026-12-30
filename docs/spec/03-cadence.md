@@ -24,7 +24,7 @@ The focus screen asks for nothing. While a session runs, the session bar holds t
 
 ## End of a session
 
-1. The honesty report, only if time is held: `Away 14 min · Working · Not working`.
+1. The honesty report, only if time is held. It asks `Were you still focusing?`, says how long the game was out of sight, and that the rest of the session counts either way: `Yes, count it` or `No, leave it out` *(`Away 14 min · Working · Not working` until #697, which said neither what it asked nor what an answer did)*.
 2. The **return report**.
 3. → Tending.
 
@@ -122,6 +122,7 @@ Exactly one Goal line, from a fixed priority list that later chunks extend. It n
 - **The Settings** are there from the first screen *(#543)*: a gear at the end of the top strip, on every screen *(before `Keys` and `Fit` on the map's line until 2026-12-29)*, opens one sheet with the sheet the game is drawn on (light in a new game, dark, or the system's), how large numbers are written, the chime (sounded once as it is turned on), Overrun and the single keys. Under them are a link to the author's feedback form *(#631)*, in a tab of its own, and the version *(#632)*, which the link fills in on it, where the player sees it and may change it: the game sends nothing by itself. Between the two stands **Save** *(under the Almanac until #657)*.
 - **The profile** *(#690)*: the player's snake in a cell, beside the gear or under it, from when the Almanac is there. Spec 10, **The profile card**.
 - **Save** *(#629)*, a row of the Settings, folded: a copy as a file or as text, and one read back in, then the two ways of starting over. Its line says how much focus no copy holds, and five hours of it put the quiet dot on Save and on the gear, in tending alone. A save the game can't read is set aside before a new one is written, and offered back there. A save imported or a game begun again closes the Settings, so the game that follows is seen. The browser is asked to keep the game's storage as a report is closed.
+- **Patch notes** *(#697)*: `Patch notes`, beside the version, opens a sheet with what each release brought, newest first. The release's page on GitHub is printed from the same words (`npm run -s notes`), and a release's version must have its notes.
 - **Offline play** *(#679)*, a line of the Settings, says whether this browser holds the game: `Ready`, `Not ready yet`, or `Not in this browser`. Opened once with a connection, the game opens again without one (ADR 0044).
 
 ## Almanac

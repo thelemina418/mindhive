@@ -1,0 +1,67 @@
+/* The patch notes (`PatchNotes.tsx`; #697): prose on the Settings' card. Imported after settings.css. */
+.patch-notes article + article {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.patch-notes h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.patch-notes .when {
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.patch-notes h4 {
+  margin: 1.125rem 0 0.375rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.patch-notes p,
+.patch-notes li {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.patch-notes p + p,
+.patch-notes li + li {
+  margin-top: 0.5rem;
+}
+
+.patch-notes ul {
+  margin: 0;
+  padding-left: 1.125rem;
+}
+
+.patch-notes strong {
+  font-weight: 600;
+}
+
+/* Long notes scroll under the way out of them. */
+.patch-notes > .settings-foot {
+  position: sticky;
+  bottom: -1rem;
+  margin: 0.625rem -1.25rem -1.25rem;
+  padding: 0.5rem 1.25rem 1.25rem;
+  background: var(--ground);
+}
+
+/* The version, and the way to what it brought. */
+.setting .build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
