@@ -42,8 +42,9 @@
  * on the hive's cells of the front, `data-reached` on the shell's beside them;
  * `data-mark`, `data-post`, `data-at`, `data-x`, `data-y`) for
  * `npm run measure -- --record` and the tests.
- * On a phone the map's box takes the formation's own aspect (`--aspect`,
- * frame.css; #319), so its height changes only between shells.
+ * In a short window the map's box takes the formation's own aspect (`--aspect`,
+ * frame.css; #319), so its height changes only between shells. On a phone it
+ * fills the screen and opens over the front (`phone.css`; #640).
  */
 import type { ComponentChildren } from 'preact';
 import type { Signal } from '@preact/signals';
@@ -72,6 +73,8 @@ import { hatchingOf, type HatchMemo } from './NextBee';
 import { readMap, spoken } from './mapReading';
 import { settle, type Swarm } from './marks';
 import { keyOnCell, type Walk } from './mapKeys';
+import { useOpensAt } from './mapOpening';
+import { phone } from './phone';
 import { cellAt, glideTo, navigationFor, navigationRef, still, type Trace } from './mapNavigation';
 import type { Tracing } from './tracing';
 import { byKeyboard, cellsOf, pointedCell, pointedRow, type Pointing } from './pointing';
@@ -146,13 +149,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
   const heart = heartOf(shell);
   const frame = frameOf(shell);
   const nav = navigationFor(viewport, frame, trace ?? null);
-  // Another shell's ground (a new attempt) opens fitted.
-  const fittedFor = useRef(shell.id);
-  useEffect(() => {
-    if (fittedFor.current === shell.id) return;
-    fittedFor.current = shell.id;
-    viewport.value = FIT;
-  }, [shell.id, viewport]);
+  useOpensAt(state, viewport, frame);
   const places = mapCells(shell);
   const cells = state.map.cells;
   // Read every frame: a husk in flight is drawn between its steps, still under reduced motion.
@@ -277,7 +274,11 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
               role="button"
               aria-label={spoken(state, reading, p.key)}
               aria-pressed={selected.value === p.key}
-              onClick={() => onCell(p.key)}
+              onClick={() => {
+                onCell(p.key);
+                // Its card takes some of a phone's map (#640): the cell is kept in what is left.
+                if (phone.value) glideTo(nav, reveal(viewport.value, centreOf(p.key), R * 1.25, frame));
+              }}
               onPointerEnter={(e) => {
                 const lying = rest.current?.x === e.clientX && rest.current.y === e.clientY;
                 if (e.pointerType === 'mouse' && !(lying && pointing.keys.value !== null)) pointing.mouse.value = { cell: p.key };

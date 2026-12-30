@@ -1,0 +1,109 @@
+/* A phone's first screen, what the tutorial's cards ring there, and a session's own screen (#640). Imported after phone.css, whose lengths it uses. */
+@media (max-width: 47.99rem) {
+  /* ---------- The first screen: its one card stands over Begin focus. ---------- */
+
+  .screen[data-stage='first'] .frame[data-view='hive'] > .column {
+    display: block;
+    order: 1;
+    padding: 0 1rem 1.25rem;
+  }
+
+  .screen[data-stage='first'] .card.beside {
+    margin: 0;
+  }
+
+  /* What isn't there yet keeps no room here: what comes after is a session's screen, laid out anew. */
+  .screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank], .bar-cup) {
+    display: none;
+  }
+
+  .screen[data-stage='first'] .card.beside::before {
+    top: 100%;
+    bottom: auto;
+    right: calc(50% - 0.75rem);
+    transform: scaleY(-1);
+  }
+
+  /* What a card names on another screen: its place on the bar. */
+  .screen[data-half='map']:is([data-next='tend'], [data-next='stalled'], [data-next='wax'], [data-next='veiled'], [data-next='pollen'], [data-next='ability']) .phone-bar [data-tab='hive'],
+  .screen[data-next='queen'] .phone-bar [data-tab='crossroads'] {
+    outline: 3px solid var(--ink);
+    outline-offset: -4px;
+    border-radius: 3px;
+  }
+
+  /* ---------- In a session: the clock, the map and what ends it. ---------- */
+
+  .screen[data-calm] :is(.standing, .watch, .map-tools, .works-rail) {
+    display: none;
+  }
+
+  /* The bar at the foot of the other screens has no room for the fall: the crossroads' tab is lit for it. */
+  .screen:not([data-calm]) .bar-side .fell {
+    display: none;
+  }
+
+  /* What names itself stands over the session's line, but the fall: the clock says that. */
+  .screen[data-calm] .named {
+    inset: auto 0 calc(100% + 3.75rem);
+    justify-content: center;
+    text-align: center;
+  }
+
+  .screen[data-calm] .named[data-named='fallen'] {
+    opacity: 0;
+  }
+
+  .screen[data-calm] {
+    --act: 4.75rem;
+  }
+
+  .screen[data-calm] .top {
+    position: static;
+    height: auto;
+    padding: 2.5rem 1rem 0.5rem;
+  }
+
+  .screen[data-calm] .top::after {
+    display: none;
+  }
+
+  .screen[data-calm] .top .session-bar {
+    --clock: clamp(5rem, 27vw, 7rem);
+    position: static;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .screen[data-calm] .bar-row {
+    display: block;
+    height: auto;
+  }
+
+  .screen[data-calm] .top .bar-side {
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .screen[data-calm] .bar-side .clock {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .screen[data-calm] .bar-side .fell {
+    text-align: center;
+  }
+
+  .screen[data-calm] .bar-main {
+    position: fixed;
+    inset: auto 1rem calc(var(--bar) + 0.75rem);
+    z-index: 3;
+    height: 3.25rem;
+  }
+
+  .screen[data-calm] .bar-main > button {
+    flex: 1 1 0;
+    font-size: 1.125rem;
+  }
+}

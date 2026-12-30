@@ -3,12 +3,11 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { between, cardShown, goal, hallOwed, hasUnseen, stageOf, stepAhead, permits, secondTo, shellById, showsSwarm, takesOverNext, waitsFor, showsBeganAgain, showsCarried, showsOpening, storyOwed, within, type Action, type Concept, type GameState, type HeroId, type Intent, type WorkKind } from '../engine/engine';
 import { writeNumbers } from '../engine/num';
 import { AlmanacView } from './Almanac';
-import { ledgerLines } from './inspect';
 import { clickCell, Inspector } from './Inspector';
 import { sender } from './send';
 import { ShellMap } from './ShellMap';
 import { traceOver, tracesFrom, type Tracing } from './tracing';
-import { FIT, type Viewport } from './viewport';
+import { FIT, OPENS, type Viewport } from './viewport';
 import { pointedCell, usePointing } from './pointing';
 import { localDayKey } from './host';
 import type { Saves } from './SaveControls';
@@ -25,13 +24,13 @@ import { BegunAgain } from './BegunAgain';
 import { Grimoire } from './Grimoire';
 import { ToPage } from './About';
 import { Column } from './Column';
-import { BeeMark, HoneyMark } from './goodsArt';
-import { Jelly } from './Jelly';
+import { Ledgers } from './Ledgers';
+import { PhoneBar } from './PhoneBar';
+import { phone, useHalves } from './phone';
 import { CrossroadsPage } from './Crossroads';
 import { Watch } from './Watch';
 import { Moved } from './Moved';
 import { Card, standsBeside } from './Card';
-import { MixStrip } from './MixBar';
 import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { noteCopy } from './copies';
@@ -98,7 +97,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The sheet the player picked, on every screen, the Opening included; before the paint, so a picked sheet never shows the system's first.
   useLayoutEffect(() => drawSheet(s.sheet, document.documentElement), [s.sheet]);
   // The map's pan and zoom, kept across views and modes: view state, never saved, never a tending action.
-  const viewport = useSignal<Viewport>(FIT);
+  const viewport = useSignal<Viewport>(OPENS);
+  const whole = useSignal<Viewport>(FIT);
   // The cell a tick on the session's line points to, while it is pointed at, focused or pinned (#400): UI state, never saved.
   const tickCell = useSignal<string | null>(null);
   // The sheet of keys, while it is open (#524): UI state, never saved.
@@ -118,6 +118,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const onSwarmed = () => {
     const to = state.value.ladder.shell;
     if (to !== s.ladder.shell) into.value = shellById(to).name;
+    half.value = 'map';
     view.value = 'hive';
   };
   // The Work in hand, picked up from the rail and set down on a cell (#579), the one the rail points at, and the cell a card asked for one for: from a cell's card or by its key, that cell is selected and the rail takes focus. UI state, never saved.
@@ -151,6 +152,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const tree = showsSwarm(s);
   const screen = !almanac || (view.value === 'crossroads' && !tree) ? 'hive' : view.value;
   const onHive = screen === 'hive' || screen === 'crossroads';
+  // A phone's hive screen is two, and a session has its own (#640).
+  const { half, calm } = useHalves(s, screen, selected);
   // Whether the crossroads are for the hive that is to fill the second slot (#605), until they are left; its shell is marked as they turn to it, so what they read is what is set. UI state, never saved.
   const second = useSignal(false);
   const forSecond = second.value && screen === 'crossroads' && s.second !== null && s.second.hive === null;
@@ -164,8 +167,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   };
   // The takeover last closed, by the run it was in: until then the block under the map says the hive has moved (#606). UI state, never saved.
   const movedSeen = useSignal<string | null>(null);
-  const { half } = s.session;
-  const moved = half === undefined ? null : `${half.shell} ${half.from.played}`;
+  const first = s.session.half;
+  const moved = first === undefined ? null : `${first.shell} ${first.from.played}`;
   // It is in hand only where it can be set down: on the map, in tending.
   const mayHold = screen === 'hive' && waitsFor(s, 'orderWork') === null;
   const inHand = mayHold ? held.value : null;
@@ -203,7 +206,6 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   // The totals run on between the hive's steps while it plays (#528): one step is played ahead, once a step.
   const ahead = useMemo(() => stepAhead(s), [s.hive.played, s.honey, s.map, s.levels, s.session.mode]);
   const run = between(s, ahead);
-  const ledger = ledgerLines(s, run?.honey);
   // A save restored from its title page is a copy the player has.
   const restore = (text: string) => {
     const result = saves.importText(text);
@@ -235,39 +237,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
     // What has a page of the Grimoire leads to it, once the Grimoire is a screen (`About`).
     <ToPage.Provider value={almanac ? toPage : null}>
     {/* The hive screen never scrolls from 768×600 (frame.css); the Almanac and the Grimoire scroll as pages. */}
-    <div class="screen" data-frame={onHive || undefined} data-stage={stage} data-next={screen === 'hive' && card !== null ? card : undefined}>
+    <div class="screen" data-frame={onHive || undefined} data-stage={stage} data-half={phone.value ? half.value : undefined} data-calm={calm || undefined} data-next={screen === 'hive' && card !== null ? card : undefined}>
       <header class="top">
         <h1 class="visually-hidden">Mindhive</h1>
         <div class="standing">
-          {/* Fixed slots (The No-Shift Rule): each keeps its width as its number grows. They lead the strip, so the screens, disclosed after the first session, arrive at its end and move neither. */}
-          <div class="ledgers">
-            <p class="ledger" data-slot="honey">
-              <span class="visually-hidden">Honey</span>
-              <span class="sep"> · </span>
-              <span class="value">
-                <span class="figure">{ledger.honey}</span>
-                <HoneyMark /> · <span class="rate">{ledger.rate}</span>
-              </span>
-            </p>
-            <p class="ledger" data-slot="bees" data-long={ledger.long || undefined}>
-              <span class="visually-hidden">Bees</span>
-              <span class="sep"> · </span>
-              <span class="value">
-                <span class="figure">{ledger.bees}</span>
-                <BeeMark />
-                {/* The hatching rate, as the honey's rate beside its figure (#407); its place kept while none hatches. */}
-                {ledger.hatching !== null && (
-                  <>
-                    {' · '}
-                    <span class="rate">{ledger.hatching}</span>
-                  </>
-                )}
-                {/* The mix of castes, under the count. */}
-                <MixStrip state={s} />
-              </span>
-            </p>
-            <Jelly state={s} />
-          </div>
+          <Ledgers state={s} honey={run?.honey} />
           <p class="goal">
             <span class="name">Goal</span>
             <span class="sep"> · </span>
@@ -322,7 +296,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
               state={s}
               selected={selected}
               wall={wall}
-              viewport={viewport}
+              viewport={calm ? whole : viewport}
               pointing={pointing}
               tickCell={tickCell}
               onKeys={() => (keysOpen.value = true)}
@@ -349,7 +323,12 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           </main>
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
-          <div class="map-foot" data-blank={(stage === 'first' && selected.value === null) || undefined}>
+          <div class="map-foot" data-blank={(stage === 'first' && selected.value === null) || undefined} data-rest={(selected.value === null && (calm || card === null) && workShown === null && (calm || moved === null || movedSeen.value === moved)) || undefined}>
+            {phone.value && selected.value !== null && workShown === null && (
+              <button type="button" class="sheet-close" aria-label="Close" onClick={() => (selected.value = null)}>
+                ×
+              </button>
+            )}
             {workShown !== null ? (
               <WorkCard state={s} kind={workShown} held={inHand !== null} onPutBack={() => (held.value = null)} over={pointedCell(pointing)} forCell={asked} />
             ) : moved !== null && movedSeen.value !== moved ? (
@@ -383,6 +362,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           {inHand !== null && <HeldWork held={inHand} refused={pointing.mouse.value !== null && 'cell' in pointing.mouse.value && takes?.has(pointing.mouse.value.cell) !== true} onPutBack={() => (held.value = null)} />}
         </div>
       )}
+      <PhoneBar state={s} screen={screen} view={view} half={half} tree={tree} almanac={almanac} />
       <ScreenKeys state={s} dispatch={dispatch} now={now} view={view} screen={screen} tree={tree} almanac={almanac} second={second} onSecond={onSecond} open={keysOpen} settings={settingsOpen} />
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
       <Reports state={s} dispatch={dispatch} now={now} />

@@ -22,6 +22,8 @@ Recover the built screens from the tag as starting points (`SessionBar`, `BeginF
 
 The focus screen asks for nothing. While a session runs, the session bar holds the clock and `End`, and every tending control is shown disabled. The map, ledger and Inspector stay live. Viewing is never locked by the mode of play: once disclosed, the Hive, Almanac and Grimoire views open in focus, a paused focus and a breather as in tending, and a tending action inside a view is drawn disabled there.
 
+*(#640)* On a phone a session shows the clock, the map whole, the session's line, `Pause` and `End`, and the screens' bar at the foot, paler, which leads to the rest. A session or a breather beginning turns to it.
+
 ## End of a session
 
 1. The honesty report, only if time is held. It asks `Were you still focusing?`, says how long the game was out of sight, and that the rest of the session counts either way: `Yes, count it` or `No, leave it out` *(`Away 14 min · Working · Not working` until #697, which said neither what it asked nor what an answer did)*.
