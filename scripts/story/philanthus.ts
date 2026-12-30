@@ -100,13 +100,13 @@ const drinker = (): string => {
   );
 };
 
-/** Freed: every one of them up out of the ground, the snake's mouth open on its own account, and Philanthus at a flower, which is all its name ever said. */
+/** Freed: every one of them up out of the ground, the snake drawn back to strike on its own account, and Philanthus at a flower, which is all its name ever said. */
 function philanthusAfter(): string {
   const doors = [86, 214, 330] as const;
   const top = (x: number): number => 516 + 4 * Math.sin(x / 31) - doors.reduce((h, d) => h + 13 * Math.exp(-(((x - d) / 34) ** 2)), 0);
   const ground = Array.from({ length: 124 }, (_, i): Point => [i * 4 - 4, top(i * 4 - 4)]);
   const holes = doors.map((x) => `M${x - 24} ${top(x) + 5}a24 9 0 1 0 48 0a24 9 0 1 0 -48 0Z`).join('');
-  const rising = ([[86, 494, -92, 1.15], [70, 436, -104, 1.1], [48, 378, -112, 1], [92, 330, -78, 0.95], [40, 276, -98, 0.9], [84, 222, -70, 0.82], [40, 160, -84, 0.76], [96, 112, -58, 0.7], [58, 56, -50, 0.62], [330, 494, -98, 1.1], [446, 344, -70, 0.88], [420, 60, -30, 0.62], [446, 128, -76, 0.7], [160, 46, -40, 0.62]] as const).map(([x, y, turn, s]) => placed(worker(), [x, y], turn, s)).join('');
+  const rising = ([[86, 494, -92, 1.15], [70, 436, -104, 1.1], [48, 378, -112, 1], [92, 330, -78, 0.95], [40, 276, -98, 0.9], [84, 222, -70, 0.82], [40, 160, -84, 0.76], [80, 106, -58, 0.68], [58, 56, -50, 0.62], [330, 494, -98, 1.1], [446, 344, -70, 0.88], [420, 60, -30, 0.62], [446, 128, -76, 0.7], [444, 222, -84, 0.74]] as const).map(([x, y, turn, s]) => placed(worker(), [x, y], turn, s)).join('');
   return plate(
     cut(rays([236, 214], 64, [150, 158], [540, 340], [6, 3.2])) +
       block(path([...ground, [490, 620], [-10, 620]]), 8) +
@@ -115,7 +115,7 @@ function philanthusAfter(): string {
       block(holes, 10) +
       rimmed(holes, 3) +
       rising +
-      clipped('up', `M-60 -200H540V${top(214) + 5}H238a24 9 0 0 1 -48 0H-60Z`, snake(curve([[250, 760], [212, 640], [214, 510], [270, 462], [294, 398], [214, 352], [160, 300], [182, 232], [216, 206]]), { widest: 32, neck: 25, step: 21, rim: 8, head: 2.7, turn: -12, as: 'striking', crowned: 0.62, skin: 'white' })) +
+      clipped('up', `M-60 -200H540V${top(214) + 5}H238a24 9 0 0 1 -48 0H-60Z`, snake(curve([[214, 730], [213, 620], [215, 536], [244, 474], [273, 416], [258, 356], [206, 316], [168, 270], [182, 222], [232, 206]]), { widest: 30, neck: 24, step: 20, rim: 8, head: 2.5, turn: -4, as: 'striking', crowned: 0.58, skin: 'white' })) +
       bloom([[420, 620], [424, 580], [412, 530], [412, 492]], 44, 12) +
       placed(drinker(), [380, 448], 26, 0.98) +
       shed(curve([[-10, 590], [80, 574], [170, 592], [260, 576], [330, 592]]), 12),
