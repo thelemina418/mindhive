@@ -111,6 +111,28 @@
   text-wrap: balance;
 }
 
+/* How it is played, then what early access is (#632). */
+.title-page :is(.title-how, .title-early) {
+  text-wrap: pretty;
+}
+
+.title-page .title-how {
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.title-page .title-early {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.title-early b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Its room kept, so a file refused moves nothing. */
 .title-page .title-refused {
   min-height: 1.5rem;
@@ -162,5 +184,32 @@
 @media (max-width: 22rem) and (max-height: 40rem) {
   .plates:not(:has(.plate-quiet)) .plate-art {
     max-height: max(7.25rem, 100dvh - 26rem);
+  }
+}
+
+/* On a phone the title page is one view: its print takes what the words leave. */
+@media (max-width: 47.99rem) {
+  .title-page .plate-art {
+    height: clamp(6rem, 100dvh - 27.5rem, 24rem);
+  }
+
+  .title-page h1 {
+    font-size: 2.75rem;
+  }
+
+  .title-page p:not([class]) {
+    font-size: 1.1875rem;
+  }
+
+  .title-page .plate-actions {
+    margin-top: 1.125rem;
+  }
+
+  .title-page .title-refused:empty {
+    min-height: 0;
+  }
+
+  .title-page .title-early {
+    margin-top: 0.875rem;
   }
 }

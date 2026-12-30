@@ -31,6 +31,7 @@ export function TitlePage({ onBegin, onRestore }: TitlePageProps) {
         <div class="plate-side">
           <h1>Mindhive</h1>
           <p>A game you play by doing your own work.</p>
+          <p class="title-how">Start a focus session, then go and do something else. While you’re away your hive takes ground. Come back, spend its honey, and go again.</p>
           <div class="plate-actions">
             <button ref={begin} type="button" class="plate-on" onClick={onBegin}>
               Begin
@@ -54,6 +55,9 @@ export function TitlePage({ onBegin, onRestore }: TitlePageProps) {
           </div>
           <p class="title-refused" role="status">
             {refused !== null && REFUSED[refused]}
+          </p>
+          <p class="title-early">
+            <b>Early access.</b> The first eight hollows, about 60 hours of focus. Free, with no account. Your save stays in this browser.
           </p>
         </div>
       </div>
