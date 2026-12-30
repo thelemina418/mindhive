@@ -60,8 +60,9 @@ export function WorksRail({ state: s, dispatch, now, read, forCell, held, onHold
   const session = inSession(s);
   // Which may be picked up: those some cell takes. Worked out as the ground or its Works change, never on every frame.
   const takes = useMemo(() => new Set(session ? [] : kinds.filter((kind) => cellsFor(s, kind).size > 0)), [session, s.map, s.groundworks, s.buildings, s.hero, s.ladder.shell]);
-  if (s.buildings.lodge.level === 0) return null;
   const { has, may } = worksOf(s);
+  // In a new game's first hive they come with the first the Lodge allows (#668); from then on the rail is there with the Lodge.
+  if (s.buildings.lodge.level === 0 || (may === 0 && s.ladder.shell === 'propylaia' && s.ladder.defeats.length === 0)) return null;
   const placed = (kind: WorkKind) => Object.values(s.groundworks).filter((w) => w.kind === kind).length;
   const press = (kind: WorkKind, e: MouseEvent) => {
     const order: Intent = { type: 'orderWork', cell: forCell ?? '', kind };

@@ -5,13 +5,16 @@ import { App, type View } from './App';
 import { createHost } from './host';
 import { advanceTo, apply, initialState, type GameState, type ShellId } from '../engine/engine';
 
-/** A new game on `shell`, its Opening seen, with a Writing habit (h1) on ☽ and a Running habit (h2) on ♂. */
+/** One thing done: past a new game's first session, so the whole screen is there (`stageOf`), and no card but the first. */
+export const BEGUN: GameState['history'] = [{ kind: 'breather', at: 0, seconds: 60 }];
+
+/** A new game on `shell`, its Opening seen and the whole screen there, with a Writing habit (h1) on ☽ and a Running habit (h2) on ♂. */
 export function opened(shell: ShellId = 'propylaia'): GameState {
   return [
     { type: 'seeOpening', at: 0 } as const,
     { type: 'createHabit', name: 'Writing', planet: 'Moon', at: 0 } as const,
     { type: 'createHabit', name: 'Running', planet: 'Mars', at: 0 } as const,
-  ].reduce<GameState>(apply, advanceTo(initialState(0, shell), 0));
+  ].reduce<GameState>(apply, { ...advanceTo(initialState(0, shell), 0), history: BEGUN });
 }
 
 /** The App drawn for `state`, its clock at `start` ms. `pass` moves the clock on and draws a frame; `click` clicks and draws. */

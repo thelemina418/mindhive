@@ -5,7 +5,7 @@ import { Elsewhere } from './ui/Elsewhere';
 import { browserClaims, createTab } from './ui/tab';
 import { browserNotifier } from './ui/notifier';
 import { askToKeep } from './ui/keeper';
-import { initialState, toSeed, type GameState } from './engine/engine';
+import { initialState, newGame, toSeed, type GameState } from './engine/engine';
 import { speeded } from './ui/speed';
 import { shellParam, standing } from './ui/shell-param';
 import './ui/fonts.css';
@@ -54,6 +54,7 @@ import './ui/settings.css';
 import './ui/save.css';
 import './ui/story.css';
 import './ui/passage.css';
+import './ui/first-hive.css';
 import './ui/works.css';
 import './ui/heroes.css';
 import './ui/hero-page.css';
@@ -74,7 +75,7 @@ const now = import.meta.env.DEV ? speeded(wall, location.search) : wall;
 // In development builds `?shell=ghagsheblah` begins a new game on that shell (`npm run measure -- --shell`).
 const shell = import.meta.env.DEV ? shellParam(location.search) : 'propylaia';
 // And `?standing=armoury` begins it with one standing (`npm run measure`), `?standing=nurse` with a nursery and two nurses too (`-- --nurse`).
-const begun = (fresh: GameState): GameState => (import.meta.env.DEV ? standing(location.search, fresh) : fresh);
+const begun = (fresh: GameState): GameState => (import.meta.env.DEV && location.search.includes('standing=') ? standing(location.search, fresh) : newGame(fresh));
 // This tab takes the hive on opening; any other tab freezes (ADR 0009). With
 // no save of its own, the store imports the game as built's (ADR 0017). A
 // new game's map is laid out from a seed the host draws here.

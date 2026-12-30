@@ -1,0 +1,134 @@
+/*
+ * A new game's first screens (#668; philosophy, Disclosure): what isn't there
+ * yet keeps its room, so nothing moves as it comes (The No-Shift Rule); and
+ * the tutorial's cards (`Card.tsx`), in ink where the sheet is paper, with a
+ * ring round what each names. Imported after the parts it sets.
+ */
+
+/* Before the first session: the map, the Goal, the Settings and how to begin. In it, no aim yet. */
+.screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank]),
+.screen[data-stage='playing'] .watch .aim {
+  visibility: hidden;
+}
+
+/* ---------- The cards. ---------- */
+
+.card {
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.card:is(.beside, .inspector) h2 {
+  margin: 0 0 0.375rem;
+  color: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.card p {
+  max-width: 40rem;
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.card b {
+  font-weight: 600;
+}
+
+.inspector.card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ground);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* The block keeps its height, and the card in it is no taller than its words. */
+.inspector.card .inspector-read {
+  display: block;
+  box-sizing: border-box;
+  height: auto;
+  max-height: 100%;
+  padding: 1rem 1.25rem 1.125rem;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+/* In the panel's column, pointing up at what it names. */
+.card.beside {
+  position: relative;
+  margin: 1.125rem 0 0;
+  padding: 1rem 1.25rem 1.125rem;
+  border-radius: 3px;
+}
+
+.card.beside::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1.5rem;
+  height: 0.75rem;
+  margin-left: -0.75rem;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* It comes in once the screen has been seen. */
+@media (prefers-reduced-motion: no-preference) {
+  .card.beside {
+    animation: card-in 0.4s ease-out 0.5s both;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ---------- The ring, round what the card names. ---------- */
+
+.screen[data-next='focus'] .bar-main .begin,
+.screen[data-next='breather'] .take-breather,
+.screen[data-next='swarm'] .slot.crossroads,
+.screen[data-next='tend'] .panel .buildings {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* From 768×600 the Buildings' card is in the column, and the Inspector's block is the Inspector's. */
+@media (min-width: 48rem) and (min-height: 37.5rem) {
+  .map-foot > .card[data-card='tend'] {
+    display: none;
+  }
+}
+
+/* A phone, or a short window: the first card over the map, by the button; the Buildings' in the Inspector's block, over them. */
+@media not ((min-width: 48rem) and (min-height: 37.5rem)) {
+  .screen[data-stage='first'] .column {
+    order: -1;
+    padding-bottom: 0;
+  }
+
+  /* Begin focus is at the strip's right. */
+  .card.beside::before {
+    left: auto;
+    right: 6.5rem;
+    margin: 0;
+  }
+
+  .screen[data-stage='first'] .column::before,
+  .screen:not([data-stage='first']) .card.beside,
+  .map-foot > .inspector:has(+ .card) {
+    display: none;
+  }
+}

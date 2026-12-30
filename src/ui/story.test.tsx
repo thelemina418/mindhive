@@ -59,11 +59,19 @@ describe('the Opening', () => {
     expect(p.state.value.session.mode).toBe('tending');
   });
 
-  it('may be skipped from the first plate', () => {
+  it('gives way to Hekate’s sigil, over the Gate, once it is read to its end (#668)', () => {
+    const p = page(initialState(5));
+    for (let i = 1; i < OPENING.length; i++) p.press('Next');
+    p.press('Begin');
+    expect(text(p.root.querySelector('.passage'))).toContain('The Gate');
+    expect(p.root.querySelector('svg.map')).not.toBeNull();
+  });
+
+  it('may be skipped from the first plate, the sigil with it', () => {
     const p = page(initialState(5));
     p.press('Skip');
     expect(p.state.value.openingSeen).toBe(true);
-    expect(p.root.querySelector('.story')).toBeNull();
+    expect(p.root.querySelector('.story, .passage')).toBeNull();
   });
 
   it('hides the plates not shown from a screen reader, and says what each picture shows', () => {
@@ -105,12 +113,13 @@ describe('what is told at a hollow', () => {
 });
 
 describe('the cards', () => {
-  it('stands in the Inspector’s place until a cell is read', () => {
+  it('stands first in the column, by Begin focus, and a cell read leaves it there (#668)', () => {
     const p = page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }));
+    expect(p.root.querySelector('.column > [data-card="focus"]')).not.toBeNull();
     expect(text(p.root.querySelector('[data-card]'))).toBe('Start a focus sessionPress Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.');
     p.selected.value = '0,0';
-    expect(p.root.querySelector('[data-card]')).toBeNull();
-    expect(p.root.querySelector('[aria-label="Inspector"]')).not.toBeNull();
+    expect(p.root.querySelector('.map-foot:not([data-blank]) [aria-label="Inspector"]')).not.toBeNull();
+    expect(p.root.querySelector('[data-card="focus"]')).not.toBeNull();
   });
 
   it('says what the crossroads are for, at the head of the page, until the first swarm', () => {

@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { nextLine } from './Buildings';
@@ -6,6 +8,7 @@ import { capitalise } from './words';
 import { rowReads } from './mark-rows.test-helper';
 import { signal, type ReadonlySignal } from '@preact/signals';
 import { App, type View } from './App';
+import { BEGUN } from './panel-play.test-helper';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, initialState, leverReadout, shellOf, type Action, type GameState } from '../engine/engine';
@@ -87,9 +90,42 @@ describe('the Opening (spec 10, The story)', () => {
   });
 });
 
-describe('the first screen (spec 03, Disclosure)', () => {
-  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the Bees, the Honey, the Buildings and the aim (spec 09, The panel; #305; #368)', () => {
+/** The same hive with its first session behind it, the whole screen there (#668). */
+const begun = (): GameState => ({ ...seen(), history: BEGUN });
+
+describe('the first screens (philosophy, Disclosure; #668)', () => {
+  const stage = (root: Element) => root.querySelector('.screen')!.getAttribute('data-stage');
+  const groups = (root: Element) => [...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'));
+  /** What keeps its room and isn't seen before the first session, by first-hive.css. */
+  const css = readFileSync(join(import.meta.dirname, 'first-hive.css'), 'utf8');
+
+  it('open on the map, the Goal, the Settings, Begin focus and the card by it, ringed', () => {
     const { root } = draw(signal(seen()), () => {});
+    expect(stage(root)).toBe('first');
+    expect(css).toContain(".screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank]),");
+    for (const unseen of ['.ledgers', '.watch', '.map-tools', '.session-line', '.map-foot[data-blank]']) root.querySelector(unseen)!.remove();
+    expect(groups(root)).toEqual([]);
+    expect(root.querySelector('.screen')!.getAttribute('data-next')).toBe('focus');
+    expect(root.querySelector('.column')!.firstElementChild!.getAttribute('data-card')).toBe('focus');
+    root.querySelector('svg.map')!.remove();
+    expect(lines(root)).toEqual(['Goal · Pass the Gate', 'Begin focus', 'Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.']);
+    expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
+  });
+
+  it('add the bees and the honey in the first session, and the Buildings with their card from its end, in the panel’s order', () => {
+    const playing = acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+    const during = draw(signal(playing), () => {}).root;
+    expect([stage(during), groups(during), during.querySelector('[data-card]')]).toEqual(['playing', ['Bees', 'Honey'], null]);
+    const after = draw(signal(acted(playing, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 })), () => {}).root;
+    expect([stage(after), groups(after)]).toEqual(['all', ['Bees', 'Honey', 'Buildings']]);
+    expect(after.querySelector('.panel > section[aria-label="Buildings"] + [data-card="tend"]')).not.toBeNull();
+    expect(after.querySelector('.screen')!.getAttribute('data-next')).toBe('tend');
+  });
+});
+
+describe('the screen from the first session’s end (spec 03, Disclosure)', () => {
+  it('holds the map, Propylaia, the front, the honey, the Goal, Begin focus, the Bees, the Honey, the Buildings and the aim (spec 09, The panel; #305; #368)', () => {
+    const { root } = draw(signal(begun()), () => {});
     const map = root.querySelector('svg.map')!;
     // The map: the Heart, its first ground, its bees; and Propylaia's ground and its heart, in its hue.
     expect(shellOf(seen()).name).toBe('The Gate');
@@ -137,15 +173,14 @@ describe('the first screen (spec 03, Disclosure)', () => {
       raise[3],
     ]);
     for (const g of groups) g.remove();
-    // The first of the tutorial's cards, until a cell is inspected (#507).
-    const card = ['Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away.'];
-    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Begin focus', ...card]);
+    root.querySelector('.map-foot')!.remove();
+    expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Hive', 'Almanac', 'Grimoire', 'Begin focus']);
     // And the gear, the way to the Settings (#543).
-    expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
+    expect(buttons(root)).toEqual(['Hive', 'Almanac', 'Grimoire', 'Settings', 'Begin focus']);
   });
 
   it('holds nine things, philosophy’s seven, the buildings and the honey whole, and nothing else (philosophy, Disclosure; #346, #477)', () => {
-    const { root } = draw(signal(seen()), () => {});
+    const { root } = draw(signal(begun()), () => {});
     const map = root.querySelector('svg.map')!;
     const nine = {
       map: map.querySelector('.heart') !== null && map.querySelector('.bees') !== null,
@@ -162,11 +197,10 @@ describe('the first screen (spec 03, Disclosure)', () => {
     expect(Object.values(nine).filter(Boolean)).toHaveLength(9);
     // The tending panel holds those four groups and nothing more; no later control, screen, row or line is there yet.
     expect([...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'))).toEqual(['Bees', 'Honey', 'Buildings']);
-    for (const later of ['Planets', 'Screens', 'Story']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
+    for (const later of ['Planets', 'Story']) expect(root.querySelector(`[aria-label="${later}"]`), later).toBeNull();
     expect(root.querySelector('[data-unrest], [data-slot="jelly"]')).toBeNull();
     // The top strip holds the honey, the bee count, the Goal, the way to the Settings and the session's control, and nothing else (#368, #543).
-    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'settings-open', 'session-bar']);
-    expect(root.querySelector('.map-foot > .inspector')?.getAttribute('data-card')).toBe('focus');
+    expect([...root.querySelectorAll('.top > *, .top .standing > *')].map((e) => e.className)).toEqual(['standing', 'ledgers', 'goal', 'views', 'settings-open', 'session-bar']);
     expect(root.querySelector('.swarm-row')).toBeNull();
   });
 
