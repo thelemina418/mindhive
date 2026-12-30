@@ -94,12 +94,12 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     const app = await onTree();
     await app.click('Queen powers 6 can be raised');
     expect(rows(sheet(app.root))).toEqual([
-      { readout: 'Heart · honey ×1 → ×3 · now 2.65/s → 7.95', button: '5 royal jelly' },
-      { readout: 'Nursery · hatching ×1 → ×3 · now 13.5/h → 40.4', button: '5 royal jelly' },
-      { readout: 'Lodge · raising cells ×1 → ×3 · now 6.18/s → 18.5', button: '5 royal jelly' },
-      { readout: 'Armoury · strike ×1 → ×3 · now 0/s → 24.3', button: '5 royal jelly' },
-      { readout: 'Chandlery · wax ×1 → ×3 · none at work now', button: '5 royal jelly' },
-      { readout: 'Shrine · magic ×1 → ×3 · now 0/s → 19.6', button: '5 royal jelly' },
+      { readout: 'Heart · workers make honey faster ×1 → ×3 · now 2.65/s → 7.95', button: '5 royal jelly' },
+      { readout: 'Nursery · bees hatch faster ×1 → ×3 · now 13.5/h → 40.4', button: '5 royal jelly' },
+      { readout: 'Lodge · builders raise cells faster ×1 → ×3 · now 6.18/s → 18.5', button: '5 royal jelly' },
+      { readout: 'Armoury · soldiers take ground faster ×1 → ×3 · now 0/s → 24.3', button: '5 royal jelly' },
+      { readout: 'Chandlery · chandlers lay wax faster ×1 → ×3 · none at work now', button: '5 royal jelly' },
+      { readout: 'Shrine · melissae wear veils down faster ×1 → ×3 · now 0/s → 19.6', button: '5 royal jelly' },
       // The second hive's slot, under the powers (#605).
       { readout: 'Second hive · Keep two and play one at a time. In a session the other takes over when a heart falls.', button: '45 royal jelly' },
     ]);
@@ -115,7 +115,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     await app.click('Nursery, next level, 5 royal jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
     // 0.003 bees a second and the nurses a first Nursery has trained, × 3 now.
-    expect(rows(sheet(app.root)).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · hatching ×3 → ×9 · now 40.4/h → 121', button: '8 royal jelly' });
+    expect(rows(sheet(app.root)).find((r) => r.readout!.startsWith('Nursery'))).toEqual({ readout: 'Nursery · bees hatch faster ×3 → ×9 · now 40.4/h → 121', button: '8 royal jelly' });
   });
 
   it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {

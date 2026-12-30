@@ -9,7 +9,9 @@
  * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
-import { breatherRate, cardShown, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
+import { breatherRate, cardShown, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
+import { fmt } from '../engine/num';
+import { JellyAmount } from './goodsArt';
 import { word } from './words';
 
 const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string; readonly body: ComponentChildren }>> = {
@@ -41,7 +43,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Give your royal jelly',
     body: (
       <>
-        Press the <b>signpost</b> over the map, then <b>Queen powers</b>. Each makes this hive and every one after it stronger, and strike takes ground the soonest.
+        Press the <b>signpost</b> over the map, then <b>Choose a power</b>. Each makes this hive and every one after it stronger, and strike takes ground the soonest.
       </>
     ),
   }),
@@ -70,6 +72,14 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     body: (
       <>
         Husks fly from its heart and take back cells that have no wax. Raise the <b>Chandlery</b> for more chandlers to lay it.
+      </>
+    ),
+  }),
+  works: () => ({
+    title: 'Place a Work',
+    body: (
+      <>
+        Your Lodge allows one, and it makes the cell it stands on better at something. Point at a <b>shape</b> by the map to read what, press it, then press one of your cells. The builders put it up in your next session.
       </>
     ),
   }),
@@ -122,15 +132,39 @@ export function Card({ state: s, card, beside = false }: { state: GameState; car
   );
 }
 
-/** What the crossroads are for, at the head of the page: while the swarm is what is next to do, and has never been done. */
-export function CrossroadsCard({ state: s }: { state: GameState }) {
-  if (cardShown(s) !== 'swarm') return null;
+/**
+ * What to do next, at the head of the crossroads, a thing at a time: first the
+ * Queen, while nothing has been given and there is enough for a power,
+ * with the way to the powers in the card; then what the page is for, until the first swarm.
+ */
+export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQueen: () => void }) {
+  const card = cardShown(s);
+  const waits = queenWaits(s);
+  if ((card === 'swarm' || card === 'queen') && waits > 0) return <QueenCard state={s} waits={waits} onQueen={onQueen} />;
+  if (card !== 'swarm') return null;
   return (
     <aside class="crossroads-card" aria-label="What to do next" data-card="crossroads">
       <h2>Plan your next hive</h2>
       <p>
-        Every new hive is planned here. Pick the <b>Hero</b> who leads it, open <b>The Oak</b> to choose its hollow, and give royal jelly to the <b>Queen</b> to make every hive stronger: strike takes ground the soonest. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
+        Every new hive is planned here. Pick the <b>Hero</b> who leads it, and open <b>The Oak</b> to choose its hollow. When you’re ready, press <b>Swarm</b>. The signpost over the map brings you back here at any time.
       </p>
+    </aside>
+  );
+}
+
+function QueenCard({ state: s, waits, onQueen }: { state: GameState; waits: number; onQueen: () => void }) {
+  const { shell } = s.ladder.defeats.at(-1)!;
+  return (
+    <aside class="crossroads-card" aria-label="What to do next" data-card="queen">
+      <div>
+        <h2>Give your royal jelly to the Queen</h2>
+        <p>
+          {shellById(shell).name} left you <JellyAmount>{fmt(s.jelly)}</JellyAmount>, enough for {waits === 1 ? 'a power' : `${word(waits)} powers`}. A hive’s honey, bees and buildings stay behind when you swarm. What you give the Queen doesn’t: each power makes this hive and every one after it stronger.
+        </p>
+      </div>
+      <button type="button" aria-haspopup="dialog" onClick={onQueen}>
+        Choose a power
+      </button>
     </aside>
   );
 }

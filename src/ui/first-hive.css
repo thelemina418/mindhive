@@ -103,6 +103,7 @@
 .screen[data-next='tend'] .panel .buildings,
 .screen[data-next='planets'] .planet-levels,
 .screen[data-next='stalled'] .lever[data-building='armoury'],
+.screen[data-next='works'] .works-rail button,
 .screen[data-next='wax'] .lever[data-building='chandlery'],
 .screen[data-next='veiled'] .lever[data-building='shrine'],
 .screen[data-next='pollen'] .lever[data-building='dance floor'],
@@ -115,6 +116,7 @@
 /* A symbol's own ring is closer, clear of the name beside it, and the signpost's and the crossroads' button's of what is by them. */
 .screen[data-next='swarm'] .named button,
 .screen[data-next='queen'] .slot.crossroads,
+.screen[data-next='works'] .works-rail button,
 .screen[data-next='ability'] .ability-cell[data-stands='ready'] {
   outline-width: 2px;
   outline-offset: 0;

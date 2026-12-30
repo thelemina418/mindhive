@@ -8605,3 +8605,13 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Not checked**: a screen reader itself, and a real laptop's battery.
 
 **#673**: the replay's test waited a fixed turn for an effect, and gave the frames back before Preact had cancelled its own.
+
+## The Queen first, and a card for Works (#688, 2026-12-30)
+
+**The author**, on Galleria's hard first ground: lead the player to the Queen's powers and explain them then; the balance isn't what to change.
+
+**Built**: at the first crossroads the card at the head is the Queen's, with the page's one honey-coloured button, `Choose a power`; `Swarm` is outlined until a power is had (`queenWaits`). The powers' sheet says who each makes faster and at what, how many the royal jelly covers, and which takes ground the soonest. The swarm's sheet says when none has been given, and stops nothing. `Place a Work` comes once the Lodge allows the first, after two sessions.
+
+## Before early access: the public site and the old saves (#684, #686, 2026-12-30)
+
+**Found**: Vercel's git integration had built every push to `master` since 2026-11-30 and given each build Production's domain, so the public site had the game in development, not v0.1.0. `vercel.json` now turns those builds off. And only version 30 of the built game's saves was imported, where v0.1.0 wrote version 19: 19 to 30 are read now, tried with a save made by v0.1.0's own build.

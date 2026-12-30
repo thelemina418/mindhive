@@ -10,7 +10,7 @@
  * or a click on the scrim closes it.
  */
 import { useMemo } from 'preact/hooks';
-import { attemptEarned, fallen, hiveReplay, isBanished, leadsNext, marked, playsOn, shellById, shellOf, swarmsNowTo, type GameState, type HeroId } from '../engine/engine';
+import { attemptEarned, fallen, hiveReplay, isBanished, leadsNext, marked, playsOn, queenWaits, shellById, shellOf, swarmsNowTo, type GameState, type HeroId } from '../engine/engine';
 import { CellEmblem } from './CellEmblem';
 import { span } from './format';
 import { Portrait } from './heroArt';
@@ -91,12 +91,17 @@ export function SwarmSheet({ state: s, onStay, onSwarm }: { state: GameState; on
       )}
       {list(true, 'This hive earned')}
       {list(false, 'It leaves unearned')}
+      {queenWaits(s) > 0 && (
+        <p class="swarm-ungiven">
+          <b>Your royal jelly isn’t given yet.</b> The Queen’s powers make the next hive stronger from its first session. Stay to choose one.
+        </p>
+      )}
       <p class="swarm-behind">Its bees, honey, buildings and cells stay behind. Royal jelly, Queen powers and Heroes go on.</p>
       <div class="report-actions">
         <button type="button" class="swarm-stay" onClick={onStay}>
           Stay
         </button>
-        <button type="button" class="swarm-go" aria-label={`Swarm to ${swarmsNowTo(s)}`} data-fell={fell || undefined} onClick={onSwarm}>
+        <button type="button" class="swarm-go" aria-label={`Swarm to ${swarmsNowTo(s)}`} data-fell={(fell && queenWaits(s) === 0) || undefined} onClick={onSwarm}>
           Swarm
         </button>
       </div>
