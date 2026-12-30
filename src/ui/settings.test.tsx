@@ -63,7 +63,7 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     expect(app.root.querySelector('nav.views')).toBeNull();
     expect(app.sheet()).toBeNull();
     await app.open();
-    expect([...app.sheet()!.querySelectorAll('.setting > span:first-child')].map((e) => e.textContent)).toEqual(['Sheet', 'Numbers', 'Chime', 'Overrun', 'Single keys', 'Feedback', 'Version']);
+    expect([...app.sheet()!.querySelectorAll('.setting > span:first-child')].map((e) => e.textContent)).toEqual(['Sheet', 'Numbers', 'Chime', 'Overrun', 'Single keys', 'Feedback', 'Offline play', 'Version']);
     await app.close();
     expect(app.sheet()).toBeNull();
   });
@@ -176,5 +176,16 @@ describe('the Settings (spec 03, Settings and saves; #543)', () => {
     await app.pick('Numbers', '1.21e7');
     for (const name of ['Chime', 'Overrun', 'Single keys']) await app.pick(name, 'off');
     expect(hive()).toEqual(before);
+  });
+
+  it('says whether the game opens here without a connection (#679)', async () => {
+    const kept = vi.fn(async () => new Response('the page'));
+    vi.stubGlobal('caches', { match: kept });
+    Object.defineProperty(navigator, 'serviceWorker', { value: {}, configurable: true });
+    const app = await playing();
+    await app.open();
+    await vi.waitFor(() => expect(app.sheet()!.textContent).toContain('Offline playReady'));
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(navigator, 'serviceWorker');
   });
 });

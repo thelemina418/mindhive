@@ -1,8 +1,10 @@
+import { useEffect } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
 import { SHEETS, waitsFor, type Action, type GameState } from '../engine/engine';
 import { NUMBERS, type Numbers } from '../engine/num';
 import { FEEDBACK_FORM, version } from './about';
 import { Modal } from './Modal';
+import { canKeep, lookForCopy, offline } from './offline';
 import { SaveControls, type Saves } from './SaveControls';
 
 export interface SettingsProps {
@@ -17,6 +19,17 @@ export interface SettingsProps {
 
 /** Each way of writing numbers, shown as one million and more reads in it. */
 const READS: Readonly<Record<Numbers, string>> = { letters: '12.12M', scientific: '1.21e7' };
+
+/** Whether the game would open here without a connection (#679), looked for as the sheet opens. */
+function Offline() {
+  useEffect(() => void lookForCopy(), []);
+  return (
+    <div class="setting">
+      <span>Offline play</span>
+      <span>{offline.value ? 'Ready' : canKeep() ? 'Not ready yet' : 'Not in this browser'}</span>
+    </div>
+  );
+}
 
 /** One setting: its name, then its ways as one segmented choice, the one chosen pressed. */
 function Row<T extends string>({ name, ways, chosen, reads = (way) => way, onPick }: { name: string; ways: readonly T[]; chosen: T; reads?: (way: T) => string; onPick: (way: T) => void }) {
@@ -45,7 +58,8 @@ const SWITCH = ['on', 'off'] as const;
  * planned session runs on past its length); and the hive screen's single keys
  * (`HiveKeys.tsx`; #524). None touches the hive. Then the save, folded
  * (#657), its copies and the ways of starting over, and under it the feedback
- * form (#631) and the version to write on it (#632): the game sends nothing.
+ * form (#631), whether the game opens here without a connection (#679), and
+ * the version to write on the form (#632): the game sends nothing.
  */
 export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
   if (!open.value) return null;
@@ -66,6 +80,7 @@ export function Settings({ state, open, dispatch, now, saves }: SettingsProps) {
           Open the form
         </a>
       </div>
+      <Offline />
       <div class="setting">
         <span>Version</span>
         <span class="version">{version}</span>
