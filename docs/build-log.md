@@ -8635,3 +8635,9 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **The author**: explain the second hive's slot in the world, as an old reinforced comb that is restored.
 
 **Built**: `OldComb` (`SecondHive.tsx`) at the crossroads' head, `showsComb` for when, and two woodcuts (`scripts/story/comb.ts`), the comb torn and the comb whole. `hallOwed` now says which plate the crossroads owe. The slot's row on the Queen's sheet is gone; its price and rules are as they were.
+
+## Early access, v0.2.0 (#635, 2026-12-30)
+
+**Built**: `package.json` at `0.2.0`, and the README, held until now (#632).
+
+**Tried before it**: the release's own build opened over the two games the public address has served, in Chromium and Firefox. A save made by v0.1.0 keeps its focus time, planets and habits, and the story opens; a first session played on the build served since the morning of 2026-12-30 goes on with its focus time and its map. A cold start was played through the Opening and a first session. No errors on the page.
