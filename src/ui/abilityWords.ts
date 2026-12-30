@@ -27,11 +27,11 @@ export const ABILITY_LINE: Readonly<Record<AbilityId, string>> = {
   foundations: 'Each level of the Heart’s cell strengthens every caste by 1.5% more',
   scaffolding: 'A cell taken starts as high as the best of the hive’s beside it',
   spearhead: 'Soldiers strike twice as hard at the first cell of their aim',
-  rams: 'The hollow’s cells turn half as much strike away',
+  rams: 'The hollow’s cells block half as much strike',
   thickWax: 'Cells hold twice as many walls, and a husk takes a quarter less wax',
   burningWax: 'A husk that dies on wax burns an eighth off the hold of each of the hollow’s cells beside it',
   choir: 'Melissae crowding a cell do half the work, not a quarter',
-  unveiling: 'Where melissae work, the hollow’s cells turn no strike away',
+  unveiling: 'Where melissae work, the hollow’s cells block no strike',
   fullBaskets: 'Scouts bring three times the pollen, and a pollen cell taken pays three times as much',
   waggleDance: 'Soldiers and melissae work twice as hard on a cell where scouts are',
 };

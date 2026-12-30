@@ -4,7 +4,7 @@
  * map". The marks each page draws are `GrimoireMarks.tsx`'s.
  */
 import { byLaterShell, DEMON_CLASS, regnumMilestone, roman, shellById, TUNING, VOW_LEVELS, VOW_RULES, type Concept, type DemonKind, type HeroId, type NamedShellId } from '../engine/engine';
-import { turnsLine } from './classWords';
+import { blocksLine } from './classWords';
 import { HERO_RELICS, HERO_NAMES, HERO_STORIES, PASSIVE_LINES } from './heroWords';
 import { vowRule } from './vowWords';
 import { capitalise, word } from './words';
@@ -260,8 +260,8 @@ export const ENTRIES: Readonly<Record<Concept, Entry>> = {
   Class: {
     title: 'Class',
     body: [
-      'What of strike and magic a cell of the hollow’s turns away, drawn in its ground. The rest wears its hold.',
-      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${turnsLine(c)}`).join('. ')}. Plain turns nothing. Past ${nameOf('lilith')}, a hollow’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
+      'How much strike and magic a cell of the hollow’s blocks, drawn in its ground. The rest wears its hold.',
+      `${(['stone', 'veiled', 'bulwark', 'shrouded', 'guarded'] as const).map((c) => `${capitalise(c)} ${blocksLine(c)}`).join('. ')}. Plain blocks nothing. Past ${nameOf('lilith')}, a hollow’s heart is Guarded and a demon has its own: ${(['malphas', 'bael', 'buer'] as const).map((d) => `${capitalise(d)} ${capitalise(DEMON_CLASS[d])}`).join(', ')}.`,
     ],
   },
   Demon: {

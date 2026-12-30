@@ -80,7 +80,7 @@ export function abilityLine(ability: HeroAbilityId, form: Form): string {
     case 'stillness':
       return `The hollow sends no husk ${time}${second ? ', and its cells recover nothing' : ''}`;
     case 'breach':
-      return `One cell of the hollow’s turns no strike or magic away ${time}${form === 'first' ? `, and those beside it ${LESS} less` : second ? `; when it falls, the next one turns ${LESS} less` : ''}`;
+      return `One cell of the hollow’s blocks no strike or magic ${time}${form === 'first' ? `, and those beside it ${LESS} less` : second ? `; when it falls, the next one blocks ${LESS} less` : ''}`;
     case 'riposte':
       return `${capitalise(time)}, each husk that dies on wax costs the front a minute of strike${second ? ' and cuts a minute off every cooldown' : ''}`;
     case 'footings':
@@ -119,7 +119,7 @@ export function upgradeLine(ability: HeroAbilityId, form: Exclude<Form, 'plain'>
     case 'stillness':
       return first ? acts : 'The hollow’s cells recover nothing';
     case 'breach':
-      return first ? `The cells beside it turn ${LESS} less away` : `When the cell falls, it moves on: the next turns ${LESS} less away`;
+      return first ? `The cells beside it block ${LESS} less` : `When the cell falls, it moves on: the next blocks ${LESS} less`;
     case 'riposte':
       return first ? acts : 'Each also cuts a minute off every cooldown';
     case 'footings':
@@ -140,7 +140,7 @@ const AIM_WORDS: Readonly<Partial<Record<HeroAbilityId, string>>> = { quarry: 'p
 export function asksFor(state: GameState, ability: HeroAbilityId, cell: string | null): string {
   const side = cell === null ? null : state.map.cells[cell]?.side;
   if (ability === 'lullaby' && state.hero !== null && !servesHere(state, state.hero, ability)) return 'no demon stands here';
-  if (ability === 'breach' && (side === 'shell' || (state.hero !== null && !servesHere(state, state.hero, ability)))) return side === 'shell' ? 'this cell turns nothing away' : 'no cell here turns anything away';
+  if (ability === 'breach' && (side === 'shell' || (state.hero !== null && !servesHere(state, state.hero, ability)))) return side === 'shell' ? 'this cell blocks nothing' : 'no cell here blocks anything';
   if (ability === 'sanctuary' && side === 'hive') return 'no husk strikes here';
   return AIM_WORDS[ability] ?? 'nothing to do here';
 }

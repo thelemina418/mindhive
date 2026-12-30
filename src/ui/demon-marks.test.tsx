@@ -68,18 +68,18 @@ describe('the shells\' demons in the Inspector', () => {
     const s = initialState(5, 'golachab');
     const halphas = first(s, 'halphas');
     const [head] = inspectorLines(s, halphas);
-    expect(head).toMatch(/^Halphas · demon · Philanthus’s · depth \d+ · asleep · wakes within 3 · Bulwark · turns 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the hollow’s heart’s$/);
+    expect(head).toMatch(/^Halphas · demon · Philanthus’s · depth \d+ · asleep · wakes within 3 · Bulwark · blocks 25% of strike, 97% of magic · husks at the front’s cell nearest it, every 2× the hollow’s heart’s$/);
     const focalor = first(s, 'focalor');
     expect(inspectorLines(s, focalor)[0]).toMatch(/the levels of the hive’s cells within 2 count ×0\.5$/);
     // Awake once the front comes within three cells of it.
     const near = alsoHeld(s, neighbours(shellById('golachab'), halphas)[0]!);
-    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · Bulwark · turns 25% of strike, 97% of magic · husks at/);
+    expect(inspectorLines(near, halphas)[0]).toMatch(/· awake · Bulwark · blocks 25% of strike, 97% of magic · husks at/);
   });
 
   it('writes the rules as #483 has them: a Vepar never asleep, an Amdusias by its distance, a Bael by its one soldier, a Raum by its three levels', () => {
     const ruleOf = (id: 'gamaliel' | 'samael' | 'ghagsheblah', kind: DemonKind) => inspection(initialState(5, id), first(initialState(5, id), kind));
     const vepar = ruleOf('gamaliel', 'vepar');
-    expect([vepar.rule, vepar.ground]).toEqual(['a husk of its own with every surge, at the front’s cell nearest it', 'Shrouded · turns 97% of strike, 25% of magic']);
+    expect([vepar.rule, vepar.ground]).toEqual(['a husk of its own with every surge, at the front’s cell nearest it', 'Shrouded · blocks 97% of strike, 25% of magic']);
     expect(vepar.under.join(' ')).not.toMatch(/awake|asleep/);
     expect(ruleOf('gamaliel', 'bael').rule).toBe('only the first soldier at each edge strikes in full');
     expect(ruleOf('samael', 'amdusias').rule).toBe('the hollow’s unrest +2 while it stands within 3 of the hive’s ground');

@@ -111,18 +111,18 @@ describe('the shell’s classes of ground on the map', () => {
     for (const [key, c] of Object.entries(s.map.cells)) expect(cell(app, key).getAttribute('data-class'), key).toBe(c.side === 'shell' ? classOf(GAMALIEL, key) : null);
   });
 
-  it('are said in a cell’s name and on its card: `Veiled · turns 90% of strike, none of magic`', () => {
+  it('are said in a cell’s name and on its card: `Veiled · blocks 90% of strike, none of magic`', () => {
     const s = armed();
-    expect(inspection(s, '7,-5').ground).toBe('Veiled · turns 90% of strike, none of magic');
-    expect(inspection(s, '3,5').ground).toBe('Stone · turns none of strike, 90% of magic');
-    expect(inspection(s, SHELL_HEART).ground).toBe('Guarded · turns 50% of both');
+    expect(inspection(s, '7,-5').ground).toBe('Veiled · blocks 90% of strike, none of magic');
+    expect(inspection(s, '3,5').ground).toBe('Stone · blocks none of strike, 90% of magic');
+    expect(inspection(s, SHELL_HEART).ground).toBe('Guarded · blocks 50% of both');
     expect(inspection(s, '0,0').ground).toBeUndefined();
-    expect(spoken(s, readMap(s), '7,-5')).toContain(' · veiled, turns 90% of strike, none of magic');
+    expect(spoken(s, readMap(s), '7,-5')).toContain(' · veiled, blocks 90% of strike, none of magic');
     const lilith = opened('lilith');
     expect(inspection(lilith, heartOf(shellById('lilith'))).ground).toBeUndefined();
     const app = playing(s);
     app.click(cell(app, '7,-5'));
-    expect(textOf(app.root.querySelector('.inspector-ground'))).toBe('Veiled · turns 90% of strike, none of magic');
+    expect(textOf(app.root.querySelector('.inspector-ground'))).toBe('Veiled · blocks 90% of strike, none of magic');
   });
 
   it('are explained in the Grimoire once met: a mark and what it turns for each class, and on the Shrine’s page the crescent, magic’s dashes and a cell worn open', () => {
