@@ -8,7 +8,7 @@ The two channels (ADR 0008) already give "the old game live, the new one in deve
 
 The rewrite saves under its own key, `mindhive.hive`, starting at version 1. It never writes the built game's key, `mindhive.save`. When it starts and finds no save of its own, it reads a built save from `mindhive.save` if there is one, imports what real time earned (ADR 0002, bible principle 3), and leaves the old blob as it was. The import box accepts a built save's text too, which is how a save reaches Next, a different origin from Production.
 
-Only a built save at the frozen game's final version (30) is imported. Production migrates any older save to 30 the first time it opens, so keeping the built game's migration chain, and everything it depends on, would buy nothing.
+Built saves from version 19 (v0.1.0, the first the public could play) to version 30 (the last) are imported. Amended 2026-12-30 (#686): at first only version 30 was, on the thought that Production would bring any older save to 30 before the rewrite reached it. No release after v0.1.0 was published, so nothing was sure to. What real time earned has barely changed shape since version 19, so it is read directly, with none of the built game's migrations.
 
 ## Consequences
 

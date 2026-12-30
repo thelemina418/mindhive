@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { importBuilt } from './built-import';
 import { almanac, initialState } from '../engine/engine';
-import { BUILT_V30 } from './store.test-helper';
+import { isGameState } from './shape';
+import { BUILT_V19, BUILT_V30 } from './store.test-helper';
 
 const built = JSON.parse(BUILT_V30);
 const game = importBuilt(built);
@@ -68,5 +69,47 @@ describe('importing a save of the game as built (ADR 0017, spec 01)', () => {
     const fresh = initialState();
     expect(game).toMatchObject({ honey: fresh.honey, session: fresh.session, honesty: null, report: null, banked: null, breather: null, clock: null, openingSeen: false });
     expect(Object.keys(game).sort()).toEqual(Object.keys(fresh).sort());
+  });
+});
+
+describe('importing a save of v0.1.0, the game first public (#686)', () => {
+  const old = JSON.parse(BUILT_V19);
+  const kept = importBuilt(old);
+
+  it('keeps every planet’s time, all credited time and the next habit id', () => {
+    expect(old.version).toBe(19);
+    expect(kept.planetTime).toEqual(old.state.planetTime);
+    expect(kept.credited).toBe(old.state.credited);
+    expect(kept.habitCount).toBe(2);
+  });
+
+  it('keeps its habits, in use, and its intention', () => {
+    expect(kept.habits).toEqual([
+      { id: 'h1', name: 'Reading', planet: 'Moon', archived: false },
+      { id: 'h2', name: 'Writing', planet: 'Sun', archived: false },
+    ]);
+    expect(kept.intentions).toEqual({ Moon: 45 });
+  });
+
+  it('keeps every session and breather, each session on its habit’s planet', () => {
+    expect(kept.history.map((e) => (e.kind === 'session' ? [e.planet, e.credited] : [e.kind, e.kind === 'breather' ? e.seconds : 0]))).toEqual([
+      ['Moon', 3000],
+      ['breather', 600],
+      ['Sun', 1500],
+      ['Moon', 1500],
+    ]);
+  });
+
+  it('plans the last habit, with no length, and takes the settings as a new game has them', () => {
+    expect(kept.plan).toEqual({ planet: 'Moon', habit: 'h1', length: null });
+    expect(kept).toMatchObject({ overrun: true, mute: false });
+  });
+
+  it('gives a game the store writes and reads back', () => {
+    expect(isGameState(kept)).toBe(true);
+  });
+
+  it('is read at every version from there to the last', () => {
+    for (let version = 19; version <= 30; version++) expect(importBuilt({ ...old, version }).credited).toBe(old.state.credited);
   });
 });

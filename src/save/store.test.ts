@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILT_KEY, createSaveStore, SAVE_KEY, SAVE_VERSION } from './store';
 import { initialState } from '../engine/engine';
-import { BUILT_V30, fakeStorage, KEY, played, UNREADABLE } from './store.test-helper';
+import { BUILT_V19, BUILT_V30, fakeStorage, KEY, played, UNREADABLE } from './store.test-helper';
 
 describe('the save store', () => {
   it('saves under its own key, never the game as built’s (ADR 0017)', () => {
@@ -76,6 +76,12 @@ describe('the save store', () => {
       expect(storage.data.has(KEY)).toBe(false);
     });
 
+    it('from v0.1.0 is imported on load too, and left byte for byte as it was (#686)', () => {
+      const storage = fakeStorage({ [BUILT_KEY]: BUILT_V19 });
+      expect(createSaveStore(storage).load()?.habits.map((h) => h.name)).toEqual(['Reading', 'Writing']);
+      expect(storage.data.get(BUILT_KEY)).toBe(BUILT_V19);
+    });
+
     it('is not imported over a save of the rewrite’s own', () => {
       const storage = fakeStorage({ [BUILT_KEY]: BUILT_V30 });
       createSaveStore(storage).save(initialState());
@@ -90,8 +96,8 @@ describe('the save store', () => {
       expect(storage.data.get(BUILT_KEY)).toBe(BUILT_V30);
     });
 
-    it('from before version 30 is refused as too old, and nothing is written', () => {
-      const old = JSON.stringify({ ...JSON.parse(BUILT_V30), version: 29 });
+    it('from before the first public version is refused as too old, and nothing is written', () => {
+      const old = JSON.stringify({ ...JSON.parse(BUILT_V30), version: 18 });
       const storage = fakeStorage({ [BUILT_KEY]: old });
       expect(createSaveStore(storage).load()).toBeNull();
       expect(createSaveStore(storage).importText(old)).toEqual({ ok: false, refusal: 'builtTooOld' });

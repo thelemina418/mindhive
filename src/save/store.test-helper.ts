@@ -25,6 +25,13 @@ export function fakeStorage(seed: Record<string, string> = {}): SaveStorage & { 
  */
 export const BUILT_V30 = readFileSync(join(import.meta.dirname, 'fixtures/built-v30.save.json'), 'utf8');
 
+/**
+ * A version 19 save made by the build of `v0.1.0` (#686), the game first
+ * public: Reading on ☽ for 50 and 25 minutes, Writing on ☉ for 25, one
+ * breather, and Reading's intention set to 45 minutes.
+ */
+export const BUILT_V19 = readFileSync(join(import.meta.dirname, 'fixtures/built-v19.save.json'), 'utf8');
+
 /** A game mid-focus, hidden, with away time held and a report owed. */
 export const played: GameState = {
   ...initialState(0, 'lilith'),
