@@ -22,7 +22,7 @@ export const RELEASES: readonly Release[] = [
       {
         title: 'On a phone',
         points: [
-          '**The screens are at your thumb.** Map, Hive, Crossroads, Almanac and Grimoire stand at the foot, with Begin focus above them.',
+          '**The screens are at your thumb.** Map, Hive, Crossroads, Almanac and Grimoire stand at the foot, with Begin focus above them. Choosing a session fits on one screen.',
           '**The map fills the screen**, and opens where the bees are at work. Tap a cell and its card comes up from the foot.',
           '**A session is quiet**: the clock, the map, Pause and End. The rest is a tap away.',
         ],

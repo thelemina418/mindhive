@@ -8658,6 +8658,8 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 
 **Built**: under 768 px wide, a strip of one line, a bar of the screens at the foot (`PhoneBar.tsx`) and `Begin focus` over it. `phone.ts` holds which half of the hive screen is shown and when it is calm (a session, on the map); `mapOpening.ts` opens the map over the front with cells of 44 px. The rules are in `phone.css` and `phone-session.css`, every one inside the phone's media query.
 
+**The sheet that begins a session** was 851 px tall, with `Begin` under the fold in a browser that keeps its bars (664 px of room on a common phone). `phone-begin.css` brings it to one view from 375×553 and 320×568 up, for every planet.
+
 **Tried** at 390×844, 375×667, 375×600 and 320×568, in Chromium: a new game from its title to its first breather, a game under way on every screen, a hollow fallen in a session, the second hive restored, the sheets, and figures as long as `888.45Qi`. At 1280×800, 1440×900, 1920×1080, 768×1024 and 844×390 the screens are the same as before, compared picture by picture.
 
 **Not tried**: a real phone, and Safari.
