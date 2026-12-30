@@ -8,7 +8,7 @@ import { sigil, stillSigil } from './seal';
 export const herSigil = (): string => plate(cut(rays([240, 300], 96, [214, 220], [470, 300], [3.2, 2])) + placed(block(path(hexagon([0, 0], 104)), 12), [240, 300], 0, 1.96) + placed(sigil(), [240, 300], 0, 1.96));
 
 /** The snake come in at the foot of a plate, at the left, its head up to whoever is there, with Hekate on it. */
-const visiting = (): string => snake(curve([[250, 640], [204, 602], [140, 614], [92, 598], [66, 562], [74, 530], [90, 512]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, she: 0.6 });
+const visiting = (): string => snake(curve([[250, 640], [204, 602], [140, 614], [92, 598], [66, 562], [74, 530], [90, 512]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, crowned: 0.6 });
 
 /** Comb across a part of a plate: whole where `whole` says so, else gone. */
 function comb(r: number, whole: (at: Point) => number): string {
