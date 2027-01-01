@@ -80,6 +80,22 @@
   text-underline-offset: 0.1875rem;
 }
 
+/* How far the one studied has come: a bar in the underline's place, faint and filled with honey from the left. */
+.research-what[data-studied] {
+  position: relative;
+  padding-bottom: 0.3125rem;
+  background: linear-gradient(var(--faint), var(--faint)) left bottom / 100% 0.1875rem no-repeat;
+  text-decoration: none;
+}
+
+.research-come {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.1875rem;
+  background: var(--honey);
+}
+
 .research-way[data-idle] .research-what {
   text-decoration-color: var(--honey);
   text-decoration-thickness: 0.125rem;

@@ -20,6 +20,21 @@
   }
 }
 
+/* A bee on its way glides at the screen's own rate between two drawings of the map (`frames.ts`), and is a little larger, so its outline keeps to an eye that follows it. */
+@media (prefers-reduced-motion: no-preference) {
+  .map .bee[data-glides] {
+    transition: transform 100ms linear;
+  }
+
+  .map .bee > * {
+    transition: scale 200ms ease-out;
+  }
+
+  .map .bee:is(.t1, .t5)[data-walks] > * {
+    scale: 1.35;
+  }
+}
+
 /* A trace follows the hexagon as its reading changes. */
 .map .traces .trace {
   transition: stroke-dasharray 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -61,7 +76,9 @@
  * a beat after the one beside it, so the line ripples along its edge, and
  * the workers by where they stand, so they roll across the hive. A soldier
  * leans across its edge and back; a builder bobs on its cell; a worker or a
- * nurse swells and settles. A paused session
+ * nurse swells and settles. Drawn only a few pixels wide, a bee does it in
+ * whole pixels, a worker or a nurse lifting by one, for part of a pixel only
+ * turns its edge soft and sharp again. A paused session
  * holds each where it is. Only where motion is welcome: under reduced
  * motion no mark is given a motion at all.
  */
@@ -76,6 +93,23 @@
 
   .map .bee[data-motion='swell'] > * {
     animation: swell var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--ph) infinite alternate both;
+  }
+
+  .map .bees:not([data-fine]) .bee[data-motion='lean'] {
+    animation-name: lean-dots;
+    animation-timing-function: step-end;
+  }
+
+  .map .bees:not([data-fine]) .bee[data-motion='bob'] {
+    animation: bob-dots var(--period) step-end var(--ph) infinite alternate both;
+  }
+
+  .map .bees:not([data-fine]) .bee[data-motion='swell'] {
+    animation: lift-dots var(--period) step-end var(--ph) infinite alternate both;
+  }
+
+  .map .bees:not([data-fine]) .bee:is([data-motion='bob'], [data-motion='swell']) > * {
+    animation: none;
   }
 
   .map .bees[data-paused] .bee[data-motion],
@@ -111,6 +145,47 @@
 
   to {
     scale: 1.1;
+  }
+}
+
+@keyframes lean-dots {
+  0% {
+    translate: round(calc(var(--wx, 0px) * -1), var(--dot, 0.01px)) round(calc(var(--wy, 0px) * -1), var(--dot, 0.01px));
+  }
+
+  33% {
+    translate: 0 0;
+  }
+
+  67%,
+  100% {
+    translate: round(var(--wx, 0px), var(--dot, 0.01px)) round(var(--wy, 0px), var(--dot, 0.01px));
+  }
+}
+
+@keyframes bob-dots {
+  0% {
+    translate: 0 round(up, 0.3px, var(--dot, 0.01px));
+  }
+
+  33% {
+    translate: 0 0;
+  }
+
+  67%,
+  100% {
+    translate: 0 calc(round(up, 0.3px, var(--dot, 0.01px)) * -1);
+  }
+}
+
+@keyframes lift-dots {
+  0% {
+    translate: 0 0;
+  }
+
+  60%,
+  100% {
+    translate: 0 calc(round(up, 0.3px, var(--dot, 0.01px)) * -1);
   }
 }
 

@@ -8731,3 +8731,15 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: a bee on the map has its caste's hue, as in the panel; a worker is a pale gold. The Side Rule stands for everything else: bees are only ever on honey, so their hues can't be taken for a side's. A bee on its way is drawn over the others and cased in honey, and the ink outline is heavier (0.34 for 0.24), for under a pixel wide it smeared.
 
 **Looked into**: the browser doesn't draw a bee at work any less sharply than one at rest. The blur was bees walking through others of one colour, five pixels wide.
+
+## The blur, again; rings; and how far research has come (2027-01-01)
+
+**The author**: the blur is still there (Chrome on Linux); a ringed bee looks solid between its shape and its ring; and show in the panel how far the current research has come. Pale gold workers stand out well.
+
+**Found**: the last entry's answer was half of it, and its honey casing made things worse, biting a piece out of every bee passed. The rest was #641's: the map drawn 30 times a second. To an eye following a bee, a five-pixel mark moved 30 times a second keeps about half its sharpness; 60 and a third larger keeps about four fifths. Whole pixels, tried for walking bees, were no better. And a worker at work swelled by a fifth of a pixel, which shows only as an edge going soft and sharp.
+
+**Built**: the stylesheet glides a walking bee at the screen's own rate, a small one a third larger, and the page draws 15 times a second for it, so it costs a little less than before. Under 6 pixels to a map unit the bees at work move in whole pixels (ADR 0026, amended). A figure in a ring is sized to leave clear ground inside it, and a five's ring is a little wider, with thinner ink. The research under way has a bar under its name, in place of the underline.
+
+**Measured** on a busy Acherontia in headless Chromium on a graphics card: the page's share of a processor 58% against 63%, and a walking bee moved on every one of 236 frames.
+
+**Also**: on a phone on its side the royal jelly ran under `Hive` in the strip between 768 and 831 px wide; the narrower phones' figures reach that far now, and the Works' two columns there are of one width.

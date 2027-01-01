@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { axialOf, HEART, initialState, neighbours, strikePlanOf, type Cell, type GameState } from '../engine/engine';
 import { D } from '../engine/num';
 import { army, broodOf, crafted, LILITH, trained } from '../engine/ground.test-helper';
-import { aims, counts, FLOOR, markPoint, NO_BEES, settle, stack, tierAt, type Caste, type Swarm } from './marks';
+import { figureSize } from './mapArt';
+import { aims, CASTES, counts, FLOOR, markPoint, NO_BEES, settle, stack, tierAt, type Caste, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees, two in five of them soldiers up to what the front can use, and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
@@ -103,11 +104,22 @@ describe('bees counted like change (spec 02, Bees)', () => {
     expect(size).toBeLessThan(1);
     expect(size).toBeGreaterThanOrEqual(FLOOR);
     expect(new Set(wants.map((w) => w.size)).size).toBe(1);
-    // Each mark's reach at full size: a one's, a ten's, a hundred's ring.
-    const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 ? 1.5 : 0.9) * w.size;
+    // Each mark's reach at full size: a one's, a five's ring, a ten's, a hundred's ring.
+    const reach = (w: (typeof wants)[number]) => (w.tier === 100 ? 2.3 : w.tier === 10 ? 1.5 : w.tier === 5 ? 1.53 : 0.9) * w.size;
     for (const a of wants) for (const b of wants) if (a !== b) expect(Math.hypot(a.slot.x - b.slot.x, a.slot.y - b.slot.y)).toBeGreaterThanOrEqual(reach(a) + reach(b) - 0.25 * size);
     // The soldiers stand above the rest when two bands fit larger than one row.
     expect(stack('1,0', { ...NO_BEES, worker: 3 }, 'open')[0]!.size).toBe(1);
+  });
+
+  it('leaves clear ground between a figure and its ring, whatever the caste', () => {
+    for (const caste of CASTES) {
+      expect(figureSize(caste, 50), caste).toBeLessThanOrEqual(figureSize(caste, 10));
+      expect(figureSize(caste, 5), caste).toBeLessThanOrEqual(figureSize(caste, 1));
+      // Its farthest corner, with its ink, from its ring's line; a taper's ends come a little nearer.
+      const corner = { worker: 1, builder: 1.25, soldier: Math.hypot(1, 1.1), nurse: Math.SQRT2, chandler: 1.4, melissa: 1.35, scout: Math.hypot(1.4, 1.15) }[caste];
+      expect(1.42 - 0.11 - 0.1 - corner * figureSize(caste, 5), caste).toBeGreaterThan(0.25);
+      expect(2.3 - 0.14 - 0.17 - corner * figureSize(caste, 50), caste).toBeGreaterThan(0.1);
+    }
   });
 
   it('stands a cell’s bees beside the beeline’s pennant', () => {

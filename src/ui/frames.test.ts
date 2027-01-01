@@ -15,13 +15,13 @@ function inASecond(motion: Motion, tending = false): number {
 }
 
 describe('how often the hive is drawn (#641)', () => {
-  it('is every frame for a flourish, half of them for bees that walk, and few for bars and figures', () => {
+  it('is every frame for a flourish, a quarter of them for bees that walk, which the stylesheet glides, and few for bars and figures', () => {
     expect(inASecond('flourish')).toBe(60);
-    expect(inASecond('walk')).toBe(30);
+    expect(inASecond('walk')).toBe(15);
     expect(inASecond('still')).toBe(12);
     expect(inASecond('still', true)).toBe(4);
     // What moves in tending moves as well as in a session.
-    expect(inASecond('walk', true)).toBe(30);
+    expect(inASecond('walk', true)).toBe(15);
   });
 
   it('counts the bees as walking until each stands in its place', () => {

@@ -36,10 +36,12 @@ export function ResearchWay({ s, onOpen }: { s: GameState; onOpen: () => void })
   const idle = idleScouts(s);
   return (
     <button type="button" class="research-way" data-idle={idle || undefined} aria-haspopup="dialog" onClick={onOpen}>
-      <span class="research-what">
+      <span class="research-what" data-studied={r.now === null ? undefined : shareOf(r.now)}>
+        {r.now !== null && <i class="research-come" style={{ width: `${shareOf(r.now)}%` }} />}
         {r.now !== null ? (
           <>
             {researchName(r.now.id)} <span class="research-left">{leftWords(r)}</span>
+            <span class="visually-hidden">, {shareOf(r.now)}% studied</span>
           </>
         ) : idle && !inSession(s) ? (
           'Choose research'

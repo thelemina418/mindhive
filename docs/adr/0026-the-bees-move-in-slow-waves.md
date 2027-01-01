@@ -23,3 +23,7 @@ What stays from ADR 0025: a motion still means something is happening. A soldier
 ## Consequences
 
 `src/ui/beats.ts`, which counted each step's work, is replaced by `src/ui/work.ts`, which reads who is at work once a step. Continuous motion costs more frames than a beat: in headless Chromium with software rendering, 320 moving marks hold 60 frames a second and 600 begin to drop frames, against about 320 marks on late Lilith, not all of them moving.
+
+## Amended 2027-01-01
+
+On a plain screen with the whole map in view a bee is five pixels wide, and these waves are a part of a pixel: nothing was seen to move, and every edge went soft and sharp again. There a bee now moves in whole pixels (`lean-dots`, `bob-dots`, `lift-dots` in `map-motion.css`), a worker, nurse or melissa lifting by one in place of swelling. Zoomed in, or on a screen fine enough, the waves are as decided above.

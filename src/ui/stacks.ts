@@ -67,7 +67,7 @@ export interface Want {
 }
 
 /** How far apart a tier's marks stand at full size. */
-export const pitchOf = (tier: Tier): number => (tier >= 500 ? 5.2 : tier >= 50 ? 5 : tier === 10 ? 3.3 : tier === 5 ? 2.6 : 2);
+export const pitchOf = (tier: Tier): number => (tier >= 500 ? 5.2 : tier >= 50 ? 5 : tier === 10 ? 3.3 : tier === 5 ? 2.85 : 2);
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
 /** The room a stack may take: in the middle of a cell, over its number; beside the mark in the middle of a cell (the Heart's, the beeline's pennant), to its right; or under a Work, which takes the head of its cell (#597). `rows` are the marks to a row it may try, the first where there is room. */

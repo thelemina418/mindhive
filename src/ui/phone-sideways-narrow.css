@@ -1,5 +1,5 @@
 /* The narrower phones on their sides. Imported after phone-sideways.css. */
-@media (min-width: 35rem) and (max-width: 47.99rem) and (max-height: 29.99rem) {
+@media (min-width: 35rem) and (max-width: 51.99rem) and (max-height: 29.99rem) {
   .standing {
     padding-left: 0.625rem;
   }
@@ -38,6 +38,16 @@
 
   .works-rail {
     width: 4.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .works-rail h2 {
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .works-rail .works-count {
+    font-size: 0.8125rem;
   }
 }
 
