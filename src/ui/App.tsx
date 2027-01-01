@@ -212,6 +212,14 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
     if (result === true) noteCopy(state.value.credited);
     return result;
   };
+  // A session over, the cell read during it is let go where a card says what to do next, so the card is there as the report closes.
+  const card = cardShown(s);
+  const tending = s.session.mode === 'tending';
+  const tended = useRef(tending);
+  useLayoutEffect(() => {
+    if (tending && !tended.current && card !== null) selected.value = null;
+    tended.current = tending;
+  }, [tending]);
   if (showsOpening(s)) return <Opening fresh={s.credited === 0} dispatch={dispatch} now={now} onIn={() => (into.value = shellById(s.ladder.shell).name)} onRestore={restore} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
@@ -219,9 +227,10 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if ((storyOwed(s) !== null || (screen === 'crossroads' && hallOwed(s) !== null)) && joined.value === null)
     return <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />;
   const next = takesOverNext(s);
-  const card = cardShown(s);
-  // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
+  // The cell the Inspector reads; with none it reads the Heart (#573).
   const inspected = pointedCell(pointing) ?? selected.value;
+  // Its block is the tutorial's card's (#507) until a cell is pressed: one only pointed at doesn't take it, or the card would go as a report closes with the mouse over the map.
+  const carded = card !== null && selected.value === null;
   // The cell the Works' card and rail answer for, while it is the one selected.
   const asked = selected.value !== null && forCell.value === selected.value ? selected.value : null;
   // The card reads a Work instead: the one in hand, else the one the rail points at.
@@ -329,8 +338,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             ) : (
               <>
                 {/* With a card in the panel's column the block is the Inspector's as ever. */}
-                {(inspected !== null || card === null || standsBeside(card)) && <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
-                {inspected === null && card !== null && <Card state={s} card={card} />}
+                {(!carded || standsBeside(card)) && <Inspector state={s} cell={inspected} run={run} onWork={onWork} dispatch={dispatch} now={now} />}
+                {carded && <Card state={s} card={card} />}
               </>
             )}
             {/* A deposit, a demon or a heart taken or lost names itself here for a few seconds, over the Inspector. */}
