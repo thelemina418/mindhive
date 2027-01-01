@@ -41,7 +41,6 @@ export const RELEASES: readonly Release[] = [
           '**The first hive shows the whole screen from the start**, and points at what to press.',
           '**All that royal jelly buys is in one place**, on the Queen’s sheet. The old comb is there too.',
           '**A phone on its side has a layout of its own**, with the map beside the hive.',
-          '**Husks fly smoothly**, and the paths of a large surge can be told apart.',
           'A tutorial card that comes up as a session ends now stays until you have read it.',
         ],
       },
