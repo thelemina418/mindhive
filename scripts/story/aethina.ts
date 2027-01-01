@@ -74,9 +74,9 @@ function aethinaBefore(): string {
   const froth = Array.from({ length: 34 }, (_, i) => { const x = 140 + i * 6.1 + rnd(-3, 3); const r = rnd(8, 17); return block(ring([x, 326 + rnd(-9, 9)], r + 1.6)) + cut(ring([x, 326 + rnd(-9, 9)], r)); }).join('');
   const bubbles = Array.from({ length: 34 }, () => { const at: Point = [rnd(150, 330), rnd(352, 470)]; const r = rnd(2.6, 8.4); return `<circle cx="${at[0]}" cy="${at[1]}" r="${r}" fill="none" stroke="${BLACK}" stroke-width="2.4"/>`; }).join('');
   return plate(
-    stroke(wall(24, ([x, y]) => Math.hypot(x - 240, (y - 290) * 0.8) < 176, (at) => path(hexagon(at, 20))), 2.2) +
+    stroke(wall(36, ([x, y]) => Math.hypot(x - 240, (y - 290) * 0.8) < 176, (at) => path(hexagon(at, 31.5))), 3.4) +
       `<ellipse cx="240" cy="290" rx="196" ry="244" fill="${BLACK}"/>` +
-      cut(rays([240, 190], 60, [150, 158], [214, 186], [3.6, 2.2])) +
+      cut(rays([240, 190], 34, [150, 158], [214, 186], [5.4, 3.3])) +
       block(runs, 7) +
       cut(runs) +
       block(path(hexagon(cell, 142)), 10) +
@@ -107,7 +107,7 @@ function aethinaAfter(): string {
   const round = Array.from({ length: 121 }, (_, i): Point => { const a = mix(-Math.PI / 2 + 0.34, Math.PI * 1.5 - 0.16, i / 120); return [middle[0] + 194 * Math.cos(a), middle[1] + 194 * Math.sin(a)]; });
   const bees = [18, 138, 258].map((a) => placed(worker(), [middle[0] + 50 * Math.cos((a * Math.PI) / 180), middle[1] + 50 * Math.sin((a * Math.PI) / 180)], a + 180, 1.08)).join('');
   return plate(
-    cut(rays(middle, 90, [232, 240], [460, 330], [5, 3])) +
+    cut(rays(middle, 50, [232, 240], [460, 330], [7.5, 4.5])) +
       comb +
       cut(path(hexagon(middle, r))) +
       fill(path(hexagon(middle, r - 4)), BLACK) +

@@ -20,10 +20,10 @@ const freed = (s: GameState, id: NamedShellId): boolean => defeatsOf(s.ladder.de
 export const hollowsMet = (s: GameState): readonly NamedShellId[] =>
   SHELLS.map((shell) => shell.id as NamedShellId).filter((id) => s.ladder.shell === id || freed(s, id) || (opens(s, id) && (s.told as readonly string[]).includes(`${id}-before`)));
 
-/** The picture told last of `id`; the Gate's first is the Opening's last. */
+/** The picture told last of `id`; the Gate's first is the hollow Hekate comes out of, in the Opening. */
 function plateOf(s: GameState, id: NamedShellId): Plate | undefined {
   const told = (when: 'before' | 'after') => (TELLINGS as Readonly<Partial<Record<StoryId, readonly Plate[]>>>)[`${id}-${when}`]?.[0];
-  return (freed(s, id) ? told('after') : undefined) ?? (id === 'propylaia' ? OPENING.at(-1) : told('before'));
+  return (freed(s, id) ? told('after') : undefined) ?? (id === 'propylaia' ? OPENING[1] : told('before'));
 }
 
 export function HollowPage({ state: s }: { state: GameState }) {

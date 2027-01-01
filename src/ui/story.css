@@ -165,8 +165,21 @@
     max-height: min(56dvh, 100dvh - 21.5rem);
   }
 
+  /* Told by itself it is one view: the print takes what the longest plate's words leave. */
+  .story .plates:not(.title-page) {
+    height: calc(100dvh - 2.5rem);
+    grid-template-rows: minmax(7.25rem, 56dvh) auto;
+    align-content: center;
+  }
+
+  .story .plates:not(.title-page) .plate-art {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+
   /* A meeting has more lines, so its picture gives way. */
-  .plates:has(.plate-line) .plate-art {
+  .story-card .plates:has(.plate-line) .plate-art {
     max-height: min(56dvh, max(7.25rem, 100dvh - 26.25rem));
   }
 
@@ -177,13 +190,6 @@
   .plate-actions {
     column-gap: 0.375rem;
     margin-top: 1.25rem;
-  }
-}
-
-/* The smallest phones: a hollow's one plate gives way to its words. */
-@media (max-width: 22rem) and (max-height: 40rem) {
-  .plates:not(:has(.plate-quiet)) .plate-art {
-    max-height: max(7.25rem, 100dvh - 26rem);
   }
 }
 

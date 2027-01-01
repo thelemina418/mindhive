@@ -1,4 +1,4 @@
-/** The twelve hollows' names in the story (ADR 0042): each a gate, after George Ripley's twelve steps of the alchemists' work. */
+/** The twelve hollows' names in the Grimoire (ADR 0042): each a gate, after George Ripley's twelve steps of the alchemists' work. The story doesn't say them. */
 import type { NamedShellId } from '../engine/engine';
 
 export const GATES: Readonly<Record<NamedShellId, string>> = {

@@ -213,6 +213,17 @@ describe('the cards', () => {
     expect(swarm().dataset.fell).toBe('true');
   });
 
+  it('points out a Hero just met, until one is chosen', () => {
+    const at = advanceTo(initialState(5, 'lilith'), 0);
+    const heart = heartOf(shellOf(at));
+    const defeats = [{ shell: 'propylaia' as const, vow: 0, credited: 0 }, { shell: 'lilith' as const, vow: 0, credited: 0, hero: 'warrior' as const }];
+    const s: GameState = { ...at, openingSeen: true, told: STORIES.filter((id) => !id.endsWith('-met')), heroes: { ...at.heroes, picked: ['warrior', 'architect'] }, hero: { id: 'warrior', slots: [], uses: {} }, map: { ...at.map, cells: { ...at.map.cells, [heart]: { ...at.map.cells[heart]!, side: 'hive' } } }, ladder: { ...at.ladder, defeats }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
+    const p = page(s, 'crossroads');
+    expect(text(p.root.querySelector('.crossroads-card'))).toBe('Choose who leads your next hiveThe Architect can lead one now. Pick it under Hero, or keep the Warrior, before you swarm.');
+    p.root.querySelector<HTMLButtonElement>('.hero-cells [aria-label="Architect"]')!.click();
+    expect(p.root.querySelector('.crossroads-card')).toBeNull();
+  });
+
   it('says where the hollows end for now, once Mellivora has fallen, and the Oak that Nosema is closed (#630)', () => {
     const at = advanceTo(initialState(5, 'ghagsheblah'), 0);
     const heart = heartOf(shellOf(at));

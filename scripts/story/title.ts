@@ -11,10 +11,9 @@ export function title(): string {
   const gates = corners.flatMap((p, i): Point[] => [p, [(p[0] + corners[(i + 1) % 6]![0]) / 2, (p[1] + corners[(i + 1) % 6]![1]) / 2]]);
   const thread = path(corners);
   return plate(
-    cut(rays([X, Y], 96, [128, 134], [420, 300], [3.2, 2])) +
-      `<path d="M-9 -9H489V609H-9ZM34 34V566H446V34Z" fill="${BLACK}" fill-rule="evenodd"/>` +
-      frame(18, 6) + frame(30, 2) +
-      ([[18, 18], [462, 18], [18, 582], [462, 582]] as const).map((p) => rimmed(path(hexagon(p, 15)), 3)).join('') +
+    cut(rays([X, Y], 48, [150, 158], [420, 300], [6, 3.6])) +
+      `<path d="M-9 -9H489V609H-9ZM30 30V570H450V30Z" fill="${BLACK}" fill-rule="evenodd"/>` +
+      frame(20, 5) +
       block(thread, 34) + stroke(thread, 2.6) +
       gates.map((p) => block(path(hexagon(p, 21)), 9) + rimmed(path(hexagon(p, 18)), 3.4)).join('') +
       block(path(hexagon([X, Y], 132)), 4) + stroke(path(hexagon([X, Y], 124)), 5) + stroke(path(hexagon([X, Y], 113)), 1.8) +

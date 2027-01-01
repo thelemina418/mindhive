@@ -35,6 +35,21 @@
   list-style: none;
 }
 
+/* How it is chosen to lead, as the tutorial's cards say what to do next (first-hive.css). */
+.report.joined .joined-how {
+  margin: 0 0 1rem;
+  padding: 0.625rem 1rem;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.joined-how b {
+  font-weight: 600;
+}
+
 @media (max-width: 40rem) {
   .joined-who .portrait {
     width: 4.5rem;

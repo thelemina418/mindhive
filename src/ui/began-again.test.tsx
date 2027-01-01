@@ -72,7 +72,7 @@ describe('the plate of an attempt begun again (#350)', () => {
     first.redraw();
     expect(plate(first.root)).toBeNull();
     // Past the Gate, it is then told of the hollow it stands on.
-    expect(first.root.querySelector('.plate-says[data-shown] h2')?.textContent).toBe('The Second Gate: Dissolution');
+    expect(first.root.querySelector('.plate-says[data-shown] h2')?.textContent).toBe('Galleria');
     first.tab.page.pagehide();
     b.pass(1_000);
     expect(b.stored().beganAgain).toBe('seen');

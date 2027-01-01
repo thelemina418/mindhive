@@ -70,16 +70,16 @@ describe('winning, growing and choosing a Hero', () => {
   it('is met once the gate is passed, not before: the story, then a card with what it does, leading at once', () => {
     expect(group(playing(opened('propylaia')))).toBeNull();
     const app = playing(fresh());
-    expect([...app.root.querySelectorAll('.plate-says[data-shown] .plate-line')].map(textOf)).toEqual(['Warrior That’s close enough. Nobody gets past me.', 'Hekate The gate has burnt down, you know.', 'Warrior I haven’t.', 'Hekate So I see. Put the sting down. It’s only me.', 'Warrior …Since when do you have a snake?']);
+    expect([...app.root.querySelectorAll('.plate-says[data-shown] .plate-line')].map(textOf)).toEqual(['Warrior That’s close enough. Nobody gets past me.', 'Hekate There’s been nobody to get past you for years.', 'Warrior There’s you.', 'Hekate It’s only me. Put the sting down.', 'Warrior …Since when do you have a snake?']);
     app.click(button(app, 'Next'));
     app.click(button(app, 'Continue'));
     app.pass(16);
     expect(app.root.querySelector('.story')).toBeNull();
-    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Warrior joins you');
+    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Warrior can now lead a hive');
     // What it begins with, and nothing its tree sells later.
     expect([...card(app)!.querySelectorAll('.hero-abilities b')].map(textOf)).toEqual(['War cry', 'Quarry']);
     expect(card(app)!.textContent).not.toMatch(/renown|slot|not had yet/);
-    expect(textOf(card(app)!.querySelector('.hero-foot p'))).toBe('A Hero leads a hive. The Warrior leads this one and the next.');
+    expect(textOf(card(app)!.querySelector('.joined-how'))).toBe('The Warrior leads this hive already. Who leads the next is picked at the crossroads, before you swarm.');
     app.click(button(app, 'Continue'));
     expect(card(app)).toBeNull();
     expect(app.host.state.value.hero!.slots).toEqual([{ ability: 'warCry', form: 'plain' }, { ability: 'quarry', form: 'plain' }]);
@@ -93,7 +93,7 @@ describe('winning, growing and choosing a Hero', () => {
     expect(textOf(app.root.querySelector('.plate-says[data-shown] .plate-line'))).toBe('Hekate There you are. The whole Oak has come down, you know.');
     app.click(button(app, 'Skip'));
     app.pass(16);
-    expect(textOf(card(app)!.querySelector('.hero-foot p'))).toBe('The Architect can lead your next hive: choose who does at the crossroads.');
+    expect(textOf(card(app)!.querySelector('.joined-how'))).toBe('To have it lead your next hive, pick it at the crossroads before you swarm.');
     app.click(button(app, 'Continue'));
     expect(app.host.state.value.heroes.picked).toEqual(['warrior', 'architect']);
     expect([app.host.state.value.hero!.id, app.host.state.value.heroes.next]).toEqual(['warrior', null]);
@@ -103,11 +103,11 @@ describe('winning, growing and choosing a Hero', () => {
     const app = playing(fresh('lilith'));
     app.click(button(app, 'Skip'));
     app.pass(16);
-    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Warrior joins you');
+    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Warrior can now lead a hive');
     app.click(button(app, 'Continue'));
     app.click(button(app, 'Skip'));
     app.pass(16);
-    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Architect joins you');
+    expect(textOf(card(app)!.querySelector('h2'))).toBe('The Architect can now lead a hive');
   });
 
   it('shows a Hero not met with what it begins with alone', () => {

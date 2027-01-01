@@ -94,6 +94,7 @@
 .screen[data-next='queen'] .slot.crossroads,
 .screen:is([data-next='raise'], [data-next='tend']) .panel .buildings,
 .screen[data-next='planets'] .planet-levels,
+.frame:has([data-card='hero']) .hero-cells,
 .screen[data-next='stalled'] .lever[data-building='armoury'],
 .screen[data-next='works'] .works-rail button,
 .screen[data-next='wax'] .lever[data-building='chandlery'],
