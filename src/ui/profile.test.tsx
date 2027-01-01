@@ -3,11 +3,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
-import { apply, HERO_IDS, NO_PROFILE, STORIES, type Action, type GameState, type HistoryEntry, type NamedShellId } from '../engine/engine';
+import { apply, GROUNDS, HERO_IDS, NO_PROFILE, SKINS, STORIES, type Action, type GameState, type HistoryEntry, type NamedShellId } from '../engine/engine';
 import { saved } from '../engine/saved.test-helper';
 import { App, type View } from './App';
 import { cardSays, cardWords, WEEKS } from './cardSays';
 import { localDayKey } from './host';
+import { groundOf } from './youGrounds';
 
 const WEEK = 7 * 24 * 3_600_000;
 const NOW = Date.UTC(2026, 11, 30, 12);
@@ -53,6 +54,22 @@ describe('what the card says (#690)', () => {
   });
 });
 
+describe('what is behind the snake', () => {
+  const light = (hex: string) => [1, 3, 5].reduce((sum, i, n) => sum + (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2 * [0.2126, 0.7152, 0.0722][n]!, 0);
+  const apart = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+
+  it('is a shape of its own for each, in two tones that stand off the snake’s skin', () => {
+    const skins = { ink: '#1b1916', white: '#efe6d0', gold: '#e8a316' } as const;
+    expect(new Set(GROUNDS.map((ground) => groundOf({ ground, skin: 'ink' }).shape)).size).toBe(GROUNDS.length);
+    for (const ground of GROUNDS)
+      for (const skin of SKINS) {
+        const { flat, tone } = groundOf({ ground, skin });
+        // The gold snake has an ink line round it as well.
+        for (const colour of [flat, tone]) expect(apart(colour, skins[skin]), `${skin} on ${ground}`).toBeGreaterThan(skin === 'gold' ? 1.9 : 3);
+      }
+  });
+});
+
 describe('the profile’s sheet (#690)', () => {
   async function opened(start: GameState) {
     const state: Signal<GameState> = signal(start);
@@ -88,13 +105,13 @@ describe('the profile’s sheet (#690)', () => {
     expect(app.state.value.profile.wears).toBe('bee');
   });
 
-  it('names no hollow not met yet, and shows no print of one', async () => {
+  it('names no hollow not met yet, and shows no ground of one', async () => {
     const app = await opened(played([session(0, 'Moon', 1)]));
     const names = [...app.sheet()!.querySelectorAll('.look')].map((b) => b.getAttribute('aria-label')!);
     expect(names).toContain('Gold · further up the Oak');
-    expect(names.filter((n) => n === 'A hollow’s print · further up the Oak').length).toBeGreaterThan(4);
+    expect(names.filter((n) => n === 'A hollow’s ground · further up the Oak').length).toBeGreaterThan(4);
     for (const name of ['Mellivora', 'Philanthus', 'Aethina']) expect(names.join()).not.toContain(name);
-    expect(app.sheet()!.innerHTML).not.toContain('mellivora');
+    expect(app.sheet()!.innerHTML).not.toContain(groundOf({ ground: 'ghagsheblah', skin: 'ink' }).shape);
   });
 
   it('takes a name and the hours’ switch, and the card reads them', async () => {

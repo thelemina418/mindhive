@@ -1,7 +1,7 @@
 /**
  * The profile card's picture (#690), 1200 × 630 as a shared link's is, drawn
  * on a canvas so that what the page shows is what is saved. Its left is the
- * snake over a hollow's print or plain honey, or the Oak as far as it is
+ * snake over its ground, or the Oak as far as it is
  * climbed, the snake then in a cell beside the name; its right is what
  * `cardSays` says. The same on both sheets, as the woodcuts are.
  */
@@ -11,7 +11,8 @@ import { HOLLOW, PLACES, SPAN } from './oakPlaces';
 import { SNAKES } from './ShellTree';
 import { lookOf, mix } from './sigils';
 import oak from './story/oak.svg';
-import { CELL_AT, CELL_PATH, layers, PRINT, printOf, RAYS, RAYS_LIGHT, SHEET, WASH } from './you';
+import { CELL_AT, CELL_PATH, layers, SHEET } from './you';
+import { groundOf } from './youGrounds';
 
 export const CARD = { wide: 1200, high: 630 } as const;
 /** How many pixels each of its own is saved in. */
@@ -47,7 +48,7 @@ function picture(href: string): Promise<HTMLImageElement> {
 
 /** Everything the card of `profile` is drawn with, once it is here. */
 export async function gather(profile: Profile, climbed: number): Promise<Pictures> {
-  const hrefs = [...layers(profile), ...[printOf(profile)?.print ?? []].flat(), ...(profile.ground === 'oak' && climbed > 0 ? [SNAKES[climbed - 1]!] : [])];
+  const hrefs = [...layers(profile), ...(profile.ground === 'oak' && climbed > 0 ? [SNAKES[climbed - 1]!] : [])];
   const symbols = Object.values(PLANET_SYMBOL).join('');
   const [images] = await Promise.all([
     Promise.all(hrefs.map(picture)),
@@ -92,24 +93,12 @@ function sigil(c: CanvasRenderingContext2D, strokes: readonly string[], x: numbe
 }
 
 /** The snake and what is behind it, on the woodcuts' own sheet. */
-function snake(c: CanvasRenderingContext2D, profile: Profile, pictures: Pictures, { honey, light }: Colours) {
-  const behind = printOf(profile);
-  const all = [-SHEET.wide, -SHEET.high, 3 * SHEET.wide, 3 * SHEET.high] as const;
-  c.fillStyle = honey;
-  c.fillRect(...all);
-  if (behind === null) {
-    c.globalAlpha = RAYS_LIGHT;
-    c.fillStyle = light;
-    c.fill(new Path2D(RAYS));
-  } else {
-    // The print is a little shorter than the snake's sheet: drawn to cover it.
-    const cover = SHEET.high / PRINT.high;
-    c.drawImage(pictures.get(behind.print)!, (SHEET.wide - PRINT.wide * cover) / 2, 0, PRINT.wide * cover, PRINT.high * cover);
-    c.globalAlpha = WASH;
-    c.fillStyle = profile.ground === 'oak' ? honey : behind.hue;
-    c.fillRect(...all);
-  }
-  c.globalAlpha = 1;
+function snake(c: CanvasRenderingContext2D, profile: Profile, pictures: Pictures) {
+  const { flat, shape, tone } = groundOf(profile);
+  c.fillStyle = flat;
+  c.fillRect(-SHEET.wide, -SHEET.high, 3 * SHEET.wide, 3 * SHEET.high);
+  c.fillStyle = tone;
+  c.fill(new Path2D(shape), 'evenodd');
   for (const href of layers(profile)) c.drawImage(pictures.get(href)!, 0, 0, SHEET.wide, SHEET.high);
 }
 
@@ -123,7 +112,7 @@ function head(c: CanvasRenderingContext2D, profile: Profile, pictures: Pictures,
   const outline = new Path2D(CELL_PATH);
   c.save();
   c.clip(outline);
-  snake(c, profile, pictures, colours);
+  snake(c, profile, pictures);
   c.restore();
   c.lineWidth = 12;
   c.strokeStyle = colours.black;
@@ -169,7 +158,7 @@ function left(c: CanvasRenderingContext2D, profile: Profile, says: CardSays, cli
     const scale = LEFT.high / SHEET.high;
     c.translate(LEFT.x + (LEFT.wide - SHEET.wide * scale) / 2, LEFT.y);
     c.scale(scale, scale);
-    snake(c, profile, pictures, colours);
+    snake(c, profile, pictures);
   }
   c.restore();
 }

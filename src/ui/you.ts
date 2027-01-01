@@ -1,15 +1,5 @@
-/** The player's snake as pictures (#690): the woodcuts `scripts/story/you.ts` draws on one sheet, laid over each other, and the prints that may be behind it. */
-import type { NamedShellId, Profile } from '../engine/engine';
-import { lookOf } from './sigils';
-import acherontia from './story/acherontia-after.svg';
-import aethina from './story/aethina-after.svg';
-import braula from './story/braula-after.svg';
-import galleria from './story/galleria-after.svg';
-import gate from './story/gate-after.svg';
-import mellivora from './story/mellivora-after.svg';
-import oak from './story/oak.svg';
-import merops from './story/merops-after.svg';
-import philanthus from './story/philanthus-after.svg';
+/** The player's snake as pictures (#690): the woodcuts `scripts/story/you.ts` draws on one sheet, laid over each other (what is behind it is `youGrounds.ts`'s). */
+import type { Profile } from '../engine/engine';
 import bee from './story/you-bee.svg';
 import crown from './story/you-crown.svg';
 import goldAsleep from './story/you-gold-asleep.svg';
@@ -33,33 +23,14 @@ const SNAKES: Readonly<Record<Profile['skin'], Readonly<Record<Profile['pose'], 
   gold: { calm: goldCalm, tasting: goldTasting, asleep: goldAsleep, striking: goldStriking },
 };
 const WORN: Readonly<Record<Exclude<Profile['wears'], 'none'>, string>> = { leaves, bee, moon, crown };
-const PRINTS: Readonly<Record<Exclude<Profile['ground'], 'honey' | 'oak'>, string>> = {
-  propylaia: gate, lilith: galleria, gamaliel: braula, samael: acherontia, 'aarab-zaraq': merops, thagirion: aethina, golachab: philanthus, ghagsheblah: mellivora,
-};
 
-/** The sheet the snake is drawn on, and the prints'. */
+/** The sheet the snake is drawn on. */
 export const SHEET = { wide: 480, high: 624 } as const;
-export const PRINT = { wide: 480, high: 600 } as const;
 /** The cell its head is shown in: its middle and its reach on the sheet. */
 export const CELL_AT = { x: 250, y: 264, r: 238 } as const;
-/** How much of a print the hollow's hue covers. */
-export const WASH = 0.72;
 
 /** The woodcuts of `profile`'s snake, the undermost first. */
 export const layers = ({ skin, pose, wears }: Profile): readonly string[] => [SNAKES[skin][pose], ...(wears === 'none' ? [] : [WORN[wears]])];
-
-/** The print behind it and the hue over that, honey over the Oak; null for plain honey. */
-export const printOf = ({ ground }: Profile): { readonly print: string; readonly hue: string } | null =>
-  ground === 'honey' ? null : ground === 'oak' ? { print: oak, hue: 'var(--honey)' } : { print: PRINTS[ground], hue: lookOf({ id: ground satisfies NamedShellId }).hue };
-
-/** Rays out of the head, over plain honey. */
-export const RAYS = Array.from({ length: 24 }, (_, i) => {
-  const at = (turn: number) => `${(250 + 640 * Math.cos(turn)).toFixed(1)} ${(250 + 640 * Math.sin(turn)).toFixed(1)}`;
-  const turn = (i / 24) * 2 * Math.PI;
-  return `M250 250L${at(turn - 0.05)}L${at(turn + 0.05)}Z`;
-}).join('');
-/** How light they are. */
-export const RAYS_LIGHT = 0.3;
 
 /** The cell's outline on the sheet. */
 export const CELL_PATH = `M${Array.from({ length: 6 }, (_, i) => {

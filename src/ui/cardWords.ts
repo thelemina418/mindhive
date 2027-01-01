@@ -12,7 +12,7 @@ export const LOOKS: { readonly [P in LookPart]: Readonly<Partial<Record<Profile[
 
 export const PARTS = { skin: 'Skin', pose: 'Pose', wears: 'Wears', ground: 'Behind it' } as const satisfies Record<LookPart, string>;
 
-/** A look's name: a hollow's own for its print, kept back until the hollow is known. */
+/** A look's name: a hollow's own for its ground, kept back until the hollow is known. */
 export const lookName = <P extends LookPart>(part: P, look: Profile[P]): string => LOOKS[part][look] ?? shellById(givenBy(part, look)!).name;
 
 /** How a look not had yet is come by: `free Galleria`, or that it is further up where that hollow isn't known by name. */

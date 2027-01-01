@@ -3,7 +3,7 @@
  * player's snake at the strip's end: the card with their progress, their
  * name, how the snake is drawn, whether the card says how long they have
  * focused, and the card as a picture to keep or to share. A look not had yet
- * says which hollow gives it, and a print of a hollow not met yet isn't
+ * says which hollow gives it, and the ground of a hollow not met yet isn't
  * shown. The picture leaves the browser only when the player sends it.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -41,7 +41,7 @@ function Looks<P extends LookPart>({ state: s, part, looks, change }: LooksProps
   const reads = (look: Profile[P]) => {
     if (mayWear(s, part, look)) return lookName(part, look);
     const met = part !== 'ground' || known(givenBy(part, look)!);
-    return `${met ? lookName(part, look) : 'A hollow’s print'} · ${comesBy(s, part, look, known)}`;
+    return `${met ? lookName(part, look) : 'A hollow’s ground'} · ${comesBy(s, part, look, known)}`;
   };
   const id = `profile-${part}`;
   return (

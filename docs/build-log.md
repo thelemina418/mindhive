@@ -8763,3 +8763,9 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Found**: it took the scouts' split of that moment as lasting. As what is held runs down, more of them fetch and fewer study. With 200 scouts and 50 of the 60 pollen it asks, it said 290 seconds for 380.
 
 **Built**: `secondsToStudy` follows the split as it will go. Against the rules played a second at a time, for 2 to 200 scouts and every share of the pollen held, it is within four hundredths. Still not foreseen: pollen cells won or lost on the way, and scouts hatched.
+
+## Plain grounds behind the player's snake (2027-01-01)
+
+**The author**: the backgrounds of the snake's icon don't read, for all the detail in them, and some have the same snake or bee as the one in front. Shown three ways in place of the prints: rays in the hue, a shape a hollow, a plain disc. Chose the shape a hollow, for the card's large picture and plain honey too.
+
+**Built**: `youGrounds.ts`, one shape each where the snake leaves room: a doorway for the Gate, comb for Galleria, one great cell for Braula, a moth's wings for Acherontia, a low sun for Merops, a beetle's back for Aethina, dunes for Philanthus, a moon over a hill for Mellivora, the trunk for the Oak and rays for honey. The tones go by the skin. A test holds both tones 3:1 off the ink and the white skin, and 1.9:1 off the gold, which has its ink line round it.
