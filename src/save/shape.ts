@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_TALLY, PLANETS, playing, PRIORITIES, profileFits, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type RestingHive } from '../engine/engine';
+import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_QUEEN, NO_TALLY, playing, PRIORITIES, profileFits, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type Power, type RestingHive } from '../engine/engine';
 import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -278,8 +278,8 @@ const halfFits = (half: unknown, defeats: number): boolean =>
 export const reliquariesFit = (reliquaries: unknown): boolean =>
   isPlain(reliquaries) && Object.entries(reliquaries).every(([id, taken]) => isShellId(id) && Array.isArray(taken) && taken.every(isCount) && new Set(taken).size === taken.length);
 
-/** Whether `queen` holds each planet's Queen power at a whole level. */
-const queenFits = (queen: unknown): boolean => isPlain(queen) && PLANETS.every((p) => isCount(queen[p]));
+/** Whether `queen` holds every Queen power, and each at a whole level. */
+const queenFits = (queen: unknown): boolean => isPlain(queen) && (Object.keys(NO_QUEEN) as Power[]).every((p) => isCount(queen[p]));
 
 /** Whether `ladder` names a shell of the ladder and lists its defeats, its completions and the reliquaries ever taken. */
 const ladderFits = (ladder: unknown): boolean =>

@@ -66,7 +66,7 @@ export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, her
 export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './hero-rules';
 export type { Acting } from './acting';
 export { strikeCounts } from './ability-rules';
-export { offerOf, sphereReadout, takesBoth, type OfferReadout, type SphereReadout } from './abilities';
+export { abilityPrice, offerOf, sphereReadout, takesBoth, type OfferReadout, type SphereReadout } from './abilities';
 export { crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
@@ -97,9 +97,9 @@ export { planningSecond, playing, secondTo, showsComb, slotPrice, swapped, takes
 export { attemptEarned, type AttemptEarned, type Earned } from './earned';
 export { nextBounty, highestNumberedOpen, ladderReadout, shellReadout, type ShellReadout } from './tree';
 export { reliquariesNow, reliquariesOf, reliquaryAt, reliquaryCount, reliquaryHoney, reliquaryJelly, reliquaryLine } from './reliquaries';
-export { powersHeld, queenReadout, type PowerReadout } from './queen-readout';
+export { powersHeld, queenReadout, storesReadout, type PowerReadout, type StoresReadout } from './queen-readout';
 export { givenBy, GROUNDS, mayWear, NAME_ROOM, NO_PROFILE, POSES, profileFits, SKINS, WEARS, type LookPart, type Profile } from './profile';
-export { jellyGiven, offered, powerPrice, queenWaits } from './queen';
+export { jellyGiven, offered, powerPrice, queenWaits, startingHoney } from './queen';
 export { returnsTo } from './returning';
 export { showsVows, VOW_LEVELS, vowHas, vowKept, vowNext, VOW_RULES, type VowRule } from './vows';
 export { roman, vowedShell, vowReadout, type VowReadout, type VowStep } from './vow-taking';

@@ -146,7 +146,7 @@
   width: 1.75rem;
 }
 
-.power .sign-mark {
+.power .mark :is(.sign-mark, .goods) {
   display: block;
   width: 1.5rem;
   height: 1.5rem;

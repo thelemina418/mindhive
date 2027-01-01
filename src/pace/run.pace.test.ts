@@ -132,8 +132,8 @@ describe('the plain player on the ladder', () => {
     expect(report.farming.filter((r) => !nextBetter(r))).toEqual([]);
   });
 
-  it('buys each of the seven Queen powers at least once', () => {
-    expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([]);
+  it('buys each lever’s Queen power at least once, and never the one over a new hive’s honey', () => {
+    expect(Object.entries(report.state.queen).filter(([, level]) => level === 0)).toEqual([['stores', 0]]);
   });
 
   // Every miss through Gha'agsheblah, by name (#490): the two above, and first deposits minutes late.

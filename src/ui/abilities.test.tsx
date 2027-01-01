@@ -64,6 +64,36 @@ describe('a building’s abilities in the panel', () => {
     expect(ready(app)).toBeNull();
   });
 
+  it('cost more with each the hive takes, and the line over the panel counts what the pollen covers', () => {
+    const s = raised(hive(39), { lodge: 1 });
+    const app = playing(s);
+    // 10, then 30: one ability, not two.
+    expect(textOf(ready(app))).toBe('An ability to take');
+    app.click(ready(app)!);
+    app.click(app.root.querySelector<HTMLButtonElement>('button.ability-choice')!);
+    const other = (['armoury', 'lodge'] as const).find((kind) => cell(app, kind).dataset.stands !== 'taken')!;
+    expect(cell(app, other).getAttribute('aria-label')).toMatch(/one costs 30 pollen$/);
+    expect(textOf(ready(playing({ ...s, pollen: D(40) })))).toBe('Two abilities to take');
+  });
+
+  it('say when the other may be had, where both may be', () => {
+    const s = hive(50);
+    const both = { ...s, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell: 'golachab' as const, vow: 0, credited: 0 }] } };
+    const app = playing(both);
+    app.click(cell(app, 'armoury'));
+    const line = (a: Playing) => textOf(pair(a, 'armoury')!.querySelector('p'));
+    expect(line(app)).toBe('One now, the other at level 25');
+    app.click(choices(app, 'armoury')[0]!);
+    expect(line(app)).toBe('The other at level 25');
+    expect(cell(app, 'armoury').getAttribute('aria-label')).toBe('Armoury, abilities: Spearhead, the other at level 25');
+    expect(cell(app, 'armoury').dataset.stands).toBe('taken');
+    expect(pair(app, 'armoury')!.querySelector('button.ability-choice')).toBeNull();
+    const grown = playing(raised({ ...both, abilities: ['spearhead'] }, { armoury: 20 }));
+    expect(cell(grown, 'armoury').dataset.stands).toBe('ready');
+    grown.click(cell(grown, 'armoury'));
+    expect(line(grown)).toBe('The other may be taken too');
+  });
+
   it('are read and not taken in a session, whose rows call for nothing', () => {
     const app = playing(hive(25));
     app.host.dispatch({ type: 'beginFocus', planet: 'Mars', habit: 'h2', minutes: 50, at: 0 });

@@ -113,7 +113,7 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
     title: 'Choose an ability',
     body: (
       <>
-        You have enough pollen for one. Press a building’s <b>honey-coloured symbol</b> and pick one of its two. It can’t be swapped in this hive.
+        You have enough pollen for one. Press a building’s <b>honey-coloured symbol</b> and pick one of its two. It can’t be swapped in this hive, and the next one costs more.
       </>
     ),
   }),

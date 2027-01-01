@@ -53,7 +53,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 66;
+export const SAVE_VERSION = 67;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -199,6 +199,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   64: (blob) => ({ ...blob, version: 65, state: withPages(blob.state) }),
   // 65 brings the profile (#690): an older save has given no name, and wears the first skin. A literal, as version 66 wrote it.
   65: (blob) => ({ ...blob, version: 66, state: isPlain(blob.state) ? { ...blob.state, profile: { name: '', skin: 'ink', pose: 'calm', wears: 'none', ground: 'honey', hours: true } } : blob.state }),
+  // 67 brings the Queen power over a new hive's honey: an older save has given nothing for it.
+  66: (blob) => ({ ...blob, version: 67, state: isPlain(blob.state) && isPlain(blob.state.queen) ? { ...blob.state, queen: { ...blob.state.queen, stores: 0 } } : blob.state }),
 };
 
 /** A version 64 state with none of the Grimoire's old entries read, and of its flags the two still asked. A literal, as version 65 wrote it. */

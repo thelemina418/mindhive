@@ -10,7 +10,7 @@
  * far may be read again (#533).
  */
 import { useState } from 'preact/hooks';
-import { achievementRows, ladderReadout, regnumReadout, sphereReadout, type AchievementId, type GameState, type NamedShellId, type ShellId } from '../engine/engine';
+import { achievementRows, ladderReadout, regnumReadout, sphereReadout, TUNING, type AchievementId, type GameState, type NamedShellId, type ShellId } from '../engine/engine';
 import { KindMark } from './buildArt';
 import { AcornMark } from './goodsArt';
 import { Modal } from './Modal';
@@ -60,7 +60,7 @@ export function PowerOf({ state: s, shell, next = false }: { state: GameState; s
             <KindMark kind={sphere.building} />
             {capitalise(sphere.building)}
           </b>{' '}
-          may have both of its abilities.
+          may have both of its abilities, the second at level {TUNING.abilities.second}.
         </p>
       )}
       {next && sphere === undefined && <Next state={s} />}

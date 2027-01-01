@@ -141,8 +141,8 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 - Pollen is cleared by the swarm. What the build settled is under **Made exact: pollen** (#485).
 - **Abilities.** At levels 5, 10 and 15, then every tenth level after (25, 35 and so on), a building offers two abilities and the player takes one, for this hive. The level counts as raised, without free levels. It is never swapped. An offer waits until it is taken; nothing is lost by raising the building further. *Agreed by the author, not played in this form: he played level 5 alone, with a swap.*
 - **The pair at a level is always the same**, so a player can plan for it. *Agreed.*
-- **Prices** *proposed*: a choice costs its generation's price, whatever else the hive has taken: 10 pollen at level 5, 40 at level 10, 160 at level 15, × 4 a generation. (Doubling with each ability taken priced the seventh at 320 and the eighth at 640.) On the played Samael these cover seven firsts, seven seconds and about five thirds.
-- **Both of the first pair.** A planet's own shell, once beaten, lets that planet's building take both abilities of its level 5 offer, each at its price, in every later hive: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gha'agsheblah ♃, Satariel ♄.
+- **Prices** *(the author, 2027-01-01; 10 a choice at level 5 until then)*: a hive's first ability costs 10 pollen, and each it takes after, whichever building's, × 3 the last: 10, 30, 90, 270. What the later generations ask is #487's to settle.
+- **Both of the first pair.** A planet's own shell, once beaten, lets that planet's building take both abilities of its level 5 offer, the second once the building is raised to level 25 *(the author, 2027-01-01)*, in every later hive: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gha'agsheblah ♃, Satariel ♄.
 
 ### Level 5
 
@@ -285,7 +285,8 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 
 - **Practice.** A planet's level is free levels on its building. Hours logged before a planet's building is first met count, and wait. Once met, a planet stays open in every later hive.
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
-- **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
+- **One more Queen power is no lever's**: **Starting honey** *(the author, 2027-01-01)*. Each level multiplies the honey every later hive begins with by 4, at the prices of the rest. It is on offer from the first.
+- **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, but for the honey, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
 - **A vow** is taken only on a shell already beaten: one, in six rising levels a shell, each met in order and each paying once, half the first bounty of the shell it then holds as (#623, **One vow** below; until then there were three, each with levels). A retake with none pays little.
 - **Kept as they are**: the bounty, reliquaries, completion, the Tree, achievements. Votum now multiplies the wax each chandler lays.
@@ -363,7 +364,8 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 |---|---|
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
-| A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3 |
+| A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3, or a new hive's honey × 4 |
+| An ability | 10 pollen, × 3 for each the hive has taken; the second of a pair from level 25 |
 | The vow at level k | holds as the shell k places up; 2 more demons at I and again at IV, unrest 4 steps higher at II, recovery × 1.5 at III, all demons awake at IV, no wax on ground taken at V, demons back after 300 s at VI. Pays 0.5 × the first bounty k places up, once (#623) |
 
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
@@ -386,7 +388,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 - `All` of every caste, and nothing in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
 - Takes the first ability of each pair as soon as the pollen covers it, and the second too where both may be had. The Armoury's, the Shrine's and the Chandlery's go first.
-- Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿.
+- Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿. It never buys Starting honey, so a shell's numbers are right for a hive without it.
 
 **Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played it in the app. #490 derived the numbers through Gha'agsheblah and pinned them, by ADR 0005's method: the shells move, not the hive. Choronzon and the shells past it hold stand-ins, and fall early, until each has a design.
 
@@ -1030,7 +1032,7 @@ From the author's play into Merops, 2026-12-28: past a million every amount was 
 A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too much")*: ☿ has no job without pollen, and pollen buys nothing without these.
 
 - **Where**: wherever pollen is, so from Acherontia on. A building offers its pair from its fifth level raised. The pairs of levels 10 and 15 and past them are not named anywhere until they are built (#487).
-- **One is taken in tending**, for 10 pollen, and acts from the next second played. It is kept to the swarm; a hive at rest keeps its own.
+- **One is taken in tending**, for its price in pollen *(10 each, until the next section)*, and acts from the next second played. It is kept to the swarm; a hive at rest keeps its own.
 - **Both**, where the planet's own shell has ever been banished, so an old save has those already. A shell that falls with the hive still on it counts at once.
 - **What each does, settled by the build**:
   - Rich ground and a Honeyflow multiply, as Brood song and a High summer do. Under an Architect's Footings, Scaffolding adds nothing.
@@ -1042,7 +1044,7 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
   - Burning wax burns an eighth of a cell's full hold, the shell's heart among them, for each husk. A husk that dies under a Sanctuary burns too. A cell burnt to nothing is taken in the next second.
   - Unveiling sends one melissa to each cell that turns strike and that the soldiers would beat with one there, before the arms are placed as ever.
   - Waggle dance counts any cell with a scout on it, whatever else is there.
-- **On the row**: the building's symbol stands in a cell, dotted before level 5, in outline while the offer waits, honey once 10 pollen are there, ink once taken. Pressed, it opens the pair under the row, in a session too, where it is only read. The level that brings an offer has pollen's flower beside its gain, and beside `Buildings` stands how many could be taken now.
+- **On the row**: the building's symbol stands in a cell, dotted before level 5, in outline while the offer waits, honey once the pollen is there, ink once taken. Pressed, it opens the pair under the row, in a session too, where it is only read. The level that brings an offer has pollen's flower beside its gain, and beside `Buildings` stands how many could be taken now.
 - **A cell's class line** reads what it turns with Rams, and with melissae on it under Unveiling.
 - **Sphere powers** lists the seven buildings, each with the shell that lets it have both, once pollen is met.
 
@@ -1060,7 +1062,20 @@ A trial *(the author, 2026-12-28: "maybe we try it and take it out if it's too m
 
 The second of every pair together: 399. A spread of ten minutes either way is noise.
 
-**Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little.
+**Known, and not solved**: seven abilities cost 70 pollen and the plain player has that within two hours, then ends with thousands. Until the later pairs are built, pollen past that buys nothing, and Full baskets is worth little. *(Answered by the prices of the next section.)*
+
+### Made exact: an ability is a choice, and honey to begin with (2027-01-01)
+
+From the author's play: with enough pollen both abilities of a building could be had at level 5, and nothing scaled, which "feels way too strong"; and the first session in a hive starts slowly.
+
+- **Each ability costs × 3 the last the hive took** (`TUNING.abilities.dearer`), so which comes first matters, and pollen is worth bringing all the way. × 4 made Acherontia 29 sessions of 25 minutes.
+- **The second of a pair waits for level 25** (`TUNING.abilities.second`), where the acorn lets a building have both: pollen alone doesn't buy it. A scripted player raising its buildings evenly is there in session 13 of 23 on Acherontia and session 5 on Mellivora. One building raised ahead of the others is there sooner, which is the choice. The row says which level it waits for, and the button that brings that level has pollen's flower.
+- **What a hive holds stays**, both of a pair among it. Only its next ability is priced by these.
+- **Starting honey** (`TUNING.queen.stores`; save version 67) multiplies what the swarm gives the next hive, either slot's, and changes nothing in the one under way. Its row names the next hollow and the honey there, now and with a level more.
+
+**What they do to the pace**, by the same scripted player: abilities taken on Acherontia 1, 3, 3, 4, 4 by the first five sessions, and 6 by the ninth, where it had 8 by the second; its heart falls in session 23, not 21. With one level of Starting honey Galleria's first session ends with 18 cells, not 5, and its heart falls in session 6, not 7. On Acherontia the first session ends with 9 cells, not 7, and the fall does not move. On Mellivora it changes nothing: the first two sessions take no ground with × 16 the honey, nor with nine times the bees.
+
+**Known, and not solved**: what makes the first sessions slow from Aethina up is neither honey nor bees.
 
 ### Made exact: what flies crosses gaps (#621)
 

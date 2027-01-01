@@ -26,11 +26,14 @@ export interface Ladder {
  */
 export type Mark = 'highest' | ShellId;
 
-/** Each Queen power's level (GLOSSARY.md, Queen power; spec 09, What lasts), a whole number from 0: one a lever, by its planet. */
-export type Queen = Readonly<Record<Planet, number>>;
+/** What a Queen power is for: a planet's lever, or `stores`, the honey a new hive begins with. */
+export type Power = Planet | 'stores';
+
+/** Each Queen power's level (GLOSSARY.md, Queen power; spec 09, What lasts), a whole number from 0. */
+export type Queen = Readonly<Record<Power, number>>;
 
 /** A new game's Queen: no power held. */
-export const NO_QUEEN: Queen = { Sun: 0, Venus: 0, Mercury: 0, Moon: 0, Mars: 0, Jupiter: 0, Saturn: 0 };
+export const NO_QUEEN: Queen = { Sun: 0, Venus: 0, Mercury: 0, Moon: 0, Mars: 0, Jupiter: 0, Saturn: 0, stores: 0 };
 
 /** One defeat, or one completion: the shell, the level of the vow the attempt was bound to (0 with none), and the credited seconds by then. */
 export interface Defeat {

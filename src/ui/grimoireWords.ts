@@ -208,9 +208,9 @@ const WORDS: Readonly<Record<WordedPage, (state: GameState) => PageWords>> = {
     todo: 'Raise the **Dance floor**, and take ground toward the flowers. When a symbol fills, press it and choose. What you choose stays for the life of this hive.',
     numbers: [
       `Scouts fly to pollen within ${word(T.pollen.reach)} cells of your ground, over gaps too, ${word(T.places.scouts)} to a cell, the richest first.`,
-      `A building offers its two abilities at level ${T.abilities.level}. One costs ${T.abilities.price} pollen.`,
+      `A building offers its two abilities at level ${T.abilities.level}, and you take one. A hive’s first costs ${T.abilities.price} pollen, and each after ×${T.abilities.dearer} the last.`,
       'Deeper cells hold more pollen. A cell never runs out while the hollow has it.',
-      'Once the hollow of a building’s own planet is freed, that building may have both.',
+      `Once the hollow of a building’s own planet is freed, that building may have both, the second at level ${T.abilities.second}.`,
       'A swarm clears pollen and abilities.',
     ],
   }),
@@ -254,6 +254,7 @@ const WORDS: Readonly<Record<WordedPage, (state: GameState) => PageWords>> = {
       `Take every cell of a hollow and it pays ×${T.completion.jelly} its first bounty, once.`,
       'A reliquary, off the road to the heart, pays royal jelly the first time and honey after.',
       `A Queen power multiplies what one building’s bees do by ${T.queen.gives} a level. The first level costs ${T.queen.price} royal jelly, and each after ×${T.queen.growth} the last.`,
+      `One more gives every new hive ×${T.queen.stores} the honey to begin with, a level, at the same prices.`,
       `Galleria’s acorn gives each new hive extra cells: the second at ${regnumMilestone(2)} hours of focus in all, then at ${regnumMilestone(3)}, at ${regnumMilestone(4)} and on. Each later one lets a building have both its abilities.`,
       ...(showsVows(s)
         ? [

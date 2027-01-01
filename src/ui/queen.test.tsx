@@ -76,10 +76,10 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('has a small place that says each power now and the jelly given in all, and opens the sheet', async () => {
     const app = await onTree();
-    expect(place(app.root)).toEqual(['honey ×1', 'hatching ×1', 'raising cells ×1', 'strike ×1', 'wax ×1', 'magic ×1']);
+    expect(place(app.root)).toEqual(['honey ×1', 'hatching ×1', 'raising cells ×1', 'strike ×1', 'wax ×1', 'magic ×1', 'starting honey ×1']);
     expect(text(group(app.root, 'Queen')!.querySelector('.tree-head span'))).toBe('30 royal jelly to give · 0 given');
     expect(sheet(app.root)).toBeNull();
-    await app.click('Queen powers 6 within reach');
+    await app.click('Queen powers 7 within reach');
     await app.click('Nursery, next level, 5 royal jelly');
     await app.click('Nursery, next level, 8 royal jelly');
     // It stays open as they are bought.
@@ -92,7 +92,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 within reach');
+    await app.click('Queen powers 7 within reach');
     expect(rows(sheet(app.root))).toEqual([
       { readout: 'Heart · workers make honey faster ×1 → ×3 · now 2.65/s → 7.95', button: '5 royal jelly' },
       { readout: 'Nursery · bees hatch faster ×1 → ×3 · now 13.5/h → 40.4', button: '5 royal jelly' },
@@ -100,15 +100,16 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
       { readout: 'Armoury · soldiers take ground faster ×1 → ×3 · now 0/s → 24.3', button: '5 royal jelly' },
       { readout: 'Chandlery · chandlers lay wax faster ×1 → ×3 · none at work now', button: '5 royal jelly' },
       { readout: 'Shrine · melissae wear veils down faster ×1 → ×3 · now 0/s → 19.6', button: '5 royal jelly' },
+      { readout: 'Starting honey · each new hive begins with more ×1 → ×4 · Acherontia: 900 → 3 600', button: '5 royal jelly' },
     ]);
-    // 30 jelly: every first level is within reach.
+    // 30 jelly: any first level is within reach.
     expect(buttonNamed(app.root, 'Heart, next level, 5 royal jelly')?.disabled).toBe(false);
     expect(buttonNamed(app.root, 'Shrine, next level, 5 royal jelly')?.disabled).toBe(false);
   });
 
   it('spends the jelly shown on the ledger and raises the power’s row, felt at once', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 within reach');
+    await app.click('Queen powers 7 within reach');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 30');
     await app.click('Nursery, next level, 5 royal jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
@@ -118,7 +119,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 within reach');
+    await app.click('Queen powers 7 within reach');
     await app.click('Nursery, next level, 5 royal jelly');
     await app.click('Close');
     await app.click('Hive');

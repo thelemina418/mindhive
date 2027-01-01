@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NO_BUILDINGS } from './state';
-import { advance, advanceTo, apply, initialState, leverReadout, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, type GameState, type Planet, type ShellId } from './engine';
+import { advance, advanceTo, apply, initialState, leverReadout, attemptHoney, jellyGiven, NO_QUEEN, permits, PLANETS, powersHeld, queenGives, queenReadout, storesReadout, type GameState, type Power, type ShellId } from './engine';
 import { acted } from './cadence.test-helper';
 import { climbedTo, fallAndSwarm } from './climb.test-helper';
 import { lastCell, lastHeart } from './ground.test-helper';
@@ -19,7 +19,7 @@ const firstTended = (): GameState => fallAndSwarm(lastCell('propylaia'));
 /** `tended()` with `jelly` royal jelly: a store many defeats would bring, which no cheap play reaches. */
 const withJelly = (jelly: number): GameState => ({ ...tended(), jelly: D(jelly) });
 
-const buy = (s: GameState, ...powers: Planet[]): GameState => acted(s, ...powers.map((power) => ({ type: 'buyPower' as const, power, at: s.clock! })));
+const buy = (s: GameState, ...powers: Power[]): GameState => acted(s, ...powers.map((power) => ({ type: 'buyPower' as const, power, at: s.clock! })));
 
 /** The powers on offer at the first tending on the shell above `shell`, each by its building. */
 const offeredPast = (shell: ShellId): string[] => queenReadout(fallAndSwarm(climbedTo(shell))).map((r) => r.kind);
@@ -57,9 +57,9 @@ describe('buying a Queen power (spec 09, What lasts)', () => {
     expect(permits(focus, { type: 'buyPower', power: 'Sun' })).toEqual({ waits: 'focus' });
   });
 
-  it('starts every game with none held, for every planet', () => {
+  it('starts every game with none held, for every planet and for the honey a hive begins with', () => {
     expect(initialState().queen).toEqual(NO_QUEEN);
-    expect(Object.keys(NO_QUEEN).sort()).toEqual([...PLANETS].sort());
+    expect(Object.keys(NO_QUEEN).sort()).toEqual([...PLANETS, 'stores'].sort());
     expect(powersHeld(initialState())).toBeNull();
   });
 });
@@ -130,12 +130,43 @@ describe('what a power does (spec 09, What lasts)', () => {
     expect(hatched(buy(s, 'Venus')) / hatched(s)).toBeCloseTo(3, 1);
   });
 
-  it('is kept by the swarm, and changes nothing an attempt starts with', () => {
+  it('is kept by the swarm, and a lever’s changes nothing an attempt starts with', () => {
     const plain = acted(withJelly(1000), { type: 'swarm', at: AT });
     const left = acted(buy(withJelly(1000), 'Venus', 'Sun'), { type: 'swarm', at: AT });
     expect(left.queen).toEqual({ ...NO_QUEEN, Venus: 1, Sun: 1 });
     expect(left.honey).toEqual(plain.honey);
     expect(left.hive.brood).toBe(plain.hive.brood);
+  });
+});
+
+describe('the power over the honey a new hive begins with (spec 09, What lasts)', () => {
+  const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: AT });
+
+  it('gives every later hive × 4 a level, and the hive under way nothing', () => {
+    const s = withJelly(1000);
+    const twice = buy(s, 'stores', 'stores');
+    expect(twice.honey).toEqual(s.honey);
+    const next = swarmed(twice);
+    expect(next.honey.toNumber()).toBe(16 * attemptHoney(next.ladder.shell));
+    expect(swarmed(s).honey.toNumber()).toBe(attemptHoney(next.ladder.shell));
+    // Bought again in that hive, it waits for the one after.
+    expect(buy(next, 'stores').honey).toEqual(next.honey);
+  });
+
+  it('costs what the others do, and counts in the jelly given', () => {
+    const s = buy(withJelly(1000), 'stores', 'stores');
+    expect(s.jelly.toNumber()).toBe(1000 - 5 - 8);
+    expect(jellyGiven(s.queen)).toBe(13);
+    expect(permits({ ...s, jelly: D(12) }, { type: 'buyPower', power: 'stores' })).toEqual({ refused: true });
+  });
+
+  it('reads as the next hollow, and what a hive there would begin with', () => {
+    expect(storesReadout(tended()).shell).toBe('samael');
+    const s = { ...buy(withJelly(1000), 'stores'), mark: 'gamaliel' as const };
+    const r = storesReadout(s);
+    expect(r).toEqual({ level: 1, gives: 4, next: 16, shell: r.shell, before: 4 * attemptHoney(r.shell), after: 16 * attemptHoney(r.shell), price: 8, affordable: true });
+    expect(swarmed(s).ladder.shell).toBe(r.shell);
+    expect(swarmed(s).honey.toNumber()).toBe(r.before);
   });
 });
 

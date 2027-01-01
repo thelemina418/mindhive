@@ -11,11 +11,11 @@
  * `permits` refuses every price.
  */
 import type { Signal } from '@preact/signals';
-import { jellyGiven, permits, queenReadout, queenWaits, type BuildingKind, type GameState, type Intent, type PowerReadout } from '../engine/engine';
+import { jellyGiven, permits, queenReadout, queenWaits, shellById, storesReadout, type BuildingKind, type GameState, type Intent, type PowerReadout } from '../engine/engine';
 import { D, fmt } from '../engine/num';
 import { KindMark } from './buildArt';
 import { figures } from './figures';
-import { JellyAmount, JellyMark } from './goodsArt';
+import { HoneyMark, JellyAmount, JellyMark } from './goodsArt';
 import { Modal } from './Modal';
 import { QueenPortrait } from './queenArt';
 import { OldComb } from './SecondHive';
@@ -41,6 +41,7 @@ function powerNow(r: PowerReadout): string {
 }
 
 const buys = (r: PowerReadout): Intent => ({ type: 'buyPower', power: r.planet });
+const STORES: Intent = { type: 'buyPower', power: 'stores' };
 const RESTORE: Intent = { type: 'buySlot' };
 
 export interface QueenProps {
@@ -48,11 +49,11 @@ export interface QueenProps {
   send: (intent: Intent) => void;
 }
 
-/** `open`: whether the sheet is open; the page's, as its card opens it too. */
-export function QueenPlace({ state: s, send, open, onSecond }: QueenProps & { open: Signal<boolean>; onSecond?: (() => void) | undefined }) {
+/** `open`: whether the sheet is open; the page's, as its card opens it too. `plans`: the state as the hive planned has it, whose first honey is read. */
+export function QueenPlace({ state: s, plans = s, send, open, onSecond }: QueenProps & { plans?: GameState; open: Signal<boolean>; onSecond?: (() => void) | undefined }) {
   const powers = queenReadout(s);
   // What the royal jelly held would pay for, a session's wait aside.
-  const within = [...powers.map(buys), RESTORE].filter((to) => !Object.hasOwn(Object(permits(s, to)), 'refused')).length;
+  const within = [...powers.map(buys), STORES, RESTORE].filter((to) => !Object.hasOwn(Object(permits(s, to)), 'refused')).length;
   const restore = () => {
     send(RESTORE);
     open.value = false;
@@ -76,17 +77,21 @@ export function QueenPlace({ state: s, send, open, onSecond }: QueenProps & { op
               <span>{r.word}</span> <b>×{fmt(D(r.gives))}</b>
             </li>
           ))}
+          <li data-held={s.queen.stores > 0 || undefined}>
+            <HoneyMark />
+            <span>starting honey</span> <b>×{fmt(D(storesReadout(s).gives))}</b>
+          </li>
         </ul>
         <button type="button" class="way-in" aria-haspopup="dialog" onClick={() => (open.value = true)}>
           <b>Queen powers</b> <span>{within === 0 ? 'none within reach' : `${within} within reach`}</span>
         </button>
       </div>
-      {open.value && <QueenSheet state={s} send={send} powers={powers} onRestore={restore} onClose={() => (open.value = false)} />}
+      {open.value && <QueenSheet state={s} plans={plans} send={send} powers={powers} onRestore={restore} onClose={() => (open.value = false)} />}
     </section>
   );
 }
 
-function QueenSheet({ state: s, send, powers, onRestore, onClose }: QueenProps & { powers: readonly PowerReadout[]; onRestore: () => void; onClose: () => void }) {
+function QueenSheet({ state: s, plans, send, powers, onRestore, onClose }: QueenProps & { plans: GameState; powers: readonly PowerReadout[]; onRestore: () => void; onClose: () => void }) {
   const waits = queenWaits(s);
   return (
     <Modal class="report-modal" card="report queen-sheet" label="Queen powers" kind="queen" onDismiss={onClose} opensOn=".queen-close">
@@ -95,7 +100,7 @@ function QueenSheet({ state: s, send, powers, onRestore, onClose }: QueenProps &
         <div>
           <h2>Queen powers</h2>
           <p>
-            Each makes every bee of its building better at its work, in this hive and all after it.{waits > 0 && ` You have enough for ${word(waits)}, and the Armoury’s takes ground the soonest.`}
+            Most make a building’s bees better at their work, in this hive and all after it.{waits > 0 && ` You have enough for ${word(waits)}, and the Armoury’s takes ground the soonest.`}
           </p>
           <p class="queen-jelly">
             <b>{fmt(s.jelly)}</b>
@@ -128,6 +133,7 @@ function QueenSheet({ state: s, send, powers, onRestore, onClose }: QueenProps &
             </li>
           );
         })}
+        <StoresRow state={s} plans={plans} send={send} />
       </ul>
       <OldComb state={s} onRestore={onRestore} />
       <div class="report-actions">
@@ -136,5 +142,33 @@ function QueenSheet({ state: s, send, powers, onRestore, onClose }: QueenProps &
         </button>
       </div>
     </Modal>
+  );
+}
+
+/** The power over what a new hive begins with: no building's, and felt at the next swarm, so it names the next hollow and the honey there. */
+function StoresRow({ state: s, plans, send }: QueenProps & { plans: GameState }) {
+  const r = storesReadout(plans);
+  const price = fmt(D(r.price));
+  return (
+    <li class="tree-row power" data-held={r.level > 0 || undefined}>
+      <span class="mark">
+        <HoneyMark />
+      </span>
+      <span class="readout">
+        <span class="name">Starting honey</span>
+        <span class="dot"> · </span>
+        <span class="lever-word">each new hive begins with more</span>{' '}
+        <span class="value">
+          ×{fmt(D(r.gives))} <i>→ ×{fmt(D(r.next))}</i>
+        </span>
+        <span class="dot"> · </span>
+        <span class="effect">
+          {shellById(r.shell).name}: {fmt(D(r.before))} → {fmt(D(r.after))}
+        </span>
+      </span>
+      <button type="button" aria-label={`Starting honey, next level, ${price} royal jelly`} disabled={permits(s, STORES) !== true} onClick={() => send(STORES)}>
+        <JellyAmount>{price}</JellyAmount>
+      </button>
+    </li>
   );
 }

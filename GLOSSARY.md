@@ -123,7 +123,7 @@ A level a planet's practice adds to its building in every hive, never bought: `1
 _Avoid_: Bonus level, blessing (what it replaced), buff
 
 **Ability**:
-One of two things a building offers at a set level, of which the player takes one for this hive, paid in pollen and never swapped. A planet's own shell, once beaten, lets its building take both of the first pair. The abilities of one level are a **generation**.
+One of two things a building offers at a set level, of which the player takes one for this hive, paid in pollen and never swapped. Each costs more than the last the hive took. A planet's own shell, once beaten, lets its building take both of the first pair, the second at a higher level. The abilities of one level are a **generation**.
 _Avoid_: Perk, talent, talisman (what it replaced), skill, upgrade; a Hero's (say Hero ability)
 
 **Work**:
@@ -455,7 +455,7 @@ The royal jelly a shell pays the moment its heart is taken: in full the first ti
 _Avoid_: Reward, loot, prize
 
 **Queen power**:
-A lever strengthened for good with royal jelly, in any tending: seven, one a lever, each level multiplying it by the same large step and dearer than the last. In copy it is named for its lever's building. It is on offer once that building is first met, and acts at once.
+A lever strengthened for good with royal jelly, in any tending: seven, one a lever, each level multiplying it by the same large step and dearer than the last. In copy it is named for its lever's building. It is on offer once that building is first met, and acts at once. An eighth, **Starting honey**, is no lever's: it multiplies the honey every later hive begins with.
 _Avoid_: Perk, prestige upgrade, talent, virtue (that is a sphere's)
 
 **Virtue**:
