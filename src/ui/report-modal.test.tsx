@@ -66,7 +66,7 @@ describe('the return report as a dismissable modal (#324)', () => {
     expect(report.getAttribute('aria-modal')).toBe('true');
     expect(report.parentElement?.matches('.screen > .report-modal')).toBe(true);
     expect(app.root.querySelector('.column .report')).toBeNull();
-    expect(document.activeElement).toBe(buttonNamed(report, 'Tend'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(buttonNamed(report, 'Tend')));
   });
 
   it('closes on Esc, and gives focus back where it was', async () => {

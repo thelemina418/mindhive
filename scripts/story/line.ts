@@ -78,9 +78,10 @@ export function ribbon(line: readonly Point[], half: (share: number) => number):
 /** One stroke of the knife along `line`, `half` at its widest and nothing at its ends. */
 export const wedge = (line: readonly Point[], half: number): string => ribbon(curve(line, 8), (t) => half * Math.sin(Math.PI * within(t, 0.02, 0.98)) ** 0.8).outline;
 
-/** `count` cuts of light away from `at`, long and short by turns: each pair is the first's and the second's. */
-export function rays([x, y]: Point, count: number, from: readonly [number, number], to: readonly [number, number], half: readonly [number, number]): string {
+/** `count` cuts of light away from `at`, long and short by turns: each pair is the first's and the second's. `open` leaves out those within so many degrees of straight up. */
+export function rays([x, y]: Point, count: number, from: readonly [number, number], to: readonly [number, number], half: readonly [number, number], open = 0): string {
   return Array.from({ length: count }, (_, i) => {
+    if (Math.abs((((i / count) * 360 + 270) % 360) - 180) < open) return '';
     const k = (i % 2) as 0 | 1;
     const [c, s] = [Math.cos((i / count) * Math.PI * 2), Math.sin((i / count) * Math.PI * 2)];
     const belly = mix(from[k], to[k], 0.35);
@@ -91,6 +92,25 @@ export function rays([x, y]: Point, count: number, from: readonly [number, numbe
       [x + c * belly + s * half[k], y + s * belly - c * half[k]],
     ]);
   }).join('');
+}
+
+/** Pale wood on either side of an opening, whose edge at a height is `inner` and the wood's own far edge `outer`, with a few long cuts down its grain; or `dark`, the wood left black and the cuts pale. */
+export function wood(seed: number, inner: (y: number, side: -1 | 1) => number, outer: (y: number, side: -1 | 1) => number, [top, foot]: readonly [number, number] = [-10, 610], cuts = 3, dark = false): string {
+  const rnd = numbers(seed);
+  const heights = Array.from({ length: 63 }, (_, i) => mix(top, foot, i / 62));
+  let [pale, grain] = ['', ''];
+  for (const side of [-1, 1] as const) {
+    if (!dark) pale += cut(path([...heights.map((y): Point => [inner(y, side), y]), ...heights.map((y): Point => [outer(y, side), y]).reverse()]));
+    for (let i = 0; i < cuts; i++)
+      for (let y = top + rnd(-120, 30); y < foot - 50; ) {
+        const to = Math.min(foot + 10, y + rnd(170, 320));
+        const line: Point[] = [];
+        for (let q = y; q <= to; q += 20) line.push([mix(inner(q, side), outer(q, side), (i + 0.75) / (cuts + 0.5)) + 3 * Math.sin(q / 44 + i * 2), q]);
+        if (line.length > 3) grain += (dark ? cut : block)(wedge(line, rnd(3, 5)));
+        y = to + rnd(24, 70);
+      }
+  }
+  return pale + grain;
 }
 
 export const fill = (d: string, colour: string): string => `<path d="${d}" fill="${colour}"/>`;

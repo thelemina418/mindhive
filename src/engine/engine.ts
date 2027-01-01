@@ -62,7 +62,7 @@ export { builderPosts, mayPrioritise, priorityCells, priorityReadout, type Build
 export { mayOrderWork, nextWorkAt, takesWork, workBuilt, workOn, workSeconds, worksHere, worksOf } from './groundworks';
 export { keepingFocus } from './keep-focus';
 export { aimsAt, coveredBy, maySetOff, picksHero, servesHere, showsHeroes, addsTo, slotReadouts, type SlotReadout } from './heroes';
-export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, heroesWon, heroOwed, leadsNext, leadsOther, renown, renownFrom, slotsFit, slotsOf, startsWith, treeAllows } from './hero-trees';
+export { abilitiesOf, asGrown, bringsRelic, growsNext, growthPrice, hasForm, heroesWon, heroOwed, leadsNext, leadsOther, newcomer, renown, renownFrom, slotsFit, slotsOf, startsWith, treeAllows } from './hero-trees';
 export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './hero-rules';
 export type { Acting } from './acting';
 export { strikeCounts } from './ability-rules';

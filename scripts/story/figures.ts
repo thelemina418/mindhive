@@ -163,9 +163,9 @@ export const hekate = (id: string): string =>
   cut(BACK) +
   stroke(down([240, 208], 4, 28, 24), 2.6, BLACK) +
   block(HEAD, 7) +
-  cut(HEAD) +
+  fill(HEAD, HONEY) +
   mirrored(fill('M258 152C268 158 268 174 256 181C252 172 252 160 258 152Z', BLACK)) +
-  ([[240, 154], [234, 162], [246, 162]] as const).map((p) => dot(p, 3.6, 1.6)).join('');
+  ([[240, 154], [234, 162], [246, 162]] as const).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${PAPER}" stroke="${BLACK}" stroke-width="1.6"/>`).join('');
 
 const SIDE = {
   far: 'M4 -22C14 -60 4 -112 -20 -128C-36 -124 -34 -70 -6 -20Z',
@@ -185,8 +185,8 @@ export const flying = (): string =>
   ['M-32 -14C-26 -4 -26 6 -30 17', 'M-48 -15C-41 -4 -41 8 -46 18', 'M-64 -9C-58 -2 -58 8 -62 14'].map((d) => stroke(d, 7, BLACK)).join('') +
   cut(SIDE.back) +
   stroke(down([0, -4], 3, 17, 16), 2.2, BLACK) +
-  `<path d="${SIDE.head}" fill="${PAPER}" stroke="${BLACK}" stroke-width="2"/>` +
+  `<path d="${SIDE.head}" fill="${HONEY}" stroke="${BLACK}" stroke-width="2"/>` +
   fill('M33 -6a6 9 0 1 0 .1 0Z', BLACK) +
   stroke('M36 -12C42 -26 50 -30 62 -28M40 -8C50 -16 58 -18 70 -14', 3) +
-  ([[27, -13], [32, -12], [29.5, -8.5]] as const).map((p) => dot(p, 2.3, 1)).join('') +
+  ([[27, -13], [32, -12], [29.5, -8.5]] as const).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${PAPER}" stroke="${BLACK}"/>`).join('') +
   ([[63, -28], [71, -14]] as const).map((p) => fill(flame(p, 1.05), HONEY)).join('');

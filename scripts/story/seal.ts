@@ -57,40 +57,38 @@ export const ruledBee = (fine = true): string => {
 const FAR = 700;
 
 /**
- * Her wheel as two lines that come in from either end: each follows one side
- * of the rim from out of sight, and they wind opposite ways until they meet.
- * Each is as long as half the wheel, so the wheel is whole just as they do.
+ * Her wheel as three lines, for the goddess of three ways: each comes in
+ * along a side of the rim, a third of a turn from the last, and winds its own
+ * third of the wheel until it meets where the next began. So at every moment
+ * what is drawn is the same from all three sides.
  */
-function threads(): { readonly lines: readonly string[]; readonly half: number } {
+function threads(): { readonly lines: readonly string[]; readonly long: number } {
   const round = wheel(47, 9.6, 5);
-  // Begun halfway along the rim's right side, so neither end is at a corner.
+  // Begun halfway along the rim's right side, so no line comes in at a corner.
   const from = round.findIndex((p, i) => p[0] > 60 && Math.abs(p[0] - round[(i + 1) % round.length]![0]) < 0.01 && Math.abs(p[1] + round[(i + 1) % round.length]![1]) < 0.01);
   const start: Point = [round[from]![0], 0];
   const whole = [start, ...round.slice(from + 1), ...round.slice(0, from + 1), start];
-  const long = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const half = whole.slice(1).reduce((sum, p, i) => sum + long(whole[i]!, p), 0) / 2;
-  const lines = [whole, [...whole].reverse()].map((way) => {
-    const line: Point[] = [[start[0], -Math.sign(way[1]![1]) * FAR]];
-    // A little past where they meet, so no light shows between them.
-    for (let i = 0, left = half + 0.5; left > 0; i++) {
-      const [a, b] = [way[i]!, way[i + 1]!];
-      const share = Math.min(1, left / long(a, b));
-      line.push(...(i === 0 ? [a] : []), [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
-      left -= long(a, b);
-    }
-    return path(line, true);
-  });
-  return { lines, half };
+  const apart = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const long = whole.slice(1).reduce((sum, p, i) => sum + apart(whole[i]!, p), 0) / 3;
+  const line: Point[] = [[start[0], -Math.sign(whole[1]![1]) * FAR], start];
+  // A little past where they meet, so no light shows between them.
+  for (let i = 0, left = long + 0.5; left > 0; i++) {
+    const [a, b] = [whole[i]!, whole[i + 1]!];
+    const share = Math.min(1, left / apart(a, b));
+    line.push([a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share]);
+    left -= apart(a, b);
+  }
+  return { lines: [0, 120, 240].map((a) => path(line.map(([x, y]): Point => { const [c, s] = turned(1, a); return [x * c - y * s, x * s + y * c]; }), true)), long };
 }
 
 /**
- * Her sigil, drawing itself: the two lines come in and meet, then the bee is
- * there. Where it is `passing`, both go on and are drawn into the place they
+ * Her sigil, drawing itself: the three lines come in and meet, then the bee is
+ * there. Where it is `passing`, they go on and are drawn into the place they
  * met, and it is gone. Still where less motion is asked for.
  */
 export function sigil(passing = false): string {
-  const { lines, half } = threads();
-  const dash = Math.ceil(half + 1);
+  const { lines, long } = threads();
+  const dash = Math.ceil(long + 1);
   const [come, stay, go] = passing ? [1.9, 0.7, 1.1] : [2.4, 0, 0];
   const all = come + stay + go;
   const at = (s: number) => `${Math.round((s / all) * 1000) / 10}%`;

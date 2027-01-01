@@ -1,11 +1,8 @@
 /** The plates that go with the Heroes' meetings, but the Warrior's, which are the Gate's (`plates.ts`); and Hekate's name. Two for each Hero: where it is found, and what is remembered. */
 import { snake } from './figures';
 import { architect, dreaming, matriarch } from './heroes';
-import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
-import { sigil, stillSigil } from './seal';
-
-/** She says who she is: her sigil. */
-export const herSigil = (): string => plate(cut(rays([240, 300], 96, [214, 220], [470, 300], [3.2, 2])) + placed(block(path(hexagon([0, 0], 104)), 12), [240, 300], 0, 1.96) + placed(sigil(), [240, 300], 0, 1.96));
+import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, path, placed, plate, rays, ribbon, rimmed, stroke, within, wood, type Point } from './line';
+import { stillSigil } from './seal';
 
 /** The snake come in at the foot of a plate, at the left, its head up to whoever is there, with Hekate on it. */
 const visiting = (): string => snake(curve([[250, 640], [204, 602], [140, 614], [92, 598], [66, 562], [74, 530], [90, 512]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, crowned: 0.6 });
@@ -25,18 +22,11 @@ function comb(r: number, whole: (at: Point) => number): string {
 
 /** Galleria: comb gone to silk, and the Architect over the one cell left. */
 export function atWork(): string {
-  const rnd = numbers(59);
   const cell: Point = [240, 462];
-  let silk = '';
-  for (let i = 0; i < 30; i++) {
-    const [a, b]: [Point, Point] = [[rnd(-20, 500), rnd(-10, 90)], [rnd(-20, 500), rnd(60, 330)]];
-    silk += wedge([a, [(a[0] + b[0]) / 2 + rnd(-16, 16), (a[1] + b[1]) / 2 + rnd(20, 60)], b], 1.5);
-  }
   return plate(
-    comb(21, ([x, y]) => (Math.hypot(x - 240, y - 240) < 150 || rnd(0, 1) < 0.3 ? 0 : mix(2.4, 0.5, within(y / 420)))) +
-      cut(silk) +
+    comb(34, ([x, y]) => (y < 320 && Math.abs(x - 240) > 250 - y * 0.4 ? mix(4, 1.6, within(y / 300)) : 0)) +
       block('M240 60C350 60 404 190 420 330C426 420 380 480 240 480C100 480 54 420 60 330C76 190 130 60 240 60Z') +
-      cut(rays(cell, 64, [96, 104], [330, 230], [4.6, 2.8])) +
+      cut(rays(cell, 36, [96, 104], [330, 230], [6.9, 4.2])) +
       block('M240 60C330 60 372 180 384 300C390 400 330 430 240 430C150 430 90 400 96 300C108 180 150 60 240 60Z') +
       architect(cell) +
       visiting(),
@@ -45,19 +35,8 @@ export function atWork(): string {
 
 /** What it built: Hekate's temple, high in the Oak while it lived, and one small sleeper who could see it from the roots. */
 export function theTemple(): string {
-  const rnd = numbers(83);
   const middle: Point = [240, 216];
   const wall = (y: number, s: -1 | 1) => 240 + s * (196 - 30 * Math.sin(y / 130) + within((y - 430) / 170) ** 2 * 60);
-  let bark = '';
-  for (const s of [-1, 1] as const)
-    for (let i = 0; i < 6; i++)
-      for (let y = rnd(-50, 0); y < 560; ) {
-        const to = y + rnd(60, 170);
-        const line: Point[] = [];
-        for (let q = y; q <= to; q += 18) line.push([wall(q, s) + s * (10 + i * 13 + 2 * Math.sin(q / 18 + i)), q]);
-        bark += wedge(line, rnd(2, 4.4));
-        y = to + rnd(6, 20);
-      }
   // Pillars of stacked cells either side, and steps under the great window.
   const pillar = (x: number) => Array.from({ length: 9 }, (_, i) => path(hexagon([x, 176 + i * 25], 14.4))).join('');
   const steps = [0, 1, 2, 3].map((i) => `M${134 - i * 13} ${398 + i * 13}H${346 + i * 13}V${407 + i * 13}H${134 - i * 13}Z`).join('');
@@ -69,9 +48,9 @@ export function theTemple(): string {
     return [240 + mix(56, 18, t) * Math.cos(a), 574 - t * 22 + mix(17, 6, t) * Math.sin(a)];
   });
   return plate(
-    cut(rays(middle, 88, [150, 158], [420, 300], [4.8, 3])) +
-      `<path d="${path([...Array.from({ length: 40 }, (_, i): Point => [wall(i * 16, -1), i * 16]), [-10, 640], [-10, -10]])}${path([...Array.from({ length: 40 }, (_, i): Point => [wall(i * 16, 1), i * 16]), [490, 640], [490, -10]])}" fill="${BLACK}"/>` +
-      cut(bark) +
+    cut(rays(middle, 50, [150, 158], [420, 300], [7.2, 4.5])) +
+      block(path([...Array.from({ length: 40 }, (_, i): Point => [wall(i * 16, -1), i * 16]), [-10, 640], [-10, -10]]) + path([...Array.from({ length: 40 }, (_, i): Point => [wall(i * 16, 1), i * 16]), [490, 640], [490, -10]]), 9) +
+      wood(83, wall, (_, s) => 240 + s * 260, [-10, 610], 2) +
       block(path([[240, 44], [388, 130], [388, 404], [92, 404], [92, 130]]), 10) +
       stroke(path([[240, 48], [384, 132], [384, 392], [96, 392], [96, 132]]), 4) +
       stroke(path([[240, 64], [370, 140]], true) + path([[240, 64], [110, 140]], true), 2) +
@@ -95,7 +74,7 @@ export function lullaby(): string {
       const at: Point = [240 + (i + (j % 2) / 2) * r * Math.sqrt(3), 470 + j * r * 1.5 + 0.00055 * ((i + (j % 2) / 2) * r * Math.sqrt(3)) ** 2];
       cells += block(path(hexagon(at, r)), 2) + cut(path(hexagon(at, r - 2.4))) + fill(path(hexagon([at[0], at[1] + 1.6], r - 8)), BLACK) + stroke(path(hexagon([at[0], at[1] + 5], r - 16).slice(0, 4), true), 1.6);
     }
-  return plate(cut(rays([240, 230], 60, [190, 200], [420, 320], [3.4, 2])) + block('M240 96C340 96 470 260 480 480H0C10 260 140 96 240 96Z') + matriarch() + cells + visiting());
+  return plate(cut(rays([240, 230], 34, [190, 200], [420, 320], [5.1, 3.0])) + block('M240 96C340 96 470 260 480 480H0C10 260 140 96 240 96Z') + matriarch() + cells + visiting());
 }
 
 /** The hollow it wintered in, at a height: how far its edge is from the middle. */
@@ -105,17 +84,7 @@ const knot = (y: number, s: -1 | 1): number => 240 + s * 126 * Math.sin(Math.PI 
 export function theWinter(): string {
   const rnd = numbers(12);
   const middle: Point = [240, 340];
-  const trunk = (y: number, s: -1 | 1) => 240 + s * (204 + 9 * Math.sin(y / 52 + s) + within((y - 440) / 130) ** 2 * 80);
-  let bark = '';
-  for (const s of [-1, 1] as const)
-    for (let i = 0; i < 6; i++)
-      for (let y = rnd(-70, -10); y < 600; ) {
-        const to = y + rnd(60, 170);
-        const line: Point[] = [];
-        for (let q = y; q <= to; q += 16) line.push([mix(knot(within(q, 61, 529), s) + s * 12, trunk(q, s) - s * 5, (i + 0.5) / 6), q]);
-        bark += wedge(line, rnd(2.4, 5));
-        y = to + rnd(6, 22);
-      }
+  const trunk = (y: number, s: -1 | 1) => 240 + s * (176 + 9 * Math.sin(y / 52 + s) + within((y - 440) / 130) ** 2 * 80);
   const heights = Array.from({ length: 80 }, (_, i) => mix(60, 530, i / 79));
   const hollow = path([...heights.map((y): Point => [knot(y, -1), y]), ...heights.map((y): Point => [knot(y, 1), y]).reverse()]);
   // Combs hung side by side from the roof, their edges to us.
@@ -140,16 +109,18 @@ export function theWinter(): string {
     }
   }
   // Snow outside, over the bark, and heaped on the lip of the hollow and round the foot.
-  const flakes = Array.from({ length: 90 }, () => {
+  const flakes = Array.from({ length: 150 }, () => {
     const at: Point = [rnd(4, 476), rnd(4, 526)];
-    const s = rnd(4, 9);
-    if (at[0] > knot(within(at[1], 61, 529), -1) - 14 && at[0] < knot(within(at[1], 61, 529), 1) + 14 && at[1] > 40) return '';
+    const s = rnd(6, 11);
+    // In the night either side, none on the wood.
+    if (Math.abs(at[0] - 240) < trunk(at[1], 1) - 240 + 12) return '';
     return [0, 1, 2].map((i) => path([[at[0] - s * Math.cos((i * Math.PI) / 3 + s), at[1] - s * Math.sin((i * Math.PI) / 3 + s)], [at[0] + s * Math.cos((i * Math.PI) / 3 + s), at[1] + s * Math.sin((i * Math.PI) / 3 + s)]], true)).join('');
   }).join('');
   const lip = 'M90 486C130 470 160 490 200 484C240 474 270 488 300 480C330 472 360 486 390 478V560H90Z';
   const drift = 'M-10 566C40 540 92 562 140 556C190 546 224 566 272 560C326 548 372 562 412 552C446 546 470 552 490 548V620H-10Z';
   return plate(
-    cut(bark) +
+    cut(path([...heights.map((y): Point => [trunk(y * 1.2 - 80, -1), y * 1.2 - 80]), ...heights.map((y): Point => [trunk(y * 1.2 - 80, 1), y * 1.2 - 80]).reverse()])) +
+      wood(12, (y, s) => knot(within(y, 61, 529), s) + s * 12, trunk, [-20, 590], 2) +
       block(hollow, 12) +
       rimmed(hollow, 3) +
       stroke(combs, 2) +

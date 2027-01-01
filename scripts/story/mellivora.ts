@@ -2,7 +2,7 @@
 import { worker } from './creatures';
 import { shed, snake } from './figures';
 import { both, leaf } from './growing';
-import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, type Point } from './line';
+import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, wood, type Point } from './line';
 
 const MASK = 'M-118 -34C-104 -52 -60 -58 0 -58C60 -58 104 -52 118 -34C126 10 104 62 66 96C44 118 26 130 0 130C-26 130 -44 118 -66 96C-104 62 -126 10 -118 -34Z';
 const JAW = 'M-58 92C-46 156 -28 184 0 186C28 184 46 156 58 92C36 122 -36 122 -58 92Z';
@@ -56,16 +56,6 @@ function mellivoraBefore(): string {
   const rip = (y: number, s: -1 | 1): number => 240 + s * (64 + 96 * Math.exp(-(((y - 360) / 120) ** 2)) + 8 * Math.sin(y / 11 + s) + 5 * Math.sin(y / 5));
   const heights = Array.from({ length: 130 }, (_, i) => -10 + i * 5);
   const open = path([...heights.map((y): Point => [rip(y, -1), y]), ...heights.map((y): Point => [rip(y, 1), y]).reverse()]);
-  let bark = '';
-  for (const s of [-1, 1] as const)
-    for (let i = 0; i < 9; i++)
-      for (let y = rnd(-70, 0); y < 620; ) {
-        const to = y + rnd(60, 170);
-        const line: Point[] = [];
-        for (let q = y; q <= to; q += 18) line.push([240 + s * (82 + i * 19 + (82 - i * 8) * Math.exp(-(((q - 360) / 130) ** 2)) + 3 * Math.sin(q / 24 + i)), q]);
-        bark += wedge(line, rnd(3, 6));
-        y = to + rnd(6, 24);
-      }
   let comb = '';
   for (let j = 0; j < 11; j++) for (let i = -5; i <= 5; i++) { const at: Point = [240 + (i + (j % 2) / 2) * 32, 320 + j * 27.7]; comb += block(path(hexagon(at, 17)), 2) + stroke(path(hexagon(at, 14.5)), 3); }
   const honey: Point = [240, 432];
@@ -73,7 +63,7 @@ function mellivoraBefore(): string {
   const chips = Array.from({ length: 15 }, (_, i) => { const s = i % 2 ? 1 : -1; const at: Point = [240 + s * rnd(150, 226), rnd(410, 588)]; const a = rnd(0, 3); return wedge([at, [at[0] + 10 * Math.cos(a), at[1] + 10 * Math.sin(a)], [at[0] + 24 * Math.cos(a + 0.2), at[1] + 24 * Math.sin(a + 0.2)]], 4); }).join('');
   const stinging = ([[92, 92, 30], [150, 38, 62], [330, 34, 118], [398, 96, 152], [64, 176, 6], [424, 184, 176], [240, 22, 92]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 0.86)).join('');
   return plate(
-    cut(bark) +
+    wood(33, (y, s) => 240 + s * (82 + 82 * Math.exp(-(((y - 360) / 130) ** 2))), (_, s) => 240 + s * 260, [-10, 610], 4, true) +
       block(open, 10) +
       rimmed(open, 3.4) +
       clipped('torn', open, comb) +
@@ -143,7 +133,7 @@ function mellivoraAfter(): string {
   const over = clipped('over', behind, block(trunk.outline, 9) + rimmed(trunk.outline, 5) + block(trunk.outline) + cut(grain.at(-1)!));
   return plate(
     cut(stars) +
-      cut(rays(light, 48, [58, 62], [108, 82], [2.6, 1.6])) +
+      cut(rays(light, 28, [58, 62], [108, 82], [3.9, 2.4])) +
       cut(path(hexagon(light, 50))) +
       fill(path(hexagon(light, 45)), BLACK) +
       fill(path(hexagon(light, 41)), HONEY) +

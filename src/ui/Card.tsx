@@ -9,9 +9,10 @@
  * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
-import { atTheEnd, breatherRate, cardShown, fallen, queenWaits, shellById, swarmsTo, within, type CardId, type GameState } from '../engine/engine';
+import { atTheEnd, breatherRate, cardShown, fallen, leadsNext, newcomer, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type HeroId } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { JellyAmount } from './goodsArt';
+import { HERO_NAMES } from './heroWords';
 import { phone } from './phone';
 import { word } from './words';
 
@@ -144,7 +145,8 @@ export function Card({ state: s, card, beside = false }: { state: GameState; car
 /**
  * What to do next, at the head of the crossroads, a thing at a time: first the
  * Queen, while nothing has been given and there is enough for a power,
- * with the way to the powers in the card; then what the page is for, until the first swarm.
+ * with the way to the powers in the card; then what the page is for, until the first swarm,
+ * and after it a Hero just met who may lead the next hive, until one is chosen or the hive swarms.
  * At the other end, that the hollows stop there for now.
  */
 export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQueen: () => void }) {
@@ -152,12 +154,26 @@ export function CrossroadsCard({ state: s, onQueen }: { state: GameState; onQuee
   const card = cardShown(s);
   const waits = queenWaits(s);
   if ((card === 'swarm' || card === 'queen') && waits > 0) return <QueenCard state={s} waits={waits} onQueen={onQueen} />;
+  const met = fallen(s) ? newcomer(s) : null;
+  if (met !== null) return <NewcomerCard state={s} met={met} />;
   if (card !== 'swarm') return null;
   return (
     <aside class="crossroads-card" aria-label="What to do next" data-card="crossroads">
       <h2>Plan your next hive</h2>
       <p>
         Every new hive is planned here. Pick the <b>Hero</b> who leads it, and open <b>The Oak</b> to choose its hollow. When you’re ready, press <b>Swarm</b>.{!phone.value && ' The signpost over the map brings you back here at any time.'}
+      </p>
+    </aside>
+  );
+}
+
+function NewcomerCard({ state: s, met }: { state: GameState; met: HeroId }) {
+  const leads = leadsNext(s);
+  return (
+    <aside class="crossroads-card" aria-label="What to do next" data-card="hero">
+      <h2>Choose who leads your next hive</h2>
+      <p>
+        The <b>{HERO_NAMES[met]}</b> can lead one now. Pick it under <b>Hero</b>{leads !== null && `, or keep the ${HERO_NAMES[leads.id]}`}, before you swarm.
       </p>
     </aside>
   );

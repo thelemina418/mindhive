@@ -2,7 +2,7 @@
 import { worker } from './creatures';
 import { flying, shed, snake } from './figures';
 import { both } from './growing';
-import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, numbers, path, placed, plate, rays, rimmed, stroke, wedge, within, type Point } from './line';
+import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, path, placed, plate, rays, rimmed, stroke, wedge, within, wood, type Point } from './line';
 
 /** The skull it wears, 80 across. */
 const skull = (): string => {
@@ -44,36 +44,18 @@ const CELL: Point = [240, 112];
 
 const edge = (y: number, s: -1 | 1): number => 240 + s * (150 * Math.sin(Math.PI * within(0.14 + (0.6 * (y + 10)) / 500, 0, 0.72)) ** 0.7 + 5 * Math.sin(y / 34 + s));
 
-/** The door of the hive: a split in the trunk, comb on either hand, and at the end of it the honey. */
-function theDoor(wide: number): string {
-  const rnd = numbers(37);
+/** The door of the hive: a split in the trunk, and at the end of it the honey, whose light reaches `far`. */
+function theDoor(far: number): string {
   const heights = Array.from({ length: 80 }, (_, i) => -10 + i * 8);
   const open = path([...heights.map((y): Point => [edge(y, -1), y]), ...heights.map((y): Point => [edge(y, 1), y]).reverse()]);
-  let bark = '';
-  for (const s of [-1, 1] as const)
-    for (let i = 0; i < 6; i++)
-      for (let y = rnd(-60, 0); y < 620; ) {
-        const to = y + rnd(60, 180);
-        const line: Point[] = [];
-        for (let q = y; q <= to; q += 18) line.push([edge(within(q, -10, 620), s) + s * (15 + i * 16 + 3 * Math.sin(q / 24 + i)), q]);
-        bark += wedge(line, rnd(2.6, 5.6));
-        y = to + rnd(6, 24);
-      }
-  let comb = '';
-  for (let j = 0; j < 22; j++)
-    for (let i = -7; i <= 7; i++) {
-      const at: Point = [240 + (i + (j % 2) / 2) * 31, j * 27];
-      const in_ = Math.min(at[0] - edge(at[1], -1), edge(at[1], 1) - at[0]);
-      if (in_ > 14 && Math.abs(at[0] - 240) > wide) comb += path(hexagon(at, 15));
-    }
-  return cut(bark) + block(open, 10) + rimmed(open, 3) + clipped('hive', open, stroke(comb, 2.4) + cut(rays(CELL, 60, [58, 62], [420, 230], [4.4, 2.6]))) + block(path(hexagon(CELL, 46)), 6) + cut(path(hexagon(CELL, 44))) + fill(path(hexagon(CELL, 37)), BLACK) + fill(path(hexagon(CELL, 32)), HONEY);
+  return wood(37, (y, s) => edge(within(y, -10, 620), s), (_, s) => 240 + s * 260) + block(open, 10) + rimmed(open, 3) + clipped('hive', open, cut(rays(CELL, 30, [58, 62], [far, far * 0.6], [6.6, 3.9]))) + block(path(hexagon(CELL, 46)), 6) + cut(path(hexagon(CELL, 44))) + fill(path(hexagon(CELL, 37)), BLACK) + fill(path(hexagon(CELL, 32)), HONEY);
 }
 
 /** Let in: the guards stand aside for it, and look the other way. */
 function acherontiaBefore(): string {
-  const guards = ([[142, 92, 206], [130, 144, 192], [126, 198, 180]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 0.98) + placed(worker(), [480 - x, y], 180 - turn, 0.98)).join('');
+  const guards = ([[172, 74, 206], [156, 128, 192], [146, 184, 180]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 0.98) + placed(worker(), [480 - x, y], 180 - turn, 0.98)).join('');
   return plate(
-    theDoor(96) +
+    theDoor(250) +
       guards +
       placed(moth(), [240, 352], 0, 1.06) +
       snake(curve([[280, 640], [234, 604], [170, 616], [112, 600], [86, 564], [94, 532], [110, 514]]), { widest: 16, neck: 12, step: 14, rim: 7, head: 1.16, turn: -30, crowned: 0.6, skin: 0.76 }),
@@ -82,9 +64,9 @@ function acherontiaBefore(): string {
 
 /** Freed: what it wore lies on the floor, the guards look at whoever comes in, and the snake has something to say. */
 function acherontiaAfter(): string {
-  const guards = ([[134, 74, 18], [118, 130, 6], [122, 188, -10]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 1.05) + placed(worker(), [480 - x, y], 180 - turn, 1.05)).join('');
+  const guards = ([[168, 66, 18], [152, 122, 6], [146, 180, -10]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 1.05) + placed(worker(), [480 - x, y], 180 - turn, 1.05)).join('');
   return plate(
-    theDoor(110) +
+    theDoor(330) +
       guards +
       placed(cloak() + placed(skull(), [0, -30], 0, 0.98), [356, 528], 14, [0.62, 0.5]) +
       shed(curve([[-10, 590], [60, 572], [130, 588], [200, 570]]), 13) +

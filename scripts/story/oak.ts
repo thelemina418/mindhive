@@ -1,53 +1,39 @@
 /** The Oak as its sheet draws it (#534): the trunk, its hollows left dark for the screen to fill, and the snake as far up it as it has climbed, one drawing for each hollow freed. */
-import { DOOR, doorway, HOLLOW, PLACES, SPAN } from '../../src/ui/oakPlaces';
+import { doorway, HOLLOW, PLACES, SPAN } from '../../src/ui/oakPlaces';
 import { snake, type Shape } from './figures';
 import { leaf } from './growing';
-import { BLACK, block, curve, cut, hexagon, mix, numbers, path, placed, rimmed, wedge, within, type Point } from './line';
+import { BLACK, block, curve, cut, hexagon, mix, path, placed, wedge, within, type Point } from './line';
 
 const [LEFT, TOP, WIDE, HIGH] = SPAN;
 const sheet = (drawn: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SPAN.join(' ')}" width="${WIDE}" height="${HIGH}">${drawn}</svg>\n`;
 const FOOT = TOP + HIGH;
 
-/** The trunk's grain, long cuts that part round each hollow, and spread at the roots and the crown. */
-function grain(): string {
-  const rnd = numbers(11);
-  const parts = HOLLOW + 5;
-  let d = '';
-  for (let x = 64; x <= 416; x += 12.5)
-    for (let y = rnd(TOP - 60, TOP); y < FOOT; ) {
-      const to = y + rnd(70, 190);
-      const line: Point[] = [];
-      for (let q = y; q <= to; q += 9) {
-        const spread = 1 + 0.55 * Math.max(0, (q - 520) / 120) ** 2 + 0.42 * Math.max(0, (80 - q) / 150) ** 2;
-        let u = 240 + (x - 240) * 0.86 * spread;
-        for (const [cx, cy] of Object.values(PLACES)) {
-          const room = parts ** 2 - (q - cy) ** 2;
-          const off = u - cx;
-          if (room > 0 && Math.abs(off) < 95) u = cx + (Math.sign(off) || 1) * Math.sqrt(off ** 2 + room * (1 - Math.abs(off) / 95));
-        }
-        // And round the door, as roots do.
-        const wide = (DOOR.half + 9) * within((q - DOOR.top + 14) / 46) ** 0.6;
-        const off = u - DOOR.x;
-        if (wide > 0 && Math.abs(off) < 130) u = DOOR.x + (Math.sign(off) || 1) * (wide + Math.abs(off) * (1 - wide / 130));
-        line.push([u, q]);
-      }
-      d += wedge(line, rnd(2, 4));
-      y = to + rnd(6, 20);
-    }
-  return cut(d);
-}
+/** The trunk's edge at a height: a little waist, wide where it roots and where it forks. */
+const edge = (y: number): number => 168 + 7 * Math.sin(y / 74) + 120 * within((y - 520) / 150) ** 1.7 + 90 * within((40 - y) / 130) ** 1.6;
+/** Its grain, a few long cuts, where no hollow stands. */
+const GRAIN: readonly (readonly Point[])[] = [
+  [[88, 372], [94, 470], [72, 560], [22, 640]],
+  [[132, 470], [140, 540], [112, 610], [76, 668]],
+  [[178, 520], [180, 580], [158, 668]],
+  [[98, 20], [84, 64], [90, 104]],
+  [[240, -96], [234, -50], [242, 6]],
+  [[170, -96], [178, -30], [164, 44]],
+];
+const LEAVES = [[40, 96, -96, 1], [30, 168, -120, 0.9], [30, 20, -60, 1]] as const;
+const flipped = (drawn: string): string => `<g>${drawn}</g><g transform="matrix(-1 0 0 1 480 0)">${drawn}</g>`;
 
-const LEAVES = [[44, 62, -60, 0.95], [26, 126, -100, 0.85], [52, -4, -34, 0.95], [104, -34, -14, 0.85], [436, 62, 60, 0.95], [454, 126, 100, 0.85], [428, -4, 34, 0.95], [376, -34, 14, 0.85]] as const;
-
-export const trunk = (): string =>
-  sheet(
+/** The trunk light and whole against the night, its hollows dark in it. */
+export const trunk = (): string => {
+  const heights = Array.from({ length: 77 }, (_, i) => TOP - 5 + i * 10);
+  const shape = path([...heights.map((y): Point => [240 - edge(y), y]), ...heights.map((y): Point => [240 + edge(y), y]).reverse()]);
+  return sheet(
     `<path d="M${LEFT} ${TOP}H${LEFT + WIDE}V${FOOT}H${LEFT}Z" fill="${BLACK}"/>` +
-      grain() +
-      LEAVES.map(([x, y, turn, size]) => placed(leaf(), [x, y], turn, size)).join('') +
-      block(Object.values(PLACES).map((p) => path(hexagon(p, HOLLOW, 0))).join(''), 4) +
-      block(doorway(8)) +
-      rimmed(doorway(), 4),
+      cut(shape) +
+      flipped(block(GRAIN.map((g) => wedge(g, 4.2)).join('')) + LEAVES.map(([x, y, turn, size]) => placed(leaf(), [x, y], turn, size)).join('')) +
+      block(Object.values(PLACES).map((p) => path(hexagon(p, HOLLOW, 0))).join(''), 5) +
+      block(doorway(3)),
   );
+};
 
 /** Its way up, between the hollows and never over one, crossing the trunk from side to side; how far along it the snake has come by each stage is where it leaves it. */
 const WAY: readonly Point[] = [

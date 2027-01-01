@@ -2,7 +2,7 @@
 import { worker } from './creatures';
 import { shed, snake } from './figures';
 import { bloom, both } from './growing';
-import { BLACK, block, clipped, curve, cut, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, type Point } from './line';
+import { BLACK, block, clipped, curve, cut, hexagon, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, type Point } from './line';
 
 const FACE = 'M0 -82C52 -84 100 -60 104 -14C104 22 66 50 40 78C28 92 12 98 0 98C-12 98 -28 92 -40 78C-66 50 -104 22 -104 -14C-100 -60 -52 -84 0 -82Z';
 const EYE = 'M58 -66C92 -58 106 -24 92 8C84 26 68 34 60 26C46 10 38 -44 58 -66Z';
@@ -39,14 +39,12 @@ const larva = (): string => {
   return block(r.outline, 5) + cut(r.outline) + stroke([0.18, 0.34, 0.5, 0.66, 0.82].map((k) => path([r.at(r.length * k, -0.9), r.at(r.length * k, 0.9)], true)).join(''), 1.7, BLACK);
 };
 
-/** Ground, cut in short strokes. */
+/** Ground, with a pebble here and there. */
 function earth(seed: number, top: (x: number) => number): string {
   const rnd = numbers(seed);
-  return cut(Array.from({ length: 560 }, () => {
-    const at: Point = [rnd(-6, 486), rnd(400, 606)];
-    const turn = rnd(-0.5, 0.5);
-    const long = rnd(7, 17);
-    return at[1] < top(at[0]) + 8 ? '' : wedge([at, [at[0] + long * 0.5, at[1] + turn * 4], [at[0] + long, at[1] + turn * 9]], 1.7);
+  return cut(Array.from({ length: 44 }, () => {
+    const at: Point = [rnd(4, 476), rnd(430, 600)];
+    return at[1] < top(at[0]) + 16 ? '' : path(hexagon(at, rnd(2, 5), rnd(0, 1)).map(([x, y]) => [x, at[1] + (y - at[1]) * 0.6]));
   }).join(''));
 }
 
@@ -66,7 +64,7 @@ function philanthusBefore(): string {
   const burrow = [shaft, ...ways, ...ROOMS.map((r) => room(r, 0))];
   const dug = (width: number, colour: string) => burrow.map((d) => `<path d="${d}" fill="${colour}" stroke="${colour}" stroke-width="${width}" stroke-linejoin="round"/>`).join('');
   return plate(
-    cut(rays([240, 176], 68, [170, 178], [520, 330], [5, 3])) +
+    cut(rays([240, 176], 38, [170, 178], [520, 330], [7.5, 4.5])) +
       block(path([...ground, [490, 620], [-10, 620]]), 8) +
       stroke(path(ground, true), 3.4) +
       earth(23, top) +
@@ -108,7 +106,7 @@ function philanthusAfter(): string {
   const holes = doors.map((x) => `M${x - 24} ${top(x) + 5}a24 9 0 1 0 48 0a24 9 0 1 0 -48 0Z`).join('');
   const rising = ([[86, 494, -92, 1.15], [70, 436, -104, 1.1], [48, 378, -112, 1], [92, 330, -78, 0.95], [40, 276, -98, 0.9], [84, 222, -70, 0.82], [40, 160, -84, 0.76], [80, 106, -58, 0.68], [58, 56, -50, 0.62], [330, 494, -98, 1.1], [446, 344, -70, 0.88], [420, 60, -30, 0.62], [446, 128, -76, 0.7], [444, 222, -84, 0.74]] as const).map(([x, y, turn, s]) => placed(worker(), [x, y], turn, s)).join('');
   return plate(
-    cut(rays([236, 214], 64, [150, 158], [540, 340], [6, 3.2])) +
+    cut(rays([236, 214], 36, [150, 158], [540, 340], [9.0, 4.8])) +
       block(path([...ground, [490, 620], [-10, 620]]), 8) +
       stroke(path(ground, true), 3.4) +
       earth(71, top) +

@@ -1,5 +1,5 @@
 /** The hollows past the Gate (#347): each one scene, before it is freed and after. */
-import { coiled, face, hekate, shed, snake, wings } from './figures';
+import { shed, snake } from './figures';
 import { BLACK, block, clipped, curve, cut, fill, hexagon, HONEY, mix, numbers, PAPER, path, placed, plate, rays, ribbon, rimmed, stroke, wedge, within, type Point } from './line';
 
 const both = (d: string): string => `<g>${d}</g><g transform="scale(-1 1)">${d}</g>`;
@@ -31,12 +31,12 @@ const MOTH = 'M0 -9L3 -4L20 -12L17 6L5 4L3 14L0 18L-3 14L-5 4L-17 6L-20 -12L-3 -
 /** The wall of comb Galleria is in: each cell's lines thinner to the hole, and gone where it has eaten. */
 function wall(hole: (at: Point) => number): string {
   let d = '';
-  const r = 27;
+  const r = 36;
   for (let j = 0; j * r * 1.5 < 640; j++)
     for (let i = -1; i * r * Math.sqrt(3) < 520; i++) {
       const at: Point = [(i + (j % 2) / 2) * r * Math.sqrt(3), j * r * 1.5];
       const whole = hole(at);
-      if (whole > 0) d += stroke(path(hexagon(at, r - 3.4)), Math.round(mix(1, 5, within(whole)) * 10) / 10);
+      if (whole > 0) d += stroke(path(hexagon(at, r - 3.4)), Math.round(mix(2, 5.5, within(whole)) * 10) / 10);
     }
   return d;
 }
@@ -44,33 +44,19 @@ function wall(hole: (at: Point) => number): string {
 const MIDDLE: Point = [240, 270];
 const eaten = ([x, y]: Point): number => (Math.hypot((x - MIDDLE[0]) * 1.12, y - MIDDLE[1]) - 176 - 20 * Math.sin(x / 23 + y / 31)) / 110;
 
-/** Silk across a hole: threads from edge to edge of it. */
-function silk(rnd: (a: number, b: number) => number, count: number, from: number, to: number): string {
-  let d = '';
-  for (let i = 0; i < count; i++) {
-    const a = rnd(0, Math.PI * 2);
-    const b = a + rnd(0.5, 1.5);
-    const at = (turn: number, r: number): Point => [MIDDLE[0] + r * Math.cos(turn), MIDDLE[1] + r * 1.05 * Math.sin(turn)];
-    d += wedge([at(a, rnd(from, to)), at((a + b) / 2, rnd(from * 0.86, from)), at(b, rnd(from, to))], rnd(1, 2));
-  }
-  return cut(d);
-}
-
 /** Galleria, eating: it comes up its tunnel through the comb with a cell of honey in its jaws, and others of it look out all round. */
 function galleriaBefore(): string {
-  const rnd = numbers(19);
   // Its body behind it, ring within ring down the tunnel.
   let rings = '';
   for (let i = 6; i >= 1; i--) {
     const k = i / 6;
     const [x, y, r] = [240 + 74 * k ** 1.5, 262 - 118 * k, mix(128, 62, k)];
     const ring = `M${x - r} ${y}a${r} ${r * 0.92} 0 1 0 ${2 * r} 0a${r} ${r * 0.92} 0 1 0 ${-2 * r} 0Z`;
-    rings += block(ring, 12) + cut(ring) + fill(Array.from({ length: 22 }, (_, n) => { const a = Math.PI * (1 + (n + 0.5) / 22); return wedge([[x + r * 0.97 * Math.cos(a), y + r * 0.9 * Math.sin(a)], [x + r * 0.9 * Math.cos(a), y + r * 0.83 * Math.sin(a)], [x + r * 0.8 * Math.cos(a), y + r * 0.74 * Math.sin(a)]], 2.6); }).join(''), BLACK);
+    rings += block(ring, 12) + cut(ring) + fill(Array.from({ length: 11 }, (_, n) => { const a = Math.PI * (1 + (n + 0.5) / 11); return wedge([[x + r * 0.97 * Math.cos(a), y + r * 0.9 * Math.sin(a)], [x + r * 0.9 * Math.cos(a), y + r * 0.83 * Math.sin(a)], [x + r * 0.8 * Math.cos(a), y + r * 0.74 * Math.sin(a)]], 4); }).join(''), BLACK);
   }
-  const others = ([[62, 92, 0.2], [418, 82, 0.17], [436, 330, 0.21], [30, 326, 0.17], [398, 520, 0.2], [270, 556, 0.16]] as const).map(([x, y, s]) => `<circle cx="${x}" cy="${y}" r="${s * 148}" fill="${BLACK}"/>` + placed(young(), [x, y], (x - 240) / 14, s)).join('');
+  const others = ([[62, 84, 0.24], [428, 396, 0.25], [330, 548, 0.22]] as const).map(([x, y, s]) => `<circle cx="${x}" cy="${y}" r="${s * 148}" fill="${BLACK}"/>` + placed(young(), [x, y], (x - 240) / 14, s)).join('');
   return plate(
     wall(eaten) +
-      silk(rnd, 46, 168, 250) +
       rings +
       placed(young(true), [240, 282], 0, 1.14) +
       others +
@@ -84,10 +70,10 @@ function galleriaAfter(): string {
   const slit = (y: number, s: -1 | 1) => 240 + s * (8 + 104 * Math.sin(Math.PI * within((y - 40) / 500)) ** 0.8);
   let folds = '';
   for (const s of [-1, 1] as const)
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 5; i++) {
       const line: Point[] = [];
-      for (let y = 30; y <= 540; y += 24) line.push([slit(y, s) + s * (6 + i * (4 + 11 * Math.sin(Math.PI * within((y - 20) / 530)))), y + rnd(-2, 2)]);
-      folds += wedge(line, mix(5.4, 2, i / 8));
+      for (let y = 30; y <= 540; y += 24) line.push([slit(y, s) + s * (9 + i * (8 + 20 * Math.sin(Math.PI * within((y - 20) / 530)))), y + rnd(-2, 2)]);
+      folds += wedge(line, mix(9, 4, i / 4));
     }
   const heights = Array.from({ length: 60 }, (_, i) => mix(40, 540, i / 59));
   const open = path([...heights.map((y): Point => [slit(y, -1), y]), ...heights.map((y): Point => [slit(y, 1), y]).reverse()]);
@@ -101,8 +87,8 @@ function galleriaAfter(): string {
     const k = (288 - y) / 284;
     const wide = mix(26, 236, k ** 1.5);
     const at: Point = [240 + 14 * Math.sin(k * 7) + rnd(-wide, wide), y];
-    const size = mix(0.9, 0.5, k) * rnd(0.8, 1.15);
-    if (flown.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < 24 + 14 * k)) continue;
+    const size = mix(1.25, 0.9, k) * rnd(0.85, 1.15);
+    if (flown.some((o) => Math.hypot(o[0] - at[0], o[1] - at[1]) < 38 + 16 * k)) continue;
     flown.push(at);
     moths += placed(block(MOTH, 7) + cut(MOTH) + stroke('M0 -6V14', 2, BLACK), at, (at[0] - 240) / 6 + rnd(-18, 18), size);
   }
@@ -111,7 +97,7 @@ function galleriaAfter(): string {
       block(open, 60) +
       cut(folds) +
       block(open, 6) +
-      clipped('slit', open, cut(rays(honey, 54, [104, 110], [330, 220], [4.6, 2.8]))) +
+      clipped('slit', open, cut(rays(honey, 30, [104, 110], [330, 220], [6.9, 4.2]))) +
       cells.map((c) => block(path(hexagon(c, 33)), 3) + cut(path(hexagon(c, 30.5))) + fill(path(hexagon(c, 25)), HONEY)).join('') +
       moths +
       shed(curve([[196, 588], [250, 566], [306, 584], [364, 562], [424, 578], [474, 560]]), 14) +
@@ -119,15 +105,17 @@ function galleriaAfter(): string {
   );
 }
 
-/** One of Braula's legs from the body to its claw, a comb of teeth. */
-function clasp(line: readonly Point[], wide: number): string {
-  const spine = curve(line, 14);
-  const r = ribbon(spine, (t) => mix(wide, wide * 0.5, t) * (1 + 0.16 * Math.sin(t * Math.PI * 6)));
-  const [end, before] = [line.at(-1)!, spine.at(-6)!];
+/** One of Braula's legs from the body to its foot: a louse's, thin past its knee, a few bristles on it and a hook at the end. */
+function leg(line: readonly Point[], wide: number): string {
+  // Straight from knee to knee.
+  const part = (a: Point, b: Point, t: number): Point => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+  const spine = curve(line.flatMap((p, i) => (i === 0 || i === line.length - 1 ? [p] : [part(line[i - 1]!, p, 0.82), part(p, line[i + 1]!, 0.18)])), 10);
+  const r = ribbon(spine, (t) => mix(wide, wide * 0.34, t ** 0.8));
+  const [end, before] = [line.at(-1)!, spine.at(-5)!];
   const way = (Math.atan2(end[1] - before[1], end[0] - before[0]) * 180) / Math.PI;
-  const teeth = Array.from({ length: 7 }, (_, i) => path([[-2, -21 + i * 6], [22 - Math.abs(i - 3) * 1.6, -18.6 + i * 6], [-2, -16 + i * 6]])).join('');
-  const claw = placed(block(`M-8 -22H2V22H-8Z${teeth}`, 8) + cut(`M-8 -22H2V22H-8Z${teeth}`), end, way, wide / 13);
-  return rimmed(r.outline, 6) + block(r.outline, 1.5) + claw;
+  const bristles = [0.3, 0.45, 0.6, 0.75].map((t) => wedge([r.at(t * r.length, -1), r.at((t + 0.03) * r.length, -1.9), r.at((t + 0.07) * r.length, -2.5)], 2.2)).join('');
+  const HOOK = wedge([[-8, 0], [12, -2], [22, 10], [16, 24]], 5);
+  return placed(block(HOOK, 7) + cut(HOOK), end, way) + block(bristles, 6) + cut(bristles) + rimmed(r.outline, 5) + block(r.outline, 1.5);
 }
 
 /** Braula, face on at the origin and 240 across: all hunched back and bristles, no wings and no waist, its head small and low, near blind, and what it feeds with let down. */
@@ -158,38 +146,45 @@ function louse(): string {
     rimmed(HEAD, 6) +
     both(
       // Two pale slits, which see nothing, and the pits its feelers are sunk in.
-      cut('M30 18C40 12 50 18 52 28C44 32 34 30 30 18Z') + `<circle cx="17" cy="38" r="7.5" fill="none" stroke="${PAPER}" stroke-width="3"/>` + stroke('M20 42L30 56', 3) + cut(wedge([[12, -8], [30, -6], [46, 6]], 2.6) + wedge([[56, 44], [46, 60], [28, 72]], 2.6)),
+      cut('M30 18C40 12 50 18 52 28C44 32 34 30 30 18Z') + `<circle cx="17" cy="38" r="7.5" fill="none" stroke="${PAPER}" stroke-width="3"/>` + cut(wedge([[12, -8], [30, -6], [46, 6]], 2.6) + wedge([[56, 44], [46, 60], [28, 72]], 2.6)),
     ) +
-    cut('M-13 62Q0 56 13 62L7 92H-7Z') +
-    stroke('M0 66V90', 2.6, BLACK)
+    // What it bites with, folded.
+    cut('M-12 64Q0 58 12 64L4 84H-4Z') +
+    stroke('M0 66V86', 2.4, BLACK)
   );
 }
 
 /** A cell of honey, as the map has it. */
 const honeyed = (at: Point, r: number): string => block(path(hexagon(at, r)), 10) + fill(path(hexagon(at, r)), HONEY);
 
-/** Braula, as large as it feels: sat where Hekate should be, all its legs round the snake, eating what the snake was given. */
+/** The snake in Braula's plates, in profile, coming up from the left with its chin over the honey. */
+const NECK = curve([[470, 566], [380, 590], [270, 574], [160, 586], [84, 548], [66, 470], [102, 404], [170, 378], [226, 372]], 18);
+const fed = (as: 'asleep' | undefined, crowned?: number): string => snake(NECK, { widest: 32, neck: 27, full: 0.55, step: 24, rim: 8, head: 2.5, turn: 4, skin: as ? 0.64 : 0.72, ...(as ? { as } : {}), ...(crowned === undefined ? {} : { crowned }) });
+const LIPS: Point = [388, 404];
+
+/** Braula, as large as it feels: sat on the snake's brow where Hekate should be, its legs round it, one of them on the honey the snake was given. */
 function braulaBefore(): string {
-  const sides = (d: string) => `<g>${d}</g><g transform="matrix(-1 0 0 1 480 0)">${d}</g>`;
   return plate(
-    cut(rays([240, 200], 72, [196, 214], [480, 340], [5.4, 3])) +
-      `<circle cx="240" cy="180" r="186" fill="${BLACK}"/>` +
-      sides(clasp([[306, 170], [404, 176], [452, 300], [404, 420]], 15)) +
-      sides(clasp([[300, 200], [380, 224], [408, 330], [348, 440]], 14)) +
-      coiled(0.64) +
-      face('heavy') +
-      placed(louse(), [240, 190], 0, 1.3) +
-      sides(clasp([[330, 236], [366, 282], [346, 338], [302, 356]], 11)) +
-      // What it feeds with, down to the honey at the snake's lips.
-      stroke('M240 306C245 330 236 350 240 376', 16, BLACK) +
-      stroke('M240 306C245 330 236 350 240 376', 7) +
-      honeyed([240, 398], 21),
+    cut(rays([224, 200], 40, [190, 204], [520, 350], [7.5, 4.6])) +
+      leg([[150, 262], [84, 290], [74, 350], [112, 396]], 15) +
+      fed('asleep') +
+      leg([[104, 210], [40, 262], [34, 360], [58, 440]], 16) +
+      leg([[170, 272], [140, 306], [150, 350], [186, 384]], 14) +
+      honeyed(LIPS, 26) +
+      leg([[326, 214], [420, 244], [446, 320], [412, 392]], 16) +
+      placed(louse(), [226, 196], 0, 1.24),
   );
 }
 
-/** Freed: the snake with the honey its own, Hekate back on its brow, and Braula at its true size on the old skin. */
+/** Freed: the honey its own, Hekate back on its brow, and Braula at its true size, going about its business on the old skin. */
 function braulaAfter(): string {
-  return plate(cut(rays([240, 200], 72, [168, 186], [480, 340], [5.4, 3])) + placed(coiled(0.72), [0, -26]) + placed(placed(wings() + face('open') + hekate('freed'), [0, 0]), [0, -26]) + honeyed([240, 384], 21) + shed(curve([[-10, 590], [60, 566], [140, 584], [220, 566], [300, 584], [380, 564], [490, 586]]), 17) + placed(louse() + both(stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 18, BLACK) + stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 9)), [392, 540], 4, 0.2));
+  return plate(
+    cut(rays([224, 200], 40, [176, 190], [520, 350], [7.5, 4.6])) +
+      fed(undefined, 0.66) +
+      honeyed(LIPS, 26) +
+      shed(curve([[240, 500], [300, 482], [360, 502], [420, 484], [486, 500]]), 15) +
+      placed(louse() + both(stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 18, BLACK) + stroke('M80 40L128 66M60 56L92 96M30 66L44 108', 9)), [352, 462], 4, 0.22),
+  );
 }
 
 export const HOLLOWS: Readonly<Record<string, () => string>> = { 'galleria-before': galleriaBefore, 'galleria-after': galleriaAfter, 'braula-before': braulaBefore, 'braula-after': braulaAfter };

@@ -37,24 +37,13 @@ function roots(): string {
       const r = ribbon(line, (t) => half * (1 - 0.35 * t));
       d += block(r.outline, 7) + `<path d="${r.outline}" fill="none" stroke="${PAPER}" stroke-width="2.4"/>`;
       let grain = '';
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 3; i++) {
         const [a, across] = [rnd(0.02, 0.8) * r.length, rnd(-0.6, 0.6)];
         grain += wedge([r.at(a, across), r.at(a + 26, across + 0.08), r.at(Math.min(r.length, a + rnd(40, 80)), across)], 1.8);
       }
       d += cut(grain);
     }
   return d;
-}
-
-/** The floor, laid in cells and seen from low, lit from the hearth. */
-function floor(y: number): string {
-  let d = '';
-  for (let row = 0; row < 8; row++)
-    for (let c = -8; c <= 8; c++) {
-      const cell = hexagon([(c + (row % 2) / 2) * Math.sqrt(3), row * 1.5], 0.92).map(([x, z]): Point => [240 + x * (21 + z * 2.6), y + (z + 1) * 7.4 + z * z * 0.62]);
-      if (cell.every((p) => p[1] > y)) d += path(cell);
-    }
-  return stroke(d, 1.8);
 }
 
 export function theCrossroads(): string {
@@ -64,10 +53,9 @@ export function theCrossroads(): string {
   return plate(
     roots() +
       ([[38, 384, 0.86], [109, 374, 0.82], [177, 367, 0.76], [303, 367, 0.76], [371, 374, 0.82], [442, 384, 0.86]] as const).map(([x, y, s], i) => door(i, [x, y], s)).join('') +
-      floor(392) +
       placed(placed(wings() + hekate('hall'), [-240, -200]), [240, 158], 0, 1.03) +
       `<ellipse cx="${hx}" cy="${hy + 10}" rx="112" ry="70" fill="${BLACK}"/>` +
-      cut(rays([hx, hy], 44, [58, 62], [104, 84], [3.4, 2.2])) +
+      cut(rays([hx, hy], 28, [58, 62], [104, 84], [5.1, 3.3])) +
       block(lit(52), 8) + cut(lit(52)) + fill(lit(45), BLACK) + fill(lit(39), HONEY) +
       facing(owl(), [371, 277], 0.54) +
       facing(hound(), [80, 510], 0.98) +

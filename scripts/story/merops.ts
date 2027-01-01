@@ -65,7 +65,7 @@ function meropsBefore(): string {
   // Wings, all that comes down of the others.
   const down = ([[106, 262, 20], [148, 318, -40], [72, 336, 70], [120, 380, 10], [38, 292, -20]] as const).map(([x, y, turn]) => placed(cut('M0 0C4 -14 14 -22 22 -18C22 -8 12 0 0 0Z') + stroke('M2 -2L17 -14', 1.4, BLACK), [x, y], turn, 1.05)).join('');
   return plate(
-    cut(rays(eye, 80, [150, 158], [560, 380], [6, 3.4])) +
+    cut(rays(eye, 44, [150, 158], [560, 380], [9.0, 5.1])) +
       block('M112 60C180 20 300 30 330 130C420 220 470 420 480 520H330C240 470 170 420 150 300C146 260 60 260 20 220C10 160 60 90 112 60Z') +
       block('M120 462H490V620H120Z') +
       leaves +
@@ -98,7 +98,7 @@ function meropsAfter(): string {
   const bees = ([[126, 96, -30], [330, 70, -150], [70, 196, 14], [404, 236, 200], [212, 40, -80]] as const).map(([x, y, turn]) => placed(worker(), [x, y], turn, 0.72)).join('');
   const sun: Point = [240, 170];
   return plate(
-    cut(rays(sun, 72, [128, 134], [520, 330], [4.6, 2.6])) +
+    cut(rays(sun, 40, [128, 134], [520, 330], [6.9, 3.9])) +
       block('M-10 540C60 470 80 460 120 450C180 400 330 400 380 470C420 480 460 470 490 460V620H-10Z', 4) +
       block(fallen, 6) + cut(fallen) +
       bloom([[204, 520], [196, 420], [172, 330], [184, 250]], 44, 12) +

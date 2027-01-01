@@ -111,6 +111,14 @@ export function leadsNext(state: Pick<GameState, 'hero' | 'heroes' | 'second'>):
   return next === null ? null : { id: next.id, slots: asGrown(state.heroes.trees[next.id], next.id, next.slots) };
 }
 
+/** The Hero the last hollow freed brought, where it may lead the next hive and isn't going to: what the crossroads point out before the swarm. None for the first, which leads as it joins. */
+export function newcomer(state: Pick<GameState, 'hero' | 'heroes' | 'second' | 'ladder'>): HeroId | null {
+  const won = heroesWon(state);
+  const last = won.at(-1);
+  if (last === undefined || won.length < 2 || state.ladder.defeats.length > won.length) return null;
+  return leadsNext(state)?.id === last || leadsOther(state, last) || state.ladder.defeats.some((d) => d.hero === last) ? null : last;
+}
+
 /** Whether planning `hero` with `slots` for the next hive would act: won, free to lead it, allowed by its tree, and not what is planned already. */
 export function mayPlan(state: Pick<GameState, 'ladder' | 'hero' | 'heroes' | 'second'>, hero: HeroId, slots: readonly HeroSlot[]): boolean {
   if (!heroesWon(state).includes(hero) || leadsOther(state, hero) || !treeAllows(state.heroes.trees[hero], hero, slots)) return false;
