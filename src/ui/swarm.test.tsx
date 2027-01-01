@@ -245,6 +245,15 @@ describe('the Swarm control (spec 06, Between shells)', () => {
     expect(app.tab.state.value.jelly.toNumber()).toBe(jelly);
   });
 
+  it('tells what is told at the next hollow first, then lets Hekate’s sigil pass over its map', async () => {
+    const app = inBrowser({ ...lastHeart(), told: lastHeart().told.filter((id) => id !== 'gamaliel-before') }).open();
+    await afterTheFall(app);
+    for (const name of ['Crossroads', 'Swarm', 'Swarm to Braula']) await app.click(name);
+    expect([app.root.querySelector('.story') !== null, app.root.querySelector('.passage')]).toEqual([true, null]);
+    await app.click('Continue');
+    expect([app.root.querySelector('.story'), text(app.root.querySelector('.passage')), app.root.querySelector('svg.map') !== null]).toEqual([null, 'Braula', true]);
+  });
+
   it('brings the crossroads and the hollows into the Grimoire', async () => {
     const app = inBrowser(lastCell()).open();
     await swarmedOn(app);

@@ -112,7 +112,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
   // The Hero just met, until the card on what it does is closed (`Joined.tsx`).
   const joined = useSignal<HeroId | null>(null);
-  // The hollow a hive has just begun in, while Hekate's sigil passes over the screen (`Passage.tsx`): UI state, never saved.
+  // The hollow a hive has just begun in, until Hekate's sigil has passed over its map (`Passage.tsx`): UI state, never saved.
   const into = useSignal<string | null>(null);
   /** The hive has swarmed, or the second begun: to its map, by Hekate's sigil where it has gone to another hollow. */
   const onSwarmed = () => {
@@ -215,14 +215,9 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   if (showsOpening(s)) return <Opening fresh={s.credited === 0} dispatch={dispatch} now={now} onIn={() => (into.value = shellById(s.ladder.shell).name)} onRestore={restore} />;
   if (showsCarried(s)) return <Carried state={s} dispatch={dispatch} now={now} />;
   if (showsBeganAgain(s)) return <BegunAgain state={s} dispatch={dispatch} now={now} />;
-  const passage = into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />;
+  // What is told there comes first, and the sigil passes from it to the map.
   if ((storyOwed(s) !== null || (screen === 'crossroads' && hallOwed(s) !== null)) && joined.value === null)
-    return (
-      <>
-        <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />
-        {passage}
-      </>
-    );
+    return <Told state={s} dispatch={dispatch} now={now} onMet={(hero) => (joined.value = hero)} />;
   const next = takesOverNext(s);
   const card = cardShown(s);
   // The cell the Inspector reads; with none, its block is where the tutorial's card is shown (#507), and with none of those it reads the Heart (#573).
@@ -367,7 +362,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
       <BeginFocusDialog state={s} draft={begin} dispatch={dispatch} now={now} />
       <Joined state={s} open={joined} />
-      {passage}
+      {into.value !== null && <Passage to={into.value} onDone={() => (into.value = null)} />}
       <ProfileSheet state={s} open={profileOpen} dispatch={dispatch} now={now} localDay={localDayKey} />
       <Settings state={s} open={settingsOpen} dispatch={dispatch} now={now} saves={saves} />
     </div>
