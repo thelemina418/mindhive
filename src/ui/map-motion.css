@@ -20,12 +20,8 @@
   }
 }
 
-/* A bee on its way glides at the screen's own rate between two drawings of the map (`frames.ts`), and is a little larger, so its outline keeps to an eye that follows it. */
+/* A bee on its way is a little larger, so its outline keeps to an eye that follows it; `BeeMarks.tsx` moves it. */
 @media (prefers-reduced-motion: no-preference) {
-  .map .bee[data-glides] {
-    transition: transform 100ms linear;
-  }
-
   .map .bee > * {
     transition: scale 200ms ease-out;
   }

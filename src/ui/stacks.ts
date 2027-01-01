@@ -70,8 +70,8 @@ export interface Want {
 export const pitchOf = (tier: Tier): number => (tier >= 500 ? 5.2 : tier >= 50 ? 5 : tier === 10 ? 3.3 : tier === 5 ? 2.85 : 2);
 /** Marks to a row, as dice pips, where the cell has the room. */
 const PER_ROW = 3;
-/** The room a stack may take: in the middle of a cell, over its number; beside the mark in the middle of a cell (the Heart's, the beeline's pennant), to its right; or under a Work, which takes the head of its cell (#597). `rows` are the marks to a row it may try, the first where there is room. */
-const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.3, h: 7.6, x: 5.35, y: -0.9, rows: [2, 1, 3] }, under: { w: 10.6, h: 4.4, x: 0, y: 1.75, rows: [6, 4, 5, PER_ROW] } } as const;
+/** The room a stack may take: in the middle of a cell, over its number; beside the mark in the middle of a cell (the beeline's pennant, a fallen heart's sigil), to its right; beside the Heart's, drawn small at its left, for every caste with nothing to do waits there; or under a Work, which takes the head of its cell (#597). `rows` are the marks to a row it may try, the first where there is room. */
+const ROOM = { open: { w: 12.5, h: 6.2, x: 0, y: -1.3, rows: [PER_ROW, 2, 4, 5, 6] }, low: { w: 4.3, h: 7.6, x: 5.35, y: -0.9, rows: [2, 1, 3] }, heart: { w: 11.2, h: 7.8, x: 2.7, y: -1.1, rows: [] }, under: { w: 10.6, h: 4.4, x: 0, y: 1.75, rows: [6, 4, 5, PER_ROW] } } as const;
 /** Where a post's stack stands in its cell. */
 export type Place = keyof typeof ROOM;
 /** The gap between castes' blocks. */
@@ -233,6 +233,35 @@ function banded(bands: readonly Laid[]): Laid {
   return { blocks, w: Math.max(0, ...rows.map((b) => b.w)), h };
 }
 
+/** A caste's marks as a block, `perRow` to a row. */
+function blockOf(caste: Caste, marks: readonly Tier[], perRow: number): Block {
+  const rows = rowsOf(marks, perRow);
+  return { caste, rows, w: Math.max(...rows.map(widthOf)), h: rows.reduce((t, row) => t + depthOf(row), 0) };
+}
+
+/** How many lines a caste's marks may stand in at the Heart. */
+const LINES = [1, 2, 3, 4];
+
+/** The ways a stack's castes may be set out: one under another beside a mark; at the Heart in one band, two or three, in their order, each band's castes in as many lines as one another; else side by side, or the soldiers over the rest. */
+function waysOf(place: Place, castes: readonly (readonly [Caste, readonly Tier[]])[]): Laid[] {
+  if (place === 'heart') {
+    return [1, 2, 3].flatMap((n) => {
+      const per = Math.ceil(castes.length / n);
+      let ways: Laid[][] = [[]];
+      for (let i = 0; i < castes.length; i += per) {
+        const band = castes.slice(i, i + per);
+        ways = ways.flatMap((way) => LINES.map((lines) => [...way, abreast(band.map(([caste, marks]) => blockOf(caste, marks, Math.ceil(marks.length / lines))))]));
+      }
+      return ways.map(banded);
+    });
+  }
+  return ROOM[place].rows.flatMap((perRow) => {
+    const blocks = castes.map(([caste, marks]) => blockOf(caste, marks, perRow));
+    if (place === 'low') return [banded(blocks.map((b) => abreast([b])))];
+    return [abreast(blocks), banded([abreast(blocks.filter((b) => b.caste === 'soldier')), abreast(blocks.filter((b) => b.caste !== 'soldier'))])];
+  });
+}
+
 /**
  * A post's marks. Its soldiers stand in a line along each edge they strike
  * across (`aim.lines`). The rest is the middle's stack: a block per caste, each its largest marks first, three to a row where there is room; in the middle of a cell the
@@ -254,21 +283,14 @@ export function stack(post: string, c: Readonly<Record<Caste, number>>, place: P
   // What keeps the middle: every caste but those standing in a line.
   const middle = { ...c, soldier: Math.max(0, c.soldier - lines.reduce((n, l) => n + l.soldiers, 0)) };
   const room = roomFor(place, backs);
-  const tries = ROOM[place].rows;
   let best: Laid = { blocks: [], w: 0, h: 0 };
   let k = 1;
   for (const keep of KEEPS) {
     k = -1;
-    for (const perRow of tries) {
-      const blocks: Block[] = CASTES.filter((caste) => middle[caste] > 0).map((caste) => {
-        const rows = rowsOf(marksOf(middle[caste], keep), perRow);
-        return { caste, rows, w: Math.max(...rows.map(widthOf)), h: rows.reduce((t, row) => t + depthOf(row), 0) };
-      });
-      const ways = place === 'low' ? [banded(blocks.map((b) => abreast([b])))] : [abreast(blocks), banded([abreast(blocks.filter((b) => b.caste === 'soldier')), abreast(blocks.filter((b) => b.caste !== 'soldier'))])];
-      for (const laid of ways) {
-        const fits = Math.min(1, room.w / Math.max(laid.w, 0.01), room.h / Math.max(laid.h, 0.01));
-        if (fits > k + 1e-9) [best, k] = [laid, fits];
-      }
+    const castes = CASTES.filter((caste) => middle[caste] > 0).map((caste) => [caste, marksOf(middle[caste], keep)] as const);
+    for (const laid of waysOf(place, castes)) {
+      const fits = Math.min(1, room.w / Math.max(laid.w, 0.01), room.h / Math.max(laid.h, 0.01));
+      if (fits > k + 1e-9) [best, k] = [laid, fits];
     }
     if (k >= FLOOR) break;
   }

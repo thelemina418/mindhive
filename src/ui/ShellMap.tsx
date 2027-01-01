@@ -346,7 +346,7 @@ export function ShellMap({ state, selected, wall, onCell = (key) => (selected.va
             ))}
           </g>
         )}
-        {swarm && <BeeMarks swarm={swarm} work={work} />}
+        {swarm && <BeeMarks swarm={swarm} work={work} wall={wall} />}
         {placing && (
           <g class="placing" aria-hidden="true">
             {live.map((p) => !placing.cells.has(p.key) && <polygon key={p.key} class="veil" points={WHOLE} transform={place(p.key)} />)}

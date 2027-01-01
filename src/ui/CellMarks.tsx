@@ -30,8 +30,13 @@ export interface CellMarksProps {
 export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, paused = false }: CellMarksProps) {
   return (
     <g class={c.falls === null && c.returns === null ? 'marks' : 'marks counting'}>
-      {hatching && <HeartHatching {...hatching} paused={paused} />}
-      {heart === 'hive' && <HiveHeart />}
+      {heart === 'hive' && (
+        // Small and to the left, for the bees with nothing to do wait here, of every caste.
+        <g class="heart-at" transform="translate(-5.5 -1.1) scale(0.72)">
+          {hatching && <HeartHatching {...hatching} paused={paused} />}
+          <HiveHeart />
+        </g>
+      )}
       {heart !== null && heart !== 'hive' && <ShellHeart strokes={heart.sigil} fallen={c.side === 'hive'} />}
       {c.open && <Opened />}
       {c.struck && <Traces {...c.struck} />}

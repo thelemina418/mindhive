@@ -8,7 +8,7 @@ import { axialOf, HEART, initialState, neighbours, strikePlanOf, type Cell, type
 import { D } from '../engine/num';
 import { army, broodOf, crafted, LILITH, trained } from '../engine/ground.test-helper';
 import { figureSize } from './mapArt';
-import { aims, CASTES, counts, FLOOR, markPoint, NO_BEES, settle, stack, tierAt, type Caste, type Swarm } from './marks';
+import { aims, CASTES, counts, FLOOR, markPoint, NO_BEES, onward, settle, stack, tierAt, type Caste, type Mark, type Swarm } from './marks';
 import { centre, R } from './geometry';
 
 /** A new game (seed 3) with `brood` bees, two in five of them soldiers up to what the front can use, and the cells given set by hand: broods and ground no play reaches, as the hive takes ground while its brood grows. */
@@ -64,13 +64,48 @@ describe('bees counted like change (spec 02, Bees)', () => {
     }
   });
 
-  it('leaves the small change out of a stack its cell cannot draw at half size: beside the Heart, 201 workers are two hundreds', () => {
-    // 802 workers on four held cells: 4 in the places of each, 786 crowding, evenly.
-    const s = trained(game(942), { soldiers: 140 });
-    const sw = settle(null, s, 0);
-    expect(counts(s).get(HEART)!.worker).toBe(201);
-    const workers = sw.marks.filter((m) => m.post === HEART && m.caste === 'worker');
-    expect(workers.map((m) => m.tier)).toEqual([100, 100]);
+  it('leaves the small change out of a stack its cell cannot draw at half size: beside a pennant, 201 workers are two hundreds', () => {
+    expect(stack('1,0', { ...NO_BEES, worker: 201 }, 'low').map((w) => w.tier)).toEqual([100, 100]);
+  });
+
+  it('gives the bees waiting at the Heart the most of its cell, each caste apart, clear of its mark', () => {
+    const wants = stack(HEART, { ...NO_BEES, worker: 4, builder: 3, nurse: 10, chandler: 20, melissa: 40, scout: 20 }, 'heart');
+    expect(new Set(wants.map((w) => w.caste)).size).toBe(6);
+    expect(wants[0]!.size).toBeGreaterThan(0.6);
+    expect(stack(HEART, { ...NO_BEES, worker: 4, builder: 3, scout: 10 }, 'heart')[0]!.size).toBeGreaterThan(0.85);
+    const reach = (w: (typeof wants)[number]) => (w.tier === 10 ? 1.5 : 0.9) * w.size;
+    for (const a of wants) for (const b of wants) if (a !== b) expect(Math.hypot(a.slot.x - b.slot.x, a.slot.y - b.slot.y)).toBeGreaterThanOrEqual(reach(a) + reach(b) - 0.25 * a.size);
+    // The ring: 2.7 at 0.72, 5.5 to the left.
+    for (const w of wants) expect(Math.hypot(w.slot.x + 5.5, w.slot.y + 1.1)).toBeGreaterThan(2.7 * 0.72 + reach(w) - 0.25);
+  });
+
+  it('moves a mark to one spot whether in one go or in many, so the map may move it between two drawings', () => {
+    const at = { x: 0, y: 0, size: 1 };
+    const [a, b] = neighbours(LILITH, HEART);
+    const m: Mark = { id: 1, caste: 'worker', tier: 1, post: b!, cell: HEART, path: [a!, b!], progress: 0.3, slot: { x: 3, y: -2 }, off: at, was: at, step: -0.1, turn: 0, size: 0.9, edge: null };
+    let many = m;
+    for (let i = 0; i < 45; i++) many = onward(many, 0.02);
+    const one = onward(m, 0.9);
+    expect(markPoint(many).x).toBeCloseTo(markPoint(one).x, 6);
+    expect(markPoint(many).y).toBeCloseTo(markPoint(one).y, 6);
+    expect(onward(m, 5).off).toEqual({ x: 3, y: -2, size: 0.9 });
+  });
+
+  it('steps the marks of a cell to new places slowly at first, each in its own moment, and not on the beat', () => {
+    const s = (n: number) => crafted({}, n);
+    const before = settle(null, s(3), 0);
+    const first = settle(before, s(4), 0.001);
+    const stepping = first.marks.filter((m) => m.step < 0.7 && m.path.length === 0);
+    expect(stepping.length).toBeGreaterThan(1);
+    expect(new Set(stepping.map((m) => m.step.toFixed(3))).size).toBe(stepping.length);
+    const next = settle(first, s(4), 0.05);
+    for (const m of next.marks) {
+      const was = first.marks.find((f) => f.id === m.id)!;
+      if (m.path.length === 0) expect(Math.hypot(m.off.x - was.off.x, m.off.y - was.off.y)).toBeLessThan(0.2);
+    }
+    let done = next;
+    for (let t = 0.1; t < 2; t += 0.1) done = settle(done, s(4), t);
+    for (const m of done.marks) expect(m.off).toEqual({ ...m.slot, size: m.size });
   });
 
   it('goes on in fives and tens past a hundred without end: a count is as few marks at a billion as at a hundred (#476)', () => {

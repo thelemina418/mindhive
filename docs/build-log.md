@@ -8743,3 +8743,13 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Measured** on a busy Acherontia in headless Chromium on a graphics card: the page's share of a processor 58% against 63%, and a walking bee moved on every one of 236 frames.
 
 **Also**: on a phone on its side the royal jelly ran under `Hive` in the strip between 768 and 831 px wide; the narrower phones' figures reach that far now, and the Works' two columns there are of one width.
+
+## No rubber band on the second, and room at the Heart (2027-01-01)
+
+**The author**: the bees' movement rubber-bands, on the second it seems. And yes to more room for the bees waiting at the Heart.
+
+**Found**: the stylesheet's glide trailed its bee by a tenth of a second and let go as it arrived, so it skipped the last five pixels. Setting off changed the order of the marks in the page, and one taken out and put back began its wave again. And as bees hatch, some eleven marks a second took new places in their cells, all at once and fastest at the start.
+
+**Built**: between two drawings the map moves its moving bees itself, on every frame, each to where the next drawing will have it (`onward`), in place of the glide. Marks keep one order, and their place in their wave while they keep their post. A step within a cell is slow to start and to stop, and each bee waits its own part of half a second first. The Heart's ring is smaller and at the left of its cell, and its bees stand in one, two or three rows.
+
+**Measured** as before: of 100,000 readings of a mark between two frames none skipped, where four arrivals had in nine seconds; the page's share of a processor 54%, where it was 58%.
