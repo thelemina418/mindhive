@@ -79,13 +79,14 @@
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   align-items: center;
+  align-content: start;
   column-gap: 0.5rem;
   font-size: 0.8125rem;
   line-height: 1.125rem;
   color: var(--soft);
 }
 
-.queen-row li .sign-mark {
+.queen-row li :is(.sign-mark, .goods) {
   grid-row: span 2;
   display: block;
   width: 1.5rem;

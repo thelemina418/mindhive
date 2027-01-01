@@ -9,8 +9,10 @@ import { MAKES, type Per } from './lever-readout';
 import { planetOf, queenGives } from './levers';
 import { gte } from './num';
 import type { Planet } from './planets';
-import { offered, powerPrice, withPower } from './queen';
+import { offered, powerPrice, startingHoney, storesGive, withPower } from './queen';
+import type { ShellId } from './shells';
 import type { BuildingKind, GameState } from './state';
+import { swarmsTo } from './swarm';
 
 /** One power as the Tree reads it. */
 export interface PowerReadout {
@@ -58,7 +60,35 @@ export const queenReadout = (state: GameState): readonly PowerReadout[] =>
     };
   });
 
-/** The powers held, as the Inspector's line on the Heart reads them: `honey ×3 · hatching ×9`; null with none. */
+/** The power over a new hive's honey as the sheet reads it: what it multiplies now and with a level more, and what the next hive, at the shell the crossroads name for it (`swarmsTo`), would begin with. */
+export interface StoresReadout {
+  readonly level: number;
+  readonly gives: number;
+  readonly next: number;
+  readonly shell: ShellId;
+  readonly before: number;
+  readonly after: number;
+  readonly price: number;
+  readonly affordable: boolean;
+}
+
+export function storesReadout(state: GameState): StoresReadout {
+  const queen = withPower(state.queen, 'stores');
+  const shell = swarmsTo(state);
+  const price = powerPrice(state.queen, 'stores');
+  return {
+    level: state.queen.stores,
+    gives: storesGive(state.queen),
+    next: storesGive(queen),
+    shell,
+    before: startingHoney(state.queen, shell),
+    after: startingHoney(queen, shell),
+    price,
+    affordable: gte(state.jelly, price),
+  };
+}
+
+/** The lever powers held, as the Inspector's line on the Heart reads them: `honey ×3 · hatching ×9`; null with none. */
 export function powersHeld(state: GameState): string | null {
   const held = offered(state).filter((k) => state.queen[planetOf(k)] > 0);
   const { queen } = state;

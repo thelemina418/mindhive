@@ -61,7 +61,7 @@ export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, sec
           <HeroPick state={p} send={send} onHero={onHero} second={second} />
           <Road state={p} send={send} second={second} />
           <Vows state={p} send={send} />
-          <QueenPlace state={s} send={send} open={queen} onSecond={onSecond} />
+          <QueenPlace state={s} plans={p} send={send} open={queen} onSecond={onSecond} />
         </div>
       </section>
       <Swarm state={p} dispatch={dispatch} now={now} onSwarmed={onSwarmed} second={second ? s : null} />

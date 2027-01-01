@@ -4,6 +4,7 @@
  */
 import type { Numbers } from './num';
 import type { Planet } from './planets';
+import type { Power } from './ladder-state';
 import type { NewHabit } from './plan';
 import type { AbilityId, Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
@@ -97,8 +98,8 @@ export type Action =
   | { readonly type: 'swap'; readonly at: number }
   /** When the hive at rest takes over in a session: at the heart's fall, or the last cell. */
   | { readonly type: 'setSwapsAt'; readonly swapsAt: SwapsAt; readonly at: number }
-  /** One level of a planet's Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
-  | { readonly type: 'buyPower'; readonly power: Planet; readonly at: number }
+  /** One level of a Queen power bought with royal jelly, in any tending (spec 09, What lasts). */
+  | { readonly type: 'buyPower'; readonly power: Power; readonly at: number }
   /** On the Tree, once the vow is shown: taken for the next attempt, or set aside (#623). */
   | { readonly type: 'takeVow'; readonly at: number }
   | { readonly type: 'setAsideVow'; readonly at: number };

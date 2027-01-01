@@ -174,7 +174,7 @@ describe('the plain player climbs the ladder (spec 06, Pace runner)', () => {
     // Lilith's 45 jelly, its bounty and completion: a first level of each of the six powers on offer, at 5 each (in its own order), then a second at 8. None of Gamaliel's reliquaries is reached in the hour.
     expect(gamaliel!.reliquaries).toBe(0);
     expect(gamaliel!.powers).toEqual(['Venus', 'Sun', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Venus']);
-    expect(report.state.queen).toEqual({ Venus: 2, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0 });
+    expect(report.state.queen).toEqual({ Venus: 2, Sun: 1, Moon: 1, Mars: 1, Jupiter: 1, Saturn: 1, Mercury: 0, stores: 0 });
   });
 
   it('times each attempt’s milestones from the attempt’s own start', () => {

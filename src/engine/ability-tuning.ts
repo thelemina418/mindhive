@@ -1,8 +1,11 @@
 /** The abilities' numbers (spec 09, Pollen and abilities; #486), as the author played them on the prototype but for the Dance floor's: `TUNING.abilities`. Split from tuning.ts for its length. */
 export const ABILITY_TUNING = {
-  /** The raised level a building's first pair is offered at, and the pollen one of it costs. */
+  /** The raised level a building's first pair is offered at, and the one the second of the pair waits for, where both may be taken. */
   level: 5,
+  second: 25,
+  /** The pollen a hive's first ability costs, and × this for each it has taken. */
   price: 10,
+  dearer: 3,
   /** What a deposit gives, and what every other cell does, × this. */
   richGround: 1.5,
   openMeadow: 3,

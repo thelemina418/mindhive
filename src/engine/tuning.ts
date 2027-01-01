@@ -268,9 +268,10 @@ export const TUNING = {
   /**
    * The Queen powers (spec 09, What lasts), one a lever: each level
    * multiplies the lever by `gives` and costs `price` royal jelly, ×
-   * `growth` for each level of that power held, rounded.
+   * `growth` for each level of that power held, rounded. The one over a new
+   * hive's honey costs the same, and multiplies it by `stores`.
    */
-  queen: { price: 5, growth: 1.6, gives: 3 },
+  queen: { price: 5, growth: 1.6, gives: 3, stores: 4 },
   /** The slot for a second hive (spec 09, The second hive; #602): the royal jelly it costs, once. A first guess. */
   second: { price: 45 },
   /**

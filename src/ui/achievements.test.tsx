@@ -102,11 +102,11 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
     expect(await power('Galleria')).toMatch(/^Acorn activeEach new hive starts with 1 extra cell\./);
     expect(text(sheet.querySelector('.sphere-next'))).toBe('2 at 25 hours of focus, 0 so far.');
     // Each planet's sphere lets its building have both, by its own shell (#486).
-    expect(await power('Braula')).toBe('Acorn activeShrine may have both of its abilities.');
-    expect(await power('Acherontia')).toBe('Acorn activeDance floor may have both of its abilities.');
-    expect(await power('Merops')).toBe('Acorn once freedNursery may have both of its abilities.');
+    expect(await power('Braula')).toBe('Acorn activeShrine may have both of its abilities, the second at level 25.');
+    expect(await power('Acherontia')).toBe('Acorn activeDance floor may have both of its abilities, the second at level 25.');
+    expect(await power('Merops')).toBe('Acorn once freedNursery may have both of its abilities, the second at level 25.');
     // Not met yet: its power is said and its name kept back; and one with none says nothing.
-    expect(await power('Undiscovered, the seventh hollow')).toBe('Acorn once freedArmoury may have both of its abilities.');
+    expect(await power('Undiscovered, the seventh hollow')).toBe('Acorn once freedArmoury may have both of its abilities, the second at level 25.');
     expect(await power('Undiscovered, the ninth hollow')).toBeUndefined();
     const deeds = [...sheet.querySelectorAll('[aria-label="Achievements"] .deed')].map((l) => [...l.querySelectorAll('b, span')].map((e) => text(e)));
     expect(deeds).toEqual([
