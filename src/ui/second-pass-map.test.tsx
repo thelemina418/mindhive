@@ -6,7 +6,6 @@
  * the session's line. Each cell's accessible name still says what its marks
  * show.
  */
-import { drawsNow } from './frames';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -93,13 +92,22 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
     expect(line().map((b) => b.style.getPropertyValue('--ph'))).toEqual(before);
   });
 
-  it('gives a bee a few pixels wide its wave in whole pixels, and glides one on its way from drawing to drawing for longer than is between them', () => {
-    const motion = css('map-motion.css');
-    for (const name of ['lean', 'bob', 'lift']) expect(motion).toMatch(new RegExp(`@keyframes ${name}-dots \\{[^@]*var\\(--dot`));
-    const glide = Number(motion.match(/\.bee\[data-glides\] \{\s*transition: transform (\d+)ms linear/)![1]);
-    let least = 1;
-    while (!drawsNow(least, 'walk', false)) least++;
-    expect(glide).toBeGreaterThan(least + 1000 / 60);
+  it('holds all but the soldiers still where a bee is only a few pixels wide', () => {
+    expect(css('map-motion.css')).toMatch(/\.bees:not\(\[data-fine\]\) \.bee:not\(\[data-motion='lean'\]\) > \* \{\s*animation: none/);
+  });
+
+  it('keeps each mark’s place among the others in the page, and in its wave, as bees set off and arrive', async () => {
+    const screen = draw(focusing);
+    const ids = () => [...screen.root.querySelectorAll('svg.map .bee')].map((b) => Number(b.getAttribute('data-mark')));
+    for (let t = 1000; t <= 6000; t += 1000) {
+      const waves = new Map([...screen.root.querySelectorAll<SVGElement>('svg.map .bee[data-motion]')].map((b) => [`${b.dataset.mark}|${b.dataset.post}|${b.dataset.motion}|${b.dataset.strikes}`, b.style.getPropertyValue('--ph')]));
+      await show(screen, advanceTo(focusing, t), t);
+      expect(ids()).toEqual([...ids()].sort((a, b) => a - b));
+      for (const b of screen.root.querySelectorAll<SVGElement>('svg.map .bee[data-motion]')) {
+        const was = waves.get(`${b.dataset.mark}|${b.dataset.post}|${b.dataset.motion}|${b.dataset.strikes}`);
+        if (was !== undefined) expect(b.style.getPropertyValue('--ph')).toBe(was);
+      }
+    }
   });
 
   it('plays each wave continuously and eased both ways, only on a mark at work, holds it in a pause, and none under reduced motion', () => {

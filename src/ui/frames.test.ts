@@ -15,7 +15,7 @@ function inASecond(motion: Motion, tending = false): number {
 }
 
 describe('how often the hive is drawn (#641)', () => {
-  it('is every frame for a flourish, a quarter of them for bees that walk, which the stylesheet glides, and few for bars and figures', () => {
+  it('is every frame for a flourish, a quarter of them for bees that walk, which the map moves between, and few for bars and figures', () => {
     expect(inASecond('flourish')).toBe(60);
     expect(inASecond('walk')).toBe(15);
     expect(inASecond('still')).toBe(12);

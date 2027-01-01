@@ -16,7 +16,12 @@ import { CASTES, NO_BEES, stack, type Aims, type Caste, type Line, type Place, t
 
 export { CASTES, FLOOR, NO_BEES, pitchOf, stack, tierAt, type Aims, type Caste, type Line, type Tier } from './stacks';
 
-/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre, easing toward that place, the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and the shell's cell it strikes at from a line (null anywhere else). */
+/** A place in a cell, from its centre, and the size a mark is drawn at there. */
+interface Stand extends Point {
+  readonly size: number;
+}
+
+/** One mark: its identity, caste and tier, its post, the cell it last stood on, the cells still to cross and how far it is toward the next (0–1), its place in its post's stack, where it stands now from its cell's centre and how large it is drawn there, where it was and how long it has been stepping from there to that place (below 0, the seconds until it sets off), the way a dart faces, in degrees clockwise from east, the size its post's stack is drawn at (1, or less in a crowded cell), and the shell's cell it strikes at from a line (null anywhere else). */
 export interface Mark {
   readonly id: number;
   readonly caste: Caste;
@@ -26,7 +31,9 @@ export interface Mark {
   readonly path: readonly string[];
   readonly progress: number;
   readonly slot: Point;
-  readonly off: Point;
+  readonly off: Stand;
+  readonly was: Stand;
+  readonly step: number;
   readonly turn: number;
   readonly size: number;
   readonly edge: string | null;
@@ -130,11 +137,11 @@ function headFor(m: Mark, shell: Shell, cells: Readonly<Record<string, Cell>>): 
   return { ...m, path: way(shell, cells, going, m.post) ?? [going] };
 }
 
-/** Whether a post's bees stand beside the mark in the middle of its cell: the Heart's, the shell's taken heart's sigil, or the beeline's pennant. */
-const beside = (state: GameState, key: string): boolean => key === HEART || key === heartOf(shellOf(state)) || state.orders.beeline?.cells.at(-1) === key;
+/** Whether a post's bees stand beside the mark in the middle of its cell: the shell's taken heart's sigil, or the beeline's pennant. */
+const beside = (state: GameState, key: string): boolean => key === heartOf(shellOf(state)) || state.orders.beeline?.cells.at(-1) === key;
 
-/** Where a post's bees stand in its cell: beside a mark in its middle, under a Work at its head (a Granary is its rim), or in the middle of it. */
-const placeIn = (state: GameState, key: string): Place => (beside(state, key) ? 'low' : (workOn(state, key)?.kind ?? 'granary') === 'granary' ? 'open' : 'under');
+/** Where a post's bees stand in its cell: beside the Heart's mark, which keeps to its left, beside one in its middle, under a Work at its head (a Granary is its rim), or in the middle of it. */
+const placeIn = (state: GameState, key: string): Place => (key === HEART ? 'heart' : beside(state, key) ? 'low' : (workOn(state, key)?.kind ?? 'granary') === 'granary' ? 'open' : 'under');
 
 /** The signature of a layout: each post's counts, where it stacks, and its lines. */
 const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim: Aims): string =>
@@ -144,6 +151,21 @@ const signature = (c: Map<string, Record<Caste, number>>, state: GameState, aim:
       return `${k}:${CASTES.map((caste) => v[caste]).join('/')}${placeIn(state, k)}@${lines}`;
     })
     .join(';');
+
+/** The seconds a mark takes to step to another place in its stack. */
+const STEP = 0.7;
+/** The most seconds it waits first. Counts change on the second, so each waits its own part of this, or whole cells would shuffle on the beat. */
+const WAIT = 0.5;
+/** Standing at `p`, with no step to take. */
+const at = (p: Stand): Pick<Mark, 'off' | 'was' | 'step'> => ({ off: p, was: p, step: STEP });
+
+/** A mark given `w`'s place: it steps there from where it stands, slow to start and to stop, at once if it is called to another post. */
+function stepping(m: Mark, w: Want): Mark {
+  const to = { ...m, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge };
+  if (Math.hypot(m.slot.x - w.slot.x, m.slot.y - w.slot.y) < 1e-6 && m.size === w.size) return to;
+  const own = ((m.id * 0.618) % 1) * WAIT;
+  return { ...to, was: m.off, step: m.post !== w.post || m.path.length > 0 || (m.step > 0 && m.step < STEP) ? 0 : m.step <= 0 ? m.step : -own };
+}
 
 /** The marks `state`'s posts want, handed to `prev`'s marks where they can be, else new ones. */
 function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Caste, number>>, aim: Aims, next: number): { marks: Mark[]; next: number } {
@@ -158,7 +180,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const list = pool.get(`${w.caste}|${w.tier}`) ?? [];
     const i = list.findIndex((m) => m.post === w.post);
     if (i < 0) open.push(w);
-    else kept.push({ ...list.splice(i, 1)[0]!, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
+    else kept.push(stepping(list.splice(i, 1)[0]!, w));
   }
   // The rest walk to the nearest post that wants their kind.
   const left: Want[] = [];
@@ -167,7 +189,7 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     let best = -1;
     for (let i = 0; i < list.length; i++) if (best < 0 || distance(list[i]!.cell, w.post) < distance(list[best]!.cell, w.post)) best = i;
     if (best < 0) left.push(w);
-    else kept.push({ ...list.splice(best, 1)[0]!, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge });
+    else kept.push(stepping(list.splice(best, 1)[0]!, w));
   }
   // Coins changed: a new mark takes the place of the nearest removed one of its caste, else appears at the Heart.
   const gone = [...pool.values()].flat();
@@ -175,8 +197,8 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
     const from = gone.filter((g) => g.caste === w.caste).sort((a, b) => distance(a.cell, w.post) - distance(b.cell, w.post))[0];
     kept.push(
       from
-        ? { ...from, id: next++, tier: w.tier, post: w.post, slot: w.slot, turn: w.turn, size: w.size, edge: w.edge }
-        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, off: { x: 0, y: 0 }, turn: w.turn, size: w.size, edge: w.edge },
+        ? stepping({ ...from, id: next++, tier: w.tier }, w)
+        : { id: next++, caste: w.caste, tier: w.tier, post: w.post, cell: HEART, path: [], progress: 0, slot: w.slot, ...at({ x: 0, y: 0, size: w.size }), turn: w.turn, size: w.size, edge: w.edge },
     );
   }
   return { marks: kept, next };
@@ -186,8 +208,29 @@ function relay(prev: readonly Mark[], state: GameState, c: Map<string, Record<Ca
 const SPEED = 1;
 /** The most seconds one frame moves a mark, so a stalled page never makes it jump. */
 const MAX_STEP = 0.5;
-/** How fast a mark eases into its place in the stack, per second. */
-const EASE = 5;
+
+/** A mark `dt` seconds on: along its path, and closer to its place. In one go or in many it comes to the same spot, so the map may move a mark between two drawings of the page to just where the next one puts it (`BeeMarks.tsx`). */
+export function onward(m: Mark, dt: number): Mark {
+  let { cell, progress } = m;
+  const path = [...m.path];
+  if (path.length > 0) {
+    progress += dt * SPEED;
+    while (path.length > 0 && progress >= 1) {
+      cell = path.shift()!;
+      progress -= 1;
+    }
+    if (path.length === 0) progress = 0;
+  }
+  const step = Math.min(STEP, m.step + dt);
+  const come = Math.max(0, step / STEP);
+  const k = come * come * (3 - 2 * come);
+  const part = (a: number, b: number): number => (k === 1 ? b : a + (b - a) * k);
+  const off = { x: part(m.was.x, m.slot.x), y: part(m.was.y, m.slot.y), size: part(m.was.size, m.size) };
+  return { ...m, cell, path, progress, off, step };
+}
+
+/** The seconds to move marks by, from `at` to `now`. */
+export const since = (at: number, now: number): number => Math.max(0, Math.min(MAX_STEP, now - at));
 
 /** The marks for `state` at `now` (seconds), carried on from `prev`, or set in their places when there is none, or when it stood on other ground: a swarm lays out a new map, and a mark of the old one could find no way over it (#471). */
 export function settle(prev: Swarm | null, state: GameState, now: number): Swarm {
@@ -199,26 +242,12 @@ export function settle(prev: Swarm | null, state: GameState, now: number): Swarm
   const ground = state.map.seed;
   if (!prev || prev.ground !== ground) {
     const { marks, next } = relay([], state, c, aim, prev?.next ?? 0);
-    return { at: now, ground, next, sig, marks: marks.map((m) => ({ ...m, cell: m.post, off: m.slot })) };
+    return { at: now, ground, next, sig, marks: marks.map((m) => ({ ...m, cell: m.post, ...at({ ...m.slot, size: m.size }) })) };
   }
   let { marks, next } = prev;
   if (sig !== prev.sig) ({ marks, next } = relay(prev.marks, state, c, aim, next));
-  const dt = Math.max(0, Math.min(MAX_STEP, now - prev.at));
-  const ease = Math.min(1, dt * EASE);
-  const moved = marks.map((m) => {
-    let { cell, progress } = m;
-    const path = [...m.path];
-    if (path.length > 0) {
-      progress += dt * SPEED;
-      while (path.length > 0 && progress >= 1) {
-        cell = path.shift()!;
-        progress -= 1;
-      }
-      if (path.length === 0) progress = 0;
-    }
-    const off = { x: m.off.x + (m.slot.x - m.off.x) * ease, y: m.off.y + (m.slot.y - m.off.y) * ease };
-    return headFor({ ...m, cell, path, progress, off }, shell, cells);
-  });
+  const dt = since(prev.at, now);
+  const moved = marks.map((m) => headFor(onward(m, dt), shell, cells));
   return { at: now, ground, next, sig, marks: moved };
 }
 
