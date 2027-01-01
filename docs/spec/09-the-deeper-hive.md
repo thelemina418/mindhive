@@ -134,14 +134,15 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 - **The aim** is `Wide`, `Toward deposits`, `Toward her heart` or the beeline (spec 04, **The beeline**), as now.
 - **A map click never spends or places anything.** It selects.
 
-## Pollen and abilities
+## Pollen and research
 
 - **Pollen** is the hive's second resource, and lies only on her ground. **Pollen cells** are part of her layout, seen from the first tending: about one cell in seven, richer with depth, richest in ground off the road to her heart. *Played.*
-- **Scouts** bring pollen from her pollen cells within two of the hive's ground, without end while the cell is hers. Taking one wins a lump and ends its flow. *Played.*
-- Pollen is cleared by the swarm. What the build settled is under **Made exact: pollen** (#485).
-- **Abilities.** At levels 5, 10 and 15, then every tenth level after (25, 35 and so on), a building offers two abilities and the player takes one, for this hive. The level counts as raised, without free levels. It is never swapped. An offer waits until it is taken; nothing is lost by raising the building further. *Agreed by the author, not played in this form: he played level 5 alone, with a swap.*
+- **Scouts** bring pollen from her pollen cells within two of the hive's ground, without end while the cell is hers. Taking one wins a lump, and the cell goes on giving a third *(the author, 2027-01-01; nothing until then)*.
+- **Research** *(the author, 2027-01-01; [ADR 0045](../adr/0045-abilities-are-researched.md))*: scouts study what the player queues, and use pollen as they do. What is studied is an ability, or a building's own boost, which has no end. What the build settled is under **Made exact: research** (#716).
+- Pollen is cleared by the swarm, and research with it. What the build settled is under **Made exact: pollen** (#485).
+- **Abilities.** At levels 5, 10 and 15, then every tenth level after (25, 35 and so on), a building offers two abilities and the scouts study one, for this hive. The level counts as raised, without free levels. It is never swapped. An offer waits until it is studied; nothing is lost by raising the building further. *Agreed by the author, not played in this form: he played level 5 alone, with a swap.*
 - **The pair at a level is always the same**, so a player can plan for it. *Agreed.*
-- **Prices** *(the author, 2027-01-01; 10 a choice at level 5 until then)*: a hive's first ability costs 10 pollen, and each it takes after, whichever building's, × 3 the last: 10, 30, 90, 270. What the later generations ask is #487's to settle.
+- **Prices** *(the author, 2027-01-01; 10 a choice at level 5 until then)*: a hive's first ability uses 10 pollen, and each it studies after, whichever building's, × 6 the last: 10, 60, 360, 2 160 (× 3 for its first day, before research). What the later generations ask is #487's to settle.
 - **Both of the first pair.** A planet's own shell, once beaten, lets that planet's building take both abilities of its level 5 offer, the second once the building is raised to level 25 *(the author, 2027-01-01)*, in every later hive: Gamaliel ☽, Samael ☿, A'arab Zaraq ♀, Thagirion ☉, Golachab ♂, Gha'agsheblah ♃, Satariel ♄.
 
 ### Level 5
@@ -170,7 +171,7 @@ The half for those crowding is there so that a Granary and a Gatehouse count lat
 | Armoury | **Long reach**: soldiers strike cells two away, as melissae do | **Breach**: when a cell falls, her cells beside it lose a fifth of their hold |
 | Chandlery | **Shared wax**: a husk takes its wax from the cells beside the one it strikes as well, evenly | **Lure**: her husks strike the cell of the front with the most wax |
 | Shrine | **Dirge**: cells melissae work on heal half as fast | **Echo**: magic left over when a cell opens passes to her cells beside it |
-| Dance floor | **Far flowers**: scouts reach four deep, not two | **Sown ground**: a pollen cell the hive holds goes on giving a third of its pollen |
+| Dance floor | **Far flowers**: scouts reach four deep, not two | *(**Sown ground** was: a pollen cell held goes on giving a third. Every hive has that now, so #487 needs another here.)* |
 
 ### Level 15
 
@@ -298,10 +299,10 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 ## The panel
 
 - **Everything raised or bought is a row in the panel**, with its price and what it gains. The map is for the aim and the beeline.
-- **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, the next level's price, which leads *(#503)*, and what it gains; and its ability offers.
+- **Each building has one row**, and raising it is what the row is for *(#500, from the author's play of Propylaia)*: its level (`12 + 3`), what its caste makes in all, its caste (how many, of what room), and, on the largest button in the panel, the next level's price, which leads *(#503)*, and what it gains; and how its research stands.
 - **What is seldom set is one step off**: the exact number wanted, behind `All`, and the builders' priority. They open under the row by the caste's count, and one that has been set shows on the row (`25 wanted`, `to the front`).
 - **The training queue is one line under the bar of all the castes** *(#521)*: the next bees, first at the left, each a block in its caste's fill, those of one caste in a row together with their number. A button for each caste whose building is raised adds one at the end, and pressing a block takes one out. It plays itself out in a session, in sight.
-- **An offer** shows both abilities, each a name and one line, side by side. A level that brings the next offer says so.
+- **Research has a screen of its own** *(#716)*, opened at the Buildings' head, from a building's symbol, or by key: each building's two abilities and its boost, each a name and one line, side by side. A level that brings something to study says so.
 - **The session planner shows the planet** *(built by #477; its seven lines approved by the author on 2026-12-25)*: its building and free levels, what the session strengthens, the way to the next free level, and one line of its mythology with the practices it suits. This is an exception to `philosophy.md`, Words 6.
 - **Each shell brings one new thing**, explained in a line or two when first met: Propylaia ☉ ♀ ♃ ♂, Lilith ♄ and raids, Gamaliel ☽, magic and classes, Samael ☿, pollen and abilities.
 - **On the map**: a cell's class must be readable without selecting it, and so must pollen. The author could not tell the prototype's first marks for these apart. The marks are `DESIGN.md`'s, drawn by the ticket that brings each.
@@ -311,7 +312,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 In this order, all from the state the second began with:
 
 1. Workers make honey; bees hatch; buildings train.
-2. Builders raise cells. Scouts bring pollen.
+2. Builders raise cells. Scouts bring pollen, and study with it.
 3. Chandlers lay wax, as far as the honey covers it.
 4. Her cells heal and lose what strike and magic take off; a cell at nothing beside the hive's ground is taken.
 5. Her raid comes due, husks fly, and those that arrive strike.
@@ -365,7 +366,10 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
 | A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3, or a new hive's honey × 10 |
-| An ability | 10 pollen, × 3 for each the hive has taken; the second of a pair from level 25 |
+| An ability | 10 pollen, × 6 for each the hive has; the second of a pair from level 25 |
+| A building's boost | its caste's work × 1.05, without end; 10 000 pollen, × 10 each time |
+| Studying | a scout uses 12 times what it would bring from a cell that holds 1 |
+| A pollen cell held | gives a third |
 | The vow at level k | holds as the shell k places up; 2 more demons at I and again at IV, unrest 4 steps higher at II, recovery × 1.5 at III, all demons awake at IV, no wax on ground taken at V, demons back after 300 s at VI. Pays 0.5 × the first bounty k places up, once (#623) |
 
 | Gamaliel's *(set by #483, for the author to judge by play)* | Value |
@@ -387,7 +391,7 @@ Past Gamaliel a shell's raids are derived until they are set by play (`derivedRa
 
 - `All` of every caste, and nothing in the training queue. Aim wide, and the beeline to a waking demon as spec 04 has it. Builders to the Heart, as a new game has them.
 - Buys the cheapest building level until none is affordable; of those at one price, the Armoury first, then the Shrine, then the Chandlery. Raises a comb when it gains honey now.
-- Takes the first ability of each pair as soon as the pollen covers it, and the second too where both may be had. The Armoury's, the Shrine's and the Chandlery's go first.
+- Queues the first ability of each pair as soon as it is offered, the second too where both may be had, and then every building's boost. The Armoury's, the Shrine's and the Chandlery's go first.
 - Spends jelly on the cheapest Queen power, in the order ♀, ☉, ☽, ♂, ♃, ♄, ☿. It never buys Starting honey, so a shell's numbers are right for a hive without it.
 
 **Where the wall is.** `docs/design/progression-map.md`'s hours stand for every shell past Samael until the author has played it in the app. #490 derived the numbers through Gha'agsheblah and pinned them, by ADR 0005's method: the shells move, not the hive. Choronzon and the shells past it hold stand-ins, and fall early, until each has a design.
@@ -1068,7 +1072,7 @@ The second of every pair together: 399. A spread of ten minutes either way is no
 
 From the author's play: with enough pollen both abilities of a building could be had at level 5, and nothing scaled, which "feels way too strong"; and the first session in a hive starts slowly.
 
-- **Each ability costs × 3 the last the hive took** (`TUNING.abilities.dearer`), so which comes first matters, and pollen is worth bringing all the way.
+- **Each ability costs × 3 the last the hive took** (`TUNING.abilities.dearer`; × 6 since research), so which comes first matters, and pollen is worth bringing all the way.
 - **The second of a pair waits for level 25** (`TUNING.abilities.second`), where the acorn lets a building have both: pollen alone doesn't buy it. A scripted player raising its buildings evenly is there in session 6 of 11 on Acherontia and session 4 of 19 on Merops. One building raised ahead of the others is there sooner, which is the choice. The row says which level it waits for, and the button that brings that level has pollen's flower.
 - **What a hive holds stays**, both of a pair among it. Only its next ability is priced by these.
 - **Starting honey** (`TUNING.queen.stores`; save version 67) multiplies what the swarm gives the next hive, either slot's, and changes nothing in the one under way. Its row names the next hollow and the honey there, now and with a level more.
@@ -1095,6 +1099,33 @@ And the cells held after the first session, by what Starting honey gives:
 It was built at × 4 a level and made × 10 the same day, before its release *(the author)*: past Galleria × 4 was all but not felt.
 
 **Known, and not solved**: past Galleria Starting honey is a modest help, felt from its third level, for a building's level costs 3.5 times the last; and the pollen a hive brings grows with the Queen's powers, so from Merops up the prices hold the abilities back for a few sessions and no more.
+
+### Made exact: research (#716)
+
+From the author's play of Acherontia: few scouts had anything to do, more pollen came than could be used, and nothing was left to buy once the abilities ran out.
+
+- **The scouts split themselves** (`splitScouts`): as many study as use what the rest bring and, within ten minutes, what the hive holds. So neither waits for the other, and every scout more makes it quicker. One fetches at the least, where there is pollen in reach. With nothing to study they all fetch. Filling the flowers first and sending the rest to study was tried and left the pollen at nothing and most scouts idle.
+- **`All` of them** is the Dance floor's whole room while there is something to study, and the places at the pollen cells otherwise. Each is a worker not making honey, which is the price of more.
+- **The queue** is set in tending, holds each thing once, and may hold what its building isn't at the level for yet: the scouts pass over it until it is. The other of a pair takes its place where the building may have one alone. Abilities go in before boosts. What is put into a study stays there when another is put first.
+- **A boost** (`isEndless`) is open once its building has an ability, and goes back to the queue's end each time it is done. It multiplies what the building's caste does, as its lever reads.
+- **A finished study acts from the next second**, in a session too.
+- **Waggle dance** counts every cell scouts fly to were all of them fetching, so that studying takes nothing from it. Full baskets adds to what a scout brings and not to what it uses.
+- **A pollen cell held** keeps a small flower, and scouts go to it after the richer ones of the shell's.
+- **The swarm clears it all**, and keeps the order things were studied in, for `Same as your last hive`.
+- **The screen** (`ResearchSheet.tsx`, key `r`): what is studied, its share and the time left; how many scouts study, how many fetch and what they bring; the queue; a row a building. Read in a session, set in tending.
+- **The tutorial's card** on Acherontia, `Give your scouts something to study`, comes while nothing is queued and something may be.
+- **The save is version 68.** Abilities had and pollen held stay, and nothing is queued.
+
+**What it does to the pace**, in 25-minute sessions, by a scripted player with the Queen powers that climb has bought:
+
+| | Freed after | Abilities held after each session | Boosts |
+|---|---|---|---|
+| Acherontia | 11 sessions, as before | 0, 4, 5, 5, 6, 7, 8 | 15 to 30 by the end |
+| Merops | 16, from 19 | 0, 5, 6, 7, 8, 9 | 49 |
+
+At × 3 an ability every one was had by the fourth session, for research brings far more pollen than scouts did; hence × 6. With nothing ever studied Acherontia isn't freed in 16 sessions.
+
+**To judge by playing**: whether the order is a real choice, whether the boosts are worth the scouts once the abilities are done, and whether studying should go on at Acherontia's very start, when three scouts are most of what a hive can spare.
 
 ### Made exact: what flies crosses gaps (#621)
 

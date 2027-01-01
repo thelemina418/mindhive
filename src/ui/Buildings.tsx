@@ -215,8 +215,8 @@ interface CountProps {
   of: number;
 }
 
-/** Whether a count and its room are too long for one line beside a building's name, sooner in a sideways phone's narrow column: the room then stands under the count, in the caste's name's place. */
-const long = ({ n, of }: CountProps): boolean => fmt(D(n)).length + fmt(D(of)).length > (sideways.value ? 3 : 7);
+/** Whether a count and its room are too long for one line beside a building's name, sooner beside the Chandlery's and the Dance floor's long ones and in a sideways phone's narrow column: the room then stands under the count, in the caste's name's place. */
+const long = ({ caste, n, of }: CountProps): boolean => fmt(D(n)).length + fmt(D(of)).length > (sideways.value ? 3 : caste === 'scouts' || caste === 'chandlers' ? 5 : 7);
 
 /** A caste's count against its room, led by its map mark. */
 const Count = (c: CountProps) => (

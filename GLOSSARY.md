@@ -87,7 +87,7 @@ _Avoid_: Wax-layer (its working name), guard, defender
 _Avoid_: Mage, priestess, witch, caster
 
 **Scout**:
-☿'s caste, trained by the Dance floor: it brings pollen from the shell's pollen cells near the hive's ground.
+☿'s caste, trained by the Dance floor: it brings pollen from the pollen cells near the hive's ground, and studies what is queued. Scouts share the two between them by themselves.
 _Avoid_: Explorer, ranger, spy; scouting a shell (say mark)
 
 **Post**:
@@ -123,8 +123,16 @@ A level a planet's practice adds to its building in every hive, never bought: `1
 _Avoid_: Bonus level, blessing (what it replaced), buff
 
 **Ability**:
-One of two things a building offers at a set level, of which the player takes one for this hive, paid in pollen and never swapped. Each costs more than the last the hive took. A planet's own shell, once beaten, lets its building take both of the first pair, the second at a higher level. The abilities of one level are a **generation**.
+One of two things a building offers at a set level, of which the scouts study one for this hive, never swapped. Each uses more pollen than the last the hive has. A planet's own shell, once beaten, lets its building take both of the first pair, the second at a higher level. The abilities of one level are a **generation**.
 _Avoid_: Perk, talent, talisman (what it replaced), skill, upgrade; a Hero's (say Hero ability)
+
+**Research**:
+What a hive's scouts study with its pollen, in the order the player queues it in tending: the buildings' abilities, and each building's boost. It belongs to the hive and ends with its swarm (ADR 0045).
+_Avoid_: Tech, technology, tech tree, science, the Research Center
+
+**Boost**:
+A building's research without end: a little more of its caste's work each time, for more pollen. A word for the docs and the code; on screen each goes by its own name (Sharper stings).
+_Avoid_: Upgrade, perk; the word itself in copy
 
 **Work**:
 One improvement on one held cell, ordered by the player in tending and built by the builders in the session: a Granary, a Gatehouse, an Onager, a Trench, a Spire or an Obelisk. The Lodge's level sets how many a hive may have, and an Architect allows two more. It is lost with its cell. Plural Works. What a bee does is work, never "a work".

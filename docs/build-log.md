@@ -8703,3 +8703,15 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Put away there**: the rates beside the figures, the Goal, what a husk takes on the map's line (the heart's card says it), and under 720 px the royal jelly in the strip and the surge's time.
 
 **Looked at** at 844×390, 740×340 and 667×375, in Chromium. **Not tried**: a real phone.
+
+## Research (#716, 2027-01-01)
+
+**The author**: scouts have too little to do, few are active, and there is more pollen than can be used; join pollen and research into one system, which the scouts work through from a queue, per hive. Agreed: scouts split themselves, one of a pair stays one of a pair, each row ends in something without end, captured pollen cells give a third, and the Emerald Tablet's shards come after.
+
+**Built**: research in place of bought abilities (spec 09, **Made exact: research**; ADR 0045), its screen and its key, save version 68.
+
+**Changed on the way**: the scouts' split, first the flowers and then studying, left most of them idle, so it is a balance. An ability is × 6 the last, for × 3 had them all studied in four sessions.
+
+**Also**: from 1248 to 1439 px wide the strip's figures come down with the window, for a long run of honey and bees pushed `Grimoire` under the snake; and a long count of scouts or chandlers puts its room under it sooner.
+
+**Left**: the other 28 abilities (#487), and a branching tree if fourteen and then forty-two ask for one.

@@ -84,8 +84,8 @@ The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads
 | Give your royal jelly *(#681)* | Galleria, with none given and enough for a power | some is given |
 | The hollow strikes back | Galleria | the Chandlery is raised past the level it lands with |
 | Some ground blocks strikes | Braula | the Shrine is raised, so too |
-| Send for pollen | Acherontia | the Dance floor is raised, so too, or an ability can be had |
-| Choose an ability | the pollen covers one, at Acherontia | one is taken |
+| Send for pollen | Acherontia | the Dance floor is raised, so too, or there is something to study |
+| Give your scouts something to study *(#716)* | something may be studied and nothing is queued, at Acherontia, with no ability had | something is queued, or an ability had |
 | Give your royal jelly to the Queen, at the head of the crossroads *(#688)* | the first hollow is freed, or as on Galleria | some is given |
 | Plan your next hive, there too | some is given | the first swarm |
 | Choose who leads your next hive, there too *(the author, 2027-01-01)* | a second or third Hero has been met, and the hollow is freed | it is chosen, or the hive swarms |

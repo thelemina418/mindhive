@@ -7,7 +7,7 @@ How the rewrite looks, speaks and reveals itself. It is binding on every screen.
 | Phase | The player | The hive |
 |---|---|---|
 | Focus session | Works in real life. Glances if they want to. Nothing asks for input. | Plays itself out: bees hatch, train, harvest, raise cells and take ground. The shell pushes back. |
-| Tending | Raises buildings, says which bees are wanted, takes abilities, aims. | Frozen. Nothing hatches, moves or falls. |
+| Tending | Raises buildings, says which bees are wanted, queues research, aims. | Frozen. Nothing hatches, moves or falls. |
 | Breather | Steps away from the screen, or watches: the map stays on. | Plays on, harder than in focus. |
 | Return | Reads the return report, tends, begins again. | — |
 
@@ -68,7 +68,7 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 
 - **The fewest pages that teach the concepts.** A page per idea, never per glossary term: one page for the hollows, not twelve.
 - **A page teaches from an example**, drawn as the map draws it, and says no more than what is in the drawing and what to do about it. Exact figures are there for whoever wants them, folded.
-- **A page is reached from the thing it describes.** A caste's settings, a building's abilities, a Hero's sheet and the crossroads each offer their page. They give the way to the page, never the explanation itself, so "no tooltips" holds.
+- **A page is reached from the thing it describes.** A caste's settings, Research, a Hero's sheet and the crossroads each offer their page. They give the way to the page, never the explanation itself, so "no tooltips" holds.
 - **What the map can't show isn't taught by a page instead.** A rule the player meets only by reading is a defect in the map (the bible's principle 7), not a page owed. As built, two fail it: hold growing with depth, and what a planet's level gives.
 
 ## Disclosure

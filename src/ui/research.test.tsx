@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { crafted, raised, trained } from '../engine/ground.test-helper';
-import { habited } from '../engine/cadence.test-helper';
+import { acted, habited } from '../engine/cadence.test-helper';
 import { D } from '../engine/num';
-import type { BuildingKind, GameState, ShellId } from '../engine/engine';
+import { advanceTo, type BuildingKind, type GameState, type ShellId } from '../engine/engine';
 import { opened, playing, textOf, type Playing } from './panel-play.test-helper';
 
 /** The Research screen and the ways into it from the Buildings (spec 09, Research; #716). */
@@ -124,6 +124,14 @@ describe('the Research screen', () => {
     expect(textOf(studies(app, 'armoury')[0])).toContain('The other was chosen');
     expect(cell(app, 'armoury').dataset.stands).toBe('taken');
     expect(cell(app, 'armoury').getAttribute('aria-label')).toMatch(/^Armoury, research: Rams/);
+  });
+
+  it('is told of in the return report, by name', () => {
+    const at = 10 * 60_000;
+    const begun = acted({ ...hive(5000), research: { ...hive(0).research, queue: ['rams'] } }, { type: 'beginFocus', planet: 'Mars', habit: 'h2', minutes: 10, at: 0 });
+    const app = playing(acted(advanceTo(begun, at), { type: 'endFocus', at }), at);
+    expect(app.host.state.value.abilities).toEqual(['rams']);
+    expect(textOf(app.root.querySelector('.report'))).toMatch(/Researched ?·? ?Rams/);
   });
 
   it('offers the last hive’s order to a hive with nothing queued', () => {

@@ -51,7 +51,7 @@ Build **sequentially**, one chunk at a time. Each chunk leaves the game playable
 6. `06-ladder.md`: defeat, bounty, tribute, swarm, the bivouac, Queen powers, vows, abandoning an attempt
 7. `07-planets.md`: planet levels from real hours (the options and blessings they granted are out, #474)
 8. `08-achievements-and-the-abyss.md`: achievements, the built save's deeds, Choronzon's rule, numbered shells
-9. `09-the-deeper-hive.md`: seven levers, their castes and buildings, endless levels, raids, magic, pollen and abilities. **It replaces much of 02 and 04 to 07**; each of those opens with what still stands.
+9. `09-the-deeper-hive.md`: seven levers, their castes and buildings, endless levels, raids, magic, pollen and research. **It replaces much of 02 and 04 to 07**; each of those opens with what still stands.
 10. `10-pillars-and-the-climb.md`: a session given to a planet, the shells' words, Hekate's Opening and rites, the Tree and the Serpent. **It wins over 00 to 09.**
 
 Chunks 01–03 are specified exactly. Chunk 09 is exact but for what it marks *proposed* or *open*. Chunks 04–08 are **frameworks**: fixed structure and guardrails, with numbers and concrete kinds left open. Each is made exact (as its own short spec revision, reviewed by the author) just before it is built, using what the chunks before it taught. When you improvise, record the choice in `docs/design/` and add any new term to the glossary first.
