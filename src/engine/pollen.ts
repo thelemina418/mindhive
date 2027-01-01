@@ -2,8 +2,8 @@
  * Pollen (spec 09, Pollen and abilities; GLOSSARY.md, Pollen, Pollen cell,
  * Scout; #485): the hive's second resource, which lies only on the shell's
  * ground. Some of the shell's cells hold it, seen from the first tending.
- * Scouts bring it from those near the hive's ground, without end while the
- * shell holds them; taking one wins a lump and ends that. Which cells hold
+ * Scouts bring it from those near the hive's ground, without end;
+ * taking one wins a lump, and it gives a third from then on. Which cells hold
  * it is derived, never stored, so an attempt under way when pollen came has
  * it too. Pure.
  */
@@ -69,12 +69,12 @@ export interface Flower {
   readonly holds: number;
 }
 
-/** The shell's pollen cells within `reach` cells of the hive's ground, over gaps, the richest first, then by key: where scouts fly. */
+/** The pollen cells within `reach` cells of the hive's ground, over gaps, the richest first, then by key: where scouts fly. One the hive holds goes on giving `TUNING.research.held` of its pollen (#716). */
 export function flowersOn(shell: Shell, cells: Readonly<Record<string, Cell>>, pollen: PollenCells): readonly Flower[] {
   if (pollen.size === 0) return [];
   const held = Object.keys(cells).filter((k) => cells[k]!.side === 'hive');
   return [...pollen]
-    .flatMap(([key, holds]) => (cells[key]?.side === 'shell' && held.some((k) => flight(shell, k, key) <= TUNING.pollen.reach) ? [{ key, holds }] : []))
+    .flatMap(([key, holds]) => (cells[key]?.side === 'hive' ? [{ key, holds: holds * TUNING.research.held }] : held.some((k) => flight(shell, k, key) <= TUNING.pollen.reach) ? [{ key, holds }] : []))
     .sort((a, b) => b.holds - a.holds || (a.key < b.key ? -1 : 1));
 }
 

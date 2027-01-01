@@ -15,6 +15,7 @@ import { NO_PROFILE, type Profile } from './profile';
 import { DEFAULT_ORDERS, NO_CASTES, type Buildings, type CellLevels, type Combs, type CellWax, type Groundworks, type ShellHusks, type HiveLife, type Orders } from './hive-state';
 import { session, type Away, type Habit, type Plan, type Session } from './session-state';
 import type { AbilityId } from './ability-state';
+import { NO_RESEARCH, type Research } from './research-state';
 import { NO_HEROES, type Heroes, type HiveHero } from './hero-state';
 import type { Breather, BreatherReport, HistoryEntry, SessionReport } from './history';
 import { NO_GRIMOIRE, type Grimoire } from './grimoire';
@@ -28,6 +29,7 @@ export * from './hive-state';
 export * from './session-state';
 export * from './hero-state';
 export * from './ability-state';
+export * from './research-state';
 
 /** The sheets the game can be drawn on (ADR 0024): `system` follows the system's setting. */
 export const SHEETS = ['light', 'dark', 'system'] as const;
@@ -121,6 +123,8 @@ export interface GameState {
   readonly hero: HiveHero | null;
   /** The abilities the hive has taken, first first (spec 09, Pollen and abilities): kept to its swarm. */
   readonly abilities: readonly AbilityId[];
+  /** What the hive's scouts study with its pollen (spec 09, Research; #716): kept to its swarm. */
+  readonly research: Research;
   /** The wax on each held cell (spec 09, Push back): kept beside the map, by key. */
   readonly wax: CellWax;
   /** The shell's husks: the seconds to its next surge and those in flight (spec 09, Push back). */
@@ -158,7 +162,7 @@ export const startingHusks = (shell: Shell): ShellHusks => ({ next: shell.surges
 export const NO_BUILDINGS: Buildings = { heart: { level: 0 }, nursery: { level: 0 }, lodge: { level: 0 }, armoury: { level: 0 }, chandlery: { level: 0 }, shrine: { level: 0 }, 'dance floor': { level: 0 } };
 
 /** The fields an attempt holds, which the swarm clears and a new attempt begins with. */
-export type AttemptField = 'honey' | 'pollen' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'abilities' | 'wax' | 'husks' | 'hive';
+export type AttemptField = 'honey' | 'pollen' | 'map' | 'buildings' | 'combs' | 'regnum' | 'woken' | 'levels' | 'groundworks' | 'hero' | 'abilities' | 'research' | 'wax' | 'husks' | 'hive';
 
 /** A hive at rest (spec 09, The second hive): all that is its own, just as it was left, the shell it attempts and its plan for the hive after it among them. */
 export interface RestingHive extends Pick<GameState, AttemptField | 'orders' | 'vow' | 'nextVow' | 'mark'> {
@@ -207,6 +211,7 @@ export const attempt = (seed: number, id: ShellId, vow = 0): Pick<GameState, Att
   groundworks: {},
   hero: null,
   abilities: [],
+  research: NO_RESEARCH,
   hive: { brood: attemptBees(id), trained: NO_CASTES, training: NO_CASTES, carry: 0, played: 0, gained: null, lost: null, cellsTaken: 0, cellsLost: 0, fellAt: null, returning: {}, changes: [], tally: NO_TALLY, reliquaries: [] },
   };
 };

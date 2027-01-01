@@ -18,7 +18,8 @@ import type { Planet } from './planets';
 import { magicIn, struckIn } from './strike';
 import { front } from './front';
 import { frontWork, struckable } from './husks';
-import { broughtBy, flowersNow, scoutsFor } from './pollen';
+import { broughtBy, flowersNow } from './pollen';
+import { scoutsWanted, studiedNow } from './research';
 import { shellOf } from './shells';
 import { bees, spareWorkers, wantedOf } from './training';
 import { DEFAULT_ORDERS, type BuildingKind, type ByCaste, type Caste, type GameState, type Orders, type TrainedCaste, type Want } from './state';
@@ -86,8 +87,11 @@ export interface LeverReadout {
 /** `state` with `kind` a level higher, nothing paid: what the row's gain is read from. */
 export const withNext = (state: GameState, kind: BuildingKind): GameState => ({ ...state, buildings: withLevel(state.buildings, kind) });
 
-/** How many chandlers and melissae the front has work for now, and scouts the pollen in reach. */
-export const workNow = (state: GameState): Partial<ByCaste> => ({ ...frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total), scouts: scoutsFor(flowersNow(state)) });
+/** How many scouts the pollen in reach and the research have work for now. */
+const scoutWork = (state: GameState): number => scoutsWanted({ flowers: flowersNow(state), held: toNumber(state.pollen), busy: studiedNow(state) !== null });
+
+/** How many chandlers and melissae the front has work for now, and scouts the pollen and the research. */
+export const workNow = (state: GameState): Partial<ByCaste> => ({ ...frontWork(struckable(shellOf(state), state.map.cells), front(state), bees(state).total), scouts: scoutWork(state) });
 
 /** The bees of `caste` a hive with its building raised (`up`) comes to have as it stands: as many as are wanted of it and there is room for, as far as the workers to spare reach. Never fewer than it has. */
 function staffOf(up: GameState, caste: TrainedCaste, works: Workings): number {

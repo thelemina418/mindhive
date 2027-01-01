@@ -26,7 +26,8 @@ import { afterFall } from './after-fall';
 import { changedOver } from './second-hive';
 import { achievementFactor } from './achievements';
 import { harvesting, huskPace } from './rates';
-import { broughtBy, dancedOn, flowersOn, gatheringOn, lumpOf, pollenOf, scoutsFor, withMore, type Flower } from './pollen';
+import { dancedOn, flowersOn, lumpOf, pollenOf, withMore, type Flower } from './pollen';
+import { studying } from './research';
 import { regnumReach } from './regnum';
 import { unrestOf, byWaxIn, flown, huskTakes, laid, layingOn, frontWork, pastThorns, surgesOf, stands, struckable, takenWax, waxOn, waxPrice } from './husks';
 import { TUNING } from './tuning';
@@ -84,7 +85,9 @@ function playMs(state: GameState, ms: number): GameState {
   let { honey, levels, groundworks } = state;
   // The Hero, and what it does to a second: read again as an ability ends, and as a Quarry moves (spec 09, Heroes).
   let { hero } = state;
-  let acting = actingOf(shell, hero, state.abilities);
+  const studies = studying(state);
+  const actsNow = () => actingOf(shell, hero, studies);
+  let [acting, chandlers] = [actsNow(), 0];
   let stood: Stood = stoodIn(groundworks, acting);
   // The milliseconds left to play after the step the shell's heart, or its last cell, is taken in, or null while it stands.
   let rest: number | null = null;
@@ -107,7 +110,6 @@ function playMs(state: GameState, ms: number): GameState {
   const most = (key: string): number => wallsHeld(thinned, key, acting.wax.walls, acting.thick.holds) * takes;
   // The chandlers at work, and the wax each lays a second on a cell at level 0.
   const votum = achievementFactor(state, 'wax');
-  let chandlers = 0;
   // What holds until a cell's level rises: what each cell counts as, and the harvest order.
   let counted: Counted = countedOn(shell, cells, levels);
   let order = harvestOrder(shell, cells, harvest, counted, state.combs, woken, stood, acting);
@@ -118,7 +120,7 @@ function playMs(state: GameState, ms: number): GameState {
   // The shell's pollen, the cells of it scouts reach, what they bring a second, and the cells their Waggle dance has the arms work harder on (`pollen.ts`).
   const pollen = pollenOf(shell, state.map);
   let flowers: readonly Flower[] = [];
-  let [hatch, brought, danced]: [number, number, ReadonlySet<string>] = [0, 0, new Set()];
+  let [hatch, danced]: [number, ReadonlySet<string>] = [0, new Set()];
   // The cells worked by key, and the front's cells worn open before the hive touched them, kept with the ground; the two arms' plan, kept until the ground, an arm or an open cell changes.
   let onKey = new Map<string, ShellCell>();
   let open: string[] = [];
@@ -162,9 +164,7 @@ function playMs(state: GameState, ms: number): GameState {
     posts = builderPosts(shell, cells, levels, first, at.builders, works.lodge.each, groundworks);
     muster(called);
     chandlers = at.chandlers;
-    const gathering = gatheringOn(flowers, at.scouts, works['dance floor'].each);
-    brought = broughtBy(gathering);
-    const on = dancedOn(acting, gathering);
+    const on = dancedOn(acting, studies.send({ flowers, scouts: at.scouts, each: works['dance floor'].each, baskets: acting.baskets }));
     if (on.size !== danced.size) [sight, plan] = [null, null];
     danced = on;
   };
@@ -227,10 +227,12 @@ function playMs(state: GameState, ms: number): GameState {
     }
     honey = add(honey, rate);
     t.made = add(t.made, rate);
-    t.pollen = withMore(t.pollen, brought);
+    const found = studies.second();
+    t.pollen = withMore(t.pollen, studies.brought);
+    t.researched = found === null ? t.researched : [...t.researched, found];
     brood += hatch;
     t.hatched += wholeBees(brood) - bees.total;
-    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers, acting.stay), { orders, works, work: { ...frontWork(edge, front, bees.total), scouts: scoutsFor(flowers) } });
+    const now = trainedOn(classes, spareWorkers(bees.total, bees.workers, acting.stay), { orders, works, work: { ...frontWork(edge, front, bees.total), scouts: studies.wanted() } });
     const joined = now.trained !== classes.trained && TRAINED.some((c) => now.trained[c] !== classes.trained[c]);
     if (joined) t.trained = Object.fromEntries(TRAINED.map((c) => [c, t.trained[c] + now.trained[c] - classes.trained[c]])) as unknown as ByCaste;
     // 2. Builders raise cells, and build Works.
@@ -239,8 +241,9 @@ function playMs(state: GameState, ms: number): GameState {
     t.levels += up.risen;
     t.works += up.finished;
     classes = now;
-    if (up.finished > 0) {
-      // A Work may reach new ground: all of it is read again.
+    if (up.finished > 0 || found !== null) {
+      // A Work may reach new ground, and research change anything: all of it is read again.
+      acting = actsNow();
       writeBack(cells, worked);
       survey();
     } else if (up.risen > 0) relevel();
@@ -292,11 +295,11 @@ function playMs(state: GameState, ms: number): GameState {
       if (beeline !== null && taken.has(beeline.cells.at(-1)!)) beeline = null;
       // A Warrior's cooldowns are cut, and a Quarry taken is over or moves on.
       hero = tookGround(shell, cells, hero, taken);
-      acting = actingOf(shell, hero, state.abilities);
+      acting = actsNow();
       gained = played;
       if (fellAt === null) returning = countedBack(shell, returning, taken);
       cellsTaken += taken.size;
-      t.pollen = withMore(t.pollen, lumpOf(pollen, taken, acting.baskets));
+      t.pollen = withMore(t.pollen, studies.won(lumpOf(pollen, taken, acting.baskets)));
       // A reliquary pays once an attempt: royal jelly on its first take ever, a cache of honey after.
       const relic = takeReliquaries(shell, relics, taken, taking, ladder);
       if (relic !== null) {
@@ -366,7 +369,7 @@ function playMs(state: GameState, ms: number): GameState {
       const { hero: after, ended } = actedOn(hero);
       hero = after;
       if (ended.length > 0) {
-        acting = actingOf(shell, hero, state.abilities);
+        acting = actsNow();
         writeBack(cells, worked);
         if (ended.includes('lullaby')) Object.assign(cells, lulled(shell, cells, hero));
         survey();
@@ -383,7 +386,7 @@ function playMs(state: GameState, ms: number): GameState {
     ladder,
     jelly,
     honey,
-    pollen: withMore(state.pollen, sub(t.pollen, state.hive.tally.pollen).toNumber()),
+    ...studies.now(),
     orders: newOrders,
     levels,
     groundworks,

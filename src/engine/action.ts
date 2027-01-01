@@ -6,7 +6,7 @@ import type { Numbers } from './num';
 import type { Planet } from './planets';
 import type { Power } from './ladder-state';
 import type { NewHabit } from './plan';
-import type { AbilityId, Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, Sheet, SwapsAt, TrainedCaste, Want, WorkKind } from './state';
+import type { Growth, HeroAbilityId, HeroId, HeroSlot, Aim, BuildingKind, Length, Limit, Priority, ResearchId, Sheet, SwapsAt, TrainedCaste, Want, WorkKind } from './state';
 import type { ShellId } from './shells';
 import type { Concept } from './grimoire';
 import type { Profile } from './profile';
@@ -84,8 +84,8 @@ export type Action =
   | { readonly type: 'raise'; readonly building: BuildingKind; readonly at: number }
   /** The comb on the held deposit `cell` raised a level, its workers given up on the spot (spec 04, Combs). */
   | { readonly type: 'raiseComb'; readonly cell: string; readonly at: number }
-  /** One of a building's pair taken for pollen, for this hive (spec 09, Pollen and abilities; #486). */
-  | { readonly type: 'takeAbility'; readonly ability: AbilityId; readonly at: number }
+  /** What the scouts study, first first (spec 09, Research; #716). */
+  | { readonly type: 'setResearch'; readonly queue: readonly ResearchId[]; readonly at: number }
   /** The swarm by hand (spec 06, Between shells): the attempt left, fallen or standing, for the marked shell. */
   | { readonly type: 'swarm'; readonly at: number }
   /** On the Tree: the shell the next swarm goes to, any open, or null for none (spec 06, Marking). */

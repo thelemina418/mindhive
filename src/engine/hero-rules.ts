@@ -12,7 +12,10 @@ import { demonsOf } from './demons';
 import { distance, heartOf, neighbours, type Cell } from './map';
 import { shellOf, type Shell } from './shells';
 import { TUNING } from './tuning';
-import { FORMS, type AbilityId, type Form, type GameState, type HeroAbilityId, type HeroUse, type HiveHero } from './state';
+import { FORMS, type Form, type GameState, type HeroAbilityId, type HeroUse, type HiveHero } from './state';
+
+/** What a hive has researched: its abilities, and how many times each building's boost is done. */
+type Researched = Pick<GameState, 'abilities'> & Pick<GameState['research'], 'endless'>;
 
 const T = TUNING.heroes;
 
@@ -36,18 +39,18 @@ export const isReady = (use: HeroUse | undefined): boolean => use === undefined 
 /** The form `ability` has in `hero`'s slots; `plain` for one it doesn't have. */
 export const formOf = (hero: HiveHero, ability: HeroAbilityId): Form => hero.slots.find((s) => s.ability === ability)?.form ?? 'plain';
 
-/** What `hero`, its uses that act taken together, and the `abilities` the hive has taken do to a second on `shell`. */
-export function actingOf(shell: Shell, hero: HiveHero | null, abilities: readonly AbilityId[]): Acting {
+/** What `hero`, its uses that act taken together, and what the hive has researched do to a second on `shell`. */
+export function actingOf(shell: Shell, hero: HiveHero | null, { abilities, endless }: Researched): Acting {
   let out: Acting = NOT_ACTING;
   for (const { ability, form } of hero?.slots ?? []) {
     const use = hero!.uses[ability];
     if (isActing(use)) out = { ...out, ...changes(shell, ability, form, use) };
   }
-  return withAbilities(out, abilities);
+  return { ...withAbilities(out, abilities), endless };
 }
 
 /** What the hive's Hero and its abilities do to a second now. */
-export const actingNow = (state: Pick<GameState, 'hero' | 'abilities' | 'ladder' | 'vow' | 'map'>): Acting => actingOf(shellOf(state), state.hero, state.abilities);
+export const actingNow = (state: Pick<GameState, 'hero' | 'abilities' | 'research' | 'ladder' | 'vow' | 'map'>): Acting => actingOf(shellOf(state), state.hero, { abilities: state.abilities, endless: state.research.endless });
 
 /** What `use` of `ability` changes while it acts in `form`. */
 function changes(shell: Shell, ability: HeroAbilityId, form: Form, { cells, moved }: HeroUse): Partial<Acting> {

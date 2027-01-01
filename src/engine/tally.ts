@@ -5,6 +5,7 @@
  * attempt; a swarm starts the next from nothing. Imports no engine logic.
  */
 import { ZERO, type Num } from './num';
+import type { ResearchId } from './research-state';
 import { NO_CASTES, type ByCaste } from './hive-state';
 
 /**
@@ -19,6 +20,8 @@ import { NO_CASTES, type ByCaste } from './hive-state';
 export interface Tally {
   readonly made: Num;
   readonly pollen: Num;
+  /** What the scouts finished studying, first first (#716). */
+  readonly researched: readonly ResearchId[];
   readonly hatched: number;
   readonly trained: ByCaste;
   readonly levels: number;
@@ -39,6 +42,7 @@ export interface Tally {
 export const NO_TALLY: Tally = {
   made: ZERO,
   pollen: ZERO,
+  researched: [],
   hatched: 0,
   trained: NO_CASTES,
   levels: 0,
