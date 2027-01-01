@@ -10,7 +10,7 @@ import type { GameState } from './state';
 export const SKINS = ['ink', 'white', 'gold'] as const;
 export const POSES = ['calm', 'tasting', 'asleep', 'striking'] as const;
 export const WEARS = ['none', 'leaves', 'bee', 'moon', 'crown'] as const;
-/** What may be behind it: plain honey, the Oak as far as it is climbed, or a hollow's print. */
+/** What may be behind it: plain honey, the Oak as far as it is climbed, or a hollow's ground. */
 export const GROUNDS = ['honey', 'oak', 'propylaia', 'lilith', 'gamaliel', 'samael', 'aarab-zaraq', 'thagirion', 'golachab', 'ghagsheblah'] as const;
 
 export interface Profile {
