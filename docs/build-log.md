@@ -8769,3 +8769,5 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **The author**: the backgrounds of the snake's icon don't read, for all the detail in them, and some have the same snake or bee as the one in front. Shown three ways in place of the prints: rays in the hue, a shape a hollow, a plain disc. Chose the shape a hollow, for the card's large picture and plain honey too.
 
 **Built**: `youGrounds.ts`, one shape each where the snake leaves room: a doorway for the Gate, comb for Galleria, one great cell for Braula, a moth's wings for Acherontia, a low sun for Merops, a beetle's back for Aethina, dunes for Philanthus, a moon over a hill for Mellivora, the trunk for the Oak and rays for honey. The tones go by the skin. A test holds both tones 3:1 off the ink and the white skin, and 1.9:1 off the gold, which has its ink line round it.
+
+**The author**: the card on the Oak is black. With the prints gone the card no longer gathered the Oak's own picture, and failed as it drew. It does again, and a test draws every card with what it gathers and nothing else.

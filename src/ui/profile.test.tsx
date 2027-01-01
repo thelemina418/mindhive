@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 /** The profile (spec 10, The profile card; #690): what the card says, and the sheet that changes it, drawn through the App. */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { signal, type Signal } from '@preact/signals';
 import { apply, GROUNDS, HERO_IDS, NO_PROFILE, SKINS, STORIES, type Action, type GameState, type HistoryEntry, type NamedShellId } from '../engine/engine';
 import { saved } from '../engine/saved.test-helper';
 import { App, type View } from './App';
 import { cardSays, cardWords, WEEKS } from './cardSays';
+import { drawCard, picturesOf } from './drawCard';
 import { localDayKey } from './host';
 import { groundOf } from './youGrounds';
 
@@ -67,6 +68,26 @@ describe('what is behind the snake', () => {
         // The gold snake has an ink line round it as well.
         for (const colour of [flat, tone]) expect(apart(colour, skins[skin]), `${skin} on ${ground}`).toBeGreaterThan(skin === 'gold' ? 1.9 : 3);
       }
+  });
+});
+
+describe('the card’s picture', () => {
+  it('draws nothing it has not gathered, whatever is behind the snake and however far up the Oak it is', () => {
+    vi.stubGlobal('Path2D', class { lineTo() {} closePath() {} });
+    for (const ground of GROUNDS)
+      for (const climbed of [0, 3, 12]) {
+        const profile = { ...NO_PROFILE, ground };
+        const gathered = new Map(picturesOf(profile, climbed).map((href) => [href, { href } as unknown as HTMLImageElement]));
+        const drawn: unknown[] = [];
+        const context = new Proxy({} as Record<string, unknown>, {
+          get: (own, name: string) => own[name] ?? (name === 'drawImage' ? (image: unknown) => drawn.push(image) : name === 'measureText' ? () => ({ width: 10 }) : () => {}),
+        });
+        const canvas = { width: 1200, height: 630, getContext: () => context } as unknown as HTMLCanvasElement;
+        drawCard(canvas, profile, cardSays(played([session(0, 'Moon', 1)], 'propylaia'), localDayKey), climbed, gathered);
+        expect(drawn, ground).not.toContain(undefined);
+        expect(new Set(drawn).size, `${ground}, ${climbed} up`).toBe(gathered.size);
+      }
+    vi.unstubAllGlobals();
   });
 });
 

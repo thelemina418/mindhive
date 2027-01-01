@@ -46,9 +46,12 @@ function picture(href: string): Promise<HTMLImageElement> {
   return one;
 }
 
+/** The pictures the card of `profile` is drawn with: its snake's, and on the Oak the Oak's and the snake's that climbs it. */
+export const picturesOf = (profile: Profile, climbed: number): readonly string[] => [...layers(profile), ...(profile.ground === 'oak' ? [oak, ...(climbed > 0 ? [SNAKES[climbed - 1]!] : [])] : [])];
+
 /** Everything the card of `profile` is drawn with, once it is here. */
 export async function gather(profile: Profile, climbed: number): Promise<Pictures> {
-  const hrefs = [...layers(profile), ...(profile.ground === 'oak' && climbed > 0 ? [SNAKES[climbed - 1]!] : [])];
+  const hrefs = picturesOf(profile, climbed);
   const symbols = Object.values(PLANET_SYMBOL).join('');
   const [images] = await Promise.all([
     Promise.all(hrefs.map(picture)),
