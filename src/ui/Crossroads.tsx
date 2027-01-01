@@ -18,7 +18,7 @@
  * every control asks `permits`, so it is drawn disabled where the engine
  * would refuse it.
  */
-import { useSignal } from '@preact/signals';
+import { useSignal, type Signal } from '@preact/signals';
 import { fallen, planningSecond, shellById, shellOf, shellReadout, swarmsTo, toHeart, type Action, type GameState, type HeroId } from '../engine/engine';
 import { About } from './About';
 import { CrossroadsCard } from './Card';
@@ -45,13 +45,16 @@ export interface CrossroadsProps {
   second?: boolean;
   onSecond?: (() => void) | undefined;
   onFirst?: (() => void) | undefined;
+  /** Whether its sheets are open, the Queen's powers and the Oak: the keys open them too (`ScreenKeys.tsx`). */
+  sheets?: { readonly queen: Signal<boolean>; readonly oak: Signal<boolean> } | undefined;
 }
 
-export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, second = false, onSecond, onFirst }: CrossroadsProps) {
+export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, second = false, onSecond, onFirst, sheets }: CrossroadsProps) {
   // What is chosen is read as the hive planned would have it, and sent to the state itself.
   const p = second ? planningSecond(s) : s;
   const send = sender(s, dispatch, now);
-  const queen = useSignal(false);
+  const own = { queen: useSignal(false), oak: useSignal(false) };
+  const { queen, oak } = sheets ?? own;
   return (
     <>
       <section class="crossroads-page" aria-label="Crossroads">
@@ -59,7 +62,7 @@ export function CrossroadsPage({ state: s, dispatch, now, onHero, onSwarmed, sec
         <Hives state={s} send={send} second={second} onSecond={onSecond} onFirst={onFirst} />
         <div class="crossroads-grid">
           <HeroPick state={p} send={send} onHero={onHero} second={second} />
-          <Road state={p} send={send} second={second} />
+          <Road state={p} send={send} second={second} open={oak} />
           <Vows state={p} send={send} />
           <QueenPlace state={s} plans={p} send={send} open={queen} onSecond={onSecond} />
         </div>
@@ -76,8 +79,7 @@ function standsOn(s: GameState): string {
 }
 
 /** The one shell the hive is on, with its sphere's power, and the next; for a hive not begun, the one it begins on. Then the way to the Tree. */
-function Road({ state: s, send, second }: { state: GameState; send: ReturnType<typeof sender>; second: boolean }) {
-  const open = useSignal(false);
+function Road({ state: s, send, second, open }: { state: GameState; send: ReturnType<typeof sender>; second: boolean; open: Signal<boolean> }) {
   const to = shellById(swarmsTo(s));
   const at = second ? to : shellOf(s);
   const fresh = to.id === at.id;

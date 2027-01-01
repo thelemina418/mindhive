@@ -15,13 +15,39 @@ export type KeyAct =
   | { readonly act: 'zoom'; readonly by: number }
   | { readonly act: 'jump'; readonly to: Jump; readonly back: boolean }
   | { readonly act: 'raise'; readonly nth: number }
-  | { readonly act: 'places' | 'screens'; readonly back: boolean }
-  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'crossroads' | 'swap' | 'settings' | 'research' };
+  | { readonly act: 'places' | 'screens' | 'aim'; readonly back: boolean }
+  | { readonly act: 'ability'; readonly nth: number }
+  | { readonly act: 'go' | 'end' | 'plan' | 'breather' }
+  | { readonly act: 'fit' | 'beeline' | 'work' | 'down' | 'help' | 'panel' | 'map' | 'crossroads' | 'swap' | 'settings' | 'research' | 'queen' | 'oak' | 'hero' | 'thorns' };
 
 /** Where a jump goes: the hearts, the cells of the front, or the shell's demons. */
 export type Jump = 'heart' | 'front' | 'demon';
 
 const JUMPS: Readonly<Record<string, Jump>> = { h: 'heart', f: 'front', d: 'demon' };
+
+/** The keys that do one thing. */
+const PLAIN = {
+  n: 'plan',
+  z: 'breather',
+  b: 'beeline',
+  w: 'work',
+  x: 'down',
+  delete: 'down',
+  p: 'panel',
+  m: 'map',
+  c: 'crossroads',
+  u: 'queen',
+  o: 'oak',
+  i: 'hero',
+  t: 'thorns',
+  s: 'swap',
+  r: 'research',
+  ',': 'settings',
+  '?': 'help',
+} as const;
+
+/** The Hero's slots, in the panel's order. */
+const SLOTS = ['j', 'k', 'l'];
 
 /** The key pressed, as far as reading it takes. */
 export type Pressed = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey' | 'shiftKey' | 'repeat'>;
@@ -43,18 +69,13 @@ export function readKey(e: Pressed, on: boolean): KeyAct | null {
   if (key === '0') return { act: 'fit' };
   if (key in JUMPS) return { act: 'jump', to: JUMPS[key]!, back: e.shiftKey };
   if (e.repeat) return null;
-  if (key === 'b') return { act: 'beeline' };
-  if (key === 'w') return { act: 'work' };
-  if (key === 'x' || key === 'delete') return { act: 'down' };
-  if (key === 'p') return { act: 'panel' };
-  if (key === 'm') return { act: 'map' };
-  if (key === 'c' || key === 't') return { act: 'crossroads' };
+  // Ending can't be undone, so it asks Shift.
+  if (key === 'g') return { act: e.shiftKey ? 'end' : 'go' };
   if (key === 'q') return { act: 'places', back: e.shiftKey };
   if (key === 'e') return { act: 'screens', back: e.shiftKey };
-  if (key === ',') return { act: 'settings' };
-  if (key === 's') return { act: 'swap' };
-  if (key === 'r') return { act: 'research' };
-  if (key === '?') return { act: 'help' };
+  if (key === 'a') return { act: 'aim', back: e.shiftKey };
+  if (key in PLAIN) return { act: PLAIN[key as keyof typeof PLAIN] };
+  if (SLOTS.includes(key)) return { act: 'ability', nth: SLOTS.indexOf(key) };
   return /^[1-9]$/.test(key) ? { act: 'raise', nth: Number(key) - 1 } : null;
 }
 

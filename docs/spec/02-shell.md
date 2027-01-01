@@ -479,26 +479,40 @@ The hive screen is played without a pointer (#524; `src/ui/hiveKeys.ts`, `HiveKe
 
 | Key | Does |
 | --- | --- |
-| Arrows | Walk the map cell by cell (`mapKeys.ts`), from the cell last walked to when focus is on none |
+| `g` | Begin focus on the plan, or open the plan's sheet with none; in a session pause, and go on |
+| `Shift` `g` | End the session, or return from a breather |
+| `n` | Change the plan |
+| `z` | Take the breather |
+| `1` to `9` | Raise that building, in the panel's order |
+| `r` | Research (#716) |
+| `j`, `k`, `l` | Set off the Hero ability in that slot, on the Inspector's cell where it asks for one |
+| `a`, `Shift` `a` | The next aim that may be set, or the one before |
+| `t` | Stop at the thorns, or go past them |
+| `b` | Draw the beeline to the Inspector's cell, or clear it |
+| `w` | Open the Works on the Inspector's cell, one the hive holds |
+| `x`, `Delete` | Take down the Work on the Inspector's cell, once confirmed (#583) |
+| `s` | Swap to the other hive, in tending (#602) |
+| `m` | The map |
+| `p` | The panel, and back |
 | `q`, `Shift` `q` | Round the places on the line over the map, as it draws them: the crossroads, then each hive, swapping to the one at rest; an empty slot is the crossroads for the hive to begin (#650) |
 | `c` | The crossroads, and back (#648) |
+| `u`, `o` | Queen powers, and the Oak, at the crossroads |
+| `i` | The Hero's page |
 | `e`, `Shift` `e` | Round the screens: the Hive, the Almanac, the Grimoire (#650) |
-| `m` | The map |
 | `,` | The Settings (#650) |
-| `p` | The panel, and back |
+| `?` | The sheet that lists the keys, as the map's `Keys` button |
+| Arrows | Walk the map cell by cell (`mapKeys.ts`), from the cell last walked to when focus is on none |
 | `Enter` | Keep the cell in the Inspector, or let it go |
 | `h` | The Heart, then her heart |
 | `f`, `Shift` `f` | The front's next cell in the aim's order, or the one before |
 | `d`, `Shift` `d` | Her next demon standing, the shallowest first, or the one before |
 | `+` (or `=`), `-`, `0` | Closer, further (1.4×, about the focused cell), the whole map |
-| `b` | Draw the beeline to the Inspector's cell, or clear it |
-| `w` | Open the Works on the Inspector's cell, one the hive holds |
-| `s` | Swap to the other hive, in tending (#602) |
-| `1` to `9` | Raise that building, in the panel's order |
-| `?` | The sheet that lists the keys, as the map's `Keys` button |
 
-- **`q`, `c`, `e`, `m`, `,` and `?` act on every screen** (`ScreenKeys.tsx`; #650), each only once what it goes to is disclosed. The rest act on the hive screen, and at the crossroads none raises a building, for the panel is not there.
-- **A key does what a control does**, and asks `permits` as it does: `b`, `w` and the digits do nothing in a session.
+- **The sheet lists them in groups**, in this order: the session, in tending, where to go, on the map (`KeySheet.tsx`).
+- **The session's keys, and `q`, `c`, `u`, `o`, `e`, `m`, `,` and `?`, act on every screen** (`ScreenKeys.tsx`; #650), each only once what it goes to is disclosed. The rest act on the hive screen, and at the crossroads none raises a building or sets an order, for the panel is not there.
+- **Ending asks `Shift`**, for it can't be undone. Space is no key of the session's: it presses whatever control was used last.
+- **A swarm has no key**: it ends a hive, and its button is a few presses from `c`.
+- **A key does what a control does**, and asks `permits` as it does: `a`, `b`, `j`, `t`, `w` and the digits do nothing in a session.
 - **None acts** while a dialog is open, on a key a focused control has used, in a field typed into, or with Ctrl, Alt or Meta held. A slider keeps its arrows. A key held down walks, jumps and zooms on, and never raises or draws again.
 - **They can be turned off**, on the sheet or in the Settings (`Single keys · on`, `keys` in the save, version 45), for a screen reader or a voice that types letters. The arrows stay.
 - **What was used last points**: focus on a cell by keyboard takes the pointing from a mouse lying on the map, and the mouse takes it back when it moves.

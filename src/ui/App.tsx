@@ -106,6 +106,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const keysOpen = useSignal(false);
   // The Settings, while they are open (#543).
   const settingsOpen = useSignal(false);
+  // The crossroads' sheets, which the keys open too: the Queen's powers, and the Oak.
+  const sheets = { queen: useSignal(false), oak: useSignal(false) };
   // The profile, while it is open (#690).
   const profileOpen = useSignal(false);
   // The Hero's sheet, while it is open.
@@ -293,7 +295,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           <main class="hive">
             <Watch state={s} view={view} tree={tree} dispatch={dispatch} now={now} pointing={pointing} second={second} onSecond={onSecond} />
             {screen === 'crossroads' ? (
-              <CrossroadsPage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={onSwarmed} second={forSecond} onSecond={onSecond} onFirst={() => (second.value = false)} />
+              <CrossroadsPage state={s} dispatch={dispatch} now={now} onHero={onHero} onSwarmed={onSwarmed} second={forSecond} onSecond={onSecond} onFirst={() => (second.value = false)} sheets={sheets} />
             ) : (
               <>
             {/* In tending a drag draws the beeline from the hive's ground across the shell's (spec 04, The beeline); a drag elsewhere pans. */}
@@ -349,7 +351,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} onResearch={() => (researchOpen.value = 'head')} />
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} onResearch={() => (researchOpen.value = 'head')} onHero={onHero} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
           <ResearchSheet state={s} open={researchOpen} dispatch={dispatch} now={now} />
           {/* Not at the crossroads, where the page may be about the other hive (#650). */}
@@ -369,7 +371,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
         </div>
       )}
       <PhoneBar state={s} screen={screen} view={view} half={half} tree={tree} almanac={almanac} />
-      <ScreenKeys state={s} dispatch={dispatch} now={now} view={view} screen={screen} tree={tree} almanac={almanac} second={second} onSecond={onSecond} open={keysOpen} settings={settingsOpen} />
+      <ScreenKeys state={s} dispatch={dispatch} now={now} view={view} screen={screen} tree={tree} almanac={almanac} second={second} onSecond={onSecond} open={keysOpen} settings={settingsOpen} begin={begin} {...sheets} />
       {/* The honesty and return reports, while owed: one modal over the whole screen on every view (#324). */}
       <Reports state={s} dispatch={dispatch} now={now} />
       {/* The sheet that begins a session, while it is open: a modal over the whole screen on every view (#387). */}
