@@ -165,6 +165,19 @@ describe('the cards', () => {
     expect(p.root.querySelector('.panel > [data-card="raise"]')).not.toBeNull();
   });
 
+  it('are there as a session’s report closes, whatever cell was read in it or the mouse lies over, until a cell is pressed', () => {
+    const p = page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }));
+    const foot = () => p.root.querySelector('.map-foot > .card')?.getAttribute('data-card');
+    const cell = p.root.querySelector<SVGElement>('svg.map .cell')!;
+    p.selected.value = '0,0';
+    p.state.value = acted(p.state.value, { type: 'endFocus', at: 0 });
+    expect([p.selected.value, foot()]).toEqual([null, 'tend']);
+    cell.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse', clientX: 9 }));
+    expect(foot()).toBe('tend');
+    p.selected.value = '0,0';
+    expect(foot()).toBeUndefined();
+  });
+
   it('come after Hekate’s plate on the crossroads, told as they are first opened and not over the map', () => {
     const s: GameState = { ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
     expect(page(s).root.querySelector('.story')).toBeNull();

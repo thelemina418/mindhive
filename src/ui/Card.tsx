@@ -3,9 +3,9 @@
  * the words that name a control in bold, in ink where the rest of the sheet is
  * paper, with a ring round what it names (`first-hive.css`). One at a time (`cardShown`). Two stand
  * in the panel's column, under the Buildings they name (`standsBeside`); the others are in the
- * Inspector's block while no cell is inspected, at its size. So a card is
+ * Inspector's block while no cell is selected, at its size. So a card is
  * never over the map, pushes nothing (DESIGN.md, The No-Shift Rule) and stops
- * no play; a cell pointed at or selected takes the block. Past the Gate the crossroads have
+ * no play; a cell pressed takes the block, and one only pointed at doesn't. Past the Gate the crossroads have
  * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
