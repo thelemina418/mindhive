@@ -132,9 +132,6 @@ export const face = (eyes: 'shut' | 'open' | 'heavy' = 'shut', white = false): s
 
 // ---- Hekate
 
-/** What Hekate's head and back are cut in: all of this bee but the wings and legs is honey. */
-const COAT = HONEY;
-
 const flame = ([x, y]: Point, s: number): string => `M${x} ${y - 15 * s}C${x + 7 * s} ${y - 6 * s} ${x + 6 * s} ${y + 3 * s} ${x} ${y + 4 * s}C${x - 6 * s} ${y + 3 * s} ${x - 7 * s} ${y - 6 * s} ${x} ${y - 15 * s}Z`;
 
 /** The down of her back: strokes out from a middle. */
@@ -163,10 +160,10 @@ export const hekate = (id: string): string =>
   fill(ABDOMEN, HONEY) +
   clipped(id, ABDOMEN, [242, 258, 274, 290].map((y) => stroke(`M205 ${y}Q240 ${y + 12} 275 ${y}`, 9, BLACK)).join('')) +
   block(BACK, 8) +
-  fill(BACK, COAT) +
+  cut(BACK) +
   stroke(down([240, 208], 4, 28, 24), 2.6, BLACK) +
   block(HEAD, 7) +
-  fill(HEAD, COAT) +
+  fill(HEAD, HONEY) +
   mirrored(fill('M258 152C268 158 268 174 256 181C252 172 252 160 258 152Z', BLACK)) +
   ([[240, 154], [234, 162], [246, 162]] as const).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${PAPER}" stroke="${BLACK}" stroke-width="1.6"/>`).join('');
 
@@ -186,9 +183,9 @@ export const flying = (): string =>
   stroke('M8 16C14 28 24 30 26 42M0 18C2 32 12 38 10 52M-8 17C-14 32 -6 42 -14 56', 3) +
   fill(SIDE.abdomen, HONEY) +
   ['M-32 -14C-26 -4 -26 6 -30 17', 'M-48 -15C-41 -4 -41 8 -46 18', 'M-64 -9C-58 -2 -58 8 -62 14'].map((d) => stroke(d, 7, BLACK)).join('') +
-  fill(SIDE.back, COAT) +
+  cut(SIDE.back) +
   stroke(down([0, -4], 3, 17, 16), 2.2, BLACK) +
-  `<path d="${SIDE.head}" fill="${COAT}" stroke="${BLACK}" stroke-width="2"/>` +
+  `<path d="${SIDE.head}" fill="${HONEY}" stroke="${BLACK}" stroke-width="2"/>` +
   fill('M33 -6a6 9 0 1 0 .1 0Z', BLACK) +
   stroke('M36 -12C42 -26 50 -30 62 -28M40 -8C50 -16 58 -18 70 -14', 3) +
   ([[27, -13], [32, -12], [29.5, -8.5]] as const).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="${PAPER}" stroke="${BLACK}"/>`).join('') +
