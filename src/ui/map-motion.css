@@ -72,9 +72,9 @@
  * a beat after the one beside it, so the line ripples along its edge, and
  * the workers by where they stand, so they roll across the hive. A soldier
  * leans across its edge and back; a builder bobs on its cell; a worker or a
- * nurse swells and settles. Drawn only a few pixels wide, a bee does it in
- * whole pixels, a worker or a nurse lifting by one, for part of a pixel only
- * turns its edge soft and sharp again. A paused session
+ * nurse swells and settles. Drawn only a few pixels
+ * wide, all but the soldiers stand still: part of a pixel only turns an edge
+ * soft and sharp again. A paused session
  * holds each where it is. Only where motion is welcome: under reduced
  * motion no mark is given a motion at all.
  */
@@ -91,20 +91,7 @@
     animation: swell var(--period) cubic-bezier(0.37, 0, 0.63, 1) var(--ph) infinite alternate both;
   }
 
-  .map .bees:not([data-fine]) .bee[data-motion='lean'] {
-    animation-name: lean-dots;
-    animation-timing-function: step-end;
-  }
-
-  .map .bees:not([data-fine]) .bee[data-motion='bob'] {
-    animation: bob-dots var(--period) step-end var(--ph) infinite alternate both;
-  }
-
-  .map .bees:not([data-fine]) .bee[data-motion='swell'] {
-    animation: lift-dots var(--period) step-end var(--ph) infinite alternate both;
-  }
-
-  .map .bees:not([data-fine]) .bee:is([data-motion='bob'], [data-motion='swell']) > * {
+  .map .bees:not([data-fine]) .bee:not([data-motion='lean']) > * {
     animation: none;
   }
 
@@ -141,47 +128,6 @@
 
   to {
     scale: 1.1;
-  }
-}
-
-@keyframes lean-dots {
-  0% {
-    translate: round(calc(var(--wx, 0px) * -1), var(--dot, 0.01px)) round(calc(var(--wy, 0px) * -1), var(--dot, 0.01px));
-  }
-
-  33% {
-    translate: 0 0;
-  }
-
-  67%,
-  100% {
-    translate: round(var(--wx, 0px), var(--dot, 0.01px)) round(var(--wy, 0px), var(--dot, 0.01px));
-  }
-}
-
-@keyframes bob-dots {
-  0% {
-    translate: 0 round(up, 0.3px, var(--dot, 0.01px));
-  }
-
-  33% {
-    translate: 0 0;
-  }
-
-  67%,
-  100% {
-    translate: 0 calc(round(up, 0.3px, var(--dot, 0.01px)) * -1);
-  }
-}
-
-@keyframes lift-dots {
-  0% {
-    translate: 0 0;
-  }
-
-  60%,
-  100% {
-    translate: 0 calc(round(up, 0.3px, var(--dot, 0.01px)) * -1);
   }
 }
 

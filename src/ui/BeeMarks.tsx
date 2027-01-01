@@ -13,8 +13,9 @@
  * on every frame, each to where the next drawing will have it (`onward`).
  * Nothing restarts on a step: marks keep one order in the page, for one taken
  * out and put back begins its wave again, and each keeps its place in its wave
- * while it keeps its post. A bee only a few pixels wide works in whole pixels
- * (`--dot`), for part of one only softens its edge.
+ * while it keeps its post. With the map zoomed out a bee is a few pixels wide, and
+ * all but the soldiers in a line work standing still (`data-fine`): their
+ * waves are part of a pixel, which only softens an edge.
  */
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { BeeFigure } from './mapArt';
@@ -66,14 +67,11 @@ export function BeeMarks({ swarm, work, wall }: { swarm: Swarm; work: Work | nul
   const root = useRef<SVGGElement>(null);
   const waves = useRef(new Map<number, { at: string; ph: string }>());
   useMoving(root, swarm, wall);
-  // One of the screen's pixels in map units, as the map is zoomed now.
+  // Whether the map is zoomed in far enough, on this screen, for the small waves to be seen.
   useEffect(() => {
     const g = root.current;
     const scale = (g?.getScreenCTM?.()?.a ?? 0) * (window.devicePixelRatio || 1);
-    if (!g || scale <= 0) return;
-    const dot = `${(1 / scale).toFixed(4)}px`;
-    if (g.style.getPropertyValue('--dot') !== dot) g.style.setProperty('--dot', dot);
-    g.toggleAttribute('data-fine', scale >= FINE);
+    g?.toggleAttribute('data-fine', scale >= FINE);
   });
   const placed = swarm.marks.map((m) => ({ m, ...markPoint(m) })).sort((a, b) => a.m.id - b.m.id);
   // A line's marks by their place along it: each leans in a beat after the one beside it.

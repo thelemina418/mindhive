@@ -8753,3 +8753,5 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: between two drawings the map moves its moving bees itself, on every frame, each to where the next drawing will have it (`onward`), in place of the glide. Marks keep one order, and their place in their wave while they keep their post. A step within a cell is slow to start and to stop, and each bee waits its own part of half a second first. The Heart's ring is smaller and at the left of its cell, and its bees stand in one, two or three rows.
 
 **Measured** as before: of 100,000 readings of a mark between two frames none skipped, where four arrivals had in nine seconds; the page's share of a processor 54%, where it was 58%.
+
+**The author**, on the whole-pixel waves: they don't read well; keep workers and builders still with the whole map in view. **Built**: there only the soldiers in a line move, smoothly again; nurses, chandlers, melissae and scouts are still too, for theirs are the same small waves.

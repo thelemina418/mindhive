@@ -26,4 +26,4 @@ What stays from ADR 0025: a motion still means something is happening. A soldier
 
 ## Amended 2027-01-01
 
-On a plain screen with the whole map in view a bee is five pixels wide, and these waves are a part of a pixel: nothing was seen to move, and every edge went soft and sharp again. There a bee now moves in whole pixels (`lean-dots`, `bob-dots`, `lift-dots` in `map-motion.css`), a worker, nurse or melissa lifting by one in place of swelling. Zoomed in, or on a screen fine enough, the waves are as decided above.
+On a plain screen with the whole map in view a bee is five pixels wide, and these waves are a part of a pixel: nothing was seen to move, and every edge went soft and sharp again. There all but the soldiers in a line, whose lean is wide enough to see, stand still. Moving in whole pixels instead was played the same day and did not read well. Zoomed in, or on a screen fine enough, the waves are as decided above.

@@ -92,9 +92,8 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
     expect(line().map((b) => b.style.getPropertyValue('--ph'))).toEqual(before);
   });
 
-  it('gives a bee a few pixels wide its wave in whole pixels', () => {
-    const motion = css('map-motion.css');
-    for (const name of ['lean', 'bob', 'lift']) expect(motion).toMatch(new RegExp(`@keyframes ${name}-dots \\{[^@]*var\\(--dot`));
+  it('holds all but the soldiers still where a bee is only a few pixels wide', () => {
+    expect(css('map-motion.css')).toMatch(/\.bees:not\(\[data-fine\]\) \.bee:not\(\[data-motion='lean'\]\) > \* \{\s*animation: none/);
   });
 
   it('keeps each mark’s place among the others in the page, and in its wave, as bees set off and arrive', async () => {
