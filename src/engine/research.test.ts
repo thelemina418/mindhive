@@ -64,6 +64,10 @@ describe('the scouts', () => {
   const flowers = [{ key: 'a', holds: 6 }, { key: 'b', holds: 4 }];
   const split = (scouts: number, held = 0, busy = true, at = flowers) => splitScouts({ flowers: at, scouts, each: 0.01, baskets: 1, held, busy });
 
+  it('split at all in a hive of more than numbers count by ones', () => {
+    for (const n of [1e15, 1e17, 1e25, 1e60]) expect(split(n).students / n, String(n)).toBeCloseTo(split(1e12).students / 1e12, 3);
+  });
+
   it('split so that what is brought is used, however many they are', () => {
     for (const n of [3, 12, 400, 1e6]) {
       const { at, students, uses } = split(n);
