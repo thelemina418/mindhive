@@ -229,6 +229,3 @@ export function markPoint(m: Mark): Point {
   const to = going === undefined ? from : centre(axialOf(going));
   return { x: from.x + (to.x - from.x) * m.progress + m.off.x, y: from.y + (to.y - from.y) * m.progress + m.off.y };
 }
-
-/** Whether a mark is over the Heart, the one painted cell: standing on it, or on the half of a crossing that lies in it. There it is drawn in honey, since paint on paint is no mark. */
-export const overHeart = (m: Mark): boolean => (m.path.length > 0 && m.progress >= 0.5 ? m.path[0] : m.cell) === HEART;

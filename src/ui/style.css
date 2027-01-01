@@ -25,7 +25,7 @@
   /* The woodcuts' black and paper (ADR 0042), for what the Oak's sheet draws on its print (#534): the same on both sheets, as a print is. */
   --wood-black: #1b1916;
   --wood-paper: #efe6d0;
-  /* The planets' own hues: a planet's time in the Almanac (#407), and in the panel and on the strip its lever's caste (#497), but the workers, who are honey. Never on the map, where hue means side. The same on both sheets; words on them in on-honey or on-shell. */
+  /* The planets' own hues: a planet's time in the Almanac (#407), and in the panel and on the strip its lever's caste (#497), but the workers, who are honey. On the map only on its bees (map-bees.css), for hue means side there. The same on both sheets; words on them in on-honey or on-shell. */
   --planet-saturn: #6d5fb1;
   --planet-jupiter: #3f87e6;
   --planet-mars: #c5363c;
