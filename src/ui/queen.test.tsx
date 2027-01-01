@@ -100,7 +100,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
       { readout: 'Armoury · soldiers take ground faster ×1 → ×3 · now 0/s → 24.3', button: '5 royal jelly' },
       { readout: 'Chandlery · chandlers lay wax faster ×1 → ×3 · none at work now', button: '5 royal jelly' },
       { readout: 'Shrine · melissae wear veils down faster ×1 → ×3 · now 0/s → 19.6', button: '5 royal jelly' },
-      { readout: 'Starting honey · each new hive begins with more ×1 → ×4 · Acherontia: 900 → 3 600', button: '5 royal jelly' },
+      { readout: 'Starting honey · each new hive begins with more ×1 → ×10 · Acherontia: 900 → 9 000', button: '5 royal jelly' },
     ]);
     // 30 jelly: any first level is within reach.
     expect(buttonNamed(app.root, 'Heart, next level, 5 royal jelly')?.disabled).toBe(false);

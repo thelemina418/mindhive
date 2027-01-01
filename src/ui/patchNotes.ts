@@ -30,7 +30,7 @@ export const RELEASES: readonly Release[] = [
       {
         title: 'Building a hive',
         points: [
-          '**Starting honey is a new Queen power.** Each level gives every later hive four times the honey to begin with.',
+          '**Starting honey is a new Queen power.** Each level gives every later hive ten times the honey to begin with.',
           '**Each ability costs three times the last.** The first in a hive is still 10 pollen. Abilities you already have stay.',
           '**A building’s second ability waits for level 25**, once an acorn lets it have both.',
         ],

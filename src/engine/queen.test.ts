@@ -142,12 +142,12 @@ describe('what a power does (spec 09, What lasts)', () => {
 describe('the power over the honey a new hive begins with (spec 09, What lasts)', () => {
   const swarmed = (s: GameState): GameState => acted(s, { type: 'swarm', at: AT });
 
-  it('gives every later hive × 4 a level, and the hive under way nothing', () => {
+  it('gives every later hive × 10 a level, and the hive under way nothing', () => {
     const s = withJelly(1000);
     const twice = buy(s, 'stores', 'stores');
     expect(twice.honey).toEqual(s.honey);
     const next = swarmed(twice);
-    expect(next.honey.toNumber()).toBe(16 * attemptHoney(next.ladder.shell));
+    expect(next.honey.toNumber()).toBe(100 * attemptHoney(next.ladder.shell));
     expect(swarmed(s).honey.toNumber()).toBe(attemptHoney(next.ladder.shell));
     // Bought again in that hive, it waits for the one after.
     expect(buy(next, 'stores').honey).toEqual(next.honey);
@@ -164,7 +164,7 @@ describe('the power over the honey a new hive begins with (spec 09, What lasts)'
     expect(storesReadout(tended()).shell).toBe('samael');
     const s = { ...buy(withJelly(1000), 'stores'), mark: 'gamaliel' as const };
     const r = storesReadout(s);
-    expect(r).toEqual({ level: 1, gives: 4, next: 16, shell: r.shell, before: 4 * attemptHoney(r.shell), after: 16 * attemptHoney(r.shell), price: 8, affordable: true });
+    expect(r).toEqual({ level: 1, gives: 10, next: 100, shell: r.shell, before: 10 * attemptHoney(r.shell), after: 100 * attemptHoney(r.shell), price: 8, affordable: true });
     expect(swarmed(s).ladder.shell).toBe(r.shell);
     expect(swarmed(s).honey.toNumber()).toBe(r.before);
   });
