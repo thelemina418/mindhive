@@ -17,7 +17,7 @@ import { queenWaits } from './queen';
 import { BUILDING_KINDS, type BuildingKind, type GameState } from './state';
 import type { NamedShellId } from './shells';
 
-export type CardId = 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'works' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
+export type CardId = 'raise' | 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'works' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
 
 /** After this many sessions a player who has taken no breather is not asked again. */
 const ASKED = 5;
@@ -35,7 +35,7 @@ export function cardShown(state: GameState): CardId | null {
   const { shell, defeats } = state.ladder;
   if (fallen(state)) return defeats.length === 1 ? 'swarm' : null;
   const sessions = state.history.filter((h) => h.kind === 'session');
-  if (sessions.length === 0) return defeats.length === 0 ? 'focus' : null;
+  if (sessions.length === 0) return defeats.length > 0 ? null : canRaise(state) ? 'raise' : 'focus';
   if (sessions.length === 1) return canRaise(state) ? 'tend' : 'again';
   if (defeats.length === 0 && stalled(state)) return 'stalled';
   if (unspent(state)) return 'queen';

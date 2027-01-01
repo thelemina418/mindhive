@@ -157,13 +157,12 @@ describe('what is told at a hollow', () => {
 });
 
 describe('the cards', () => {
-  it('stands first in the column, by Begin focus, and a cell read leaves it there (#668)', () => {
+  it('says what the first honey is for under the Buildings, and a cell read leaves it there', () => {
     const p = page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }));
-    expect(p.root.querySelector('.column > [data-card="focus"]')).not.toBeNull();
-    expect(text(p.root.querySelector('[data-card]'))).toBe('Start a focus sessionPress Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away, even with this page closed.');
+    expect(text(p.root.querySelector('.panel > [data-card="raise"]'))).toBe('Raise your first buildingsYour hive has some honey to begin with. Raise the Heart for more honey, the Nursery for more bees, and then whatever you like the look of.');
     p.selected.value = '0,0';
-    expect(p.root.querySelector('.map-foot:not([data-blank]) [aria-label="Inspector"]')).not.toBeNull();
-    expect(p.root.querySelector('[data-card="focus"]')).not.toBeNull();
+    expect(p.root.querySelector('.map-foot [aria-label="Inspector"]')).not.toBeNull();
+    expect(p.root.querySelector('.panel > [data-card="raise"]')).not.toBeNull();
   });
 
   it('come after Hekate’s plate on the crossroads, told as they are first opened and not over the map', () => {

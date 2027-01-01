@@ -1,15 +1,7 @@
 /*
- * A new game's first screens (#668; philosophy, Disclosure): what isn't there
- * yet keeps its room, so nothing moves as it comes (The No-Shift Rule); and
- * the tutorial's cards (`Card.tsx`), in ink where the sheet is paper, with a
- * ring round what each names. Imported after the parts it sets.
+ * The tutorial's cards (`Card.tsx`), in ink where the sheet is paper, with a ring
+ * round what each names. Imported after the parts it sets.
  */
-
-/* Before the first session: the map, the Goal, the Settings and how to begin. In it, no aim yet. */
-.screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank]),
-.screen[data-stage='playing'] .watch .aim {
-  visibility: hidden;
-}
 
 /* ---------- The cards. ---------- */
 
@@ -100,7 +92,7 @@
 .screen[data-next='breather'] .take-breather,
 .screen[data-next='swarm'] .named button,
 .screen[data-next='queen'] .slot.crossroads,
-.screen[data-next='tend'] .panel .buildings,
+.screen:is([data-next='raise'], [data-next='tend']) .panel .buildings,
 .screen[data-next='planets'] .planet-levels,
 .screen[data-next='stalled'] .lever[data-building='armoury'],
 .screen[data-next='works'] .works-rail button,
@@ -124,27 +116,14 @@
 
 /* From 768×600 the Buildings' card is in the column, and the Inspector's block is the Inspector's. */
 @media (min-width: 48rem) and (min-height: 37.5rem) {
-  .map-foot > .card[data-card='tend'] {
+  .map-foot > .card:is([data-card='raise'], [data-card='tend']) {
     display: none;
   }
 }
 
-/* A phone, or a short window: the first card over the map, by the button; the Buildings' in the Inspector's block, over them. */
+/* A phone, or a short window: the Buildings' card is in the Inspector's block, over them. */
 @media not ((min-width: 48rem) and (min-height: 37.5rem)) {
-  .screen[data-stage='first'] .column {
-    order: -1;
-    padding-bottom: 0;
-  }
-
-  /* Begin focus is at the strip's right. */
-  .card.beside::before {
-    left: auto;
-    right: 6.5rem;
-    margin: 0;
-  }
-
-  .screen[data-stage='first'] .column::before,
-  .screen:not([data-stage='first']) .card.beside,
+  .card.beside,
   .map-foot > .inspector:has(+ .card) {
     display: none;
   }

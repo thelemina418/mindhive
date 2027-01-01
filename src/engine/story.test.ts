@@ -112,7 +112,9 @@ describe('the cards', () => {
   };
 
   it('shows how to begin until the first session, and nothing during it', () => {
-    expect(cardShown(begun())).toBe('focus');
+    // What the honey covers is bought first.
+    expect(cardShown(begun())).toBe('raise');
+    expect(cardShown({ ...begun(), honey: D(60) })).toBe('focus');
     expect(cardShown(acted(begun(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }))).toBeNull();
   });
 

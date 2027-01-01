@@ -60,7 +60,7 @@ Chunks 01–03 are specified exactly. Chunk 09 is exact but for what it marks *p
 
 - **No tooltips.** Pointing previews in the Inspector, clicking pins it; nothing floats and no explanation appears on hover.
 - **No explanatory paragraphs on screen.** A readout is `name · number · effect`. Concepts go in the Grimoire.
-- **Nothing appears before it matters.** A new game's screen comes in the stages `philosophy.md` lists. One thing more in any of them is a bug.
+- **Nothing appears before it matters.** The hive's own screen is whole from the start, and what else comes, and when, is in `philosophy.md`, Disclosure. One thing more on the first screen is a bug.
 - **Hue means side.** Warm honey for the hive's life, each shell its own hue. Never colour buttons, categories, buildings or deposits.
 - **The hive never changes during tending.** No hatching, no harvest, no ground taken or lost.
 - **Nothing during focus asks for input.** Every decision waits for tending.

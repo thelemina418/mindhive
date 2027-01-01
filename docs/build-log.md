@@ -8685,3 +8685,11 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: two paragraphs on the title page (`TitlePage.tsx`), how it is played over the buttons and early access under them. On a phone the print gives up its height to them, so the page is one view at 390×664, 375×553 and 320×568 (`story.css`).
 
 **A save refused on a phone** pushes the early access line down: its room is kept only where there is height to spare.
+
+## The first screen whole, and royal jelly in one place (2027-01-01)
+
+**The author**, after playing it: too much is put away in the first hive, so a session there is hard to follow; there should be a few things to buy before the first session; the Oak's window changes size as hollows are chosen; the Gate is odd on the Oak; the old comb and everything royal jelly buys for good belong in the Queen's menu.
+
+**Built**: the stages of the first screen are gone (`stageOf`, and what `first-hive.css` put away). A new game has 720 honey, three purchases, and a card for them under the Buildings before the one on `Begin focus`. The old comb is the last row of the Queen's sheet. On the Oak the Gate is the door among the roots, drawn with the trunk (`DOOR`, `oakPlaces.ts`), eleven hollows stand over it, and what is read beside them has one height; Regnum's steps are one line in place of a row of cells.
+
+**Checked**: the Oak's window is one size over every hollow at 1440×900, 1280×800, 1100×720, 768×1024 and 390×664.

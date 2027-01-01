@@ -8,8 +8,8 @@
  * active, and opens the crossroads on the hive that is to fill it. One of
  * them is marked: where the player is. On the crossroads itself the two
  * stand again at its head (`Hives`), each pressed to plan it, with the choice
- * of when they change places in a session. Before the slot is bought, the old
- * comb that is it hangs there instead (`OldComb`; #693). `permits` answers for each.
+ * of when they change places in a session. The slot is bought
+ * on the Queen's sheet, as an old comb (`OldComb`; #693). `permits` answers for each.
  */
 import type { Signal } from '@preact/signals';
 import { fallen, permits, playing, shellOf, showsComb, slotPrice, toHeart, within, type Action, type GameState, type Intent, type SwapsAt } from '../engine/engine';
@@ -18,6 +18,7 @@ import { JellyAmount } from './goodsArt';
 import { HERO_NAMES } from './heroWords';
 import { CrossroadsMark, EmptyCell, HiveCell } from './HiveCell';
 import { sender } from './send';
+import combRestored from './story/comb-restored.svg';
 import oldComb from './story/old-comb.svg';
 import { OLD_COMB } from './storyWords';
 
@@ -132,30 +133,24 @@ const When = ({ at, send }: { at: SwapsAt; send: (intent: Intent) => void }) => 
   </label>
 );
 
-/** The slot, before it is bought (#693): an old comb hung in the hall, torn, with what Hekate says of it, what it does and the way to restore it. Bought, the hives stand here in its place, turned to the one to begin. */
-export function OldComb({ state: s, send, onSecond }: { state: GameState; send: (intent: Intent) => void; onSecond?: (() => void) | undefined }) {
-  if (!showsComb(s)) return null;
-  const buy: Intent = { type: 'buySlot' };
+/** The slot (#693), a row at the foot of the Queen's sheet, where all royal jelly is given: an old comb, torn, with what Hekate says of it, what it does and the way to restore it; bought, that it is whole. Nothing until it is first shown. */
+export function OldComb({ state: s, onRestore }: { state: GameState; onRestore: () => void }) {
+  const whole = s.second !== null;
+  if (!whole && !showsComb(s)) return null;
   const price = slotPrice();
   return (
-    <section class="old-comb" aria-labelledby="old-comb">
-      <img src={oldComb} alt={OLD_COMB.shows} width={480} height={600} />
+    <section class="old-comb" aria-labelledby="old-comb" data-held={whole || undefined}>
+      <img src={whole ? combRestored : oldComb} alt={whole ? '' : OLD_COMB.shows} width={480} height={600} />
       <div>
-        <h2 id="old-comb">An old comb</h2>
-        <p class="says">{OLD_COMB.says}</p>
-        <p>Restored, it keeps a second hive. You play one at a time, and in a session the other takes over when a heart falls.</p>
+        <h3 id="old-comb">The old comb</h3>
+        {!whole && <p class="says">{OLD_COMB.says}</p>}
+        <p>{whole ? 'Restored. It keeps your second hive.' : 'Keeps a second hive. You play one at a time, and in a session the other takes over when a heart falls.'}</p>
       </div>
-      <button
-        type="button"
-        aria-label={`Restore the old comb, ${price} royal jelly`}
-        disabled={permits(s, buy) !== true}
-        onClick={() => {
-          send(buy);
-          onSecond?.();
-        }}
-      >
-        Restore <JellyAmount>{price}</JellyAmount>
-      </button>
+      {!whole && (
+        <button type="button" aria-label={`Restore the old comb, ${price} royal jelly`} disabled={permits(s, { type: 'buySlot' }) !== true} onClick={onRestore}>
+          <JellyAmount>{price}</JellyAmount>
+        </button>
+      )}
     </section>
   );
 }

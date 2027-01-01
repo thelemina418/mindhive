@@ -224,7 +224,7 @@
   height: 5.5rem;
 }
 
-.small-tree .hex {
+.small-tree :is(.hex, .door) {
   fill: color-mix(in srgb, var(--ink) 18%, var(--ground));
 }
 
@@ -232,7 +232,7 @@
   fill: var(--honey);
 }
 
-.small-tree .hex[data-small-at] {
+.small-tree :is(.hex, .door)[data-small-at] {
   fill: var(--ink);
 }
 

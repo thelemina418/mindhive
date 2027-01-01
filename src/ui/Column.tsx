@@ -22,7 +22,7 @@
  */
 import { Fragment } from 'preact';
 import type { Signal } from '@preact/signals';
-import { stageOf, type Action, type CardId, type GameState, type HeroId, type Stage } from '../engine/engine';
+import type { Action, CardId, GameState, HeroId } from '../engine/engine';
 import type { Num } from '../engine/num';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
@@ -38,9 +38,6 @@ export type Group = 'hero' | 'bees' | 'honey' | 'buildings';
 
 /** The groups in the panel's order. */
 export const GROUPS: readonly Group[] = ['hero', 'bees', 'honey', 'buildings'];
-
-/** Those there are before a new game's first session, in it, and from its end (#668). The last of them comes last, so none moves another. */
-const GROUPS_AT: Readonly<Record<Stage, readonly Group[]>> = { first: [], playing: ['bees', 'honey'], all: GROUPS };
 
 export interface ColumnProps {
   state: GameState;
@@ -59,7 +56,6 @@ export interface ColumnProps {
 }
 
 export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, card = null, onHero }: ColumnProps) {
-  const stage = stageOf(s);
   const props = { state: s, dispatch, now };
   const own = usePointing();
   const at = pointing ?? own;
@@ -73,15 +69,14 @@ export function Column({ state: s, honey = s.honey, dispatch, now, pointing, sel
   return (
     // On a phone the map's half is put away behind it, so it is what the page is about (#640).
     <div class="column" role={phone.value ? 'main' : undefined} aria-label={phone.value ? 'Hive' : undefined}>
-      {stage === 'first' && card !== null && <Card state={s} card={card} beside />}
       <div class="deck">
         <div class="panel" data-mode={s.session.mode} {...rowPointing(at)}>
           <RingedRows value={ringedRows(s, at, cell)}>
-            {GROUPS_AT[stage].map((group) => (
+            {GROUPS.map((group) => (
               <Fragment key={group}>{groups[group]()}</Fragment>
             ))}
           </RingedRows>
-          {stage !== 'first' && card !== null && standsBeside(card, stage) && <Card state={s} card={card} beside />}
+          {card !== null && standsBeside(card) && <Card state={s} card={card} beside />}
         </div>
       </div>
     </div>

@@ -25,6 +25,12 @@ const click = async (app: Playing, name: string) => {
   await settle();
   app.pass(16);
 };
+/** The Queen's sheet opened from the crossroads, whatever it says is within reach. */
+const toQueen = async (app: Playing) => {
+  app.root.querySelector<HTMLButtonElement>('.queen-place .way-in')!.click();
+  await settle();
+  app.pass(16);
+};
 const state = (app: Playing) => app.host.state.value;
 
 /** `state` in tending at 0, its Opening seen, with the habits of a game under way. */
@@ -46,17 +52,17 @@ const foot = (app: Playing) => text(app.root.querySelector('.swarm-foot'));
 const focus = (app: Playing) => app.host.dispatch({ type: 'beginFocus', planet: 'Sun', habit: null, minutes: 25, at: app.at() });
 
 describe('the slot', () => {
-  it('is the old comb restored at the crossroads (#693), stands empty on the line, and is filled from the crossroads', async () => {
+  it('is the old comb restored on the Queen’s sheet (#693), stands empty on the line, and is filled from the crossroads', async () => {
     const app = playing(tended());
     // One hive has its cell on the row too (#648).
     expect(slots(app)).toEqual(['Crossroads', 'The hive at Braula, playing *']);
     await click(app, 'Crossroads');
+    await toQueen(app);
     await click(app, 'Restore the old comb, 45 royal jelly');
     expect(state(app).jelly.toNumber()).toBe(15);
     expect(slots(app)).toEqual(['Crossroads *', 'The hive at Braula, playing', 'Second hive, not begun']);
-    // The comb is gone from the page's head, and the crossroads are turned to the hive to begin.
-    expect(app.root.querySelector('.old-comb')).toBeNull();
-    expect(slots(app)).toEqual(['Crossroads *', 'The hive at Braula, playing', 'Second hive, not begun']);
+    // The sheet has closed, and the crossroads are turned to the hive to begin.
+    expect(app.root.querySelector('.queen-sheet')).toBeNull();
     expect(planned(app)).toEqual(['Braula', 'Second hive *']);
     expect(text(app.root.querySelector('.crossroads-shell'))).toMatch(/^Begins at ?Galleria/);
     // Braula is the first hive's, so the shell below it is marked.
@@ -90,7 +96,8 @@ describe('the slot', () => {
   it('is told of once restored, and said plainly before', async () => {
     const app = playing({ ...tended(), told: STORIES.filter((id) => id !== 'comb') });
     await click(app, 'Crossroads');
-    expect(text(app.root.querySelector('.old-comb'))).toMatch(/^An old comb“I hung this one.*Restored, it keeps a second hive/);
+    await toQueen(app);
+    expect(text(app.root.querySelector('.queen-sheet .old-comb'))).toMatch(/^The old comb“I hung this one.*Keeps a second hive/);
     await click(app, 'Restore the old comb, 45 royal jelly');
     expect(text(app.root.querySelector('.story .plate-says'))).toContain('Two homes, little one');
     await click(app, 'Continue');
@@ -102,6 +109,7 @@ describe('the slot', () => {
     const s = tended(44);
     const app = playing({ ...s, ladder: { ...s.ladder, defeats: [{ ...s.ladder.defeats[0]!, shell: 'propylaia' }, ...s.ladder.defeats] } });
     await click(app, 'Crossroads');
+    await toQueen(app);
     expect((named('Restore the old comb, 45 royal jelly') as HTMLButtonElement).disabled).toBe(true);
   });
 });
@@ -165,6 +173,7 @@ describe('round the places by q (#650)', () => {
   it('stops at an empty slot, which is the crossroads for the hive to begin, and goes on from there', async () => {
     const app = playing(tended());
     await click(app, 'Crossroads');
+    await toQueen(app);
     await click(app, 'Restore the old comb, 45 royal jelly');
     expect(planned(app)).toEqual(['Braula', 'Second hive *']);
     expect(await press(app)).toBe('crossroads gamaliel');

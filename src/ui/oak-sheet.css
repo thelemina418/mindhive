@@ -79,8 +79,14 @@
   }
 }
 
-.the-tree .power-of {
+/* One height for every hollow, one with no acorn too, so the window keeps its size. */
+.acorn-room {
+  min-height: 5.25rem;
   margin-top: 1rem;
+}
+
+.the-tree .sphere-next {
+  color: var(--soft);
 }
 
 .the-tree .report-actions {
