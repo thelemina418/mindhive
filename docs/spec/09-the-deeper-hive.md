@@ -1123,6 +1123,8 @@ From the author's play of Acherontia: few scouts had anything to do, more pollen
 | Acherontia | 11 sessions, as before | 0, 4, 5, 5, 6, 7, 8 | 15 to 30 by the end |
 | Merops | 16, from 19 | 0, 5, 6, 7, 8, 9 | 49 |
 
+The plain player, climbing from a new game in 50-minute sessions, falls sooner the further it is, and through Mellivora inside every shell's band (#490's were set without research): Acherontia at 15:02:40 (15:12:30 before), Merops 22:31:12 (23:22:04), Aethina 31:10:12 (33:20:00), Philanthus 41:27:27 (45:07:22), Mellivora 55:18:29 (62:50:34). The hollows before Acherontia don't change.
+
 At × 3 an ability every one was had by the fourth session, for research brings far more pollen than scouts did; hence × 6. With nothing ever studied Acherontia isn't freed in 16 sessions.
 
 **To judge by playing**: whether the order is a real choice, whether the boosts are worth the scouts once the abilities are done, and whether studying should go on at Acherontia's very start, when three scouts are most of what a hive can spare.
