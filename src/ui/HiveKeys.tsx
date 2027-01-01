@@ -8,7 +8,7 @@
  */
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { buildingsHere, type Action, type GameState } from '../engine/engine';
+import { buildingsHere, hasPollen, shellOf, type Action, type GameState } from '../engine/engine';
 import { centreOf } from './geometry';
 import { nextStop, stopsOf, type KeyAct } from './hiveKeys';
 import { beelineTo } from './Inspector';
@@ -33,6 +33,8 @@ export interface HiveKeysProps {
   /** Asks whether to take down the Work on a cell. */
   onDown: (cell: string) => boolean;
   view: Signal<View>;
+  /** Opens the Research screen. */
+  onResearch: () => void;
 }
 
 /** Moves focus to the map's one stop in the tab order: the cell last focused, else the one selected, else the Heart. */
@@ -44,7 +46,7 @@ export const toCrossroads = (): void => document.querySelector<HTMLElement>('.cr
 /** What `ScreenKeys` answers for, on every screen. */
 const ELSEWHERE: ReadonlySet<KeyAct['act']> = new Set(['places', 'screens', 'settings', 'crossroads', 'help']);
 
-export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, onDown, view }: HiveKeysProps) {
+export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, onDown, view, onResearch }: HiveKeysProps) {
   const act = (does: KeyAct): boolean => {
     const map = document.querySelector('svg.map');
     const nav = navigatorOf(viewport);
@@ -56,6 +58,9 @@ export function HiveKeys({ state, dispatch, now, viewport, inspected, onWork, on
     if (does.act === 'swap') {
       if (!state.second?.hive) return false;
       send({ type: 'swap' });
+    } else if (does.act === 'research') {
+      if (!hasPollen(shellOf(state))) return false;
+      onResearch();
     } else if (does.act === 'panel') {
       if (panel === null) return false; // Not at the crossroads (#650).
       if (panel.contains(document.activeElement)) toMap();

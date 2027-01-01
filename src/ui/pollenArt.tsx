@@ -21,8 +21,9 @@ const Petals = () => (
   </>
 );
 
-export const Flower = ({ reach }: { reach: PollenReach }) => (
-  <g class="flower" data-pollen={reach}>
+/** On a cell of the hive's own it is small, over what stands in the middle. */
+export const Flower = ({ reach, held = false }: { reach: PollenReach; held?: boolean }) => (
+  <g class="flower" data-pollen={reach} data-held={held || undefined} transform={held ? 'translate(0 -5.6) scale(0.6)' : undefined}>
     <Petals />
   </g>
 );

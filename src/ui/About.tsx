@@ -15,7 +15,7 @@ const NAMES: Readonly<Partial<Record<Concept, string>>> = {
   'Bees and buildings': 'bees and buildings',
   'Wax and unrest': 'wax and unrest',
   'Ground and demons': 'ground and demons',
-  'Pollen and abilities': 'pollen and abilities',
+  'Pollen and research': 'pollen and research',
   'Combs and Works': 'combs and Works',
   Heroes: 'Heroes',
   'The crossroads': 'the crossroads',

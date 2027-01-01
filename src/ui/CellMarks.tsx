@@ -43,7 +43,7 @@ export function CellMarks({ cell: c, yield: y, heart, picked, hatching = null, p
       {c.demon && <Demon kind={c.demon} asleep={c.demonAsleep} />}
       {c.returns !== null && <Demon kind={c.returns.demon} />}
       {c.reliquary !== null && <Reliquary pays={c.reliquary} />}
-      {c.pollen !== null && <Flower reach={c.pollen.reach} />}
+      {c.pollen !== null && <Flower reach={c.pollen.reach} held={c.side === 'hive'} />}
       {c.pennant && <BeelineEnd quiet={c.pennantQuiet} />}
       {c.falls !== null && <TimeLeft seconds={c.falls} />}
       {c.returns !== null && <TimeLeft seconds={c.returns.left} held />}

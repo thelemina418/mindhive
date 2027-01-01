@@ -1,7 +1,7 @@
 /* What the tutorial's cards ring on a phone, and a session's own screen (#640). Imported after phone.css, whose lengths it uses. */
 @media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   /* What a card names on another screen: its place on the bar. */
-  .screen[data-half='map']:is([data-next='raise'], [data-next='tend'], [data-next='stalled'], [data-next='wax'], [data-next='veiled'], [data-next='pollen'], [data-next='ability']) .phone-bar [data-tab='hive'],
+  .screen[data-half='map']:is([data-next='raise'], [data-next='tend'], [data-next='stalled'], [data-next='wax'], [data-next='veiled'], [data-next='pollen'], [data-next='research']) .phone-bar [data-tab='hive'],
   .screen[data-next='queen'] .phone-bar [data-tab='crossroads'] {
     outline: 3px solid var(--ink);
     outline-offset: -4px;

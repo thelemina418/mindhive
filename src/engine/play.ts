@@ -82,9 +82,8 @@ function playMs(state: GameState, ms: number): GameState {
   // The cells that changed hands, each with the step it happened at: kept for the session's line.
   const changes: HandChange[] = [...state.hive.changes];
   // The Works, and those standing, are read again with the ground and as one is finished.
-  let { honey, levels, groundworks } = state;
+  let { honey, levels, groundworks, hero, wax, husks } = state;
   // The Hero, and what it does to a second: read again as an ability ends, and as a Quarry moves (spec 09, Heroes).
-  let { hero } = state;
   const studies = studying(state);
   const actsNow = () => actingOf(shell, hero, studies);
   let [acting, chandlers] = [actsNow(), 0];
@@ -101,7 +100,6 @@ function playMs(state: GameState, ms: number): GameState {
   const { queen } = state;
   const read = (): Workings => workings({ shell, cells, levels, woken }, buildings, practice, queen, acting);
   let works = read();
-  let { wax, husks } = state;
   // The shell's push back, kept with the ground: its unrest, the wax a husk takes at it, the cells Vinea thins, the hive's cells a husk may strike, and its demons sending husks of their own.
   let [unrest, takes] = [0, 0];
   let edge: string[] = [];

@@ -20,7 +20,7 @@ import { PLANET_SYMBOL, type Planet } from './planets';
 import { renownAt } from './hero-trees';
 import type { HeroId } from './hero-state';
 import { shellById } from './shells';
-import { TRAINED, type Defeat, type GameState, type ReportStart } from './state';
+import { TRAINED, type Defeat, type GameState, type ReportStart, type ResearchId } from './state';
 
 /** Which line of the report: each appears at most once, in this order, but `level`, once for ☉ and once for the session's planet, and `achievement`, once for each first held (spec 03, Made exact: the return report). */
 export type ReportLineKind =
@@ -32,6 +32,7 @@ export type ReportLineKind =
   | 'deposits'
   | 'honey'
   | 'pollen'
+  | 'research'
   | 'bounty'
   | 'renown'
   | 'achievement'
@@ -55,6 +56,8 @@ export interface ReportLine {
   readonly detail: string | null;
   /** Whose renown it is, on that line alone. */
   readonly hero?: HeroId;
+  /** What was researched, on that line alone: the UI has the names. */
+  readonly research?: readonly ResearchId[];
 }
 
 /** The hive's held cells. */
@@ -197,7 +200,7 @@ function changeLines(from: ReportStart, to: ReportStart): ReportLine[] {
 /**
  * What the tended hive did by itself, from `from` to `now` (spec 03, Made
  * exact: the return report), each line left out at nothing: the bees hatched
- * and the workers trained into each caste, the pollen brought and won, the cell levels raised, the
+ * and the workers trained into each caste, the pollen brought and won, what was researched with it, the cell levels raised, the
  * Works built, the wax laid (with the honey it took
  * and its share of the `made`), and the shell's surges, with their husks and those
  * that died on the wax.
@@ -211,6 +214,8 @@ function tendedLines(now: ReportStart, from: ReportStart, made: Num): ReportLine
   if (hatched > 0 || trained.length > 0) out.push(line('bees', 'Bees', `+${hatched}`, parts(`${now.bees}`, trained.length > 0 ? `trained ${trained.map(([c, n]) => (n === 1 ? `1 ${c.slice(0, -1)}` : `${n} ${c}`)).join(', ')}` : null)));
   const pollen = sub(t.pollen, was.pollen);
   if (pollen.gt(0)) out.push(line('pollen', 'Pollen', `+${fmtSmall(pollen)}`));
+  const researched = t.researched.slice(was.researched.length);
+  if (researched.length > 0) out.push({ ...line('research', 'Researched', `${researched.length}`), research: researched });
   const levels = t.levels - was.levels;
   if (levels > 0) out.push(line('levels', 'Cells', `+${levels}`, `${levels === 1 ? 'level' : 'levels'} raised`));
   const works = t.works - was.works;

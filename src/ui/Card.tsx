@@ -109,11 +109,11 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
       </>
     ),
   }),
-  ability: () => ({
-    title: 'Choose an ability',
+  research: () => ({
+    title: 'Give your scouts something to study',
     body: (
       <>
-        You have enough pollen for one. Press a building’s <b>honey-coloured symbol</b> and pick one of its two. It can’t be swapped in this hive, and the next one costs more.
+        {phone.value ? <>Go to the <b>Hive</b> and press <b>Choose research</b></> : <>Press <b>Choose research</b> over the Buildings</>}, and queue what you like the look of. While you focus, some scouts fetch pollen and the others use it to study.
       </>
     ),
   }),

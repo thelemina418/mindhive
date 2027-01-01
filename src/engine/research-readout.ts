@@ -9,9 +9,10 @@ import { buildingsHere } from './buildings';
 import { scoutingNow } from './hive';
 import { toNumber } from './num';
 import { broughtBy, hasPollen } from './pollen';
-import { mayStudy, putInto, researchPrice, studiedNow } from './research';
-import { RESEARCH, type ResearchId } from './research-state';
+import { mayStudy, putInto, queuedWith, researchPrice, studiedNow } from './research';
+import { isEndless, RESEARCH, type ResearchId } from './research-state';
 import { shellOf } from './shells';
+import { TUNING } from './tuning';
 import type { BuildingKind, GameState } from './state';
 
 /** How a research stands: done; studied now; able to be studied; waiting for its building's level, or its first ability (`ahead`); or shut, its pair's other taken. */
@@ -22,6 +23,7 @@ export interface ResearchItem {
   readonly stands: Stands;
   /** Its place in the queue, from 1; null out of it. */
   readonly place: number | null;
+  /** The pollen it asks in all, once its turn comes. */
   readonly price: number;
   /** The pollen already put into it. */
   readonly put: number;
@@ -63,9 +65,13 @@ function secondsFor(need: number, held: number, uses: number, brings: number): n
 export function researchReadout(state: GameState): ResearchReadout | null {
   if (!hasPollen(shellOf(state))) return null;
   const studied = studiedNow(state);
+  const { queue } = state.research;
   const item = <I extends ResearchId>(id: I, stands: Stands): ResearchItem & { readonly id: I } => {
-    const at = state.research.queue.indexOf(id);
-    return { id, stands: studied === id ? 'now' : stands, place: at < 0 ? null : at + 1, price: researchPrice(state, id), put: putInto(state, id) };
+    const at = queue.indexOf(id);
+    // An ability's price rises with each the hive has, so it is read as its turn will find it, where it is queued or would be (`queuedWith`).
+    const turn = at < 0 ? queuedWith(state, id) : queue;
+    const before = isEndless(id) || studied === id ? 0 : turn.slice(0, turn.indexOf(id)).filter((q) => !isEndless(q)).length;
+    return { id, stands: studied === id ? 'now' : stands, place: at < 0 ? null : at + 1, price: researchPrice(state, id) * TUNING.abilities.dearer ** before, put: putInto(state, id) };
   };
   const rows = buildingsHere(state).flatMap((kind): ResearchRow[] => {
     const offer = offerOf(state, kind);
@@ -80,7 +86,7 @@ export function researchReadout(state: GameState): ResearchReadout | null {
   const [held, brings] = [toNumber(state.pollen), broughtBy(at)];
   return {
     now: now === undefined ? null : { ...now, left: secondsFor(now.price - now.put, held, uses, brings) },
-    next: state.research.queue.flatMap((id) => (id === studied ? [] : (items.get(id) ?? []))),
+    next: queue.flatMap((id) => (id === studied ? [] : (items.get(id) ?? []))),
     rows,
     pollen: held,
     fetching: at.reduce((n, g) => n + g.scouts, 0),

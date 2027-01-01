@@ -15,7 +15,7 @@ import { shellOf } from './shells';
 import type { GameState } from './state';
 
 /** The Grimoire's pages, in its order (#677): one for each idea, never one for each word. The first is what it opens on. */
-export const CONCEPTS = ['How it plays', 'The map', 'Bees and buildings', 'Orders', 'Wax and unrest', 'Ground and demons', 'Pollen and abilities', 'Combs and Works', 'Heroes', 'The crossroads', 'Planets and habits', 'The hollows'] as const;
+export const CONCEPTS = ['How it plays', 'The map', 'Bees and buildings', 'Orders', 'Wax and unrest', 'Ground and demons', 'Pollen and research', 'Combs and Works', 'Heroes', 'The crossroads', 'Planets and habits', 'The hollows'] as const;
 
 export type Concept = (typeof CONCEPTS)[number];
 
@@ -61,7 +61,7 @@ const APPEARS: Readonly<Record<Concept, (state: GameState) => boolean>> = {
   'Ground and demons': always,
   // From the first shell that sends surges, attempted or opened, which never closes.
   'Wax and unrest': (s) => showsWalls(s) || opens(s, 'lilith'),
-  'Pollen and abilities': (s) => hasPollen(shellOf(s)) || opens(s, 'samael'),
+  'Pollen and research': (s) => hasPollen(shellOf(s)) || opens(s, 'samael'),
   'Combs and Works': (s) => s.grimoire.flagged.includes('Deposit') || worksOf(s).may > 0 || freedOne(s),
   Heroes: showsHeroes,
   // The defeats open the crossroads, and never shrink.

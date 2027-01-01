@@ -100,7 +100,7 @@
 .screen[data-next='wax'] .lever[data-building='chandlery'],
 .screen[data-next='veiled'] .lever[data-building='shrine'],
 .screen[data-next='pollen'] .lever[data-building='dance floor'],
-.screen[data-next='ability'] .ability-cell[data-stands='ready'] {
+.screen[data-next='research'] .research-way {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
   border-radius: 3px;
@@ -110,7 +110,7 @@
 .screen[data-next='swarm'] .named button,
 .screen[data-next='queen'] .slot.crossroads,
 .screen[data-next='works'] .works-rail button,
-.screen[data-next='ability'] .ability-cell[data-stands='ready'] {
+.screen[data-next='research'] .research-way {
   outline-width: 2px;
   outline-offset: 0;
 }

@@ -1,7 +1,7 @@
 /** The abilities in words (spec 09, Pollen and abilities; #486): each one's name, and what it does in a line. Pure. */
-import type { AbilityId } from '../engine/engine';
+import { isEndless, TUNING, type AbilityId, type BuildingKind, type ResearchId } from '../engine/engine';
 
-export const ABILITY_NAME: Readonly<Record<AbilityId, string>> = {
+const ABILITY_NAME: Readonly<Record<AbilityId, string>> = {
   richGround: 'Rich ground',
   openMeadow: 'Open meadow',
   broodSong: 'Brood song',
@@ -36,3 +36,31 @@ export const ABILITY_LINE: Readonly<Record<AbilityId, string>> = {
   waggleDance: 'Soldiers and melissae work twice as hard on a cell where scouts are',
 };
 
+
+/** What each building's own research is called, which may be studied again and again (#716). */
+const MORE_NAME: Readonly<Record<BuildingKind, string>> = {
+  heart: 'Sweeter honey',
+  nursery: 'Warmer brood',
+  lodge: 'Surer hands',
+  armoury: 'Sharper stings',
+  chandlery: 'Smoother wax',
+  shrine: 'Clearer song',
+  'dance floor': 'Quicker wings',
+};
+
+const MORE = `${Math.round((TUNING.research.gives - 1) * 100)}%`;
+
+/** What it does each time. */
+const MORE_LINE: Readonly<Record<BuildingKind, string>> = {
+  heart: `Workers make ${MORE} more honey`,
+  nursery: `Nurses hatch bees ${MORE} faster`,
+  lodge: `Builders work ${MORE} faster`,
+  armoury: `Soldiers strike ${MORE} harder`,
+  chandlery: `Chandlers lay wax ${MORE} faster`,
+  shrine: `Melissae’s magic is ${MORE} stronger`,
+  'dance floor': `Scouts fetch and study ${MORE} faster`,
+};
+
+/** The name of anything that may be researched, and what it does in a line. */
+export const researchName = (id: ResearchId): string => (isEndless(id) ? MORE_NAME[id] : ABILITY_NAME[id]);
+export const researchLine = (id: ResearchId): string => (isEndless(id) ? MORE_LINE[id] : ABILITY_LINE[id]);

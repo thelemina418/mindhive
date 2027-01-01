@@ -63,8 +63,8 @@ describe('version 43 of the save: buildings are the Heart’s (ADR 0036; #520)',
     const { buildingsLost: _, ...hive } = before.hive;
     const { buildingsLost: __, ...from } = before.session.from;
     // The Works built are version 46's count (`works-save.test.ts`), and its raids are surges from 48 (`shell-words-save.test.ts`).
-    // Pollen and its scouts are version 60's (`pollen-save.test.ts`).
-    const none = ({ tally: { raids, trained, ...tally }, ...kept }: any) => ({ ...kept, tally: { ...tally, trained: { ...trained, scouts: 0 }, pollen: D(0), surges: raids, works: 0 } });
+    // Pollen and its scouts are version 60's (`pollen-save.test.ts`), and what is researched version 68's (`research-save.test.ts`).
+    const none = ({ tally: { raids, trained, ...tally }, ...kept }: any) => ({ ...kept, tally: { ...tally, trained: { ...trained, scouts: 0 }, pollen: D(0), researched: [], surges: raids, works: 0 } });
     expect(s.hive).toEqual({ ...none(hive), returning: {}, trained: { ...hive.trained, scouts: 0 }, training: { ...hive.training, scouts: 0 } });
     expect(s.session).toEqual({ ...kept.session, from: none(from) });
   });

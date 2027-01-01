@@ -54,6 +54,7 @@ import './ui/session-strip.css';
 import './ui/planet-levels.css';
 import './ui/report.css';
 import './ui/replay.css';
+import './ui/research.css';
 import './ui/keys.css';
 import './ui/settings.css';
 import './ui/patch-notes.css';

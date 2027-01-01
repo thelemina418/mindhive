@@ -253,7 +253,7 @@ describe('the map’s marks in the Grimoire (ADR 0024; #371, #677)', () => {
     ['bael', '.demon.bael', 'Ground and demons'],
     ['buer', '.demon.buer', 'Ground and demons'],
     ['a cell worn open', '.opened', 'Ground and demons'],
-    ['pollen', '.flower', 'Pollen and abilities'],
+    ['pollen', '.flower', 'Pollen and research'],
     ['a deposit’s comb', '.held .corners[data-comb]', 'Combs and Works'],
     ['a comb on the hollow’s ground', '.shell .corners[data-comb]', 'Combs and Works'],
     ['a cell a Hero acts on', '.acted', 'Heroes'],

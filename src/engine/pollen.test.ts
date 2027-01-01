@@ -53,12 +53,12 @@ describe('pollen cells', () => {
 });
 
 describe('scouts', () => {
-  it('reach the pollen within two cells of the hive’s ground, and only the shell’s', () => {
+  it('reach the pollen within two cells of the hive’s ground, and a third of it once the hive holds the cell (#716)', () => {
     const s = hive(0);
     const near = flowersNow(s);
     expect(near.length).toBeGreaterThan(0);
     const [first] = near;
-    expect(flowersNow(alsoHeld(s, first!.key)).map((f) => f.key)).not.toContain(first!.key);
+    expect(flowersNow(alsoHeld(s, first!.key)).find((f) => f.key === first!.key)!.holds).toBeCloseTo(first!.holds / 3, 9);
     expect(near.map((f) => f.holds)).toEqual(near.map((f) => f.holds).sort((a, b) => b - a));
   });
 
@@ -101,13 +101,13 @@ describe('a pollen cell taken', () => {
     return { s: { ...on, map: { ...on.map, cells: { ...on.map.cells, [key]: { ...on.map.cells[key]!, hold: D(0.001) } } } }, key, holds };
   };
 
-  it('wins what it holds at once, once, and gives no more', () => {
+  it('wins what it holds at once, once, and a third of its flow goes on', () => {
     const { s, key, holds } = taking();
     const on = focus(s, 1);
     expect(on.map.cells[key]!.side).toBe('hive');
     expect(on.pollen.toNumber()).toBeCloseTo(holds, 9);
     expect(advance(on, 5, 'focus').pollen.toNumber()).toBeGreaterThanOrEqual(holds);
-    expect(flowersNow(on).map((f) => f.key)).not.toContain(key);
+    expect(flowersNow(on).find((f) => f.key === key)!.holds).toBeCloseTo(holds / 3, 9);
   });
 
   it('is told in the return report', () => {
