@@ -99,8 +99,15 @@ export function calledNow(state: GameState): { readonly soldiers: number; readon
 /** The bees of the two arms now: the soldiers, with the workers a Call to arms has among them, and the melissae. */
 export const armsNow = (state: GameState): Arms => ({ soldiers: state.hive.trained.soldiers + calledNow(state).soldiers, melissae: state.hive.trained.melissae });
 
+/** The plan worked out for each state, while it is held: a screen asks for it from a dozen places. */
+const PLANS = new WeakMap<GameState, StrikePlan>();
+
 /** The two arms now (`strikePlan`): the hive's soldiers on the front and its melissae within two cells of the hive's ground. */
-export const strikePlanOf = (state: GameState): StrikePlan => strikePlan(shellOf(state), state.map.cells, armsNow(state), armsInput(state, workingNow(state)));
+export function strikePlanOf(state: GameState): StrikePlan {
+  let plan = PLANS.get(state);
+  if (plan === undefined) PLANS.set(state, (plan = strikePlan(shellOf(state), state.map.cells, armsNow(state), armsInput(state, workingNow(state)))));
+  return plan;
+}
 
 /** The soldiers' strike per second on each cell they strike now, in the aim's order. */
 export const strikes = (state: GameState): Record<string, number> => struckIn(strikePlanOf(state));

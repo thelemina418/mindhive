@@ -13,6 +13,13 @@
   pointer-events: none;
 }
 
+/* A husk glides from one drawing of the map to the next: longer than the time between two, so it never stands waiting for the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .map .husk .dart {
+    transition: transform 150ms linear;
+  }
+}
+
 /* A trace follows the hexagon as its reading changes. */
 .map .traces .trace {
   transition: stroke-dasharray 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
