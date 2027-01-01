@@ -182,7 +182,7 @@
 }
 
 /* A phone: at the end of the screens' line. */
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .profile-open {
     order: 1;
     margin-right: -0.5rem;

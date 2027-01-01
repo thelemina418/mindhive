@@ -220,7 +220,7 @@ button.clock:hover .mark {
 }
 
 /* A phone: the block is the strip's first line, the page's width. */
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .session-bar {
     padding: 0.5rem 1rem;
   }
@@ -253,7 +253,7 @@ button.clock:hover .mark {
 }
 
 /* On a phone the block is the page's width and its row may grow: the line breaks after the shell's name, and the row takes the height. */
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .session-bar .bar-row:has(.fell) {
     height: auto;
     min-height: 3rem;

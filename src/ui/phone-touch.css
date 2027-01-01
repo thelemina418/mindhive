@@ -1,6 +1,6 @@
 /* What a finger presses on a phone (#641): a control drawn small for a mouse is taller here, or, where it stands in a line of words, is pressed a little way round it. Imported after phone-begin.css. */
 
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .report :is(button:not(.quiet, .about, .hex-cell), .setting a) {
     min-height: 2.5rem;
   }

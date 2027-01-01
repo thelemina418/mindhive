@@ -78,6 +78,9 @@ import './ui/phone.css';
 import './ui/phone-session.css';
 import './ui/phone-begin.css';
 import './ui/phone-touch.css';
+import './ui/phone-sideways.css';
+import './ui/phone-sideways-narrow.css';
+import './ui/phone-sideways-sheets.css';
 
 // The host is the only place that reads the clock; the engine is handed times.
 // The bees move by the wall clock; in development builds `?speed=30` plays

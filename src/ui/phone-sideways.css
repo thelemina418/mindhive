@@ -1,0 +1,354 @@
+/*
+ * A phone on its side (`phone.ts`): wide and very low. The wide window's
+ * screen with one thin line of figures over it, the map the height of the
+ * rest, and the hive's column beside it, which scrolls by itself. What the
+ * map's foot holds, a cell's card, stands at the column's foot while there
+ * is one, and the tutorial's under the map. Imported after every other sheet; tokens are on
+ * :root in style.css.
+ */
+@media (min-width: 35rem) and (max-height: 29.99rem) {
+  .screen {
+    --column: clamp(16.5rem, 36vw, 19rem);
+    --strip: 2.75rem;
+  }
+
+  .screen[data-frame] {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ---------- One line of figures, the screens and the session's control. ---------- */
+
+  .top {
+    --figure: 1.125rem;
+    flex: none;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: var(--strip);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--column);
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+
+  .standing {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0 0.5rem;
+    min-width: 0;
+    padding: 0 0 0 0.875rem;
+  }
+
+  .top .ledgers {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .top .ledger[data-slot] {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .top .ledger .value {
+    font-size: 0;
+  }
+
+  .top .ledger .rate,
+  .top .mix-strip,
+  .top .goal {
+    display: none;
+  }
+
+  .top .views {
+    align-self: stretch;
+    height: auto;
+    margin: 0;
+    order: 0;
+  }
+
+  .top .views button {
+    padding: 0 0.4375rem;
+    font-size: 0.875rem;
+  }
+
+  .top .views button[aria-pressed='true'] {
+    box-shadow: inset 0 -4px 0 var(--honey);
+  }
+
+  .top :is(.settings-open, .profile-open) {
+    margin: 0;
+  }
+
+  .top .profile-open {
+    width: 1.875rem;
+  }
+
+  .top .session-bar {
+    --clock: 1.375rem;
+    order: 0;
+    padding: 0 0.875rem;
+  }
+
+  .session-bar .bar-row {
+    height: var(--strip);
+    min-height: 0;
+    align-items: center;
+  }
+
+  .session-bar .bar-main {
+    height: 2.125rem;
+  }
+
+  .session-bar .bar-row button {
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  .session-bar :is(.bar-cup, .take-breather) {
+    height: 2.125rem;
+  }
+
+  .bar-main .begin[data-planned] > button:first-child {
+    padding-bottom: 0.75rem;
+  }
+
+  .bar-main .begin .plan {
+    bottom: 0.1875rem;
+  }
+
+  /* What is counted beside the clock, where there is room for it: the line under the map says the length. */
+  .top .bar-side {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .top .bar-side :is(.plan-line, .fell) {
+    display: none;
+  }
+
+  /* ---------- The map, and the column beside it. ---------- */
+
+  .frame {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--column);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'hive column'
+      'hive foot';
+    align-content: stretch;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .frame .hive {
+    grid-area: hive;
+    min-height: 0;
+    padding: 0.25rem 0.75rem 0;
+  }
+
+  .hive > .watch {
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+  }
+
+  .watch .limit :is(button, select),
+  .watch .aim select {
+    font-size: 0.8125rem;
+  }
+
+  .watch .limit button {
+    padding-inline: 0.375rem;
+  }
+
+  .watch .stands {
+    width: auto;
+    margin-left: auto;
+    align-items: flex-end;
+    font-size: 0.75rem;
+  }
+
+  /* The steps and the time; what a husk takes is on the heart's own card. */
+  .watch .marks {
+    gap: 0.5rem;
+  }
+
+  .watch .marks > :nth-child(3) {
+    display: none;
+  }
+
+  .hive .map-row {
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: row;
+  }
+
+  .hive .map {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+
+  /* The Works two by two at the map's side. */
+  .works-rail {
+    flex: none;
+    width: 5.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 0.25rem;
+  }
+
+  .works-rail .work-pick {
+    width: auto;
+    height: 2.25rem;
+  }
+
+  .works-next {
+    display: none;
+  }
+
+  .map-tools :is(.played, .keys-open, .where) {
+    display: none;
+  }
+
+  .hive .session-line {
+    padding-bottom: 0.375rem;
+  }
+
+  .versus {
+    --side: 2.25rem;
+    grid-template-columns: var(--side) minmax(0, 1fr) auto var(--side);
+    column-gap: 0.5rem;
+  }
+
+  .versus b {
+    font-size: 1rem;
+  }
+
+  .panel .hero-pick {
+    height: 2.25rem;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+
+  .frame .column {
+    grid-area: column;
+    padding: 0 0.875rem;
+    border-left: 2px solid var(--ink);
+  }
+
+  .column::before {
+    display: none;
+  }
+
+  .deck,
+  .panel {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .panel {
+    --upgrade-place: 5.25rem;
+    overflow-y: auto;
+  }
+
+  /* ---------- A card at the column's foot. ---------- */
+
+  .map-foot {
+    grid-area: foot;
+    position: relative;
+    max-height: 62vh;
+    max-height: 62dvh;
+    padding: 0;
+    border-left: 2px solid var(--ink);
+    overflow-y: auto;
+  }
+
+  .map-foot[data-rest] {
+    display: none;
+  }
+
+  /* The tutorial's card lies over the map's foot, wide and low, for what it names is in the column. It takes no room, so a cell touched while it stands keeps its place. */
+  .map-foot:has(> .card) {
+    grid-area: hive;
+    align-self: end;
+    z-index: 1;
+    border-left: 0;
+  }
+
+  .screen[data-next] .hive {
+    grid-row: 1 / -1;
+    padding-bottom: 1rem;
+  }
+
+  .map-foot > .inspector {
+    height: auto;
+    max-height: none;
+    border-width: 2px 0 0;
+    border-radius: 0;
+  }
+
+  .map-foot > .inspector.card {
+    border: 0;
+  }
+
+  .map-foot > .inspector.card .inspector-read {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .sheet-close + .inspector .title {
+    padding-right: 1.5rem;
+  }
+
+  .sheet-close {
+    position: absolute;
+    top: 0.125rem;
+    right: 0.125rem;
+    z-index: 2;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  /* ---------- The crossroads, the whole frame, scrolling over its foot. ---------- */
+
+  .frame[data-view='crossroads'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hive';
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .crossroads-page {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .swarm-foot .foot-row {
+    min-height: 2.5rem;
+    padding: 0.25rem 0;
+  }
+
+  .swarm-foot .swarm {
+    min-height: 2.25rem;
+    font-size: 1.125rem;
+  }
+}

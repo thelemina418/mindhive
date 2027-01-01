@@ -188,7 +188,7 @@
 }
 
 /* On a phone the title page is one view: its print takes what the words leave. */
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .title-page .plate-art {
     height: clamp(6rem, 100dvh - 27.5rem, 24rem);
   }

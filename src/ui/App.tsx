@@ -26,7 +26,7 @@ import { ToPage } from './About';
 import { Column } from './Column';
 import { Ledgers } from './Ledgers';
 import { PhoneBar } from './PhoneBar';
-import { phone, useHalves } from './phone';
+import { phone, sideways, useHalves } from './phone';
 import { CrossroadsPage } from './Crossroads';
 import { Watch } from './Watch';
 import { Moved } from './Moved';
@@ -322,7 +322,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
           {/* The map's foot (#368): a band under the map, which the map's box stops short of, so no cell is ever under the Inspector. */}
           {screen === 'hive' && (
           <div class="map-foot" data-rest={(selected.value === null && (calm || card === null) && workShown === null && (calm || moved === null || movedSeen.value === moved)) || undefined}>
-            {phone.value && selected.value !== null && workShown === null && (
+            {(phone.value || sideways.value) && selected.value !== null && workShown === null && (
               <button type="button" class="sheet-close" aria-label="Close" onClick={() => (selected.value = null)}>
                 ×
               </button>

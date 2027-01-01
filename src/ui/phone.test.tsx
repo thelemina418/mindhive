@@ -6,7 +6,7 @@ import { signal, type Signal } from '@preact/signals';
 import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, apply, HEART, initialState, type Action, type GameState } from '../engine/engine';
-import { phone } from './phone';
+import { phone, sideways } from './phone';
 import { closeTo, FIT, viewRect } from './viewport';
 
 const MIN = 60_000;
@@ -80,6 +80,18 @@ describe('a phone’s screen (#640)', () => {
     expect(foot().dataset.rest).toBeUndefined();
     await app.press(foot().querySelector('.sheet-close'));
     expect([app.selected.value, foot().querySelector('.sheet-close')]).toEqual([null, null]);
+  });
+
+  it('held on its side is the wide window’s screen, and a cell’s card is put away by its button there too', async () => {
+    phone.value = false;
+    sideways.value = true;
+    const app = await playing(after());
+    app.selected.value = HEART;
+    await app.settle();
+    expect([app.names(), app.screen().half, app.root.querySelector('.column') !== null]).toEqual([[], undefined, true]);
+    await app.press(app.root.querySelector('.sheet-close'));
+    expect(app.selected.value).toBeNull();
+    sideways.value = false;
   });
 
   it('turns to the clock and the map as a session begins, wherever it is begun from, with a button to pause and one to end it', async () => {

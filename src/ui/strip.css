@@ -114,7 +114,7 @@
   }
 }
 
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .settings-open {
     margin-right: -0.5rem;
   }

@@ -8693,3 +8693,13 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Built**: the stages of the first screen are gone (`stageOf`, and what `first-hive.css` put away). A new game has 720 honey, three purchases, and a card for them under the Buildings before the one on `Begin focus`. The old comb is the last row of the Queen's sheet. On the Oak the Gate is the door among the roots, drawn with the trunk (`DOOR`, `oakPlaces.ts`), eleven hollows stand over it, and what is read beside them has one height; Regnum's steps are one line in place of a row of cells.
 
 **Checked**: the Oak's window is one size over every hollow at 1440×900, 1280×800, 1100×720, 768×1024 and 390×664.
+
+## A phone on its side (2027-01-01)
+
+**The author**: a phone on its side should be worth playing on, without a great deal of time spent on it. This takes the place of the older, scrolling column left there by #640.
+
+**Built**: a window from 560 px wide and under 480 px tall has the wide window's screen made low (`phone-sideways.css`, `phone-sideways-sheets.css`): one line of figures, screens and the session's control, the map at the left and the hive's column beside it, which scrolls by itself. A cell's card stands at the column's foot with a `×`; the tutorial's lies over the map's foot and takes no room, so a cell touched keeps its place. Each sheet is the height of the window and scrolls inside itself over its own buttons. `phone.ts` holds both signals, and the upright phone's rules leave such a window alone.
+
+**Put away there**: the rates beside the figures, the Goal, what a husk takes on the map's line (the heart's card says it), and under 720 px the royal jelly in the strip and the surge's time.
+
+**Looked at** at 844×390, 740×340 and 667×375, in Chromium. **Not tried**: a real phone.
