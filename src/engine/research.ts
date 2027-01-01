@@ -118,12 +118,13 @@ export function splitScouts({ flowers, scouts, each, baskets, held, busy }: Sent
     return each * holds.reduce((n, h, i) => n + h * Math.max(0, Math.min(full, fetching - i * full)), 0);
   };
   let [low, high] = [0, flowers.length === 0 ? scouts : scouts - 1];
-  while (low < high) {
+  // To one scout, or past the numbers that count by ones (2 ** 53) to a share of them: there `mid + 1` is `mid`, and it would never end.
+  while (high - low >= Math.max(1, high * 1e-12)) {
     const mid = Math.floor((low + high) / 2);
     if (mid * uses >= brings(scouts - mid) + held / TUNING.research.within) high = mid;
     else low = mid + 1;
   }
-  return split(low);
+  return split(high);
 }
 
 /** How many scouts there is work for, which is what `All` of them is: every one there is room for while there is pollen to fetch or to use and something to study; else the places at the pollen cells. */
