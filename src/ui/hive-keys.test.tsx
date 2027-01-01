@@ -157,7 +157,7 @@ describe('the keys of the hive screen', () => {
     await press(app, '?');
     expect(sheet()?.querySelector('h2')?.textContent).toBe('Keys');
     const raise = [...sheet()!.querySelectorAll('dl > div')].find((d) => d.textContent?.includes('Raise'))!;
-    expect([...raise.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(buildingsHere(app.host.state.value).map((_, i) => String(i + 1)));
+    expect([...raise.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(['1', String(buildingsHere(app.host.state.value).length)]);
     await press(app, 'Escape');
     expect(sheet()).toBeNull();
     app.click([...app.root.querySelectorAll('.map-tools button')].find((b) => b.textContent?.trim() === 'Keys'));

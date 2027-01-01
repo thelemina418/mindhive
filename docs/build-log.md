@@ -8715,3 +8715,19 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Also**: from 1248 to 1439 px wide the strip's figures come down with the window, for a long run of honey and bees pushed `Grimoire` under the snake; and a long count of scouts or chandlers puts its room under it sooner.
 
 **Left**: the other 28 abilities (#487), and a branching tree if fourteen and then forty-two ask for one.
+
+## Keys for the session and the orders (2027-01-01)
+
+**The author**: keys for running a session and for the other main things that had none; and the digits ran over their words on the sheet of keys.
+
+**Built**: `g` begins, pauses and goes on, `Shift` `g` ends, `n` the plan, `z` the breather, on every screen; `j` `k` `l` the Hero's abilities, `a` the aim, `t` the thorns, `i` the Hero, `u` the Queen's powers, `o` the Oak (spec 02, Keys). `t` was a second key for the crossroads, never listed, and is no longer. The sheet has four groups in two columns, and the digits are `1 to 7`.
+
+**Without a key**: the swarm.
+
+## Each caste in its colour on the map (2027-01-01)
+
+**The author**: bees on the map are all orange while the panel lists them in their colours, so types are hard to tell apart; and workers moving around look blurry at times.
+
+**Built**: a bee on the map has its caste's hue, as in the panel; a worker is a pale gold. The Side Rule stands for everything else: bees are only ever on honey, so their hues can't be taken for a side's. A bee on its way is drawn over the others and cased in honey, and the ink outline is heavier (0.34 for 0.24), for under a pixel wide it smeared.
+
+**Looked into**: the browser doesn't draw a bee at work any less sharply than one at rest. The blur was bees walking through others of one colour, five pixels wide.

@@ -70,8 +70,10 @@ describe('the sheet’s colours (ADR 0024; #366)', () => {
     expect(rows).not.toMatch(/gradient\(/);
   });
 
-  it('draws no planet’s hue on the map, where a hue means a side: no stylesheet of the map names one, or a caste’s (#497)', () => {
-    for (const file of ['map.css', 'map-bees.css', 'map-motion.css', 'beeline.css']) expect(css(file), file).not.toMatch(/--planet-|--caste/);
+  it('draws no planet’s hue on the map but on the bees, each its caste’s as in the panel: a hue there means a side (#497)', () => {
+    for (const file of ['map.css', 'map-motion.css', 'beeline.css']) expect(css(file), file).not.toMatch(/--planet-|--caste/);
+    const hued = [...css('map-bees.css').matchAll(/([^{}]+)\{[^{}]*?--planet-(\w+)/g)].map(([, on, planet]) => [on!.match(/\.bee(?:\.(\w+))?\s*$/)?.[1] ?? 'worker', planet]);
+    expect(Object.fromEntries(hued)).toEqual({ worker: 'sun', nurse: 'venus', builder: 'jupiter', soldier: 'mars', chandler: 'saturn', melissa: 'moon', scout: 'mercury' });
   });
 
   it.each(SHEETS)('reads a planet’s level on its cell in the Almanac’s comb, and a day’s number on its fill, on the %s sheet (#659)', (sheet) => {

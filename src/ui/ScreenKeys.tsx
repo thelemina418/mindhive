@@ -2,17 +2,20 @@
  * The keys that go somewhere (spec 02, Keys; #650), on every screen: round
  * the places on the line over the hive screen (the crossroads and each hive,
  * `HiveSlots`), round the screens on the top strip, to the crossroads, to the
- * map from the Almanac or the Grimoire, and to the Settings; and the sheet
- * that lists every key. Each goes where its control goes, and only to what is
+ * map from the Almanac or the Grimoire, to the Queen's powers and the Oak, and
+ * to the Settings; the session's (`sessionKeys.ts`); and the sheet that lists
+ * every key (`KeySheet.tsx`). Each goes where its control goes, and only to what is
  * disclosed. The hive screen's own keys are `HiveKeys.tsx`'s.
  */
 import type { Signal } from '@preact/signals';
-import { buildingsHere, hasPollen, permits, shellOf, type Action, type GameState } from '../engine/engine';
+import { permits, type Action, type GameState } from '../engine/engine';
 import type { View } from './App';
+import { reopenDraft, type BeginDraft } from './BeginFocusDialog';
 import { toCrossroads, toMap } from './HiveKeys';
 import { nextStop } from './hiveKeys';
-import { Modal } from './Modal';
+import { KeySheet } from './KeySheet';
 import { sender } from './send';
+import { sessionKey } from './sessionKeys';
 import { useKeys } from './useKeys';
 
 /** A stop on the line over the hive screen: the crossroads, the hive that plays, the one at rest, or the slot with none in it. */
@@ -41,9 +44,14 @@ export interface ScreenKeysProps {
   /** Whether the sheet of keys is open, and the Settings. */
   open: Signal<boolean>;
   settings: Signal<boolean>;
+  /** The crossroads' sheets: the Queen's powers, and the Oak. */
+  queen: Signal<boolean>;
+  oak: Signal<boolean>;
+  /** The Begin focus sheet's draft. */
+  begin: Signal<BeginDraft | null>;
 }
 
-export function ScreenKeys({ state: s, dispatch, now, view, screen, tree, almanac, second, onSecond, open, settings }: ScreenKeysProps) {
+export function ScreenKeys({ state: s, dispatch, now, view, screen, tree, almanac, second, onSecond, open, settings, queen, oak, begin }: ScreenKeysProps) {
   /** Shows a view and gives it focus: the map's stop, the crossroads' first control, or the screen's own button. */
   const show = (to: View) => {
     view.value = to;
@@ -60,7 +68,16 @@ export function ScreenKeys({ state: s, dispatch, now, view, screen, tree, almana
   useKeys(s.keys, (does, key) => {
     if (does.act === 'help') open.value = true;
     else if (does.act === 'settings') settings.value = true;
-    else if (does.act === 'screens') {
+    else if (does.act === 'go' || does.act === 'end' || does.act === 'plan' || does.act === 'breather') {
+      const to = sessionKey(s, does.act);
+      if (to === null) return false;
+      if (to === 'sheet') begin.value = reopenDraft(s, begin.value);
+      else sender(s, dispatch, now)(to);
+    } else if (does.act === 'queen' || does.act === 'oak') {
+      if (!tree) return false;
+      if (screen !== 'crossroads') goTo('crossroads');
+      (does.act === 'queen' ? queen : oak).value = true;
+    } else if (does.act === 'screens') {
       if (!almanac) return false;
       show(nextStop<View>(['hive', 'almanac', 'grimoire'], screen === 'crossroads' ? 'hive' : screen, does.back)!);
     } else if (does.act === 'places') {
@@ -75,53 +92,5 @@ export function ScreenKeys({ state: s, dispatch, now, view, screen, tree, almana
     else return false;
     return true;
   });
-  if (!open.value) return null;
-  const close = () => (open.value = false);
-  return (
-    <Modal class="report-modal" card="report keys" label="Keys" kind="keys" onDismiss={close} opensOn=".keys-close">
-      <h2>Keys</h2>
-      <dl>
-        {keyLines(s, tree, almanac).map(([keys, does]) => (
-          <div key={does}>
-            <dt>
-              {keys.map((k) => (
-                <kbd key={k}>{k}</kbd>
-              ))}
-            </dt>
-            <dd>{does}</dd>
-          </div>
-        ))}
-      </dl>
-      <div class="keys-foot">
-        <button type="button" aria-pressed={s.keys} onClick={() => dispatch({ type: 'setKeys', on: !s.keys, at: now() })}>
-          {`Single keys · ${s.keys ? 'on' : 'off'}`}
-        </button>
-        <button type="button" class="keys-close" onClick={close}>
-          Close
-        </button>
-      </div>
-    </Modal>
-  );
+  return <KeySheet state={s} dispatch={dispatch} now={now} tree={tree} almanac={almanac} open={open} />;
 }
-
-/** Each key and what it does, as the sheet lists them: where they go first, then what they do on the hive screen. A digit for each building here. */
-const keyLines = (s: GameState, tree: boolean, almanac: boolean): readonly (readonly [readonly string[], string])[] => [
-  ...(tree ? [[['q'], 'Round the crossroads and the hives'] as const, [['c'], 'The crossroads, and back'] as const] : []),
-  ...(almanac ? [[['e'], 'Round the Hive, the Almanac and the Grimoire'] as const] : []),
-  [['m'], 'The map; from the crossroads Esc too'],
-  [[','], 'The Settings'],
-  [['←', '→', '↑', '↓'], 'Walk the map, the panel or the crossroads'],
-  [['p'], 'To the panel, and back'],
-  ...(hasPollen(shellOf(s)) ? [[['r'], 'Research'] as const] : []),
-  ...(s.second?.hive ? [[['s'], 'Swap to the other hive, in tending'] as const] : []),
-  [['Enter'], 'Keep the cell in the Inspector, or let it go'],
-  [['h'], 'The Heart, then the hollow’s'],
-  [['f'], 'The front, a cell a press'],
-  [['d'], 'The hollow’s next demon'],
-  [['Shift', ...(tree ? ['q'] : []), ...(almanac ? ['e'] : []), 'f', 'd'], 'The one before'],
-  [['+', '-', '0'], 'Closer, further, the whole map'],
-  [['b', 'w'], 'The beeline to a cell, or to its Works, in tending'],
-  [['x', 'Del'], 'Take down the Work on a cell, once confirmed, in tending; a right click asks too'],
-  [buildingsHere(s).map((_, i) => String(i + 1)), 'Raise a building, in the panel’s order, in tending'],
-  [['?'], 'This list'],
-];

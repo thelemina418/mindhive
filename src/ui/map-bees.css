@@ -4,17 +4,53 @@
  * the edges struck over. Imported after map.css; motion is map-motion.css's.
  */
 
-/* The bees: paint with an ink outline, caste by shape; a five, and every mark from fifty, ringed (#418). */
+/* Each caste in its lever's colour, as in the panel, so the two can be read together; a worker is a pale gold, for honey on honey is no mark. A cell of the hive's is honey whatever stands on it, so a hue there never says side. */
+:is(.map, .map-key) .bee {
+  --bee: color-mix(in srgb, var(--planet-sun) 62%, var(--on-shell));
+}
+
+:is(.map, .map-key) .bee.nurse {
+  --bee: var(--planet-venus);
+}
+
+:is(.map, .map-key) .bee.builder {
+  --bee: var(--planet-jupiter);
+}
+
+:is(.map, .map-key) .bee.soldier {
+  --bee: var(--planet-mars);
+}
+
+:is(.map, .map-key) .bee.chandler {
+  --bee: var(--planet-saturn);
+}
+
+:is(.map, .map-key) .bee.melissa {
+  --bee: var(--planet-moon);
+}
+
+:is(.map, .map-key) .bee.scout {
+  --bee: var(--planet-mercury);
+}
+
+/* An ink outline, caste by shape too; a five, and every mark from fifty, ringed (#418). */
 :is(.map, .map-key) .bee .paint {
-  fill: var(--paint);
+  fill: var(--bee);
   stroke: var(--on-honey);
-  stroke-width: 0.24;
+  stroke-width: 0.34;
   stroke-linejoin: round;
 }
 
-/* Over the Heart, the one painted cell, a bee is honey: paint on paint is no mark. */
-:is(.map, .map-key) .bee[data-over='heart'] .paint {
+/* One on its way is cased in honey, so it stands clear of those it passes. */
+.map .bee .case :is(.paint, .hundred) {
   fill: var(--honey);
+  stroke: var(--honey);
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.map .bee .case .beads {
+  display: none;
 }
 
 :is(.map, .map-key) .bee .hundred {
