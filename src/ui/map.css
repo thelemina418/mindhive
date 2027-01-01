@@ -238,7 +238,7 @@
   stroke: none;
 }
 
-/* A husk: a ring in the shell's hue round the cell it flies at, a dotted path, a dart. */
+/* A husk: a ring in the shell's hue round the cell it flies at, the way it has left in dots large and few enough to stay dots where many lie side by side, a dart. */
 :is(.map, .map-key) .husk :is(polygon, path) {
   fill: none;
   stroke-linejoin: round;
@@ -256,23 +256,23 @@
 
 :is(.map, .map-key) .husk path {
   stroke-linecap: round;
-  stroke-dasharray: 0 1.25;
+  stroke-dasharray: 0 2.4;
 }
 
 :is(.map, .map-key) .husk path.case {
   stroke: var(--shell-dark);
-  stroke-width: 0.66;
+  stroke-width: 1.15;
 }
 
 :is(.map, .map-key) .husk .path {
   stroke: var(--on-shell);
-  stroke-width: 0.36;
+  stroke-width: 0.78;
 }
 
 :is(.map, .map-key) .husk .dart {
   fill: var(--shell);
   stroke: var(--on-shell);
-  stroke-width: 0.3;
+  stroke-width: 0.5;
 }
 
 /* Selected: a full ink outline round the cell. */

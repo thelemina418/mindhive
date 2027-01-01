@@ -260,8 +260,16 @@
   }
 
   .panel {
-    --upgrade-place: 5.25rem;
+    --upgrade-place: 5.75rem;
     overflow-y: auto;
+  }
+
+  .lever-price {
+    padding: 0 0.3125rem 0 0.125rem;
+  }
+
+  .lever-price .gain {
+    font-size: 0.6875rem;
   }
 
   /* ---------- A card at the column's foot. ---------- */

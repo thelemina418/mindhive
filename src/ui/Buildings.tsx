@@ -33,6 +33,7 @@ import { D, fmt, toNumber, type Num } from '../engine/num';
 import { figure, figures, signed } from './figures';
 import { AbilityCell, AbilityPair, bringsOffer, readyNow } from './Abilities';
 import { HoneyMark } from './goodsArt';
+import { sideways } from './phone';
 import { PollenMark } from './pollenArt';
 import { CasteMark, type Mark } from './CasteMark';
 import { Bar, inSession, MarkRow, share, Steps, Tag } from './MarkRow';
@@ -231,8 +232,8 @@ interface CountProps {
   of: number;
 }
 
-/** Whether a count and its room are too long for one line beside a building's name: the room then stands under the count, in the caste's name's place. */
-const long = ({ n, of }: CountProps): boolean => fmt(D(n)).length + fmt(D(of)).length > 7;
+/** Whether a count and its room are too long for one line beside a building's name, sooner in a sideways phone's narrow column: the room then stands under the count, in the caste's name's place. */
+const long = ({ n, of }: CountProps): boolean => fmt(D(n)).length + fmt(D(of)).length > (sideways.value ? 3 : 7);
 
 /** A caste's count against its room, led by its map mark. */
 const Count = (c: CountProps) => (
