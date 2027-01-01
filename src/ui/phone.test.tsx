@@ -7,6 +7,7 @@ import { App, type View } from './App';
 import { acted } from '../engine/cadence.test-helper';
 import { advanceTo, apply, HEART, initialState, type Action, type GameState } from '../engine/engine';
 import { phone, sideways } from './phone';
+import { raised } from '../engine/ground.test-helper';
 import { closeTo, FIT, viewRect } from './viewport';
 
 const MIN = 60_000;
@@ -91,6 +92,17 @@ describe('a phone’s screen (#640)', () => {
     expect([app.names(), app.screen().half, app.root.querySelector('.column') !== null]).toEqual([[], undefined, true]);
     await app.press(app.root.querySelector('.sheet-close'));
     expect(app.selected.value).toBeNull();
+    sideways.value = false;
+  });
+
+  it('on its side writes a caste’s room under its count, where a name and both would not fit one line', async () => {
+    const counts = async () => [...(await playing(raised(after(), { armoury: 20 }))).root.querySelectorAll('[data-building="armoury"] .staff :is(.of, .caste-room)')].map((e) => [e.className, e.textContent!.trim()]);
+    phone.value = false;
+    const wide = await counts();
+    expect(wide).toEqual([['of', expect.stringMatching(/^\/ [\d\u2009\u202f\s]+$/)]]);
+    document.body.innerHTML = '';
+    sideways.value = true;
+    expect(await counts()).toEqual([['caste-room', wide[0]![1]!.replace('/', 'of')]]);
     sideways.value = false;
   });
 

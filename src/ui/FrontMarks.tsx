@@ -31,7 +31,10 @@ function edgePoint(from: string, to: string): { x: number; y: number } {
   return { x: (a.x + b.x) / 2 + ux * COUNT_AT.in + uy * COUNT_AT.along, y: (a.y + b.y) / 2 + uy * COUNT_AT.in - ux * COUNT_AT.along };
 }
 
-/** A husk's flight from `from` to its cell: a shallow curve, the point on it at `along`, and the way it heads there. */
+/**
+ * A husk's flight from `from` to its cell: a shallow curve, the point on it at `along`, and the way it heads there.
+ * `d` is what is left of it, drawn back from the cell, so its dots stay where they are as the husk comes on.
+ */
 function flight(from: { x: number; y: number }, to: { x: number; y: number }, along: number) {
   const [dx, dy] = [to.x - from.x, to.y - from.y];
   const d = Math.hypot(dx, dy) || 1;
@@ -39,8 +42,11 @@ function flight(from: { x: number; y: number }, to: { x: number; y: number }, al
   const c = { x: (from.x + to.x) / 2 + (dy / d) * d * 0.16, y: (from.y + to.y) / 2 - (dx / d) * d * 0.16 };
   const t = along;
   const at = { x: (1 - t) ** 2 * from.x + 2 * (1 - t) * t * c.x + t ** 2 * to.x, y: (1 - t) ** 2 * from.y + 2 * (1 - t) * t * c.y + t ** 2 * to.y };
+  const ahead = { x: (1 - t) * c.x + t * to.x, y: (1 - t) * c.y + t * to.y };
   const heading = { x: 2 * (1 - t) * (c.x - from.x) + 2 * t * (to.x - c.x), y: 2 * (1 - t) * (c.y - from.y) + 2 * t * (to.y - c.y) };
-  return { d: `M${f2(from.x)} ${f2(from.y)}Q${f2(c.x)} ${f2(c.y)} ${f2(to.x)} ${f2(to.y)}`, at, turn: (Math.atan2(heading.y, heading.x) * 180) / Math.PI };
+  // Turned from the straight way, never by the compass, which would spin a husk flying left as it passes due west.
+  const off = Math.atan2(dx * heading.y - dy * heading.x, dx * heading.x + dy * heading.y);
+  return { d: `M${f2(to.x)} ${f2(to.y)}Q${f2(ahead.x)} ${f2(ahead.y)} ${f2(at.x)} ${f2(at.y)}`, at, turn: ((Math.atan2(dy, dx) + off) * 180) / Math.PI };
 }
 
 const RING = hexAt(0, 0, R * 0.985);
@@ -48,8 +54,9 @@ const RING = hexAt(0, 0, R * 0.985);
 /**
  * A husk in flight from `from` to `to` (map units), `along` its way (0–1):
  * the ring round the cell it flies at, its dotted path and its dart. The
- * map draws each husk through this, every frame, so the dart glides between
- * steps (`huskAlong`); the Grimoire draws its figure of one.
+ * map draws each husk through this whenever it draws, so the dart moves between
+ * steps (`huskAlong`), and the stylesheet glides it from one drawing to the
+ * next, which are a dozen a second (`frames.ts`); the Grimoire draws its figure of one.
  */
 export function HuskFlight({ from, to, along, target, left }: { from: { x: number; y: number }; to: { x: number; y: number }; along: number; target?: string; left?: number }) {
   const f = flight(from, to, along);
@@ -61,7 +68,7 @@ export function HuskFlight({ from, to, along, target, left }: { from: { x: numbe
       </g>
       <path class="case" d={f.d} />
       <path class="path" d={f.d} />
-      <polygon class="dart" points="-1.5,-1.75 2.3,0 -1.5,1.75" transform={`translate(${f2(f.at.x)} ${f2(f.at.y)}) rotate(${f.turn.toFixed(1)})`} />
+      <polygon class="dart" points="-2,-2.4 3.1,0 -2,2.4" style={{ transform: `translate(${f2(f.at.x)}px, ${f2(f.at.y)}px) rotate(${f.turn.toFixed(1)}deg)` }} />
     </g>
   );
 }
