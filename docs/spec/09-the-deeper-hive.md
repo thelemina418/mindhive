@@ -285,7 +285,7 @@ As spec 02 has them (sites, waking, stacking, all ended by taking their cell), w
 
 - **Practice.** A planet's level is free levels on its building. Hours logged before a planet's building is first met count, and wait. Once met, a planet stays open in every later hive.
 - **Royal jelly** buys **Queen powers**: seven, one a lever, each level multiplying that lever by 3. A level costs 5 jelly, × 1.6 for each it has, rounded: 5, 8, 13, 20, 33. Each is offered from the shell its building is first met on. A power is named for its building in copy: `Nursery · hatching ×9`. Facing a shell just beaten again should take about a third of the time (played: 0.42 on Samael, about a third on Gamaliel). *Played.*
-- **One more Queen power is no lever's**: **Starting honey** *(the author, 2027-01-01)*. Each level multiplies the honey every later hive begins with by 4, at the prices of the rest. It is on offer from the first.
+- **One more Queen power is no lever's**: **Starting honey** *(the author, 2027-01-01)*. Each level multiplies the honey every later hive begins with by 10, at the prices of the rest. It is on offer from the first.
 - **Fecund, Viaticum, Quickening and Temenos are gone** (#474, #480). What a hive starts with is its shell's, but for the honey, and **a swarm raises each building with work there to level 1 as it lands** *(the author, 2026-12-26)*: the hive may arrive mid-session, and did nothing until the next tending. A new game starts with none.
 - **Virtues.** Lilith keeps **Regnum** (spec 06). Every other sphere's virtue is both of the first pair, above. The ranks and the other eight go. What Choronzon, Ghagiel and Thaumiel give is *open*.
 - **A vow** is taken only on a shell already beaten: one, in six rising levels a shell, each met in order and each paying once, half the first bounty of the shell it then holds as (#623, **One vow** below; until then there were three, each with levels). A retake with none pays little.
@@ -364,7 +364,7 @@ From round 3 of the prototype. All of the hive's are one set for every shell. *P
 |---|---|
 | First bounty | 30 jelly on Lilith, × 2 a place: Propylaia 15, Gamaliel 60, Samael 120 |
 | A later defeat, no vow | the first × 0.25 for each defeat before |
-| A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3, or a new hive's honey × 4 |
+| A Queen power's level | 5 jelly, × 1.6 a level; the lever × 3, or a new hive's honey × 10 |
 | An ability | 10 pollen, × 3 for each the hive has taken; the second of a pair from level 25 |
 | The vow at level k | holds as the shell k places up; 2 more demons at I and again at IV, unrest 4 steps higher at II, recovery × 1.5 at III, all demons awake at IV, no wax on ground taken at V, demons back after 300 s at VI. Pays 0.5 × the first bounty k places up, once (#623) |
 
@@ -1084,15 +1084,17 @@ From the author's play: with enough pollen both abilities of a building could be
 
 And the cells held after the first session, by what Starting honey gives:
 
-| | × 1 | × 4 | × 64 | × 4096 |
+| | × 1 | × 10 | × 100 | × 1000 |
 |---|---|---|---|---|
-| Galleria | 5 | 18 | | |
-| Braula | 20 | 20 | 22 | 26 |
-| Acherontia | 14 | 14 | 14 | 19 |
+| Galleria | 5 | 19 | 23 | 26 |
+| Braula | 20 | 21 | 22 | 25 |
+| Acherontia | 14 | 14 | 15 | 18 |
 | Merops | 9 | 9 | 9 | 11 |
-| Mellivora | 7 | 7 | 9 | 12 |
+| Mellivora | 7 | 8 | 9 | 10 |
 
-**Known, and not solved**: past Galleria one level of Starting honey is all but not felt, for a building's level costs 3.5 times the last; and the pollen a hive brings grows with the Queen's powers, so from Merops up the prices hold the abilities back for a few sessions and no more.
+It was built at × 4 a level and made × 10 the same day, before its release *(the author)*: past Galleria × 4 was all but not felt.
+
+**Known, and not solved**: past Galleria Starting honey is a modest help, felt from its third level, for a building's level costs 3.5 times the last; and the pollen a hive brings grows with the Queen's powers, so from Merops up the prices hold the abilities back for a few sessions and no more.
 
 ### Made exact: what flies crosses gaps (#621)
 

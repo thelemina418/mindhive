@@ -14,6 +14,39 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: '0.3.0',
+    name: 'Restoring the Oak',
+    when: 'January 2027',
+    opening: ['The story has been drawn again and told more simply, the first hive is easier to find your way around, and two things about building a hive have changed.'],
+    parts: [
+      {
+        title: 'The story',
+        points: [
+          '**Every picture is new**, in larger and plainer shapes, with the little snake always seen from the side.',
+          '**It is about restoring the Oak**, one hollow at a time. There is less to read before you play.',
+          '**When you meet a Hero, the game says so**, and shows you where to choose who leads your next hive.',
+        ],
+      },
+      {
+        title: 'Building a hive',
+        points: [
+          '**Starting honey is a new Queen power.** Each level gives every later hive ten times the honey to begin with.',
+          '**Each ability costs three times the last.** The first in a hive is still 10 pollen. Abilities you already have stay.',
+          '**A building’s second ability waits for level 25**, once an acorn lets it have both.',
+        ],
+      },
+      {
+        title: 'Finding your way',
+        points: [
+          '**The first hive shows the whole screen from the start**, and points at what to press.',
+          '**All that royal jelly buys is in one place**, on the Queen’s sheet. The old comb is there too.',
+          '**A phone on its side has a layout of its own**, with the map beside the hive.',
+          'A tutorial card that comes up as a session ends now stays until you have read it.',
+        ],
+      },
+    ],
+  },
+  {
     version: '0.2.2',
     name: 'A clearer way in',
     when: 'December 2026',
