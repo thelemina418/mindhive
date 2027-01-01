@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { advance, bees, broughtBy, flowersNow, gatheringNow, idleScouts, initialState, lastQueue, leverReadout, permits, queuedWith, researchReadout, returnReport, studiedNow, TUNING, workingNow, type GameState, type ResearchId, type ShellId } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
-import { scoutingNow } from './hive';
-import { splitScouts } from './research';
+import { scoutingNow, sentNow } from './hive';
+import { secondsToStudy, splitScouts } from './research';
 import { atRest } from './second-hive';
 import { swarm } from './swarm';
 import { D } from './num';
@@ -166,6 +166,28 @@ describe('the screen', () => {
     expect(r.next.map((i) => i.id)).toEqual(['broodSong', 'shrine']);
     expect(r.fetching + r.students).toBe(bees(s).scouts);
     expect(researchReadout(initialState(5, 'gamaliel'))).toBeNull();
+  });
+
+  it('says how long there is to go to within a few hundredths, whatever pollen is held and however many scouts there are', () => {
+    const base = sentNow(queued({ ...hive(0), abilities: ['choir'] }, 'rams'));
+    for (const scouts of [2, 10, 40, 200])
+      for (const held of [0, 5, 20, 50, 58, 400])
+        for (const need of [60, 360]) {
+          const s = { ...base, scouts, held };
+          // Played as the rules play it, a second at a time.
+          let [t, left, has] = [0, need, held];
+          for (; left > 1e-9 && t < 200_000; t++) {
+            const { at, uses } = splitScouts({ ...s, held: has });
+            has += broughtBy(at);
+            const used = Math.min(uses, left, has);
+            [left, has] = [left - used, has - used];
+          }
+          const says = secondsToStudy(s, need)!;
+          expect(Math.abs(says - t), `${scouts} scouts, ${held} held of ${need}: ${says} for ${t}`).toBeLessThan(Math.max(3, t * 0.04));
+        }
+    expect(secondsToStudy({ ...base, flowers: [], held: 20 }, 60)).toBeNull();
+    expect(secondsToStudy({ ...base, flowers: [], held: 80 }, 60)).toBeGreaterThan(0);
+    expect(secondsToStudy({ ...base, scouts: 0, held: 80 }, 60)).toBeNull();
   });
 
   it('says how long there is to go, as it is played', () => {

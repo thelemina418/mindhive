@@ -1112,7 +1112,7 @@ From the author's play of Acherontia: few scouts had anything to do, more pollen
 - **Waggle dance** counts every cell scouts fly to were all of them fetching, so that studying takes nothing from it. Full baskets adds to what a scout brings and not to what it uses.
 - **A pollen cell held** keeps a small flower, and scouts go to it after the richer ones of the shell's.
 - **The swarm clears it all**, and keeps the order things were studied in, for `Same as your last hive`.
-- **The screen** (`ResearchSheet.tsx`, key `r`): what is studied, its share and the time left; how many scouts study, how many fetch and what they bring; the queue; a row a building. Read in a session, set in tending.
+- **The screen** (`ResearchSheet.tsx`, key `r`): what is studied, its share and the time left, reckoned as the scouts will split themselves while the pollen held runs down, with the pollen cells in reach staying as they are (`secondsToStudy`); how many scouts study, how many fetch and what they bring; the queue; a row a building. Read in a session, set in tending.
 - **The tutorial's card** on Acherontia, `Give your scouts something to study`, comes while nothing is queued and something may be.
 - **The save is version 68.** Abilities had and pollen held stay, and nothing is queued.
 

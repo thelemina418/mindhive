@@ -91,7 +91,7 @@ export interface Scouting {
 }
 
 /** What a hive's scouts have to go by: the pollen cells in reach, how many they are, what one brings of each pollen a cell holds, what Full baskets make of that, the pollen held, and whether anything is there to study. */
-interface Sent {
+export interface Sent {
   readonly flowers: readonly Flower[];
   readonly scouts: number;
   readonly each: number;
@@ -125,6 +125,36 @@ export function splitScouts({ flowers, scouts, each, baskets, held, busy }: Sent
     else low = mid + 1;
   }
   return split(high);
+}
+
+/**
+ * The seconds scouts `sent` so take over `need` more pollen, the cells in
+ * reach staying as they are; null where they never come to it. Followed as it
+ * will go, for as what is held runs down more of them fetch and fewer study.
+ * After `SETTLES` times `within` their split holds, and the rest is reckoned.
+ */
+export function secondsToStudy(sent: Sent, need: number): number | null {
+  const SETTLES = 8;
+  const { within } = TUNING.research;
+  let { held } = sent;
+  let [t, left] = [0, need];
+  while (t < SETTLES * within) {
+    const { at, uses } = splitScouts({ ...sent, held });
+    const brings = broughtBy(at);
+    const step = Math.min(within / 8, Math.max(1, t / 8));
+    const rate = Math.min(uses, brings + held / step);
+    if (rate > 0 && left <= rate * step) return t + left / rate;
+    left -= rate * step;
+    held = Math.max(0, held + (brings - rate) * step);
+    t += step;
+  }
+  const { at, uses } = splitScouts({ ...sent, held });
+  const brings = broughtBy(at);
+  if (uses <= 0) return null;
+  // While some is held they use all they can, then what is brought.
+  const lasts = brings >= uses ? Infinity : held / (uses - brings);
+  if (left <= uses * lasts) return t + left / uses;
+  return brings > 0 ? t + lasts + (left - uses * lasts) / brings : null;
 }
 
 /** How many scouts there is work for, which is what `All` of them is: every one there is room for while there is pollen to fetch or to use and something to study; else the places at the pollen cells. */
