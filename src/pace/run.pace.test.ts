@@ -77,17 +77,17 @@ describe('the plain player on the ladder', () => {
     expect(report.attempts.filter((a) => earlyMissed(a.early)).map((a) => a.shell)).toEqual(STAND_INS);
   });
 
-  it('fells each shell at its pinned credited time, Gha’agsheblah at 62:44:46', () => {
+  it('fells each shell at its pinned credited time, Gha’agsheblah at 62:50:34', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['propylaia-falls', 5070],
       ['lilith-falls', 18000],
       ['gamaliel-falls', 30898],
-      ['samael-falls', 55332],
-      ['aarab-zaraq-falls', 84138],
-      ['thagirion-falls', 119246],
-      ['golachab-falls', 162314],
-      ['ghagsheblah-falls', 225886],
-      ['choronzon-falls', 258972],
+      ['samael-falls', 54750],
+      ['aarab-zaraq-falls', 84124],
+      ['thagirion-falls', 120000],
+      ['golachab-falls', 162442],
+      ['ghagsheblah-falls', 226234],
+      ['choronzon-falls', 258711],
       ['satariel-falls', 281263],
       ['ghagiel-falls', 309241],
       ['thaumiel-falls', 339000],
@@ -141,9 +141,9 @@ describe('the plain player on the ladder', () => {
     const own = report.attempts.map((a) => prose(a.shell)).filter((_, i) => !STAND_INS.includes(report.attempts[i]!.shell));
     expect(missed(report).filter((m) => own.some((name) => m.startsWith(name)))).toEqual([
       'Galleria: 2 cells taken and lost back within 10 credited minutes',
-      'Philanthus: first deposit taken at 0:52:07 into it, not within the first session',
+      'Philanthus: first deposit taken at 0:52:39 into it, not within the first session',
       'Philanthus: 1 cell taken and lost back within 10 credited minutes',
-      'Mellivora: first deposit taken at 0:50:44 into it, not within the first session',
+      'Mellivora: first deposit taken at 0:51:51 into it, not within the first session',
     ]);
   });
 

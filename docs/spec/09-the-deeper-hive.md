@@ -1068,14 +1068,31 @@ The second of every pair together: 399. A spread of ten minutes either way is no
 
 From the author's play: with enough pollen both abilities of a building could be had at level 5, and nothing scaled, which "feels way too strong"; and the first session in a hive starts slowly.
 
-- **Each ability costs × 3 the last the hive took** (`TUNING.abilities.dearer`), so which comes first matters, and pollen is worth bringing all the way. × 4 made Acherontia 29 sessions of 25 minutes.
-- **The second of a pair waits for level 25** (`TUNING.abilities.second`), where the acorn lets a building have both: pollen alone doesn't buy it. A scripted player raising its buildings evenly is there in session 13 of 23 on Acherontia and session 5 on Mellivora. One building raised ahead of the others is there sooner, which is the choice. The row says which level it waits for, and the button that brings that level has pollen's flower.
+- **Each ability costs × 3 the last the hive took** (`TUNING.abilities.dearer`), so which comes first matters, and pollen is worth bringing all the way.
+- **The second of a pair waits for level 25** (`TUNING.abilities.second`), where the acorn lets a building have both: pollen alone doesn't buy it. A scripted player raising its buildings evenly is there in session 6 of 11 on Acherontia and session 4 of 19 on Merops. One building raised ahead of the others is there sooner, which is the choice. The row says which level it waits for, and the button that brings that level has pollen's flower.
 - **What a hive holds stays**, both of a pair among it. Only its next ability is priced by these.
 - **Starting honey** (`TUNING.queen.stores`; save version 67) multiplies what the swarm gives the next hive, either slot's, and changes nothing in the one under way. Its row names the next hollow and the honey there, now and with a level more.
 
-**What they do to the pace**, by the same scripted player: abilities taken on Acherontia 1, 3, 3, 4, 4 by the first five sessions, and 6 by the ninth, where it had 8 by the second; its heart falls in session 23, not 21. With one level of Starting honey Galleria's first session ends with 18 cells, not 5, and its heart falls in session 6, not 7. On Acherontia the first session ends with 9 cells, not 7, and the fall does not move. On Mellivora it changes nothing: the first two sessions take no ground with × 16 the honey, nor with nine times the bees.
+**What they do to the pace**: the plain player's falls move by 1% at most, Mellivora's from 62:44:46 to 62:50:34. In 25-minute sessions, by a scripted player with the Queen powers that climb has bought, abilities held after each of the first sessions:
 
-**Known, and not solved**: what makes the first sessions slow from Aethina up is neither honey nor bees.
+| | At 10 each | × 3 the last |
+|---|---|---|
+| Acherontia | 8, all it may have | 3, 4, 5, 6, 7, 8 |
+| Merops | 9, all it may have | 5, 6, 7, 9 |
+| Aethina | 0, 10, all it may have | 0, 7, 9, 10 |
+| Mellivora | not measured | 7, 12 |
+
+And the cells held after the first session, by what Starting honey gives:
+
+| | × 1 | × 4 | × 64 | × 4096 |
+|---|---|---|---|---|
+| Galleria | 5 | 18 | | |
+| Braula | 20 | 20 | 22 | 26 |
+| Acherontia | 14 | 14 | 14 | 19 |
+| Merops | 9 | 9 | 9 | 11 |
+| Mellivora | 7 | 7 | 9 | 12 |
+
+**Known, and not solved**: past Galleria one level of Starting honey is all but not felt, for a building's level costs 3.5 times the last; and the pollen a hive brings grows with the Queen's powers, so from Merops up the prices hold the abilities back for a few sessions and no more.
 
 ### Made exact: what flies crosses gaps (#621)
 
