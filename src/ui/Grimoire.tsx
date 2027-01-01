@@ -19,7 +19,7 @@ import { Rich } from './Rich';
 /** The index's groups, in the pages' order. */
 const GROUPS: readonly { readonly name: string; readonly pages: readonly Concept[] }[] = [
   { name: 'Playing', pages: ['How it plays', 'The map', 'Bees and buildings', 'Orders'] },
-  { name: 'Hollows', pages: ['Wax and unrest', 'Ground and demons', 'Pollen and abilities', 'Combs and Works'] },
+  { name: 'Hollows', pages: ['Wax and unrest', 'Ground and demons', 'Pollen and research', 'Combs and Works'] },
   { name: 'Lasting', pages: ['Heroes', 'The crossroads', 'Planets and habits'] },
   { name: 'The story', pages: ['The hollows'] },
 ];

@@ -27,7 +27,7 @@ import type { Num } from '../engine/num';
 import { Bees } from './Bees';
 import { ringedRows, RingedRows, rowPointing } from './PanelRows';
 import { usePointing, type Pointing } from './pointing';
-import { Buildings } from './Buildings';
+import { Buildings, type BuildingsProps } from './Buildings';
 import { HeroGroup } from './HeroGroup';
 import { HoneyGroup } from './HoneyGroup';
 import { Card, standsBeside } from './Card';
@@ -53,9 +53,11 @@ export interface ColumnProps {
   card?: CardId | null;
   /** Opens the Hero's sheet (`HeroSheet.tsx`). */
   onHero?: ((hero: HeroId) => void) | undefined;
+  /** Opens the Research screen (`ResearchSheet.tsx`). */
+  onResearch?: BuildingsProps['onResearch'];
 }
 
-export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, card = null, onHero }: ColumnProps) {
+export function Column({ state: s, honey = s.honey, dispatch, now, pointing, selected, card = null, onHero, onResearch }: ColumnProps) {
   const props = { state: s, dispatch, now };
   const own = usePointing();
   const at = pointing ?? own;
@@ -63,7 +65,7 @@ export function Column({ state: s, honey = s.honey, dispatch, now, pointing, sel
   const groups: Record<Group, () => preact.JSX.Element | null> = {
     bees: () => <Bees state={s} dispatch={dispatch} now={now} />,
     honey: () => <HoneyGroup {...props} />,
-    buildings: () => <Buildings {...props} honey={honey} />,
+    buildings: () => <Buildings {...props} honey={honey} onResearch={onResearch} />,
     hero: () => <HeroGroup {...props} cell={cell} onHero={onHero} />,
   };
   return (

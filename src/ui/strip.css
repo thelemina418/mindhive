@@ -31,6 +31,13 @@
   }
 }
 
+/* Up to 1439 px the figures come down with the window, or a long run of honey, bees and royal jelly pushes the screens under the snake (#716). Set on the strip itself, as in layout.css. */
+@media (min-width: 78rem) and (max-width: 89.99rem) and (min-height: 37.5rem) {
+  .top {
+    --figure: max(1.5rem, 6.25vw - 3.5rem);
+  }
+}
+
 /* From 10 000 bees the slot holds `123.45Qa · +123Qa/min` or `1.23e12 · +1.23e13/min` (#614), wherever the slots are fixed and the hatching rate shows. */
 @media (min-width: 66rem) {
   .top .ledger[data-slot='bees'][data-long] {

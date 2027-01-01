@@ -164,7 +164,7 @@ function says(state: GameState, key: string): Row[] {
   if (then !== null) say(`${then.unrest > unrest(state) ? 'raises' : 'lowers'} unrest to ${then.unrest}`, `${then.size === 1 ? 'a husk' : `${then.size} husks`} every ${Math.ceil(then.every)} s`);
   const relic = reliquaryLine(state, key);
   if (relic !== null) say('reliquary', relic.replace(/^Reliquary · /, ''));
-  const pollen = side === 'shell' ? pollenHere(state).get(key) : undefined;
+  const pollen = pollenHere(state).get(key);
   if (pollen !== undefined) say('pollen', pollenLine(state, key, pollen));
   if (scattered(state)) say('beeline scattered');
   // A cell of the beeline reads it (spec 04, The beeline): `beeline` · `6 cells · 2 taken · ends at depth 9`.
@@ -235,11 +235,12 @@ function second(state: GameState, key: string): Row | null {
   return a === null ? null : { label: 'Unrest', value: `${a.unrest} · ${a.size === 1 ? 'a husk' : `${a.size} husks`} every ${Math.ceil(a.every)} s · each takes ${fmt(D(a.takes))} wax` };
 }
 
-/** What a pollen cell gives: what its scouts bring an hour, or that it is past their reach; and what taking it wins: `12.4 an hour · 6.1 when taken`. */
+/** What a pollen cell gives: what its scouts bring an hour, or that it is past their reach; and, on the shell's, what taking it wins: `12.4 an hour · 6.1 when taken`. */
 function pollenLine(state: GameState, key: string, holds: number): string {
   const at = gatheringNow(state).find((g) => g.key === key);
   const flow = at !== undefined ? [`${figure(3600 * at.brings)} an hour`] : flowersNow(state).some((f) => f.key === key) ? [] : ['past the scouts’ reach'];
-  return [...flow, `${figure(holds)} when taken`].join(' · ');
+  const won = state.map.cells[key]?.side === 'hive' ? [] : [`${figure(holds)} when taken`];
+  return [...flow, ...won].join(' · ') || 'no scouts on it';
 }
 
 /** The class of a cell of the shell's and what it turns, as the hive's Hero and abilities leave it. */

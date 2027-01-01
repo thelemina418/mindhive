@@ -77,27 +77,27 @@ describe('the plain player on the ladder', () => {
     expect(report.attempts.filter((a) => earlyMissed(a.early)).map((a) => a.shell)).toEqual(STAND_INS);
   });
 
-  it('fells each shell at its pinned credited time, Gha’agsheblah at 62:50:34', () => {
+  it('fells each shell at its pinned credited time, Gha’agsheblah at 55:18:29', () => {
     expect(report.reached.filter((m) => m.id.endsWith('-falls')).map((m) => [m.id, Math.round(m.hours * 3600)])).toEqual([
       ['propylaia-falls', 5070],
       ['lilith-falls', 18000],
       ['gamaliel-falls', 30898],
-      ['samael-falls', 54750],
-      ['aarab-zaraq-falls', 84124],
-      ['thagirion-falls', 120000],
-      ['golachab-falls', 162442],
-      ['ghagsheblah-falls', 226234],
-      ['choronzon-falls', 258711],
-      ['satariel-falls', 281263],
-      ['ghagiel-falls', 309241],
-      ['thaumiel-falls', 339000],
-      ['shell-11-falls', 371545],
+      ['samael-falls', 54160],
+      ['aarab-zaraq-falls', 81072],
+      ['thagirion-falls', 112212],
+      ['golachab-falls', 149247],
+      ['ghagsheblah-falls', 199109],
+      ['choronzon-falls', 226329],
+      ['satariel-falls', 244824],
+      ['ghagiel-falls', 267174],
+      ['thaumiel-falls', 292952],
+      ['shell-11-falls', 319137],
     ]);
-    expect(report.sessions).toBe(123);
+    expect(report.sessions).toBe(106);
   });
 
   it('buys a Queen power’s level cheapest first, one of each before a second of any, as many an attempt as its jelly covers', () => {
-    expect(report.attempts.map((a) => a.powers.length)).toEqual([0, 4, 8, 10, 10, 10, 8, 9, 14, 18, 7, 8, 9]);
+    expect(report.attempts.map((a) => a.powers.length)).toEqual([0, 4, 8, 10, 10, 10, 8, 8, 15, 18, 7, 8, 9]);
     expect(new Set(report.attempts.flatMap((a) => a.powers).slice(0, 6)).size).toBe(6);
   });
 
@@ -121,8 +121,8 @@ describe('the plain player on the ladder', () => {
   });
 
   // Misses pinned by #490. A breather credits no time, so Lilith's two are cells taken and lost in one.
-  it('flickers twice on Lilith, in a breather, and once on Golachab', () => {
-    expect(report.attempts.map((a) => a.flicker.length)).toEqual([0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+  it('flickers twice on Lilith, in a breather, and nowhere else', () => {
+    expect(report.attempts.map((a) => a.flicker.length)).toEqual([0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     expect(lilith.flicker.map((f) => f.cell)).toEqual(['3,-2', '0,3']);
   });
 
@@ -141,9 +141,8 @@ describe('the plain player on the ladder', () => {
     const own = report.attempts.map((a) => prose(a.shell)).filter((_, i) => !STAND_INS.includes(report.attempts[i]!.shell));
     expect(missed(report).filter((m) => own.some((name) => m.startsWith(name)))).toEqual([
       'Galleria: 2 cells taken and lost back within 10 credited minutes',
-      'Philanthus: first deposit taken at 0:52:39 into it, not within the first session',
-      'Philanthus: 1 cell taken and lost back within 10 credited minutes',
-      'Mellivora: first deposit taken at 0:51:51 into it, not within the first session',
+      'Philanthus: first deposit taken at 0:52:44 into it, not within the first session',
+      'Mellivora: first deposit taken at 0:52:01 into it, not within the first session',
     ]);
   });
 

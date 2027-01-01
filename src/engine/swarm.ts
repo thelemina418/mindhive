@@ -17,6 +17,7 @@ import { ledOn } from './heroes';
 import { D } from './num';
 import { startingHoney } from './queen';
 import { hasWork } from './buildings';
+import { clearedResearch } from './research';
 import { attempt, BUILDING_KINDS, DEFAULT_ORDERS, unlined, type AttemptField, type Buildings, type Defeat, type GameState, type Orders, type Mark } from './state';
 
 /** Whether Swarm is offered, its cadence aside: any defeat recorded. `permits` adds the waits (tending, no report owed). */
@@ -106,11 +107,11 @@ const standingOn = (shell: Shell): Buildings => Object.fromEntries(BUILDING_KIND
  * `state` arrived on `shell`: the attempt begun (`begin`) from a seed
  * derived from the last, under the vow at the shell's next level where it is taken (`vowNext`); Regnum's cells held (`begunWithRegnum`). Jelly, the ladder, the
  * mark, habits, history and planet time are kept, and the Hero planned, or
- * else the same one, leads on with every ability ready (`ledOn`). Every building with work there stands at its first level (`standingOn`), and the honey is the shell's own × what the Queen's `stores` give (`startingHoney`).
+ * else the same one, leads on with every ability ready (`ledOn`). Every building with work there stands at its first level (`standingOn`), the honey is the shell's own × what the Queen's `stores` give (`startingHoney`), and what the last hive researched is kept to be queued again (`clearedResearch`).
  */
 export function arrive(state: GameState, shell: ShellId): GameState {
   const vow = state.nextVow ? vowNext(state.ladder.defeats, shell) : 0;
-  const begun = { ...begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vow), honey: D(startingHoney(state.queen, shell)), buildings: standingOn(underVow(shellById(shell), vow)) };
+  const begun = { ...begin({ ...state, map: { seed: nextSeed(state.map.seed) } }, shell, vow), honey: D(startingHoney(state.queen, shell)), buildings: standingOn(underVow(shellById(shell), vow)), research: clearedResearch(state) };
   const moved: GameState = begunWithRegnum({ ...state, ...begun, ladder: { ...state.ladder, shell }, vow });
   return ledOn(moved, state);
 }

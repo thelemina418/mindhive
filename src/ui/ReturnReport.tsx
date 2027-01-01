@@ -1,5 +1,6 @@
 import { Fragment } from 'preact';
-import { fallReplay, permits, reportRun, returnReport, sessionReplay, shellById, shellOf, type Action, type GameState, type ReportLine } from '../engine/engine';
+import { fallReplay, permits, reportRun, returnReport, sessionReplay, shellById, shellOf, type Action, type GameState, type ReportLine, type ResearchId } from '../engine/engine';
+import { researchName } from './abilityWords';
 import { wholeMinutes } from './format';
 import { BeeMark, HoneyMark, JellyMark, RenownMark } from './goodsArt';
 import { PollenMark } from './pollenArt';
@@ -10,6 +11,10 @@ import { lookOf } from './sigils';
 
 /** The lines whose value is an amount of what is drawn, and its mark after it (#589). */
 const COUNTED: Partial<Record<ReportLine['kind'], preact.JSX.Element>> = { honey: <HoneyMark />, bounty: <JellyMark />, completion: <JellyMark />, bees: <BeeMark />, pollen: <PollenMark /> };
+
+/** What was researched, each by its name once, with how many times where that is more: `Spearhead · Sharper stings ×3`. */
+const researched = (ids: readonly ResearchId[]) =>
+  [...new Set(ids)].map((id) => ((n) => `${researchName(id)}${n > 1 ? ` ×${n}` : ''}`)(ids.filter((x) => x === id).length)).join(' · ');
 
 /** Seconds in words, a minute at the least. */
 const minutes = (seconds: number) => ((m) => `${m} ${m === 1 ? 'minute' : 'minutes'}`)(Math.max(1, wholeMinutes(seconds)));
@@ -73,7 +78,7 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
             <Fragment key={i}>
               <p class="report-line" data-kind={l.kind}>
                 <span class="name">{l.name}</span>
-                {(l.value !== null || l.detail !== null) && (
+                {l.research === undefined && (l.value !== null || l.detail !== null) && (
                   <>
                     <span class="sep"> · </span>
                     <span class="reading">
@@ -86,6 +91,12 @@ export function Reports({ state: s, dispatch, now }: ReportsProps) {
                       {l.value !== null && l.detail !== null && ' · '}
                       {l.detail !== null && <span class="effect">{l.detail}</span>}
                     </span>
+                  </>
+                )}
+                {l.research !== undefined && (
+                  <>
+                    <span class="sep"> · </span>
+                    <span class="reading value">{researched(l.research)}</span>
                   </>
                 )}
               </p>

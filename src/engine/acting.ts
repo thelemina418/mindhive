@@ -4,6 +4,7 @@
  * same. A Hero's part is `hero-rules.ts`'s, the abilities' `ability-rules.ts`'s.
  * Pure.
  */
+import type { Research } from './research-state';
 import { TUNING } from './tuning';
 
 /** Every change to a second: 1, none or false where nothing acts. */
@@ -62,6 +63,8 @@ export interface Acting {
   readonly baskets: number;
   /** The strike and the magic on a cell where scouts are, × this: Waggle dance's. */
   readonly waggle: number;
+  /** How many times each building's boost is done: its caste's work, × `TUNING.research.gives` for each (`workings`). */
+  readonly endless: Research['endless'];
 }
 
 /** What a hive with no Hero ability under way and no ability taken has. */
@@ -94,4 +97,5 @@ export const NOT_ACTING: Acting = {
   burns: 0,
   baskets: 1,
   waggle: 1,
+  endless: {},
 };

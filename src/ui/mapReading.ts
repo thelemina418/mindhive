@@ -100,7 +100,7 @@ export interface CellReading {
   readonly comb: number | null;
   /** A reliquary not yet taken this attempt (spec 06, Between shells): what taking it pays, royal jelly on its first take ever, else honey; null elsewhere. */
   readonly reliquary: 'jelly' | 'honey' | null;
-  /** The pollen on a cell of the shell's (spec 09, Pollen), and the scouts bringing it; null elsewhere. */
+  /** The pollen on a cell, either side's (spec 09, Pollen; #716), and the scouts bringing it; null elsewhere. */
   readonly pollen: { readonly reach: PollenReach; readonly scouts: number } | null;
   /** The beeline's pennant: its last cell (spec 04, The beeline). */
   readonly pennant: boolean;
@@ -273,7 +273,7 @@ export function readMap(state: GameState, still = false): MapReading {
       woken: held ? null : wakes(key),
       comb: combOf(state, key) > 0 ? combOf(state, key) : null,
       reliquary: relicOf(key),
-      pollen: held ? null : pollenAt(key),
+      pollen: pollenAt(key),
       pennant: end === key,
       pennantQuiet: end === key && aimInEffect(state) !== 'beeline',
       onBeeline: line === null || !line.includes(key) ? null : line.indexOf(key) + 1,

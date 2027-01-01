@@ -57,8 +57,8 @@ describe('the Grimoire’s pages (spec 03, Grimoire; #677)', () => {
     // On each hollow, the pages it adds to those before it.
     const met = (s: GameState) => listed(advanceTo(s, 0));
     expect(met(initialState(5, 'lilith'))).toContain('Wax and unrest');
-    expect(met(initialState(5, 'gamaliel'))).not.toContain('Pollen and abilities');
-    expect(met(initialState(5, 'samael'))).toContain('Pollen and abilities');
+    expect(met(initialState(5, 'gamaliel'))).not.toContain('Pollen and research');
+    expect(met(initialState(5, 'samael'))).toContain('Pollen and research');
     const fallen = fallAndSwarm(lastCell('propylaia'));
     expect(met(fallen)).toEqual(expect.arrayContaining(['Wax and unrest', 'The crossroads', 'The hollows']));
     expect(met(lastCell('propylaia'))).not.toContain('The crossroads');

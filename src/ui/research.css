@@ -1,0 +1,323 @@
+/* The Research screen (`ResearchSheet.tsx`; #716). Imported after report.css. */
+
+/* Wide: what is studied and the queue at the left, the buildings' rows at the right. */
+.report-modal:has(> .research-sheet) {
+  grid-template-columns: minmax(0, 62rem);
+}
+
+.research-sheet {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 1.75rem;
+}
+
+.research-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.research-sheet .research-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.875rem;
+  text-transform: none;
+}
+
+.research-now {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.research-now p {
+  text-wrap: pretty;
+}
+
+.research-studied {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.research-studied b {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+}
+
+.research-scouts::first-letter {
+  text-transform: uppercase;
+}
+
+.research-scouts {
+  color: var(--soft);
+}
+
+.research-bar {
+  display: block;
+  height: 0.625rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+}
+
+.research-bar i {
+  display: block;
+  height: 100%;
+  background: var(--honey);
+}
+
+/* ---------- The queue, in its order. ---------- */
+
+.research-queue {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  counter-reset: place 1;
+  list-style: none;
+}
+
+.research-queue li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  counter-increment: place;
+}
+
+.research-queue li::before {
+  content: counter(place);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.research-sheet .research-queue button {
+  padding: 0.125rem 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-align: left;
+}
+
+.research-sheet .research-queue .out {
+  width: 1.75rem;
+  text-align: center;
+}
+
+.research-sheet .research-again {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* ---------- A row a building: its pair, and the one that never runs out. ---------- */
+
+.research-rows {
+  grid-area: 1 / 2 / 4 / 3;
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-rows > li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.research-sheet .research-rows h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.research-rows h3 .sign-mark {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.research-rows h3 .level {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.research-rows li[data-at] h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--honey);
+  text-decoration-thickness: 0.125rem;
+  text-underline-offset: 0.25rem;
+}
+
+.research-pair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.research-sheet .study {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0.3125rem 0.5rem;
+  border: 1.5px solid var(--faint);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 0.9375rem;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.study b {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.study .does {
+  color: var(--soft);
+}
+
+.study-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  margin-top: 0.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.study .goods {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.study .so-far {
+  margin-left: auto;
+}
+
+/* What never runs out is round at its end, and set apart. */
+.research-sheet .study[data-more] {
+  border-radius: 3px 1.25rem 1.25rem 3px;
+  padding-right: 1rem;
+}
+
+.research-sheet button.study[data-stands='open'] {
+  border-color: var(--ink);
+}
+
+.research-sheet .study[data-stands='ahead'] {
+  border-style: dashed;
+}
+
+/* Queued: pale honey. Studied now: honey. Done: ink. */
+.research-sheet :is(.study[aria-pressed='true'], .study[data-queued]) {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--honey) 28%, transparent);
+}
+
+.research-sheet .study[data-stands='now'] {
+  background: var(--honey);
+  color: var(--on-honey);
+}
+
+.research-sheet .study[data-stands='done'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.study:is([data-stands='now'], [data-stands='done']) .does {
+  color: inherit;
+}
+
+.research-sheet .study[data-stands='shut'] {
+  border-color: var(--rule);
+  color: var(--soft);
+}
+
+/* The pencil ring is a loose box round a choice, not a lozenge. */
+.research-sheet button.study:not(:disabled):hover::after {
+  inset: -0.1875rem;
+  border-radius: 0.5rem;
+  transform: rotate(-0.4deg);
+}
+
+.research-sheet > .about {
+  grid-area: 3 / 1;
+  align-self: end;
+  justify-self: start;
+}
+
+.research-sheet > .report-actions {
+  grid-column: 1 / -1;
+}
+
+/* Narrower: what is studied over the rows, the queue in a line that wraps. */
+@media (max-width: 56rem) {
+  .research-sheet {
+    display: block;
+  }
+
+  .research-rows {
+    margin-top: 0.875rem;
+  }
+
+  .research-queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .research-queue li {
+    grid-template-columns: 1rem auto auto;
+  }
+}
+
+/* A phone: a building's name over its three, the pair side by side and the third under both. */
+@media (max-width: 34.99rem) {
+  .research-rows {
+    gap: 0.75rem;
+  }
+
+  .research-rows > li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+
+  .research-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .research-sheet .study[data-more] {
+    grid-column: 1 / -1;
+  }
+}

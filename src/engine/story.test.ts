@@ -199,13 +199,13 @@ describe('the cards', () => {
     expect(cardShown({ ...s, buildings: { ...s.buildings, [building]: { level: 1 } }, ladder: { ...s.ladder, defeats: [...s.ladder.defeats, { shell, vow: 0, credited: 0 }] } })).toBeNull();
   });
 
-  it('shows how to take an ability once the pollen covers the first one offered, until one is taken', () => {
+  it('shows how to give the scouts something to study once a building offers it, until something is queued (#716)', () => {
     const s = on('samael');
-    const offered = { ...s, buildings: { ...s.buildings, 'dance floor': { level: 2 }, armoury: { level: TUNING.abilities.level } } };
-    expect(cardShown({ ...offered, pollen: D(TUNING.abilities.price - 1) })).toBeNull();
-    const ready = { ...offered, pollen: D(2 * TUNING.abilities.price) };
-    expect(cardShown(ready)).toBe('ability');
-    expect(cardShown(acted(ready, { type: 'takeAbility', ability: PAIRS.armoury[0], at: 0 }))).toBeNull();
+    const at = (level: number): GameState => ({ ...s, buildings: { ...s.buildings, 'dance floor': { level: 2 }, armoury: { level } } });
+    expect(cardShown(at(TUNING.abilities.level - 1))).toBeNull();
+    const ready = at(TUNING.abilities.level);
+    expect(cardShown(ready)).toBe('research');
+    expect(cardShown(acted(ready, { type: 'setResearch', queue: [PAIRS.armoury[0]], at: 0 }))).toBeNull();
   });
 
   it('says what a stall is on the first hollow, while the Armoury is full and the honey is there to raise it', () => {

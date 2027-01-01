@@ -197,21 +197,22 @@ const WORDS: Readonly<Record<WordedPage, (state: GameState) => PageWords>> = {
       ],
     };
   },
-  'Pollen and abilities': () => ({
-    lede: 'Pollen buys abilities, and only scouts can bring it.',
+  'Pollen and research': () => ({
+    lede: 'Scouts fetch pollen, and study with it.',
     key: [
       '**Pollen** lies on some of the hollow’s cells, out of reach at first.',
       '**In reach**, the flower turns pale.',
-      '**Scouts** bring a little at a time. Take the cell, and you get the rest at once.',
-      '**A building’s symbol** fills with honey when you can pay for one of its two abilities.',
+      '**Scouts** bring a little at a time. Take the cell, and you win some at once.',
+      '**A building’s symbol** fills with honey when it has something new to study.',
     ],
-    todo: 'Raise the **Dance floor**, and take ground toward the flowers. When a symbol fills, press it and choose. What you choose stays for the life of this hive.',
+    todo: 'Raise the **Dance floor**, and take ground toward the flowers. Press **Research** over the Buildings and queue what you want. Your scouts share themselves out between fetching and studying.',
     numbers: [
       `Scouts fly to pollen within ${word(T.pollen.reach)} cells of your ground, over gaps too, ${word(T.places.scouts)} to a cell, the richest first.`,
-      `A building offers its two abilities at level ${T.abilities.level}, and you take one. A hive’s first costs ${T.abilities.price} pollen, and each after ×${T.abilities.dearer} the last.`,
-      'Deeper cells hold more pollen. A cell never runs out while the hollow has it.',
+      `A building offers its two abilities at level ${T.abilities.level}, and you may study one. A hive’s first takes ${T.abilities.price} pollen, and each after ×${T.abilities.dearer} the last.`,
+      `After it, each building has one thing more to study, as often as you like: ${Math.round((T.research.gives - 1) * 100)}% better work each time, for ×${T.research.dearer} the pollen.`,
+      'Deeper cells hold more pollen. A cell never runs out, and gives a third as much once it’s yours.',
       `Once the hollow of a building’s own planet is freed, that building may have both, the second at level ${T.abilities.second}.`,
-      'A swarm clears pollen and abilities.',
+      'What is studied lasts for the life of this hive.',
     ],
   }),
   'Combs and Works': () => ({

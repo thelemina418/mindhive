@@ -3,7 +3,7 @@
  * the brood makes, their castes, where the workers are posted and the honey
  * they make. Pure.
  */
-import { add, D, mul, type Num } from './num';
+import { add, D, mul, type Num, toNumber } from './num';
 import { NOT_ACTING, type Acting } from './acting';
 import { actingNow, heals } from './hero-rules';
 import { depthOf, HEART, type Cell } from './map';
@@ -22,6 +22,7 @@ import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { dancedOn, flowersNow, gatheringOn, type Gathering } from './pollen';
+import { splitScouts, studiedNow, type Scouting } from './research';
 import { regnumReach } from './regnum';
 import type { Combs, GameState, Queen } from './state';
 import { crowdDoes, laidFaster, NO_WORKS, stoodOf, workerPlaces, type Stood } from './work-rules';
@@ -73,7 +74,7 @@ export function armsInput(state: GameState, works: Workings): StrikeInput {
   const stood = stoodOf(state);
   return {
     acting,
-    danced: dancedOn(acting, gatheringNow(state)),
+    danced: dancedOn(acting, gatheringOn(flowersNow(state), state.hive.trained.scouts, 1)),
     barred: barredNow(state, () => reachedOn(shell, cells, magic > 0, stood)),
     counted: countedOn(shell, cells, state.levels),
     stood,
@@ -304,8 +305,11 @@ export function cellHoneyRate(state: GameState, key: string): Num {
   return at ? mul(madeAt(at), workingNow(state).heart.each) : D(0);
 }
 
-/** Where the hive's scouts bring pollen from now (`gatheringOn`): none while the Dance floor is unraised. */
-export const gatheringNow = (state: GameState): readonly Gathering[] => {
+/** Where the hive's scouts are now (`splitScouts`): at the pollen, and studying. None while the Dance floor is unraised. */
+export const scoutingNow = (state: GameState): Scouting => {
   const floor = workingNow(state)['dance floor'];
-  return floor.level < 1 ? [] : gatheringOn(flowersNow(state), state.hive.trained.scouts, floor.each);
+  return splitScouts({ flowers: flowersNow(state), scouts: floor.level < 1 ? 0 : state.hive.trained.scouts, each: floor.each, baskets: actingNow(state).baskets, held: toNumber(state.pollen), busy: studiedNow(state) !== null });
 };
+
+/** Where the hive's scouts bring pollen from now. */
+export const gatheringNow = (state: GameState): readonly Gathering[] => scoutingNow(state).at;

@@ -1,7 +1,7 @@
 /** The abilities (spec 09, Pollen and abilities; #486): the offers, and each of the fourteen by its line as the player reads it. */
 import { describe, expect, it } from 'vitest';
 import { ABILITY_LINE } from '../ui/abilityWords';
-import { ABILITIES, advance, bees, broughtBy, classOf, frontWalls, gatheringNow, harvestOrderOf, hatchingNow, HEART, initialState, levelIn, neighbours, offerOf, PAIRS, permits, pollenHere, ratingsOf, shellOf, sphereReadout, strikePlanOf, takesBoth, TUNING, unrestReadout, workingNow, fullShellHold, type AbilityId, type BuildingKind, type GameState, type ShellId } from './engine';
+import { ABILITIES, abilityPrice, advance, bees, broughtBy, classOf, frontWalls, gatheringNow, harvestOrderOf, hatchingNow, HEART, initialState, levelIn, neighbours, offerOf, PAIRS, pollenHere, ratingsOf, shellOf, sphereReadout, strikePlanOf, takesBoth, TUNING, unrestReadout, workingNow, fullShellHold, type AbilityId, type BuildingKind, type GameState, type ShellId } from './engine';
 import { acted, habited } from './cadence.test-helper';
 import { alsoHeld, broodOf, raised, trained } from './ground.test-helper';
 import { swarm } from './swarm';
@@ -16,7 +16,7 @@ const hive = (shell: ShellId = 'samael'): GameState => {
   return trained(raised(held, levels), { nurses: 4, builders: 2, soldiers: 12, chandlers: 4, melissae: 8, scouts: 3 });
 };
 const asIs = (s: GameState): GameState => ({ ...s, orders: { ...s.orders, wants: { ...s.hive.trained } } });
-const take = (s: GameState, ability: AbilityId): GameState => acted(s, { type: 'takeAbility', ability, at: 0 });
+const take = (s: GameState, ability: AbilityId): GameState => ({ ...s, abilities: [...s.abilities, ability] });
 const played = (s: GameState, seconds: number): GameState => advance(acted(s, { type: 'beginFocus', planet: 'Saturn', habit: null, minutes: null, at: 0 }), seconds, 'focus');
 const cell = (s: GameState, key: string, change: object): GameState => ({ ...s, map: { ...s.map, cells: { ...s.map.cells, [key]: { ...s.map.cells[key]!, ...change } } } });
 const beaten = (s: GameState, ...shells: ShellId[]): GameState => ({ ...s, ladder: { ...s.ladder, defeats: shells.map((shell) => ({ shell, vow: 0, credited: 0 })) } });
@@ -29,53 +29,33 @@ describe('an offer', () => {
   const at4 = { ...s, buildings: { ...s.buildings, armoury: { level: 4 } } };
 
   it('comes at a building’s fifth level raised, free ones not counted, and only where pollen is met', () => {
-    expect(offerOf(at4, 'armoury')).toMatchObject({ level: 5, price: 10, reached: false, open: false });
-    expect(offerOf({ ...at4, planetTime: { Mars: 1e6 } }, 'armoury')!.reached).toBe(false);
-    expect(permits(at4, { type: 'takeAbility', ability: 'rams' })).toEqual({ refused: true });
+    expect(offerOf(at4, 'armoury')).toMatchObject({ level: 5, raised: 4, reached: false, open: false });
+    expect(offerOf({ ...at4, planetTime: { Mars: 1e6 } } as GameState, 'armoury')!.reached).toBe(false);
     expect(offerOf(s, 'armoury')).toMatchObject({ reached: true, open: true, full: false, both: false, pair: [{ ability: 'spearhead', taken: false }, { ability: 'rams', taken: false }] });
     expect(offerOf(hive('gamaliel'), 'armoury')).toBeNull();
   });
 
-  it('costs its pollen, is taken in tending alone, and is never swapped', () => {
-    const t = take(s, 'rams');
-    expect(toNumber(t.pollen)).toBe(990);
-    expect(t.abilities).toEqual(['rams']);
-    expect(offerOf(t, 'armoury')!.open).toBe(false);
-    for (const ability of PAIRS.armoury) expect(permits(t, { type: 'takeAbility', ability })).toEqual({ refused: true });
-    expect(permits({ ...s, pollen: D(9.99) }, { type: 'takeAbility', ability: 'rams' })).toEqual({ refused: true });
-    expect(permits(played(s, 1), { type: 'takeAbility', ability: 'rams' })).toEqual({ waits: 'focus' });
-  });
-
-  it('waits while the building rises further, and is gone with the hive', () => {
+  it('is one of the two for this hive, waits while the building rises further, and is gone with the hive', () => {
+    expect(offerOf(take(s, 'rams'), 'armoury')).toMatchObject({ open: false, full: true });
     expect(offerOf(raised(s, { armoury: 7 }), 'armoury')!.open).toBe(true);
     expect(swarm(beaten(take(s, 'rams'), 'samael')).abilities).toEqual([]);
   });
 
-  it('costs three times the one the hive took before it, whichever buildings they are', () => {
-    const t = ([['rams', 10], ['broodSong', 30], ['thickWax', 90], ['choir', 270]] as const).reduce((g, [ability, price]) => {
-      expect(offerOf(g, 'heart')!.price).toBe(price);
-      const next = take(g, ability);
-      expect(toNumber(g.pollen) - toNumber(next.pollen)).toBe(price);
-      return next;
-    }, s);
-    expect(permits({ ...t, pollen: D(809) }, { type: 'takeAbility', ability: 'richGround' })).toEqual({ refused: true });
-    expect(permits({ ...t, pollen: D(810) }, { type: 'takeAbility', ability: 'richGround' })).toBe(true);
+  it('asks six times the one the hive had before it, whichever buildings they are', () => {
+    expect([0, 1, 2, 3].map(abilityPrice)).toEqual([10, 60, 360, 2160]);
   });
 
-  it('lets both be taken once the planet’s own shell has fallen, the second from level 25', () => {
+  it('lets both be had once the planet’s own shell has fallen, the second from level 25', () => {
     const own: [BuildingKind, ShellId][] = [['shrine', 'gamaliel'], ['dance floor', 'samael'], ['nursery', 'aarab-zaraq'], ['heart', 'thagirion'], ['armoury', 'golachab'], ['lodge', 'ghagsheblah'], ['chandlery', 'satariel']];
     expect(sphereReadout(s).map((r) => [r.building, r.shell])).toEqual(own);
     for (const [kind, shell] of own) {
       const t = beaten(s, shell);
       expect(sphereReadout(t).filter((r) => r.held).map((r) => r.building)).toEqual([kind]);
-      const [one, other] = PAIRS[kind];
-      const had = take(t, one);
-      expect(offerOf(had, kind)).toMatchObject({ level: 25, reached: false, open: false, full: false });
-      expect(permits({ ...had, buildings: { ...had.buildings, [kind]: { level: 24 } } }, { type: 'takeAbility', ability: other })).toEqual({ refused: true });
-      const two = take({ ...had, buildings: { ...had.buildings, [kind]: { level: 25 } } }, other);
-      expect(toNumber(two.pollen)).toBe(960);
-      expect(offerOf(two, kind)).toMatchObject({ open: false, full: true });
-      expect(permits(take(s, one), { type: 'takeAbility', ability: other })).toEqual({ refused: true });
+      const had = take(t, PAIRS[kind][0]);
+      const at = (level: number) => offerOf({ ...had, buildings: { ...had.buildings, [kind]: { level } } }, kind);
+      expect(at(24)).toMatchObject({ level: 25, reached: false, open: false, full: false });
+      expect(at(25)).toMatchObject({ reached: true, open: true });
+      expect(offerOf(take(had, PAIRS[kind][1]), kind)).toMatchObject({ open: false, full: true });
     }
     expect(takesBoth(s, 'Moon')).toBe(false);
     expect(sphereReadout(initialState(5, 'gamaliel'))).toEqual([]);

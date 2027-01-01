@@ -32,7 +32,7 @@ export function edgesOf(shell: Shell, cells: Cells): number {
 }
 
 /** The soldiers' places along the front now: `places.soldiers` at each of its edges, and a Bael's at each into a Bael (`edgePlaces`), twice as many from a Gatehouse, and those an Onager's soldiers have at the cells past the ones beside it. */
-export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder' | 'vow' | 'groundworks' | 'hero' | 'abilities'>): number => {
+export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder' | 'vow' | 'groundworks' | 'hero' | 'abilities' | 'research'>): number => {
   const shell = shellOf(state);
   const { cells } = state.map;
   const stood = stoodOf(state);
@@ -42,7 +42,7 @@ export const frontPlaces = (state: Pick<GameState, 'map' | 'ladder' | 'vow' | 'g
 };
 
 /** The workers' places on all the hive's ground now: `places.workers` on each held cell, and a Granary's more (`workerPlaces`). */
-export const groundPlaces = (state: Pick<GameState, 'map' | 'groundworks' | 'hero' | 'abilities' | 'ladder' | 'vow'>): number => {
+export const groundPlaces = (state: Pick<GameState, 'map' | 'groundworks' | 'hero' | 'abilities' | 'research' | 'ladder' | 'vow'>): number => {
   const stood = stoodOf(state);
   return Object.entries(state.map.cells).reduce((n, [key, cell]) => (cell.side === 'hive' ? n + workerPlaces(stood, key) : n), 0);
 };

@@ -78,7 +78,7 @@ export type Workings = Readonly<Record<BuildingKind, Working>>;
 const roomAt = (level: number, free: number, times: number): number => (level < 1 ? 0 : Math.floor(times * TUNING.levers.room * TUNING.levers.roomGrowth ** (level + free - 1) + 1e-9));
 
 /** Each of `buildings` as it works on `ground`, given the player's practice and the Queen powers, and what the hive's Hero and abilities change of them (`acting`). */
-export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen, acting: Pick<Acting, 'train' | 'room' | 'core' | 'baskets'> = NOT_ACTING): Workings {
+export function workings(ground: Standing, buildings: Buildings, practice: Practice, queen: Queen, acting: Pick<Acting, 'train' | 'room' | 'core' | 'baskets' | 'endless'> = NOT_ACTING): Workings {
   const thrown = thrownBy(ground.shell, ground.cells, buildings, ground.woken);
   // The Heart's cell strengthens every caste, wherever its bees work (spec 09, Buildings).
   const core = countedOn(ground.shell, ground.cells, ground.levels)(HEART);
@@ -97,14 +97,14 @@ export function workings(ground: Standing, buildings: Buildings, practice: Pract
       acts,
       room: kind === 'heart' ? Infinity : roomAt(level, free, acting.room),
       every: train / trainGrowth ** (acts - 1) / acting.train,
-      each: lever.each * queenGives(queen, PLANET_OF[kind]) * lever.work ** acts * (lever.heart + acting.core) ** core * (kind === 'dance floor' ? acting.baskets : 1),
+      each: lever.each * queenGives(queen, PLANET_OF[kind]) * lever.work ** acts * (lever.heart + acting.core) ** core * (kind === 'dance floor' ? acting.baskets : 1) * TUNING.research.gives ** (acting.endless[kind] ?? 0),
     };
   };
   return Object.fromEntries(BUILDING_KINDS.map((k) => [k, of(k)])) as Workings;
 }
 
 /** `state` as `workings` reads it. */
-export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen' | 'vow' | 'hero' | 'abilities'>;
+export type Worked = Pick<GameState, 'ladder' | 'map' | 'levels' | 'woken' | 'buildings' | 'planetTime' | 'session' | 'queen' | 'vow' | 'hero' | 'abilities' | 'research'>;
 
 /** Each building as it works now. */
 export const workingNow = (state: Worked): Workings => workings({ shell: shellOf(state), cells: state.map.cells, levels: state.levels, woken: state.woken }, state.buildings, practiceOf(state), state.queen, actingNow(state));

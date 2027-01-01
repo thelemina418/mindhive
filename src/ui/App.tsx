@@ -35,6 +35,7 @@ import { BeginFocusDialog, type BeginDraft } from './BeginFocusDialog';
 import { drawSheet } from './sheet';
 import { noteCopy } from './copies';
 import { HeroSheet } from './HeroSheet';
+import { ResearchSheet, type ResearchOpen } from './ResearchSheet';
 import { Joined } from './Joined';
 import { Passage } from './Passage';
 import { HiveKeys, toMap } from './HiveKeys';
@@ -109,6 +110,8 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   const profileOpen = useSignal(false);
   // The Hero's sheet, while it is open.
   const heroOpen = useSignal<HeroId | null>(null);
+  // The Research screen, while it is open, and the row it opened at.
+  const researchOpen = useSignal<ResearchOpen>(null);
   const onHero = (hero: HeroId) => (heroOpen.value = hero);
   // The Hero just met, until the card on what it does is closed (`Joined.tsx`).
   const joined = useSignal<HeroId | null>(null);
@@ -346,10 +349,11 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
             <Named state={s} named={happenings.named} onCrossroads={() => (view.value = 'crossroads')} />
           </div>
           )}
-          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} />
+          <HiveKeys state={s} dispatch={dispatch} now={now} viewport={viewport} inspected={screen === 'hive' ? inspected : null} onWork={onWork} onDown={askDown} view={view} onResearch={() => (researchOpen.value = 'head')} />
           <HeroSheet state={s} open={heroOpen} dispatch={dispatch} now={now} />
+          <ResearchSheet state={s} open={researchOpen} dispatch={dispatch} now={now} />
           {/* Not at the crossroads, where the page may be about the other hive (#650). */}
-          {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} card={card} onHero={onHero} />}
+          {screen === 'hive' && <Column state={s} honey={run?.honey} dispatch={dispatch} now={now} pointing={pointing} selected={selected} card={card} onHero={onHero} onResearch={(at) => (researchOpen.value = at)} />}
           {downAt.value !== null && (
             <TakeDown
               state={s}

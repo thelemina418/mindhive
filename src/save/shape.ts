@@ -7,7 +7,7 @@
  * return report's start, the Grimoire and the buildings, which a type alone does
  * not check.
  */
-import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_QUEEN, NO_TALLY, playing, PRIORITIES, profileFits, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type Power, type RestingHive } from '../engine/engine';
+import { ABILITIES, AIMS, BUILDING_KINDS, CONCEPTS, FLAGGED, groundOf, HEART, HERO_ABILITIES, HERO_IDS, initialState, isPlanet, isSheet, isShellId, layOut, NO_QUEEN, NO_TALLY, playing, PRIORITIES, profileFits, RESEARCH, shellById, slotsFit, TRAINED, TUNING, VOW_LEVELS, wholeBees, WORK_KINDS, type GameState, type HeroId, type HeroSlot, type Power, type RestingHive } from '../engine/engine';
 import { isNum, isNumbers } from '../engine/num';
 
 export type Plain = Record<string, unknown>;
@@ -135,6 +135,8 @@ const tallyFits = (tally: unknown): boolean =>
   ['hatched', 'levels', 'works', 'surges', 'husksCame', 'husksDied', 'reliquaries', 'reliquaryJelly', 'completionJelly'].every((k) => isCount(tally[k])) &&
   Number.isFinite(tally.waxLaid) &&
   (tally.waxLaid as number) >= 0 &&
+  Array.isArray(tally.researched) &&
+  tally.researched.every((id) => RESEARCH.includes(id)) &&
   byCasteFits(tally.trained) &&
   isPlain(tally.lostTo) &&
   Object.values(tally.lostTo).every(isCount);
@@ -295,8 +297,19 @@ function templateOf(s: GameState): GameState {
   return { ...fresh, orders, wax: {}, groundworks: {}, map: layOut(0, groundOf(shellById(s.ladder.shell), cells)) };
 }
 
+/** Whether `research` queues only what there is, each once, with pollen put into some of it, each boost done a whole number of times and what the last hive did. */
+const researchFits = (research: unknown): boolean =>
+  isPlain(research) &&
+  someOf(research.queue, RESEARCH) &&
+  someOf(research.last, RESEARCH) &&
+  byId(research.spent, RESEARCH, (x) => Number.isFinite(x) && (x as number) >= 0) &&
+  byId(research.endless, BUILDING_KINDS, isCount);
+
+/** Whether `of` is a record by some of `ids`, each value one `valid` takes. */
+const byId = (of: unknown, ids: readonly string[], valid: (x: unknown) => boolean): boolean => isPlain(of) && Object.entries(of).every(([k, x]) => ids.includes(k) && valid(x));
+
 /** All a hive at rest keeps (`RestingHive`). */
-const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vow: true, nextVow: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, abilities: true, wax: true, husks: true, hive: true };
+const AT_REST: Readonly<Record<keyof RestingHive, true>> = { shell: true, next: true, vow: true, nextVow: true, mark: true, orders: true, honey: true, pollen: true, map: true, buildings: true, combs: true, regnum: true, woken: true, levels: true, groundworks: true, hero: true, abilities: true, research: true, wax: true, husks: true, hive: true };
 
 /** Whether the second slot is null, or bought: empty, or with a hive at rest that would make a game state in the place of the one that plays, on another shell and with another Hero. */
 function secondFits(s: GameState): boolean {
@@ -330,6 +343,7 @@ export function isGameState(state: unknown): state is GameState {
     deedsFit(s.deeds) &&
     mapFits(s.map) &&
     someOf(s.abilities, ABILITIES) &&
+    researchFits(s.research) &&
     hiveFits(s.hive) &&
     reportFits(s.report) &&
     grimoireFits(s.grimoire) &&

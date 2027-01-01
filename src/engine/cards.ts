@@ -4,8 +4,7 @@
  * read from what has been done, and stored nowhere, so a save past what a card
  * tells of never shows it. Hekate has no part in it (ADR 0042). Pure.
  */
-import { mayTakeAbility } from './abilities';
-import { ABILITIES } from './ability-state';
+import { idleScouts } from './research-readout';
 import { fallen, frontWord } from './front';
 import type { SessionEntry } from './history';
 import { defeatsOf } from './ladder';
@@ -17,7 +16,7 @@ import { queenWaits } from './queen';
 import { BUILDING_KINDS, type BuildingKind, type GameState } from './state';
 import type { NamedShellId } from './shells';
 
-export type CardId = 'raise' | 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'works' | 'veiled' | 'pollen' | 'ability' | 'breather' | 'stalled' | 'swarm';
+export type CardId = 'raise' | 'focus' | 'tend' | 'again' | 'planets' | 'queen' | 'wax' | 'works' | 'veiled' | 'pollen' | 'research' | 'breather' | 'stalled' | 'swarm';
 
 /** After this many sessions a player who has taken no breather is not asked again. */
 const ASKED = 5;
@@ -42,7 +41,7 @@ export function cardShown(state: GameState): CardId | null {
   if (levelled(state, sessions)) return 'planets';
   if (mayPlaceFirst(state)) return 'works';
   const first = defeatsOf(defeats, shell) === 0;
-  if (first && shell === 'samael' && state.abilities.length === 0 && ABILITIES.some((a) => mayTakeAbility(state, a))) return 'ability';
+  if (first && shell === 'samael' && state.abilities.length === 0 && idleScouts(state)) return 'research';
   const asks = ASKS_FOR.find(([, on, building]) => first && shell === on && state.buildings[building].level <= 1);
   if (asks !== undefined) return asks[0];
   if (state.banked === null || sessions.length >= ASKED || state.history.some((h) => h.kind === 'breather')) return null;

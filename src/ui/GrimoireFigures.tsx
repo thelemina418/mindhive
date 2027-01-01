@@ -128,7 +128,7 @@ function Wax({ shell }: { shell: Shell }) {
   );
 }
 
-function PollenAndAbilities({ shell }: { shell: Shell }) {
+function PollenAndResearch({ shell }: { shell: Shell }) {
   return (
     <Board
       shell={shell}
@@ -185,8 +185,8 @@ export function figureOf(page: WordedPage, state: GameState): ComponentChildren 
       return <Orders shell={shell} />;
     case 'Wax and unrest':
       return <Wax shell={shell} />;
-    case 'Pollen and abilities':
-      return <PollenAndAbilities shell={shell} />;
+    case 'Pollen and research':
+      return <PollenAndResearch shell={shell} />;
     case 'Planets and habits':
       return <Planets state={state} />;
     default:

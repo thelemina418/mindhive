@@ -5,7 +5,7 @@ export const ABILITY_TUNING = {
   second: 25,
   /** The pollen a hive's first ability costs, and × this for each it has taken. */
   price: 10,
-  dearer: 3,
+  dearer: 6,
   /** What a deposit gives, and what every other cell does, × this. */
   richGround: 1.5,
   openMeadow: 3,
@@ -29,4 +29,19 @@ export const ABILITY_TUNING = {
   fullBaskets: 3,
   /** The strike and the magic on a cell where scouts are, × this. */
   waggleDance: 2,
+};
+
+/** Research's numbers (spec 09, Research; #716): `TUNING.research`. */
+export const RESEARCH_TUNING = {
+  /** The pollen a scout at study uses, for what a scout brings a second from a cell that holds 1. */
+  study: 12,
+  /** The seconds in which the scouts would use the pollen the hive has. */
+  within: 600,
+  /** The share of its pollen a cell gives once the hive holds it. */
+  held: 1 / 3,
+  /** The pollen a building's boost asks first, and × this for each time it is done. */
+  price: 10_000,
+  dearer: 10,
+  /** What each time does to its caste's work, × this. */
+  gives: 1.05,
 };

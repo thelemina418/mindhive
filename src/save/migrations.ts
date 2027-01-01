@@ -26,6 +26,7 @@ import { withLimit } from './limit-migration';
 import { withMovingDay } from './moving-day-migration';
 import { withOrders, withReportCounts } from './early-migrations';
 import { withAbilitiesTaken } from './abilities-migration';
+import { withResearch } from './research-migration';
 import { withJoined, withStory } from './story-migration';
 import { withOneVow } from './one-vow-migration';
 import { withWaxLaid } from './wax-migration';
@@ -53,7 +54,7 @@ export interface SaveBlob {
 export const FORMAT = 'hive';
 
 /** The version a save is written at. Bump it, and add a migration, whenever the saved state's shape changes in a way old saves cannot load. */
-export const SAVE_VERSION = 67;
+export const SAVE_VERSION = 68;
 
 /**
  * Migrations, keyed by the version they upgrade from: `MIGRATIONS[n]` turns a
@@ -201,6 +202,8 @@ export const MIGRATIONS: Readonly<Record<number, (blob: SaveBlob) => SaveBlob>> 
   65: (blob) => ({ ...blob, version: 66, state: isPlain(blob.state) ? { ...blob.state, profile: { name: '', skin: 'ink', pose: 'calm', wears: 'none', ground: 'honey', hours: true } } : blob.state }),
   // 67 brings the Queen power over a new hive's honey: an older save has given nothing for it.
   66: (blob) => ({ ...blob, version: 67, state: isPlain(blob.state) && isPlain(blob.state.queen) ? { ...blob.state, queen: { ...blob.state.queen, stores: 0 } } : blob.state }),
+  // 68 brings research (#716): the hive keeps its pollen and abilities, and queues nothing.
+  67: (blob) => ({ ...blob, version: 68, state: withResearch(blob.state) }),
 };
 
 /** A version 64 state with none of the Grimoire's old entries read, and of its flags the two still asked. A literal, as version 65 wrote it. */

@@ -7,7 +7,7 @@
  * disclosed. The hive screen's own keys are `HiveKeys.tsx`'s.
  */
 import type { Signal } from '@preact/signals';
-import { buildingsHere, permits, type Action, type GameState } from '../engine/engine';
+import { buildingsHere, hasPollen, permits, shellOf, type Action, type GameState } from '../engine/engine';
 import type { View } from './App';
 import { toCrossroads, toMap } from './HiveKeys';
 import { nextStop } from './hiveKeys';
@@ -112,6 +112,7 @@ const keyLines = (s: GameState, tree: boolean, almanac: boolean): readonly (read
   [[','], 'The Settings'],
   [['←', '→', '↑', '↓'], 'Walk the map, the panel or the crossroads'],
   [['p'], 'To the panel, and back'],
+  ...(hasPollen(shellOf(s)) ? [[['r'], 'Research'] as const] : []),
   ...(s.second?.hive ? [[['s'], 'Swap to the other hive, in tending'] as const] : []),
   [['Enter'], 'Keep the cell in the Inspector, or let it go'],
   [['h'], 'The Heart, then the hollow’s'],

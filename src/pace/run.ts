@@ -7,7 +7,7 @@ import { achievementsHeld, advance, advanceTo, bees, defeatsOf, fallen, frontWor
 import { begin, ended } from './attempts';
 import { buyPowers } from './between';
 import { buyLevels } from './buy';
-import { act, affordable, FOCUS_MINUTES, LOOK_MS, raiseCombs, takeAbilities, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
+import { act, affordable, FOCUS_MINUTES, LOOK_MS, raiseCombs, queueResearch, sessionAndBreather, tend, TENDING_SECONDS } from './cycle';
 import { farm, type Rung } from './farming';
 import { flickered, type Flicker } from './flicker';
 import { findGaps, stretches, type Gap, type Point } from './gaps';
@@ -276,7 +276,7 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
   };
   // The farming check's copy: the same player from the swarm, until its retake falls or the run's cap.
   const copy = (from: GameState, retaken: (s: GameState) => boolean): GameState => playLadder(from, { hours, minutes, until: retaken, farming: false }).state;
-  /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), its building levels (`buyLevels`), its abilities (`takeAbilities`), and its combs (`raiseCombs`). */
+  /** The plain player's tending: its Queen powers (`buyPowers`), the rest of it (`tend`), what the honey could buy then (`couldAfford`), its building levels (`buyLevels`), its research (`queueResearch`), and its combs (`raiseCombs`). */
   const tending = () => {
     const powers = buyPowers(state, at);
     ongoing.powers.push(...powers.bought);
@@ -284,7 +284,7 @@ function playLadder(start: GameState, { hours, minutes, until, farming }: Rules)
     // What the honey could buy is counted as the player arrives at its purchases, before it buys.
     ongoing.afford.push(couldAfford(state));
     const buying = buyLevels(state);
-    state = raiseCombs(takeAbilities(buying.state, at), at);
+    state = raiseCombs(queueResearch(buying.state, at), at);
     buys.push(buying.bought);
   };
   /** An attempt's first tending, before its first session: the early level is read as it begins (`readEarly`), then the player tends. */

@@ -1,5 +1,5 @@
 ---
-status: amended by ADR-0036 (the buildings are the Heart's and stand on no cell)
+status: amended by ADR-0036 (the buildings are the Heart's and stand on no cell) and ADR-0045 (abilities are researched, not bought)
 ---
 # Each planet owns one lever of the hive
 

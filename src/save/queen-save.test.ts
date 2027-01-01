@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { withPollen } from './pollen-migration';
+import { withResearch } from './research-migration';
 import { createSaveStore } from './store';
 import { decode, encode } from './codec';
 import { withPlanets } from './planet-migration';
@@ -140,9 +141,9 @@ describe('version 41 of the save: a Queen power a lever, and the shell marked (s
     // Gamaliel's holds, her husks and the wax against them are version 42's (`gamaliel-save.test.ts`).
     const s = load() as unknown as Record<string, any>;
     // What versions 43 and 44 take out of the buildings, the orders and the counts is their own (`heart-save.test.ts`), the Works version 46's (`works-save.test.ts`) and the surges' name version 48's (`shell-words-save.test.ts`).
-    const was = decode(withPollen(withLimit(withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept))))))))) as Record<string, any>;
+    const was = decode(withResearch(withPollen(withLimit(withAutoSwarm(withHalt(withSurges(withWorks(withQueue(withHeart(kept)))))))))) as Record<string, any>;
     for (const field of Object.keys(kept)) if (!['queen', 'jelly', 'scout', 'grimoire', 'map', 'wax', 'husks'].includes(field)) expect(s[field], field).toEqual(was[field]);
-    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'numbers', 'profile', 'pollen', 'abilities', 'groundworks', 'hero', 'heroes', 'second', 'told'].sort());
+    expect(Object.keys(s).sort()).toEqual([...Object.keys(kept).filter((k) => k !== 'scout'), 'mark', 'keys', 'numbers', 'profile', 'pollen', 'abilities', 'research', 'groundworks', 'hero', 'heroes', 'second', 'told'].sort());
   });
 
   it('keeps the share of its hold each of Lilith’s cells had, on what she holds now, and her next surge comes as soon as surges do', () => {

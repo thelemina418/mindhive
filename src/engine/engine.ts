@@ -22,7 +22,7 @@ import { setQueue, setWant } from './training';
 import { setBeeline } from './beeline';
 import { raise } from './buildings';
 import { raiseComb } from './combs';
-import { takeAbility } from './abilities';
+import { setResearch } from './research';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { cardShown, type CardId } from './cards';
 export { newGame } from './first-hive';
@@ -67,6 +67,8 @@ export { actingNow, actsFor, cooldownOf, formOf, isAimed, turnsAny } from './her
 export type { Acting } from './acting';
 export { strikeCounts } from './ability-rules';
 export { abilityPrice, offerOf, sphereReadout, takesBoth, type OfferReadout, type SphereReadout } from './abilities';
+export { mayStudy, lastQueue, queuedWith, rowOf, studiedNow } from './research';
+export { idleScouts, researchReadout, type ResearchItem, type ResearchReadout, type ResearchRow, type Stands } from './research-readout';
 export { crowdDoes, NO_WORKS, stoodOf, workAsks, workerPlaces, type Stood } from './work-rules';
 export { unstall, type Unstall } from './stall';
 export { byKey, fallen, fallsIn, front, frontWord, hiveFront, hiveFrontOf, notches, shellRecovery, type FrontWord } from './front';
@@ -209,8 +211,8 @@ export function apply(state: GameState, action: Action): GameState {
       return raise(state, action.building);
     case 'raiseComb':
       return raiseComb(state, action.cell);
-    case 'takeAbility':
-      return takeAbility(state, action.ability);
+    case 'setResearch':
+      return setResearch(state, action.queue);
     case 'swarm':
       return swarm(state);
     case 'mark':

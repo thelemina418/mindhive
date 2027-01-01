@@ -47,17 +47,17 @@
   }
 
   /* Pressed past their edges, by what lies between them and the next. */
-  :is(.ability-cell, .abilities-ready, .about, .own .quiet, .report .quiet) {
+  :is(.ability-cell, .research-way, .about, .own .quiet, .report .quiet) {
     position: relative;
   }
 
-  :is(.ability-cell, .abilities-ready, .about, .own .quiet, .report .quiet)::before {
+  :is(.ability-cell, .research-way, .about, .own .quiet, .report .quiet)::before {
     content: '';
     position: absolute;
     inset: -0.375rem -0.5rem;
   }
 
-  .panel button.abilities-ready::before {
+  .panel button.research-way::before {
     inset: -0.75rem -0.5rem;
   }
 }

@@ -3,7 +3,7 @@
  * breather, and tending. The pace run plays it, and so does each copy the
  * plain player plays forward before it buys (`buy.ts`).
  */
-import { apply, bestComb, depositReadout, isSession, leverReadout, offerOf, permits, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
+import { apply, bestComb, depositReadout, isSession, leverReadout, offerOf, permits, queuedWith, type Action, type BuildingKind, type GameState, type Planet } from '../engine/engine';
 import { toNumber } from '../engine/num';
 import { drawBeeline } from './beeline';
 
@@ -62,15 +62,15 @@ export function raiseCombs(state: GameState, at: number): GameState {
   return state;
 }
 
-/** The abilities the plain player takes (spec 09, The plain player): every one the pollen covers, a pair's first before its second, the buildings in the order it raises them in. */
-export function takeAbilities(state: GameState, at: number): GameState {
-  for (;;) {
-    const next = purchases(state)
-      .flatMap(({ what }) => offerOf(state, what)?.pair ?? [])
-      .find(({ ability }) => permits(state, { type: 'takeAbility', ability }) === true);
-    if (next === undefined) return state;
-    state = act(state, { type: 'takeAbility', ability: next.ability, at });
+/** The research the plain player queues (spec 09, The plain player): a pair's first, and its second where the building may have both, then the buildings' boosts, the buildings in the order it raises them in. */
+export function queueResearch(state: GameState, at: number): GameState {
+  const rows = purchases(state).flatMap(({ what }) => offerOf(state, what) ?? []);
+  const wanted = [...[0, 1].flatMap((nth) => rows.filter((r) => nth === 0 || r.both).map((r) => r.pair[nth]!.ability)), ...rows.map((r) => r.kind)];
+  for (const id of wanted) {
+    const intent = { type: 'setResearch', queue: queuedWith(state, id) } as const;
+    if (permits(state, intent) === true) state = act(state, { ...intent, at });
   }
+  return state;
 }
 
 /** A building's level on sale: whose it is, its price in honey, whether the honey covers it, and the action that raises it. */
