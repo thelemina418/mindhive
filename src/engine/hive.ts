@@ -22,7 +22,7 @@ import { harvesting, type Harvesting } from './rates';
 import { TUNING } from './tuning';
 import { robbedBy, thinnedBy, wallsHeld, type Woken } from './demon-rules';
 import { dancedOn, flowersNow, gatheringOn, type Gathering } from './pollen';
-import { splitScouts, studiedNow, type Scouting } from './research';
+import { splitScouts, studiedNow, type Scouting, type Sent } from './research';
 import { regnumReach } from './regnum';
 import type { Combs, GameState, Queen } from './state';
 import { crowdDoes, laidFaster, NO_WORKS, stoodOf, workerPlaces, type Stood } from './work-rules';
@@ -306,9 +306,12 @@ export function cellHoneyRate(state: GameState, key: string): Num {
 }
 
 /** Where the hive's scouts are now (`splitScouts`): at the pollen, and studying. None while the Dance floor is unraised. */
-export const scoutingNow = (state: GameState): Scouting => {
+export const scoutingNow = (state: GameState): Scouting => splitScouts(sentNow(state));
+
+/** What they have to go by now. */
+export const sentNow = (state: GameState): Sent => {
   const floor = workingNow(state)['dance floor'];
-  return splitScouts({ flowers: flowersNow(state), scouts: floor.level < 1 ? 0 : state.hive.trained.scouts, each: floor.each, baskets: actingNow(state).baskets, held: toNumber(state.pollen), busy: studiedNow(state) !== null });
+  return { flowers: flowersNow(state), scouts: floor.level < 1 ? 0 : state.hive.trained.scouts, each: floor.each, baskets: actingNow(state).baskets, held: toNumber(state.pollen), busy: studiedNow(state) !== null };
 };
 
 /** Where the hive's scouts bring pollen from now. */

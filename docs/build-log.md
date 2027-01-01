@@ -8755,3 +8755,11 @@ Every screen has its `main` and the game its heading. A day of the calendar that
 **Measured** as before: of 100,000 readings of a mark between two frames none skipped, where four arrivals had in nine seconds; the page's share of a processor 54%, where it was 58%.
 
 **The author**, on the whole-pixel waves: they don't read well; keep workers and builders still with the whole map in view. **Built**: there only the soldiers in a line move, smoothly again; nurses, chandlers, melissae and scouts are still too, for theirs are the same small waves.
+
+## The time a research has left (2027-01-01)
+
+**The author**: it is wrong when the hive hasn't all the pollen the research needs.
+
+**Found**: it took the scouts' split of that moment as lasting. As what is held runs down, more of them fetch and fewer study. With 200 scouts and 50 of the 60 pollen it asks, it said 290 seconds for 380.
+
+**Built**: `secondsToStudy` follows the split as it will go. Against the rules played a second at a time, for 2 to 200 scouts and every share of the pollen held, it is within four hundredths. Still not foreseen: pollen cells won or lost on the way, and scouts hatched.
