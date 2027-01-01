@@ -1,26 +1,34 @@
 /**
  * The tutorial's cards (spec 10, The cards; #507, #668): what to do next, plainly,
  * the words that name a control in bold, in ink where the rest of the sheet is
- * paper, with a ring round what it names (`first-hive.css`). One at a time (`cardShown`). The first two stand
- * in the panel's column, by what they name (`standsBeside`); the others are in the
+ * paper, with a ring round what it names (`first-hive.css`). One at a time (`cardShown`). Two stand
+ * in the panel's column, under the Buildings they name (`standsBeside`); the others are in the
  * Inspector's block while no cell is inspected, at its size. So a card is
  * never over the map, pushes nothing (DESIGN.md, The No-Shift Rule) and stops
  * no play; a cell pointed at or selected takes the block. Past the Gate the crossroads have
  * one of their own (`CrossroadsCard`), over the page, until the first swarm.
  */
 import type { ComponentChildren } from 'preact';
-import { atTheEnd, breatherRate, cardShown, fallen, queenWaits, shellById, swarmsTo, within, type CardId, type GameState, type Stage } from '../engine/engine';
+import { atTheEnd, breatherRate, cardShown, fallen, queenWaits, shellById, swarmsTo, within, type CardId, type GameState } from '../engine/engine';
 import { fmt } from '../engine/num';
 import { JellyAmount } from './goodsArt';
 import { phone } from './phone';
 import { word } from './words';
 
 const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string; readonly body: ComponentChildren }>> = {
+  raise: () => ({
+    title: 'Raise your first buildings',
+    body: (
+      <>
+        Your hive has some honey to begin with. {phone.value ? <>Go to the <b>Hive</b> and raise</> : <>Raise</>} the <b>Heart</b> for more honey, the <b>Nursery</b> for more bees, and then whatever you like the look of.
+      </>
+    ),
+  }),
   focus: () => ({
     title: 'Start a focus session',
     body: (
       <>
-        Press <b>Begin focus</b>, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away, even with this page closed.
+        The hive works while you do. Press <b>Begin focus</b>, choose a planet and a length, then go and do something else. The bees take ground and make honey while you’re away, even with this page closed.
       </>
     ),
   }),
@@ -118,8 +126,8 @@ const CARDS: Readonly<Record<CardId, (s: GameState) => { readonly title: string;
   }),
 };
 
-/** Whether `card` stands in the panel's column: `focus` under Begin focus while the column has nothing else, `tend` under the Buildings. On a phone `tend` is in the Inspector's block, over them. */
-export const standsBeside = (card: CardId | null, stage: Stage): boolean => card === 'tend' || (card === 'focus' && stage === 'first');
+/** Whether `card` stands in the panel's column, under the Buildings it names. On a phone it is in the Inspector's block. */
+export const standsBeside = (card: CardId | null): boolean => card === 'raise' || card === 'tend';
 
 export function Card({ state: s, card, beside = false }: { state: GameState; card: CardId; beside?: boolean }) {
   const { title, body } = CARDS[card](s);

@@ -79,7 +79,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
     expect(place(app.root)).toEqual(['honey ×1', 'hatching ×1', 'raising cells ×1', 'strike ×1', 'wax ×1', 'magic ×1']);
     expect(text(group(app.root, 'Queen')!.querySelector('.tree-head span'))).toBe('30 royal jelly to give · 0 given');
     expect(sheet(app.root)).toBeNull();
-    await app.click('Queen powers 6 can be raised');
+    await app.click('Queen powers 6 within reach');
     await app.click('Nursery, next level, 5 royal jelly');
     await app.click('Nursery, next level, 8 royal jelly');
     // It stays open as they are bought.
@@ -92,7 +92,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('lists a power a lever by its building, with what it multiplies and what the hive makes now and with it, ☿’s not offered', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 can be raised');
+    await app.click('Queen powers 6 within reach');
     expect(rows(sheet(app.root))).toEqual([
       { readout: 'Heart · workers make honey faster ×1 → ×3 · now 2.65/s → 7.95', button: '5 royal jelly' },
       { readout: 'Nursery · bees hatch faster ×1 → ×3 · now 13.5/h → 40.4', button: '5 royal jelly' },
@@ -108,7 +108,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('spends the jelly shown on the ledger and raises the power’s row, felt at once', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 can be raised');
+    await app.click('Queen powers 6 within reach');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 30');
     await app.click('Nursery, next level, 5 royal jelly');
     expect(ledger(app.root, 'Royal jelly')).toBe('Royal jelly · 25');
@@ -118,7 +118,7 @@ describe('the Queen on the Tree, and the sheet (spec 09, What lasts; #584)', () 
 
   it('shows the powers held on the hive screen, read-only, in the Heart’s Inspector, and keeps them through a swarm', async () => {
     const app = await onTree();
-    await app.click('Queen powers 6 can be raised');
+    await app.click('Queen powers 6 within reach');
     await app.click('Nursery, next level, 5 royal jelly');
     await app.click('Close');
     await app.click('Hive');

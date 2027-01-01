@@ -1,11 +1,11 @@
 /**
  * The bar at a phone's foot (#640): every screen a thumb away, the hive's in
  * two (`phone.ts`), the one shown under a bar of honey as on the strip. They
- * come as the strip's screens do: the first two with the panel, the
+ * come as the strip's screens do: the first two from the start, the
  * crossroads with the first fall, the rest after the first session.
  */
 import type { Signal } from '@preact/signals';
-import { fallen, hasUnseen, permits, stageOf, type GameState } from '../engine/engine';
+import { fallen, hasUnseen, permits, type GameState } from '../engine/engine';
 import type { View } from './App';
 import { CrossroadsMark } from './HiveCell';
 import { phone, type Half } from './phone';
@@ -55,7 +55,7 @@ export interface PhoneBarProps {
 }
 
 export function PhoneBar({ state: s, screen, view, half, tree, almanac }: PhoneBarProps) {
-  if (!phone.value || stageOf(s) === 'first') return null;
+  if (!phone.value) return null;
   const to = (next: View, part: Half = half.value) => () => {
     half.value = part;
     view.value = next;

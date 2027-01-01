@@ -13,11 +13,6 @@
     box-sizing: border-box;
   }
 
-  /* No bar yet: only a session to begin. */
-  .screen[data-stage='first'] {
-    --bar: env(safe-area-inset-bottom);
-  }
-
   /* ---------- The bar. ---------- */
 
   .phone-bar {

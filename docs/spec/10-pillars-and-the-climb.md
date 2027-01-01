@@ -67,11 +67,12 @@ Three builds, in this order. The abilities and Samael (spec 09) come between the
 
 ### The cards
 
-The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads; the words that name a control in bold. Each is in ink, with a ring round what it names *(#668)*. The first two stand in the panel's column, by what they name: under `Begin focus`, then under the Buildings. The others are in the Inspector's block while no cell is read, and so are both on a phone *(#640)*, where the second rings the `Hive` tab. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past what a card tells of never shows it. Those that ask for a building are for a hollow's first hive.
+The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads; the words that name a control in bold. Each is in ink, with a ring round what it names *(#668)*. The two about the Buildings stand under them, in the panel. The others are in the Inspector's block while no cell is read, and so are those two on a phone *(#640)*, where they ring the `Hive` tab. Which is shown is read from what has been done (`src/engine/cards.ts`), so nothing is stored and a save past what a card tells of never shows it. Those that ask for a building are for a hollow's first hive.
 
 | Card | From | Until |
 |---|---|---|
-| Start a focus session | the first screen | the first session begins |
+| Raise your first buildings *(2027-01-01)* | the first screen | its honey is spent, or the first session begins |
+| Start a focus session | the first honey is spent | the first session begins |
 | Spend what the hive made | the first session's end | the honey covers no building, or the second begins |
 | Back to your own work *(#681)* | the honey after the first session is spent | the second begins |
 | Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
@@ -91,13 +92,13 @@ The Queen comes first at the crossroads *(the author, 2026-12-30: a player who s
 
 ### The first hive
 
-A new game's hive begins with an Armoury and a Lodge at level 1, paid out of its 540 honey, so 300 is left (`newGame`, #668). With neither, a first session begun as the first card says takes no ground; with them it takes three cells in 25 minutes. The plain player raises both at its first tending, so the pace is as it was. No other attempt begins so. The screen comes in stages until the first session's end (`philosophy.md`, Disclosure).
+A new game's hive begins with an Armoury and a Lodge at level 1 and 720 honey (`newGame`, #668): enough for the Heart, the Nursery and a second level of any one building, so there are three things to raise before the first session *(the author, 2027-01-01; 300 before)*. With neither standing, a first session could take no ground, whatever was bought; with them it takes three or four cells in 25 minutes. A first session makes about 5,000 honey, so the 420 more is felt at the start alone, and the plain player of the pace runs doesn't have it. No other attempt begins so.
 
 ### The Tree
 
-- **The Oak opens with the crossroads, once the Gate is passed** *(the author, 2026-12-30; it was to be there from the start)*. It is a woodcut of the trunk, the hollows knotholes in it, and Propylaia stands at its foot as the gate. Each hollow freed is filled with honey, and the Serpent, the story's snake, has climbed from the gate to the next one (#534).
+- **The Oak opens with the crossroads, once the Gate is passed** *(the author, 2026-12-30; it was to be there from the start)*. It is a woodcut of the trunk, the hollows knotholes in it, and the Gate is the door among its roots *(the author, 2027-01-01: as a twelfth hollow it had no place in the figure, which is the Tree of Life's ten and Da'ath)*. Each hollow freed is filled with honey, and the Serpent, the story's snake, has climbed out of the door to the next one (#534). The window keeps one size whichever hollow is chosen.
 
-**As built** (#534): how far it has come is `climbed` (`src/ui/ShellTree.tsx`), read from the shells already beaten and stored nowhere. The trunk and the snake's twelve stages are cut by `npm run story` from `scripts/story/oak.ts`; it is black at first, lighter with each skin, white from Aethina's fall and gold at the top. The Gate may be read and never marked.
+**As built** (#534): how far it has come is `climbed` (`src/ui/ShellTree.tsx`), read from the shells already beaten and stored nowhere. The trunk and the snake's twelve stages are cut by `npm run story` from `scripts/story/oak.ts`; it is black at first, lighter with each skin, white from Aethina's fall and gold at the top. The Gate is never chosen again, so nothing on the Oak reads it.
 
 ### Where early access ends
 

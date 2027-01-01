@@ -17,7 +17,7 @@
  */
 import { useMemo } from 'preact/hooks';
 import type { Signal } from '@preact/signals';
-import { atLimit, aimInEffect, showsWalls, aimReadout, AIMS, unrestReadout, unrestTop, fallsIn, frontWord, permits, secondsAhead, stageOf, strikePlanOf, unstall, waitsFor, type Action, type Aim, type GameState, type Limit } from '../engine/engine';
+import { atLimit, aimInEffect, showsWalls, aimReadout, AIMS, unrestReadout, unrestTop, fallsIn, frontWord, permits, secondsAhead, strikePlanOf, unstall, waitsFor, type Action, type Aim, type GameState, type Limit } from '../engine/engine';
 import { inSession } from './MarkRow';
 import { rowPointing } from './PanelRows';
 import type { Pointing } from './pointing';
@@ -154,8 +154,7 @@ function OverMap({ state: s, dispatch, now }: Pick<WatchProps, 'state' | 'dispat
         <p data-slot="front">
           <b>{!halted ? frontWord(s) : s.orders.limit === 'thorns' ? 'At the thorns' : 'At the limit'}</b>
           {falls !== null && <span>{` · ${falls.n} falling · next ${fallSpan(falls.next)}`}</span>}
-          {/* Not before there is a panel to raise anything in (#668). */}
-          {falls === null && !halted && mover !== null && stageOf(s) === 'all' && <span>{` · ${mover}`}</span>}
+          {falls === null && !halted && mover !== null && <span>{` · ${mover}`}</span>}
         </p>
         {unrest !== null && (
           <p data-slot="unrest" data-row="unrest">

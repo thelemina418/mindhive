@@ -1,31 +1,7 @@
-/* A phone's first screen, what the tutorial's cards ring there, and a session's own screen (#640). Imported after phone.css, whose lengths it uses. */
+/* What the tutorial's cards ring on a phone, and a session's own screen (#640). Imported after phone.css, whose lengths it uses. */
 @media (max-width: 47.99rem) {
-  /* ---------- The first screen: its one card stands over Begin focus. ---------- */
-
-  .screen[data-stage='first'] .frame[data-view='hive'] > .column {
-    display: block;
-    order: 1;
-    padding: 0 1rem 1.25rem;
-  }
-
-  .screen[data-stage='first'] .card.beside {
-    margin: 0;
-  }
-
-  /* What isn't there yet keeps no room here: what comes after is a session's screen, laid out anew. */
-  .screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank], .bar-cup) {
-    display: none;
-  }
-
-  .screen[data-stage='first'] .card.beside::before {
-    top: 100%;
-    bottom: auto;
-    right: calc(50% - 0.75rem);
-    transform: scaleY(-1);
-  }
-
   /* What a card names on another screen: its place on the bar. */
-  .screen[data-half='map']:is([data-next='tend'], [data-next='stalled'], [data-next='wax'], [data-next='veiled'], [data-next='pollen'], [data-next='ability']) .phone-bar [data-tab='hive'],
+  .screen[data-half='map']:is([data-next='raise'], [data-next='tend'], [data-next='stalled'], [data-next='wax'], [data-next='veiled'], [data-next='pollen'], [data-next='ability']) .phone-bar [data-tab='hive'],
   .screen[data-next='queen'] .phone-bar [data-tab='crossroads'] {
     outline: 3px solid var(--ink);
     outline-offset: -4px;

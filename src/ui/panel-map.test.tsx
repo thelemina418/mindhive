@@ -235,7 +235,8 @@ describe('the map by keyboard (#369)', () => {
     cell(root, '0,0').blur();
     await settle();
     expect(root.querySelector('svg.map .focused')).toBeNull();
-    expect(root.querySelector('.inspector')!.hasAttribute('data-card')).toBe(true);
+    // The tutorial's card takes the block again.
+    expect(root.querySelector('.map-foot > .inspector.card')).not.toBeNull();
   });
 
   it('the arrows walk the cells, and Enter or Space selects the one focus is on', async () => {

@@ -100,7 +100,7 @@ describe('achievements on screen (spec 08, Where achievements are shown)', () =>
       return text(sheet.querySelector('.power-of'));
     };
     expect(await power('Galleria')).toMatch(/^Acorn activeEach new hive starts with 1 extra cell\./);
-    expect([...sheet.querySelectorAll('.sphere-steps li')].map((l) => text(l))).toEqual(['1 1 extra cell, Galleria, active', '2 2 extra cells, 25 h', '3 3 extra cells, 50 h', '4 4 extra cells, 100 h', '5 5 extra cells, 200 h'].map((l) => l.replace(/^(\d) \d/, '$1$1')));
+    expect(text(sheet.querySelector('.sphere-next'))).toBe('2 at 25 hours of focus, 0 so far.');
     // Each planet's sphere lets its building have both, by its own shell (#486).
     expect(await power('Braula')).toBe('Acorn activeShrine may have both of its abilities.');
     expect(await power('Acherontia')).toBe('Acorn activeDance floor may have both of its abilities.');

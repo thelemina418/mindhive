@@ -982,7 +982,7 @@ From the author's play of #602, 2026-12-28: the foot of Plan locks in the hive b
 - **A hive among others is one cell, split down its middle**: the Hero's emblem on honey at the left, the shell's sigil on its hue at the right.
 - **Both stand on the line over the map**, on every view, the one playing marked. Each keeps its slot, there and on the sheet, whichever plays and wherever it swarms, so the mark moves and they don't *(#611; the one playing stood first)*. Pressing the other swaps, as `S` does. Not laid over the map: no corner of it is free on every shell.
 - **A sheet beside them sets the two side by side**, larger, each pressed to play it, with the choice of when they swap in a session *(at the head of the crossroads: #648)*.
-- **The slot is bought on the Queen's sheet**, under the powers *(at the crossroads' head, as an old comb: #693)*. Bought, it is an open cell on the line until it is filled.
+- **The slot is bought on the Queen's sheet**, under the powers *(as an old comb: #693)*. Bought, it is an open cell on the line until it is filled.
 - **Pressing the open cell turns Plan to the second hive**: the page's heading says so, the first's shell and Hero can't be chosen, and the foot ends in `Begin`. There is no sheet to confirm it, as nothing is left. The cell of the hive that plays turns Plan back, and so does leaving the page.
 - **Once the other hive has taken over in a session, the block under the map says so** until it is closed or a cell is pressed: both hives, where it is now, why, and how long ago. A swap or a swarm by hand says nothing, and the return report tells it once the session is over.
 
@@ -1195,7 +1195,7 @@ The author's, 2026-12-29. No rule of play changes, and no save.
 
 The author's, 2026-12-30: the slot should be explained in the world. No rule of play changes, nor its price.
 
-- **The slot is an old comb** hung in Hekate's hall, torn. It stands at the head of the crossroads with a picture of it, what Hekate says of it, what it does in one plain line, and `Restore`. It has left the Queen's sheet.
+- **The slot is an old comb** hung in Hekate's hall, torn. It is the last row of the Queen's sheet, with a picture of it, what Hekate says of it, what it does in one plain line, and its price *(the author, 2027-01-01: all that royal jelly buys for good is in one place; it stood at the crossroads' head before)*. Restored, the row stays and says so.
 - **It is there from the second hollow freed**, or once the jelly covers it: at the first there is the Queen to see to.
 - **Restored, a plate tells it, once**, and the page turns to the hive to begin. It is read again with the story. A save that had its slot already is told it at its next visit.
 

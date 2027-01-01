@@ -1,6 +1,4 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { nextLine } from './Buildings';
@@ -11,8 +9,8 @@ import { App, type View } from './App';
 import { BEGUN } from './panel-play.test-helper';
 import { browser } from './tab.test-helper';
 import { acted } from '../engine/cadence.test-helper';
-import { advanceTo, initialState, leverReadout, shellOf, type Action, type GameState } from '../engine/engine';
-import { fmt } from '../engine/num';
+import { advanceTo, initialState, leverReadout, newGame, shellOf, type Action, type GameState } from '../engine/engine';
+import { D, fmt } from '../engine/num';
 
 /** Draws the App for a live state and dispatch into a fresh container. */
 function draw(state: ReadonlySignal<GameState>, dispatch: (a: Action) => void, now = () => 0) {
@@ -97,33 +95,20 @@ describe('the Opening (spec 10, The story)', () => {
 /** The same hive with its first session behind it, the whole screen there (#668). */
 const begun = (): GameState => ({ ...seen(), history: BEGUN });
 
-describe('the first screens (philosophy, Disclosure; #668)', () => {
-  const stage = (root: Element) => root.querySelector('.screen')!.getAttribute('data-stage');
+describe('the first screen (philosophy, Disclosure)', () => {
   const groups = (root: Element) => [...root.querySelectorAll('.panel > section')].map((s) => s.getAttribute('aria-label'));
-  /** What keeps its room and isn't seen before the first session, by first-hive.css. */
-  const css = readFileSync(join(import.meta.dirname, 'first-hive.css'), 'utf8');
+  const shown = (root: Element) => [root.querySelector('.screen')!.getAttribute('data-next'), ...[...root.querySelectorAll('[data-card]')].map((c) => `${c.getAttribute('data-card')}${c.matches('.panel > section[aria-label="Buildings"] + *') ? ' under the Buildings' : ''}`)];
 
-  it('open on the map, the Goal, the Settings, Begin focus and the card by it, ringed', () => {
-    const { root } = draw(signal(seen()), () => {});
-    expect(stage(root)).toBe('first');
-    expect(css).toContain(".screen[data-stage='first'] :is(.ledgers, .watch, .map-tools, .session-line, .map-foot[data-blank]),");
-    for (const unseen of ['.ledgers', '.watch', '.map-tools', '.session-line', '.map-foot[data-blank]']) root.querySelector(unseen)!.remove();
-    expect(groups(root)).toEqual([]);
-    expect(root.querySelector('.screen')!.getAttribute('data-next')).toBe('focus');
-    expect(root.querySelector('.column')!.firstElementChild!.getAttribute('data-card')).toBe('focus');
-    root.querySelector('svg.map')!.remove();
-    expect(lines(root)).toEqual(['Goal · Pass the Gate', 'Begin focus', 'Start a focus session', 'Press Begin focus, choose a planet and a length, then go and do your work. The bees take ground and make honey while you’re away, even with this page closed.']);
-    expect(buttons(root)).toEqual(['Settings', 'Begin focus']);
-  });
-
-  it('add the bees and the honey in the first session, and the Buildings with their card from its end, in the panel’s order', () => {
-    const playing = acted(seen(), { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
+  it('is all of the hive’s from the start, and in the first session, with the Buildings ringed until their honey is spent', () => {
+    const fresh = acted(advanceTo(newGame(initialState(5)), 0), { type: 'seeOpening', at: 0 });
+    const first = draw(signal(fresh), () => {}).root;
+    for (const there of ['.ledgers', '.watch', '.map-tools', '.session-line', '.map-foot']) expect(first.querySelector(there)).not.toBeNull();
+    expect([groups(first), shown(first)]).toEqual([['Bees', 'Honey', 'Buildings'], ['raise', 'raise', 'raise under the Buildings']]);
+    const spent = { ...fresh, honey: D(60) };
+    expect(shown(draw(signal(spent), () => {}).root)).toEqual(['focus', 'focus']);
+    const playing = acted(spent, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 });
     const during = draw(signal(playing), () => {}).root;
-    expect([stage(during), groups(during), during.querySelector('[data-card]')]).toEqual(['playing', ['Bees', 'Honey'], null]);
-    const after = draw(signal(acted(playing, { type: 'endFocus', at: 60_000 }, { type: 'dismiss', at: 60_000 })), () => {}).root;
-    expect([stage(after), groups(after)]).toEqual(['all', ['Bees', 'Honey', 'Buildings']]);
-    expect(after.querySelector('.panel > section[aria-label="Buildings"] + [data-card="tend"]')).not.toBeNull();
-    expect(after.querySelector('.screen')!.getAttribute('data-next')).toBe('tend');
+    expect([groups(during), shown(during)]).toEqual([['Bees', 'Honey', 'Buildings'], [null]]);
   });
 });
 
@@ -177,6 +162,7 @@ describe('the screen from the first session’s end (spec 03, Disclosure)', () =
       raise[3],
     ]);
     for (const g of groups) g.remove();
+    root.querySelector('.panel > .card')!.remove();
     root.querySelector('.map-foot')!.remove();
     expect(lines(root)).toEqual(['Honey · 540 · +2.1/s', 'Bees · 36 · +0.1/min', "Goal · Pass the Gate", 'Hive', 'Almanac', 'Grimoire', 'Begin focus']);
     // And the ways to the profile (#690) and the Settings (#543).

@@ -60,8 +60,6 @@ describe('the front over the map (#504)', () => {
     const read = (s: GameState) => text(draw(s).root.querySelector('.watch [data-slot="front"]'));
     expect(moverWords(start)).toBeNull();
     expect(read(still(start))).toBe('Stalled · raise the Armoury');
-    // Not in a new game's first session, before there is a panel to raise it in (#668).
-    expect(read({ ...still(start), history: [] })).toBe('Stalled');
     const armed = raised({ ...start, hive: { ...start.hive, ...broodOf(40) } }, { armoury: 1 });
     const n = (unstall(armed) as { more: number }).more;
     expect(read(still(armed))).toBe(`Stalled · ${n} more soldiers`);

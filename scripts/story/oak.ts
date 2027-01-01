@@ -1,8 +1,8 @@
 /** The Oak as its sheet draws it (#534): the trunk, its hollows left dark for the screen to fill, and the snake as far up it as it has climbed, one drawing for each hollow freed. */
-import { HOLLOW, PLACES, SPAN } from '../../src/ui/oakPlaces';
+import { DOOR, doorway, HOLLOW, PLACES, SPAN } from '../../src/ui/oakPlaces';
 import { snake, type Shape } from './figures';
 import { leaf } from './growing';
-import { BLACK, block, curve, cut, hexagon, mix, numbers, path, placed, wedge, within, type Point } from './line';
+import { BLACK, block, curve, cut, hexagon, mix, numbers, path, placed, rimmed, wedge, within, type Point } from './line';
 
 const [LEFT, TOP, WIDE, HIGH] = SPAN;
 const sheet = (drawn: string): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SPAN.join(' ')}" width="${WIDE}" height="${HIGH}">${drawn}</svg>\n`;
@@ -25,6 +25,10 @@ function grain(): string {
           const off = u - cx;
           if (room > 0 && Math.abs(off) < 95) u = cx + (Math.sign(off) || 1) * Math.sqrt(off ** 2 + room * (1 - Math.abs(off) / 95));
         }
+        // And round the door, as roots do.
+        const wide = (DOOR.half + 9) * within((q - DOOR.top + 14) / 46) ** 0.6;
+        const off = u - DOOR.x;
+        if (wide > 0 && Math.abs(off) < 130) u = DOOR.x + (Math.sign(off) || 1) * (wide + Math.abs(off) * (1 - wide / 130));
         line.push([u, q]);
       }
       d += wedge(line, rnd(2, 4));
@@ -40,12 +44,14 @@ export const trunk = (): string =>
     `<path d="M${LEFT} ${TOP}H${LEFT + WIDE}V${FOOT}H${LEFT}Z" fill="${BLACK}"/>` +
       grain() +
       LEAVES.map(([x, y, turn, size]) => placed(leaf(), [x, y], turn, size)).join('') +
-      block(Object.values(PLACES).map((p) => path(hexagon(p, HOLLOW, 0))).join(''), 4),
+      block(Object.values(PLACES).map((p) => path(hexagon(p, HOLLOW, 0))).join(''), 4) +
+      block(doorway(8)) +
+      rimmed(doorway(), 4),
   );
 
 /** Its way up, between the hollows and never over one, crossing the trunk from side to side; how far along it the snake has come by each stage is where it leaves it. */
 const WAY: readonly Point[] = [
-  [352, 656], [314, 634], [292, 588], [278, 540], [240, 524], [200, 520], [176, 486], [152, 440], [118, 412], // 0–8: past the Gate, and Galleria's left
+  [226, 646], [244, 628], [252, 600], [240, 572], [222, 548], [194, 526], [174, 488], [152, 440], [118, 412], // 0–8: out of the door, and Galleria's left
   [122, 384], [152, 375], [194, 396], [240, 424], [286, 400], [330, 374], [376, 372], [394, 324], [374, 280], // 9–17: under Acherontia, over Galleria, under Merops
   [330, 274], [285, 299], [240, 324], [195, 299], [150, 274], [104, 268], [86, 224], [106, 178], // 18–25: over Merops, under Aethina, over Acherontia
   [150, 174], [195, 199], [240, 224], [285, 199], [330, 174], [376, 168], [394, 124], [374, 80], // 26–33: over Philanthus, over Aethina, over Mellivora

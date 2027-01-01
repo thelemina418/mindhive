@@ -111,7 +111,7 @@ describe("Lilith's map on screen (spec 02, Drawing it)", () => {
 
   it('shows no Inspector until a cell is clicked, then its card: what it is, whose and its depth, its lead and its facts', async () => {
     const root = draw(withCells({ '2,1': { yield: 4 }, '1,0': { yield: 8 } }));
-    expect(root.querySelector('.map-foot > .inspector')?.getAttribute('data-card')).toBe('focus');
+    expect(root.querySelector('.map-foot > .inspector.card')?.getAttribute('data-card')).toBe('raise');
     await click(cellAt(root, '2,1'));
     expect(inspector(root)).toEqual(['Deposit ×4 · Galleria’s · depth 3', 'Hold · 8\u2009193 / 8\u2009193', 'Recovers · 20.4/s']);
     await click(cellAt(root, '1,0'));

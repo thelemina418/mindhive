@@ -121,60 +121,6 @@
   height: 1.375rem;
 }
 
-/* Regnum's steps: cells that share their edges, as the ground they are is; those the hive has filled with ink. */
-.sphere-steps {
-  display: flex;
-  margin: 1rem 0 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.sphere-steps li {
-  flex: 0 0 3.25rem;
-  text-align: center;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  font-variant-numeric: tabular-nums lining-nums;
-  color: var(--soft);
-}
-
-.sphere-steps svg {
-  display: block;
-  width: calc(100% * 91 / 86.6);
-  margin-left: calc(100% * -2.2 / 86.6);
-}
-
-.sphere-steps .cell {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-}
-
-.sphere-steps text {
-  fill: currentColor;
-  font-size: 34px;
-  font-weight: 600;
-  text-anchor: middle;
-}
-
-.sphere-steps [data-next] {
-  color: var(--ink);
-}
-
-.sphere-steps [data-held] {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.sphere-steps [data-held] .cell {
-  fill: var(--ink);
-  stroke: var(--ground);
-}
-
-.sphere-steps [data-held] text {
-  fill: var(--ground);
-}
-
 .deed {
   display: flex;
   justify-content: space-between;

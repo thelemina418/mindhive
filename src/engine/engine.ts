@@ -25,7 +25,7 @@ import { raiseComb } from './combs';
 import { takeAbility } from './abilities';
 export { stirs, thornsOf, unrest, unrestAfter, unrestTop, unrestReadout, frontWalls, showsWalls, type UnrestReadout, type UnrestStep, type FrontWalls } from './walls';
 export { cardShown, type CardId } from './cards';
-export { newGame, stageOf, type Stage } from './first-hive';
+export { newGame } from './first-hive';
 import { mark, swarm } from './swarm';
 import { beginSecond, buySlot, setSwapsAt, swapped } from './second-hive';
 import { buyPower } from './queen';

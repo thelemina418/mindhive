@@ -43,8 +43,8 @@ afterEach(() => {
 });
 
 describe('a phone’s screen (#640)', () => {
-  it('has its bar once there is somewhere to go, and a wider window has none', async () => {
-    expect((await playing(first())).names()).toEqual([]);
+  it('has its bar from the start, the later screens as they come, and a wider window has none', async () => {
+    expect((await playing(first())).names()).toEqual(['Map', 'Hive']);
     const app = await playing(after());
     expect(app.names()).toEqual(['Map', 'Hive', 'Almanac', 'Grimoire']);
     phone.value = false;

@@ -136,6 +136,8 @@ function theOak(c: CanvasRenderingContext2D, says: CardSays, climbed: number, pi
   const [x, y, wide, high] = SPAN;
   c.drawImage(pictures.get(oak)!, x, y, wide, high);
   for (const { id, freed } of says.hollows) {
+    // The Gate is the door, drawn with the trunk.
+    if (id === 'propylaia') continue;
     const [cx, cy] = PLACES[id];
     const outline = cell(cx, cy, HOLLOW, true);
     c.fillStyle = freed ? honey : black;

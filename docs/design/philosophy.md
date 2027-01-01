@@ -74,11 +74,9 @@ Settled in a design grilling on 2026-12-14, after the author found the Grimoire 
 ## Disclosure
 
 - The title page comes first and says what the game is in a line; the Opening follows it, once *(#674)*.
-- **A new game's screen comes in stages** *(the author, 2026-12-29, #668; before it the whole screen was there at once, seven things as first built and nine in the deeper hive)*:
-  1. **Before the first session**: the map, the Goal, the way to the Settings, `Begin focus`, and the first card beside it, pointing at it. Nothing else.
-  2. **In it**: the honey and the bees, in the strip and in the panel, the front's word and the session's line, as they begin to move; the block under the map and the map's own line.
-  3. **From its end**: the Buildings, with the second card under them, the aim, the Almanac, the Grimoire and the profile. The Works come with the first the Lodge allows.
-- Each comes in its own place and at its turn in the order, and what isn't there yet keeps its room, so nothing moves. A hive that has raised anything itself, or stands on another shell, has the whole screen (`stageOf`).
+- **The hive's whole screen is there from the start** *(the author, 2027-01-01: with the buildings and their levels put away, a first session was harder to follow, not easier)*. One card in ink says what to do, with a ring round what it names, and that is what leads the eye. From 2026-12-29 until then the screen came in three stages (#668).
+- **There is something to buy before the first session**: the Buildings are ringed until their honey is spent, then `Begin focus`.
+- The Almanac, the Grimoire and the profile come from the first session's end, for they have nothing in them before it. The Works come with the first the Lodge allows.
 - **A control appears when the thing it acts on exists**: the wax, her alarm and the Chandlery on the first shell whose heart sends husks, never on Propylaia; the Shrine, magic and classes on Gamaliel; the Dance floor, pollen and abilities on Samael. Once met, each is there from the start in every later hive (spec 09). Built by #346: once shown, a control stays where it is while the page is open, even when its thing goes.
 - Everything else appears the first time it matters (a section appears once and never moves after): the Tree at the first defeat (from the start, once spec 10's third part is built).
 - Signposting comes from the single Goal line, the visible map and, until each is done once, the tutorial's cards: in ink on the paper sheet, with a ring round what they name. The shell's heart is always in view: the player can see what they are reaching for from the first second.
