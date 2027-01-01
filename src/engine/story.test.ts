@@ -121,10 +121,19 @@ describe('the cards', () => {
   it('shows what tending is for after the first session, then a breather while one waits, until one is taken or five sessions are done', () => {
     expect(cardShown(after(1, { banked: 300, honey: D(1e4) }))).toBe('tend');
     expect(cardShown(after(2, { banked: null }))).toBeNull();
-    expect(cardShown(after(2, { banked: 300 }))).toBe('breather');
+    expect(cardShown(after(2, { banked: 300, honey: D(1) }))).toBe('breather');
+    // Honey to spend comes first: a breather earned never takes its card's place.
+    expect(cardShown(after(2, { banked: 300, honey: D(1e4) }))).toBe('tend');
     expect(cardShown(after(5, { banked: 300 }))).toBeNull();
     const taken = after(2, { banked: 300 });
     expect(cardShown({ ...taken, history: [...taken.history, { kind: 'breather', at: 0, seconds: 60 }] })).toBeNull();
+  });
+
+  it('shows none while the honesty report waits, whose session isn’t counted until it is answered', () => {
+    const owed = after(1, { banked: 300, honey: D(1e4), honesty: { seconds: 3600, planets: { Sun: 3600 } } });
+    expect(cardShown(owed)).toBeNull();
+    const answered = acted(owed, { type: 'answerHonesty', working: false, at: 200_000 });
+    expect([answered.honesty, cardShown(answered)]).toEqual([null, 'tend']);
   });
 
   it('sends the player back to their work once the first honey is spent (#681)', () => {
@@ -147,11 +156,11 @@ describe('the cards', () => {
   it('asks for the first Work once the Lodge allows one, after two sessions, until one is placed (#688)', () => {
     const lodge = (s: GameState, level: number): GameState => ({ ...s, buildings: { ...s.buildings, lodge: { ...s.buildings.lodge, level } } });
     expect(cardShown(lodge(after(1, { honey: D(1) }), 3))).toBe('again');
-    expect(cardShown(lodge(after(2, { banked: 300 }), 2))).toBe('breather');
+    expect(cardShown(lodge(after(2, { banked: 300, honey: D(1) }), 2))).toBe('breather');
     const may = lodge(after(2, { banked: 300 }), 3);
     expect(cardShown(may)).toBe('works');
     const cell = Object.keys(may.map.cells).find((c) => permits(may, { type: 'orderWork', cell: c, kind: 'granary' }) === true)!;
-    expect(cardShown(acted(may, { type: 'orderWork', cell, kind: 'granary', at: 200_000 }))).toBe('breather');
+    expect(cardShown({ ...acted(may, { type: 'orderWork', cell, kind: 'granary', at: 200_000 }), honey: D(1) })).toBe('breather');
   });
 
   it('counts the powers the first royal jelly would raise, and none once any is given (#688)', () => {
