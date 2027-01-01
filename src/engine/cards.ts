@@ -29,9 +29,9 @@ const ASKS_FOR: readonly (readonly [card: CardId, shell: NamedShellId, building:
   ['pollen', 'samael', 'dance floor'],
 ];
 
-/** The card shown now, or null: in tending alone, so a session is never read over. */
+/** The card shown now, or null: in tending alone, so a session is never read over, and not while the honesty report waits, whose session isn't counted until it is answered. */
 export function cardShown(state: GameState): CardId | null {
-  if (state.session.mode !== 'tending') return null;
+  if (state.session.mode !== 'tending' || state.honesty !== null) return null;
   const { shell, defeats } = state.ladder;
   if (fallen(state)) return defeats.length === 1 ? 'swarm' : null;
   const sessions = state.history.filter((h) => h.kind === 'session');
@@ -45,7 +45,9 @@ export function cardShown(state: GameState): CardId | null {
   if (first && shell === 'samael' && state.abilities.length === 0 && ABILITIES.some((a) => mayTakeAbility(state, a))) return 'ability';
   const asks = ASKS_FOR.find(([, on, building]) => first && shell === on && state.buildings[building].level <= 1);
   if (asks !== undefined) return asks[0];
-  return state.banked !== null && sessions.length < ASKED && !state.history.some((h) => h.kind === 'breather') ? 'breather' : null;
+  if (state.banked === null || sessions.length >= ASKED || state.history.some((h) => h.kind === 'breather')) return null;
+  // The honey is spent first: a breather's card in its place would hide that there is any to spend.
+  return canRaise(state) ? 'tend' : 'breather';
 }
 
 /** Whether the honey covers the next level of any building. */

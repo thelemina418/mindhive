@@ -178,6 +178,18 @@ describe('the cards', () => {
     expect(foot()).toBeUndefined();
   });
 
+  it('wait for the honesty report’s answer, and are there once it is given, whatever cell was read', () => {
+    const p = page(acted(advanceTo(initialState(5), 0), { type: 'seeOpening', at: 0 }, { type: 'beginFocus', planet: 'Sun', habit: null, minutes: null, at: 0 }));
+    const cards = () => p.root.querySelectorAll('[data-card]').length;
+    p.selected.value = '0,0';
+    const ended = acted(p.state.value, { type: 'endFocus', at: 0 });
+    // As `endFocus` leaves it with away time held: out of the history until it is answered.
+    p.state.value = { ...ended, history: [], honesty: { seconds: 3600, planets: { Sun: 3600 } } };
+    expect(cards()).toBe(0);
+    p.state.value = acted(p.state.value, { type: 'answerHonesty', working: false, at: 0 });
+    expect([p.selected.value, p.root.querySelector('.panel > .card')?.getAttribute('data-card')]).toEqual([null, 'tend']);
+  });
+
   it('come after Hekate’s plate on the crossroads, told as they are first opened and not over the map', () => {
     const s: GameState = { ...atTheGate(), told: ['propylaia-after'], heroes: { ...atTheGate().heroes, picked: ['warrior'] }, history: [{ kind: 'breather', at: 0, seconds: 60 }] };
     expect(page(s).root.querySelector('.story')).toBeNull();

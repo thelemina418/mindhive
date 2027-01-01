@@ -74,9 +74,9 @@ The tutorial (#507, #675): plain cards, one at a time, and one on the crossroads
 |---|---|---|
 | Raise your first buildings *(2027-01-01)* | the first screen | its honey is spent, or the first session begins |
 | Start a focus session | the first honey is spent | the first session begins |
-| Spend what the hive made | the first session's end | the honey covers no building, or the second begins |
+| Spend what the hive made | the first session's end, and again wherever the breather's card is due *(the author, 2027-01-01)* | the honey covers no building, or the second begins |
 | Back to your own work *(#681)* | the honey after the first session is spent | the second begins |
-| Take a breather | a breather waiting, after two sessions | one is taken, or five sessions are done |
+| Take a breather | a breather waiting, after two sessions, and the honey spent | one is taken, or five sessions are done |
 | The front has stalled | a stall at the Gate, after two sessions, with the Armoury full and the honey to raise it | it is raised |
 | Your planets keep your time | the first planet level, after two sessions | the next session begins |
 | Swarm to the next hollow | the first hollow is freed | the first swarm |

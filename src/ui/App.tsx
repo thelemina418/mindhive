@@ -214,7 +214,7 @@ export function App({ state, dispatch, now, wall = now, view, selected, saves }:
   };
   // A session over, the cell read during it is let go where a card says what to do next, so the card is there as the report closes.
   const card = cardShown(s);
-  const tending = s.session.mode === 'tending';
+  const tending = s.session.mode === 'tending' && s.honesty === null;
   const tended = useRef(tending);
   useLayoutEffect(() => {
     if (tending && !tended.current && card !== null) selected.value = null;
