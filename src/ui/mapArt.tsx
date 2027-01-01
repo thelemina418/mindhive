@@ -220,7 +220,23 @@ function onRim(x: number, y: number, r: number, deg: number): readonly [number, 
 
 /** The ring round a fifty and every larger mark, and round a five. */
 const RING = 2.3;
-const RING_FIVE = 1.3;
+const RING_FIVE = 1.42;
+/** The ground that shows between a figure and its ring, over a pixel wide on a plain screen: less, and the two run together. */
+const GAP = 0.42;
+/** Half the ink round a figure, thinner in a five, and half a ring's line, a five's and a larger one's (map-bees.css). */
+const INK_FIVE = 0.1;
+const INK = 0.17;
+const LINE_FIVE = 0.11;
+const LINE = 0.14;
+/** How far each caste’s figure reaches from its middle at size 1; a taper, being narrow, is let come a little nearer its ring by its ends. */
+const REACH: Readonly<Record<Caste, number>> = { worker: 1, builder: 1.25, soldier: 1.49, nurse: 1.42, chandler: 1.2, melissa: 1.35, scout: 1.82 };
+/** A mark's figure's size: small for one and five, large from ten, and never so large that it touches its ring. */
+export function figureSize(caste: Caste, tier: Tier): number {
+  const full = tier < 10 ? 0.72 : 1.25;
+  if (tier === 1 || tier === 10) return full;
+  const inside = tier === 5 ? RING_FIVE - LINE_FIVE - INK_FIVE : RING - LINE - INK;
+  return Math.min(full, (inside - GAP) / REACH[caste]);
+}
 /** A melissa's crescent at size 1, turned as ☽ is: its back, then its hollow. */
 const CRESCENT: readonly (readonly [number, number])[] = [
   ...Array.from({ length: 9 }, (_, i) => onRim(0, 0, 1.35, -115 + (230 * i) / 8)),
@@ -253,7 +269,7 @@ const beadsOf = (n: number): string => `0 ${((2 * Math.PI * RING) / n).toFixed(3
 
 /** One mark's figure round the origin; a dart is turned `turn` degrees, to face where it strikes. */
 export function BeeFigure({ caste, tier, turn = 0 }: { caste: Caste; tier: Tier; turn?: number }) {
-  const s = tier < 10 ? 0.72 : 1.25;
+  const s = figureSize(caste, tier);
   const pts = shape(caste, s);
   const ring = tier < 50 ? null : ringOf(tier);
   return (

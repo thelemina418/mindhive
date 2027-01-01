@@ -117,6 +117,16 @@ describe('the Research screen', () => {
     expect(textOf(sheet(app)!.querySelector('.research-scouts'))).toMatch(/studying/);
   });
 
+  it('shows at the Buildings’ head how far the one studied has come, and no bar with nothing studied', () => {
+    const bar = (app: Playing) => way(app)!.querySelector<HTMLElement>('.research-come');
+    expect(bar(playing(hive(0)))).toBeNull();
+    const base = hive(0);
+    const app = playing({ ...base, research: { ...base.research, queue: ['rams'], spent: { rams: 1 } } });
+    const at = Number(textOf(way(app))?.match(/(\d+)% studied/)?.[1]);
+    expect(at).toBeGreaterThan(0);
+    expect(bar(app)!.style.width).toBe(`${at}%`);
+  });
+
   it('says of one finished that it is done, and why the other is not to be had', () => {
     const app = playing({ ...hive(0), abilities: ['rams'] });
     app.click(way(app));

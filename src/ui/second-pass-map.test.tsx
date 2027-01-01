@@ -6,6 +6,7 @@
  * the session's line. Each cell's accessible name still says what its marks
  * show.
  */
+import { drawsNow } from './frames';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -90,6 +91,15 @@ describe('the bees at work move in a slow wave (ADR 0026)', () => {
     const before = line().map((b) => b.style.getPropertyValue('--ph'));
     await show(playing, advanceTo(focusing, 2000), 2000);
     expect(line().map((b) => b.style.getPropertyValue('--ph'))).toEqual(before);
+  });
+
+  it('gives a bee a few pixels wide its wave in whole pixels, and glides one on its way from drawing to drawing for longer than is between them', () => {
+    const motion = css('map-motion.css');
+    for (const name of ['lean', 'bob', 'lift']) expect(motion).toMatch(new RegExp(`@keyframes ${name}-dots \\{[^@]*var\\(--dot`));
+    const glide = Number(motion.match(/\.bee\[data-glides\] \{\s*transition: transform (\d+)ms linear/)![1]);
+    let least = 1;
+    while (!drawsNow(least, 'walk', false)) least++;
+    expect(glide).toBeGreaterThan(least + 1000 / 60);
   });
 
   it('plays each wave continuously and eased both ways, only on a mark at work, holds it in a pause, and none under reduced motion', () => {

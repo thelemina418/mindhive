@@ -41,16 +41,9 @@
   stroke-linejoin: round;
 }
 
-/* One on its way is cased in honey, so it stands clear of those it passes. */
-.map .bee .case :is(.paint, .hundred) {
-  fill: var(--honey);
-  stroke: var(--honey);
-  stroke-width: 1;
-  stroke-dasharray: none;
-}
-
-.map .bee .case .beads {
-  display: none;
+/* A five's figure is small inside its ring: thinner ink, or there would be no colour in it. */
+:is(.map, .map-key) .bee.t5 .paint {
+  stroke-width: 0.2;
 }
 
 :is(.map, .map-key) .bee .hundred {

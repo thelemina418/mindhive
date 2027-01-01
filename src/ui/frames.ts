@@ -10,8 +10,8 @@ import type { Swarm } from './marks';
 /** What is moving on the map by the script's hand: a flourish, bees on their way to a post, or nothing but bars and figures. */
 export type Motion = 'flourish' | 'walk' | 'still';
 
-/** The least ms between two draws. In tending the hive stands still, and only the clock goes on. */
-const EVERY: Readonly<Record<Motion, number>> = { flourish: 0, walk: 1000 / 30, still: 1000 / 12 };
+/** The least ms between two draws. The stylesheet glides a walking bee from one to the next, for longer than the time between them (map-motion.css). In tending the hive stands still, and only the clock goes on. */
+const EVERY: Readonly<Record<Motion, number>> = { flourish: 0, walk: 1000 / 15, still: 1000 / 12 };
 const TENDING = 1000 / 4;
 /** A screen's frames come a little early or late: one within this of its time is on it. */
 const JITTER = 4;
