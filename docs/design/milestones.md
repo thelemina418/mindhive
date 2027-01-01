@@ -10,6 +10,6 @@ Where the game is going, set with the author on 2026-12-29. The tickets are in G
 | **1.0** | The Aeons past Vespa, an ending, other languages (#705), accessibility and performance checked whole | The whole climb has been played by someone other than the author |
 
 - **Free on the web** through 1.0, and nothing paid before it.
-- **Desktop first, and a phone whole.** A phone has had its own layout since v0.2.1 (#640): all of the game can be played on it.
+- **Desktop first, and a phone whole.** A phone has had its own layout since v0.2.1 (#640), and one for when it is held on its side since 2027-01-01: all of the game can be played on it.
 - **Saves.** Before 1.0 an update may begin a hive's shell again. Focus time, planet levels and habits always carry over (ADR 0002). From 1.0 the hive under way does too.
 - **Not planned before 1.0**: the hive network and the Focus Engine, a project of their own.

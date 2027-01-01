@@ -267,7 +267,7 @@
 }
 
 /* A phone: the session's control first, then the ledger, the Goal and the screens, one under another. */
-@media (max-width: 47.99rem) {
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem) {
   .top {
     height: auto;
     grid-template-columns: minmax(0, 1fr);

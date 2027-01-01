@@ -1,24 +1,32 @@
 /**
- * A phone's screen (#640; `phone.css`): under 768 px the hive screen is two,
+ * A phone's screen (#640; `phone.css`): held upright, under 768 px, the hive screen is two,
  * the map and the hive's column, chosen from the bar at the foot
  * (`PhoneBar.tsx`) with the other screens, and a session shows the clock,
- * the map and what ends it. A wider window has none of it.
+ * the map and what ends it. On its side (`phone-sideways.css`) it is the wide
+ * window's screen made low, the hive's column beside the map. A wider window
+ * has neither.
  */
 import { signal, useSignal, type Signal } from '@preact/signals';
 import { useLayoutEffect } from 'preact/hooks';
 import type { GameState } from '../engine/engine';
 import type { View } from './App';
 
-const NARROW = '(max-width: 47.99rem)';
+/** Upright, as phone.css has it: no wider than a phone, whatever its keyboard leaves of the height. */
+const UPRIGHT = '(max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30rem)';
+/** On its side, as phone-sideways.css has it. */
+const SIDEWAYS = '(min-width: 35rem) and (max-height: 29.99rem)';
 
-/** Whether the window is a phone's, as phone.css has it. */
-export const phone = signal(false);
+const matches = (asked: string): Signal<boolean> => {
+  const query = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia(asked) : null;
+  const on = signal(query?.matches ?? false);
+  query?.addEventListener?.('change', (e) => (on.value = e.matches));
+  return on;
+};
 
-const query = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia(NARROW) : null;
-if (query !== null) {
-  phone.value = query.matches;
-  query.addEventListener?.('change', (e) => (phone.value = e.matches));
-}
+/** Whether the window is a phone's held upright. */
+export const phone = matches(UPRIGHT);
+/** Whether it is one on its side. */
+export const sideways = matches(SIDEWAYS);
 
 /** The hive screen's two halves on a phone. */
 export type Half = 'map' | 'hive';
